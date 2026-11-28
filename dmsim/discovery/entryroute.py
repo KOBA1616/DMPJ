@@ -166,7 +166,7 @@ def pick_candidates(found: list[dict], *, put_max_cost: int = 5, fill_max_cost: 
 
 
 def build_routes(rules, core: dict, entry: str, targets: list[str], *, seeds=None, settings: dict | None = None,
-                 max_steps: int = 3, log=None, cands: dict | None = None) -> "B.Build":
+                 max_steps: int = 3, log=None, cands: dict | None = None, extra_civ: str | None = None) -> "B.Build":
     """basebuild.build と同じ貪欲法。候補は経路の部品（pick_candidates）。1枚（4枚）では点が動かない（墓地へ置く札と
     出す札の両方が要る）ので、単独で上がらなければ（fill, put）の組（8枚）も測る。"""
     from itertools import product
@@ -177,7 +177,7 @@ def build_routes(rules, core: dict, entry: str, targets: list[str], *, seeds=Non
     fill = B.fillers(rules, core, raw)
     civs = B.core_civs(rules, core)
     if cands is None:
-        cands = pick_candidates(find_routes(rules, targets, raw, civs=civs))
+        cands = pick_candidates(find_routes(rules, targets, raw, civs=civs | ({extra_civ} if extra_civ else set())), put_max_cost=4)
     pool_put = [i for k in ("put", "reduce") for i in cands[k] if i not in core]
     pool_fill = [i for i in cands["fill"] if i not in core]
     deck = B.base_deck(core, fill)
