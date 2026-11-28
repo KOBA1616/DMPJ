@@ -6687,8 +6687,8 @@ rejected:
   opp_levels:
   - 0
   route_stages: null
-  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm25rp4-066'', ''dm26ex2-pr004''],
-    ''hand'': []}、起点 dm25sd1-001、seed 1'
+  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
+    dm25sd1-001、seed 1'
   certificate:
     kind: finite
     origin: dm25sd1-001
@@ -6696,18 +6696,18 @@ rejected:
     zone_deltas:
     - you:
         deck: -3
-        graveyard: 3
+        graveyard: 2
         hand: 0
         mana: 0
         shield: 0
-        bz: 0
+        bz: 1
       opp:
         deck: 0
         graveyard: 0
         hand: 0
         mana: 0
         shield: 0
-        bz: 0
+        bz: 1
     - you:
         deck: -3
         graveyard: 3
@@ -6785,7 +6785,6 @@ rejected:
       - dm25sd1-003
       - dm26ex1-018
       graveyard:
-      - dm25rp4-066
       - dm26ex2-pr004
       hand: []
     moves:
@@ -6793,8 +6792,6 @@ rejected:
         - - pending:normal:dm25sd1-001:2
       - - yes_no
         - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
       - - order_pending
         - - pending:normal:dm25sd1-003:2
       - - yes_no
@@ -6804,11 +6801,44 @@ rejected:
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_mode
-        - - mode:0
+        - - mode:2
+      - - choose_mode
+        - - mode:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex1-018:0
+      - - choose_replacement
+        - - replace:dm25sd1-003:3
+      - - choose_cards
+        - - graveyard:dmrp03-s03:0
+          - graveyard:dmrp03-s03:0
+          - graveyard:dm25sd1-003:0
+          - graveyard:dm25sd1-001:0
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
       - - choose_mode
         - - mode:2
       - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
         - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -6816,27 +6846,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -6844,27 +6878,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -6872,27 +6910,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -6900,55 +6942,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-001:2
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -6966,14 +6984,14 @@ rejected:
     - -3
     - -3
     decks:
-    - 19
-    - 16
-    - 13
-    - 10
-    - 7
-    - 4
-    - 1
-  digest: 0e3560ce381bdb2c
+    - 20
+    - 17
+    - 14
+    - 11
+    - 8
+    - 5
+    - 2
+  digest: ab885458c9af39ea
   checks:
   - name: cards
     ok: true
@@ -6989,7 +7007,8 @@ rejected:
     detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
   - name: stage2_cert
     ok: false
-    detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
+    detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2, 3,
+      4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
   - name: ruler
     ok: false
     detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
@@ -7009,6 +7028,12 @@ rejected:
     stage2_cert:
       ok: false
       rows:
+      - laps: 0
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
       - laps: 1
         kind: direct_attack
         turn: 1
@@ -7045,7 +7070,19 @@ rejected:
         win: false
         lost: null
         error: null
-      detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
+      beat_laps:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      base_win: false
+      entry_turn: 4
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2,
+        3, 4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
     seeds:
     - 1
     - 2
@@ -7066,56 +7103,56 @@ rejected:
     threshold: 0.8
     rows:
     - seed: 1
-      start: 096394a110b1
+      start: 2d440c541555
       stage1: false
       stage2: false
       via: beat
-      win_turn: 1
+      win_turn: 2
     - seed: 2
-      start: cbe967b63c4c
+      start: 15316e30679c
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 3
-      start: d9dacacd03e5
+      start: f325001bdea0
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 4
-      start: 7d8e2c58bd36
+      start: e766615cf7cb
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 5
-      start: f7b9e686dfb0
+      start: 1f059ef9a920
       stage1: false
       stage2: false
       via: beat
-      win_turn: 1
+      win_turn: 2
     - seed: 6
-      start: 087096777ae6
+      start: 5bd41feb7166
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 7
-      start: fa85d3b0e44b
+      start: 60b3ce7635bc
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 8
-      start: f8e8b58b6c26
+      start: 1d44865bb6dd
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
   version:
-    fingerprint: 51e532a3c6e24ab6
-    commit: c75f9ef4
+    fingerprint: 21d6e6fd29b6baf5
+    commit: 5eaa16b0
     measured_at: '2026-11-28'
   failed_at: stage2_cert
 - id: jashin_part_a_w2
@@ -7173,8 +7210,8 @@ rejected:
   opp_levels:
   - 0
   route_stages: null
-  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm25rp4-066'', ''dm26ex2-pr004''],
-    ''hand'': []}、起点 dm25sd1-001、seed 1'
+  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
+    dm25sd1-001、seed 1'
   certificate:
     kind: finite
     origin: dm25sd1-001
@@ -7182,18 +7219,18 @@ rejected:
     zone_deltas:
     - you:
         deck: -3
-        graveyard: 3
+        graveyard: 2
         hand: 0
         mana: 0
         shield: 0
-        bz: 0
+        bz: 1
       opp:
         deck: 0
         graveyard: 0
         hand: 0
         mana: 0
         shield: 0
-        bz: 0
+        bz: 1
     - you:
         deck: -3
         graveyard: 3
@@ -7271,7 +7308,6 @@ rejected:
       - dm25sd1-003
       - dm26ex1-018
       graveyard:
-      - dm25rp4-066
       - dm26ex2-pr004
       hand: []
     moves:
@@ -7279,8 +7315,6 @@ rejected:
         - - pending:normal:dm25sd1-001:2
       - - yes_no
         - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
       - - order_pending
         - - pending:normal:dm25sd1-003:2
       - - yes_no
@@ -7290,11 +7324,44 @@ rejected:
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_mode
-        - - mode:0
+        - - mode:2
+      - - choose_mode
+        - - mode:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex1-018:0
+      - - choose_replacement
+        - - replace:dm25sd1-003:3
+      - - choose_cards
+        - - graveyard:dmrp16-s08:0
+          - graveyard:dmrp16-s08:0
+          - graveyard:dm25sd1-003:0
+          - graveyard:dm25sd1-001:0
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
       - - choose_mode
         - - mode:2
       - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
         - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -7302,27 +7369,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -7330,27 +7401,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -7358,27 +7433,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -7386,55 +7465,31 @@ rejected:
       - - choose_replacement
         - - decline
     - - - order_pending
-        - - pending:normal:dm25sd1-001:2
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
       - - yes_no
         - - 'yes'
       - - choose_cards
         - - graveyard:dm26ex2-pr004:0
       - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
         - - bz:dm25sd1-001:1
       - - choose_replacement
         - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-001:2
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - choose_mode
-        - - mode:0
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
       - - order_pending
         - - pending:normal:dm20-013:0
       - - choose_cards
@@ -7452,14 +7507,14 @@ rejected:
     - -3
     - -3
     decks:
-    - 19
-    - 16
-    - 13
-    - 10
-    - 7
-    - 4
-    - 1
-  digest: 052d580b9a297bbe
+    - 20
+    - 17
+    - 14
+    - 11
+    - 8
+    - 5
+    - 2
+  digest: e0735d07aa031f3f
   checks:
   - name: cards
     ok: true
@@ -7475,7 +7530,8 @@ rejected:
     detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
   - name: stage2_cert
     ok: false
-    detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
+    detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2, 3,
+      4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
   - name: ruler
     ok: false
     detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
@@ -7495,6 +7551,12 @@ rejected:
     stage2_cert:
       ok: false
       rows:
+      - laps: 0
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
       - laps: 1
         kind: direct_attack
         turn: 1
@@ -7531,7 +7593,19 @@ rejected:
         win: false
         lost: null
         error: null
-      detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
+      beat_laps:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      base_win: false
+      entry_turn: 4
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2,
+        3, 4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
     seeds:
     - 1
     - 2
@@ -7552,55 +7626,55 @@ rejected:
     threshold: 0.8
     rows:
     - seed: 1
-      start: ea3fabcc089b
+      start: 4e3e610dffda
       stage1: false
       stage2: false
       via: beat
-      win_turn: 1
+      win_turn: 2
     - seed: 2
-      start: a9701db75971
+      start: 5b8667294a45
       stage1: false
       stage2: false
       via: beat
-      win_turn: 1
+      win_turn: 2
     - seed: 3
-      start: 734f905c825c
+      start: bb727ab82747
       stage1: false
       stage2: false
       via: beat
-      win_turn: 1
+      win_turn: 2
     - seed: 4
-      start: 40b028743cc8
+      start: 3f90cb89a369
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 5
-      start: e528bb5a5e05
+      start: f9ce9c662114
       stage1: false
       stage2: false
       via: beat
-      win_turn: 1
+      win_turn: 2
     - seed: 6
-      start: c0b5555442ce
+      start: 06bc2a700e6c
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 7
-      start: 1bb48954e249
+      start: 35a3d03e63da
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
     - seed: 8
-      start: 1208c86db3d3
+      start: 17f066e1607a
       stage1: false
       stage2: false
       via: beat
       win_turn: 1
   version:
-    fingerprint: 51e532a3c6e24ab6
-    commit: c75f9ef4
+    fingerprint: 21d6e6fd29b6baf5
+    commit: 5eaa16b0
     measured_at: '2026-11-28'
   failed_at: stage2_cert
