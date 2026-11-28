@@ -45,6 +45,8 @@ LAYER_OF = {
     "dmsim.play_api": "S3",                # 探索・プレイの窓口 play(局面, 設定, 情報水準)（P0-2）
     "dmsim.search": "S3",                  # 定義元（P1-S3: 1ターン・公平・複数ターン探索、相手役 opponent、loop_first、bestfirst、reachsearch）
     "dmsim.plan": "S3",                    # 大局観
+    "dmsim.ai.demo": "S3",                 # 内部AI のうち探索（search）を使う窓口。モデル・符号化（dmsim.ai 他）は S2 のまま（rustcore が使う）
+    "dmsim.ai.selfplay": "S3",             # 同上（自己対局は search.turn を使う）
     "dmsim.opponent": "S3",          # 旧名の互換（dmsim.search.opponent と同じモジュール）
     "dmsim.loop_first": "S3",        # 旧名の互換（dmsim.search.loop_first と同じモジュール）
     "dmsim.discovery.bestfirst": "S3",     # 旧名の互換（dmsim.search.bestfirst と同じモジュール）

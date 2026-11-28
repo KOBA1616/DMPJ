@@ -115,7 +115,9 @@ def test_registry_file_matches_candidates():
              for c in yaml.safe_load((ROOT / "data/registry/candidates.yaml").read_text(encoding="utf-8"))["candidates"]}
     reg = registry.load()
     rows = reg["entries"] + reg["rejected"]
-    assert {r["id"]: r["digest"] for r in rows} == cands
+    got = {r["id"]: r["digest"] for r in rows}
+    # 候補台帳にある候補は同じ指紋。台帳に無い行は submit / hunt 経由の登録（盤面から作る窓口、#548）
+    assert {i: got.get(i) for i in cands} == cands
     assert not [r for r in reg["entries"] if any(not c["ok"] for c in r["checks"])]
 
 
