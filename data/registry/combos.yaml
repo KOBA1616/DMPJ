@@ -4111,8 +4111,9 @@ entries:
   opp_levels:
   - 0
   route_stages: null
-  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
-    dm25sd1-001、seed 1'
+  note: '測り方: 相手の盾30枚の壁・最小盤面Mを入口・証明書の周を再生した局面から探索（stage2_cert）。ruler の段2は0/8（ruler の探索はループに入れず殴りで終わる）で、通過は stage2_cert による。勝ちは0周から（入口後のターン2）、ループが1ターンに盾を2枚ずつ割るシールド勝ち。総ターンの目安5（入口の静的な速さ4）。通常開幕から入口が揃う確率は0/40（6ターンまで、基盤選びで改善せず）。目標の3〜4Tには未達。
+    合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点 dm25sd1-001、seed
+    1'
   certificate:
     kind: finite
     origin: dm25sd1-001
@@ -4415,7 +4416,7 @@ entries:
     - 8
     - 5
     - 2
-  digest: ab885458c9af39ea
+  digest: 582276519088dc25
   checks:
   - name: cards
     ok: true
@@ -4585,7 +4586,7 @@ entries:
     macros: []
   version:
     fingerprint: 1b8ab5f5711ee434
-    commit: c5b90df0
+    commit: 245c8549
     measured_at: '2026-11-28'
 - id: jashin_part_a_w2
   name: ジャシン帝系ループ 部品A + 無量大龍 トゥリナーツァッチ
@@ -4642,8 +4643,9 @@ entries:
   opp_levels:
   - 0
   route_stages: null
-  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
-    dm25sd1-001、seed 1'
+  note: '測り方: 相手の盾30枚の壁・最小盤面Mを入口・証明書の周を再生した局面から探索（stage2_cert）。ruler の段2は0/8（ruler の探索はループに入れず殴りで終わる）で、通過は stage2_cert による。勝ちは0周から（入口後のターン2）、ループが1ターンに盾を2枚ずつ割るシールド勝ち。総ターンの目安5（入口の静的な速さ4）。通常開幕から入口が揃う確率は0/40（6ターンまで、基盤選びで改善せず）。目標の3〜4Tには未達。
+    合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点 dm25sd1-001、seed
+    1'
   certificate:
     kind: finite
     origin: dm25sd1-001
@@ -4946,7 +4948,7 @@ entries:
     - 8
     - 5
     - 2
-  digest: e0735d07aa031f3f
+  digest: 4c74267f4d0e9e02
   checks:
   - name: cards
     ok: true
@@ -5116,7 +5118,7 @@ entries:
     macros: []
   version:
     fingerprint: 1b8ab5f5711ee434
-    commit: c5b90df0
+    commit: 245c8549
     measured_at: '2026-11-28'
 - id: knight_dmc
   name: ～地獄帰りの騎士～＋DARK MEMORY CONTAINER
