@@ -322,7 +322,7 @@ def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inn
     cur, decks = eng, [counts(eng, player)["deck"]]
     for keys in moves:
         r = replay(cur, origin_key, [tuple(k) if isinstance(k, list) else k for k in keys], player=player)
-        if r is None or r[1] != "attack":
+        if r is None or r[1] not in ("attack", "main"):   # 攻撃の起点は次の攻撃選択で、メインの起点（踏み倒しの使用など）は次のメインで終わる
             break
         e = r[0]
         d = e.advance()

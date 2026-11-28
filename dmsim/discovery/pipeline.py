@@ -22,6 +22,7 @@ from ..search.origins import auto_origins, origin_key
 from . import certify as Z
 from . import minboard as MB
 from . import submit as S
+from .stage2 import win_cores
 
 REPO = S.REPO
 FIND = dict(laps_max=6, max_nodes=2500, tries=6)
@@ -30,6 +31,15 @@ FIND = dict(laps_max=6, max_nodes=2500, tries=6)
 def _zones(spec: dict) -> dict:
     p0 = spec["p0"]
     return {z: list(p0.get(z) or []) for z in ("bz", "graveyard", "hand")}
+
+
+def _at_origin(eng, k: str):
+    """起点キー k が自分（プレイヤー0）の選択肢に出る選択点まで、パスで進めたエンジンの複製。着く前に終われば None。"""
+    e0 = eng.clone()
+    while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
+        ks = [o["key"] for o in d["options"]]
+        e0.answer([ks.index("pass") if "pass" in ks else 0])
+    return e0 if d is not None else None
 
 
 def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True, seed: int = 1, path=registry.PATH,
@@ -45,16 +55,14 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     eng = LE.build(rules, ls, seed)
     if given:
         k = origin_key(given)
-        e0 = eng.clone()
-        while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
-            ks = [o["key"] for o in d["options"]]
-            e0.answer([ks.index("pass") if "pass" in ks else 0])
-        origins = [(e0, k)]
+        origins = [(_at_origin(eng, k), k)]
     else:
         origins = auto_origins(eng)
     rep = {"id": cid, "stage": "none", "origin": None, "certificate": None, "minimal": None, "evidence": None, "row": None, "tests": 0}
     hit = None
     for e0, k in origins[: cand.get("max_origins", 8)]:
+        if e0 is None:
+            continue
         r = C.find_loop(e0, k, **find)
         if r["kind"] in MB.LOOP_KINDS:
             hit = (k, r)
@@ -71,17 +79,28 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, **board)
         ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
         e1 = LE.build(rules, ls, seed)
-        for e0, k1 in auto_origins(e1) if not given else [(e1, k)]:
-            if k1 == k:
-                r = C.find_loop(e0, k, **find)
-                break
+        # 縮約後の盤面でも同じ起点から求め直す（auto_origins の鍵は盤面ごとに変わるので、起点キーで選択点まで進めて取る）。
+        # 取れなければ証明書を作らない（縮約前の手を縮約後の入口に付けると再生できない）
+        e0 = _at_origin(e1, k)
+        r = C.find_loop(e0, k, **find) if e0 is not None else {"kind": "none"}
+        if r["kind"] not in MB.LOOP_KINDS:
+            rep["minimal"]["note"] = "縮約後の盤面で起点から回帰を求め直せない"
+            return rep
     cert = {"kind": r["kind"], "origin": k, "seed": seed, "M": {z: sorted(v) for z, v in board.items()}, "laps": r["laps"],
             "est_laps": r.get("est_laps"), "deltas": r["deltas"], "decks": r.get("decks", []),
             "moves": r.get("moves", []), "inner": bool(r.get("inner"))}
+    if cand.get("wins", 0) and cert["kind"] in MB.LOOP_KINDS:   # 周ごとの蓄積（勝ち手段の自動選択の材料）
+        cert["zone_deltas"] = Z.zone_deltas(e0, k, cert["moves"])
     rep["certificate"], rep["stage"] = cert, "certified"
     if submit and cert["kind"] in MB.LOOP_KINDS:
         ev, row = S.submit_board(rules, id=cid, name=name, core=core, mana=mana,
                                  note=(cand.get("note", "") + " " + Z.certificate_note(cert)).strip(), path=path, root=root,
                                  certificate=cert, **board, **submit_kw)
         rep.update(evidence=ev, row=row, stage="registered")
+        for n, (h, core2) in enumerate(win_cores(rules, core, cert, top=cand["wins"]) if cand.get("wins") else [], 1):
+            # 勝ちに変換する手が最小盤面に無い組へ、蓄積から引いた勝ち手段を part: win で足して段2を測る（#568）
+            ev2, row2 = S.submit_board(rules, id=f"{cid}_w{n}", name=f"{name} + {h['name']}", core=core2, mana=mana,
+                                       note=(cand.get("note", "") + " " + Z.certificate_note(cert)).strip(), path=path, root=root,
+                                       certificate=cert, **board, **submit_kw)
+            rep.setdefault("wins", []).append({"id": f"{cid}_w{n}", "win": h["id"], "name": h["name"], "evidence": ev2, "row": row2})
     return rep

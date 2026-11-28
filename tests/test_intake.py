@@ -19,3 +19,10 @@ def test_candidate_of_zones(monkeypatch):
     d = I.candidate_of(rules, {"cards": ids}, layout="double")
     assert d["id"].endswith("_double")
     assert I.cand_id(ids) == I.cand_id(list(reversed(ids)))
+
+
+def test_win_cores_empty_without_zone_deltas(monkeypatch):
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    from dmsim.discovery.stage2 import win_cores
+    rules = load_rules(only_approved=False)
+    assert win_cores(rules, [{"id": "dm25sd1-001"}], {"kind": "infinite"}) == []
