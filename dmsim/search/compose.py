@@ -310,3 +310,44 @@ def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0) -> 
         decks.append(counts(e, player)["deck"])
     n = len(decks) - 1
     return {"ok": n >= 1 and n == len(moves), "laps": n, "decks": decks, "deltas": [b - a for a, b in zip(decks, decks[1:])]}
+
+
+def _gy_multiset(eng, player: int = 0) -> Counter:
+    return Counter(eng.s.cards[c].defn for c in eng.zlist("graveyard", player))
+
+
+def find_cycle(eng, origin_key: str, *, player: int = 0, max_expand: int = 40, max_nodes: int = 1200, max_laps: int = 10) -> dict:
+    """周（合成手）を複数つないだ列で、資源が起点以上に戻るもの（A^k B のような有限ループの組み合わせ）を幅優先で探す。
+    状態の指紋: (山札の枚数, 場の札の名前の多重集合, 墓地の札の名前の多重集合)。同じ指紋は1回だけ広げる。
+    戻る条件: 山札の枚数が起点以上、場と墓地の多重集合が起点を含む、周数が2以上。戻り: {"found", "laps", "path"(周ごとの(山札, 墓地))}。"""
+    d0, c0, g0 = counts(eng, player)["deck"], core(eng, player), _gy_multiset(eng, player)
+
+    def dom(e) -> bool:
+        gm = _gy_multiset(e, player)
+        return (counts(e, player)["deck"] >= d0 and superset(core(e, player), c0)
+                and all(gm[k] >= v for k, v in g0.items()))
+
+    frontier, seen, expanded = [(eng, [])], set(), 0
+    while frontier and expanded < max_expand:
+        nxt = []
+        for cur, path in frontier:
+            if len(path) >= max_laps:
+                continue
+            expanded += 1
+            mv, _n = enumerate_moves(cur, origin_key, player=player, max_nodes=max_nodes)
+            for m in mv:
+                if not (m.get("again") and superset(m["core"], c0) and kinds(m["eng"], "graveyard", player) >= frozenset(g0)):
+                    continue
+                key = (m["counts"]["deck"], m["core"], tuple(sorted(_gy_multiset(m["eng"], player).items())))
+                if key in seen:
+                    continue
+                seen.add(key)
+                p2 = path + [(m["counts"]["deck"], m["counts"]["graveyard"])]
+                if len(p2) >= 2 and dom(m["eng"]):
+                    return {"found": True, "laps": len(p2), "path": p2, "expanded": expanded}
+                nxt.append((m["eng"], p2))
+            if expanded >= max_expand:
+                break
+        nxt.sort(key=lambda x: -x[1][-1][0])
+        frontier = nxt[:6]
+    return {"found": False, "laps": 0, "path": [], "expanded": expanded}
