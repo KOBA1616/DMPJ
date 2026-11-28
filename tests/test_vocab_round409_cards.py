@@ -101,10 +101,10 @@ def _reject_rows():
 
 def test_round409_disposition():
     rej = _reject_rows()
-    assert len(rej) == 1958
+    assert len(rej) <= 1958  # 件数は減る一方（スナップショット固定をやめた）
     conv = _conv_cache.all_cards(CONVERTED)
     ids = {c["id"] for c in conv}
-    assert len(ids) == 10354
+    assert len(ids) >= 10354  # 件数は増える一方
     assert not (ids & set(rej))          # canonical 重なり0
     aliases = {a for c in conv for a in (c.get("aliases") or [])}
     assert not (aliases & set(rej))      # alias 重なり0（aliases 欄）

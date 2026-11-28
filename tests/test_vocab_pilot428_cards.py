@@ -81,12 +81,12 @@ def _reject_rows():
 
 def test_targets_registered_and_family_cleared():
     rows = _reject_rows()
-    assert len(rows) == 1902
+    assert len(rows) <= 1902  # 件数は減る一方（スナップショット固定をやめた）
     mine = {r["id"]: r for r in rows}
     fam = sorted(r["id"] for r in rows if GAP in (r.get("gaps") or []))
     assert fam == []                     # ファミリー完全解消
     conv = all_cards(CONVERTED)
-    assert len({c["id"] for c in conv}) == 10409
+    assert len({c["id"] for c in conv}) >= 10409
     for tid, t in TARGETS.items():
         assert tid not in mine           # 対象行は登録で解消
         assert canon_id(tid) == tid

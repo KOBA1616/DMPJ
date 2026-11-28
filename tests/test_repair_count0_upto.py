@@ -75,9 +75,9 @@ def _dead_selects(node, out):
 
 def test_disposition_counts_and_remaining():
     rej = [json.loads(l) for l in open(REJECTS, encoding="utf-8") if l.strip()]
-    assert len(rej) == 2096
+    assert len(rej) <= 2096  # 件数は減る一方（スナップショット固定をやめた）
     cards = _conv_cache.all_cards(CONVERTED)
-    assert len({c["id"] for c in cards}) == 10227
+    assert len({c["id"] for c in cards}) >= 10227
     remaining = {}
     for c in cards:
         hits = []

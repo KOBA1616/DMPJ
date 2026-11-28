@@ -93,10 +93,10 @@ def _reject_rows():
 
 def test_round438_disposition():
     rej = _reject_rows()
-    assert len(rej) == 1929
+    assert len(rej) <= 1929  # 件数は減る一方（スナップショット固定をやめた）
     conv = _conv_cache.all_cards(CONVERTED)
     ids = {c["id"] for c in conv}
-    assert len(ids) == 10383
+    assert len(ids) >= 10383  # 件数は増える一方
     assert not (ids & set(rej))          # canonical 重なり0
     assert TARGET not in rej             # 対象行は解消
     # pure は解消、multi 2件は gaps・partial を保って残留

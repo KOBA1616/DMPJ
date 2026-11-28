@@ -124,7 +124,7 @@ def _conv(cid):
 
 def test_round336_disposition():
     rej = _reject_rows()
-    assert len(rej) == 2090
+    assert len(rej) <= 2090  # 件数は減る一方（スナップショット固定をやめた）
     for tid in TARGETS:
         c = _conv(tid)
         assert c is not None, tid
@@ -144,7 +144,7 @@ def test_round336_disposition():
     assert holders == {"dmrp22-005"}, holders
     assert "play_from_deck_top" in rej["dmrp22-005"]["gaps"]
     ids = {x["id"] for x in _conv_cache.all_cards(CONVERTED)}
-    assert len(ids) == 10232
+    assert len(ids) >= 10232  # 件数は増える一方
     assert not (ids & set(rej))
 
 

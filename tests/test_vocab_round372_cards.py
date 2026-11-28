@@ -85,10 +85,10 @@ def _reject_rows():
 
 def test_round372_disposition():
     rej = _reject_rows()
-    assert len(rej) == 2017
+    assert len(rej) <= 2017  # 件数は減る一方（スナップショット固定をやめた）
     conv = _conv_cache.all_cards(CONVERTED)
     ids = {c["id"] for c in conv}
-    assert len(ids) == 10297
+    assert len(ids) >= 10297  # 件数は増える一方
     assert not (ids & set(rej))          # canonical 重なり0
     for t, form in (("dm25rp1-018", FORM_018), ("dm25rp2-sp3", FORM_SP3)):
         c = _conv_cache.find(CONVERTED, t)
