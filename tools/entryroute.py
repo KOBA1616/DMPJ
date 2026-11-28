@@ -26,17 +26,18 @@ def main(argv=None) -> int:
     ap.add_argument("--games", type=int, default=B.FAST_GAMES)
     ap.add_argument("--steps", type=int, default=3)
     ap.add_argument("--tag", default="_routes")
+    ap.add_argument("--extra-civ", default=None, help="核の文明に足す1文明（例 fire）。手札から出す・コスト軽減の部品をその文明からも拾う")
     a = ap.parse_args(argv)
     rules = load_rules()
     cand = {c["id"]: c for c in load_candidates()}[a.name]
     core = {c["id"]: B.COPIES for c in cand["core"]}
     targets = list(core)
     if a.mode == "routes":
-        found = R.find_routes(rules, targets, civs=B.core_civs(rules, core))
+        found = R.find_routes(rules, targets, civs=B.core_civs(rules, core) | ({a.extra_civ} if a.extra_civ else set()))
         print(R.summarize(found))
         print(json.dumps(R.pick_candidates(found), ensure_ascii=False))
         return 0
-    b = R.build_routes(rules, core, a.name, targets, seeds=range(1, a.games + 1), max_steps=a.steps, log=lambda s: print(s, flush=True))
+    b = R.build_routes(rules, core, a.name, targets, seeds=range(1, a.games + 1), max_steps=a.steps, extra_civ=a.extra_civ, log=lambda s: print(s, flush=True))
     out = ROOT / "data/discovery/basebuild"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{a.name}{a.tag}.json").write_text(json.dumps({"combo": a.name, "core": core, "added": b.added, "score": b.score, **b.measured},
