@@ -1,0 +1,124 @@
+{
+ "combo": "jashin_abyss",
+ "core": {
+  "dm25sd1-001": 4,
+  "dm26ex2-pr004": 4,
+  "dm20-013": 4,
+  "dm26ex1-018": 4,
+  "dm25sd1-003": 4
+ },
+ "added": [
+  {
+   "id": "dm24rp2-041",
+   "name": "霊淵 アガルーム＝プルーフ",
+   "roles": [
+    "fill"
+   ],
+   "score_before": 0.0,
+   "score_after": 1.29
+  },
+  {
+   "id": "dm24ex3-tf28",
+   "name": "シラズ死鬼の封",
+   "roles": [
+    "put"
+   ],
+   "score_before": 0.0,
+   "score_after": 1.29
+  },
+  {
+   "id": "dmex14-091",
+   "name": "不蠍虫ガタドコサ・ワーム",
+   "roles": [
+    "fill"
+   ],
+   "score_before": 1.29,
+   "score_after": 7.86
+  },
+  {
+   "id": "dmrp11-zs01",
+   "name": "零",
+   "roles": [
+    "reduce"
+   ],
+   "score_before": 1.29,
+   "score_after": 7.86
+  }
+ ],
+ "score": 7.857142857142857,
+ "fillers": [
+  "dm01-090"
+ ],
+ "candidates": {
+  "put": [
+   "dm25rp4-019",
+   "dmx20-012",
+   "dm24ex3-tf28",
+   "dm26ex2-007",
+   "dm26rp2-006",
+   "dmex06-064"
+  ],
+  "reduce": [
+   "dmrp11-zs01"
+  ],
+  "fill": [
+   "dm22ex2-067",
+   "dm24rp2-041",
+   "dm25ex3-071",
+   "dmex13-062",
+   "dmex14-091",
+   "dmrp18-077"
+  ]
+ },
+ "settings": {
+  "budget": 20,
+  "n_det": 1,
+  "max_turn": 6
+ },
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "summary": {
+  "games": 20,
+  "cards": "4/20",
+  "cards_turns": {
+   "5": 2,
+   "6": 2
+  },
+  "cards_any": "13/20",
+  "cards_any_turns": {
+   "3": 1,
+   "4": 3,
+   "5": 5,
+   "6": 4
+  },
+  "stages": {},
+  "kill_3_4": 0,
+  "beat": 13,
+  "entry": "1/20",
+  "stage2": "0/20",
+  "via": {
+   "beat": 13,
+   "None": 7
+  }
+ }
+}
