@@ -60,3 +60,24 @@ def test_part_a_repeats_lap_until_deck_runs_low(tmp_path, monkeypatch):
     entry, _ = Z.S.build_entry(rules, id="t_cert4", name="部品A", core=CORE, root=tmp_path, **BOARD)
     cert = Z.make_certificate(rules, origin="dm25sd1-001", entry_json=entry, root=tmp_path, laps_max=6, max_nodes=2500, tries=4, **BOARD)
     assert cert["laps"] == 6 and cert["deltas"] == [-3] * 6
+
+
+def test_stage2_cert_replays_laps_then_searches(tmp_path, monkeypatch):
+    """証明書の周を再生した局面から探索して段2を測る（verify._stage2_cert）。部品Aは周回の後に殴りでしか勝てず、ループ勝ちには数えない。"""
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    rules = load_rules(only_approved=False)
+    from dmsim.base.loopspec import LoopSpec
+    from dmsim.base.registry import Candidate
+    from dmsim.eval.verify import _stage2_cert
+    entry, _ = Z.S.build_entry(rules, id="t_cert5", name="部品A", core=CORE, root=Z.REPO, **BOARD)
+    cert = Z.make_certificate(rules, origin="dm25sd1-001", entry_json=entry, root=Z.REPO, laps_max=2, max_nodes=800, tries=2, **BOARD)
+    ls = LoopSpec.from_json((Z.REPO / entry).read_text(encoding="utf-8"))
+    cand = Candidate(id="t", name="t", split="discovered", types=["loop"], win="effect", entry=entry, core=[], max_turn=2, budget=300)
+    m: dict = {}
+    try:
+        assert _stage2_cert(rules, ls, cert, cand, m) is False
+    finally:   # 入口とデッキは repo 直下の data/ に作られるので消す
+        (Z.REPO / entry).unlink(missing_ok=True)
+        (Z.REPO / "data/decks/auto/t_cert5.yaml").unlink(missing_ok=True)
+    assert [r["laps"] for r in m["stage2_cert"]["rows"]] == list(range(1, len(cert["moves"]) + 1))
+    assert m["stage2_cert"]["beat_laps"]

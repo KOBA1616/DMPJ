@@ -84,6 +84,7 @@ def verify(rules, cand: Candidate, *, known_min: float = KNOWN_MIN) -> Evidence:
     if cert:   # 合成手の回帰証明書を再生して、段1（ループ成立）の証拠にする。手の登録は使わない。段2は下の ruler で別に測る
         if not step("stage1_cert", _check_cert(rules, ls, cert, measured), measured.get("stage1_cert", {}).get("detail", "")):
             return done(False)
+    cert_win = _stage2_cert(rules, ls, cert, cand, measured) if cert else False
     rows = [run_one(rules, ls, s, max_turn=cand.max_turn, budget=cand.budget) for s in cand.seeds]
     n = len(rows)
     vias: dict[str, int] = {}
@@ -98,6 +99,9 @@ def verify(rules, cand: Candidate, *, known_min: float = KNOWN_MIN) -> Evidence:
                      "via": vias, "win_turns": turns, "threshold": known_min,
                      "rows": [{k: r[k] for k in ("seed", "start", "stage1", "stage2", "via", "win_turn")} for r in rows]})
     ok = n > 0 and not errs and s2 / n >= known_min
+    if cert and measured.get("stage2_cert"):
+        step("stage2_cert", cert_win, measured["stage2_cert"]["detail"])
+        ok = ok or cert_win   # 証明書の周の後から勝てるなら、段2は通る（ruler の探索がループに入れない分を補う）。ruler の値は別に残す
     if not step("ruler", ok, f"段1 {s1}/{n}・段2 {s2}/{n}（基準 {known_min}）勝ち方 {vias}" + (f"、対局の失敗 seed {errs}" if errs else "")):
         return done(False)
     measured["macros"] = [m for m in (_macro_steps(rules, ls, r["seed"], cand) for r in rows if r["stage2"] and r["win_turn"] == 1)
@@ -126,6 +130,51 @@ def _check_cert(rules, ls, cert: dict, measured: dict) -> bool:
               else f"証明書を再生できない（{r['laps']} 周で止まる）{r.get('error', '')}")
     measured["stage1_cert"] = {"ok": r["ok"], "laps": r["laps"], "deltas": r["deltas"], "origin": cert.get("origin"), "detail": detail}
     return r["ok"]
+
+
+WIN_KINDS = ("effect", "state", "deck_out", "loop_deck_out", "lock")
+
+
+def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool:
+    """段2: 証明書の周を n 周ぶん再生した局面（n = 1..周回数）から、通常の探索で自分の勝ちまで届くかを測る（手の登録は使わない）。
+    勝ちに数えるのは、効果・特殊勝利・相手の山札切れ・ロック。殴り勝ちと、自分の山札切れでの負けは数えない。
+    ループは任意回数回せるので、どの周回数からでも勝ちに届けば段2とする。結果は measured['stage2_cert']（ruler の段2とは別の欄）。"""
+    from ..play_api import play_cheat as play_game
+    from ..search import compose as C, macro
+    from .lockcheck import lock_probe
+    origin_key = f"attack:{cert['origin']}:player"
+    rows, best = [], None
+    try:
+        e = le.build(rules, ls, int(cert.get("seed", 1)))
+        while (d := e.advance())["kind"] != "attack":
+            ks = [o["key"] for o in d["options"]]
+            e.answer([ks.index("pass") if "pass" in ks else 0])
+        cur = e
+        was = macro._ENABLED
+        macro.enable(False)
+        try:
+            for lap, keys in enumerate(cert.get("moves", []), 1):
+                r = C.replay(cur, origin_key, [tuple(k) for k in keys])
+                if r is None or r[1] != "attack":
+                    break
+                cur = r[0]
+                res, _ = play_game(rules, le.deck_of(ls), [], int(cert.get("seed", 1)), first_player=0, max_turn=cand.max_turn,
+                                   budget=le.measure_budget(ls, cand.budget), start=cur.clone(), lock_judge=lock_probe)
+                win = res.kind in WIN_KINDS and res.lost != "deck_out" and not res.error
+                rows.append({"laps": lap, "kind": res.kind, "turn": res.kill_turn, "win": bool(win), "lost": res.lost, "error": res.error})
+                if win and best is None:
+                    best = rows[-1]
+        finally:
+            macro._ENABLED = was
+    except Exception as ex:   # noqa: BLE001
+        rows.append({"error": f"{type(ex).__name__}: {ex}"[:200], "win": False})
+    beats = [r["laps"] for r in rows if r.get("kind") == "direct_attack" and r.get("lost") != "deck_out"]
+    detail = (f"証明書の {best['laps']} 周の後から {best['kind']} で勝ち（ターン {best['turn']}）" if best
+              else f"証明書の周の後から勝てない（{[(r.get('laps'), r.get('kind')) for r in rows]}）")
+    if not best and beats:
+        detail += f"。殴り勝ちは周回数 {beats} で出るが、ループ勝ちに数えない（別欄 beat_laps。相手が弱い設定では周回なしでも殴れる）"
+    measured["stage2_cert"] = {"ok": best is not None, "rows": rows, "beat_laps": beats, "detail": detail}
+    return best is not None
 
 
 def _macro_steps(rules, ls, seed: int, cand: Candidate) -> dict:
