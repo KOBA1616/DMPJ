@@ -41,9 +41,20 @@ def pick_wins(rules, gains: dict, core_ids, *, top: int = 3, idx=None, wins=None
 
 
 def run_stage2(rules, *, id: str, name: str, core: list[dict], origin: str, bz=(), graveyard=(), hand=(), top: int = 3,
-               max_turn: int = 4, path=registry.PATH, root=Z.REPO, log=print, **kw) -> list[dict]:
+               max_turn: int = 4, minimize: bool = True, path=registry.PATH, root=Z.REPO, log=print, **kw) -> list[dict]:
     """証明書を作り、その蓄積で引いた勝ち手段ごとに候補を作って登録する。戻り: 各候補 {win, name, cert, ev, row}。"""
     entry, _ = Z.S.build_entry(rules, id=id, name=name, core=core, bz=bz, graveyard=graveyard, hand=hand, root=root)
+    if minimize:   # 入口はループの最小パーツだけ（フィニッシュは段2。2026-11-14 ユーザー定義）。縮約した最小盤面 M を入口にする
+        from ..base.loopspec import LoopSpec
+        from . import minboard as MB
+        ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
+        mb = MB.minimal_board(rules, MB.board_spec(ls, 1), f"attack:{origin}:player", name=id, max_nodes=800)
+        p0 = mb.spec["p0"]
+        bz, hand = list(p0.get("bz", [])), list(p0.get("hand", []))
+        fill = mb.loopspec.source["filler"]
+        graveyard = [c for c in p0.get("graveyard", []) if c != fill]   # 任意枠の filler は入口に置かない（枚数条件は loopspec 側）
+        log(f"最小盤面 M: bz {bz} 墓地 {graveyard}（必要な部品 {dict(mb.gy_required)}、任意枠 {mb.gy_any}）")
+        entry, _ = Z.S.build_entry(rules, id=id, name=name, core=core, bz=bz, graveyard=graveyard, hand=hand, root=root)
     cert = Z.make_certificate(rules, origin=origin, bz=bz, graveyard=graveyard, hand=hand, entry_json=entry, root=root)
     gains = loop_gains(cert)
     log(f"証明書 {cert['kind']} {cert['laps']}周 蓄積 {gains}")

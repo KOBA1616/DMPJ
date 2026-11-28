@@ -169,13 +169,25 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
             macro._ENABLED = was
     except Exception as ex:   # noqa: BLE001
         rows.append({"error": f"{type(ex).__name__}: {ex}"[:200], "win": False})
+    base_win = bool(rows and rows[0].get("laps") == 0 and rows[0].get("win"))   # 0周でも同じ勝ち方で勝てるなら、ループの寄与は無い
+    if base_win:
+        best = None
+    entry_turn = None
+    try:   # 入口の盤面が揃うまでの速さ（静的な見積り）。総ターンの目安 = 入口 + 入口後の勝ちのターン − 1
+        from . import speed_bound as SB
+        entry_turn = SB.static_bound(rules, sorted(cand.core_ids("loop")))["turn"] if cand.core else None
+    except Exception:   # noqa: BLE001
+        entry_turn = None
     beats = [r["laps"] for r in rows if r.get("kind") == "direct_attack" and r.get("lost") != "deck_out"]
-    detail = (f"証明書の {best['laps']} 周の後から {best['kind']} で勝ち（ターン {best['turn']}）" if best
+    est = (entry_turn + best["turn"] - 1) if best and entry_turn and best.get("turn") else None
+    detail = (f"証明書の {best['laps']} 周の後から {best['kind']} で勝ち（入口後のターン {best['turn']}、入口 {entry_turn}、総ターンの目安 {est}。0周は勝てない）" if best
+              else f"0周でも {rows[0]['kind']} で勝てるのでループの寄与は無い" if base_win
               else f"証明書の周の後から勝てない（{[(r.get('laps'), r.get('kind')) for r in rows]}）")
     if not best and beats:
         detail += f"。殴り勝ちは周回数 {beats} で出るが、ループ勝ちに数えない（別欄 beat_laps）" + (
             "。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）" if 0 in beats else "")
-    measured["stage2_cert"] = {"ok": best is not None, "rows": rows, "beat_laps": beats, "detail": detail}
+    measured["stage2_cert"] = {"ok": best is not None, "rows": rows, "beat_laps": beats, "base_win": base_win,
+                              "entry_turn": entry_turn, "est_turn": est, "detail": detail}
     return best is not None
 
 
