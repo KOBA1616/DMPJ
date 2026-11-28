@@ -185,7 +185,6 @@ def test_06a_cip_destroy_and_draw(rules):
     assert len(e.zlist("hand", 0)) == seen["h"] + 1   # 06a が離れて -1、ドロー +2
 
 
-@pytest.mark.xfail(reason="pilot274 と同じ 112.2b（有色のコスト0でも文明数ぶんタップ）対 第292弾（実効0=支払いなし）の競合。koba の判断待ち", strict=False)
 def test_06a_declaration_discount_and_cast_draw(rules):
     e = build(rules, {"p0": {"bz": ["dm23rp4x-06a"], "hand": ["dm23rp1-036"],
                              "mana": ["T030"] * 4},
@@ -206,10 +205,10 @@ def test_06a_declaration_discount_and_cast_draw(rules):
     _run(e, plays={0: ["play:dm23rp1-036"]}, yes=[True, True], on_decision=hook,
          stop=lambda: seen.get("cast_may") and "dm23rp1-036" in _defns(e, "graveyard", 0))
     assert seen["before"] == 2                                 # 宣言前はコスト2
-    # 宣言の modify で pay_cost は 0（-4、下限0）。支払いの組は、コスト0でも
-    # 文明ぶんのマナをタップさせるエンジンの既存規則により1枚が残る。
+    # 宣言の modify で pay_cost は 0（-4、下限0）。実効コスト0なので支払いなし
+    # （koba 決定 2026-11-28: 第292弾を優先。文明数ぶんのタップはしない）。
     assert seen["pay_cost"] == 0
-    assert min(len(c) for c in seen["combos"]) == 1
+    assert min(len(c) for c in seen["combos"]) == 0
     assert seen.get("cast_may")                                # 唱えた時ドローの may が出た
     assert len(e.zlist("hand", 0)) == seen["h"]                # 呪文 -1＋ドロー +1
 
