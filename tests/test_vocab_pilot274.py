@@ -134,10 +134,10 @@ def test_floor_zero_free_summon(rules):
     assert _tapped_mana(e) == []
 
 
-@__import__("pytest").mark.xfail(reason="112.2b（文明数の支払い優先）と第292弾の実効コスト0=支払いなし が競合。docs/vocab-pilot.md 3522 行。どちらの読みを採るか koba の判断待ち", strict=False)
 def test_floor_zero_colored_pays_civ_count(rules):
-    # 有色（水）・コスト5 − 進化元コスト5 = 0 まで軽減されるが、支払いは
-    # 112.2b（コストが文明数を下回れば文明の支払いを優先）で文明数ぶんの1枚になる
+    # 有色（水）・コスト5 − 進化元コスト5 = 0 まで軽減されると、実効コスト0なので支払いなし
+    # （koba 決定 2026-11-28: 第292弾の「実効コスト0なら支払いなし」を優先し、文明数ぶんのタップはしない。
+    #  実効コストが1以上で文明数を下回る場合は 112.2b どおり文明の支払いが優先される）
     e = setup(rules, {"hand": ["T771"], "bz": ["T772"],
                       "mana": ["T010"] * 3}, {})
     top = e.zlist("hand", 0)[0]
@@ -146,7 +146,7 @@ def test_floor_zero_colored_pays_civ_count(rules):
     ok = _settle(e, lambda: e.s.cards[top].zone == "bz", drive)
     assert ok and st["played"]
     assert e.s.cards[top].under == [base]
-    assert len(_tapped_mana(e)) == 1
+    assert _tapped_mana(e) == []
 
 
 def _main_playable(e, key):
