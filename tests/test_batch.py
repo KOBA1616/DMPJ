@@ -30,7 +30,7 @@ def rules():
 
 @pytest.fixture(scope="module")
 def deck():
-    return load_deck("data/decks/saga.yaml")
+    return load_deck("data/decks/saga_legacy.yaml")
 
 
 def _driven_first(rules, deck, seed, first):
