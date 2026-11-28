@@ -1594,7 +1594,12 @@ def h_play(eng, t):
         t["climb_done"] = True
     ch0 = eng.chars(cid, face)
     flag = f"last_play_creature:{p}"
-    cyc = "cyclone" in ch0["keywords"] and bool(s.turn_counters.get(flag))   # サイクロン: 唱える直前に召喚していたか（直前の実行が召喚）
+    cyc = False
+    if "cyclone" in ch0["keywords"]:   # サイクロン: 唱える直前に召喚していたか（直前の実行が召喚）。支払いのタップのイベント化（第436弾）で再入するので、判定はこの実行につき1回（サイクロンの札だけ状態に残す）
+        ckey = f"cyc_play:{p}:{cid}:{t.get('gen', 0)}"
+        if ckey not in s.turn_counters:
+            s.turn_counters[ckey] = int(bool(s.turn_counters.get(flag)))
+        cyc = bool(s.turn_counters[ckey])
     s.turn_counters[flag] = int(d.is_creature())
     if ch0["opt_reduce"] and not t["free"] and not t.get("reduce_done"):    # B・A・D / J・O・E: 減らして実行するか選ぶ
         ans, dd = eng.ask(t, p, "choose_cards", [{"key": "reduce"}, {"key": "normal"}], 1, 1)
