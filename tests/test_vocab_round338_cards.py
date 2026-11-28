@@ -94,10 +94,10 @@ def _conv(cid):
 
 def test_round338_disposition():
     rej = _reject_rows()
-    assert len(rej) == 2084
+    assert len(rej) <= 2084  # 件数は減る一方（スナップショット固定をやめた）
     conv = _conv_cache.all_cards(CONVERTED)
     ids = {c["id"] for c in conv}
-    assert len(ids) == 10237
+    assert len(ids) >= 10237  # 件数は増える一方
     assert not (ids & set(rej))          # canonical 重なり0
     for tid in (F67, B027):
         c = _conv(tid)

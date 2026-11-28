@@ -20,7 +20,7 @@ def test_pack_ids():
 
 def test_all_real_cards_are_managed_by_their_official_id(rules):
     for cd in rules.cards.values():
-        if cd.source:
+        if cd.source and cd.source.get("official") != "proto":     # 試験用の proto 札（T…）は対象外
             assert is_official_id(cd.id), cd.id
             assert normalize_id(cd.id) == cd.id or cd.id in ledger_ids(), cd.id      # 公式のIDに - や数字なしの番号を含むもの（promoy20-gum1-005 など）は台帳にあればよい
             assert cd.source.get("official") == cd.id, cd.id

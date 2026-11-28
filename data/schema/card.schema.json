@@ -165,6 +165,7 @@
       "crossed_ge": {},
       "crossed_le": {},
       "crossed_name": {},
+      "entered_from": {},
       "entered_this_turn": {},
       "evo_source_of": {},
       "evolution": {},
@@ -188,6 +189,7 @@
       "not_name": {},
       "not_race_has": {},
       "not_types": {},
+      "owner": {},
       "partner": {},
       "power_ge": {},
       "power_le": {},
@@ -362,11 +364,27 @@
        "up",
        "down"
       ]
+     },
+     "side": {
+      "enum": [
+       "left",
+       "center",
+       "right"
+      ]
      }
     },
-    "required": [
-     "name",
-     "pos"
+    "anyOf": [
+     {
+      "required": [
+       "name",
+       "pos"
+      ]
+     },
+     {
+      "required": [
+       "side"
+      ]
+     }
     ],
     "additionalProperties": false
    }
@@ -547,6 +565,7 @@
         "crossed_ge": {},
         "crossed_le": {},
         "crossed_name": {},
+        "entered_from": {},
         "entered_this_turn": {},
         "evo_source_of": {},
         "evolution": {},
@@ -570,6 +589,7 @@
         "not_name": {},
         "not_race_has": {},
         "not_types": {},
+        "owner": {},
         "partner": {},
         "power_ge": {},
         "power_le": {},
@@ -744,11 +764,27 @@
          "up",
          "down"
         ]
+       },
+       "side": {
+        "enum": [
+         "left",
+         "center",
+         "right"
+        ]
        }
       },
-      "required": [
-       "name",
-       "pos"
+      "anyOf": [
+       {
+        "required": [
+         "name",
+         "pos"
+        ]
+       },
+       {
+        "required": [
+         "side"
+        ]
+       }
       ],
       "additionalProperties": false
      }
@@ -2543,6 +2579,7 @@
     "crossed_ge": {},
     "crossed_le": {},
     "crossed_name": {},
+    "entered_from": {},
     "entered_this_turn": {},
     "evo_source_of": {},
     "evolution": {},
@@ -3275,6 +3312,18 @@
          "other": {
           "$ref": "#/$defs/filter"
          },
+         "only": {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         },
          "once": {
           "type": "boolean"
          },
@@ -3389,6 +3438,18 @@
          },
          "other": {
           "$ref": "#/$defs/filter"
+         },
+         "only": {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
          },
          "once": {
           "type": "boolean"

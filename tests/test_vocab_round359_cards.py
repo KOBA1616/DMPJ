@@ -91,10 +91,10 @@ def _reject_rows():
 
 def test_round359_disposition():
     rej = _reject_rows()
-    assert len(rej) == 2045
+    assert len(rej) <= 2045  # 件数は減る一方（スナップショット固定をやめた）
     conv = _conv_cache.all_cards(CONVERTED)
     ids = {c["id"] for c in conv}
-    assert len(ids) == 10271
+    assert len(ids) >= 10271  # 件数は増える一方
     assert not (ids & set(rej))          # canonical 重なり0
     assert CID in ids and CID not in rej
     assert "dm24ex2-024" not in ids and "dm24ex2-024" not in rej

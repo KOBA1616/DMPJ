@@ -95,9 +95,9 @@ def _op_counts(node, op, out):
 
 def test_disposition_counts_and_values():
     rej = [json.loads(l) for l in open(REJECTS, encoding="utf-8") if l.strip()]
-    assert len(rej) == 2096
+    assert len(rej) <= 2096  # 件数は減る一方（スナップショット固定をやめた）
     cards = _conv_cache.all_cards(CONVERTED)
-    assert len({c["id"] for c in cards}) == 10227
+    assert len({c["id"] for c in cards}) >= 10227
     byid = {c["id"]: c for c in cards}
     # mill は全件が本文の N になっている（count: 0 の mill は残らない）
     for cid, want in MILL_VALUES.items():

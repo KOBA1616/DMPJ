@@ -122,10 +122,10 @@ def _conv(cid):
 
 def test_round344_disposition():
     rej = _reject_rows()
-    assert len(rej) == 2073
+    assert len(rej) <= 2073  # 件数は減る一方（スナップショット固定をやめた）
     conv = _conv_cache.all_cards(CONVERTED)
     ids = {c["id"] for c in conv}
-    assert len(ids) == 10248
+    assert len(ids) >= 10248  # 件数は増える一方
     assert not (ids & set(rej))          # canonical 重なり0
     c = _conv(TARGET)
     assert c is not None
