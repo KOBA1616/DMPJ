@@ -153,16 +153,17 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
         was = macro._ENABLED
         macro.enable(False)
         try:
-            for lap, keys in enumerate(cert.get("moves", []), 1):
-                r = C.replay(cur, origin_key, [tuple(k) for k in keys])
-                if r is None or r[1] != "attack":
-                    break
-                cur = r[0]
+            for lap, keys in enumerate([None] + list(cert.get("moves", []))):   # lap 0 = ループなし（入口のまま）。周回の価値を測る基準
+                if keys is not None:
+                    r = C.replay(cur, origin_key, [tuple(k) for k in keys])
+                    if r is None or r[1] != "attack":
+                        break
+                    cur = r[0]
                 res, _ = play_game(rules, le.deck_of(ls), [], int(cert.get("seed", 1)), first_player=0, max_turn=cand.max_turn,
                                    budget=le.measure_budget(ls, cand.budget), start=cur.clone(), lock_judge=lock_probe)
                 win = res.kind in WIN_KINDS and res.lost != "deck_out" and not res.error
                 rows.append({"laps": lap, "kind": res.kind, "turn": res.kill_turn, "win": bool(win), "lost": res.lost, "error": res.error})
-                if win and best is None:
+                if win and best is None and lap > 0:
                     best = rows[-1]
         finally:
             macro._ENABLED = was
@@ -172,7 +173,8 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
     detail = (f"証明書の {best['laps']} 周の後から {best['kind']} で勝ち（ターン {best['turn']}）" if best
               else f"証明書の周の後から勝てない（{[(r.get('laps'), r.get('kind')) for r in rows]}）")
     if not best and beats:
-        detail += f"。殴り勝ちは周回数 {beats} で出るが、ループ勝ちに数えない（別欄 beat_laps。相手が弱い設定では周回なしでも殴れる）"
+        detail += f"。殴り勝ちは周回数 {beats} で出るが、ループ勝ちに数えない（別欄 beat_laps）" + (
+            "。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）" if 0 in beats else "")
     measured["stage2_cert"] = {"ok": best is not None, "rows": rows, "beat_laps": beats, "detail": detail}
     return best is not None
 

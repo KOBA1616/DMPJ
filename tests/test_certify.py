@@ -79,5 +79,5 @@ def test_stage2_cert_replays_laps_then_searches(tmp_path, monkeypatch):
     finally:   # 入口とデッキは repo 直下の data/ に作られるので消す
         (Z.REPO / entry).unlink(missing_ok=True)
         (Z.REPO / "data/decks/auto/t_cert5.yaml").unlink(missing_ok=True)
-    assert [r["laps"] for r in m["stage2_cert"]["rows"]] == list(range(1, len(cert["moves"]) + 1))
+    assert [r["laps"] for r in m["stage2_cert"]["rows"]] == list(range(0, len(cert["moves"]) + 1))   # 0 はループなし
     assert m["stage2_cert"]["beat_laps"]
