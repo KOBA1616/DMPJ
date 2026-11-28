@@ -51,16 +51,6 @@
   },
   {
    "match": {
-    "name": "dm25rp4-066"
-   },
-   "n": 1,
-   "op": ">=",
-   "owner": 0,
-   "zone": "graveyard",
-   "zones": []
-  },
-  {
-   "match": {
     "name": "dm26ex2-pr004"
    },
    "n": 1,
@@ -84,8 +74,7 @@
      "dm25sd1-003"
     ],
     "graveyard": [
-     "dm26ex2-pr004",
-     "dm25rp4-066"
+     "dm26ex2-pr004"
     ],
     "hand": [
      "dm01-090",

@@ -46,12 +46,13 @@ def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max
             ok = False
             try:
                 e = sc.build(rules, spec)
-                while (d := e.advance()) is not None and d["kind"] != "attack":
+                # 起点（攻撃・踏み倒しの使用など origin_key）が選べる選択点まで、パスで進める
+                while (d := e.advance()) is not None and not (d["player"] == me and origin_key in [o["key"] for o in d["options"]]):
                     if e.s.result or d["player"] != me:
                         break
                     ks = [o["key"] for o in d["options"]]
                     e.answer([ks.index("pass") if "pass" in ks else 0])
-                if d is not None and d["kind"] == "attack" and origin_key in [o["key"] for o in d["options"]]:
+                if d is not None and d["player"] == me and origin_key in [o["key"] for o in d["options"]]:
                     ok = C.find_loop(e, origin_key, player=me, laps_max=laps_max, max_nodes=max_nodes,
                                      tries=tries)["kind"] in kinds
             except (KeyError, StopIteration, ValueError):
