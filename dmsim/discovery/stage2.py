@@ -40,6 +40,15 @@ def pick_wins(rules, gains: dict, core_ids, *, top: int = 3, idx=None, wins=None
     return out[:top]
 
 
+def win_cores(rules, core: list[dict], cert: dict, *, top: int = 3, **kw) -> list[tuple[dict, list[dict]]]:
+    """証明書の蓄積で引いた勝ち手段ごとの [(当たり, part: win を足した中核)]。蓄積が読めない（zone_deltas が無い・全部0）なら空。"""
+    gains = loop_gains(cert)
+    if not gains:
+        return []
+    return [(h, core + [{"id": h["id"], "role": "勝ち手段（段2の自動選択）: " + "、".join(h["why"]), "part": "win"}])
+            for h in pick_wins(rules, gains, [c["id"] for c in core], top=top, **kw)]
+
+
 def run_stage2(rules, *, id: str, name: str, core: list[dict], origin: str, bz=(), graveyard=(), hand=(), top: int = 3,
                max_turn: int = 4, minimize: bool = True, path=registry.PATH, root=Z.REPO, log=print, **kw) -> list[dict]:
     """証明書を作り、その蓄積で引いた勝ち手段ごとに候補を作って登録する。戻り: 各候補 {win, name, cert, ev, row}。"""

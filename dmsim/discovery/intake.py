@@ -73,12 +73,12 @@ def stage_of(rep: dict) -> tuple[bool, bool]:
     return rep["stage"] in ("certified", "registered"), bool(ev is not None and ev.passed)
 
 
-def _find(rules, r, bases, layouts, kw):
+def _find(rules, r, bases, layouts, kw, wins=0):
     """1行ぶんの探索（登録簿へは書かない。並列の子で回す）。段1に届いた最初の置き方で打ち切る。"""
     rec = {"cards": sorted(cards_of(r)), "stage": "none", "layout": None, "loop": False, "passed": False}
     for name in layouts:
         try:
-            cand = candidate_of(rules, r, bases=bases, layout=name)
+            cand = {**candidate_of(rules, r, bases=bases, layout=name), "wins": wins}
             try:
                 rep = run_candidate(rules, cand, submit=False, **kw)
                 rec["shrunk"] = True
@@ -96,10 +96,43 @@ def _find(rules, r, bases, layouts, kw):
     return rec
 
 
+def _find_verify(rules, r, bases, layouts, kw, mana, wins=0):
+    """探索に加えて、入口局面の作成と検証（verify、重い）まで子で回す。登録簿へは書かない。"""
+    from ..eval.verify import verify
+    rec = _find(rules, r, bases, layouts, kw, wins)
+    cand, cert, mn = rec.pop("_cand", None), rec.pop("_cert", None), rec.pop("_minimal", None)
+    if cand is None:
+        return rec, [], None
+    board = mn["board"] if mn else {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
+    from .stage2 import win_cores
+    note = (cand.get("note", "") + " " + Z.certificate_note(cert)).strip()
+    variants = [(cand["id"], cand["name"], cand["core"], None)]
+    if cand.get("wins"):   # 勝ちに変換する手が最小盤面に無い組へ、蓄積から勝ち手段を引いて part: win で足した候補も測る（#568）
+        try:
+            variants += [(f"{cand['id']}_w{n}", f"{cand['name']} + {h['name']}", core2, h["id"])
+                         for n, (h, core2) in enumerate(win_cores(rules, cand["core"], cert, top=cand["wins"]), 1)]
+        except Exception as ex:   # noqa: BLE001
+            rec["win_error"] = f"{type(ex).__name__}: {ex}"[:200]
+    done = []
+    for vid, vname, vcore, win in variants:
+        try:
+            entry, _ = S.build_entry(rules, id=vid, name=vname, core=vcore, mana=mana, note=note, **board)
+            c = S.make_candidate(rules, id=vid, name=vname, core=vcore, entry=entry, note=note, certificate=cert)
+            ev = verify(rules, c)
+            v = {"id": vid, "win": win, "passed": bool(ev.passed), "failed_at": ev.failed_at(),
+                 "detail": next((x.get("detail") for x in ev.checks if not x["ok"]), None)}
+        except Exception as ex:   # noqa: BLE001
+            v, c, ev = {"id": vid, "win": win, "passed": False, "error": f"{type(ex).__name__}: {ex}"[:200]}, None, None
+        done.append((v, c, ev))
+    rec.update(stage="registered", passed=any(v["passed"] for v, _, _ in done), variants=[v for v, _, _ in done],
+               failed_at=done[0][0].get("failed_at"), detail=done[0][0].get("detail"))
+    return rec, [(c, ev) for _, c, ev in done if c is not None], None
+
+
 def run_rows(rules, rows: list[dict], *, bases: dict | None = None, layouts=("cycle",), log=None, workers: int | None = None,
-             path=registry.PATH, root: Path = REPO, mana: int = 5, **kw) -> dict:
-    """行をまとめて流して数字を出す。探索（起点取得→find_loop→縮約→証明書）は行ごとに独立なので並列（base/parallel）、
-    登録簿への書き込み（verify.register）は親で1件ずつ。同じ札の組は1回だけ。layouts の各置き方を順に試し、
+             path=registry.PATH, mana: int = 5, purpose: str = "eval", wins: int = 0, **kw) -> dict:
+    """行をまとめて流して数字を出す。探索（起点取得→find_loop→縮約→証明書）と検証（verify）は行ごとに独立なので並列
+    （base/parallel）、登録簿への書き込み（registry.record）は親で1件ずつ。同じ札の組は1回だけ。layouts の各置き方を順に試し、
     最初に段1へ届いた置き方で打ち切る。戻り: {n, loops, passed, errors, rows}。kw は find 設定等（run_candidate の find）。"""
     uniq, seen = [], set()
     for r in rows:
@@ -107,23 +140,14 @@ def run_rows(rules, rows: list[dict], *, bases: dict | None = None, layouts=("cy
         if k not in seen:
             seen.add(k)
             uniq.append(r)
-    out = map_ordered(lambda r: _find(rules, r, bases, layouts, kw), uniq, workers)
-    for rec in out:
-        cand = rec.pop("_cand", None)
-        cert, mn = rec.pop("_cert", None), rec.pop("_minimal", None)
-        if cand is None:
-            if log:
-                log(rec)
-            continue
-        board = mn["board"] if mn else {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
-        try:
-            ev, _row = S.submit_board(rules, id=cand["id"], name=cand["name"], core=cand["core"], mana=mana,
-                                      note=(cand.get("note", "") + " " + Z.certificate_note(cert)).strip(), path=path, root=root, **board)
-            rec.update(stage="registered", passed=bool(ev.passed), failed_at=ev.failed_at(),
-                       detail=next((c.get('detail') for c in ev.checks if not c['ok']), None))
-        except Exception as ex:   # noqa: BLE001
-            rec.update(error=f"{type(ex).__name__}: {ex}"[:200])
+    res = map_ordered(lambda r: _find_verify(rules, r, bases, layouts, kw, mana, wins), uniq, workers)
+    out = []
+    for rec, cs, _ in res:
+        for c, ev in cs or []:
+            registry.record(c, ev, path=path, purpose=purpose)
+        out.append(rec)
         if log:
             log(rec)
     return {"n": len(out), "loops": sum(1 for x in out if x["loop"]), "passed": sum(1 for x in out if x["passed"]),
+            "wins_passed": sum(1 for x in out for v in x.get("variants", []) if v["win"] and v["passed"]),
             "errors": sum(1 for x in out if x.get("error")), "rows": out}

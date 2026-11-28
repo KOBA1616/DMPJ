@@ -63,17 +63,21 @@ def build_entry(rules, *, id: str, name: str, core: list[dict], bz=(), graveyard
     return str(ep.relative_to(root)), str(dp.relative_to(root))
 
 
-def submit_entry(rules, *, id: str, name: str, core: list[dict], entry: str, win: str = "effect", split: str = "discovered",
-                 types=("loop",), procedure=(), note: str = "", seeds=range(1, 9), max_turn: int = 2, budget: int = 1500,
-                 certificate: dict | None = None, purpose: str = "eval", path=registry.PATH):
-    """作り済みの入口局面（entry = リポジトリ相対のパス）から候補を作って検証に流す。(Evidence, 登録簿の行) を返す。
-    候補の組み立て（核の札の名前の補完・各欄）はここだけ。盤面から作る submit_board も、部品探索（hunt_pipeline）もここを通る。"""
-    from ..eval.verify import register
-    cand = registry.Candidate(
+def make_candidate(rules, *, id: str, name: str, core: list[dict], entry: str, win: str = "effect", split: str = "discovered",
+                   types=("loop",), procedure=(), note: str = "", seeds=range(1, 9), max_turn: int = 2, budget: int = 1500,
+                   certificate: dict | None = None) -> registry.Candidate:
+    """候補の組み立て（核の札の名前の補完・各欄）はここだけ。submit_entry、盤面から作る submit_board、部品探索（hunt_pipeline）、
+    取り込み（intake、検証を並列にするため組み立てと登録を分ける）がここを通る。"""
+    return registry.Candidate(
         id=id, name=name, split=split, types=list(types), win=win, entry=entry, procedure=list(procedure), seeds=list(seeds),
         max_turn=max_turn, budget=budget, note=note, certificate=certificate,
         core=[{"id": c["id"], "name": rules.cards[c["id"]].name, "role": c.get("role", "部品"), "part": c.get("part", "loop")} for c in core])
-    return register(rules, cand, purpose=purpose, path=path)
+
+
+def submit_entry(rules, *, purpose: str = "eval", path=registry.PATH, **kw):
+    """作り済みの入口局面（entry = リポジトリ相対のパス）から候補を作って検証に流す。(Evidence, 登録簿の行) を返す。"""
+    from ..eval.verify import register
+    return register(rules, make_candidate(rules, **kw), purpose=purpose, path=path)
 
 
 def submit_board(rules, *, id: str, name: str, core: list[dict], bz=(), graveyard=(), hand=(), mana: int = 5, win: str = "effect",
