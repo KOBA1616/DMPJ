@@ -12,9 +12,14 @@ from __future__ import annotations
 
 import hashlib
 from collections import Counter
+from pathlib import Path
 
+from ..base import registry
+from ..base.parallel import map_ordered
+from . import certify as Z
+from . import submit as S
 from . import triples as X
-from .pipeline import run_candidate
+from .pipeline import REPO, run_candidate
 
 
 def cards_of(row: dict) -> list[str]:
@@ -68,37 +73,57 @@ def stage_of(rep: dict) -> tuple[bool, bool]:
     return rep["stage"] in ("certified", "registered"), bool(ev is not None and ev.passed)
 
 
-def run_rows(rules, rows: list[dict], *, bases: dict | None = None, layouts=("cycle",), log=None, **kw) -> dict:
-    """行をまとめて流して数字を出す。layouts の各置き方を試し、同じ札の組は最初に段1へ届いた置き方で打ち切る。
-    戻り: {n, loops, passed, rows: [{id, cards, layout, stage, origin, passed, error?}]}。kw は run_candidate へ。"""
-    out = []
-    seen = set()
-    for r in rows:
-        ids = tuple(sorted(cards_of(r)))
-        if ids in seen:
-            continue
-        seen.add(ids)
-        rec = {"cards": list(ids), "stage": "none", "layout": None}
-        for name in layouts:
+def _find(rules, r, bases, layouts, kw):
+    """1行ぶんの探索（登録簿へは書かない。並列の子で回す）。段1に届いた最初の置き方で打ち切る。"""
+    rec = {"cards": sorted(cards_of(r)), "stage": "none", "layout": None, "loop": False, "passed": False}
+    for name in layouts:
+        try:
+            cand = candidate_of(rules, r, bases=bases, layout=name)
             try:
-                cand = candidate_of(rules, r, bases=bases, layout=name)
-                try:
-                    rep = run_candidate(rules, cand, **kw)
-                    rec["shrunk"] = True
-                except AssertionError:   # 縮約が元の盤面で再現できない: 縮約なしで証明書までは作る
-                    rep = run_candidate(rules, cand, **{**kw, "shrink": False})
-                    rec["shrunk"] = False
-            except Exception as ex:   # noqa: BLE001  1件の失敗で全体を止めない
-                rec.update(error=f"{type(ex).__name__}: {ex}"[:200], layout=name)
-                continue
-            s1, s2 = stage_of(rep)
-            rec.update(id=cand["id"], layout=name, stage=rep["stage"], origin=rep["origin"], loop=s1, passed=s2,
-                       failed_at=(rep['evidence'].failed_at() if rep.get('evidence') is not None else None))
-            rec.pop("error", None)
-            if s1:
-                break
-        out.append(rec)
+                rep = run_candidate(rules, cand, submit=False, **kw)
+                rec["shrunk"] = True
+            except AssertionError:   # 縮約が元の盤面で再現できない: 縮約なしで証明書までは作る
+                rep = run_candidate(rules, cand, submit=False, **{**kw, "shrink": False})
+                rec["shrunk"] = False
+        except Exception as ex:   # noqa: BLE001  1件の失敗で全体を止めない
+            rec.update(error=f"{type(ex).__name__}: {ex}"[:200], layout=name)
+            continue
+        rec.pop("error", None)
+        rec.update(id=cand["id"], layout=name, stage=rep["stage"], origin=rep["origin"], loop=rep["stage"] == "certified")
+        if rec["loop"]:
+            rec["_cand"], rec["_cert"], rec["_minimal"] = cand, rep["certificate"], rep["minimal"]
+            break
+    return rec
+
+
+def run_rows(rules, rows: list[dict], *, bases: dict | None = None, layouts=("cycle",), log=None, workers: int | None = None,
+             path=registry.PATH, root: Path = REPO, mana: int = 5, **kw) -> dict:
+    """行をまとめて流して数字を出す。探索（起点取得→find_loop→縮約→証明書）は行ごとに独立なので並列（base/parallel）、
+    登録簿への書き込み（verify.register）は親で1件ずつ。同じ札の組は1回だけ。layouts の各置き方を順に試し、
+    最初に段1へ届いた置き方で打ち切る。戻り: {n, loops, passed, errors, rows}。kw は find 設定等（run_candidate の find）。"""
+    uniq, seen = [], set()
+    for r in rows:
+        k = tuple(sorted(cards_of(r)))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(r)
+    out = map_ordered(lambda r: _find(rules, r, bases, layouts, kw), uniq, workers)
+    for rec in out:
+        cand = rec.pop("_cand", None)
+        cert, mn = rec.pop("_cert", None), rec.pop("_minimal", None)
+        if cand is None:
+            if log:
+                log(rec)
+            continue
+        board = mn["board"] if mn else {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
+        try:
+            ev, _row = S.submit_board(rules, id=cand["id"], name=cand["name"], core=cand["core"], mana=mana,
+                                      note=(cand.get("note", "") + " " + Z.certificate_note(cert)).strip(), path=path, root=root, **board)
+            rec.update(stage="registered", passed=bool(ev.passed), failed_at=ev.failed_at(),
+                       detail=next((c.get('detail') for c in ev.checks if not c['ok']), None))
+        except Exception as ex:   # noqa: BLE001
+            rec.update(error=f"{type(ex).__name__}: {ex}"[:200])
         if log:
             log(rec)
-    return {"n": len(out), "loops": sum(1 for x in out if x.get("loop")), "passed": sum(1 for x in out if x.get("passed")),
+    return {"n": len(out), "loops": sum(1 for x in out if x["loop"]), "passed": sum(1 for x in out if x["passed"]),
             "errors": sum(1 for x in out if x.get("error")), "rows": out}

@@ -1,6 +1,6 @@
 """発見側の出力（JSON/YAML）を run_candidate へまとめて流し、段1・段2の数を出す（手で1回流す用）。
 使い方: python tools/intake_run.py <ファイル> [--key rows|bases|synergy_hunt] [--limit N] [--layouts cycle,double] [--tmp]
---tmp: 登録簿・入口局面は一時フォルダへ書く（リポジトリを汚さない。既定）。--real で本物の登録簿へ（verify.register 経由）。"""
+--tmp: 登録簿は一時フォルダへ書く（リポジトリを汚さない。既定）。--real で本物の登録簿へ（verify.register 経由）。"""
 from __future__ import annotations
 
 import argparse
@@ -32,6 +32,7 @@ def main(argv=None):
     ap.add_argument("--key")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--layouts", default="cycle")
+    ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--real", action="store_true")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
@@ -45,9 +46,8 @@ def main(argv=None):
     kw = {}
     if not a.real:
         tmp = Path(tempfile.mkdtemp(prefix="intake_"))
-        kw = {"root": tmp, "path": tmp / "registry.yaml"}
-        os.chdir(tmp)   # verify は入口・デッキを相対パスで読むので、一時フォルダを基準にする
-    res = I.run_rows(rules, rows, layouts=tuple(a.layouts.split(",")), log=lambda r: print(json.dumps(r, ensure_ascii=False)), **kw)
+        kw = {"path": tmp / "registry.yaml"}   # 入口局面・デッキは verify が REPO 基準で読むので root は既定（リポジトリ）のまま
+    res = I.run_rows(rules, rows, layouts=tuple(a.layouts.split(",")), workers=a.workers, log=lambda r: print(json.dumps(r, ensure_ascii=False)), **kw)
     print(f"n={res['n']} 段1(ループ)={res['loops']} 段2(検証通過)={res['passed']} errors={res['errors']}")
     if a.out:
         Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
