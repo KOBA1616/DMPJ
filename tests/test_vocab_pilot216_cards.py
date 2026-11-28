@@ -205,10 +205,10 @@ def test_06a_declaration_discount_and_cast_draw(rules):
     _run(e, plays={0: ["play:dm23rp1-036"]}, yes=[True, True], on_decision=hook,
          stop=lambda: seen.get("cast_may") and "dm23rp1-036" in _defns(e, "graveyard", 0))
     assert seen["before"] == 2                                 # 宣言前はコスト2
-    # 宣言の modify で pay_cost は 0（-4、下限0）。実効コスト0なので支払いなし
-    # （koba 決定 2026-11-28: 第292弾を優先。文明数ぶんのタップはしない）。
+    # 宣言の modify で pay_cost は 0（-4、下限0）。軽減で0になっても文明の支払いは必要なので
+    # 文明ぶんのマナ1枚が残る（koba 決定 2026-11-28: 支払いなしは元からコスト0の札だけ）。
     assert seen["pay_cost"] == 0
-    assert min(len(c) for c in seen["combos"]) == 0
+    assert min(len(c) for c in seen["combos"]) == 1
     assert seen.get("cast_may")                                # 唱えた時ドローの may が出た
     assert len(e.zlist("hand", 0)) == seen["h"]                # 呪文 -1＋ドロー +1
 

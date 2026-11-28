@@ -380,8 +380,8 @@ def test_form_e_gate_blocks_non_matching_summon(rules):
 
 
 def test_form_e_floor_zero_with_two_fodder(rules):
-    """2体使うと 3-4 で床の0。マナが無くても召喚でき、両方とも破壊される。"""
-    e = setup(rules, {"hand": ["T860"], "mana": [], "bz": ["T857", "T857"]},
+    """2体使うと 3-4 で床の0。軽減で0になっても闇の支払い1枚は必要（112.2b、koba 決定 2026-11-28）。両方とも破壊される。"""
+    e = setup(rules, {"hand": ["T860"], "mana": ["T053"], "bz": ["T857", "T857"]},
               {})
     st = {}
     _drive(e, _chain(_play_hook("play:T860", st), _sac_hook(st, accept=2),
@@ -390,4 +390,4 @@ def test_form_e_floor_zero_with_two_fodder(rules):
     assert _bz(e, 0, "T860")
     assert len([c for c in e.zlist("graveyard", 0)
                 if e.s.cards[c].defn == "T857"]) == 2
-    assert _tapped_mana(e, 0) == 0
+    assert _tapped_mana(e, 0) == 1      # 闇の支払い1枚（軽減で0になっても文明の支払いは必要）

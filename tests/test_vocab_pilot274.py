@@ -135,9 +135,8 @@ def test_floor_zero_free_summon(rules):
 
 
 def test_floor_zero_colored_pays_civ_count(rules):
-    # 有色（水）・コスト5 − 進化元コスト5 = 0 まで軽減されると、実効コスト0なので支払いなし
-    # （koba 決定 2026-11-28: 第292弾の「実効コスト0なら支払いなし」を優先し、文明数ぶんのタップはしない。
-    #  実効コストが1以上で文明数を下回る場合は 112.2b どおり文明の支払いが優先される）
+    # 有色（水）・コスト5 − 進化元コスト5 = 0 まで軽減されても、文明の支払いは必要（112.2b）で1枚タップする
+    # （koba 決定 2026-11-28: 支払いなしになるのは元からコスト0の札だけ）
     e = setup(rules, {"hand": ["T771"], "bz": ["T772"],
                       "mana": ["T010"] * 3}, {})
     top = e.zlist("hand", 0)[0]
@@ -146,7 +145,7 @@ def test_floor_zero_colored_pays_civ_count(rules):
     ok = _settle(e, lambda: e.s.cards[top].zone == "bz", drive)
     assert ok and st["played"]
     assert e.s.cards[top].under == [base]
-    assert _tapped_mana(e) == []
+    assert len(_tapped_mana(e)) == 1
 
 
 def _main_playable(e, key):

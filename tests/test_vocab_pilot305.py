@@ -155,9 +155,9 @@ def test_parse_forms(rules):
 
 def test_soulshift_civs_base_full_reduction(rules):
     # 光・コスト9 − 進化元コスト9 = 0（floor 0）。場に出て束になる。
-    # 支払い枚数は 112.2b 競合のため断言しない。
+    # 軽減で0になっても文明の支払い（光1枚。112.2b、koba 決定 2026-11-28）は必要なので光のマナを置く。
     e = setup(rules, {"hand": ["T932"], "bz": ["T933"],
-                      "mana": ["T001"] * 3}, {})
+                      "mana": ["T004", "T001", "T001"]}, {})
     top = e.zlist("hand", 0)[0]
     base = e.zlist("bz", 0)[0]
     _run(e, _play_handler({0: "play:T932"}, evo_base=base))
