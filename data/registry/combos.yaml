@@ -4056,6 +4056,1068 @@ entries:
     fingerprint: 54c64a134d3bc9bd
     commit: 525f0c4
     measured_at: '2026-11-14'
+- id: jashin_part_a_w1
+  name: ジャシン帝系ループ 部品A + 水上第九院 シャコガイル
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm25sd1-001
+    name: 漆黒の深淵 ジャシン帝
+    role: 部品
+    part: loop
+  - id: dm20-013
+    name: 百発人形マグナム
+    role: 部品
+    part: loop
+  - id: dm26ex1-018
+    name: 邪魂龍 ジャビビルブラッド
+    role: 部品
+    part: loop
+  - id: dm25sd1-003
+    name: 邪龍 ジャブラッド
+    role: 部品
+    part: loop
+  - id: dm26ex2-pr004
+    name: アーテル・ゴルギーニ
+    role: 部品
+    part: loop
+  - id: dm25rp4-066
+    name: オア:ナテハ
+    role: 部品
+    part: loop
+  - id: dmrp03-s03
+    name: 水上第九院 シャコガイル
+    role: '勝ち手段（段2の自動選択）: you:deck:- 特殊勝利の条件'
+    part: win
+  win: effect
+  entry: data/loops/entry/auto/jashin_part_a_w1.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 4
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
+    dm25sd1-001、seed 1'
+  certificate:
+    kind: finite
+    origin: dm25sd1-001
+    seed: 1
+    zone_deltas:
+    - you:
+        deck: -3
+        graveyard: 2
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 1
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 1
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    M:
+      bz:
+      - dm20-013
+      - dm25sd1-001
+      - dm25sd1-003
+      - dm26ex1-018
+      graveyard:
+      - dm26ex2-pr004
+      hand: []
+    moves:
+    - - - order_pending
+        - - pending:normal:dm25sd1-001:2
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex1-018:0
+      - - choose_replacement
+        - - replace:dm25sd1-003:3
+      - - choose_cards
+        - - graveyard:dmrp03-s03:0
+          - graveyard:dmrp03-s03:0
+          - graveyard:dm25sd1-003:0
+          - graveyard:dm25sd1-001:0
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    inner: false
+    laps: 6
+    est_laps: 6
+    deltas:
+    - -3
+    - -3
+    - -3
+    - -3
+    - -3
+    - -3
+    decks:
+    - 20
+    - 17
+    - 14
+    - 11
+    - 8
+    - 5
+    - 2
+  digest: ab885458c9af39ea
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/jashin_part_a_w1.json（ジャシン帝系ループ 部品A + 水上第九院 シャコガイル（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の 0 周の後から direct_attack で勝ち（入口後のターン 2、入口 4、総ターンの目安 5。0周は勝てる＝探索が自力でループを回す）
+  - name: ruler
+    ok: true
+    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 6
+      deltas:
+      - -3
+      - -3
+      - -3
+      - -3
+      - -3
+      - -3
+      origin: dm25sd1-001
+      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+    stage2_cert:
+      ok: true
+      rows:
+      - laps: 0
+        kind: direct_attack
+        turn: 2
+        win: true
+        lost: null
+        error: null
+        loops: 1
+      - laps: 1
+        kind: direct_attack
+        turn: 2
+        win: true
+        lost: null
+        error: null
+        loops: 1
+      - laps: 2
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 3
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 4
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 5
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 6
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      beat_laps:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      base_win: true
+      entry_turn: 4
+      est_turn: 5
+      detail: 証明書の 0 周の後から direct_attack で勝ち（入口後のターン 2、入口 4、総ターンの目安 5。0周は勝てる＝探索が自力でループを回す）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 4
+    budget: 1500
+    stage1: 0/8
+    stage2: 0/8
+    stage2_rate: 0.0
+    via:
+      beat: 8
+    win_turns: []
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 2d440c541555
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 2
+      start: 15316e30679c
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 3
+      start: f325001bdea0
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 4
+      start: e766615cf7cb
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 5
+      start: 1f059ef9a920
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 6
+      start: 5bd41feb7166
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 7
+      start: 60b3ce7635bc
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 8
+      start: 1d44865bb6dd
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    macros: []
+  version:
+    fingerprint: 1b8ab5f5711ee434
+    commit: c5b90df0
+    measured_at: '2026-11-28'
+- id: jashin_part_a_w2
+  name: ジャシン帝系ループ 部品A + 無量大龍 トゥリナーツァッチ
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm25sd1-001
+    name: 漆黒の深淵 ジャシン帝
+    role: 部品
+    part: loop
+  - id: dm20-013
+    name: 百発人形マグナム
+    role: 部品
+    part: loop
+  - id: dm26ex1-018
+    name: 邪魂龍 ジャビビルブラッド
+    role: 部品
+    part: loop
+  - id: dm25sd1-003
+    name: 邪龍 ジャブラッド
+    role: 部品
+    part: loop
+  - id: dm26ex2-pr004
+    name: アーテル・ゴルギーニ
+    role: 部品
+    part: loop
+  - id: dm25rp4-066
+    name: オア:ナテハ
+    role: 部品
+    part: loop
+  - id: dmrp16-s08
+    name: 無量大龍 トゥリナーツァッチ
+    role: '勝ち手段（段2の自動選択）: you:graveyard:+ 特殊勝利の条件'
+    part: win
+  win: effect
+  entry: data/loops/entry/auto/jashin_part_a_w2.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 4
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
+    dm25sd1-001、seed 1'
+  certificate:
+    kind: finite
+    origin: dm25sd1-001
+    seed: 1
+    zone_deltas:
+    - you:
+        deck: -3
+        graveyard: 2
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 1
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 1
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    - you:
+        deck: -3
+        graveyard: 3
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+      opp:
+        deck: 0
+        graveyard: 0
+        hand: 0
+        mana: 0
+        shield: 0
+        bz: 0
+    M:
+      bz:
+      - dm20-013
+      - dm25sd1-001
+      - dm25sd1-003
+      - dm26ex1-018
+      graveyard:
+      - dm26ex2-pr004
+      hand: []
+    moves:
+    - - - order_pending
+        - - pending:normal:dm25sd1-001:2
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex1-018:0
+      - - choose_replacement
+        - - replace:dm25sd1-003:3
+      - - choose_cards
+        - - graveyard:dmrp16-s08:0
+          - graveyard:dmrp16-s08:0
+          - graveyard:dm25sd1-003:0
+          - graveyard:dm25sd1-001:0
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    inner: false
+    laps: 6
+    est_laps: 6
+    deltas:
+    - -3
+    - -3
+    - -3
+    - -3
+    - -3
+    - -3
+    decks:
+    - 20
+    - 17
+    - 14
+    - 11
+    - 8
+    - 5
+    - 2
+  digest: e0735d07aa031f3f
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/jashin_part_a_w2.json（ジャシン帝系ループ 部品A + 無量大龍 トゥリナーツァッチ（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の 0 周の後から direct_attack で勝ち（入口後のターン 2、入口 4、総ターンの目安 5。0周は勝てる＝探索が自力でループを回す）
+  - name: ruler
+    ok: true
+    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 6
+      deltas:
+      - -3
+      - -3
+      - -3
+      - -3
+      - -3
+      - -3
+      origin: dm25sd1-001
+      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+    stage2_cert:
+      ok: true
+      rows:
+      - laps: 0
+        kind: direct_attack
+        turn: 2
+        win: true
+        lost: null
+        error: null
+        loops: 1
+      - laps: 1
+        kind: direct_attack
+        turn: 3
+        win: true
+        lost: null
+        error: null
+        loops: 1
+      - laps: 2
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 3
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 4
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 5
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 6
+        kind: direct_attack
+        turn: 3
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      beat_laps:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      base_win: true
+      entry_turn: 4
+      est_turn: 5
+      detail: 証明書の 0 周の後から direct_attack で勝ち（入口後のターン 2、入口 4、総ターンの目安 5。0周は勝てる＝探索が自力でループを回す）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 4
+    budget: 1500
+    stage1: 0/8
+    stage2: 0/8
+    stage2_rate: 0.0
+    via:
+      beat: 8
+    win_turns: []
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 4e3e610dffda
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 2
+      start: 5b8667294a45
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 3
+      start: bb727ab82747
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 4
+      start: 3f90cb89a369
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 5
+      start: f9ce9c662114
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 6
+      start: 06bc2a700e6c
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 7
+      start: 35a3d03e63da
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 8
+      start: 17f066e1607a
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    macros: []
+  version:
+    fingerprint: 1b8ab5f5711ee434
+    commit: c5b90df0
+    measured_at: '2026-11-28'
 - id: knight_dmc
   name: ～地獄帰りの騎士～＋DARK MEMORY CONTAINER
   split: tuning
@@ -6632,1049 +7694,3 @@ rejected:
     commit: 733837e0
     measured_at: '2026-11-28'
   failed_at: ruler
-- id: jashin_part_a_w1
-  name: ジャシン帝系ループ 部品A + 水上第九院 シャコガイル
-  split: discovered
-  types:
-  - loop
-  core:
-  - id: dm25sd1-001
-    name: 漆黒の深淵 ジャシン帝
-    role: 部品
-    part: loop
-  - id: dm20-013
-    name: 百発人形マグナム
-    role: 部品
-    part: loop
-  - id: dm26ex1-018
-    name: 邪魂龍 ジャビビルブラッド
-    role: 部品
-    part: loop
-  - id: dm25sd1-003
-    name: 邪龍 ジャブラッド
-    role: 部品
-    part: loop
-  - id: dm26ex2-pr004
-    name: アーテル・ゴルギーニ
-    role: 部品
-    part: loop
-  - id: dm25rp4-066
-    name: オア:ナテハ
-    role: 部品
-    part: loop
-  - id: dmrp03-s03
-    name: 水上第九院 シャコガイル
-    role: '勝ち手段（段2の自動選択）: you:deck:- 特殊勝利の条件'
-    part: win
-  win: effect
-  entry: data/loops/entry/auto/jashin_part_a_w1.json
-  procedure: []
-  lock_mode: passive
-  seeds:
-  - 1
-  - 2
-  - 3
-  - 4
-  - 5
-  - 6
-  - 7
-  - 8
-  max_turn: 4
-  budget: 1500
-  setup: null
-  policy: []
-  policy_avoid: []
-  opp_levels:
-  - 0
-  route_stages: null
-  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
-    dm25sd1-001、seed 1'
-  certificate:
-    kind: finite
-    origin: dm25sd1-001
-    seed: 1
-    zone_deltas:
-    - you:
-        deck: -3
-        graveyard: 2
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 1
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 1
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    M:
-      bz:
-      - dm20-013
-      - dm25sd1-001
-      - dm25sd1-003
-      - dm26ex1-018
-      graveyard:
-      - dm26ex2-pr004
-      hand: []
-    moves:
-    - - - order_pending
-        - - pending:normal:dm25sd1-001:2
-      - - yes_no
-        - - 'yes'
-      - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:1
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex1-018:0
-      - - choose_replacement
-        - - replace:dm25sd1-003:3
-      - - choose_cards
-        - - graveyard:dmrp03-s03:0
-          - graveyard:dmrp03-s03:0
-          - graveyard:dm25sd1-003:0
-          - graveyard:dm25sd1-001:0
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    inner: false
-    laps: 6
-    est_laps: 6
-    deltas:
-    - -3
-    - -3
-    - -3
-    - -3
-    - -3
-    - -3
-    decks:
-    - 20
-    - 17
-    - 14
-    - 11
-    - 8
-    - 5
-    - 2
-  digest: ab885458c9af39ea
-  checks:
-  - name: cards
-    ok: true
-    detail: 中核の札がカードデータにある
-  - name: type
-    ok: true
-    detail: loop として段1・段2で測る
-  - name: entry
-    ok: true
-    detail: data/loops/entry/auto/jashin_part_a_w1.json（ジャシン帝系ループ 部品A + 水上第九院 シャコガイル（入口））
-  - name: stage1_cert
-    ok: true
-    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
-  - name: stage2_cert
-    ok: false
-    detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2, 3,
-      4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
-  - name: ruler
-    ok: false
-    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
-  measured:
-    stage1_cert:
-      ok: true
-      laps: 6
-      deltas:
-      - -3
-      - -3
-      - -3
-      - -3
-      - -3
-      - -3
-      origin: dm25sd1-001
-      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
-    stage2_cert:
-      ok: false
-      rows:
-      - laps: 0
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 1
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 2
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 3
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 4
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 5
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 6
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      beat_laps:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      base_win: false
-      entry_turn: 4
-      est_turn: null
-      detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2,
-        3, 4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
-    seeds:
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    - 6
-    - 7
-    - 8
-    max_turn: 4
-    budget: 1500
-    stage1: 0/8
-    stage2: 0/8
-    stage2_rate: 0.0
-    via:
-      beat: 8
-    win_turns: []
-    threshold: 0.8
-    rows:
-    - seed: 1
-      start: 2d440c541555
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 2
-    - seed: 2
-      start: 15316e30679c
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 3
-      start: f325001bdea0
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 4
-      start: e766615cf7cb
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 5
-      start: 1f059ef9a920
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 2
-    - seed: 6
-      start: 5bd41feb7166
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 7
-      start: 60b3ce7635bc
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 8
-      start: 1d44865bb6dd
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-  version:
-    fingerprint: 21d6e6fd29b6baf5
-    commit: 5eaa16b0
-    measured_at: '2026-11-28'
-  failed_at: stage2_cert
-- id: jashin_part_a_w2
-  name: ジャシン帝系ループ 部品A + 無量大龍 トゥリナーツァッチ
-  split: discovered
-  types:
-  - loop
-  core:
-  - id: dm25sd1-001
-    name: 漆黒の深淵 ジャシン帝
-    role: 部品
-    part: loop
-  - id: dm20-013
-    name: 百発人形マグナム
-    role: 部品
-    part: loop
-  - id: dm26ex1-018
-    name: 邪魂龍 ジャビビルブラッド
-    role: 部品
-    part: loop
-  - id: dm25sd1-003
-    name: 邪龍 ジャブラッド
-    role: 部品
-    part: loop
-  - id: dm26ex2-pr004
-    name: アーテル・ゴルギーニ
-    role: 部品
-    part: loop
-  - id: dm25rp4-066
-    name: オア:ナテハ
-    role: 部品
-    part: loop
-  - id: dmrp16-s08
-    name: 無量大龍 トゥリナーツァッチ
-    role: '勝ち手段（段2の自動選択）: you:graveyard:+ 特殊勝利の条件'
-    part: win
-  win: effect
-  entry: data/loops/entry/auto/jashin_part_a_w2.json
-  procedure: []
-  lock_mode: passive
-  seeds:
-  - 1
-  - 2
-  - 3
-  - 4
-  - 5
-  - 6
-  - 7
-  - 8
-  max_turn: 4
-  budget: 1500
-  setup: null
-  policy: []
-  policy_avoid: []
-  opp_levels:
-  - 0
-  route_stages: null
-  note: '合成手の証明書: finite、6周（見積り 6）、山札の差分Δ [-3, -3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm20-013'', ''dm25sd1-001'', ''dm25sd1-003'', ''dm26ex1-018''], ''graveyard'': [''dm26ex2-pr004''], ''hand'': []}、起点
-    dm25sd1-001、seed 1'
-  certificate:
-    kind: finite
-    origin: dm25sd1-001
-    seed: 1
-    zone_deltas:
-    - you:
-        deck: -3
-        graveyard: 2
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 1
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 1
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    - you:
-        deck: -3
-        graveyard: 3
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-      opp:
-        deck: 0
-        graveyard: 0
-        hand: 0
-        mana: 0
-        shield: 0
-        bz: 0
-    M:
-      bz:
-      - dm20-013
-      - dm25sd1-001
-      - dm25sd1-003
-      - dm26ex1-018
-      graveyard:
-      - dm26ex2-pr004
-      hand: []
-    moves:
-    - - - order_pending
-        - - pending:normal:dm25sd1-001:2
-      - - yes_no
-        - - 'yes'
-      - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:1
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex1-018:0
-      - - choose_replacement
-        - - replace:dm25sd1-003:3
-      - - choose_cards
-        - - graveyard:dmrp16-s08:0
-          - graveyard:dmrp16-s08:0
-          - graveyard:dm25sd1-003:0
-          - graveyard:dm25sd1-001:0
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    - - - order_pending
-        - - pending:normal:dm25sd1-003:2
-      - - yes_no
-        - - 'yes'
-      - - yes_no
-        - - 'yes'
-      - - choose_cards
-        - - graveyard:dm26ex2-pr004:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm20-013:0
-      - - choose_mode
-        - - mode:2
-      - - choose_mode
-        - - mode:2
-      - - choose_cards
-        - - graveyard:dm20-013:0
-      - - choose_cards
-        - - graveyard:dm25sd1-001:0
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm25sd1-001:1
-      - - choose_replacement
-        - - decline
-      - - order_pending
-        - - pending:normal:dm20-013:0
-      - - choose_cards
-        - - bz:dm26ex2-pr004:0
-      - - choose_replacement
-        - - decline
-    inner: false
-    laps: 6
-    est_laps: 6
-    deltas:
-    - -3
-    - -3
-    - -3
-    - -3
-    - -3
-    - -3
-    decks:
-    - 20
-    - 17
-    - 14
-    - 11
-    - 8
-    - 5
-    - 2
-  digest: e0735d07aa031f3f
-  checks:
-  - name: cards
-    ok: true
-    detail: 中核の札がカードデータにある
-  - name: type
-    ok: true
-    detail: loop として段1・段2で測る
-  - name: entry
-    ok: true
-    detail: data/loops/entry/auto/jashin_part_a_w2.json（ジャシン帝系ループ 部品A + 無量大龍 トゥリナーツァッチ（入口））
-  - name: stage1_cert
-    ok: true
-    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
-  - name: stage2_cert
-    ok: false
-    detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2, 3,
-      4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
-  - name: ruler
-    ok: false
-    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
-  measured:
-    stage1_cert:
-      ok: true
-      laps: 6
-      deltas:
-      - -3
-      - -3
-      - -3
-      - -3
-      - -3
-      - -3
-      origin: dm25sd1-001
-      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
-    stage2_cert:
-      ok: false
-      rows:
-      - laps: 0
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 1
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 2
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 3
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 4
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 5
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      - laps: 6
-        kind: direct_attack
-        turn: 1
-        win: false
-        lost: null
-        error: null
-      beat_laps:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      base_win: false
-      entry_turn: 4
-      est_turn: null
-      detail: 証明書の周の後から勝てない（[(0, 'direct_attack'), (1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）。殴り勝ちは周回数 [0, 1, 2,
-        3, 4, 5, 6] で出るが、ループ勝ちに数えない（別欄 beat_laps）。周回なし（0）でも殴り勝ちなので、ループの価値は測れない（入口の盤面が相手に対して強すぎる）
-    seeds:
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    - 6
-    - 7
-    - 8
-    max_turn: 4
-    budget: 1500
-    stage1: 0/8
-    stage2: 0/8
-    stage2_rate: 0.0
-    via:
-      beat: 8
-    win_turns: []
-    threshold: 0.8
-    rows:
-    - seed: 1
-      start: 4e3e610dffda
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 2
-    - seed: 2
-      start: 5b8667294a45
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 2
-    - seed: 3
-      start: bb727ab82747
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 2
-    - seed: 4
-      start: 3f90cb89a369
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 5
-      start: f9ce9c662114
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 2
-    - seed: 6
-      start: 06bc2a700e6c
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 7
-      start: 35a3d03e63da
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-    - seed: 8
-      start: 17f066e1607a
-      stage1: false
-      stage2: false
-      via: beat
-      win_turn: 1
-  version:
-    fingerprint: 21d6e6fd29b6baf5
-    commit: 5eaa16b0
-    measured_at: '2026-11-28'
-  failed_at: stage2_cert

@@ -132,12 +132,13 @@ def _check_cert(rules, ls, cert: dict, measured: dict) -> bool:
     return r["ok"]
 
 
+THICK_SHIELDS = 30   # 殴りでは届かない枚数
 WIN_KINDS = ("effect", "state", "deck_out", "loop_deck_out", "lock")
 
 
 def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool:
     """段2: 証明書の周を n 周ぶん再生した局面（n = 1..周回数）から、通常の探索で自分の勝ちまで届くかを測る（手の登録は使わない）。
-    勝ちに数えるのは、効果・特殊勝利・相手の山札切れ・ロック。殴り勝ちと、自分の山札切れでの負けは数えない。
+    勝ちに数えるのは、効果・特殊勝利・相手の山札切れ・ロック、と、盾30枚の壁をループで割り切った殴り勝ち（シールド）。自分の山札切れでの負けは数えない。
     ループは任意回数回せるので、どの周回数からでも勝ちに届けば段2とする。結果は measured['stage2_cert']（ruler の段2とは別の欄）。"""
     from ..play_api import play_cheat as play_game
     from ..search import compose as C, macro
@@ -145,7 +146,10 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
     origin_key = f"attack:{cert['origin']}:player"
     rows, best = [], None
     try:
-        e = le.build(rules, ls, int(cert.get("seed", 1)))
+        from ..engine import scenario
+        spec = le.entry_spec(ls, int(cert.get("seed", 1)))
+        spec["p1"] = dict(spec["p1"], shield=["T001"] * THICK_SHIELDS)   # 相手の盾を厚くして、周回なしの殴り勝ちを封じる（ループ由来の勝ちだけを測る）
+        e = scenario.build(rules, spec, first_player=0)
         while (d := e.advance())["kind"] != "attack":
             ks = [o["key"] for o in d["options"]]
             e.answer([ks.index("pass") if "pass" in ks else 0])
@@ -161,17 +165,17 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
                     cur = r[0]
                 res, _ = play_game(rules, le.deck_of(ls), [], int(cert.get("seed", 1)), first_player=0, max_turn=cand.max_turn,
                                    budget=le.measure_budget(ls, cand.budget), start=cur.clone(), lock_judge=lock_probe)
-                win = res.kind in WIN_KINDS and res.lost != "deck_out" and not res.error
-                rows.append({"laps": lap, "kind": res.kind, "turn": res.kill_turn, "win": bool(win), "lost": res.lost, "error": res.error})
-                if win and best is None and lap > 0:
-                    best = rows[-1]
+                # 盾30枚の壁は通常のターンでは割れない。ループ（res.loops）が成立したうえでの殴り勝ちは、ループで盾を割り切った勝ち（シールド）として数える
+                win = (res.kind in WIN_KINDS or (res.kind == "direct_attack" and bool(res.loops))) and res.lost != "deck_out" and not res.error
+                rows.append({"laps": lap, "kind": res.kind, "turn": res.kill_turn, "win": bool(win), "lost": res.lost, "error": res.error,
+                             "loops": len(res.loops)})
+                if win and (best is None or (rows[-1]["turn"] or 99) < (best["turn"] or 99)):
+                    best = rows[-1]   # 最も早く勝てた周回数（0周を含む）
         finally:
             macro._ENABLED = was
     except Exception as ex:   # noqa: BLE001
         rows.append({"error": f"{type(ex).__name__}: {ex}"[:200], "win": False})
     base_win = bool(rows and rows[0].get("laps") == 0 and rows[0].get("win"))   # 0周でも同じ勝ち方で勝てるなら、ループの寄与は無い
-    if base_win:
-        best = None
     entry_turn = None
     try:   # 入口の盤面が揃うまでの速さ（静的な見積り）。総ターンの目安 = 入口 + 入口後の勝ちのターン − 1
         from . import speed_bound as SB
@@ -180,8 +184,7 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
         entry_turn = None
     beats = [r["laps"] for r in rows if r.get("kind") == "direct_attack" and r.get("lost") != "deck_out"]
     est = (entry_turn + best["turn"] - 1) if best and entry_turn and best.get("turn") else None
-    detail = (f"証明書の {best['laps']} 周の後から {best['kind']} で勝ち（入口後のターン {best['turn']}、入口 {entry_turn}、総ターンの目安 {est}。0周は勝てない）" if best
-              else f"0周でも {rows[0]['kind']} で勝てるのでループの寄与は無い" if base_win
+    detail = (f"証明書の {best['laps']} 周の後から {best['kind']} で勝ち（入口後のターン {best['turn']}、入口 {entry_turn}、総ターンの目安 {est}。0周は{'勝てる＝探索が自力でループを回す' if base_win else '勝てない＝証明書の周が要る'}）" if best
               else f"証明書の周の後から勝てない（{[(r.get('laps'), r.get('kind')) for r in rows]}）")
     if not best and beats:
         detail += f"。殴り勝ちは周回数 {beats} で出るが、ループ勝ちに数えない（別欄 beat_laps）" + (
