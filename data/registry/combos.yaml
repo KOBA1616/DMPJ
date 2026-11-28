@@ -6955,6 +6955,7 @@ rejected:
         - - bz:dm26ex2-pr004:0
       - - choose_replacement
         - - decline
+    inner: false
     laps: 6
     est_laps: 6
     deltas:
@@ -6972,7 +6973,7 @@ rejected:
     - 7
     - 4
     - 1
-  digest: e5f19b584baaa176
+  digest: 0e3560ce381bdb2c
   checks:
   - name: cards
     ok: true
@@ -6986,6 +6987,9 @@ rejected:
   - name: stage1_cert
     ok: true
     detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
   - name: ruler
     ok: false
     detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
@@ -7002,6 +7006,46 @@ rejected:
       - -3
       origin: dm25sd1-001
       detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+    stage2_cert:
+      ok: false
+      rows:
+      - laps: 1
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 2
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 3
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 4
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 5
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 6
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
     seeds:
     - 1
     - 2
@@ -7070,10 +7114,10 @@ rejected:
       via: beat
       win_turn: 1
   version:
-    fingerprint: 3e36dc7e6cffc78f
-    commit: 6518ed67
+    fingerprint: 51e532a3c6e24ab6
+    commit: c75f9ef4
     measured_at: '2026-11-28'
-  failed_at: ruler
+  failed_at: stage2_cert
 - id: jashin_part_a_w2
   name: ジャシン帝系ループ 部品A + 無量大龍 トゥリナーツァッチ
   split: discovered
@@ -7397,6 +7441,7 @@ rejected:
         - - bz:dm26ex2-pr004:0
       - - choose_replacement
         - - decline
+    inner: false
     laps: 6
     est_laps: 6
     deltas:
@@ -7414,7 +7459,7 @@ rejected:
     - 7
     - 4
     - 1
-  digest: 0f89ec1d6277623d
+  digest: 052d580b9a297bbe
   checks:
   - name: cards
     ok: true
@@ -7428,6 +7473,9 @@ rejected:
   - name: stage1_cert
     ok: true
     detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
   - name: ruler
     ok: false
     detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
@@ -7444,6 +7492,46 @@ rejected:
       - -3
       origin: dm25sd1-001
       detail: 証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3, -3, -3]）
+    stage2_cert:
+      ok: false
+      rows:
+      - laps: 1
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 2
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 3
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 4
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 5
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      - laps: 6
+        kind: direct_attack
+        turn: 1
+        win: false
+        lost: null
+        error: null
+      detail: 証明書の周の後から勝てない（[(1, 'direct_attack'), (2, 'direct_attack'), (3, 'direct_attack'), (4, 'direct_attack'), (5, 'direct_attack'), (6, 'direct_attack')]）
     seeds:
     - 1
     - 2
@@ -7512,7 +7600,7 @@ rejected:
       via: beat
       win_turn: 1
   version:
-    fingerprint: 3e36dc7e6cffc78f
-    commit: 6518ed67
+    fingerprint: 51e532a3c6e24ab6
+    commit: c75f9ef4
     measured_at: '2026-11-28'
-  failed_at: ruler
+  failed_at: stage2_cert
