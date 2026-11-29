@@ -103,3 +103,26 @@ def test_plan_cycle_combines_consuming_and_recovery_laps():
     assert p and p["laps"] >= 2 and sum(t["delta_deck"] for t in p["types"]) >= 0 and sum(t["delta_fodder"] for t in p["types"]) >= 0
     # 汚れた周（相手のシールドを割る）だけでは組まない
     assert plan_cycle([dict(b, clean=False)], deck=15, fodder=4) is None
+
+
+JA = "dm25sd1-003"
+RECOVERY_PROC = {
+    "prefer": {"order_pending": [f"pending:normal:{x}" for x in (JA, M, G, S)], "choose_mode": ["mode:2"], "yes_no": ["yes"]},
+    "cards": [{"min_at_least": 4, "prefer": ["graveyard:" + BG]},
+              {"option_prefix": "graveyard", "prefer": [f"graveyard:{G}", f"graveyard:{S}", f"graveyard:{M}"]},
+              {"cycle": True, "prefer": [f"bz:{S}", f"bz:{M}", f"bz:{G}", f"bz:{JA}"]}],
+    "accept_offer": 3, "replace_prefix": f"replace:{JA}",
+}
+
+
+def test_procedure_replay_confirms_clean_deck_recovery_lap(monkeypatch):
+    """資料の手順（ジャブラッドの置換を3番目の申し出で受ける）を再生すると、墓地の穴埋め4枚で山札が1枚回復し、
+    場と必要な墓地札が戻り、相手のシールドは割れない。再生した選択列は証明書として required_only で再検証できる。"""
+    from dmsim.search import compose as C
+    e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_recover")
+    o, sh0, d0 = f"attack:{S}:player", len(e.zlist("shield", 1)), C.counts(e)["deck"]
+    r = C.procedure_lap(e, o, RECOVERY_PROC)
+    assert r and r["again"] and C.superset(r["core"], C.core(e))
+    assert r["counts"]["deck"] == d0 + 1 and len(r["eng"].zlist("shield", 1)) == sh0
+    assert C.check_certificate(e, o, [r["keys"]], required_only=True)["ok"]
+    assert not C.check_certificate(e, o, [r["keys"]])["ok"]   # 穴埋めを使い切るので、全種類を残す既定の検証では通らない
