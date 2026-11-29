@@ -2479,7 +2479,7 @@ impl Engine {
         let d = self.fdef(cid, face);
         let eff = cost.unwrap_or(d.cost).max(0);
         let need: Vec<String> = d.civs.clone();
-        if eff == 0 && need.is_empty() {
+        if eff == 0 {   // 元からコスト0の札は支払いなし（Rust はコスト軽減を扱わないので eff が元のコスト。Python 版 _mana_choices と同じ）
             return vec![vec![]];
         }
         let untapped: Vec<i64> = self.zl("mana", p).iter().copied().filter(|&c| !self.s.cards[c as usize].tapped).collect();

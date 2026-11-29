@@ -902,10 +902,9 @@ class TurnMixin:
         ch = self.chars(cid, face)
         if not raw_cost:
             eff = max(0, eff + ch["pay_cost"] - d.cost)           # 継続的効果によるコストの増減（mod cost）
-        if eff == 0:
-            # 実効コスト0なら支払い自体が無い（第292弾: 従来は文明なしの時だけ）。
-            # 文明条件は「タップするマナ」への条件なので、タップしない以上は課されない
-            # （ササゲール／セリヴィエットの「0以下にはならない」は0での召喚を許す読み）。
+        if eff == 0 and (d.cost == 0 or not (civs if civs is not None else d.civs)):   # 呼び出し側が軽減済みの cost を渡すので、「元から0」は印刷コストで見る
+            # 元からコスト0の札は支払い自体が無い（第292弾。koba 決定 2026-11-28）。
+            # コスト軽減で0になった札は支払いなしにならず、文明の支払いが必要（112.2b）。文明なしの札は従来どおり支払いなし。
             return [[]]
         cs = 0 if raw_cost else ch.get("crystal_soul", 0)   # 水晶ソウル（第154弾）: このカードの支払いでは裏向きマナの数字が cs になる（置換。文明は得ない）
         untapped = [c for c in self.zlist("mana", p) if c != cid and c not in (exclude or ()) and not self.s.cards[c].tapped]   # 実行するカード自身は支払いに使えない（第191弾: マナゾーンから出す時、自分をタップして払えてしまっていた）。exclude は進化元に確定したマナ等（第218弾Ω）

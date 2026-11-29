@@ -1,0 +1,45 @@
+name: basebuild_jashin_abyss_routes_obri
+note: マグナム→オブリ＆レイトの置き換え版（ループは数合わせのみで不成立）。入口 auto/jashin_obri
+combos:
+- jashin_abyss
+deck:
+- dm25sd1-001
+- dm25sd1-001
+- dm25sd1-001
+- dm25sd1-001
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26rp1-038
+- dm26rp1-038
+- dm26rp1-038
+- dm26rp1-038
+- dm26ex1-018
+- dm26ex1-018
+- dm26ex1-018
+- dm26ex1-018
+- dm25sd1-003
+- dm25sd1-003
+- dm25sd1-003
+- dm25sd1-003
+- dm24rp2-041
+- dm24rp2-041
+- dm24rp2-041
+- dm24rp2-041
+- dm24ex3-tf28
+- dm24ex3-tf28
+- dm24ex3-tf28
+- dm24ex3-tf28
+- dmex14-091
+- dmex14-091
+- dmex14-091
+- dmex14-091
+- dmrp11-zs01
+- dmrp11-zs01
+- dmrp11-zs01
+- dmrp11-zs01
+- dm01-090
+- dm01-090
+- dm01-090
+- dm01-090

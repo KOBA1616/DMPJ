@@ -16,6 +16,7 @@ from pathlib import Path
 
 from ..base import registry
 from ..base.parallel import map_ordered
+from ..eval.verify import record_verified
 from . import certify as Z
 from . import submit as S
 from . import triples as X
@@ -144,7 +145,7 @@ def run_rows(rules, rows: list[dict], *, bases: dict | None = None, layouts=("cy
     out = []
     for rec, cs, _ in res:
         for c, ev in cs or []:
-            registry.record(c, ev, path=path, purpose=purpose)
+            record_verified(c, ev, path=path, purpose=purpose)
         out.append(rec)
         if log:
             log(rec)

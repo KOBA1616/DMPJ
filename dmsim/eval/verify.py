@@ -333,3 +333,8 @@ def register(rules, cand: Candidate, *, path=registry.PATH, purpose: str = "eval
     """検証して登録簿に書く（通れば entries、落ちれば rejected）。調整用の経路は purpose="tuning"（holdout は書けない）。"""
     ev = verify(rules, cand)
     return ev, registry.record(cand, ev, path=path, purpose=purpose)
+
+
+def record_verified(cand: Candidate, ev: Evidence, *, path=registry.PATH, purpose: str = "eval") -> dict:
+    """検証済みの証拠（verify の結果）を登録簿へ書く。並列で検証した結果を親で1件ずつ書く用（登録簿へ書くのはこのファイルだけ）。"""
+    return registry.record(cand, ev, path=path, purpose=purpose)

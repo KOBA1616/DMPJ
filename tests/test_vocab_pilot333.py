@@ -280,7 +280,10 @@ def test_zero_cost_cut_needs_zero_dragon(rules):
                        "mana": ["T053"] * 2}, {})
     opts = [o["key"] for o in e._play_options(0)]
     assert "play:T053" in opts
-    # コスト1の闇カードは0になる: T1003（コスト1）をマナ無しで
+    # コスト1の闇カードは0になるが、軽減で0になっても闇の支払い1枚は必要（koba 決定 2026-11-28）:
+    # マナ無しでは出せず、闇のマナが1枚あれば出せる
     e = _build(rules, {"bz": ["T1011", "T1012"], "hand": ["T1003"]}, {})
+    assert "play:T1003" not in [o["key"] for o in e._play_options(0)]
+    e = _build(rules, {"bz": ["T1011", "T1012"], "hand": ["T1003"], "mana": ["T053"]}, {})
     opts = [o["key"] for o in e._play_options(0)]
     assert "play:T1003" in opts
