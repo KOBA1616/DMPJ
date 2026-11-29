@@ -126,3 +126,30 @@ def test_procedure_replay_confirms_clean_deck_recovery_lap(monkeypatch):
     assert r["counts"]["deck"] == d0 + 1 and len(r["eng"].zlist("shield", 1)) == sh0
     assert C.check_certificate(e, o, [r["keys"]], required_only=True)["ok"]
     assert not C.check_certificate(e, o, [r["keys"]])["ok"]   # 穴埋めを使い切るので、全種類を残す既定の検証では通らない
+
+
+def test_lap_types_find_deck_recovery_lap_without_procedure(monkeypatch):
+    """手順（誘発順・置換を受ける番号・選ぶ札）を渡さなくても、置換表つきの最良優先列挙が、相手のシールドを割らずに
+    山札が増える清潔な周（回復）と、山札が減る周を、資源の差分の種類として拾う。"""
+    from dmsim.search import lapplan as L
+    e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_lapplan")
+    ts = L.lap_types(e, f"attack:{S}:player", max_nodes=1500)
+    assert any(t["delta_deck"] > 0 and t["delta_fodder"] < 0 for t in ts)   # 穴埋めを使って山札が戻る周
+    assert any(t["delta_deck"] < 0 for t in ts)
+    assert all(t["clean"] for t in ts)
+    # 拾った周の選択列は、そのまま再生できる（証明書になる）
+    t = next(t for t in ts if t["delta_deck"] > 0)
+    assert C_check(e, f"attack:{S}:player", [t["keys"]])["ok"]
+
+
+def C_check(e, o, moves):
+    from dmsim.search import compose as C
+    return C.check_certificate(e, o, moves, required_only=True)
+
+
+def test_discover_cycle_reports_none_when_arithmetic_cannot_close(monkeypatch):
+    """周の種類があっても、資源の算術で起点以上に戻る列が組めない盤面（山札回復が総数不変の有限ループ）は none と正直に返す。"""
+    from dmsim.search import lapplan as L
+    e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_lapplan2")
+    r = L.discover_cycle(e, f"attack:{S}:player", max_nodes=1500)
+    assert r["kind"] == "none" and r["types"] and not r["moves"]
