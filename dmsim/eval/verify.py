@@ -123,7 +123,7 @@ def _check_cert(rules, ls, cert: dict, measured: dict) -> bool:
         while (d := e.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
             ks = [o["key"] for o in d["options"]]
             e.answer([ks.index("pass") if "pass" in ks else 0])
-        r = C.check_certificate(e, k, cert.get("moves", []), inner=bool(cert.get("inner")))
+        r = C.check_certificate(e, k, cert.get("moves", []), inner=bool(cert.get("inner")), required_only=bool(cert.get("required_only")))
     except Exception as ex:   # noqa: BLE001
         r = {"ok": False, "laps": 0, "deltas": [], "error": str(ex)}
     detail = (f"証明書を再生して {r['laps']}/{len(cert.get('moves', []))} 周が回帰（山札の差分 {r['deltas']}）" if r["ok"]

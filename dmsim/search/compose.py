@@ -333,12 +333,15 @@ def check_inner_certificate(eng, origin_key: str, keys: list, *, player: int = 0
     return {"ok": ok, "laps": n if ok else 0, "decks": [d0, d1], "deltas": [-((d0 - d1) // n)] * n if ok else []}
 
 
-def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inner: bool = False) -> dict:
+def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inner: bool = False, required_only: bool = False) -> dict:
     """証明書（周ごとの選択列）を起点の局面から再生して確かめる。各周の終わりで、場が起点を含む・墓地に起点の札の種類が残る・
     同じ攻撃をもう一度選べる、を見る。戻り: {ok, laps, deltas, decks}。ok は1周以上が全部この条件を満たした時。"""
     if inner:
         return check_inner_certificate(eng, origin_key, moves[0], player=player) if moves else {"ok": False, "laps": 0, "decks": [], "deltas": []}
     c0, g0 = core(eng, player), kinds(eng, "graveyard", player)
+    if required_only:   # 回復の周のように穴埋め（同名が複数ある墓地の札）を使い切る周では、起点に1枚だけある札の種類だけを見る
+        gm = _gy_multiset(eng, player)
+        g0 = frozenset(k for k, v in gm.items() if v == 1)
     cur, decks = eng, [counts(eng, player)["deck"]]
     for keys in moves:
         r = replay(cur, origin_key, [tuple(k) if isinstance(k, list) else k for k in keys], player=player)
@@ -461,4 +464,62 @@ def plan_cycle(types: list[dict], deck: int, fodder: int, *, max_laps: int = 40)
         frontier = nxt
         if not frontier:
             break
+    return None
+
+
+# ---- 手順の再生（存在確認） ----
+def _by_prefix(d, prefs: list, want: int) -> list[int]:
+    ks = [o["key"] for o in d["options"]]
+    order = []
+    for p in prefs:
+        for i, x in enumerate(ks):
+            if x.startswith(p) and i not in order:
+                order.append(i)
+    order += [i for i in range(len(ks)) if i not in order]
+    return sorted(order[:want])
+
+
+def procedure_lap(eng, origin_key: str, proc: dict, *, player: int = 0, max_steps: int = 120) -> dict | None:
+    """人が与えた手順（資料の手順）を1周ぶん再生し、選んだ選択列（replay で再生できる形）を記録する。探索ではなく存在確認用。
+    proc = {"prefer": {種類: [キーの接頭辞…]}, "cards": [{"min_at_least": n | "option_prefix": p | "cycle": true, "prefer": […]}…],
+            "accept_offer": 任意の置換の申し出の何番目（1始まり）を受けるか、"replace_prefix": 受ける置換のキーの接頭辞}。
+    戻り: {keys, eng, core, counts, again} か None。"""
+    e = eng.clone()
+    d = e.advance()
+    ks = [o["key"] for o in d["options"]]
+    if origin_key not in ks:
+        return None
+    e.answer([ks.index(origin_key)])
+    keys, offer, cyc = [], 0, 0
+    for _ in range(max_steps):
+        d = e.advance()
+        if d is None or e.s.result:
+            return None
+        if d["player"] != player:
+            e.answer([0]); continue
+        if d["kind"] in END_KINDS:
+            again = origin_key in [o["key"] for o in d["options"]]
+            return {"keys": keys, "eng": e, "core": core(e, player), "counts": counts(e, player), "again": again, "end": d["kind"]}
+        have = [o["key"] for o in d["options"]]
+        want = max(d["min"], 1 if d["max"] >= 1 else 0)
+        if d["kind"] == "choose_replacement" and "decline" in have:
+            offer += 1
+            pref = [proc.get("replace_prefix", "replace:")] if offer == proc.get("accept_offer") else ["decline"]
+            idx = _by_prefix(d, pref, 1)
+        elif d["kind"] == "choose_cards":
+            pref = []
+            for rule in proc.get("cards", []):
+                if "min_at_least" in rule and d["min"] >= rule["min_at_least"] and d["min"] == d["max"]:
+                    pref = rule["prefer"]; break
+                if "option_prefix" in rule and any(h.startswith(rule["option_prefix"]) for h in have):
+                    pref = rule["prefer"]; break
+                if rule.get("cycle"):
+                    cs = rule["prefer"]; pref = [cs[cyc % len(cs)]]; cyc += 1; break
+            idx = _by_prefix(d, pref, want)
+        elif d["kind"] in ("main", "charge"):
+            idx = [have.index("pass") if "pass" in have else 0]
+        else:
+            idx = _by_prefix(d, proc.get("prefer", {}).get(d["kind"], []), want)
+        keys.append((d["kind"], [have[i] for i in idx]))
+        e.answer(idx)
     return None
