@@ -100,6 +100,121 @@ def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3
     return moves, nodes[0]
 
 
+def state_key(eng, player: int = 0) -> tuple:
+    """同じ局面かの判定キー。骨格（engine.loop.abstract）に、骨格が枚数だけにする各ゾーンの札の種類の多重集合と
+    直前の選択（解決の途中の局面を区別する）を足したもの。札の名前や効果の名前は書かない。"""
+    from ..engine.loop import abstract
+    h, ctr = abstract(eng, "in_turn")
+    s = eng.s
+    zs = tuple(tuple(sorted(s.cards[c].defn for c in eng.zlist(z, p))) for p in (0, 1)
+               for z in ("deck", "graveyard", "hand", "mana", "shield"))
+    last = tuple(tuple(x.get("keys", ())) for x in eng.log[-1:])
+    return (h, tuple(sorted(ctr.items())), zs, last)
+
+
+def enumerate_moves_tt(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 80,
+                       max_subsets: int = 12) -> tuple[list, int]:
+    """enumerate_moves に置換表（同じ局面は1度だけ展開）を足したもの。結果に効かない選択の違い（同名の札の選び分け、
+    順序だけが違う誘発）は同じ局面へ合流するので、枝が大きく減る。戻りの形は enumerate_moves と同じ。"""
+    moves, nodes, seen = [], [0], set()
+    start = eng.clone()
+    d0 = start.advance()
+    keys0 = [o["key"] for o in d0["options"]]
+    start.answer([keys0.index(origin_key)])
+
+    def rec(e, keys, depth):
+        if nodes[0] >= max_nodes:
+            return
+        nodes[0] += 1
+        d = e.advance()
+        if d is None or e.s.result:
+            moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
+            return
+        if d["player"] != player:
+            e.answer([0]); rec(e, keys, depth + 1); return
+        k = state_key(e, player)
+        if k in seen:
+            return
+        seen.add(k)
+        if d["kind"] in END_KINDS or depth >= max_depth:
+            again = origin_key in [o["key"] for o in d["options"]]
+            moves.append({"keys": keys, "end": d["kind"], "again": again, "eng": e,
+                          "core": core(e, player), "counts": counts(e, player)})
+            return
+        n = len(d["options"]); kk = max(d["min"], 0)
+        if d["min"] == d["max"] and d["min"] >= n:
+            ans = [list(range(n))]
+        elif d["min"] == d["max"] == 1:
+            ans = [[i] for i in range(n)]
+        elif d["min"] == 0 and d["max"] <= 1:
+            ans = [[]] + [[i] for i in range(n)]
+        elif d["min"] == d["max"] and 1 < d["min"] < n:
+            ans = _subsets(d["options"], d["min"], max_subsets)
+        else:
+            ans = [list(range(kk))]
+        for a in ans:
+            c = e.clone()
+            c.answer(a)
+            rec(c, keys + [(d["kind"], [d["options"][i]["key"] for i in a])], depth + 1)
+
+    rec(start, [], 0)
+    return moves, nodes[0]
+
+
+def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 80,
+                       max_subsets: int = 12) -> tuple[list, int]:
+    """置換表つきの最良優先版。展開順は「相手のシールドを割った数が少ない」「山札が多い」「深さが浅い」の順で、
+    清潔な周（相手のシールドを割らず資源を保つ周）を深さ優先より早く拾う。札の名前・効果の名前は使わない。戻りは enumerate_moves と同じ形。"""
+    import heapq
+    from itertools import count
+    moves, seen, tie = [], set(), count()
+    start = eng.clone()
+    d0 = start.advance()
+    keys0 = [o["key"] for o in d0["options"]]
+    start.answer([keys0.index(origin_key)])
+    sh0 = len(eng.zlist("shield", 1 - player))
+    heap, nodes = [((0, 0, 0), next(tie), start, [], 0)], 0
+
+    def score(e, depth):
+        return (max(0, sh0 - len(e.zlist("shield", 1 - player))), -depth, -len(e.zlist("deck", player)))
+
+    while heap and nodes < max_nodes:
+        _, _, e, keys, depth = heapq.heappop(heap)
+        nodes += 1
+        d = e.advance()
+        while d is not None and not e.s.result and d["player"] != player:
+            e.answer([0]); d = e.advance()
+        if d is None or e.s.result:
+            moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
+            continue
+        k = state_key(e, player)
+        if k in seen:
+            continue
+        seen.add(k)
+        if d["kind"] in END_KINDS or depth >= max_depth:
+            again = origin_key in [o["key"] for o in d["options"]]
+            moves.append({"keys": keys, "end": d["kind"], "again": again, "eng": e,
+                          "core": core(e, player), "counts": counts(e, player)})
+            continue
+        n = len(d["options"]); kk = max(d["min"], 0)
+        if d["min"] == d["max"] and d["min"] >= n:
+            ans = [list(range(n))]
+        elif d["min"] == d["max"] == 1:
+            ans = [[i] for i in range(n)]
+        elif d["min"] == 0 and d["max"] <= 1:
+            ans = [[]] + [[i] for i in range(n)]
+        elif d["min"] == d["max"] and 1 < d["min"] < n:
+            ans = _subsets(d["options"], d["min"], max_subsets)
+        else:
+            ans = [list(range(kk))]
+        for a in ans:
+            c = e.clone()
+            c.answer(a)
+            c.advance()
+            heapq.heappush(heap, (score(c, depth + 1), next(tie), c, keys + [(d["kind"], [d["options"][i]["key"] for i in a])], depth + 1))
+    return moves, nodes
+
+
 def enumerate_moves_lds(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_dev: int = 6,
                         max_subsets: int = 100) -> tuple[list, int]:
     """既定の答えからの外れの回数を 0, 1, 2, … と増やしながら列挙する（外れの少ない手を先に広く確かめる）。
