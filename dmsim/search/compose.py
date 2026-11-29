@@ -51,9 +51,10 @@ def _subsets(options: list, k: int, cap: int) -> list[list[int]]:
 
 
 def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 60,
-                    max_subsets: int = 12):
+                    max_subsets: int = 12, max_dev: int | None = None):
     """eng は player の attack 選択で待機中。origin_key の攻撃から始めて枝を全列挙する。
     戻り値: (moves, nodes)。move = {keys, core, counts, eng, end, again}。
+    max_dev を渡すと、各選択の最初の候補（既定の答え）から外れる回数が max_dev 以下の枝だけを辿る（外れの少ない順に広げる探索の1段）。
     again は終わりの局面で同じ起点をもう一度選べること（回帰の必要条件。攻撃ならタップ・攻撃可否、呪文なら手札に残っているかを見る）。"""
     moves, nodes = [], [0]
     start = eng.clone()
@@ -61,7 +62,7 @@ def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3
     keys0 = [o["key"] for o in d0["options"]]
     start.answer([keys0.index(origin_key)])
 
-    def rec(e, keys, depth):
+    def rec(e, keys, depth, dev=0):
         if nodes[0] >= max_nodes:
             return
         nodes[0] += 1
@@ -70,7 +71,7 @@ def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3
             moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
             return
         if d["player"] != player:
-            e.answer([0]); rec(e, keys, depth + 1); return
+            e.answer([0]); rec(e, keys, depth + 1, dev); return
         if d["kind"] in END_KINDS or depth >= max_depth:
             again = origin_key in [o["key"] for o in d["options"]]   # 起点は攻撃でもメインの行動（呪文を唱える等）でもよい
             moves.append({"keys": keys, "end": d["kind"], "again": again, "eng": e,
@@ -87,13 +88,32 @@ def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3
             ans = _subsets(d["options"], d["min"], max_subsets)   # 複数枚を選ぶ点は、名前の多重集合ごとに1つへまとめて展開
         else:
             ans = [list(range(k))]
-        for a in ans:
+        for j, a in enumerate(ans):
+            dv = dev + (1 if j > 0 else 0)
+            if max_dev is not None and dv > max_dev:
+                break
             c = e.clone()
             c.answer(a)
-            rec(c, keys + [(d["kind"], [d["options"][i]["key"] for i in a])], depth + 1)
+            rec(c, keys + [(d["kind"], [d["options"][i]["key"] for i in a])], depth + 1, dv)
 
     rec(start, [], 0)
     return moves, nodes[0]
+
+
+def enumerate_moves_lds(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_dev: int = 6,
+                        max_subsets: int = 100) -> tuple[list, int]:
+    """既定の答えからの外れの回数を 0, 1, 2, … と増やしながら列挙する（外れの少ない手を先に広く確かめる）。
+    各段の予算は max_nodes。札や効果の名前は使わず、選択肢の並びだけで決まる。同じ選択列は1回だけ返す。"""
+    seen, out, total = set(), [], 0
+    for dv in range(max_dev + 1):
+        mv, n = enumerate_moves(eng, origin_key, player=player, max_nodes=max_nodes, max_subsets=max_subsets, max_dev=dv)
+        total += n
+        for m in mv:
+            k = repr(m["keys"])
+            if k not in seen:
+                seen.add(k)
+                out.append(m)
+    return out, total
 
 
 def replay(eng, origin_key: str, keys: list, *, player: int = 0):
@@ -341,14 +361,24 @@ def _gy_multiset(eng, player: int = 0) -> Counter:
 
 def find_cycle(eng, origin_key: str, *, player: int = 0, max_expand: int = 40, max_nodes: int = 1200, max_laps: int = 10) -> dict:
     """周（合成手）を複数つないだ列で、資源が起点以上に戻るもの（A^k B のような有限ループの組み合わせ）を幅優先で探す。
-    状態の指紋: (山札の枚数, 場の札の名前の多重集合, 墓地の札の名前の多重集合)。同じ指紋は1回だけ広げる。
-    戻る条件: 山札の枚数が起点以上、場と墓地の多重集合が起点を含む、周数が2以上。戻り: {"found", "laps", "path"(周ごとの(山札, 墓地))}。"""
+    墓地は「必要な札」（起点に1枚だけある札の名前）と「穴埋め」（起点に複数枚ある札と、それ以外の札）に分ける。
+    戻る条件: 山札の枚数が起点以上、場が起点を含む、必要な札が墓地に残る、穴埋めの枚数（必要な札以外の墓地の枚数）が起点以上、周数が2以上。
+    状態の指紋: (山札の枚数, 場の多重集合, 必要な札の有無, 穴埋めの枚数)。戻り: {"found", "laps", "path"(周ごとの(山札, 墓地)), "expanded"}。"""
     d0, c0, g0 = counts(eng, player)["deck"], core(eng, player), _gy_multiset(eng, player)
+    required = {k for k, v in g0.items() if v == 1}
+    fodder0 = sum(v for k, v in g0.items() if k not in required)
+
+    def fodder(e) -> int:
+        return sum(v for k, v in _gy_multiset(e, player).items() if k not in required)
+
+    sh0 = len(eng.zlist("shield", 1 - player))
+
+    def ok_required(e) -> bool:
+        # 相手のシールドを割らない周だけを数える（攻撃が中止されない周は、ブレイクで場と資源が変わり、次の周の前提が崩れる）
+        return required <= set(kinds(e, "graveyard", player)) and len(e.zlist("shield", 1 - player)) >= sh0
 
     def dom(e) -> bool:
-        gm = _gy_multiset(e, player)
-        return (counts(e, player)["deck"] >= d0 and superset(core(e, player), c0)
-                and all(gm[k] >= v for k, v in g0.items()))
+        return counts(e, player)["deck"] >= d0 and superset(core(e, player), c0) and ok_required(e) and fodder(e) >= fodder0
 
     frontier, seen, expanded = [(eng, [])], set(), 0
     while frontier and expanded < max_expand:
@@ -359,9 +389,9 @@ def find_cycle(eng, origin_key: str, *, player: int = 0, max_expand: int = 40, m
             expanded += 1
             mv, _n = enumerate_moves(cur, origin_key, player=player, max_nodes=max_nodes)
             for m in mv:
-                if not (m.get("again") and superset(m["core"], c0) and kinds(m["eng"], "graveyard", player) >= frozenset(g0)):
+                if not (m.get("again") and superset(m["core"], c0) and ok_required(m["eng"])):
                     continue
-                key = (m["counts"]["deck"], m["core"], tuple(sorted(_gy_multiset(m["eng"], player).items())))
+                key = (m["counts"]["deck"], m["core"], fodder(m["eng"]))
                 if key in seen:
                     continue
                 seen.add(key)
@@ -374,3 +404,36 @@ def find_cycle(eng, origin_key: str, *, player: int = 0, max_expand: int = 40, m
         nxt.sort(key=lambda x: -x[1][-1][0])
         frontier = nxt[:6]
     return {"found": False, "laps": 0, "path": [], "expanded": expanded}
+
+
+def closes_in_one_lap(eng, origin_key: str, *, player: int = 0, max_nodes: int = 1500) -> dict:
+    """起点の1周で、資源が起点以上に戻る清潔な周（相手のシールドを割らない）があるかを調べる。
+    戻る条件: 山札が起点以上、場が起点を含む、起点に1枚だけある墓地の札が残る、穴埋め（それ以外の墓地の札）の枚数が起点以上、同じ起点をもう一度選べる。
+    戻り: {"closed": 本数, "best": 最も山札が残る周の (山札, 墓地) か None, "moves": 列挙した手の数}。"""
+    d0, c0, g0 = counts(eng, player)["deck"], core(eng, player), _gy_multiset(eng, player)
+    required = {k for k, v in g0.items() if v == 1}
+    fodder0 = sum(v for k, v in g0.items() if k not in required)
+    sh0 = len(eng.zlist("shield", 1 - player))
+    mv, _n = enumerate_moves(eng, origin_key, player=player, max_nodes=max_nodes)
+    ok = []
+    for m in mv:
+        e = m["eng"]
+        gm = _gy_multiset(e, player)
+        if (m.get("again") and m["counts"]["deck"] >= d0 and superset(m["core"], c0) and required <= set(gm)
+                and sum(v for k, v in gm.items() if k not in required) >= fodder0
+                and len(e.zlist("shield", 1 - player)) >= sh0):
+            ok.append(m)
+    best = max(ok, key=lambda m: m["counts"]["deck"], default=None)
+    return {"closed": len(ok), "best": None if best is None else (best["counts"]["deck"], best["counts"]["graveyard"]), "moves": len(mv)}
+
+
+def min_fodder(make_engine, origin_key: str, *, ns=range(0, 7), player: int = 0, max_nodes: int = 1500) -> dict:
+    """墓地の穴埋めの枚数 n ごとに盤面を作り（make_engine(n) が起点の選択で待つエンジンを返す）、1周で資源が戻る最小の n を求める。
+    戻り: {"min": 最小のn か None, "table": {n: closes_in_one_lap の結果}}。"""
+    table, found = {}, None
+    for n in ns:
+        r = closes_in_one_lap(make_engine(n), origin_key, player=player, max_nodes=max_nodes)
+        table[n] = r
+        if found is None and r["closed"] > 0:
+            found = n
+    return {"min": found, "table": table}
