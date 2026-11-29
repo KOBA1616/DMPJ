@@ -92,3 +92,14 @@ def test_ore_nateha_discards_each_lap_and_opponent_redraws(monkeypatch):
     good = [m for m in mv if m.get("again") and C.superset(m["core"], C.core(e))]
     assert good
     assert any(len(m["eng"].zlist("hand", 1)) == hand0 and len(m["eng"].zlist("graveyard", 1)) == gy0 + 1 for m in good)
+
+
+def test_plan_cycle_combines_consuming_and_recovery_laps():
+    # 消費の周 A（山札-3, 穴埋め+2）と回復の周 B（山札+4, 穴埋め-2）から、起点以上に戻る列を算術で組む
+    a = {"clean": True, "delta_deck": -3, "delta_fodder": 2}
+    b = {"clean": True, "delta_deck": 4, "delta_fodder": -2}
+    from dmsim.search.compose import plan_cycle
+    p = plan_cycle([a, b], deck=15, fodder=4)
+    assert p and p["laps"] >= 2 and sum(t["delta_deck"] for t in p["types"]) >= 0 and sum(t["delta_fodder"] for t in p["types"]) >= 0
+    # 汚れた周（相手のシールドを割る）だけでは組まない
+    assert plan_cycle([dict(b, clean=False)], deck=15, fodder=4) is None

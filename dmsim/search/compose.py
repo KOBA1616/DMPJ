@@ -437,3 +437,28 @@ def min_fodder(make_engine, origin_key: str, *, ns=range(0, 7), player: int = 0,
         if found is None and r["closed"] > 0:
             found = n
     return {"min": found, "table": table}
+
+
+# ---- 周の種類（塊）と A^k B の計画 ----
+def plan_cycle(types: list[dict], deck: int, fodder: int, *, max_laps: int = 40) -> dict | None:
+    """資源の算術だけで、清潔な周の列（A を k 回と回復の B を何回か）を組み、山札と穴埋めが起点以上のまま周を重ねられる最短の列を返す。
+    山札・穴埋めが負になる周は選べない。列の最後で山札と穴埋めが起点以上に戻り、周数が2以上のもの。"""
+    cl = [t for t in types if t["clean"]]
+    start = (deck, fodder)
+    frontier, seen = [(start, [])], {start}
+    for _ in range(max_laps):
+        nxt = []
+        for (dk, fd), path in frontier:
+            for i, t in enumerate(cl):
+                s = (dk + t["delta_deck"], fd + t["delta_fodder"])
+                if s[0] < 1 or s[1] < 0:
+                    continue
+                p2 = path + [i]
+                if len(p2) >= 2 and s[0] >= deck and s[1] >= fodder and len(set(p2)) > 1:
+                    return {"types": [cl[j] for j in p2], "order": p2, "laps": len(p2)}
+                if s not in seen:
+                    seen.add(s); nxt.append((s, p2))
+        frontier = nxt
+        if not frontier:
+            break
+    return None
