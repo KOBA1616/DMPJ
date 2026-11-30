@@ -583,6 +583,15 @@ def plan_cycle(types: list[dict], deck: int, fodder: int, *, max_laps: int = 40)
 
 
 # ---- 手順の再生（存在確認） ----
+def _pick_cards(d, k: int, mode: str) -> list[int]:
+    """複数枚を選ぶ答え方。plenty=同名が多い札から（穴埋めのように枚数だけが要る札を先に使う）。それ以外は先頭から。"""
+    n = len(d["options"])
+    if mode == "plenty":
+        names = Counter(o["key"] for o in d["options"])
+        return sorted(sorted(range(n), key=lambda i: (-names[d["options"][i]["key"]], i))[:k])
+    return list(range(k))
+
+
 def _by_prefix(d, prefs: list, want: int) -> list[int]:
     ks = [o["key"] for o in d["options"]]
     order = []
@@ -605,7 +614,7 @@ def procedure_lap(eng, origin_key: str, proc: dict, *, player: int = 0, max_step
     if origin_key not in ks:
         return None
     e.answer([ks.index(origin_key)])
-    keys, offer, cyc = [], 0, 0
+    keys, offer, cyc, step, rcnt = [], 0, 0, 0, {}
     for _ in range(max_steps):
         d = e.advance()
         if d is None or e.s.result:
@@ -617,7 +626,18 @@ def procedure_lap(eng, origin_key: str, proc: dict, *, player: int = 0, max_step
             return {"keys": keys, "eng": e, "core": core(e, player), "counts": counts(e, player), "again": again, "end": d["kind"]}
         have = [o["key"] for o in d["options"]]
         want = max(d["min"], 1 if d["max"] >= 1 else 0)
-        if d["kind"] == "choose_replacement" and "decline" in have:
+        steps = proc.get("steps", [])
+        if step < len(steps):   # 最初の数手は、手順が1手ずつ指定する（選択点ごとの接頭辞の候補。順番つき）
+            pref = steps[step]; step += 1
+            idx = [next((j for j, h in enumerate(have) if h.startswith(p)), None) for p in pref]
+            idx = [j for j in dict.fromkeys(idx) if j is not None] or _by_prefix(d, pref, want)
+            idx = idx[:max(d["min"], 1)] if d["min"] > 0 else idx
+        elif d["kind"] == "choose_replacement" and proc.get("accept_prefix") is not None and "decline" in have:
+            ok = any(h.startswith(proc["accept_prefix"]) for h in have)
+            idx = _by_prefix(d, [proc["accept_prefix"]] if ok else ["decline"], 1)
+        elif d["kind"] == "choose_cards" and any(r.get("plenty") and d["min"] >= r.get("min_at_least", 1) and d["min"] == d["max"] for r in proc.get("cards", [])):
+            idx = _pick_cards(d, d["min"], "plenty")   # 枚数だけが要る札（同名が多い札）から先に選ぶ
+        elif d["kind"] == "choose_replacement" and "decline" in have:
             offer += 1
             pref = [proc.get("replace_prefix", "replace:")] if offer == proc.get("accept_offer") else ["decline"]
             idx = _by_prefix(d, pref, 1)
@@ -627,8 +647,13 @@ def procedure_lap(eng, origin_key: str, proc: dict, *, player: int = 0, max_step
                 if "min_at_least" in rule and d["min"] >= rule["min_at_least"] and d["min"] == d["max"]:
                     pref = rule["prefer"]; break
                 if "option_prefix" in rule and any(h.startswith(rule["option_prefix"]) for h in have):
-                    pref = rule["prefer"]; break
-                if rule.get("cycle"):
+                    if rule.get("cycle") is True or isinstance(rule.get("cycle"), list):   # 同じ種類の選択が続く時、候補を順に使う
+                        cs = rule["prefer"]; n_ = rcnt.get(rule["option_prefix"], 0); rcnt[rule["option_prefix"]] = n_ + 1
+                        pref = [cs[n_ % len(cs)]]
+                    else:
+                        pref = rule["prefer"]
+                    break
+                if rule.get("cycle") and "option_prefix" not in rule:
                     cs = rule["prefer"]; pref = [cs[cyc % len(cs)]]; cyc += 1; break
             idx = _by_prefix(d, pref, want)
         elif d["kind"] in ("main", "charge"):
