@@ -170,3 +170,27 @@ def test_find_lap_cycle_closes_recovery_plus_three_uses():
     r = find_lap_cycle((4, 3), edges, sig=lambda s: ((), (s[1],), 0, 0, 0, s[0]))
     assert r["found"] and r["period"] == 4 and sorted(r["labels"]) == ["rec", "use", "use", "use"]
 
+
+
+SDS = [["pending:normal:dm25sd1-001"], ["yes"], ["graveyard:dm26ex2-pr004"], ["pending:normal:dm20-013"], ["bz:dm25sd1-001"], ["decline"],
+       ["pending:normal:dm26ex2"], ["mode:2"], ["mode:2"]]
+RECOVERY_NOTE = {   # 資料の手順どおり: 攻撃時にゴルギーニ蘇生→マグナムでジャシン帝破壊→蘇生2回（ストック3）→3体破壊（ジャシン帝の破壊をジャブラッドで置換）
+    "steps": SDS, "accept_prefix": "replace:dm25sd1-003",
+    "prefer": {"order_pending": ["pending:normal:dm20-013", "pending:normal:dm25sd1-001", "pending:normal:dm26ex2"], "yes_no": ["no"]},
+    "cards": [{"min_at_least": 4, "plenty": True},
+              {"option_prefix": "graveyard", "cycle": True, "prefer": ["graveyard:dm25sd1-001", "graveyard:dm20-013"]},
+              {"option_prefix": "bz", "cycle": True, "prefer": ["bz:dm20-013", "bz:dm26ex2-pr004", "bz:dm25sd1-001"]}],
+}
+
+
+def test_procedure_lap_follows_the_note_recovery_and_restores_the_board(monkeypatch):
+    """資料のとおりの回復の周: 場は起点の4体に戻り、山札+3、穴埋め-3、相手のシールドは割れない。"""
+    from dmsim.search import compose as C
+    e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_note")
+    o = f"attack:{S}:player"
+    d0, sh0 = C.counts(e)["deck"], len(e.zlist("shield", 1))
+    r = C.procedure_lap(e, o, RECOVERY_NOTE)
+    assert r, "手順が通らない"
+    assert r["again"] and r["end"] == "attack", (r["again"], r["end"])
+    assert sorted(r["core"]) == sorted(C.core(e)) and r["counts"]["deck"] == d0 + 3 and len(r["eng"].zlist("shield", 1)) == sh0
+    assert C.check_certificate(e, o, [r["keys"]], required_only=True)["ok"]
