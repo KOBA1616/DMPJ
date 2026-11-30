@@ -7343,6 +7343,365 @@ rejected:
     commit: 37e3a77
     measured_at: '2026-11-27'
   failed_at: ruler
+- id: jashin_cycle_abyss
+  name: ジャシン帝 回復1＋消費3の閉路（穴埋め4）
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm25sd1-001
+    name: 漆黒の深淵 ジャシン帝
+    role: 部品
+    part: loop
+  - id: dm20-013
+    name: 百発人形マグナム
+    role: 部品
+    part: loop
+  - id: dm26ex1-018
+    name: 邪魂龍 ジャビビルブラッド
+    role: 部品
+    part: loop
+  - id: dm25sd1-003
+    name: 邪龍 ジャブラッド
+    role: 部品
+    part: loop
+  - id: dm26ex2-pr004
+    name: アーテル・ゴルギーニ
+    role: 部品
+    part: loop
+  - id: dm01-090
+    name: うごめく者ボーン・グール
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/jashin_cycle_abyss.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: 回復の周（資料の手順）＋減らす周3回で山札・穴埋め・場が起点に戻る（±0）。#594 の手順データ、証明書は required_only。
+  certificate:
+    kind: finite
+    origin: dm25sd1-001
+    seed: 1
+    M:
+      bz:
+      - dm20-013
+      - dm25sd1-001
+      - dm25sd1-003
+      - dm26ex1-018
+      graveyard:
+      - dm01-090
+      - dm01-090
+      - dm01-090
+      - dm01-090
+      - dm20-013
+      - dm26ex2-pr004
+      hand: []
+    laps: 4
+    est_laps: 4
+    deltas:
+    - 3
+    - -1
+    - -1
+    - -1
+    decks:
+    - 15
+    - 18
+    - 17
+    - 16
+    - 15
+    moves:
+    - - - order_pending
+        - - pending:normal:dm25sd1-001:2
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm26ex2-pr004:2
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - choose_cards
+        - - graveyard:dm20-013:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm20-013:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:0
+      - - choose_replacement
+        - - replace:dm25sd1-003:3
+      - - choose_cards
+        - - graveyard:dm01-090:0
+          - graveyard:dm01-090:0
+          - graveyard:dm01-090:0
+          - graveyard:dm01-090:0
+      - - order_pending
+        - - pending:normal:dm25sd1-001:1
+      - - yes_no
+        - - 'no'
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'no'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_mode
+        - - mode:0
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'no'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - choose_mode
+        - - mode:0
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    - - - order_pending
+        - - pending:normal:dm25sd1-003:2
+      - - yes_no
+        - - 'no'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm26ex2-pr004:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex1-018:0
+      - - choose_replacement
+        - - decline
+      - - choose_mode
+        - - mode:2
+      - - choose_mode
+        - - mode:2
+      - - choose_cards
+        - - graveyard:dm25sd1-001:0
+      - - choose_cards
+        - - graveyard:dm26ex1-018:0
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm25sd1-001:1
+      - - order_pending
+        - - pending:normal:dm20-013:0
+      - - choose_cards
+        - - bz:dm26ex2-pr004:0
+      - - choose_replacement
+        - - decline
+    inner: false
+    required_only: true
+  digest: c5cadbdd7f809a6f
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/jashin_cycle_abyss.json（ジャシン帝 回復1＋消費3の閉路（穴埋め4）（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 4/4 周が回帰（山札の差分 [3, -1, -1, -1]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(0, None), (1, None), (2, None), (3, None), (4, None)]）
+  - name: ruler
+    ok: false
+    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''beat'': 8}'
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 4
+      deltas:
+      - 3
+      - -1
+      - -1
+      - -1
+      origin: dm25sd1-001
+      detail: 証明書を再生して 4/4 周が回帰（山札の差分 [3, -1, -1, -1]）
+    stage2_cert:
+      ok: false
+      rows:
+      - laps: 0
+        kind: null
+        turn: null
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 1
+        kind: null
+        turn: null
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 2
+        kind: null
+        turn: null
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 3
+        kind: null
+        turn: null
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      - laps: 4
+        kind: null
+        turn: null
+        win: false
+        lost: null
+        error: null
+        loops: 0
+      beat_laps: []
+      base_win: false
+      entry_turn: 4
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(0, None), (1, None), (2, None), (3, None), (4, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 0/8
+    stage2: 0/8
+    stage2_rate: 0.0
+    via:
+      beat: 8
+    win_turns: []
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 55211a56cfcd
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 2
+      start: b3157748fca4
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 3
+      start: 958d4e064a79
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 4
+      start: 81fcab3758a3
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 5
+      start: 9d50cad4ecb6
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 6
+      start: f9963de3526b
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 7
+      start: 0b10a8a025b5
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+    - seed: 8
+      start: 2af05be38616
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 1
+  version:
+    fingerprint: 342f47519136cb7e
+    commit: 93953f3
+    measured_at: '2026-11-30'
+  failed_at: stage2_cert
 - id: jashin_part_a
   name: ジャシン帝系ループ 部品A
   split: discovered
