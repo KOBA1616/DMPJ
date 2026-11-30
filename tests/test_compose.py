@@ -194,3 +194,11 @@ def test_procedure_lap_follows_the_note_recovery_and_restores_the_board(monkeypa
     assert r["again"] and r["end"] == "attack", (r["again"], r["end"])
     assert sorted(r["core"]) == sorted(C.core(e)) and r["counts"]["deck"] == d0 + 3 and len(r["eng"].zlist("shield", 1)) == sh0
     assert C.check_certificate(e, o, [r["keys"]], required_only=True)["ok"]
+
+
+def test_run_laps_replays_recovery_then_use_laps_on_the_jashin_board(monkeypatch):
+    """周ごとに探索し直す run_laps: ジャシン帝の盤面（墓地の穴埋め4枚）で、最初の周が山札を増やす周（回復）になり、場と必要な墓地札が戻る。"""
+    from dmsim.search import cycles as CY
+    e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_runlaps")
+    r = CY.run_laps(e, f"attack:{S}:player", laps_max=1, budgets=(8000,))
+    assert r["laps"] and r["vectors"][1][0] > r["vectors"][0][0]

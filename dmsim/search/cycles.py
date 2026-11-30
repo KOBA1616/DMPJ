@@ -93,3 +93,64 @@ def chain_edges(*edge_fns):
         for fn in edge_fns:
             yield from fn(e)
     return edges
+
+
+def resource_vector(eng, required: frozenset, player: int = 0) -> tuple:
+    """周の前後で比べる資源の組: (自分の山札, 穴埋め, 相手の山札)。穴埋め = 墓地の札のうち、起点に1枚だけの札（必要部品）の最初の1枚を除いた枚数。"""
+    gm = C._gy_multiset(eng, player)
+    fodder = sum(max(0, v - (1 if k in required else 0)) for k, v in gm.items())
+    return (C.counts(eng, player)["deck"], fodder, len(eng.zlist("deck", 1 - player)))
+
+
+def run_laps(eng, origin_key: str, *, player: int = 0, laps_max: int = 40, budgets=(30000, 90000), policy=None, log=None) -> dict:
+    """周ごとに探索し直して、周を重ねる。各周で、置換表つき最良優先の清潔な周（同じ起点をもう一度選べる・場が起点を含む・
+    必要な墓地札が残る・相手のシールドを割らない）を集め、policy(now, start, cands) が選んだ周へ進む（なければ予算を段階的に上げる）。
+    周が相手の勝ちで終わったら止まる。policy を省くと既定: 自分の山札が起点以下かつ穴埋めが足りれば山札が増える周（回復）、
+    そうでなければ相手の山札が最も減る周を選ぶ。戻り: {laps(周ごとの選択列), vectors, result, stopped}。"""
+    c0 = C.core(eng, player)
+    g0 = C._gy_multiset(eng, player)
+    required = frozenset(k for k, v in g0.items() if v == 1)
+    sh0 = len(eng.zlist("shield", 1 - player))
+    start = resource_vector(eng, required, player)
+
+    def default(now, start, cands):
+        rec = [c for c in cands if c["delta"][0] > 0 and c["delta"][1] < 0]
+        if now[0] <= start[0] and now[1] >= 3 and rec:
+            return max(rec, key=lambda c: (c["delta"][0], c["delta"][1], -len(c["keys"])))
+        use = [c for c in cands if c["delta"][0] < 0 and c["delta"][2] < 0]
+        if use:
+            return max(use, key=lambda c: (-c["delta"][2], c["delta"][1], -len(c["keys"])))
+        return None
+
+    pick, cur = policy or default, eng
+    out = {"laps": [], "vectors": [start], "result": None, "stopped": "laps_max"}
+    for _ in range(laps_max):
+        now = out["vectors"][-1]
+        chosen = None
+        for budget in budgets:
+            mv, _n = C.enumerate_moves_bf(cur, origin_key, player=player, max_nodes=budget)
+            cands = []
+            for m in mv:
+                if m.get("end") == "result":
+                    chosen = {"keys": m["keys"], "eng": m["eng"], "delta": (0, 0, 0)}
+                    break
+                if (m.get("again") and C.superset(m["core"], c0) and required <= set(C._gy_multiset(m["eng"], player))
+                        and len(m["eng"].zlist("shield", 1 - player)) >= sh0):
+                    v = resource_vector(m["eng"], required, player)
+                    cands.append({"keys": m["keys"], "eng": m["eng"], "delta": tuple(a - b for a, b in zip(v, now))})
+            if chosen is None:
+                chosen = pick(now, start, cands)
+            if chosen is not None:
+                break
+        if chosen is None:
+            out["stopped"] = "no_lap"
+            return out
+        cur = chosen["eng"]
+        out["laps"].append(chosen["keys"])
+        out["vectors"].append(resource_vector(cur, required, player))
+        if log:
+            log(len(out["laps"]), out["vectors"][-1])
+        if cur.s.result:
+            out["result"], out["stopped"] = cur.s.result, "result"
+            return out
+    return out
