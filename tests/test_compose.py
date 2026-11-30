@@ -153,3 +153,20 @@ def test_discover_cycle_reports_none_when_arithmetic_cannot_close(monkeypatch):
     e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_lapplan2")
     r = L.discover_cycle(e, f"attack:{S}:player", max_nodes=1500)
     assert r["kind"] == "none" and r["types"] and not r["moves"]
+
+
+def test_find_lap_cycle_closes_recovery_plus_three_uses():
+    """周のグラフの閉路探索: 回復の周1回（山札+3・穴埋め-3）と減らす周3回（山札-1・穴埋め+1）で、起点に戻る列を見つける。"""
+    from dmsim.search.cycles import find_lap_cycle
+
+    def edges(s):   # s = (山札, 穴埋め)。実エンジンの代わりの小さな局面
+        out = []
+        if s[1] >= 3:
+            out.append(("rec", (s[0] + 3, s[1] - 3)))
+        if s[0] >= 2:
+            out.append(("use", (s[0] - 1, s[1] + 1)))
+        return out
+
+    r = find_lap_cycle((4, 3), edges, sig=lambda s: ((), (s[1],), 0, 0, 0, s[0]))
+    assert r["found"] and r["period"] == 4 and sorted(r["labels"]) == ["rec", "use", "use", "use"]
+
