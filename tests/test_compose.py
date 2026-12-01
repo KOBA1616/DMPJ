@@ -238,3 +238,12 @@ def test_effect_signature_separates_inert_cards_from_cards_with_triggers(monkeyp
     rules = load_rules(only_approved=False)
     ef = lambda k: effect_signature(rules.cards[k])
     assert ef(BG) != ef("dm25rp4-066") and ef(BG) == ef(BG)
+
+
+def test_canonical_graveyard_folds_fodder_but_keeps_required_parts():
+    """穴埋めを畳む: 必要部品(1枚だけの札)は残り、2枚目以降と他の穴埋めは基準の札になる。"""
+    from dmsim.search.resolution import canonical_graveyard
+    gy = ["g", "m", "a", "a", "b", "c"]
+    assert canonical_graveyard(gy, {"g", "m"}, "count", lambda k: "t") == ["g", "m", "a", "a", "a", "a"]
+    assert canonical_graveyard(gy, {"g", "m"}, "type", {"a": 1, "b": 1, "c": 2}.get) == ["g", "m", "a", "a", "a", "c"]
+    assert canonical_graveyard(gy, {"g", "m"}, "name", lambda k: "t") == gy

@@ -49,6 +49,11 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     cid, name, core = cand["id"], cand.get("name", cand["id"]), cand["core"]
     board = {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
     mana = cand.get("mana", 5)
+    fold = cand.get("fold_gy")   # 墓地の穴埋めの区別を粗くして探索を速くする: "count"（枚数だけ）/ "type" / "effect"（効果の種類）。畳んだ盤面が新しい入口になり、証明書はその盤面で検証される
+    if fold and board["graveyard"]:
+        from dmsim.search import resolution as R
+        board["graveyard"] = R.canonical_graveyard(board["graveyard"], {k for k, v in Counter(board["graveyard"]).items() if v == 1}, fold,
+                                                   lambda k: tuple(rules.cards[k].types), lambda k: R.effect_signature(rules.cards[k]))
     entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, **board)
     ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
     given = cand.get("origin")
@@ -58,7 +63,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         origins = [(_at_origin(eng, k), k)]
     else:
         origins = auto_origins(eng)
-    rep = {"id": cid, "stage": "none", "origin": None, "certificate": None, "minimal": None, "evidence": None, "row": None, "tests": 0}
+    rep = {"id": cid, "folded": fold or None, "stage": "none", "origin": None, "certificate": None, "minimal": None, "evidence": None, "row": None, "tests": 0}
     hit = None
     for e0, k in origins[: cand.get("max_origins", 8)]:
         if e0 is None:
