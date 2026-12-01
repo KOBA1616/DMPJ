@@ -56,12 +56,24 @@ def _collapse(graveyard: list[str], required: frozenset, ref: str) -> list[str]:
     return out
 
 
-LEVELS = ("count", "type", "name")   # 区別の細かさ: 枚数だけ < カードタイプ < 名前
+LEVELS = ("count", "type", "effect", "name")   # 区別の細かさ: 枚数だけ < カードタイプ < 効果の種類 < 名前
 
 
-def canonical_graveyard(graveyard: list[str], required, level: str, type_of) -> list[str]:
+def effect_signature(card) -> tuple:
+    """札の効果の種類（名前を使わない）: カードタイプ、能力の種別と、その能力が見る出来事（移動の行き先・元・主語）の集合。
+    能力が無い札は空になり、同じく能力の無い札と同じ種類になる。card は CardDef。"""
+    abs_ = []
+    for f in [card] + list(getattr(card, "faces", []) or []):
+        for a in f.abilities:
+            w = a.get("when") or {}
+            abs_.append((a.get("kind"), w.get("event"), w.get("from"), w.get("to"), w.get("subject")))
+    return (tuple(card.types), tuple(sorted(abs_, key=str)))
+
+
+def canonical_graveyard(graveyard: list[str], required, level: str, type_of, effect_of=None) -> list[str]:
     """穴埋めの区別を level まで粗くした墓地。必要部品は1枚ずつ残し、穴埋め（2枚目以降を含む）を基準の札へ置き換える:
-    count=全穴埋めを1種の基準に、type=カードタイプごとに最も多い札に、name=そのまま。type_of(札ID) はカードタイプの組を返す。"""
+    count=全穴埋めを1種の基準に、type=カードタイプごとに最も多い札に、effect=効果の種類ごとに最も多い札に、name=そのまま。
+    type_of / effect_of(札ID) はそれぞれのまとまりの鍵を返す。"""
     required = frozenset(required)
     if level == "name":
         return list(graveyard)
@@ -79,8 +91,8 @@ def canonical_graveyard(graveyard: list[str], required, level: str, type_of) -> 
     else:
         by_type: dict = {}
         for k, n in fod.items():
-            by_type.setdefault(type_of(k), Counter())[k] += n
-        ref = {k: by_type[type_of(k)].most_common(1)[0][0] for k in fod}
+            by_type.setdefault((effect_of if level == "effect" else type_of)(k), Counter())[k] += n
+        ref = {k: by_type[(effect_of if level == "effect" else type_of)(k)].most_common(1)[0][0] for k in fod}
     out, seen = [], set()
     for k in graveyard:
         if k in required and k not in seen:
@@ -91,20 +103,20 @@ def canonical_graveyard(graveyard: list[str], required, level: str, type_of) -> 
     return out
 
 
-def minimal_level(make, graveyard: list[str], origin_key: str, type_of, *, required=None, player: int = 0, max_nodes: int = 1500) -> dict:
+def minimal_level(make, graveyard: list[str], origin_key: str, type_of, effect_of=None, *, required=None, player: int = 0, max_nodes: int = 1500) -> dict:
     """周の種類が元の墓地と同じになる、最も粗い区別の段階を返す。戻り: {level, signatures{段階: 周の種類}, required}。
     count（枚数だけ）で足りれば穴埋めは枚数だけ持てばよく、type で足りればカードタイプごとの枚数、name が要れば名前まで要る。
     元の墓地で周が1つも見つからない時は level=None（予算不足）。"""
     gm = Counter(graveyard)
     req = frozenset(k for k, v in gm.items() if v == 1) if required is None else frozenset(required)
     sigs = {}
-    for lv in ("name", "count", "type"):
-        gy = canonical_graveyard(graveyard, req, lv, type_of)
+    for lv in ("name", "count", "type") + (("effect",) if effect_of else ()):
+        gy = canonical_graveyard(graveyard, req, lv, type_of, effect_of)
         if lv != "name" and gy == list(graveyard):
             sigs[lv] = sigs["name"]
             continue
         sigs[lv] = lap_signature(make(gy), origin_key, required=req, player=player, max_nodes=max_nodes)
     if not sigs["name"]:
         return {"level": None, "signatures": sigs, "required": sorted(req)}
-    level = next(lv for lv in LEVELS if sigs[lv] == sigs["name"])
+    level = next(lv for lv in LEVELS if lv in sigs and sigs[lv] == sigs["name"])
     return {"level": level, "signatures": sigs, "required": sorted(req)}
