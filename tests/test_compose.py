@@ -247,3 +247,13 @@ def test_canonical_graveyard_folds_fodder_but_keeps_required_parts():
     assert canonical_graveyard(gy, {"g", "m"}, "count", lambda k: "t") == ["g", "m", "a", "a", "a", "a"]
     assert canonical_graveyard(gy, {"g", "m"}, "type", {"a": 1, "b": 1, "c": 2}.get) == ["g", "m", "a", "a", "a", "c"]
     assert canonical_graveyard(gy, {"g", "m"}, "name", lambda k: "t") == gy
+
+
+def test_diagnose_names_the_components_that_did_not_return():
+    """閉路が閉じない原因を成分で言う: 山札の中身が同じで並びだけ違う時は order_only。"""
+    from dmsim.search.cycles import diagnose
+    a = {"board": ("x",), "graveyard": ("g",), "hand": (), "mana": (), "deck_multiset": ("a", "b"), "deck_order": ("a", "b"), "opp_deck": 5}
+    b = dict(a, deck_order=("b", "a"), opp_deck=4)
+    d = diagnose(a, b)
+    assert d["order_only"] and d["opp_deck"] == (5, 4) and list(d["differs"]) == ["deck_order"]
+    assert not diagnose(a, dict(a, graveyard=("h",)))["order_only"]

@@ -154,3 +154,20 @@ def run_laps(eng, origin_key: str, *, player: int = 0, laps_max: int = 40, budge
             out["result"], out["stopped"] = cur.s.result, "result"
             return out
     return out
+
+
+def components(eng, player: int = 0) -> dict:
+    """局面を成分に分ける: 場・墓地・手札・マナ（札の名前の多重集合）、山札の中身（多重集合）、山札の並び（上から全部）、相手の山札の枚数。
+    閉路が閉じない原因を成分ごとに言うための材料（札の名前は使わず、局面から取る）。"""
+    s = eng.s
+    ms = lambda z, p=player: tuple(sorted(s.cards[c].defn for c in eng.zlist(z, p)))
+    deck = tuple(s.cards[c].defn for c in eng.zlist("deck", player))
+    return {"board": tuple(sorted(s.cards[c].defn for c in eng.bz_tops())), "graveyard": ms("graveyard"), "hand": ms("hand"), "mana": ms("mana"),
+            "deck_multiset": tuple(sorted(deck)), "deck_order": deck, "opp_deck": len(eng.zlist("deck", 1 - player))}
+
+
+def diagnose(a: dict, b: dict) -> dict:
+    """起点の成分 a と周を重ねた後の成分 b を比べ、戻っていない成分とその差を返す。
+    山札の並びだけが違う（中身は同じ）時は「山札の並びが回っていない」、墓地だけが違う時は「穴埋めの構成が違う」と読める。戻り: {differs: {成分: (起点, 後)}, order_only: 山札の並びだけが違うか}。"""
+    differs = {k: (a[k], b[k]) for k in a if k != "opp_deck" and a[k] != b[k]}
+    return {"differs": differs, "order_only": set(differs) == {"deck_order"}, "opp_deck": (a["opp_deck"], b["opp_deck"])}
