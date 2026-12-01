@@ -109,3 +109,13 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
                                        certificate=cert, **board, **submit_kw)
             rep.setdefault("wins", []).append({"id": f"{cid}_w{n}", "win": h["id"], "name": h["name"], "evidence": ev2, "row": row2})
     return rep
+
+
+def explain_stuck(rules, start_eng, end_eng, player: int = 0) -> dict:
+    """閉路が閉じなかった時の説明: 起点と周の後の局面を成分で比べ、ずれた成分と、それを戻せる札の候補（追加部品）を返す。"""
+    from dmsim.discovery import repair
+    from dmsim.search import cycles as CY
+    a, b = CY.components(start_eng, player), CY.components(end_eng, player)
+    d = CY.diagnose(a, b)
+    return {"differs": sorted(d["differs"]), "order_only": d["order_only"], "opp_deck": d["opp_deck"],
+            "flows": repair.flows(a, b), "candidates": repair.restoring_cards(rules, a, b)[:20]}
