@@ -216,3 +216,16 @@ def test_fodder_resolution_separates_inert_fodder_from_cards_that_change_laps(mo
     r = fodder_resolution(make, [G, M, BG, BG, BG, BG, OA], f"attack:{S}:player", required=[G, M], max_nodes=6000)
     assert r["reference"] == BG and r["classes"][OA] in ("same", "differs", "unknown")
     print(r)
+
+
+def test_minimal_level_picks_the_coarsest_distinction(monkeypatch):
+    """区別の段階: 周の種類が同じになる最も粗い段階（枚数→カードタイプ→名前）を選ぶ。"""
+    from dmsim.search import resolution as R
+    gy = ["g", "m", "a", "a", "b", "c"]
+    ty = {"a": "x", "b": "x", "c": "y"}.get
+    for rule, want in [(lambda g: frozenset({(-1, 0)}), "count"),
+                       (lambda g: frozenset({(-1, 0)} | ({(3, -3)} if "c" in g else set())), "type"),
+                       (lambda g: frozenset({(-1, 0), (g.count("b"), 0)}), "name")]:
+        monkeypatch.setattr(R, "lap_signature", lambda eng, o, **kw: eng)
+        r = R.minimal_level(rule, gy, "o", lambda k: ty(k, "z"), required=["g", "m"])
+        assert r["level"] == want, (want, r)
