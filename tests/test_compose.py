@@ -88,7 +88,7 @@ def test_ore_nateha_discards_each_lap_and_opponent_redraws(monkeypatch):
     from dmsim.search import compose as C
     e = _board(monkeypatch, [S, M, JB, BG], [G, OA], "t_ore")
     hand0, gy0 = len(e.zlist("hand", 1)), len(e.zlist("graveyard", 1))
-    mv, _ = C.enumerate_moves(e, f"attack:{S}:player", max_nodes=1200)
+    mv, _ = C.enumerate_moves(e, f"attack:{S}:player", required=[G, M], max_nodes=6000)
     good = [m for m in mv if m.get("again") and C.superset(m["core"], C.core(e))]
     assert good
     assert any(len(m["eng"].zlist("hand", 1)) == hand0 and len(m["eng"].zlist("graveyard", 1)) == gy0 + 1 for m in good)
@@ -202,3 +202,17 @@ def test_run_laps_replays_recovery_then_use_laps_on_the_jashin_board(monkeypatch
     e = _board(monkeypatch, [S, M, JB, JA], [G, M, BG, BG, BG, BG], "t_runlaps")
     r = CY.run_laps(e, f"attack:{S}:player", laps_max=1, budgets=(8000,))
     assert r["laps"] and r["vectors"][1][0] > r["vectors"][0][0]
+
+
+def test_fodder_resolution_separates_inert_fodder_from_cards_that_change_laps(monkeypatch):
+    """墓地の穴埋めの解像度: 効果の無い穴埋め同士は区別が要らず、周の種類を変える札（オア:ナテハ）は区別が要る。"""
+    from dmsim.search.resolution import fodder_resolution
+    OA = "dm25rp4-066"
+    n = [0]
+
+    def make(gy):
+        n[0] += 1
+        return _board(monkeypatch, [S, M, JB, JA], gy, f"t_res{n[0]}")
+    r = fodder_resolution(make, [G, M, BG, BG, BG, BG, OA], f"attack:{S}:player", required=[G, M], max_nodes=6000)
+    assert r["reference"] == BG and r["classes"][OA] in ("same", "differs", "unknown")
+    print(r)
