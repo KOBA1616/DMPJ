@@ -257,3 +257,16 @@ def test_diagnose_names_the_components_that_did_not_return():
     d = diagnose(a, b)
     assert d["order_only"] and d["opp_deck"] == (5, 4) and list(d["differs"]) == ["deck_order"]
     assert not diagnose(a, dict(a, graveyard=("h",)))["order_only"]
+
+
+def test_restoring_cards_finds_cards_that_move_the_displaced_zone_back(monkeypatch):
+    """ずれた成分から戻し方を出す: 墓地に余り山札に不足なら、墓地→山札へ動かす効果を持つ札が候補。"""
+    from dmsim.discovery.repair import flows, restoring_cards
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    rules = load_rules(only_approved=False)
+    a = {"board": (), "graveyard": (), "hand": (), "mana": (), "deck_multiset": (S, S, G), "deck_order": (), "opp_deck": 1}
+    b = dict(a, graveyard=(S, S, G), deck_multiset=())
+    assert flows(a, b) == [("graveyard", "deck", 3)]
+    cs = restoring_cards(rules, a, b)
+    assert cs and all(c["src"] == "graveyard" and c["dst"] == "deck" for c in cs)
+    print(len(cs), [c["card"] for c in cs][:5])
