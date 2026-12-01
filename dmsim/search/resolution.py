@@ -104,7 +104,7 @@ def canonical_graveyard(graveyard: list[str], required, level: str, type_of, eff
 
 
 def minimal_level(make, graveyard: list[str], origin_key: str, type_of, effect_of=None, *, required=None, player: int = 0, max_nodes: int = 1500) -> dict:
-    """周の種類が元の墓地と同じになる、最も粗い区別の段階を返す。戻り: {level, signatures{段階: 周の種類}, required}。
+    """周の種類が元の墓地の周を1つも失わない、最も粗い区別の段階を返す（探索の予算が限られるので、増える分は許す）。戻り: {level, signatures{段階: 周の種類}, required}。
     count（枚数だけ）で足りれば穴埋めは枚数だけ持てばよく、type で足りればカードタイプごとの枚数、name が要れば名前まで要る。
     元の墓地で周が1つも見つからない時は level=None（予算不足）。"""
     gm = Counter(graveyard)
@@ -118,5 +118,5 @@ def minimal_level(make, graveyard: list[str], origin_key: str, type_of, effect_o
         sigs[lv] = lap_signature(make(gy), origin_key, required=req, player=player, max_nodes=max_nodes)
     if not sigs["name"]:
         return {"level": None, "signatures": sigs, "required": sorted(req)}
-    level = next(lv for lv in LEVELS if lv in sigs and sigs[lv] == sigs["name"])
+    level = next(lv for lv in LEVELS if lv in sigs and sigs[lv] >= sigs["name"])   # 予算が限られると周を取りこぼすので、元の周を1つも失わなければ同じ段階とみなす
     return {"level": level, "signatures": sigs, "required": sorted(req)}
