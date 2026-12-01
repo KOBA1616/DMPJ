@@ -229,3 +229,12 @@ def test_minimal_level_picks_the_coarsest_distinction(monkeypatch):
         monkeypatch.setattr(R, "lap_signature", lambda eng, o, **kw: eng)
         r = R.minimal_level(rule, gy, "o", lambda k: ty(k, "z"), required=["g", "m"])
         assert r["level"] == want, (want, r)
+
+
+def test_effect_signature_separates_inert_cards_from_cards_with_triggers(monkeypatch):
+    """効果の種類: 能力の無い札同士は同じ、トリガーを持つ札は別。"""
+    from dmsim.search.resolution import effect_signature
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    rules = load_rules(only_approved=False)
+    ef = lambda k: effect_signature(rules.cards[k])
+    assert ef(BG) != ef("dm25rp4-066") and ef(BG) == ef(BG)
