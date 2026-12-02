@@ -1317,10 +1317,15 @@ impl Engine {
             }
             // 507 ブロッククリーチャー指定
             let attc = att[0].as_i64().unwrap();
-            let blockers: Vec<i64> = self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
+            let mut blockers: Vec<i64> = self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
                 !self.s.cards[c as usize].tapped && self.permits(c, "block") && self.permits_vs(attc, "be_blocked", c)
                     && json!([c, self.s.cards[c as usize].gen]) != target
             }).collect();
+            let atk_flags = self.chars_json(attc);
+            if target != json!("player") && atk_flags["unblockable_vs_creatures"] == json!(true) {
+                blockers.clear();   // 第428弾: クリーチャーを攻撃するときブロックされない（ガードマンは残す）
+            }
+            let forced = !blockers.is_empty() && atk_flags["must_be_blocked"] == json!(true);   // 第426弾: 可能ならブロックされる
             let guards: Vec<i64> = if target == json!("player") { vec![] } else {
                 self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
                     !self.s.cards[c as usize].tapped && json!([c, self.s.cards[c as usize].gen]) != target && self.permits(c, "guardman")
@@ -1330,7 +1335,9 @@ impl Engine {
             for &c in &guards {
                 opts.push(self.card_option(c, Some(format!("guard:{}", self.s.cards[c as usize].defn))));
             }
-            opts.push(json!({"key": "no_block"}));
+            if !forced {
+                opts.push(json!({"key": "no_block"}));
+            }
             let ans = match self.ask(1 - a, "block", opts.clone(), 1, 1) {
                 Ask::Decision(d) => return Ok(Some(d)),
                 Ask::Answer(x) => x,
@@ -2270,7 +2277,7 @@ impl Engine {
         json!({"power": power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races, "keywords": kw,
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
-            "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": false, "unblockable_vs_creatures": false, "must_be_chosen": false, "must_attack_creature": false,
+            "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": false, "battle_indestructible_filters": [],
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "player_rush": false})

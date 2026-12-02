@@ -211,3 +211,31 @@ def test_spell_decks_match(real_env, seed):
     sp = set(spells)
     assert any(o.get("keys") and o["keys"][0].startswith("play:") and o["keys"][0].split(":")[1] in sp for o in a.eng.log) \
         or any(e["kind"] == "declare_strigger" and e["keys"] for e in a.eng.log)
+
+
+@pytest.mark.parametrize("flag", ["must_be_blocked", "unblockable_vs_creatures"])
+@pytest.mark.parametrize("seed", range(1, 13))
+def test_attacker_flag_mods_match(flag, seed):
+    """攻撃側の特性 must_be_blocked（第426弾）/ unblockable_vs_creatures（第428弾）を持つ plain 札が Rust でも Python と1手ずつ一致する。"""
+    import copy
+    import random
+    r = load_rules()
+    plain = [i for i, d in r.cards.items() if rustcore._is_plain(d) and d.types == ["creature"] and d.power > 0
+             and not d.abilities and not d.keywords and not getattr(d, "faces", None)]
+    assert len(plain) >= 20
+    flagged = []
+    for i in plain[:6]:
+        d = copy.copy(r.cards[i])
+        d.abilities = [{"kind": "static", "affects": "self", "mod": {flag: True}}]
+        r.cards[i] = d
+        assert rustcore._is_plain(d) and rustcore._self_flags(d) == [flag]
+        flagged.append(i)
+    b = rustcore.rules_bundle(r)
+    rnd = random.Random(seed)
+    pool = flagged + plain[6:30]
+
+    def deck():
+        return [rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

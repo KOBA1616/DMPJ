@@ -296,6 +296,8 @@ def _self_mods(d):
                 deny_x.extend(v)   # 相手側のカードで決まる禁止（パワー3000以下にブロックされない等）
             elif k == "breaks" and isinstance(v, int) and not isinstance(v, bool):
                 breaks.append(v)
+            elif k in _FLAG_MODS and v is True:
+                pass   # 攻撃側の特性（可能ならブロックされる／クリーチャー攻撃時ブロックされない）。_self_flags が Rust へ渡す
             else:
                 return None
     if allow_x and allow:
@@ -303,6 +305,15 @@ def _self_mods(d):
     if deny_x and (deny or cond_seen):
         return None   # 特性の deny の並び（辞書の後に文字列）を Python と揃えられる札だけ   # 特性の allow の並び（文字列の後に辞書）を Python と揃えられる札だけ
     return allow, deny, breaks, shield_allow
+
+
+_FLAG_MODS = ("must_be_blocked", "unblockable_vs_creatures")
+
+
+def _self_flags(d) -> list:
+    """_self_mods が許した自身への真偽の特性（must_be_blocked / unblockable_vs_creatures）。"""
+    return sorted({k for ab in d.abilities if ab["kind"] == "static" and ab.get("affects") == "self" and "if" not in ab
+                   for k in _FLAG_MODS if ab.get("mod", {}).get(k) is True})
 
 
 def _self_deny_x(d) -> list:
@@ -443,6 +454,7 @@ def _card_bundle(d, zt=False, mana=None) -> dict:
            **dict(zip(("allow", "deny", "breaks", "shield_allow"), (_self_mods(d) or ([], [], [], [])))),
            "allow_x": _self_allow_x(d) if plain else [],
            "deny_x": _self_deny_x(d) if plain else [],
+           "flags": _self_flags(d) if plain else [],
            "deny_if": [[ab["if"], list(ab["mod"]["deny"])] for ab in d.abilities
                        if plain and ab["kind"] == "static" and ab.get("affects") == "self" and "if" in ab and "deny" in ab["mod"]],
            "power_if": [[ab["if"], ab["mod"]["power"]] for ab in d.abilities
