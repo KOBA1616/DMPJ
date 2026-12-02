@@ -457,9 +457,13 @@ def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inn
     if required_only:   # 回復の周のように穴埋め（同名が複数ある墓地の札）を使い切る周では、起点に1枚だけある札の種類だけを見る
         gm = _gy_multiset(eng, player)
         g0 = frozenset(k for k, v in gm.items() if v == 1)
-    cur, decks = eng, [counts(eng, player)["deck"]]
+    cur, decks, won = eng, [counts(eng, player)["deck"]], None
     for keys in moves:
         r = replay(cur, origin_key, [tuple(k) if isinstance(k, list) else k for k in keys], player=player)
+        if r is not None and r[1] == "result" and (r[0].s.result or {}).get("winner") == player and keys is moves[-1]:
+            decks.append(counts(r[0], player)["deck"])   # 最後の周で勝った（相手の山札切れなど）。その周も数える
+            won = r[0].s.result
+            break
         if r is None or r[1] not in ("attack", "main"):   # 攻撃の起点は次の攻撃選択で、メインの起点（踏み倒しの使用など）は次のメインで終わる
             break
         e = r[0]
@@ -470,7 +474,7 @@ def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inn
         cur = e
         decks.append(counts(e, player)["deck"])
     n = len(decks) - 1
-    return {"ok": n >= 1 and n == len(moves), "laps": n, "decks": decks, "deltas": [b - a for a, b in zip(decks, decks[1:])]}
+    return {"ok": n >= 1 and n == len(moves), "laps": n, "decks": decks, "deltas": [b - a for a, b in zip(decks, decks[1:])], "won": won}
 
 
 def _gy_multiset(eng, player: int = 0) -> Counter:
