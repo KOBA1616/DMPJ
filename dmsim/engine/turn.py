@@ -211,6 +211,8 @@ class TurnMixin:
                 if self._can_play_face(cid, p, fi):
                     opt = {"key": f"play:{dn}:rush" if fi is None else f"play:{dn}:{fi}:rush",
                            "cid": cid, "name": f.name, "rush": True}
+                    if "abyss_rush" not in d.keywords and "abyss_rush" in self.chars_ro(cid)["keywords"]:
+                        opt["abyss"] = True   # 他の札から与えられたアビスラッシュ（墓地にある間だけの付与なので、出す前に記録する）
                     if grant.get("once_src") is not None:
                         opt["once_src"] = grant["once_src"]
                     if fi is not None:
@@ -1152,6 +1154,8 @@ def st_main(eng, t):                                    # 504
         task = eng.play_task(o["cid"], a, o.get("free", False), o.get("face"))
         if o.get("rush"):
             task["rush"] = True
+            if o.get("abyss"):
+                task["abyss"] = True
         if o.get("once_src") is not None:
             task["once_src"] = o["once_src"]
         if o.get("gshield"):
@@ -1944,7 +1948,7 @@ def h_play(eng, t):
                                  {"you": p, "self": ref, "vars": {}}))
     if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する）
         s.turn_counters[f"summon_once:{t['once_src']}"] = True
-    if t.get("rush") and from_zone == "graveyard" and d.is_creature() and "abyss_rush" in d.keywords:   # アビスラッシュの付随処理（素の墓地召喚には付けない）
+    if t.get("rush") and from_zone == "graveyard" and d.is_creature() and ("abyss_rush" in d.keywords or t.get("abyss")):   # アビスラッシュの付随処理（素の墓地召喚には付けない）
         s.turn_counters[f"rush:{cid}"] = s.turn      # このターン、召喚酔いでもプレイヤーを攻撃できる
         eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"},
                                "effect": [{"op": "move", "select": {"ref": "self_entered"},

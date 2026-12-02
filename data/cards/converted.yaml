@@ -474518,3 +474518,89 @@ cards:
   types:
   - creature
   - evolution
+- id: dm26sd1-m004
+  name: アビスベル=ジャシン帝
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 7000
+  races:
+  - アビスロイヤル
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        race_has: 墓地にある
+    mod:
+      cost: -2
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+        race_has: アビス
+    mod:
+      grant:
+      - abyss_rush
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - '>='
+      - 2
+    instead:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 2
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      cost: -2
+      cost_min: 1
+  source:
+    notes: 原文どおり。アビスラッシュ付与は墓地のアビス・クリーチャーへの grant（付与されたキーワードの常在型も働く）。召喚コスト軽減は墓地のクリーチャーの支払うコスト
+      -2（0以下にならない=最低1）。
+    official: dm26sd1-m004
+    review: pending
+    aliases:
+    - dm22rp1-1b
+    - dm22rp1-or1
+    - dm23sp1-002
+    - dm25sd1-002
+    - promoy21-winjashin1
+    - promoy22-062
+    - promoy25-020
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分の墓地にあるアビス・クリーチャーに「アビスラッシュ」を与える。（「アビスラッシュ」を持つクリーチャーを自分の墓地から召喚してもよい。そうしたら、このターン、そのクリーチャーはプレイヤーを攻撃でき、このターンの終わりに山札の下に置かれる）
+
+    このクリーチャーが離れる時、かわりに自分の手札を２枚捨ててもよい。
+
+    自分の墓地にあるクリーチャーの召喚コストを２少なくする。ただしコストは０以下にならない。'
