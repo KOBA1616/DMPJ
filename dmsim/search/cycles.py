@@ -310,8 +310,9 @@ def _keeps(eng, need: Counter, player: int = 0) -> bool:
 
 
 def m_keep(names: tuple[str, ...]) -> tuple[int, ...]:
-    """最小盤面Mで守る枚数の成分: 自分の山札（尽きない）と墓地の枚数（穴埋め n）。場はMの場を含むかで、墓地の中身はMの必要部品で別に見る。"""
-    return tuple(i for i, n in enumerate(names) if n in ("me:deck", "me:graveyard"))
+    """最小盤面Mで守る枚数の成分: 自分の全ゾーンの枚数（山札が尽きない、手札・墓地の n 枚が減らない、場・マナが減らない）。
+    中身（どの札か）は問わず、Mの場とMの墓地の必要部品だけを別に見る（中身の入れ替わりは許す）。"""
+    return own_keep(names)
 
 
 def m_need(plan_types: list[dict], known: dict, names: tuple[str, ...], start_gy: Counter | None = None) -> Counter:
