@@ -1,0 +1,55 @@
+# entryroute.route_from_chains で自動生成（2026-12-02、koba 指定の置換デッキの札で）
+name: jashin_ore_deckout_chain
+via: 漆黒の深淵 ジャシン帝 を出す → 漆黒の深淵 ジャシン帝 の attack（graveyardから）で 百発人形マグナム を出す; 漆黒の深淵 ジャシン帝
+  を手から出す; 邪龍 ジャブラッド を手から出す; 漆黒の深淵 ジャシン帝 を出す → 漆黒の深淵 ジャシン帝 の attack（graveyardから）で 邪魂龍
+  ジャビビルブラッド を出す
+generated: entryroute.route_from_chains
+stages:
+- name: 鎖が墓地から出す札が墓地
+  weight: 60
+  all:
+  - zone: graveyard
+    match:
+      name: dm20-013
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26ex1-018
+    n: 1
+- name: 加えて鎖の起点が場
+  weight: 150
+  all:
+  - zone: graveyard
+    match:
+      name: dm20-013
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+- name: M の場の札がすべて場
+  weight: 250
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+- name: 入口
+  weight: 300
+  entry: auto/jashin_ore_deckout
