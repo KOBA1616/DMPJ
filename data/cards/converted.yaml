@@ -474334,3 +474334,187 @@ cards:
     W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
   types:
   - creature
+- abilities:
+  - effect:
+    - op: destroy
+      select:
+        count: 1
+        filter:
+          power_le: 6000
+          types:
+          - creature
+        owner: opp
+        zone: bz
+    kind: trigger
+    when:
+      event: move
+      face_up: true
+      from: shield
+      reason: break
+      subject:
+        owner: you
+  civs:
+  - fire
+  cost: 7
+  id: dmd11-006
+  keywords:
+  - speed_attacker
+  - double_breaker
+  mana: 1
+  name: 大焔団 フォルクス
+  power: 7000
+  races:
+  - アウトレイジMAX
+  source:
+    notes: '再変換ラウンド471。第437弾の再変換。提出形は partial（骨格〔クリーチャー / 火 / コスト7 / パワー7000 / 種族
+      アウトレイジMAX、mana 1〕＋keywords [speed_attacker, double_breaker]、text は公式全文）に第437弾の確立形
+      ability 1件〔trigger {when: {event: move, from: shield, reason: break, subject:
+      {owner: you}, face_up: true}, effect: [destroy {select: {zone: bz, owner: opp,
+      filter: {types: [creature], power_le: 6000}, count: 1}}]}〕を足し、unsupported を外したもの。補完あり:
+      abilities（text の補完は無い）。第437弾でシールド離脱の move レコードに載る face_up（第176弾）と h_break が付ける
+      reason: break で「表向きのシールドがブレイクされた時」を照合できることを実測し、ドリフトで表現した（追加語彙・エンジン・defs・スキーマ変更なし）。正本判定は通常型:
+      対象 id を real / real_akashic / real_vocab / real_zone / proto / converted と照合し登録なし（proto
+      のヒットは T1227 の notes 内参照のみ）、identity 実測で canon_id は対象自身、aliases_for = []（alias
+      無し）。reopen（shield_faceup_trigger）の出力は対象1件ちょうど。split の定型所有はキーワード2件のみで partial
+      の keywords と完全一致。'
+    official: dmd11-006
+    review: pending
+  text: スピードアタッカー（このクリーチャーは召喚酔いしない）W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）自分の、表向きのシールドがブレイクされた時、相手のパワー6000以下のクリーチャーを１体破壊する。
+  types:
+  - creature
+- abilities:
+  - effect:
+    - as: entered
+      op: choose
+      select:
+        ref: subject
+    - body:
+      - op: move
+        reason: put
+        select:
+          count: 1
+          filter:
+            civs:
+            - nature
+            cost_le:
+              cost_of: entered
+            evolution: false
+            types:
+            - creature
+          owner: you
+          zone: mana
+        to: bz
+      op: may
+    kind: trigger
+    when:
+      event: move
+      subject:
+        filter:
+          types:
+          - creature
+        owner: opp
+      to: bz
+  - affects: self
+    if:
+      cmp:
+      - count:
+          owner: you
+          zone: shield
+      - <=
+      - 2
+    kind: static
+    mod:
+      cost: -5
+    zone: hand
+  civs:
+  - nature
+  cost: 6
+  evolve_from:
+    civs:
+    - nature
+    types:
+    - creature
+  id: dmex06-033
+  keywords:
+  - double_breaker
+  mana: 1
+  name: 革命目 ギョギョウ
+  power: 8000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - 革命軍
+  source:
+    aliases:
+    - dmr19-009
+    notes: '再変換ラウンド472。第438弾の再変換。提出形は partial（骨格〔クリーチャー/進化 / 自然 / コスト6 / パワー8000 /
+      種族 ジュラシック・コマンド・ドラゴン/革命軍、mana 1、evolve_from {types: [creature], civs: [nature]}〕＋keywords
+      [double_breaker]、text は公式全文）に abilities 2件〔partial 構築済みの監視誘発 trigger＋第438弾の確立形
+      革命２ static {affects: self, zone: hand, if: {cmp: [{count: {zone: shield, owner:
+      you}}, "<=", 2]}, mod: {cost: -5}}〕を足し、unsupported を外したもの。補完あり: abilities（革命２の
+      static 1件のみ。text の補完は無い）。革命２の形は登録済み dmex03-s08（同条件・同軽減幅）/ dmd27-008（同条件）と self
+      形の dmex10-s03 / dmex15-a015 の組み合わせ＝ドリフト（追加語彙・エンジン・defs・スキーマ変更なし）。正本判定は通常型: 対象
+      id と alias dmr19-009 を real / real_akashic / real_vocab / real_zone / proto
+      / converted と照合し登録なし（proto のヒットは T1228 の notes 内参照のみ）、identity 実測で canon は両方向とも
+      dmex06-033、aliases_for = [dmr19-009]。reopen（revolution_2）の出力は2件（対象＋dm26sd1-o004）。dm26sd1-o004
+      は形が異なる呪文で登録せず、非正本行のため submit では戻せず元の rejects 行を直接復元した。split の定型所有はキーワードのみで part[2]
+      は空。'
+    official: dmex06-033
+    review: pending
+  text: '進化：自分の自然のクリーチャー１体の上に置く。
+
+    W・ブレイカー
+
+    相手のクリーチャーがバトルゾーンに出た時、そのクリーチャー以下のコストを持つ、自然の進化ではないクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。
+
+    革命２：自分のシールドが２つ以下なら、このクリーチャーの召喚コストを５少なくする。'
+  types:
+  - creature
+  - evolution
+- abilities:
+  - affects:
+      filter:
+        types:
+        - creature
+      owner: opp
+      zone: bz
+    if:
+      exists:
+        filter:
+          tapped: true
+        ref: self
+    kind: static
+    mod:
+      deny:
+      - untap_at_start
+  civs:
+  - light
+  cost: 5
+  evolve_from:
+    civs:
+    - light
+    race_has: ドラゴン
+  id: dmr14-006
+  keywords:
+  - double_breaker
+  mana: 1
+  name: 聖霊龍王 スタグネイト
+  power: 10500
+  races:
+  - エンジェル・コマンド・ドラゴン
+  source:
+    notes: '再変換ラウンド473。第439弾の再変換。提出形は partial（骨格〔進化クリーチャー / 光 / コスト5 / パワー10500 /
+      種族 エンジェル・コマンド・ドラゴン、mana 1、evolve_from {civs: [light], race_has: ドラゴン}〕）に text
+      公式全文＋keywords [double_breaker]＋第439弾の確立形 ability 1件〔static {affects: {zone:
+      bz, owner: opp, filter: {types: [creature]}}, if: {exists: {ref: self, filter:
+      {tapped: true}}}, mod: {deny: [untap_at_start]}}〕を足し、unsupported を外したもの。補完あり:
+      text＋keywords＋abilities。条件の if は登録済み dmx02-027 の static の形そのもの、deny [untap_at_start]
+      は第400弾の確立形＝ドリフト（追加語彙・エンジン・defs・スキーマ変更なし）。正本判定は通常型: 対象 id を real / real_akashic
+      / real_vocab / real_zone / proto / converted と照合し登録なし（proto のヒットは T1229 の notes
+      内参照のみ）、identity 実測で canon_id は対象自身、aliases_for = []（alias 無し）。reopen（untap_prevention）の出力は対象1件ちょうど。split
+      の定型所有はキーワード double_breaker のみで ability の所有は無い。'
+    official: dmr14-006
+    review: pending
+  text: 進化ー自分の光のドラゴン１体の上に置く。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）このクリーチャーがタップしている時、バトルゾーンにある相手のクリーチャーは相手のターンのはじめにアンタップされない。
+  types:
+  - creature
+  - evolution

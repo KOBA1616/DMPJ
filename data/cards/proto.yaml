@@ -18718,3 +18718,78 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第437弾の対象（dmd11-006 大焔団 フォルクス 型）。shield_faceup_trigger はドリフト: シールド離脱の監視は登録済み dm23rp3-017 等の when {event: move, from: shield, subject: {owner: you}} の確立形、離れたシールドが表向きだったかは第176弾で move レコードに載る face_up を when で照合し、ブレイクによる離脱は h_break が付ける reason: break で他の離脱（回収・墓地送り）と区別する。判別役: T001（パワー2000＝破壊対象になる攻撃役）/ T1225（パワー9000＝power_le: 6000 の対象外）/ T061（シールド回収呪文＝reason: return の非ブレイク離脱）。"
+  - id: T1228
+    name: 革命目 ギョギョウ
+    types: [creature, evolution]
+    civs: [nature]
+    cost: 6
+    power: 8000
+    races: [ジュラシック・コマンド・ドラゴン, 革命軍]
+    mana: 1
+    text: "進化：自分の自然のクリーチャー１体の上に置く。\nW・ブレイカー\n相手のクリーチャーがバトルゾーンに出た時、そのクリーチャー以下のコストを持つ、自然の進化ではないクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。\n革命２：自分のシールドが２つ以下なら、このクリーチャーの召喚コストを５少なくする。"
+    keywords: [double_breaker]
+    evolve_from: {types: [creature], civs: [nature]}
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: {owner: opp, filter: {types: [creature]}}}
+        effect:
+          - {op: choose, select: {ref: subject}, as: entered}
+          - op: may
+            body:
+              - {op: move, select: {zone: mana, owner: you, filter: {types: [creature], civs: [nature], evolution: false, cost_le: {cost_of: entered}}, count: 1}, to: bz, reason: put}
+      - kind: static
+        affects: self
+        zone: hand
+        if: {cmp: [{count: {zone: shield, owner: you}}, "<=", 2]}
+        mod: {cost: -5}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第438弾の対象（dmex06-033 革命目 ギョギョウ 型、alias dmr19-009）。revolution_2 はドリフト: 革命２の static {affects: self, zone: hand, if: {cmp: [{count: {zone: shield, owner: you}}, \"<=\", 2]}, mod: {cost: -5}} は登録済み dmex03-s08（同条件・同軽減幅、affects は手札クリーチャー全般＋cost_min: 0）と dmd27-008（同条件、革命軍の進化対象）、self 形の dmex10-s03 / dmex15-a015（affects: self＋zone: hand＋シールド数条件＋mod {cost: -4 / -5}、cost_min なし）の組み合わせ。第2条項の監視誘発＋choose の as 束縛＋cost_le {cost_of: entered} は partial 構築済みの確立形。判別役: T001（自然バニラ＝進化元・マナからの出場先）/ T428（自然コスト3＝cost_le 判別役）。"
+  - id: T1229
+    name: 聖霊龍王 スタグネイト
+    types: [creature, evolution]
+    civs: [light]
+    cost: 5
+    power: 10500
+    races: [エンジェル・コマンド・ドラゴン]
+    mana: 1
+    text: "進化ー自分の光のドラゴン１体の上に置く。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）このクリーチャーがタップしている時、バトルゾーンにある相手のクリーチャーは相手のターンのはじめにアンタップされない。"
+    keywords: [double_breaker]
+    evolve_from: {civs: [light], race_has: ドラゴン}
+    abilities:
+      - kind: static
+        affects: {zone: bz, owner: opp, filter: {types: [creature]}}
+        if: {exists: {ref: self, filter: {tapped: true}}}
+        mod: {deny: [untap_at_start]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第439弾の対象（dmr14-006 聖霊龍王 スタグネイト 型）。untap_prevention はドリフト: 「このクリーチャーがタップしている時」の条件 if {exists: {ref: self, filter: {tapped: true}}} は登録済み dmx02-027 の static の if そのもの、アンタップの常在否定 deny [untap_at_start] は第400弾（登録済み dmrp06-027）の確立形で、affects {owner: you, zone: mana} への常在 deny は登録済み dm10-033 が先例。もう一つの候補形 untap_limit {zone: bz, count: 0}（第227弾）はゾーン単位でクリーチャー以外も巻き込むため、文面（クリーチャー限定）に一致する deny 形を採る。判別役: T001（相手クリーチャー役・対照役）/ T189（タマシード＝クリーチャー限定の範囲判別役）。"
+  - id: T1230
+    name: 真実の名 ハデスギル・スキル
+    types: [creature]
+    civs: [zero]
+    cost: 8
+    power: 8000
+    races: [ドラゴン・ゾンビ, アンノウン]
+    mana: 1
+    text: "このクリーチャーをバトルゾーンに出した時、自分の山札の一番下から５枚を墓地に置いてもよい。\nW・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）\nこのクリーチャーが破壊された時、《真実の名 ハデスギル・スキル》以外の、進化ではない無色クリーチャーを１体、自分の墓地からバトルゾーンに出してもよい。"
+    keywords: [double_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - op: may
+            body:
+              - {op: move, select: {zone: deck, owner: you, from_bottom: 5}, to: graveyard, reason: put}
+      - kind: trigger
+        when: {event: move, from: bz, to: graveyard, reason: destroy, subject: self}
+        effect:
+          - op: may
+            body:
+              - {op: play_free, select: {zone: graveyard, owner: you, filter: {types: [creature], colorless: true, evolution: false, not_name: "真実の名 ハデスギル・スキル"}, count: 1}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第440弾の対象（dmx13-010 真実の名 ハデスギル・スキル 型）。bottom_deck_mill はドリフト: 山札の下からのミル move {select: {zone: deck, owner: you, from_bottom: N}, to: graveyard, reason: put} は第287弾の確立形（登録先例 dmx13-015 形E・dm26sd1-n006。count を書かなければ下から N 枚の窓全体が候補）。破壊時誘発の when {event: move, from: bz, to: graveyard, reason: destroy, subject: self} も確立形。「《〜》以外の、進化ではない無色クリーチャー」のフィルタは登録済み dmd19-006 の may [play_free {filter: {types: [creature], evolution: false, not_name: 自身の名}, count: 1}] と登録済み dmx13-015 形Eの filter {colorless: true, evolution: false}（同一文面の受け方）の組み合わせ。第359弾の「from_bottom が無い・同名除外フィルタが無い」と第387弾の「評価不能」の評価を、本弾の実測（両部品とも登録先例あり、text は公式全文で両条項が読める）が覆した。判別役: T423（ゼロ・非進化クリーチャー＝復活先の正例）/ T001（有色＝colorless 判別）/ T1229（進化＝evolution 判別）/ T056（相手の破壊呪文）/ T140（相手のバウンス呪文＝reason: destroy 判別）。"
