@@ -314,15 +314,15 @@ def m_keep(names: tuple[str, ...]) -> tuple[int, ...]:
     return tuple(i for i, n in enumerate(names) if n in ("me:deck", "me:graveyard"))
 
 
-def m_need(plan_types: list[dict], known: dict, names: tuple[str, ...]) -> Counter:
-    """Mの墓地の必要部品を周の選択列から求める: 墓地の枚数を減らさない周（減らす周など）が墓地から選ぶ札は、次の周でも要る部品。
-    墓地を減らす周（回復）が選ぶ札は、山札へ戻す穴埋めを含むので数えない。"""
-    gi = names.index("me:graveyard")
+def m_need(plan_types: list[dict], known: dict, names: tuple[str, ...], start_gy: Counter | None = None) -> Counter:
+    """Mの墓地の必要部品を周の選択列から求める: サイクルのどれかの周が墓地から選ぶ札で、起点の墓地にあるもの。
+    起点の墓地に複数枚ある札は穴埋め（枚数だけが要る。回復で山札へ戻す札など）として除き、枚数 n で見る。"""
     need = Counter()
     for t in plan_types:
-        if t["delta"][gi] >= 0:
-            for ks in known.get(t["delta"], [])[:1]:
-                need |= picked_from(ks)
+        for ks in known.get(t["delta"], [])[:1]:
+            need |= picked_from(ks)
+    if start_gy is not None:
+        need = Counter({k: 1 for k in need if start_gy.get(k, 0) == 1})
     return need
 
 
@@ -345,7 +345,7 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
     known: dict = {}
     for t in cat:
         known.setdefault(t["delta"], []).append(t["keys"])
-    need = m_need(plan["types"], known, names) & C._gy_multiset(eng, player)   # Mの墓地の必要部品（周の途中で墓地に来た札は除く。周ごとに局面が満たすかを見る）
+    need = m_need(plan["types"], known, names, C._gy_multiset(eng, player))   # Mの墓地の必要部品（周の途中で墓地に来た札は除く。周ごとに局面が満たすかを見る）
     out["M"] = {"bz": list(c0), "graveyard": dict(need), "n": start[names.index("me:graveyard")] - sum(need.values())}
     todo = list(out["plan"]) * rounds
     while todo and len(out["laps"]) < 4 * len(out["plan"]) * rounds:

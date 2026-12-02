@@ -68,10 +68,12 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     for e0, k in origins[: cand.get("max_origins", 8)]:
         if e0 is None:
             continue
-        if cand.get("cycle"):   # 周の組み合わせ（回復＋減らす）の回帰: 周の目録からサイクルを導いて回す（M も目録から求まる）
-            r = _cycle_loop(rules, e0, k, cand, rep)
-        else:
-            r = C.find_loop(e0, k, **find)
+        mode = cand.get("cycle", "auto")   # True: 周の目録だけ / "auto"(既定): 1周の回帰が無いか有限なら周の目録も試す / False: 1周の回帰だけ
+        r = {"kind": "none"} if mode is True else C.find_loop(e0, k, **find)
+        if mode is True or (mode == "auto" and r["kind"] != "infinite"):
+            c = _cycle_loop(rules, e0, k, cand, rep)   # 周の組み合わせ（回復＋減らす）の回帰: 周の目録からサイクルを導いて回す（M も目録から求まる）
+            if c["kind"] in MB.LOOP_KINDS:
+                r = c
         if r["kind"] in MB.LOOP_KINDS:
             hit = (k, r)
             break
@@ -83,7 +85,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         rep["minimal"] = {"from": "catalog_cycle", **r["catalog_M"]}
         shrink = False
     if shrink:   # 縮約して最小盤面 M にする（墓地は必要部品＋任意の n 枚）
-        mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle")), **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
+        mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle", "auto")), **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
         board = _zones(mb.spec)
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "board": board}
         rep["tests"] = mb.tests
