@@ -143,7 +143,7 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
     from ..play_api import play_cheat as play_game
     from ..search import compose as C, macro
     from .lockcheck import lock_probe
-    origin_key = f"attack:{cert['origin']}:player"
+    origin_key = cert["origin"] if ":" in str(cert["origin"]) else f"attack:{cert['origin']}:player"   # 起点は札ID（攻撃）か、起点の鍵そのもの
     rows, best = [], None
     try:
         from ..engine import scenario

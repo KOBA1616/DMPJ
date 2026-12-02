@@ -68,12 +68,10 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     for e0, k in origins[: cand.get("max_origins", 8)]:
         if e0 is None:
             continue
-        r = C.find_loop(e0, k, **find)
-        if r["kind"] not in MB.LOOP_KINDS and cand.get("cycle"):   # 周の組み合わせ（回復＋減らす）の回帰
-            from dmsim.search import lapplan as LP
-            c = LP.discover_cycle(e0, k, max_nodes=find["max_nodes"], required=frozenset())
-            if c["kind"] == "infinite":
-                r = {"kind": "infinite", "laps": c["moves"], "deltas": c["deltas"], "decks": c["decks"], "est_laps": None}
+        if cand.get("cycle"):   # 周の組み合わせ（回復＋減らす）の回帰: 周の目録からサイクルを導いて回す（M も目録から求まる）
+            r = _cycle_loop(rules, e0, k, cand, rep)
+        else:
+            r = C.find_loop(e0, k, **find)
         if r["kind"] in MB.LOOP_KINDS:
             hit = (k, r)
             break
@@ -81,6 +79,9 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         return rep
     k, r = hit
     rep["origin"] = k
+    if shrink and r.get("catalog_M"):   # 周の目録から導いたサイクルは、M（場・墓地の必要部品・穴埋めの枚数）を選択列から求め済み
+        rep["minimal"] = {"from": "catalog_cycle", **r["catalog_M"]}
+        shrink = False
     if shrink:   # 縮約して最小盤面 M にする（墓地は必要部品＋任意の n 枚）
         mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle")), **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
         board = _zones(mb.spec)
@@ -104,10 +105,15 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     cert = {"kind": r["kind"], "origin": k, "seed": seed, "M": {z: sorted(v) for z, v in board.items()}, "laps": r["laps"],
             "est_laps": r.get("est_laps"), "deltas": r["deltas"], "decks": r.get("decks", []),
             "moves": r.get("moves", []), "inner": bool(r.get("inner"))}
+    if r.get("catalog_M"):
+        cert.update(required_only=True, classify=r.get("classify"), won=r.get("won"))
     if cand.get("wins", 0) and cert["kind"] in MB.LOOP_KINDS:   # 周ごとの蓄積（勝ち手段の自動選択の材料）
         cert["zone_deltas"] = Z.zone_deltas(e0, k, cert["moves"])
     rep["certificate"], rep["stage"] = cert, "certified"
     if submit and cert["kind"] in MB.LOOP_KINDS:
+        kinds = (cert.get("classify") or {}).get("kinds") or []
+        if "win" not in submit_kw and "loop_deck_out" in kinds:   # サイクルの正味の変化の分類から勝ち方を決める
+            submit_kw = {**submit_kw, "win": "opp_deck_out"}
         ev, row = S.submit_board(rules, id=cid, name=name, core=core, mana=mana,
                                  note=(cand.get("note", "") + " " + Z.certificate_note(cert)).strip(), path=path, root=root,
                                  certificate=cert, **board, **submit_kw)
@@ -129,3 +135,25 @@ def explain_stuck(rules, start_eng, end_eng, player: int = 0) -> dict:
     d = CY.diagnose(a, b)
     return {"differs": sorted(d["differs"]), "order_only": d["order_only"], "opp_deck": d["opp_deck"],
             "flows": repair.flows(a, b), "candidates": repair.restoring_cards(rules, a, b)[:20]}
+
+
+def _cycle_loop(rules, e0, k, cand: dict, rep: dict) -> dict:
+    """周の目録（search.cycles.catalog_cycle）でサイクルを導いて回し、find_loop と同じ形の結果にする。
+    閉じれば kind=infinite（勝って終われば finite＋won）。閉じなければ explain_stuck の診断を rep["stuck"] に残す。"""
+    from dmsim.search import cycles as CY
+    c = CY.catalog_cycle(e0, k, budgets=tuple(cand.get("cycle_budgets", (30000, 90000))), rounds=cand.get("cycle_rounds", 2))
+    rep["cycle"] = {"plan": c["plan"], "classify": c["classify"], "M": c.get("M"), "laps": len(c["laps"]), "result": c.get("result")}
+    if not c["ok"]:
+        end = e0
+        for keys in c["laps"]:
+            rr = C.replay(end, k, [tuple(x) if isinstance(x, list) else x for x in keys])
+            if rr is None:
+                break
+            end = rr[0]
+        rep["stuck"] = {**explain_stuck(rules, e0, end), "at": c.get("stuck")}
+        return {"kind": "none"}
+    decks = [v[0] for v in c["vectors"]]
+    won = (c.get("result") or {}).get("winner") == 0
+    return {"kind": "finite" if won else "infinite", "laps": len(c["laps"]), "moves": c["laps"], "decks": decks,
+            "deltas": [b - a for a, b in zip(decks, decks[1:])], "est_laps": len(c["laps"]),
+            "catalog_M": c.get("M"), "classify": c["classify"], "won": c.get("result")}
