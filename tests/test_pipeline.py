@@ -17,3 +17,15 @@ def test_pipeline_auto_origin(tmp_path, monkeypatch):
     print({k: v for k, v in rep.items() if k not in ("evidence", "row")})
     assert rep["stage"] == "registered" and rep["origin"]
     assert rep["minimal"] is not None
+
+
+def test_pipeline_rejects_hand_spending_laps(tmp_path, monkeypatch):
+    """手札の札を1枚ずつ出すだけの周（山札は減らないが手札が毎周減る）は回帰として登録しない（drill_lock で出た偽陽性）。"""
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("dmsim.cards.decks.REPO", tmp_path)
+    rules = load_rules(only_approved=False)
+    cand = dict(id="t_spend", name="手札を出すだけ", core=[{"id": "dm10-076", "copies": 1}], hand=["dm10-076"] * 3, cycle=False)
+    rep = P.run_candidate(rules, cand, root=tmp_path, path=tmp_path / "reg", shrink=False,
+                          find=dict(laps_max=3, max_nodes=800, tries=2))
+    assert rep["stage"] == "none", rep

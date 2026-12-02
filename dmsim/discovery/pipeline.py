@@ -104,6 +104,16 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         if r["kind"] not in MB.LOOP_KINDS:
             rep["minimal"]["note"] = "縮約後の盤面で起点から回帰を求め直せない"
             return rep
+    if not r.get("catalog_M") and not r.get("inner") and int(r.get("laps") or 0) < 2 and all(x >= 0 for x in r.get("deltas") or [0]):
+        # 1周だけで山札も減らない＝何かを1回しただけ（手札を出し切るなど）。最小盤面で2周以上続かなければ回帰の証拠にしない
+        rep["minimal"] = {**(rep["minimal"] or {}), "note": "最小盤面で1周しか続かず、山札も減らない（回帰の証拠にならない）"}
+        return rep
+    if r["kind"] == "infinite" and not r.get("catalog_M") and not r.get("inner") and e0 is not None:
+        tail = Z.zone_deltas(e0, k, r.get("moves", []))[1:]   # 1周目は準備が混ざるので2周目以降
+        if tail and sum(t["you"]["hand"] for t in tail) < 0:
+            # 山札が減らなくても手札を毎周使い減らしているだけなら、いずれ止まる（回帰ではない）
+            rep["minimal"] = {**(rep["minimal"] or {}), "note": "周ごとに手札を使い減らしている（回帰の証拠にならない）"}
+            return rep
     cert = {"kind": r["kind"], "origin": k, "seed": seed, "M": {z: sorted(v) for z, v in board.items()}, "laps": r["laps"],
             "est_laps": r.get("est_laps"), "deltas": r["deltas"], "decks": r.get("decks", []),
             "moves": r.get("moves", []), "inner": bool(r.get("inner"))}
