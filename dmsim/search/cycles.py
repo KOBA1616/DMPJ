@@ -104,7 +104,7 @@ def resource_vector(eng, required: frozenset, player: int = 0) -> tuple:
 
 def run_laps(eng, origin_key: str, *, player: int = 0, laps_max: int = 40, budgets=(30000, 90000), policy=None, log=None, required=None) -> dict:
     """周ごとに探索し直して、周を重ねる。各周で、置換表つき最良優先の清潔な周（同じ起点をもう一度選べる・場が起点を含む・
-    必要な墓地札が残る・相手のシールドを割らない）を集め、policy(now, start, cands) が選んだ周へ進む（なければ予算を段階的に上げる）。
+    必要な墓地札が残る・相手のシールドを割らない）を集め、policy(now, start, cands) が選んだ周へ進む（policy='derive' なら derive_cycle で求めたサイクルの最初の周）（なければ予算を段階的に上げる）。
     周が相手の勝ちで終わったら止まる。policy を省くと既定: 自分の山札が起点以下かつ穴埋めが足りれば山札が増える周（回復）、
     そうでなければ相手の山札が最も減る周を選ぶ。戻り: {laps(周ごとの選択列), vectors, result, stopped}。"""
     c0 = C.core(eng, player)
@@ -122,7 +122,16 @@ def run_laps(eng, origin_key: str, *, player: int = 0, laps_max: int = 40, budge
             return max(use, key=lambda c: (-c["delta"][2], c["delta"][1], -len(c["keys"])))
         return None
 
-    pick, cur = policy or default, eng
+    def derived(now, start, cands):
+        """周の候補から、1サイクル（資源の差の合計が0以上の最短の列）を求め、その最初の周を選ぶ。外からサイクルの形を決めない。"""
+        uniq = {}
+        for c in cands:
+            uniq.setdefault(c["delta"], c)
+        ts = list(uniq.values())
+        r = derive_cycle(ts, now)
+        return ts[r["order"][0]] if r else None
+
+    pick, cur = (derived if policy == "derive" else policy) or default, eng
     out = {"laps": [], "vectors": [start], "result": None, "stopped": "laps_max"}
     for _ in range(laps_max):
         now = out["vectors"][-1]
@@ -171,3 +180,38 @@ def diagnose(a: dict, b: dict) -> dict:
     山札の並びだけが違う（中身は同じ）時は「山札の並びが回っていない」、墓地だけが違う時は「穴埋めの構成が違う」と読める。戻り: {differs: {成分: (起点, 後)}, order_only: 山札の並びだけが違うか}。"""
     differs = {k: (a[k], b[k]) for k in a if k != "opp_deck" and a[k] != b[k]}
     return {"differs": differs, "order_only": set(differs) == {"deck_order"}, "opp_deck": (a["opp_deck"], b["opp_deck"])}
+
+
+def derive_cycle(types: list[dict], start: tuple, *, keep: tuple[int, ...] = (0, 1), progress: tuple[int, ...] = (2,), max_laps: int = 12) -> dict | None:
+    """1サイクルを外から決めずに、周の種類から求める: 資源の差の合計が keep の成分で0以上になる、最も短い周の列。
+    types の各要素は {"delta": (成分ごとの差), ...}。start は起点の資源（途中で keep の成分が負になる列は選ばない。山札は1枚以上）。
+    同じ長さなら progress の成分（相手の山札など、減ってほしい資源）の合計が小さい列を選ぶ。戻り: {order, types, laps, total} か None。"""
+    n = len(start)
+    frontier = [(tuple(start), [])]
+    best = None
+    for depth in range(1, max_laps + 1):
+        nxt, seen = [], set()
+        for cur, path in frontier:
+            for i, t in enumerate(types):
+                s = tuple(cur[k] + t["delta"][k] for k in range(n))
+                if any(s[k] < 0 for k in keep) or (keep and s[keep[0]] < 1):
+                    continue
+                p2 = path + [i]
+                total = tuple(s[k] - start[k] for k in range(n))
+                if all(total[k] >= 0 for k in keep) and any(total[k] != 0 for k in range(n)):
+                    score = sum(total[k] for k in progress)
+                    if best is None or score < best[0]:
+                        best = (score, p2, total)
+                key = (s, tuple(sorted(p2)))
+                if key not in seen:
+                    seen.add(key)
+                    nxt.append((s, p2))
+        if best is not None:
+            break
+        frontier = nxt
+        if not frontier:
+            break
+    if best is None:
+        return None
+    _, order, total = best
+    return {"order": order, "types": [types[i] for i in order], "laps": len(order), "total": total}

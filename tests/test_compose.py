@@ -270,3 +270,24 @@ def test_restoring_cards_finds_cards_that_move_the_displaced_zone_back(monkeypat
     cs = restoring_cards(rules, a, b)
     assert cs and all(c["src"] == "graveyard" and c["dst"] == "deck" for c in cs)
     print(len(cs), [c["card"] for c in cs][:5])
+
+
+def test_derive_cycle_finds_the_shortest_closing_combination():
+    """1サイクルを周の種類から求める: (+1,-1) と (-1,+1,-1) があれば2周で閉じ、相手の山札が減る組を選ぶ。"""
+    from dmsim.search.cycles import derive_cycle
+    ts = [{"delta": (3, -3, 0)}, {"delta": (1, -1, 0)}, {"delta": (-1, 1, -1)}]
+    r = derive_cycle(ts, (14, 4, 23))
+    assert r["laps"] == 2 and sorted(r["order"]) == [1, 2] and r["total"] == (0, 0, -1)
+    assert derive_cycle([{"delta": (-1, 1, 0)}], (5, 0, 9)) is None
+
+
+def test_minimal_levels_folds_each_zone_independently():
+    """ゾーンごとの段階: 墓地は枚数だけで足り、マナは文明まで要る、を周の種類の変化で選ぶ。"""
+    from dmsim.search import resolution as R
+    civ = {"r1": "fire", "r2": "fire", "w1": "water"}
+    keys = {"count": lambda k: 0, "civ": lambda k: civ.get(k, "x"), "type": lambda k: 0, "effect": lambda k: 0, "name": lambda k: k}
+    zones = {"graveyard": ["g", "a", "b", "b"], "mana": ["r1", "r2", "w1"]}
+    sig = lambda z: frozenset({(-1, 1)} | ({(0, 0)} if "w1" in z["mana"] else set()))
+    r = R.minimal_levels(lambda z: z, zones, "o", keys, required={"graveyard": {"g"}}, signature=sig)
+    assert r["levels"] == {"graveyard": "count", "mana": "civ"}, r["levels"]
+    assert r["folded"]["graveyard"] == ["g", "b", "b", "b"] and "w1" in r["folded"]["mana"]
