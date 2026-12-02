@@ -1,4 +1,6 @@
 """合成手（dmsim/search/compose.py）と、復活したACEタマシードの攻撃の確認。"""
+import pytest
+
 
 from dmsim.cards.defs import load_rules
 from dmsim.eval import loop_entry as LE
@@ -88,7 +90,7 @@ def test_ore_nateha_discards_each_lap_and_opponent_redraws(monkeypatch):
     from dmsim.search import compose as C
     e = _board(monkeypatch, [S, M, JB, BG], [G, OA], "t_ore")
     hand0, gy0 = len(e.zlist("hand", 1)), len(e.zlist("graveyard", 1))
-    mv, _ = C.enumerate_moves(e, f"attack:{S}:player", required=[G, M], max_nodes=6000)
+    mv, _ = C.enumerate_moves(e, f"attack:{S}:player", max_nodes=6000)
     good = [m for m in mv if m.get("again") and C.superset(m["core"], C.core(e))]
     assert good
     assert any(len(m["eng"].zlist("hand", 1)) == hand0 and len(m["eng"].zlist("graveyard", 1)) == gy0 + 1 for m in good)
@@ -204,6 +206,7 @@ def test_run_laps_replays_recovery_then_use_laps_on_the_jashin_board(monkeypatch
     assert r["laps"] and r["vectors"][1][0] > r["vectors"][0][0]
 
 
+@pytest.mark.slow   # 実エンジンで数分〜10分かかる（全部回す時は -m "slow or not slow"）
 def test_fodder_resolution_separates_inert_fodder_from_cards_that_change_laps(monkeypatch):
     """墓地の穴埋めの解像度: 効果の無い穴埋め同士は区別が要らず、周の種類を変える札（オア:ナテハ）は区別が要る。"""
     from dmsim.search.resolution import fodder_resolution
@@ -306,6 +309,7 @@ def test_derive_cycle_any_finds_direction_free_cycles_and_classifies_them():
     assert r2 and r2["classify"]["unclassified"] == {"opp:mana": 1}
 
 
+@pytest.mark.slow   # 実エンジンで数分〜10分かかる（全部回す時は -m "slow or not slow"）
 def test_catalog_cycle_derives_the_note_cycle_on_the_ore_board(monkeypatch):
     """周の目録から、外からサイクルの形を決めずに、回復1＋減らす3（相手の山札-3）が導かれ、山札切れに分類される。"""
     from dmsim.search import cycles as CY
