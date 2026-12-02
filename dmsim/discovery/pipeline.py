@@ -109,6 +109,8 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
             "moves": r.get("moves", []), "inner": bool(r.get("inner"))}
     if r.get("catalog_M"):
         cert.update(required_only=True, classify=r.get("classify"), won=r.get("won"))
+        m = r["catalog_M"]   # 区別の段階: Mの必要部品は名前まで、残りの穴埋めは枚数だけ（周の目録で成功した方式。resolution.LEVELS の name / count）
+        cert["resolution"] = {"graveyard": {"name": sorted(m.get("graveyard") or []), "count": int(m.get("n") or 0)}}
     if cand.get("wins", 0) and cert["kind"] in MB.LOOP_KINDS:   # 周ごとの蓄積（勝ち手段の自動選択の材料）
         cert["zone_deltas"] = Z.zone_deltas(e0, k, cert["moves"])
     rep["certificate"], rep["stage"] = cert, "certified"
