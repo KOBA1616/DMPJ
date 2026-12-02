@@ -42,3 +42,12 @@ def test_saga_inner_certificate_replays(monkeypatch):
     assert ok["ok"] and ok["laps"] >= 3
     bad = C.check_certificate(e0, o, [r["moves"][0][:4]], inner=True)
     assert not bad["ok"]
+
+
+def test_inner_condition_is_restore_minimum_not_deck_loss():
+    """inner の成立は「起点の最小部品（場の札・墓地の種類）が元通り」で決まり、山札が減ることは条件にしない（減れば有限、変わらなければ無限に分類）。"""
+    import inspect
+    from dmsim.search import compose as C
+    assert callable(C.restores_minimum)
+    src = inspect.getsource(C.check_inner_certificate)
+    assert "restores_minimum" in src and "d0 - d1 >= n" not in src

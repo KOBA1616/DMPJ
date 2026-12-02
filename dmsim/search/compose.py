@@ -377,6 +377,19 @@ def repeat_count(keys: list, max_period: int = 6) -> tuple[int, int]:
     return best
 
 
+def _net_changed(a, b, player: int = 0) -> bool:
+    """2つの局面で、両者の全ゾーンの札の枚数のどれかが違う（何も変わらない繰り返しをループと数えないため）。"""
+    za = [len(a.zlist(z, p)) for p in (0, 1) for z in ("deck", "hand", "graveyard", "mana", "shield")]
+    zb = [len(b.zlist(z, p)) for p in (0, 1) for z in ("deck", "hand", "graveyard", "mana", "shield")]
+    return za != zb
+
+
+def restores_minimum(c0, g0, e, player: int = 0) -> bool:
+    """ループ成立の共通の判定: 終わりの局面 e が、起点の局面の最小部品（場の札 c0、墓地の札の種類 g0）を元と同じだけ揃えている。
+    山札などの資源の増減は条件にしない（増減は成立の後に classify_total で勝ち方へ分類する）。周の目録からも同じ判定を呼べる。"""
+    return superset(core(e, player), c0) and kinds(e, "graveyard", player) >= g0
+
+
 def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, min_repeat: int = 3) -> dict | None:
     """1手の中で回る回帰（出た時の効果が、場と墓地の同じ札を行き来して自分を再び起動する型。サガなど）。
     起点を1回選ぶだけで、同じ形の選択のまとまりが min_repeat 回以上続き、その間に山札が減り、
@@ -386,12 +399,12 @@ def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, 
     mv, _n = enumerate_moves(eng, origin_key, player=player, max_nodes=max_nodes)
     cands = []
     for m in mv:
-        if m.get("end") == "result" or not (superset(m["core"], c0) and kinds(m["eng"], "graveyard", player) >= g0):
+        if m.get("end") == "result" or not restores_minimum(c0, g0, m["eng"], player):
             continue
         n, p = repeat_count(m["keys"])
         loss = d0 - m["counts"]["deck"]
-        if n >= min_repeat and loss >= n:
-            cands.append((n, loss, p, m))
+        if n >= min_repeat and (loss > 0 or _net_changed(eng, m["eng"], player)):   # 山札が減らなくても、同じ形の繰り返しで何かが正味で変われば成立（何も変わらない繰り返しは除く）
+            cands.append((n, max(loss, 0), p, m))
     hidden = lambda c: any(k.split(":", 1)[0] == "shield" for _kind, ks in c[3]["keys"] for k in ks)   # 盾の選択は再生がずれる
     cands.sort(key=lambda c: (hidden(c), -c[0], -c[1]))
     best = None
@@ -402,7 +415,7 @@ def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, 
     if best is None:
         return None
     n, loss, p, m = best
-    return {"kind": "finite", "laps": n, "deltas": [-(loss // n)] * n, "deck_start": d0, "est_laps": n,
+    return {"kind": "finite" if loss > 0 else "infinite", "laps": n, "deltas": [-(loss // n)] * n, "deck_start": d0, "est_laps": n if loss > 0 else None,
             "decks": [d0, m["counts"]["deck"]], "last": (m["counts"]["deck"], m["counts"]["graveyard"], len(m["keys"])),
             "moves": [m["keys"]], "inner": True, "period": p}
 
@@ -449,8 +462,8 @@ def check_inner_certificate(eng, origin_key: str, keys: list, *, player: int = 0
     e, end = r
     n, _p = repeat_count(keys)
     d1 = counts(e, player)["deck"]
-    ok = end != "result" and superset(core(e, player), c0) and kinds(e, "graveyard", player) >= g0 and n >= min_repeat and d0 - d1 >= n
-    return {"ok": ok, "laps": n if ok else 0, "decks": [d0, d1], "deltas": [-((d0 - d1) // n)] * n if ok else []}
+    ok = end != "result" and restores_minimum(c0, g0, e, player) and n >= min_repeat and (d0 - d1 > 0 or _net_changed(eng, e, player))
+    return {"ok": ok, "laps": n if ok else 0, "decks": [d0, d1], "deltas": [-(max(d0 - d1, 0) // n)] * n if ok else []}
 
 
 def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inner: bool = False, required_only: bool = False) -> dict:
