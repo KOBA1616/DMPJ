@@ -407,11 +407,16 @@ def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, 
             "moves": [m["keys"]], "inner": True, "period": p}
 
 
-def find_loop(eng, origin_key: str, *, player: int = 0, laps_max: int = 6, max_nodes: int = 2500, tries: int = 6) -> dict:
+def find_loop(eng, origin_key: str, *, player: int = 0, laps_max: int = 6, max_nodes: int = 2500, tries: int = 6,
+              inner_first: bool = False) -> dict:
     """合成手の連鎖でループを探し、判定をまとめて返す。
     kind: none（1周も回帰しない） / finite（山札が毎周減る。見積り周回数つき） / infinite（山札が減らない周が続く）。
     1周でも回帰が見つかれば none にはしない（有限ループも検出する）。"""
     d0 = counts(eng, player)["deck"]
+    if inner_first:   # 1手の中で回る型（サガ）は chain が見つからないまま laps×tries で広がるので、先に安い inner_loop を1回だけ試す
+        inner = inner_loop(eng, origin_key, player=player, max_nodes=max(2 * max_nodes, 3000))
+        if inner is not None:
+            return inner
     hist = chain(eng, origin_key, player=player, laps_max=laps_max, max_nodes=max_nodes, tries=tries)
     if not hist:
         inner = inner_loop(eng, origin_key, player=player, max_nodes=max(2 * max_nodes, 3000))

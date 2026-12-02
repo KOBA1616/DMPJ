@@ -25,7 +25,7 @@ from . import submit as S
 from .stage2 import win_cores
 
 REPO = S.REPO
-FIND = dict(laps_max=6, max_nodes=2500, tries=6)
+FIND = dict(laps_max=6, max_nodes=2500, tries=6, inner_first=True)   # inner_first: 1手の中で回る型（サガ）を周回の探索より先に調べる
 
 
 def _zones(spec: dict) -> dict:
@@ -70,7 +70,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
             continue
         mode = cand.get("cycle", "auto")   # True: 周の目録だけ / "auto"(既定): 1周の回帰が無いか有限なら周の目録も試す / False: 1周の回帰だけ
         r = {"kind": "none"} if mode is True else C.find_loop(e0, k, **find)
-        if mode is True or (mode == "auto" and r["kind"] != "infinite"):
+        if mode is True or (mode == "auto" and r["kind"] != "infinite" and not r.get("inner")):   # 1手の中で回る型（inner）は周の目録の対象外（周に分かれず、目録を回すと長く掛かって閉じない）
             c = _cycle_loop(rules, e0, k, cand, rep)   # 周の組み合わせ（回復＋減らす）の回帰: 周の目録からサイクルを導いて回す（M も目録から求まる）
             if c["kind"] in MB.LOOP_KINDS:
                 r = c
@@ -83,6 +83,9 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     rep["origin"] = k
     if shrink and r.get("catalog_M"):   # 周の目録から導いたサイクルは、M（場・墓地の必要部品・穴埋めの枚数）を選択列から求め済み
         rep["minimal"] = {"from": "catalog_cycle", **r["catalog_M"]}
+        shrink = False
+    if shrink and r.get("inner"):   # inner の証明書は1手の選択列で、入口の盤面そのものを M とする（縮約の再探索は重く、渡された盤面が最小パーツの前提）
+        rep["minimal"] = {"from": "given_board", "note": "inner ループは縮約せず渡された盤面を M とする"}
         shrink = False
     if shrink:   # 縮約して最小盤面 M にする（墓地は必要部品＋任意の n 枚）
         mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle", "auto")), **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
