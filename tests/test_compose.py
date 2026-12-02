@@ -311,6 +311,6 @@ def test_catalog_cycle_derives_the_note_cycle_on_the_ore_board(monkeypatch):
     from dmsim.search import cycles as CY
     OA = "dm25rp4-066"
     e = _board(monkeypatch, [S, M, JB, JA], [G, M, OA, BG, BG, BG, BG], "t_catalog")
-    r = CY.catalog_cycle(e, f"attack:{S}:player", budgets=(30000,), rounds=1)
+    r = CY.catalog_cycle(e, f"attack:{S}:player", budgets=(30000, 90000), rounds=1)   # Mにマグナムが入るので、それを墓地に残す回復の周には 90000 が要る
     assert r["classify"] and "loop_deck_out" in r["classify"]["kinds"]
     assert len(r["laps"]) == len(r["plan"]) and r["ok"]
