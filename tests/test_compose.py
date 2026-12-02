@@ -291,3 +291,16 @@ def test_minimal_levels_folds_each_zone_independently():
     r = R.minimal_levels(lambda z: z, zones, "o", keys, required={"graveyard": {"g"}}, signature=sig)
     assert r["levels"] == {"graveyard": "count", "mana": "civ"}, r["levels"]
     assert r["folded"]["graveyard"] == ["g", "b", "b", "b"] and "w1" in r["folded"]["mana"]
+
+
+def test_derive_cycle_any_finds_direction_free_cycles_and_classifies_them():
+    """方向を決めずに閉じる周の組を探し、正味の変化を後から分類する。想定外の変化は未分類として残る。"""
+    from dmsim.search.cycles import derive_cycle_any, VEC_ZONES
+    names = tuple(f"{w}:{z}" for w in ("me", "opp") for z in VEC_ZONES)
+    d = lambda **kw: {"delta": tuple(kw.get(n.replace(":", "_"), 0) for n in names)}
+    start = tuple(5 for _ in names)
+    ts = [d(me_deck=3, me_graveyard=-3), d(me_deck=-1, me_graveyard=1, opp_deck=-1)]
+    r = derive_cycle_any(ts, start, names)
+    assert r and "loop_deck_out" in r["classify"]["kinds"] and not r["classify"]["unclassified"]
+    r2 = derive_cycle_any([d(me_deck=-1, me_graveyard=1, opp_mana=1), d(me_deck=1, me_graveyard=-1)], start, names)
+    assert r2 and r2["classify"]["unclassified"] == {"opp:mana": 1}
