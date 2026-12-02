@@ -36,8 +36,8 @@ def board_spec(ls, seed: int = 1) -> dict:
 
 
 def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max_nodes: int = 800, tries: int = 2,
-                  kinds: tuple[str, ...] = LOOP_KINDS):
-    """spec → 起点の攻撃から合成手の回帰（ループ）が見つかるか、の判定関数（キャッシュ付き）。"""
+                  kinds: tuple[str, ...] = LOOP_KINDS, cycle: bool = False):
+    """spec → 起点の攻撃から合成手の回帰（ループ）が見つかるか、の判定関数（キャッシュ付き）。cycle=True なら周の組み合わせの回帰も認める。"""
     cache: dict[str, bool] = {}
 
     def test(spec: dict) -> bool:
@@ -55,6 +55,9 @@ def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max
                 if d is not None and d["player"] == me and origin_key in [o["key"] for o in d["options"]]:
                     ok = C.find_loop(e, origin_key, player=me, laps_max=laps_max, max_nodes=max_nodes,
                                      tries=tries)["kind"] in kinds
+                    if not ok and cycle:   # 周の種類の組み合わせ（回復＋減らす）で回帰する盤面も成立とみなす。必要部品は決めず、墓地の枚数で見る
+                        from dmsim.search import lapplan as LP
+                        ok = LP.discover_cycle(e, origin_key, player=me, max_nodes=max_nodes, required=frozenset())["kind"] == "infinite"
             except (KeyError, StopIteration, ValueError):
                 ok = False    # 外した結果、盤面を作れない配置は「成立しない」
             cache[key] = ok
