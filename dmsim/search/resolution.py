@@ -120,3 +120,76 @@ def minimal_level(make, graveyard: list[str], origin_key: str, type_of, effect_o
         return {"level": None, "signatures": sigs, "required": sorted(req)}
     level = next(lv for lv in LEVELS if lv in sigs and sigs[lv] >= sigs["name"])   # 予算が限られると周を取りこぼすので、元の周を1つも失わなければ同じ段階とみなす
     return {"level": level, "signatures": sigs, "required": sorted(req)}
+
+
+# ---- ゾーンごとの区別の段階（墓地に限らない） ----
+ZONE_LEVELS = {   # ゾーンごとに選べる段階（粗い順）。マナは文明と枚数で効き、シールドは枚数だけを見る
+    "graveyard": ("count", "type", "effect", "name"),
+    "hand": ("count", "type", "effect", "name"),
+    "deck": ("count", "type", "effect", "name"),
+    "mana": ("count", "civ", "name"),
+    "shield": ("count",),
+}
+
+
+def key_fns(rules) -> dict:
+    """段階ごとの鍵（札ID → まとまり）。name は札そのもの、count は全部同じ。"""
+    return {"count": lambda k: 0, "type": lambda k: tuple(rules.cards[k].types), "civ": lambda k: tuple(sorted(rules.cards[k].civs)),
+            "effect": lambda k: effect_signature(rules.cards[k]), "name": lambda k: k}
+
+
+def fold_zone(cards: list[str], required, key) -> list[str]:
+    """1つのゾーンの札を、必要部品（1枚ずつ）を残して、鍵が同じ札の中で最も多い札に置き換える。"""
+    required = frozenset(required)
+    fod, seen = Counter(), set()
+    for k in cards:
+        if k in required and k not in seen:
+            seen.add(k)
+        else:
+            fod[k] += 1
+    groups: dict = {}
+    for k, n in fod.items():
+        groups.setdefault(key(k), Counter())[k] += n
+    out, seen = [], set()
+    for k in cards:
+        if k in required and k not in seen:
+            seen.add(k)
+            out.append(k)
+        else:
+            out.append(groups[key(k)].most_common(1)[0][0])
+    return out
+
+
+def fold_board(zones: dict[str, list[str]], levels: dict[str, str], required: dict[str, set], keys: dict) -> dict[str, list[str]]:
+    """各ゾーンを levels の段階まで畳んだ盤面。levels に無いゾーンと name の段階はそのまま。"""
+    out = {}
+    for z, cards in zones.items():
+        lv = levels.get(z, "name")
+        out[z] = list(cards) if lv == "name" else fold_zone(cards, required.get(z, ()), keys[lv])
+    return out
+
+
+def minimal_levels(make, zones: dict[str, list[str]], origin_key: str, keys: dict, *, required: dict | None = None,
+                   signature=None, zone_levels=ZONE_LEVELS) -> dict:
+    """ゾーンごとに、周の種類を1つも失わない最も粗い段階を選ぶ。make(zones) -> 起点の局面、signature(eng) -> 周の種類の集合。
+    ゾーンを1つずつ、粗い段階から試し、他のゾーンは今決まった段階のまま。戻り: {levels, signatures, folded}。"""
+    required = required or {}
+    base = signature(make(zones))
+    levels, sigs = {}, {"name": base}
+    if not base:
+        return {"levels": None, "signatures": sigs, "folded": zones}
+    for z in zones:
+        for lv in zone_levels.get(z, ("name",)):
+            if lv == "name":
+                break
+            trial = fold_board(zones, {**levels, z: lv}, required, keys)
+            if trial[z] == list(zones[z]):
+                levels[z] = lv
+                break
+            sg = signature(make(trial))
+            sigs[(z, lv)] = sg
+            if sg >= base:
+                levels[z] = lv
+                break
+        levels.setdefault(z, "name")
+    return {"levels": levels, "signatures": sigs, "folded": fold_board(zones, levels, required, keys)}
