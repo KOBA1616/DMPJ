@@ -229,3 +229,18 @@ def route_stages(ref) -> list[dict] | None:
     elif not p.is_absolute():
         p = store.REPO / p
     return list((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("stages") or [])
+
+
+ROUTE_STATS_PATH = store.REPO / "data" / "registry" / "route_stats.yaml"   # 経路ごと・段ごとの対局の集計（大局観の選ぶ重みの元）
+
+
+def load_route_stats(path: Path = ROUTE_STATS_PATH) -> dict:
+    """経路の集計 {経路id: {n, reach: [k段以上に届いた局数, k=0..段数], wins, win_turn_sum}}。無ければ空。"""
+    p = Path(path)
+    return dict((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("routes") or {}) if p.exists() else {}
+
+
+def write_route_stats(stats: dict, path: Path = ROUTE_STATS_PATH) -> None:
+    """経路の集計の書き込み口。登録簿の項目（entries）は書き換えず、別ファイルに足し込み済みの集計を置く。"""
+    head = "# 経路ごと・段ごとの到達数と勝ち数（dmsim/plan/portfolio.py の RoutePortfolio.save が書く。手で書き換えない）。\n"
+    store.write_text(path, head + yaml.safe_dump({"routes": stats}, allow_unicode=True, sort_keys=True, width=200), purpose="log")

@@ -53,9 +53,14 @@ def _with_drawout(preds: tuple[dict, ...]) -> tuple[dict, ...]:
 
 def load(name: str, drawout: bool | None = None) -> tuple[Stage, ...]:
     y = yaml.safe_load((ROUTE_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
+    return from_dicts(y["stages"], drawout)
+
+
+def from_dicts(stage_dicts, drawout: bool | None = None) -> tuple[Stage, ...]:
+    """段の辞書の列（route の yaml の stages と同じ形。登録簿の route_stages も同じ）→ Stage の列。"""
     dw = drawout_on() if drawout is None else drawout
     out = []
-    for s in y["stages"]:
+    for s in stage_dicts:
         ep = _entry_preds(s["entry"]) if "entry" in s else ()
         # late: [ゾーン]: 入口の述語がそろってからだけ数えるゾーン（例: チャージャーは唱えるとマナへ。入口前にマナに置くのは数えない）
         allp = tuple({**q, "_after": ep} if q.get("late") else q for q in s.get("all", ()))
