@@ -353,6 +353,9 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
         hit, cat = None, []
         for keys in known.get(want, []):   # まず、前に同じ差になった周の選択列をそのまま再生してみる（探索より安い。選択肢の鍵は札の名前なので局面が違っても通ることがある）
             r = C.replay(cur, origin_key, [tuple(k) if isinstance(k, list) else k for k in keys], player=player)
+            if r is not None and r[1] == "result" and (r[0].s.result or {}).get("winner") == player:   # 周の途中で勝った（相手の山札切れなど）
+                hit = {"delta": want, "keys": keys, "eng": r[0]}
+                break
             if r is not None and r[1] in ("attack", "main") and C.superset(C.core(r[0], player), c0):
                 d = tuple(b - a for a, b in zip(full_vector(cur, player)[1], full_vector(r[0], player)[1]))
                 if d == want and _keeps(r[0], need, player):
@@ -385,5 +388,6 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
                 out["result"] = cur.s.result
                 break
     last = out["vectors"][-1]
-    out["ok"] = all(last[k] >= start[k] for k in m_keep(names)) and _keeps(cur, need, player) and C.superset(C.core(cur, player), c0)
+    won = (out.get("result") or {}).get("winner") == player
+    out["ok"] = won or (all(last[k] >= start[k] for k in m_keep(names)) and _keeps(cur, need, player) and C.superset(C.core(cur, player), c0))
     return out
