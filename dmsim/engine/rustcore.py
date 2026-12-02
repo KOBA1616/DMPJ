@@ -266,7 +266,8 @@ def _self_mods(d):
                 and ab.get("mod") == {"allow": ["s_trigger"]}:
             shield_allow.append("s_trigger")   # S・トリガー（シールドゾーンにある間だけ働く許可）
             continue
-        if ab["kind"] == "static" and isinstance(ab.get("affects"), dict) and set(ab.get("mod", {})) == {"gain"} and "if" not in ab:
+        if ab["kind"] == "static" and isinstance(ab.get("affects"), dict) and set(ab.get("mod", {})) == {"gain"} and "if" not in ab \
+                and not any(isinstance(g, dict) and g.get("kind") == "replace" for g in ab["mod"]["gain"]):
             continue   # 他のカードに能力を与える常在型（ダーク・ティアラγ）。Python のエンジンは常在型の gain を扱わず効果が無いので、同じく何もしない
         if ab["kind"] == "static" and ab.get("affects") == "self" and "if" in ab and ab.get("zone", "bz") == "bz" \
                 and _simple_cond(ab["if"]) and set(ab.get("mod", {})) == {"deny"} and set(ab) <= {"kind", "affects", "if", "mod", "zone"} \
@@ -296,6 +297,13 @@ def _self_mods(d):
                 deny_x.extend(v)   # 相手側のカードで決まる禁止（パワー3000以下にブロックされない等）
             elif k == "breaks" and isinstance(v, int) and not isinstance(v, bool):
                 breaks.append(v)
+            elif k == "power_when" and _ok_power_when(v):
+                pass
+            elif k == "battle_power" and _ok_battle_power(v):
+                pass
+            elif k == "battle_indestructible" and (v is True or (isinstance(v, dict) and set(v) == {"opponent_filter"}
+                                                                 and _simple_filter(v["opponent_filter"]))):
+                pass
             elif k in _FLAG_MODS and v is True:
                 pass   # 攻撃側の特性（可能ならブロックされる／クリーチャー攻撃時ブロックされない）。_self_flags が Rust へ渡す
             else:
@@ -305,6 +313,39 @@ def _self_mods(d):
     if deny_x and (deny or cond_seen):
         return None   # 特性の deny の並び（辞書の後に文字列）を Python と揃えられる札だけ   # 特性の allow の並び（文字列の後に辞書）を Python と揃えられる札だけ
     return allow, deny, breaks, shield_allow
+
+
+def _ok_amount(v, keys, extra) -> bool:
+    return (isinstance(v, dict) and not (set(v) - keys) and isinstance(v.get("amount"), int) and not isinstance(v["amount"], bool)
+            and extra(v) and ("opponent_filter" not in v or _simple_filter(v["opponent_filter"])))
+
+
+def _ok_power_when(v) -> bool:
+    """自身への attacking / blocking / not_attacking の修整（count 無し）。opponent_filter つきも可。"""
+    return _ok_amount(v, {"amount", "when", "opponent_filter"}, lambda x: x.get("when") in ("attacking", "blocking", "not_attacking"))
+
+
+def _ok_battle_power(v) -> bool:
+    return _ok_amount(v, {"amount", "only", "opponent_filter"}, lambda x: x.get("only", "attacking") == "attacking")
+
+
+def _self_battle(d) -> dict:
+    """_self_mods が許した、自身のバトル中の修整（power_when / battle_power / battle_indestructible）を Rust へ渡す形にする。"""
+    out = {"power_when": [], "battle_power": [], "battle_ind": False, "battle_ind_filters": []}
+    for ab in d.abilities:
+        if ab["kind"] != "static" or ab.get("affects") != "self" or "if" in ab:
+            continue
+        m = ab.get("mod", {})
+        if "power_when" in m:
+            out["power_when"].append(m["power_when"])
+        if "battle_power" in m:
+            out["battle_power"].append(m["battle_power"])
+        bi = m.get("battle_indestructible")
+        if bi is True:
+            out["battle_ind"] = True
+        elif isinstance(bi, dict):
+            out["battle_ind_filters"].append(bi["opponent_filter"])
+    return out
 
 
 _FLAG_MODS = ("must_be_blocked", "unblockable_vs_creatures")
@@ -455,6 +496,7 @@ def _card_bundle(d, zt=False, mana=None) -> dict:
            "allow_x": _self_allow_x(d) if plain else [],
            "deny_x": _self_deny_x(d) if plain else [],
            "flags": _self_flags(d) if plain else [],
+           **(_self_battle(d) if plain else {}),
            "deny_if": [[ab["if"], list(ab["mod"]["deny"])] for ab in d.abilities
                        if plain and ab["kind"] == "static" and ab.get("affects") == "self" and "if" in ab and "deny" in ab["mod"]],
            "power_if": [[ab["if"], ab["mod"]["power"]] for ab in d.abilities

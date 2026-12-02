@@ -34,6 +34,14 @@ pub struct CardDef {
     #[serde(default)]
     pub deny_x: Vec<serde_json::Value>,   // 相手側のカードで決まる禁止 {action, other}
     #[serde(default)]
+    pub power_when: Vec<serde_json::Value>,   // {amount, when, opponent_filter?}
+    #[serde(default)]
+    pub battle_power: Vec<serde_json::Value>, // {amount, only?, opponent_filter?}
+    #[serde(default)]
+    pub battle_ind: bool,
+    #[serde(default)]
+    pub battle_ind_filters: Vec<serde_json::Value>,
+    #[serde(default)]
     pub flags: Vec<String>,   // 自身の真偽の特性（must_be_blocked / unblockable_vs_creatures）
     #[serde(default)]
     pub power_if: Vec<(serde_json::Value, i64)>,   // 条件つきのパワー修整（条件, 修整値）
