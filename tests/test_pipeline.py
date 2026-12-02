@@ -31,3 +31,4 @@ def test_pipeline_saga_inner_loop(tmp_path, monkeypatch):
     assert rep["stage"] == "certified" and rep["origin"] == "play:dm22ex2-021"
     assert rep["certificate"]["inner"] and rep["certificate"]["laps"] >= 3
     assert "cycle" not in rep   # 周の目録は回していない
+    assert rep["minimal"]   # 縮約は証明書の再生で試み、通らなければ渡した盤面を M とする（探索のやり直しはしない）

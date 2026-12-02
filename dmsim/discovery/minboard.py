@@ -36,8 +36,9 @@ def board_spec(ls, seed: int = 1) -> dict:
 
 
 def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max_nodes: int = 800, tries: int = 2,
-                  kinds: tuple[str, ...] = LOOP_KINDS, cycle: bool = False):
-    """spec → 起点の攻撃から合成手の回帰（ループ）が見つかるか、の判定関数（キャッシュ付き）。cycle=True なら周の組み合わせの回帰も認める。"""
+                  kinds: tuple[str, ...] = LOOP_KINDS, cycle: bool = False, inner_keys: list | None = None):
+    """inner_keys を渡すと、探索し直さず inner ループの証明書（1手の選択列）を再生して成立を見る（縮約が速く、札名に依らない）。
+    spec → 起点の攻撃から合成手の回帰（ループ）が見つかるか、の判定関数（キャッシュ付き）。cycle=True なら周の組み合わせの回帰も認める。"""
     cache: dict[str, bool] = {}
 
     def test(spec: dict) -> bool:
@@ -53,9 +54,12 @@ def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max
                     ks = [o["key"] for o in d["options"]]
                     e.answer([ks.index("pass") if "pass" in ks else 0])
                 if d is not None and d["player"] == me and origin_key in [o["key"] for o in d["options"]]:
-                    ok = C.find_loop(e, origin_key, player=me, laps_max=laps_max, max_nodes=max_nodes,
-                                     tries=tries)["kind"] in kinds
-                    if not ok and cycle:   # 周の組み合わせ（回復＋減らす）で回帰する盤面も成立とみなす。守る条件は最小盤面M（周の目録から導く）
+                    if inner_keys is not None:
+                        ok = C.check_inner_certificate(e, origin_key, inner_keys, player=me)["ok"]
+                    else:
+                        ok = C.find_loop(e, origin_key, player=me, laps_max=laps_max, max_nodes=max_nodes,
+                                         tries=tries)["kind"] in kinds
+                    if not ok and cycle and inner_keys is None:   # 周の組み合わせ（回復＋減らす）で回帰する盤面も成立とみなす。守る条件は最小盤面M（周の目録から導く）
                         from dmsim.search import cycles as CY
                         ok = CY.catalog_cycle(e, origin_key, player=me, budgets=(max_nodes,), rounds=1)["ok"]
             except (KeyError, StopIteration, ValueError):

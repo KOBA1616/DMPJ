@@ -84,11 +84,19 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     if shrink and r.get("catalog_M"):   # 周の目録から導いたサイクルは、M（場・墓地の必要部品・穴埋めの枚数）を選択列から求め済み
         rep["minimal"] = {"from": "catalog_cycle", **r["catalog_M"]}
         shrink = False
-    if shrink and r.get("inner"):   # inner の証明書は1手の選択列で、入口の盤面そのものを M とする（縮約の再探索は重く、渡された盤面が最小パーツの前提）
-        rep["minimal"] = {"from": "given_board", "note": "inner ループは縮約せず渡された盤面を M とする"}
-        shrink = False
+    mb = None
     if shrink:   # 縮約して最小盤面 M にする（墓地は必要部品＋任意の n 枚）
-        mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle", "auto")), **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
+        kw = {x: find[x] for x in ("laps_max", "max_nodes", "tries")}
+        if r.get("inner"):   # inner は証明書の選択列を再生して成立を見る（周の目録も探索のやり直しも使わない）
+            kw["inner_keys"] = r["moves"][0]
+        try:
+            mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle", "auto")) and not r.get("inner"), **kw)
+        except AssertionError:   # 縮約の判定が元の盤面で成り立たない（inner の証明書の再生が盤面の作り方でずれる）: 縮約せず渡された盤面を M とする
+            if not r.get("inner"):
+                raise
+            rep["minimal"] = {"from": "given_board", "note": "証明書の再生が縮約用の盤面で通らないので、渡された盤面を M とする"}
+            mb = None
+    if mb is not None and shrink:
         board = _zones(mb.spec)
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "board": board}
         rep["tests"] = mb.tests
