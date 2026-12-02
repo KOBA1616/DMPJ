@@ -197,6 +197,10 @@
    }
   ],
   "deck": "data/decks/auto/jashin_cycle_abyss.yaml",
+  "extended_by": {
+   "id": "jashin_ore_deckout",
+   "why": "同じ回復1＋減らす3の閉路に、墓地のオア:ナテハ(勝ち部品)を足して相手の山札切れにした版。jashin_cycle_abyss は勝ち手段のない閉路の記録として残す"
+  },
   "note": "回復の周（資料の手順）＋減らす周3回で山札・穴埋め・場が起点に戻る（±0）。#594 の手順データ、証明書は required_only。"
  }
 }
