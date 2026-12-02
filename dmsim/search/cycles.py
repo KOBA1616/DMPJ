@@ -253,7 +253,7 @@ def classify_total(names: tuple[str, ...], total: tuple[int, ...]) -> dict:
     kinds = [k for k, f in WIN_KINDS if f(t)]
     used = set()
     for k in kinds:
-        used |= {"loop_deck_out": {"opp:deck"}, "loop_break": {"opp:shield"}, "loop_removal": {"opp:bz"}, "loop_discard": {"opp:hand"},
+        used |= {"loop_deck_out": {"opp:deck", "opp:graveyard", "opp:hand"}, "loop_break": {"opp:shield"}, "loop_removal": {"opp:bz"}, "loop_discard": {"opp:hand"},
                  "resource_mana": {"me:mana"}, "resource_hand": {"me:hand"}, "resource_board": {"me:bz"}, "resource_deck": {"me:deck"}}[k]
     return {"kinds": kinds, "unclassified": {n: v for n, v in t.items() if n not in used}, "change": t}
 
@@ -266,3 +266,77 @@ def derive_cycle_any(types: list[dict], start: tuple, names: tuple[str, ...], *,
     if r is None:
         return None
     return {**r, "classify": classify_total(names, r["total"])}
+
+
+def lap_catalog(eng, origin_key: str, *, player: int = 0, max_nodes: int = 30000, core0=None) -> list[dict]:
+    """周の目録: 起点の1周で行ける清潔な周（同じ起点を選び直せる・場が起点を含む）を、全成分の差ごとに1つ（手数の短いもの）にまとめる。
+    相手のシールドを割る周も除かない（殴りの勝ち方は後の分類で見る）。各要素: {delta, keys, eng}。"""
+    c0 = C.core(eng, player) if core0 is None else core0
+    names, v0 = full_vector(eng, player)
+    mv, _ = C.enumerate_moves_bf(eng, origin_key, player=player, max_nodes=max_nodes)
+    best: dict = {}
+    for m in mv:
+        if not (m.get("again") and C.superset(m["core"], c0)):
+            continue
+        d = tuple(b - a for a, b in zip(v0, full_vector(m["eng"], player)[1]))
+        if d not in best or len(m["keys"]) < len(best[d]["keys"]):
+            best[d] = {"delta": d, "keys": m["keys"], "eng": m["eng"]}
+    return list(best.values())
+
+
+def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 90000), rounds: int = 2, log=None) -> dict:
+    """目録からサイクルを決めて、実際の局面で rounds 回まわして確かめる。周ごとに今の局面の目録を引き直し、
+    同じ差の周を選ぶ（局面で選択列が変わるため）。戻り: {ok, plan(差の列), laps(選択列), vectors, classify}。"""
+    names, start = full_vector(eng, player)
+    c0 = C.core(eng, player)
+    cat = []
+    for b in budgets:
+        cat = lap_catalog(eng, origin_key, player=player, max_nodes=b, core0=c0)
+        plan = derive_cycle_any(cat, start, names)
+        if plan:
+            break
+    out = {"ok": False, "plan": [], "laps": [], "vectors": [start], "classify": None, "result": None, "catalog": [t["delta"] for t in cat]}
+    if not plan:
+        return out
+    out["plan"], out["classify"] = [t["delta"] for t in plan["types"]], plan["classify"]
+    cur = eng
+    known: dict = {}
+    for t in cat:
+        known.setdefault(t["delta"], []).append(t["keys"])
+    todo = list(out["plan"]) * rounds
+    while todo and len(out["laps"]) < 4 * len(out["plan"]) * rounds:
+        want = todo.pop(0)
+        hit, cat = None, []
+        for keys in known.get(want, []):   # まず、前に同じ差になった周の選択列をそのまま再生してみる（探索より安い。選択肢の鍵は札の名前なので局面が違っても通ることがある）
+            r = C.replay(cur, origin_key, [tuple(k) if isinstance(k, list) else k for k in keys], player=player)
+            if r is not None and r[1] in ("attack", "main") and C.superset(C.core(r[0], player), c0):
+                d = tuple(b - a for a, b in zip(full_vector(cur, player)[1], full_vector(r[0], player)[1]))
+                if d == want:
+                    hit = {"delta": d, "keys": keys, "eng": r[0]}
+                    break
+        for b in (() if hit else budgets):
+            cat = lap_catalog(cur, origin_key, player=player, max_nodes=b, core0=c0)
+            hit = next((t for t in cat if t["delta"] == want), None)
+            if hit:
+                break
+        if hit is None:   # 同じ差の周がこの局面に無い: 今の局面の目録から、起点に戻るサイクルを引き直す（局面で周の種類が変わるため）
+            now = full_vector(cur, player)[1]
+            rest = derive_cycle_any(cat, now, names)
+            if rest is None:
+                out["stuck"] = {"at": now, "catalog": [t["delta"] for t in cat]}
+                return out
+            hit = next(t for t in cat if t["delta"] == rest["types"][0]["delta"])
+            todo = [t["delta"] for t in rest["types"][1:]] + todo
+        if hit is not None:
+            cur = hit["eng"]
+            known.setdefault(hit["delta"], []).append(hit["keys"])
+            out["laps"].append(hit["keys"])
+            out["vectors"].append(full_vector(cur, player)[1])
+            if log:
+                log(len(out["laps"]), out["vectors"][-1])
+            if cur.s.result:
+                out["result"] = cur.s.result
+                break
+    last = out["vectors"][-1]
+    out["ok"] = all(last[k] >= start[k] for k in own_keep(names))
+    return out
