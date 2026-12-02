@@ -348,6 +348,9 @@ class TurnMixin:
         lim = self._cast_limit(p)   # 第261弾: 呪文を唱える回数の制限に達していたら呪文の選択肢を出さない
         if lim is not None and self.s.turn_counters.get(f"casts:{p}", 0) >= lim:
             out = [o for o in out if "spell" not in self.cdef(o["cid"]).face(o.get("face")).types]
+        elim = self._enter_limit(p)   # 第452弾: クリーチャーを出せる体数の制限に達していたらクリーチャーの選択肢を出さない
+        if elim is not None and len(self.s.turn_counters.get(f"entered:{p}", [])) >= elim:
+            out = [o for o in out if "creature" not in self.cdef(o["cid"]).face(o.get("face")).types]
         return out
 
     def _grave_summon_grant(self, cid) -> dict | None:
@@ -423,6 +426,35 @@ class TurnMixin:
                 cl = ab.get("cast_limit")
                 if cl is not None:
                     out = cl["count"] if out is None else min(out, cl["count"])
+        return out
+
+    def _enter_limit(self, p) -> int | None:
+        """プレイヤー p に今かかっているクリーチャー出場体数の制限（第452弾。無ければ None）。
+
+        相手のバトルゾーンにある enter_limit 常在型と、効果で保留された
+        enter_limits（第453弾。applies_turn が今のターンに一致するもの）の
+        最小値。対象カードの文面
+        （「相手のターン中、相手は〜体までしか出せない」「相手は、自身のターンに
+        1体しか〜出せない」）どおり、制限が効くのは p 自身のターンだけ。
+        出場の数えは turn_counters の entered:{p}（このターンにバトルゾーンに
+        出たクリーチャー全件。効果による出場も数える）。"""
+        if self.s.active != p:
+            return None
+        out = None
+        for src in self.bz_tops(1 - p):
+            for _, ab in self.abilities(src, "static"):
+                el = ab.get("enter_limit")
+                if el is None:
+                    continue
+                if "if" in ab and not self.eval_cond(
+                        ab["if"], {"you": self.s.cards[src].controller,
+                                   "self": self.s.ref(src), "vars": {}}):
+                    continue   # 条件つき enter_limit（第461弾）: 条件が成り立つ間だけ効く（_untap_caps の if 評価と同型）
+                out = el["count"] if out is None else min(out, el["count"])
+        for e in self.s.enter_limits:   # 第453弾: 効果で保留された出場制限（次の相手のターンだけ効く）
+            if e["player"] == p and e.get("until") == "opp_next_turn" \
+                    and self.s.turn == e["applies_turn"]:
+                out = e["count"] if out is None else min(out, e["count"])
         return out
 
     def _untap_caps(self, a) -> dict:
@@ -1079,6 +1111,8 @@ def st_start(eng, t):                                   # 501
     s.action_limits = [e for e in s.action_limits if not (   # 攻撃/ブロック制限の期限（第254弾）
         (e["until"] == "caster_next_turn_start" and e["caster"] == a and s.turn > e["created"])
         or (e["until"] == "opp_next_turn" and s.turn > e["created"] + 1))]
+    s.enter_limits = [e for e in s.enter_limits if not (   # 出場制限の保留の期限（第453弾）
+        e["until"] == "opp_next_turn" and s.turn > e["applies_turn"])]
     cands = [c for c in eng.bz_tops(a) if s.cards[c].tapped and eng.permits(c, "untap_at_start") and eng.abilities(c, "silent")]
     skill = []
     if cands:                          # 501.1a サイレントスキル: アンタップしないことを選び、かわりに能力を使ってもよい

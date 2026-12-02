@@ -18793,3 +18793,1227 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第440弾の対象（dmx13-010 真実の名 ハデスギル・スキル 型）。bottom_deck_mill はドリフト: 山札の下からのミル move {select: {zone: deck, owner: you, from_bottom: N}, to: graveyard, reason: put} は第287弾の確立形（登録先例 dmx13-015 形E・dm26sd1-n006。count を書かなければ下から N 枚の窓全体が候補）。破壊時誘発の when {event: move, from: bz, to: graveyard, reason: destroy, subject: self} も確立形。「《〜》以外の、進化ではない無色クリーチャー」のフィルタは登録済み dmd19-006 の may [play_free {filter: {types: [creature], evolution: false, not_name: 自身の名}, count: 1}] と登録済み dmx13-015 形Eの filter {colorless: true, evolution: false}（同一文面の受け方）の組み合わせ。第359弾の「from_bottom が無い・同名除外フィルタが無い」と第387弾の「評価不能」の評価を、本弾の実測（両部品とも登録先例あり、text は公式全文で両条項が読める）が覆した。判別役: T423（ゼロ・非進化クリーチャー＝復活先の正例）/ T001（有色＝colorless 判別）/ T1229（進化＝evolution 判別）/ T056（相手の破壊呪文）/ T140（相手のバウンス呪文＝reason: destroy 判別）。"
+  - id: T1231
+    name: 煌メク聖晶 弩楼 / ビスティック・マース
+    mana: 1
+    text: "煌メク聖晶 弩楼: ブロッカー\nW・ブレイカー\nこのクリーチャーが出た時、自分のシールドゾーンにある表向きのカード１枚につき、カードを１枚引いてもよい。／ビスティック・マース: S・トリガー\n相手のマナゾーンのカードが自分のより多ければ、自分の山札の上から２枚をマナゾーンに置く。"
+    faces:
+      - name: 煌メク聖晶 弩楼
+        types: [creature]
+        civs: [light]
+        cost: 9
+        power: 11500
+        races: [メタリカ, サバキスト]
+        keywords: [blocker, double_breaker]
+        abilities:
+          - kind: trigger
+            when: {event: move, to: bz, subject: self}
+            effect:
+              - op: repeat
+                times: {count: {bundle_of: {zone: shield, owner: you}, filter: {face_up: true}}}
+                body:
+                  - op: may
+                    body:
+                      - {op: draw, count: 1}
+      - name: ビスティック・マース
+        types: [spell]
+        civs: [light]
+        cost: 4
+        keywords: [s_trigger]
+        spell:
+          - op: if
+            cond: {cmp: [{count: {zone: mana, owner: opp}}, ">", {count: {zone: mana, owner: you}}]}
+            then:
+              - {op: mana_put, select: {zone: deck, owner: you, from_top: 2}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第441弾の対象（dm23bd7-019 煌メク聖晶 弩楼 / ビスティック・マース 型）。count_face_up_shields はドリフト: 表向きシールドのカード数は第169弾の確立形 count {bundle_of: {zone: shield, owner: you}, filter: {face_up: true}}（proto T338。bundle_of の候補は [トップ]＋その下すべてで覆われた表向きカードも数える＝第148弾の決定。束単位の bundles とは別）。「〜につき1枚引いてもよい」は登録済み dm21-024 の repeat {times: {count: …}, body: [may [draw 1]]}（1枚ごとに任意）。呪文面は登録済み dm23bd7-026 グローリー・スノーと文面が完全一致で、その登録形（if {cmp: [count mana opp > count mana you]} → mana_put from_top: 2）をそのまま使う。判別役: T337（表向きでシールドに重ねる＝覆われた表向きカードの生成）/ T338（表向きシールド系の原典）/ T001・T002（通常シールド・山札フィラー）。"
+
+  - id: T1232
+    name: エンドブリンガー・ドラグーン
+    types: [creature]
+    civs: [darkness]
+    cost: 3
+    power: 2000
+    races: [ティラノ・ドレイク]
+    mana: 1
+    text: "このクリーチャーがクリーチャーを攻撃する時、そのクリーチャーを破壊する。(バトルは行われない)\nこのクリーチャーが攻撃された時、このクリーチャーを破壊する。(バトルは行われない)"
+    abilities:
+      - kind: trigger
+        when: {event: attack, subject: self, target: creature}
+        effect:
+          - {op: destroy, select: {ref: event.target}}
+      - kind: trigger
+        when: {event: attack, target: self}
+        effect:
+          - {op: destroy, select: {ref: self}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第442弾の対象（dm20-028 エンドブリンガー・ドラグーン 型）。destroy_attack_target_without_battle はドリフト: 第1条項は trigger {when: {event: attack, subject: self, target: creature}, effect: [destroy {select: {ref: event.target}}]}（subject: self ＋ event.target 参照は登録済み dmd15-009 の確立形。target: creature は defs の検証許可値で _match_when 実装済み・schema.py は無制限＝新規語彙ではなく既存部品の初使用）。第2条項は trigger {when: {event: attack, target: self}, effect: [destroy {select: {ref: self}}]}（when {event: attack, target: self} は登録済み17件の確立形）。「(バトルは行われない)」は専用 op 不要: 攻撃宣言時の誘発はブロック宣言より前に解決され、攻撃側・攻撃先が場に無ければ combat.h_attack の既存チェック（505.6a 相当）が攻撃を終わらせる。cancel_attack を併記すると破壊が置換・無効化された場合にも攻撃が止まり公式と食い違うため併記しない。判別役: T001（パワー2000＝バトルなら相打ち）/ T004（ブロッカー）/ T008（パワー1000＝バトルなら負ける攻撃役）/ T163（破壊不能＝破壊が通らなければバトルが行われる判別）。"
+  - id: T1233
+    name: 世界のY チャクラ・デル・フィン
+    types: [creature]
+    civs: [light]
+    cost: 3
+    power: 4000
+    races: [アポロニア・ドラゴン, 超化獣]
+    mana: 1
+    keywords: [z_rush]
+    hyper: true
+    text: "このクリーチャーが出た時、自分の山札の上から１枚をシールド化する。\nカードが自分のシールドゾーンに置かれた時、相手のクリーチャーを１体選び、タップする。次の自分のターンのはじめまで、それはアンタップしない。\nZラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）"
+    abilities:
+      - kind: static
+        affects: self
+        mod: {power: 3500}
+        if: {hyper: true}
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: move, select: {zone: deck, owner: you, count: 1, from_top: 1}, to: shield, reason: charge}
+      - kind: trigger
+        when: {event: move, to: shield, subject: {owner: you}}
+        effect:
+          - {op: choose, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, as: t}
+          - {op: tap, select: {ref: t, count: all}}
+          - {op: modify, select: {ref: t, count: all}, mod: {deny: [untap_at_start]}, duration: until_next_own_turn_start}
+      - kind: static
+        affects: self
+        mod: {grant: [blocker, double_breaker]}
+        if: {hyper: true}
+      - kind: static
+        affects: {zone: hand, owner: opp, filter: {types: [spell], cost_le: 5}}
+        mod: {deny: [cast]}
+        if: {hyper: true}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第443弾の対象（dm26rp1-s002 世界のY チャクラ・デル・フィン 型）。no_untap_until_next_own_turn_start はドリフト: 第2条項は trigger {when: {event: move, to: shield, subject: {owner: you}}}（登録済み48件の確立形）＋ choose {as: t} で選択を1回に束縛（登録済み dmd23-006）＋ tap {select: {ref: t, count: all}} ＋ modify {select: {ref: t, count: all}, mod: {deny: [untap_at_start]}, duration: until_next_own_turn_start}（modify＋duration はジャストダイバーの登録形 dm22rp1-056、deny untap_at_start は第439弾）。既存のフリーズ形 tap {no_untap_next: true} は「次の相手のターンのはじめ」型で、相手ターン中に解決すると文面（次の自分のターンのはじめまで）と食い違うため使わない。第1条項・ハイパー条件群は partial 構築済み。partial に欠落していたカードフィールド hyper: true を補完（登録済み超化獣の確立形）。判別役: T001（相手クリーチャー役）。相手ターン中のシールド配置は ev_task の move 注入で再現する（第128弾の作法）。"
+
+  - id: T1234
+    name: ヨケッピ・チョーナン
+    types: [creature]
+    civs: [fire]
+    cost: 4
+    power: 2000
+    races: [ファイアー・バード, ハンター]
+    mana: 1
+    keywords: [speed_attacker]
+    text: "スピードアタッカー(このクリーチャーは召喚酔いしない)\nこのクリーチャーはコスト６以下のクリーチャーに攻撃されない。"
+    abilities:
+      - kind: static
+        affects: self
+        mod:
+          deny:
+            - {action: be_attacked, other: {cost_le: 6}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第444弾の対象（dmr05-098 ヨケッピ・チョーナン 型）。attacker_cost_restriction はドリフト: 条項は static {affects: self, mod: {deny: [{action: be_attacked, other: {cost_le: 6}}]}}。deny の辞書形＋other フィルタ（攻撃側に当てる）は既存部品で、登録先例 dm01-009「パワー4000以下のクリーチャーにブロックされない」= deny [{action: be_blocked, other: {power_le: 4000}}] の鏡像。combat.h_attack は permits（攻撃先, be_attacked, 攻撃側）で other を攻撃側に当て、rustcore も {action, other} の deny（be_attacked・simple filter）を明示対応（cost_le は _FILTER_INTS）。be_attacked への other フィルタ適用は既存部品の初使用。判別役: T021（コスト6＝境界・攻撃できない）/ T040（コスト7＝攻撃できる）。"
+
+  - id: T1235
+    name: ボルカニック・ザウルス
+    types: [creature]
+    civs: [fire]
+    cost: 5
+    power: 4000
+    races: [ロック・ビースト]
+    mana: 1
+    keywords: [double_breaker]
+    text: "パワーアタッカー+2000(攻撃中、このクリーチャーのパワーは+2000される)\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)\nこのクリーチャーは、コスト６以下のクリーチャーに攻撃されない。"
+    abilities:
+      - kind: static
+        affects: self
+        mod: {power_when: {amount: 2000, when: attacking}}
+      - kind: static
+        affects: self
+        mod:
+          deny:
+            - {action: be_attacked, other: {cost_le: 6}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第444弾の対象（dmr06-028 ボルカニック・ザウルス 型）。attacker_cost_restriction は T1234 と同じ deny 形（ドリフト）。パワーアタッカーは rule_convert.split の定型所有形 static {affects: self, mod: {power_when: {amount: 2000, when: attacking}}}（登録済み186件の確立形）で、partial の attack trigger＋modify {power: 2000}（end_of_turn）下書きはバトル後も残り重なるため置き換える。判別役: T021（コスト6・パワー5000＝攻撃中6000で勝てる相手／攻撃側としては境界で攻撃できない）/ T040（コスト7＝攻撃できる）。"
+
+  - id: T1236
+    name: Tatsurion
+    types: [creature]
+    civs: [fire]
+    cost: 6
+    power: 6000
+    races: [アーマード・ドラゴン, ビーストフォーク]
+    mana: 1
+    keywords: [double_breaker]
+    text: "フュリー・チャージ：このクリーチャーは、バトルゾーンに出たターンに、タップしているクリーチャーを攻撃できる。\nW・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: modify, select: {ref: self}, mod: {allow: [{action: attack_creature, other: {tapped: true}}]}, duration: end_of_turn}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第445弾の対象（dmx12b-015 Tatsurion 型）。fury_charge はドリフト＋最小エンジン修正: 形はマッハファイターの確立形（keyword_patterns.yaml の mach_fighter パターン）の鏡像で、other: {tapped: true}（タップ対象のみ＝既定の合法対象）。エンジン修正（combat._attack_options）: 召喚酔いだけが理由で攻撃できないクリーチャーが allow {action: attack_creature}（辞書形）を持つ場合、出たターンだけプレイヤー攻撃なしでクリーチャー攻撃の選択肢を出す（第410弾と同型の修正で、マッハファイターの『出たターンの間』も同時に公式どおり機能するようになる）。判別役: T001（アンタップ＝出たターン攻撃不可）/ T008（タップ＝出たターン攻撃可・パワー1000）。"
+
+  - id: T1237
+    name: ヌケッピ・サンナン
+    types: [creature]
+    civs: [nature]
+    cost: 4
+    power: 2000
+    races: [ファイアー・バード, ハンター]
+    mana: 1
+    keywords: [hunting]
+    text: "ハンティング(バトル中、このクリーチャーのパワーは、バトルゾーンにある自分のハンター１体につき+1000される)\nこのクリーチャーは、コスト６以下のクリーチャーにブロックされない。"
+    abilities:
+      - kind: static
+        affects: self
+        mod:
+          deny:
+            - {action: be_blocked, other: {cost_le: 6}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第446弾の対象（dmr05-105 ヌケッピ・サンナン 型）。blocker_cost_restriction はドリフト: deny {action: be_blocked, other: {cost_le: 6}} は登録済み dm01-009 の be_blocked 確立形（other は power_le 4000）と第444弾の cost_le（be_attacked 側で実測済み）の組み合わせで、other フィルタの評価は action に依らない共通経路。新ツリーで先例2件の登録形・defs/schema.py 両側の定義・判別役 proto の形を再実測済み。ハンティングはキーワード hunting の確立形。判別役: T309（コスト6ブロッカー・パワー5000＝境界でブロック不可）/ T120（コスト7ブロッカー・パワー9000＝ブロック可）/ T004（コスト3ブロッカー＝ブロック不可）/ T797（コスト2・パワー2500＝ハンティング判別）/ T040（コスト7・パワー6000＝被攻撃判別）。"
+
+  - id: T1238
+    name: 勇気伝承 ゲット Jr.
+    types: [creature]
+    civs: [fire]
+    cost: 2
+    power: 2000
+    races: [ヒューマノイド爆]
+    mana: 1
+    text: "マナ武装 ３：自分のマナゾーンに火のカードが３枚以上あれば、このクリーチャーはコスト４以下のクリーチャーに攻撃されない。マナ武装 ５：自分のマナゾーンに火のカードが５枚以上あれば、このクリーチャーは「パワーアタッカー+4000」と「W・ブレイカー」を得る。"
+    abilities:
+      - kind: static
+        affects: self
+        if: {cmp: [{count: {zone: mana, owner: you, filter: {civs: [fire]}}}, ">=", 3]}
+        mod:
+          deny:
+            - {action: be_attacked, other: {cost_le: 4}}
+      - kind: static
+        affects: self
+        if: {cmp: [{count: {zone: mana, owner: you, filter: {civs: [fire]}}}, ">=", 5]}
+        mod: {power_when: {amount: 4000, when: attacking}, grant: [double_breaker]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第447弾の対象（dmr15-030 勇気伝承 ゲット Jr. 型）。attack_target_power_filter はドリフト: マナ武装条件 if {cmp: [count mana fire >= N]} は登録済みマナ武装カードの確立形、第1条項は第444弾の登録形 deny {action: be_attacked, other: {cost_le: 4}}、第2条項は power_when {amount: 4000, when: attacking} と grant [double_breaker] を dm26rp2-028 の {power, grant} 単一 static の先例に倣い1つの static に併記。新ツリーで先例・identity・未登録・公式全文を再実測済み。判別役: T282（自然 / コスト4・パワー3000＝境界の攻撃役）/ T466（自然 / コスト5・パワー3000＝制限外）/ T468（火＝マナ役）/ T001（自然＝非火マナ役）。"
+
+  - id: T1239
+    name: 鬼星の絆 ウコン丸＆サコン丸
+    types: [creature]
+    civs: [darkness]
+    cost: 3
+    power: 4000
+    races: [デモニオ, 鬼レクスターズ]
+    mana: 1
+    text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーが攻撃またはブロックした時、自分のタマシードがなければ、その攻撃の終わりにこのクリーチャーを破壊する。\n自分のデモニオ・クリーチャーの召喚コストを１少なくする。だだし、コストは０以下にはならない。"
+    keywords: [blocker]
+    abilities:
+      - kind: trigger
+        when: {event: attack, subject: self}
+        if: {not: {exists: {zone: bz, owner: you, filter: {types: [tamaseed]}}}}
+        effect:
+          - op: delayed_trigger
+            when: {event: attack_end, subject: self}
+            duration: during_attack
+            effect:
+              - {op: destroy, select: {ref: self}}
+      - kind: trigger
+        when: {event: block, subject: self}
+        if: {not: {exists: {zone: bz, owner: you, filter: {types: [tamaseed]}}}}
+        effect:
+          - op: delayed_trigger
+            when: {event: attack_end, target: self}
+            duration: during_attack
+            effect:
+              - {op: destroy, select: {ref: self}}
+      - kind: static
+        affects: {owner: you, zone: hand, filter: {types: [creature], race_has: デモニオ}}
+        mod: {cost: -1}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第448弾の対象（dm25ex2-094 鬼星の絆 ウコン丸＆サコン丸 型）。end_of_attack_effect はドリフト: 第319弾形B（攻撃・ブロック誘発→delayed_trigger {attack_end} で自壊）にタマシード不在の if（登録済み dmrp21-072 と同形）を付けたもの。召喚コスト軽減は登録済み dm24bd2-016 と同文だが、下限0はエンジン既定のため cost_min は付けない（第346弾の確立形）。判別役: T189（タマシード）/ T004（相手ブロッカー・パワー3000）/ T001（攻撃役・パワー2000・非デモニオ）/ T826（デモニオ・コスト5）/ T1240（デモニオ・コスト1＝下限0の判別役）。"
+
+  - id: T1240
+    name: 試験用鬼丸
+    types: [creature]
+    civs: [darkness]
+    cost: 1
+    power: 1000
+    races: [デモニオ]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第448弾の判別役（コスト1のデモニオ）。T1239 の軽減で pay_cost が0になること（下限0＝cost_min 省略の確立形）の判別用。"
+
+  - id: T1241
+    name: ヤミノリミット
+    types: [creature]
+    civs: [darkness]
+    cost: 4
+    power: 4000
+    races: [ダーク・モンスター]
+    mana: 1
+    text: "相手のシールドが４枚以上の時、相手は自分自身の「S・トリガー」を使えない。"
+    abilities:
+      - kind: static
+        affects: {zone: shield, owner: opp}
+        if: {cmp: [{count: {zone: shield, owner: opp}}, ">=", 4]}
+        mod: {deny: [s_trigger]}
+    source:
+      official: proto
+      review: pending
+      notes: "専用ステージ「113.6a 待機状態シールド数え方」の判別用（dm28-025 ヤミノリミット 型。第435弾で不成立になった形そのもの。新ツリーでは第448弾の採番と重なるため旧ツリーの T1239 から T1241 へ振り直し）。static {affects: {zone: shield, owner: opp}, if: {cmp: [count {zone: shield, owner: opp} >= 4]}, mod: {deny: [s_trigger]}} は第374弾の deny 形＋登録済み dmr19-077 の count 条件の組み合わせ（ドリフト）。判別役: T006（S・トリガー呪文）/ T1107（パワー2000・1ブレイク）/ T005（W・ブレイカー・2ブレイク）/ T001（盾役）。"
+
+  - id: T1242
+    name: 聖霊超王 H・アルカディアス
+    types: [creature]
+    civs: [light, water]
+    cost: 6
+    power: 6500
+    races: [エンジェル・コマンド, 超化獣]
+    mana: 1
+    text: "ブロッカー\nジャストダイバー\nW・ブレイカー\nこのクリーチャーが出た時、カードを３枚まで引く。\nハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）"
+    keywords: [blocker, double_breaker]
+    hyper: true
+    abilities:
+      - kind: static
+        affects: self
+        mod: {power: 6000}
+        if: {hyper: true}
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - op: modify
+            select: {ref: self}
+            mod: {deny: [be_chosen, be_attacked]}
+            duration: until_next_own_turn_start
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - op: repeat
+            times: 3
+            body:
+              - op: may
+                body:
+                  - {op: draw, count: 1}
+      - kind: static
+        affects: self
+        mod: {grant: [triple_breaker]}
+        if: {hyper: true}
+      - kind: static
+        affects: {zone: hand, owner: opp, filter: {types: [spell]}}
+        mod: {deny: [cast]}
+        if:
+          all:
+            - {hyper: true}
+            - exists: {zone: bz, owner: you, count: 1, filter: {types: [creature], tapped: true}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第450弾の対象（dm24ex3-rp2dm1 聖霊超王 H・アルカディアス 型）。draw_up_to はドリフト: 「カードを３枚まで引く」は登録済み dm21-040 / dm22ex1-128（ブレイン・タイフーン面）の確立形 repeat {times: 3, body: [may [draw {count: 1}]]}。残りの abilities は partial の構築済み4件（ハイパー時パワー static／ジャストダイバー trigger／ハイパー時 triple_breaker grant static／ハイパー時相手呪文 deny static）をそのまま使い、CIP ドロー trigger をジャストダイバー trigger の直後に挿入。判別役: T002（山札・手札のフィラー）。"
+
+  - id: T1243
+    name: ガイアール・ディエス
+    types: [creature]
+    civs: [fire]
+    cost: 7
+    power: 6000
+    races: [レッド・コマンド・ドラゴン, ハンター]
+    mana: 1
+    text: "スピードアタッカー(このクリーチャーは召喚酔いしない)\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)\n自分の手札に加えるシールドカードが、コスト５以下の火のハンターであれば、そのカードは「S・トリガー」を得る。"
+    keywords: [speed_attacker, double_breaker]
+    abilities:
+      - kind: static
+        affects: {zone: shield, owner: you, filter: {civs: [fire], races: [ハンター], cost_le: 5}}
+        mod: {grant: [s_trigger]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の対象（dmx11-003 ガイアール・ディエス 型）。shield_grant はドリフト: シールドゾーンへのキーワード付与は登録済み dm23ex3-tr06 / dmsp02-008（「俺」の頂 ライオネル）の static {affects: {zone: shield, owner: you}, mod: {grant: [s_trigger]}} にフィルタ（火・ハンター・コスト５以下）を付けた形。第449弾の deny [s_trigger]（dm28-025）と対になる allow 側は、キーワード s_trigger 自体の展開（keywords.yaml: zone: shield・affects: self・allow: [s_trigger]）を grant 経由で得る。判別役: T1246（火ハンター・コスト5＝得る）/ T1247（火ハンター・コスト6＝コスト超過）/ T1248（水ハンター・コスト5＝文明違い）/ T1249（火・コスト5・ハンターでない＝種族違い）/ T1107（攻撃役）。"
+
+  - id: T1244
+    name: 純白の翼 キグナシオン
+    types: [creature]
+    civs: [light]
+    cost: 2
+    power: 2000
+    races: [ジャスティス・ウイング]
+    mana: 1
+    text: "ブロッカー（相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする）\nこのクリーチャーは、相手プレイヤーを攻撃できない。\n相手のターン中に、このクリーチャーが破壊された時、そのターン自分が手札に加えるシールドカードはすべて「S・トリガー」を得る。"
+    keywords: [blocker, cannot_attack_player]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: graveyard, reason: destroy, subject: self}
+        if: {is_turn: opp}
+        effect:
+          - op: modify
+            select: {zone: shield, owner: you, count: all}
+            mod: {grant: [s_trigger]}
+            dynamic: true
+            duration: end_of_turn
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の対象（dmx18-024 純白の翼 キグナシオン 型）。shield_grant の誘発版: 「そのターン、手札に加えるシールドカードすべてに S・トリガーを与える」は登録済み dmex12-028 の modify {select: {zone: shield, owner: you, count: all}, mod: {grant: [s_trigger]}, dynamic: true} そのもの（期間中に新たに置かれたシールドにも及ぶよう dynamic）。期間は「そのターン」なので duration: end_of_turn で足り、dmex12-028 の delayed_trigger 複合は要らない。破壊された時は when {event: move, to: graveyard, reason: destroy, subject: self}、相手のターン中は if {is_turn: opp}（登録先例あり）。判別役: T005（パワー3000・攻撃役。ブロックで本カードを破壊）/ T1107（2体目の攻撃役。自ターン破壊の対照ではタップ状態を攻撃される相討ち相手）/ T001（S・トリガーを持たない盾役＝付与で宣言できる）。"
+
+  - id: T1245
+    name: 仰天無双 鬼セブン「勝」
+    types: [creature]
+    civs: [fire]
+    cost: 6
+    power: 6000
+    races: [レッド・コマンド・ドラゴン, ハンター, エイリアン]
+    mana: 1
+    text: "自分の手札に加える、コスト７以上のクリーチャーであるシールドカードはすべて、「S・トリガー」を得る。このクリーチャーが攻撃する時、自分のシールドをひとつ相手に選ばせてもよい。そのシールドを自分の手札に加える。（その「S・トリガー」を使ってもよい）W・ブレイカー"
+    keywords: [double_breaker]
+    abilities:
+      - kind: static
+        affects: {zone: shield, owner: you, filter: {types: [creature], cost_ge: 7}}
+        mod: {grant: [s_trigger]}
+      - kind: trigger
+        when: {event: attack, subject: self}
+        effect:
+          - op: may
+            body:
+              - op: choose
+                select: {zone: shield, owner: you, chooser: opp, count: 1}
+                as: s
+              - op: move
+                select: {ref: s, count: all}
+                to: hand
+                reason: break
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の対象（dmx19-s38 仰天無双 鬼セブン「勝」 型）。shield_grant の static は T1243 と同形でフィルタが {types: [creature], cost_ge: 7}。攻撃条項「自分のシールドをひとつ相手に選ばせてもよい。そのシールドを自分の手札に加える」は登録済み dm23ex3-tr06（ライオネル）の choose {zone: shield, owner: you, chooser: opp} ＋ move {to: hand, reason: break} の部品で構成し、「選ばせてもよい」の may は選択ごと包む（ライオネル形は choose の後に may [move] を置くが、本カードは文面どおり選択自体が任意）。シールドを手札に加える move は自動で宣言窓（113.6）を通るため「その S・トリガーを使ってもよい」は追加の形が要らない。判別役: T1250（コスト7クリーチャー盾＝得る）/ T1251（コスト6クリーチャー盾＝得ない）/ T1252（コスト7呪文盾＝種別違いで得ない）/ T1107（相手の攻撃役）。"
+
+  - id: T1246
+    name: 盾役・火ハンター五
+    types: [creature]
+    civs: [fire]
+    cost: 5
+    power: 3000
+    races: [ハンター]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（火のハンター・コスト5の盾。S・トリガーは持たない。T1243 の付与対象）"
+
+  - id: T1247
+    name: 盾役・火ハンター六
+    types: [creature]
+    civs: [fire]
+    cost: 6
+    power: 3000
+    races: [ハンター]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（火のハンター・コスト6の盾。T1243 のコスト上限超過で付与されない）"
+
+  - id: T1248
+    name: 盾役・水ハンター五
+    types: [creature]
+    civs: [water]
+    cost: 5
+    power: 3000
+    races: [ハンター]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（水のハンター・コスト5の盾。T1243 の文明条件に合わず付与されない）"
+
+  - id: T1249
+    name: 盾役・火ドラゴン五
+    types: [creature]
+    civs: [fire]
+    cost: 5
+    power: 3000
+    races: [アーマード・ドラゴン]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（火・コスト5だがハンターでない盾。T1243 の種族条件に合わず付与されない）"
+
+  - id: T1250
+    name: 盾役・素体七
+    types: [creature]
+    civs: [nature]
+    cost: 7
+    power: 7000
+    races: [テスト]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（コスト7クリーチャーの盾。S・トリガーは持たない。T1245 の付与対象）"
+
+  - id: T1251
+    name: 盾役・素体六
+    types: [creature]
+    civs: [nature]
+    cost: 6
+    power: 6000
+    races: [テスト]
+    mana: 1
+    text: ""
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（コスト6クリーチャーの盾。T1245 のコスト下限に届かず付与されない）"
+
+  - id: T1252
+    name: 盾役・呪文七
+    types: [spell]
+    civs: [nature]
+    cost: 7
+    mana: 1
+    text: "カードを1枚引く。"
+    spell:
+      - {op: draw, count: 1}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第451弾の判別役（コスト7だが呪文の盾。T1245 の種別条件〔クリーチャー〕に合わず付与されない）"
+
+  - id: T1253
+    name: 星姫械 マリハダル / レプリカ・オークション
+    mana: 1
+    text: "星姫械 マリハダル: 相手のターン中、相手はクリーチャーを２体までしか出せない。／レプリカ・オークション: 自分の山札の上から３枚を見る。そのうちの１枚をシールド化し、その後、残りを好きな順序で山札の下に置く。"
+    faces:
+      - name: 星姫械 マリハダル
+        types: [creature]
+        civs: [light]
+        cost: 2
+        power: 2000
+        races: [メカ・デル・ステラ]
+        abilities:
+          - {kind: static, enter_limit: {count: 2}}
+      - name: レプリカ・オークション
+        types: [spell]
+        civs: [light]
+        cost: 5
+        spell:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile}
+          - {op: choose, select: {ref: pile, count: 1}, as: s}
+          - {op: move, select: {ref: s, count: all}, to: shield, reason: charge}
+          - {op: move, select: {ref: pile, count: all}, to: deck, reason: put, position: bottom, order: choose}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第452弾（dm23rp1-027 型）。enter_limit {count: 2} は本弾の新規語彙（cast_limit〔第261弾〕の対）。呪文面は既存 op の組み合わせ（choose look pile → choose 1 → move to shield reason: charge〔シールド化〕→ move to deck reason: put, order: choose〔好きな順序で下へ〕）。"
+
+  - id: T1254
+    name: 無双の縛り 達閃 / パシフィック・スパーク
+    mana: 1
+    text: "無双の縛り 達閃: ブロッカー / 相手は、自身のターンに１体しかクリーチャーをバトルゾーンに出せない。 / ラスト・バースト / パシフィック・スパーク: 相手のクリーチャーをすべてタップする。"
+    faces:
+      - name: 無双の縛り 達閃
+        types: [creature]
+        civs: [light]
+        cost: 6
+        power: 4500
+        races: [メタリカ]
+        keywords: [blocker, last_burst]
+        abilities:
+          - {kind: static, enter_limit: {count: 1}}
+      - name: パシフィック・スパーク
+        types: [spell]
+        civs: [light]
+        cost: 3
+        spell:
+          - {op: tap, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第452弾（dmbd15-be8 型）。enter_limit {count: 1}。呪文面・キーワードは partial の構築済みそのまま。"
+
+  - id: T1255
+    name: 出場封じの像
+    types: [creature]
+    civs: [light]
+    cost: 3
+    power: 2000
+    races: [テスト]
+    mana: 1
+    text: "相手は、自身のターンにクリーチャーをバトルゾーンに出せない（テスト用）。"
+    abilities:
+      - {kind: static, enter_limit: {count: 0}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第452弾の判別役（enter_limit の下限 count: 0 = 1体も出せない）。"
+
+  - id: T1256
+    name: キャンベロ <レッゾ.Star>
+    types: [creature, evolution]
+    civs: [fire]
+    cost: 5
+    power: 7000
+    races: [ジョーカーズ, ソニック・コマンド, レクスターズ]
+    mana: 1
+    star: true
+    evolve_from: {any_of: [{race_has: レクスターズ}, {civs: [fire]}]}
+    text: "スター進化：レクスターズまたは火の、クリーチャー１体の上に置く。\n侵略：火のコスト４以上のレクスターズ（自分の火のコスト４以上のレクスターズが攻撃する時、自分の手札にあるこのクリーチャーをその上に置いてもよい）\nW・ブレイカー\nこのクリーチャーが出た時、次の相手のターン中、相手はクリーチャーを１体までしか出せない。\nこのクリーチャーが離れた時、その下にあったクリーチャーをアンタップする。"
+    keywords: [double_breaker]
+    abilities:
+      - {kind: declare, zone: hand, when: {event: attack, subject: {owner: you, filter: {civs: [fire], cost_ge: 4, race_has: レクスターズ}}}, effect: [{op: may, body: [{op: invade, onto: {ref: event.subject}}]}]}
+      - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: enter_limit, player: opp, count: 1, until: opp_next_turn}]}
+      - {kind: trigger, when: {event: move, from: bz, subject: self}, effect: [{op: untap, select: {ref: event.under}}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第453弾（dm25ex2-006 型＝canon。別刷 dm22bd2-008 は文面の句読点・助詞だけが違う同名カード）。CIP の出場制限は本弾の新規語彙 op enter_limit {player: opp, count: 1, until: opp_next_turn}（第452弾の常在型キーと同名の保留形。第254弾 action_limit の対）。"
+
+  - id: T1257
+    name: 出場制限の使者・弐
+    types: [creature]
+    civs: [fire]
+    cost: 3
+    power: 2000
+    races: [テスト]
+    mana: 1
+    text: "このクリーチャーが出た時、次の相手のターン中、相手はクリーチャーを２体までしか出せない（テスト用）。"
+    abilities:
+      - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: enter_limit, player: opp, count: 2, until: opp_next_turn}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第453弾の判別役（保留形 enter_limit の count: 2）。"
+
+  - id: T1258
+    name: 出場制限の使者・零
+    types: [creature]
+    civs: [fire]
+    cost: 3
+    power: 2000
+    races: [テスト]
+    mana: 1
+    text: "このクリーチャーが出た時、次の相手のターン中、相手はクリーチャーを１体も出せない（テスト用）。"
+    abilities:
+      - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: enter_limit, player: opp, count: 0, until: opp_next_turn}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第453弾の判別役（保留形 enter_limit の下限 count: 0 = 1体も出せない。呪文は出せる）。"
+
+  - id: T1259
+    name: 超無双 ヤマタヘッド 8th G
+    types: [creature]
+    civs: [fire]
+    cost: 7
+    power: 12000
+    races: [レッド・コマンド・ドラゴン, ハンター, エイリアン]
+    mana: 1
+    evolve_from: {race_has: ドラゴン}
+    text: "進化-自分のドラゴン１体の上に置く。\nこのクリーチャーが攻撃する時、相手とガチンコ・ジャッジする。自分が勝ったら、バトルゾーンにある相手のパワー12000以下のクリーチャーを１体破壊する。(ガチンコ・ジャッジ：各プレイヤーは自身の山札の上から１枚目を見せ、それを一番下に置く。そのカードのコストが相手以上であれば、自分の勝ちとする)\nガチンコ・ジャッジ中、自分の見せるドラゴンすべてのコストを８多くする。\nT・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)"
+    keywords: [triple_breaker]
+    abilities:
+      - {kind: trigger, when: {event: attack, subject: self}, effect: [{op: gachinko, times: 1, as: wins}, {op: if, cond: {cmp: [{var: wins}, ">=", 1]}, then: [{op: destroy, select: {zone: bz, owner: opp, count: 1, filter: {types: [creature], power_le: 12000}}}]}]}
+      - {kind: static, affects: self, mod: {gachinko_cost: {amount: 8, filter: {race_has: ドラゴン}}}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第454弾の対象型（dmd07-002）。ガチンコ・ジャッジ中のコスト加算は本弾の新規語彙 mod.gachinko_cost（dict 形＝filter に合う見せカードだけ）。"
+
+  - id: T1260
+    name: アクア・インテリジェンス 3rd G
+    types: [creature]
+    civs: [water]
+    cost: 7
+    power: 7000
+    races: [リキッド・ピープル, ハンター]
+    mana: 1
+    text: "このクリーチャーが攻撃する時、相手とガチンコ・ジャッジする。自分が勝ったら、バトルゾーンにある相手のコスト６以下のクリーチャーをすべて、持ち主の手札に戻す。(ガチンコ・ジャッジ：各プレイヤーは自身の山札の上から１枚目を見せ、それを一番下に置く。そのカードのコストが相手以上であれば、自分の勝ちとする)\nガチンコ・ジャッジ中、自分が見せるカードのコストを３多くする。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+    keywords: [double_breaker]
+    abilities:
+      - {kind: trigger, when: {event: attack, subject: self}, effect: [{op: gachinko, times: 1, as: wins}, {op: if, cond: {cmp: [{var: wins}, ">=", 1]}, then: [{op: move, select: {zone: bz, owner: opp, count: all, filter: {types: [creature], cost_le: 6}}, to: hand, reason: return}]}]}
+      - {kind: static, affects: self, mod: {gachinko_cost: 3}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第454弾の対象型（dmr05-s05）。ガチンコ・ジャッジ中のコスト加算は本弾の新規語彙 mod.gachinko_cost（int 形＝見せるカードすべて）。"
+
+  - id: T1261
+    name: 判別用の竜
+    types: [creature]
+    civs: [fire]
+    cost: 5
+    power: 5000
+    races: [アーマード・ドラゴン]
+    mana: 1
+    text: "（テスト用）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第454弾の判別役（山札から見せるコスト5のドラゴン）。"
+
+  - id: T1262
+    name: 判別用の獣
+    types: [creature]
+    civs: [nature]
+    cost: 5
+    power: 5000
+    races: [テスト]
+    mana: 1
+    text: "（テスト用）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第454弾の判別役（山札から見せるコスト5の非ドラゴン／相手の場のバウンス対象）。"
+
+  - id: T1263
+    name: 判別用の巨獣
+    types: [creature]
+    civs: [water]
+    cost: 7
+    power: 7000
+    races: [テスト]
+    mana: 1
+    text: "（テスト用）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第454弾の判別役（相手が見せるコスト7／バウンス対象外のコスト7）。"
+
+  - id: T1264
+    name: 判別用の小獣
+    types: [creature]
+    civs: [nature]
+    cost: 3
+    power: 3000
+    races: [テスト]
+    mana: 1
+    text: "（テスト用）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第454弾の判別役（山札から見せるコスト3）。"
+
+  - id: T1265
+    name: 真実の名 ニドギリ・ラゴン
+    types: [creature]
+    civs: [fire]
+    cost: 7
+    power: 7000
+    races: [アーマード・ドラゴン, アンノウン]
+    mana: 1
+    text: "ガードマン(自分の他のクリーチャーが攻撃される時、このクリーチャーをタップしてもよい。そうした場合、攻撃クリーチャーはかわりにこのクリーチャーを攻撃する)\n各ターン、このクリーチャーがはじめてタップした時、アンタップする。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+    keywords: [guardman, double_breaker]
+    abilities:
+      - {kind: trigger, first_time: true, when: {event: tap, subject: self}, effect: [{op: untap, select: {ref: self}}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第455弾の対象型（dmr08-017）。"
+
+  - id: T1266
+    name: 偽りの名 シデン・ラゴン
+    types: [creature]
+    civs: [fire]
+    cost: 7
+    power: 7000
+    races: [アーマード・ドラゴン, アンノウン]
+    mana: 1
+    text: "各ターン、このクリーチャーがはじめてタップした時、自分の山札の上から１枚目をすべてのプレイヤーに見せる。そのカードがアンノウンであれば手札に加え、このクリーチャーをアンタップしてもよい。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+    keywords: [double_breaker]
+    abilities:
+      - {kind: trigger, first_time: true, when: {event: tap, subject: self}, effect: [{op: choose, select: {zone: deck, owner: you, from_top: 1, count: 1}, as: top, reveal: true}, {op: if, cond: {exists: {ref: top, filter: {race_has: アンノウン}}}, then: [{op: move, select: {ref: top}, to: hand, reason: draw}, {op: may, body: [{op: untap, select: {ref: self}}]}]}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第455弾の対象型（dmr06-015）。"
+
+  - id: T1267
+    name: 判別用のアンノウン
+    types: [creature]
+    civs: [nature]
+    cost: 3
+    power: 3000
+    races: [アンノウン]
+    mana: 1
+    text: "（テスト用）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第455弾の判別役（山札の上に置くアンノウン）。"
+
+  - id: T1268
+    name: 判別用の獣
+    types: [creature]
+    civs: [nature]
+    cost: 3
+    power: 3000
+    races: [テスト]
+    mana: 1
+    text: "（テスト用）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第455弾の判別役（山札の上に置く非アンノウン）。"
+
+  - id: T1269
+    name: トラップ・コミューン
+    types: [spell]
+    civs: [darkness]
+    cost: 4
+    mana: 1
+    text: "S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)\n種族をひとつ選ぶ。選んだ種族の自分のクリーチャーを、好きな数破壊する。その後、その数以下の相手のクリーチャーを選び、破壊する。"
+    keywords: [s_trigger]
+    spell:
+      - {op: choose_race, as: kind}
+      - {op: choose, select: {zone: bz, owner: you, filter: {types: [creature], races: {race: kind}}, count: any}, as: mine}
+      - {op: destroy, select: {ref: mine, count: all}}
+      - {op: choose, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: {var: mine}, up_to: true}, as: theirs}
+      - {op: destroy, select: {ref: theirs, count: all}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第456弾の対象型（dmx08-009 トラップ・コミューン）。"
+
+  - id: T1270
+    name: ハイドロ・コミューン
+    types: [spell]
+    civs: [water]
+    cost: 3
+    mana: 1
+    text: "S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)\n種族をひとつ選ぶ。選んだ種族の自分のクリーチャーを好きな数、バトルゾーンから自分の手札に戻す。その後、その数以下の相手のクリーチャーをバトルゾーンから選び、持ち主の手札に戻す。"
+    keywords: [s_trigger]
+    spell:
+      - {op: choose_race, as: kind}
+      - {op: choose, select: {zone: bz, owner: you, filter: {types: [creature], races: {race: kind}}, count: any}, as: mine}
+      - {op: move, select: {ref: mine, count: all}, to: hand, reason: return}
+      - {op: choose, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: {var: mine}, up_to: true}, as: theirs}
+      - {op: move, select: {ref: theirs, count: all}, to: hand, reason: return}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第456弾の対象型（dmx11-082 ハイドロ・コミューン）。"
+  - id: T1271
+    name: ギガデウス
+    types: [creature]
+    civs: [darkness]
+    cost: 5
+    power: 3000
+    races: [キマイラ]
+    mana: 1
+    text: "相手の呪文の効果でこのクリーチャーがバトルゾーンから離れる時、バトルゾーンから離れずにとどまる。"
+    abilities:
+      - {kind: static, affects: self, mod: {no_leave: {by_opp_spell: true}}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第457弾の対象型（dm17-013 ギガデウス）。"
+  - id: T1272
+    name: 悪魔神ゲドラ
+    types: [creature, evolution]
+    civs: [darkness]
+    cost: 6
+    power: 7000
+    races: [デーモン・コマンド]
+    mana: 1
+    evolve_from: {races: [デーモン・コマンド]}
+    text: "進化-自分のデーモン・コマンド１体の上に置く。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)\n相手の呪文の効果でこのクリーチャーがバトルゾーンから離れる時、バトルゾーンから離れずにとどまる。"
+    keywords: [double_breaker]
+    abilities:
+      - {kind: static, affects: self, mod: {no_leave: {by_opp_spell: true}}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第457弾の対象型（dm17-s02 悪魔神ゲドラ）。"
+  - id: T1273
+    name: パルピィ・ゴービー
+    types: [creature]
+    civs: [water]
+    cost: 3
+    power: 3000
+    races: [ゲル・フィッシュ]
+    mana: 1
+    text: "ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)\nこのクリーチャーをバトルゾーンに出した時、自分の山札の上から５枚を見る。その後、それを好きな順序で元に戻す。\nこのクリーチャーは攻撃することができない。"
+    keywords: [blocker, cannot_attack]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 5, look: true, count: all}, as: pile}
+          - {op: move, select: {ref: pile, count: all}, to: deck, reason: return, position: top, order: choose}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第458弾の対象型（dmc55-071 パルピィ・ゴービー）。"
+  - id: T1274
+    name: エターナル・ブレイン
+    types: [spell]
+    civs: [water]
+    cost: 2
+    mana: 1
+    text: "自分の山札の上から２枚を見て、好きな順序で戻してもよい。\nこの呪文を唱えた後、墓地に置くかわりに自分の手札に戻す。"
+    resolve_to: hand
+    spell:
+      - {op: choose, select: {zone: deck, owner: you, from_top: 2, look: true, count: all}, as: pile}
+      - {op: move, select: {ref: pile, count: all}, to: deck, reason: return, position: top, order: choose}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第458弾の対象型（dmrp06-071 エターナル・ブレイン）。"
+
+  - id: T1275
+    name: 高飛車姫プリン
+    types: [creature]
+    civs: [nature]
+    cost: 5
+    power: 4000
+    races: [ハンター, エイリアン]
+    mana: 1
+    text: "相手のクリーチャーが攻撃する時、そのターン、相手の他のクリーチャーは攻撃できない。"
+    abilities:
+      - {kind: trigger, when: {event: attack, subject: {owner: opp}}, effect: [{op: modify, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all, exclude: {ref: subject}}, mod: {deny: [attack_player, attack_creature]}, duration: end_of_turn}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第459弾の対象型（dmr09-037 高飛車姫プリン）。"
+
+  - id: T1276
+    name: 終止の時計 ザ・ミュート
+    types: [creature]
+    civs: [water]
+    cost: 3
+    power: 3000
+    races: [マジック・アウトレイジMAX]
+    mana: 1
+    text: "{STP} S・トリガー・プラス\n{x+} このクリーチャーが出た時、このターン、相手はクリーチャーで攻撃できない。\nこのクリーチャーが出た時、カードを２枚引いてもよい。そうしたら、自分の手札を１枚捨てる。"
+    keywords: [s_trigger_plus]
+    abilities:
+      - {kind: trigger, stp: true, when: {event: move, to: bz, subject: self}, effect: [{op: modify, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, mod: {deny: [attack_player, attack_creature]}, duration: end_of_turn}]}
+      - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: may, body: [{op: draw, count: 2}, {op: discard, select: {zone: hand, owner: you, count: 1}}]}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第459弾の対象型（dm26ex4-cho033 終止の時計 ザ・ミュート）。"
+
+  - id: T1277
+    name: 青守銀 ヘイサン
+    types: [creature]
+    civs: [light]
+    cost: 5
+    power: 3500
+    races: [メタリカ, レクスターズ]
+    mana: 1
+    text: "S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）\nブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーは、出たターン、離れない。"
+    keywords: [s_trigger, blocker]
+    abilities:
+      - {kind: static, affects: self, if: {exists: {ref: self, filter: {entered_this_turn: true}}}, mod: {no_leave: true}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第460弾の対象型（dmrp19-013 青守銀 ヘイサン）。"
+
+  - id: T1278
+    name: 鬼ヶ覇王 ジャオウガ
+    types: [creature]
+    civs: [darkness, fire]
+    cost: 10
+    power: 17000
+    races: [デモニオ, 鬼札王国]
+    mana: 1
+    text: "鬼タイム ：自分と相手のシールドの数が合計６つ以下なら、このクリーチャーの召喚コストを５少なくする。\nスピードアタッカー\nT・ブレイカー\nこのクリーチャーは、召喚されたターン、離れない。\nこのクリーチャーが出た時、クリーチャーをすべて破壊する。"
+    keywords: [speed_attacker, triple_breaker]
+    abilities:
+      - {kind: static, affects: self, zone: hand, if: {cmp: [{sum: [{count: {zone: shield, owner: you}}, {count: {zone: shield, owner: opp}}]}, "<=", 6]}, mod: {cost: -5}}
+      - {kind: static, affects: self, if: {exists: {ref: self, filter: {entered_this_turn: true}}}, mod: {no_leave: true}}
+      - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: destroy, select: {zone: bz, owner: any, filter: {types: [creature]}, count: all}}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第460弾の対象型（dmex19-m8 鬼ヶ覇王 ジャオウガ）。"
+
+  - id: T1279
+    name: 一音の妖精(DM26EX4 超31/超50)
+    types: [creature]
+    civs: [light]
+    cost: 2
+    power: 2500
+    races: [ジャイアント・スノーフェアリー]
+    mana: 1
+    neo: true
+    evolve_from: {civs: [light, water, nature]}
+    text: "{GS} G・ストライク\nNEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。\n相手は各ターン１回までしか呪文を唱えられない。\nこれが進化クリーチャーなら、相手は各ターン１体までしかクリーチャーを出せない。"
+    keywords: [g_strike]
+    abilities:
+      - {kind: static, cast_limit: {count: 1}}
+      - {kind: static, if: {exists: {ref: self, filter: {types: [evolution]}}}, enter_limit: {count: 1}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第461弾の対象型（dm26ex4-cho031 一音の妖精）。"
+
+  - id: T1280
+    name: 照明魚
+    types: [creature]
+    civs: [water]
+    cost: 4
+    power: 5000
+    races: [マジック・フィッシュ]
+    mana: 1
+    text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーが出た時、コスト３以下の呪文を１枚、自分の墓地からコストを支払わずに唱えてもよい。それを唱えた後、墓地に置くかわりに山札の下に置く。"
+    keywords: [blocker]
+    abilities:
+      - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: may, body: [{op: play_free, select: {zone: graveyard, owner: you, filter: {types: [spell], cost_le: 3}, count: 1}, resolve_to: deck, resolve_position: bottom}]}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第462弾の対象型（dm23rp1-034 照明魚）。cast_destination_replacement はドリフト: play_free の resolve_to: deck / resolve_position: bottom は第200弾の確立形（proto T504）で、行き先だけが本条項の差分。判別役: T056（コスト3破壊呪文＝唱え対象）/ T117（コスト4呪文＝コスト上限で選べない）/ T001（破壊対象）/ T030（水マナ）。"
+
+  - id: T1281
+    name: 魔導管理室 カリヤドネ / ハーミット・サークル
+    mana: 1
+    text: "魔導管理室 カリヤドネ: シンパシー：自分の墓地にある呪文（このクリーチャーの召喚コストは、自分の墓地にある呪文１枚につき１少なくなる。ただしコストは０以下にならない）\nこのクリーチャーが出た時、コスト３以下の呪文を３枚まで、自分の墓地からコストを支払わずに唱えてもよい。こうして唱えた呪文は、唱えた後、墓地のかわりに山札の下に置く。\nW・ブレイカー／ハーミット・サークル: S・トリガー\n相手のクリーチャーを１体選び、タップする。次の相手のターンのはじめに、そのクリーチャーはアンタップしない。"
+    faces:
+      - name: 魔導管理室 カリヤドネ
+        types: [creature]
+        civs: [water]
+        cost: 14
+        power: 10500
+        races: [ムートピア]
+        keywords: [double_breaker]
+        abilities:
+          - {kind: static, affects: self, zone: hand, mod: {cost: {amount: -1, count: {zone: graveyard, owner: you, filter: {types: [spell]}}}, cost_min: 0}}
+          - {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [{op: play_free, select: {zone: graveyard, owner: you, filter: {types: [spell], cost_le: 3}, count: 3, up_to: true}, resolve_to: deck, resolve_position: bottom}]}
+      - name: ハーミット・サークル
+        types: [spell]
+        civs: [light]
+        cost: 3
+        keywords: [s_trigger]
+        spell:
+          - {op: tap, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, no_untap_next: true}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第462弾の対象型（dm23ex2-chog009 魔導管理室 カリヤドネ / ハーミット・サークル）。cast_destination_replacement はドリフト（第200弾 play_free resolve_to: deck / resolve_position: bottom、proto T504）。シンパシーは登録済み dm21-020 等の確立形（static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {zone: graveyard, owner: you, filter: {types: [spell]}}}, cost_min: 0}}。「３枚まで」は play_free の select {count: 3, up_to: true}（登録済み dm26ex1-044 / dmrp16-025 の先例）。呪文面は tap {no_untap_next: true} のフリーズ形（登録済み dmsd02-008 と同文面）。判別役: T056 / T117 / T001 / T030 / T339。"
+
+  - id: T1282
+    name: 氷牙提督マティアス卿
+    types: [creature]
+    civs: [water]
+    cost: 7
+    power: 5000
+    races: [グランド・デビル, ナイト]
+    mana: 1
+    text: "このクリーチャーをバトルゾーンに出した時、自分の山札の上から３枚を表向きにする。その中からナイトをすべて手札に加え、残りを好きな順序で山札の一番下に戻す。\n相手のターン中に、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりにバトルゾーンに出してもよい。"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile}
+          - {op: move, select: {ref: pile, filter: {races: [ナイト]}, count: all}, to: hand, reason: return}
+          - {op: move, select: {ref: pile, count: all}, to: deck, reason: put, position: bottom, order: choose}
+      - kind: replace
+        zone: hand
+        optional: true
+        when: {event: move, to: graveyard, reason: discard, subject: self}
+        if: {is_turn: opp}
+        instead:
+          - {op: move, select: {ref: self, count: 1}, to: bz, reason: summon}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第463弾の対象型（dm28-017 氷牙提督マティアス卿）。discard_replacement_entry はドリフト: 登録済み dm21-006 聖霊提督セフィア・パルテノン / dm21-015 炎竜提督ガウスブレイザーと同文面・同形（CIP の choose {from_top: 3, look} → 種族で手札 → 残りを山札の下、と zone: hand の replace {if: {is_turn: opp}, instead: [move → bz, reason: summon]}）。差分は種族フィルタが単一種族（ナイト）な点と、残りを山札へ戻す move に position: bottom / order: choose を明記する点（実測: dm21-006 の bare 形は op_move の既定 position: top で山札の上に戻ってしまい公式文面「一番下」と食い違う。position: bottom + order: choose は dmr15-s02 等の確立形。dm21-006 / dm21-015 / dm24ex1-042 の bare 形は潜在的なデータ債務として記録のみ）。判別役: T799（ナイト＝手札行き）/ T655（サムライ＝対象外）/ T001（対象外）/ T117（相手ターンに捨てさせる呪文）/ T118（自ターンに自分が捨てる呪文）/ T030（水マナ）/ T008（闇マナ）。"
+
+  - id: T1283
+    name: 海王提督ラネーバ・早雲
+    types: [creature]
+    civs: [water]
+    cost: 7
+    power: 5000
+    races: [ポセイディア・ドラゴン, サムライ]
+    mana: 1
+    text: "このクリーチャーをバトルゾーンに出した時、自分の山札の上から３枚を表向きにする。その中からサムライをすべて手札に加え、残りを好きな順序で山札の一番下に戻す。\n相手のターン中に、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりにバトルゾーンに出してもよい。"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile}
+          - {op: move, select: {ref: pile, filter: {races: [サムライ]}, count: all}, to: hand, reason: return}
+          - {op: move, select: {ref: pile, count: all}, to: deck, reason: put, position: bottom, order: choose}
+      - kind: replace
+        zone: hand
+        optional: true
+        when: {event: move, to: graveyard, reason: discard, subject: self}
+        if: {is_turn: opp}
+        instead:
+          - {op: move, select: {ref: self, count: 1}, to: bz, reason: summon}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第463弾の対象型（dm28-018 海王提督ラネーバ・早雲）。T1282 と同形で種族フィルタがサムライ。判別役: T655（サムライ＝手札行き）/ T799（ナイト＝対象外）/ T001（対象外）/ T117 / T118 / T030 / T008。"
+
+  - id: T1284
+    name: ピッピ・修・ピヨッコ
+    types: [creature]
+    civs: [fire]
+    cost: 2
+    power: 3000
+    races: [アーマード・ファイアー・バード]
+    mana: 1
+    text: "相手のターン中に、相手が自身のシールドゾーンにカードを置く時、かわりに墓地に置く。"
+    abilities:
+      - kind: replace
+        when: {event: move, to: shield, subject: {owner: opp}}
+        if: {is_turn: opp}
+        instead:
+          - {op: move, select: {ref: event.subject}, to: graveyard, reason: put}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第464弾の対象型（dm23rp4x-036 ピッピ・修・ピヨッコ）。opponent_shield_placement_replacement はドリフト: 登録済み dmrp08-046 バイクロ・チュリス（第78弾）と完全に同文面・同形の replace {when: {event: move, to: shield, subject: {owner: opp}}, if: {is_turn: opp}, instead: [move {ref: event.subject} → graveyard]}。optional は付けない（文面に任意性なし）。判別役: T548（手札シールド呪文＝配置の発生源）/ T655（配置される側の識別役）/ T806（相手ターン外の配置＝第284弾のシールド化置換）/ T006（破壊呪文）/ T339（光マナ）。"
+
+  - id: T1285
+    name: ディダノス ＜デスフェニ.Star＞
+    types: [creature, evolution]
+    civs: [darkness, nature]
+    cost: 5
+    power: 11000
+    races: [ジャイアント・ドラゴン, フェニックス, レクスターズ]
+    mana: 1
+    star: true
+    evolve_from: {any_of: [{race_has: レクスターズ}, {civs: [darkness]}, {civs: [nature]}]}
+    keywords: [double_breaker]
+    text: "スター進化：レクスターズ、闇のクリーチャー、または自然のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）\nW・ブレイカー\n相手のターン中に、相手がカードを自身のシールドゾーンに置く時、かわりにマナゾーンに置く。\nこのカードがバトルゾーンから墓地に置かれた時、相手は自身の手札をすべて捨てる。"
+    abilities:
+      - kind: replace
+        when: {event: move, to: shield, subject: {owner: opp}}
+        if: {is_turn: opp}
+        instead:
+          - {op: move, select: {ref: event.subject}, to: mana, reason: put}
+      - kind: trigger
+        when: {event: move, from: bz, to: graveyard, subject: self}
+        effect:
+          - {op: discard, select: {zone: hand, owner: opp, count: all}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第464弾の対象型（dmrp20-007 ディダノス ＜デスフェニ.Star＞）。T1284 と同形で置き先がマナゾーン。離脱時の全捨て trigger は partial で構築済みの条項。判別役: T548 / T655 / T339。"
+
+  - id: T1286
+    name: PP-「P」
+    types: [creature]
+    civs: [nature]
+    cost: 3
+    power: 3000
+    races: [ハンター, エイリアン, テクノ・サムライ]
+    mana: 1
+    text: "相手のマナゾーンにあるカードの枚数よりコストが大きい相手のクリーチャーが出る時、相手はかわりにそのクリーチャーをマナゾーンに置く。\n超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）\n相手のターンの終わりに、相手のタップしているクリーチャーがなければ、自分の山札の上から２枚をマナゾーンに置いてもよい。そうしたら、カードを１枚、自分のマナゾーンから手札に戻す。"
+    abilities:
+      - kind: replace
+        when: {event: move, to: bz, subject: {owner: opp, filter: {types: [creature]}}}
+        if: {cmp: [{cost_of: event.subject}, '>', {count: {zone: mana, owner: opp}}]}
+        instead:
+          - {op: move, select: {ref: event.subject}, to: mana, reason: put}
+      - kind: trigger
+        when: {event: turn_end, player: opp}
+        effect:
+          - op: if
+            cond: {not: {exists: {zone: bz, owner: opp, filter: {types: [creature], tapped: true}}}}
+            then:
+              - op: may
+                body:
+                  - {op: mana_put, select: {zone: deck, owner: you, from_top: 2, count: all}}
+                  - {op: move, select: {zone: mana, owner: you, count: 1}, to: hand, reason: put}
+        choukon: true
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第465弾の対象型（正本 dm26ex4-cho027 PP-「P」、alias 行 dm25ex3-rp3006 も同型）。entering_replacement_dynamic_cost はドリフト: 出場置換の骨格は登録済み 26-s003 聖鎧亜キング・アルカディアス / dm26sd1-i011 単騎連射 マグナムの確立形 replace {when: {event: move, to: bz, subject: {owner: opp, filter: {types: [creature]}}}} で、動的比較は replace の if に cmp [{cost_of: event.subject}, '>', {count: {zone: mana, owner: opp}}] を置くだけ。partial の注記「cost_of が event.subject を引けない」は expr-event-ref 基盤（selectors._expr_refs が event.<キー> 参照に正式対応）以前の古い記録。置換は任意ではないため optional は付けない。超魂X の付与 trigger は partial で構築済みの条項（choukon: true、下のカードから一番上が得る形で単独では発火しない）。判別役: T004（コスト3）/ T001（コスト2）/ T339。"
+
+  - id: T1287
+    name: 邪眼皇ロマノフI世
+    types: [creature]
+    civs: [darkness]
+    cost: 7
+    power: 8000
+    races: [ダークロード, ドラゴン・ゾンビ, ナイト]
+    mana: 1
+    text: "このクリーチャーをバトルゾーンに出した時、自分の山札を見る。その中から闇のカードを１枚選び、自分の墓地に置いてもよい。その後、山札をシャッフルする。\nこのクリーチャーが攻撃する時、自分の墓地にある闇のコストが６以下の呪文を１枚、コストを支払わずに唱えてもよい。その後、その呪文を自分の山札の一番下に置く。\nW・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）"
+    keywords: [double_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: move, select: {zone: deck, owner: you, filter: {civs: [darkness]}, count: 1, up_to: true, look: true}, to: graveyard, reason: put}
+          - {op: shuffle}
+      - kind: trigger
+        when: {event: attack, subject: self}
+        effect:
+          - {op: play_free, select: {zone: graveyard, owner: you, filter: {types: [spell], civs: [darkness], cost_le: 6}, count: 1, up_to: true}, resolve_to: deck, resolve_position: bottom}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第466弾の対象型（28-sec002 邪眼皇ロマノフI世）。play_free_resolve_position はドリフト: play_free の resolve_to / resolve_position は第200弾の確立形（proto T504）で、登録済み dm23rp1-034 照明魚（第462弾・ラウンド496）が同文面「唱えた後、墓地に置くかわりに山札の下に置く」で使用済み。partial は resolve_to: deck まで構築済みで、resolve_position: bottom を足すだけ。partial の注記「位置指定は play_free に無い」は古い記録。対象行の正本 dmpcd03-b03 は登録済み（28-sec002 は source.aliases の1件）＝本行は stale 行で、ラウンド500は提出せず行の除去のみ（第490ラウンドの dmx11-082 と同型）。判別役: T056 / T118 / T091 / T003 / T001 / T004。"
+
+  - id: T1288
+    name: 冥土人形クリン・ラビィ
+    types: [creature]
+    civs: [water]
+    cost: 3
+    power: 3000
+    races: [デスパペット]
+    mana: 1
+    text: "ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）\n各ターンに１度、自分のデスパペットが出た時、カードを１枚引いてもよい。\n各ターン、相手はクリーチャーを２体までしか出せない。"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: modify, select: {ref: self}, mod: {deny: [be_chosen, be_attacked]}, duration: until_next_own_turn_start}
+      - kind: trigger
+        once_per_turn: true
+        when:
+          event: move
+          to: bz
+          subject: {owner: you, filter: {types: [creature], race_has: デスパペット}}
+        effect:
+          - {op: may, body: [{op: draw, count: 1}]}
+      - kind: static
+        enter_limit: {count: 2}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第467弾の対象型（dm26ex1-n017 冥土人形クリン・ラビィ）。opponent_creature_entry_limit_two_per_turn はドリフト: 制限条項は第452弾の確立形 static {enter_limit: {count: 2}}（登録済み dm23rp1-027 のクリーチャー面と同形。文面は「各ターン、相手は」だが執行は制限される側自身のターンでのみ効くため意味論は一致）。両行とも partial の無い未試行 raw 行で全面構築: ジャストダイバーは定型変換（rule_convert.split）が作る確立形 trigger {when: {event: move, to: bz, subject: self}, effect: [modify {deny: [be_chosen, be_attacked], duration: until_next_own_turn_start}]}（登録済み dm22rp1-056 と同形）、「各ターンに１度、自分のデスパペットが出た時、カードを１枚引いてもよい」は登録済み dm23sd2-004 星姫械 シリエスの確立形 trigger {once_per_turn: true, when: {event: move, to: bz, subject: {owner: you, filter: {types: [creature], race_has: デスパペット}}}, effect: [may [draw 1]]}（種族がメカ→デスパペットに変わるだけ）。判別役: T001（自然素体＝3体目判別・マナ役）/ T687（闇デスパペット＝相手側出場の判別）。"
+
+  - id: T1289
+    name: ワダエビノミコト
+    types: [creature]
+    civs: [water]
+    cost: 3
+    power: 4000
+    races: [ミズガミ, ロスト・クルセイダー]
+    mana: 1
+    text: "{GS} G・ストライク\nジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）\n各ターン、相手はクリーチャーを２体までしか出せない。"
+    keywords: [g_strike]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: modify, select: {ref: self}, mod: {deny: [be_chosen, be_attacked]}, duration: until_next_own_turn_start}
+      - kind: static
+        enter_limit: {count: 2}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第467弾の対象型（dm26ex2-019 ワダエビノミコト）。opponent_creature_entry_limit_two_per_turn はドリフト（T1288 の notes 参照）: 制限条項は第452弾の確立形 static {enter_limit: {count: 2}}、ジャストダイバーは定型変換の確立形、G・ストライクは定型所有キーワード g_strike（rule_convert.split 実測）。両行とも partial の無い未試行 raw 行で全面構築。判別役: T001（自然素体）/ T1288（制限の発生源側対照）。"
