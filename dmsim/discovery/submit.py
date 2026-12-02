@@ -65,12 +65,12 @@ def build_entry(rules, *, id: str, name: str, core: list[dict], bz=(), graveyard
 
 def make_candidate(rules, *, id: str, name: str, core: list[dict], entry: str, win: str = "effect", split: str = "discovered",
                    types=("loop",), procedure=(), note: str = "", seeds=range(1, 9), max_turn: int = 2, budget: int = 1500,
-                   certificate: dict | None = None) -> registry.Candidate:
+                   certificate: dict | None = None, route_stages=None) -> registry.Candidate:
     """候補の組み立て（核の札の名前の補完・各欄）はここだけ。submit_entry、盤面から作る submit_board、部品探索（hunt_pipeline）、
     取り込み（intake、検証を並列にするため組み立てと登録を分ける）がここを通る。"""
     return registry.Candidate(
         id=id, name=name, split=split, types=list(types), win=win, entry=entry, procedure=list(procedure), seeds=list(seeds),
-        max_turn=max_turn, budget=budget, note=note, certificate=certificate,
+        max_turn=max_turn, budget=budget, note=note, certificate=certificate, route_stages=route_stages,
         core=[{"id": c["id"], "name": rules.cards[c["id"]].name, "role": c.get("role", "部品"), "part": c.get("part", "loop")} for c in core])
 
 
@@ -84,7 +84,28 @@ def submit_board(rules, *, id: str, name: str, core: list[dict], bz=(), graveyar
                  split: str = "discovered", types=("loop",), procedure=(), note: str = "", seeds=range(1, 9), max_turn: int = 2,
                  budget: int = 1500, deck: list[str] | None = None, certificate: dict | None = None, purpose: str = "eval", path=registry.PATH, root: Path = REPO):
     """中核（[{id, role, part, copies}]）と入口の盤面から候補を作って検証に流す。(Evidence, 登録簿の行) を返す。"""
-    entry, _ = build_entry(rules, id=id, name=name, core=core, bz=bz, graveyard=graveyard, hand=hand, mana=mana,
-                           budget=budget, note=note, deck=deck, root=root)
+    entry, deck_path = build_entry(rules, id=id, name=name, core=core, bz=bz, graveyard=graveyard, hand=hand, mana=mana,
+                                   budget=budget, note=note, deck=deck, root=root)
+    route = auto_route(rules, id=id, entry=entry, deck_path=deck_path, root=root)
     return submit_entry(rules, id=id, name=name, core=core, entry=entry, win=win, split=split, types=types, procedure=procedure,
-                        note=note, seeds=seeds, max_turn=max_turn, budget=budget, certificate=certificate, purpose=purpose, path=path)
+                        note=note, seeds=seeds, max_turn=max_turn, budget=budget, certificate=certificate, purpose=purpose, path=path,
+                        route_stages=route)
+
+
+def auto_route(rules, *, id: str, entry: str, deck_path: str, root: Path = REPO) -> str | None:
+    """入口の最小盤面Mとデッキの札から、大局観が読む経路の段を自動で作り data/loops/route/<id>_chain.yaml に書く（2026-12-02）。
+    中核どうしの連鎖（札Aの効果が札Bを出す・墓地へ置く）を逆にたどる（entryroute.route_from_chains）。
+    入口の段しか作れなければ書かずに None（経路の段なし＝従来どおり）。"""
+    from . import entryroute as ER
+    ls = json.loads((root / entry).read_text(encoding="utf-8"))
+    deck = (yaml.safe_load((root / deck_path).read_text(encoding="utf-8")) or {}).get("deck") or []
+    pool = sorted({c for c in deck if c in rules.cards})
+    out = ER.route_from_chains(rules, ls.get("minimal") or [], pool, Path(entry).relative_to("data/loops/entry").with_suffix("").as_posix())
+    if len(out["stages"]) <= 1:
+        return None
+    out["name"] = f"{id}_chain"
+    rp = root / "data" / "loops" / "route" / f"{id}_chain.yaml"
+    rp.parent.mkdir(parents=True, exist_ok=True)
+    rp.write_text("# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）\n" +
+                  yaml.safe_dump(out, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return f"{id}_chain"
