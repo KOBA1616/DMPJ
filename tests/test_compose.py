@@ -304,3 +304,13 @@ def test_derive_cycle_any_finds_direction_free_cycles_and_classifies_them():
     assert r and "loop_deck_out" in r["classify"]["kinds"] and not r["classify"]["unclassified"]
     r2 = derive_cycle_any([d(me_deck=-1, me_graveyard=1, opp_mana=1), d(me_deck=1, me_graveyard=-1)], start, names)
     assert r2 and r2["classify"]["unclassified"] == {"opp:mana": 1}
+
+
+def test_catalog_cycle_derives_the_note_cycle_on_the_ore_board(monkeypatch):
+    """周の目録から、外からサイクルの形を決めずに、回復1＋減らす3（相手の山札-3）が導かれ、山札切れに分類される。"""
+    from dmsim.search import cycles as CY
+    OA = "dm25rp4-066"
+    e = _board(monkeypatch, [S, M, JB, JA], [G, M, OA, BG, BG, BG, BG], "t_catalog")
+    r = CY.catalog_cycle(e, f"attack:{S}:player", budgets=(30000,), rounds=1)
+    assert r["classify"] and "loop_deck_out" in r["classify"]["kinds"]
+    assert len(r["laps"]) == len(r["plan"]) and r["ok"]
