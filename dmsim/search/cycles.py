@@ -102,14 +102,14 @@ def resource_vector(eng, required: frozenset, player: int = 0) -> tuple:
     return (C.counts(eng, player)["deck"], fodder, len(eng.zlist("deck", 1 - player)))
 
 
-def run_laps(eng, origin_key: str, *, player: int = 0, laps_max: int = 40, budgets=(30000, 90000), policy=None, log=None) -> dict:
+def run_laps(eng, origin_key: str, *, player: int = 0, laps_max: int = 40, budgets=(30000, 90000), policy=None, log=None, required=None) -> dict:
     """周ごとに探索し直して、周を重ねる。各周で、置換表つき最良優先の清潔な周（同じ起点をもう一度選べる・場が起点を含む・
     必要な墓地札が残る・相手のシールドを割らない）を集め、policy(now, start, cands) が選んだ周へ進む（なければ予算を段階的に上げる）。
     周が相手の勝ちで終わったら止まる。policy を省くと既定: 自分の山札が起点以下かつ穴埋めが足りれば山札が増える周（回復）、
     そうでなければ相手の山札が最も減る周を選ぶ。戻り: {laps(周ごとの選択列), vectors, result, stopped}。"""
     c0 = C.core(eng, player)
     g0 = C._gy_multiset(eng, player)
-    required = frozenset(k for k, v in g0.items() if v == 1)
+    required = frozenset(k for k, v in g0.items() if v == 1) if required is None else frozenset(required)   # 必要部品は最小盤面Mの墓地の要求を渡す（既定は、いまの墓地に1枚だけの札）
     sh0 = len(eng.zlist("shield", 1 - player))
     start = resource_vector(eng, required, player)
 

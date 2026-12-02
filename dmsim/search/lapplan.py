@@ -39,12 +39,14 @@ def lap_types(eng, origin_key: str, *, player: int = 0, max_nodes: int = 1500, r
     return sorted(best.values(), key=lambda t: (-t["delta_deck"], -t["delta_fodder"]))
 
 
-def discover_cycle(eng, origin_key: str, *, player: int = 0, max_nodes: int = 1500, rounds: int = 2) -> dict:
+def discover_cycle(eng, origin_key: str, *, player: int = 0, max_nodes: int = 1500, rounds: int = 2, required=None) -> dict:
     """周の種類を集め、plan_cycle で起点以上に戻る周の列を組み、実際の局面で rounds 回まわして確かめる。
     戻り: {kind: infinite|none, types, plan, moves(周ごとの選択列), decks, deltas}。"""
-    required, fodder = _ctx(eng, player)
+    required0, fodder = _ctx(eng, player)
+    required = required0 if required is None else frozenset(required)   # 必要部品は最小盤面Mの墓地の要求を渡せる（既定は、いまの墓地に1枚だけの札）
+    fodder = lambda e, r=required: sum(v for k, v in C._gy_multiset(e, player).items() if k not in r)
     d0, f0, c0 = C.counts(eng, player)["deck"], fodder(eng), C.core(eng, player)
-    types = lap_types(eng, origin_key, player=player, max_nodes=max_nodes)
+    types = lap_types(eng, origin_key, player=player, max_nodes=max_nodes, required=required)
     out = {"kind": "none", "types": [(t["delta_deck"], t["delta_fodder"]) for t in types], "plan": [], "moves": [], "decks": [d0], "deltas": []}
     solo = next((t for t in types if t["delta_deck"] >= 0 and t["delta_fodder"] >= 0), None)   # 1種類で資源が減らない周は、それだけで回せる
     plan = {"types": [solo]} if solo else C.plan_cycle(types, d0, f0)

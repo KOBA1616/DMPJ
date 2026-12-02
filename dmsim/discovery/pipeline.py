@@ -69,6 +69,11 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         if e0 is None:
             continue
         r = C.find_loop(e0, k, **find)
+        if r["kind"] not in MB.LOOP_KINDS and cand.get("cycle"):   # 周の組み合わせ（回復＋減らす）の回帰
+            from dmsim.search import lapplan as LP
+            c = LP.discover_cycle(e0, k, max_nodes=find["max_nodes"], required=frozenset())
+            if c["kind"] == "infinite":
+                r = {"kind": "infinite", "laps": c["moves"], "deltas": c["deltas"], "decks": c["decks"], "est_laps": None}
         if r["kind"] in MB.LOOP_KINDS:
             hit = (k, r)
             break
@@ -77,7 +82,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     k, r = hit
     rep["origin"] = k
     if shrink:   # 縮約して最小盤面 M にする（墓地は必要部品＋任意の n 枚）
-        mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
+        mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle")), **{x: find[x] for x in ("laps_max", "max_nodes", "tries")})
         board = _zones(mb.spec)
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "board": board}
         rep["tests"] = mb.tests
@@ -88,6 +93,11 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         # 取れなければ証明書を作らない（縮約前の手を縮約後の入口に付けると再生できない）
         e0 = _at_origin(e1, k)
         r = C.find_loop(e0, k, **find) if e0 is not None else {"kind": "none"}
+        if r["kind"] not in MB.LOOP_KINDS and cand.get("cycle") and e0 is not None:
+            from dmsim.search import lapplan as LP
+            c = LP.discover_cycle(e0, k, max_nodes=find["max_nodes"], required=frozenset())
+            if c["kind"] == "infinite":
+                r = {"kind": "infinite", "laps": c["moves"], "deltas": c["deltas"], "decks": c["decks"], "est_laps": None}
         if r["kind"] not in MB.LOOP_KINDS:
             rep["minimal"]["note"] = "縮約後の盤面で起点から回帰を求め直せない"
             return rep
