@@ -199,7 +199,7 @@ def derive_cycle(types: list[dict], start: tuple, *, keep: tuple[int, ...] = (0,
                 p2 = path + [i]
                 total = tuple(s[k] - start[k] for k in range(n))
                 if all(total[k] >= 0 for k in keep) and any(total[k] != 0 for k in range(n)):
-                    score = sum(total[k] for k in progress)
+                    score = sum(total[k] for k in progress) if progress else -sum(abs(x) for x in total)
                     if best is None or score < best[0]:
                         best = (score, p2, total)
                 key = (s, tuple(sorted(p2)))
@@ -215,3 +215,54 @@ def derive_cycle(types: list[dict], start: tuple, *, keep: tuple[int, ...] = (0,
         return None
     _, order, total = best
     return {"order": order, "types": [types[i] for i in order], "laps": len(order), "total": total}
+
+
+VEC_ZONES = ("deck", "hand", "mana", "graveyard", "bz", "shield")
+
+
+def full_vector(eng, player: int = 0) -> tuple[tuple[str, ...], tuple[int, ...]]:
+    """資源を方向を決めずに持つ: 両プレイヤーの全ゾーンの枚数。戻り: (成分の名前, 値)。成分の名前は 'me:deck' / 'opp:shield' など。"""
+    names, vals = [], []
+    for who, p in (("me", player), ("opp", 1 - player)):
+        for z in VEC_ZONES:
+            names.append(f"{who}:{z}")
+            vals.append(len([c for c in eng.bz_tops() if eng.s.cards[c].controller == p]) if z == "bz" else len(eng.zlist(z, p)))
+    return tuple(names), tuple(vals)
+
+
+def own_keep(names: tuple[str, ...]) -> tuple[int, ...]:
+    """繰り返しても尽きないために減ってはいけない成分: 自分の全ゾーン。相手の成分は自由（何が変わるかは後で分類する）。"""
+    return tuple(i for i, n in enumerate(names) if n.startswith("me:"))
+
+
+WIN_KINDS = (   # サイクルの正味の変化 → 勝ち方の分類。ここに無い変化は「未分類の蓄積」として残す
+    ("loop_deck_out", lambda t: t.get("opp:deck", 0) < 0),
+    ("loop_break", lambda t: t.get("opp:shield", 0) < 0),
+    ("loop_removal", lambda t: t.get("opp:bz", 0) < 0),
+    ("loop_discard", lambda t: t.get("opp:hand", 0) < 0),
+    ("resource_mana", lambda t: t.get("me:mana", 0) > 0),
+    ("resource_hand", lambda t: t.get("me:hand", 0) > 0),
+    ("resource_board", lambda t: t.get("me:bz", 0) > 0),
+    ("resource_deck", lambda t: t.get("me:deck", 0) > 0),
+)
+
+
+def classify_total(names: tuple[str, ...], total: tuple[int, ...]) -> dict:
+    """サイクルの正味の変化を勝ち方に分類する。戻り: {kinds(当てはまる分類), unclassified(どの分類にも使われない変化した成分), change}。"""
+    t = {n: v for n, v in zip(names, total) if v}
+    kinds = [k for k, f in WIN_KINDS if f(t)]
+    used = set()
+    for k in kinds:
+        used |= {"loop_deck_out": {"opp:deck"}, "loop_break": {"opp:shield"}, "loop_removal": {"opp:bz"}, "loop_discard": {"opp:hand"},
+                 "resource_mana": {"me:mana"}, "resource_hand": {"me:hand"}, "resource_board": {"me:bz"}, "resource_deck": {"me:deck"}}[k]
+    return {"kinds": kinds, "unclassified": {n: v for n, v in t.items() if n not in used}, "change": t}
+
+
+def derive_cycle_any(types: list[dict], start: tuple, names: tuple[str, ...], *, max_laps: int = 12) -> dict | None:
+    """方向を決めないサイクルの導出: 自分の成分が1つも減らず、どれかの成分が変わる最短の周の列。同じ長さなら変化の大きい列。
+    types の各要素は {"delta": 全成分の差}。戻り: derive_cycle と同じ形に classify の結果を足したもの。"""
+    keep = own_keep(names)
+    r = derive_cycle(types, start, keep=keep, progress=(), max_laps=max_laps)
+    if r is None:
+        return None
+    return {**r, "classify": classify_total(names, r["total"])}
