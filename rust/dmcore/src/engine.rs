@@ -1317,10 +1317,15 @@ impl Engine {
             }
             // 507 ブロッククリーチャー指定
             let attc = att[0].as_i64().unwrap();
-            let blockers: Vec<i64> = self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
+            let mut blockers: Vec<i64> = self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
                 !self.s.cards[c as usize].tapped && self.permits(c, "block") && self.permits_vs(attc, "be_blocked", c)
                     && json!([c, self.s.cards[c as usize].gen]) != target
             }).collect();
+            let atk_flags = self.chars_json(attc);
+            if target != json!("player") && atk_flags["unblockable_vs_creatures"] == json!(true) {
+                blockers.clear();   // 第428弾: クリーチャーを攻撃するときブロックされない（ガードマンは残す）
+            }
+            let forced = !blockers.is_empty() && atk_flags["must_be_blocked"] == json!(true);   // 第426弾: 可能ならブロックされる
             let guards: Vec<i64> = if target == json!("player") { vec![] } else {
                 self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
                     !self.s.cards[c as usize].tapped && json!([c, self.s.cards[c as usize].gen]) != target && self.permits(c, "guardman")
@@ -1330,7 +1335,9 @@ impl Engine {
             for &c in &guards {
                 opts.push(self.card_option(c, Some(format!("guard:{}", self.s.cards[c as usize].defn))));
             }
-            opts.push(json!({"key": "no_block"}));
+            if !forced {
+                opts.push(json!({"key": "no_block"}));
+            }
             let ans = match self.ask(1 - a, "block", opts.clone(), 1, 1) {
                 Ask::Decision(d) => return Ok(Some(d)),
                 Ask::Answer(x) => x,
@@ -2231,6 +2238,12 @@ impl Engine {
                 }
             }
         }
+        if !self.def(cid).power_when.is_empty() && self.s.cards[cid as usize].zone == "bz" {
+            let me = self.refv(cid);
+            for pw in &self.def(cid).power_when {
+                p += self.power_when_amount(pw, &me);
+            }
+        }
         if !self.s.continuous.is_empty() {
             for ce in &self.s.continuous {
                 if ce["mod"].get("power").is_some() && self.ce_applies(ce, cid) {
@@ -2239,6 +2252,79 @@ impl Engine {
             }
         }
         p
+    }
+
+    /// 相手フィルタ（opponent_filter）に相手が合うか。相手が無い（None）なら合わない
+    fn opp_ok(&self, f: &Value, opp: Option<i64>) -> bool {
+        match opp {
+            None => false,
+            Some(o) => {
+                self.static_depth.set(self.static_depth.get() + 2);
+                let ok = self.filter_ok(o, f).unwrap_or(false);
+                self.static_depth.set(self.static_depth.get() - 2);
+                ok
+            }
+        }
+    }
+
+    /// 攻撃中／ブロック中だけのパワー修整（Python の _power_when。count 無し）
+    fn power_when_amount(&self, pw: &Value, me: &Value) -> i64 {
+        let when = pw["when"].as_str().unwrap_or("");
+        let amount = pw["amount"].as_i64().unwrap_or(0);
+        let has_f = pw.get("opponent_filter").is_some();
+        let mut hit = false;
+        for t in &self.s.tasks {
+            if t["t"] != json!("attack") {
+                continue;
+            }
+            if when == "not_attacking" {
+                if has_f || t["attacker"] == *me {
+                    return 0;
+                }
+                hit = true;
+                continue;
+            }
+            let opp: Option<i64> = if when == "attacking" {
+                if t["attacker"] != *me {
+                    continue;
+                }
+                t["target"].as_array().and_then(|a| a[0].as_i64())
+            } else {
+                if !(t.get("blocked").map_or(false, |b| b == &json!(true)) && t["target"] == *me) {
+                    continue;
+                }
+                t["attacker"].as_array().and_then(|a| a[0].as_i64())
+            };
+            if has_f && !self.opp_ok(&pw["opponent_filter"], opp) {
+                continue;
+            }
+            hit = true;
+            break;
+        }
+        if when == "not_attacking" {
+            hit = true;
+        }
+        if hit { amount } else { 0 }
+    }
+
+    /// バトル中だけのパワー修整（Python の _battle_bonus。自身の無条件・count 無しのもの）
+    fn battle_bonus(&self, cid: i64, attacking: bool, opp: i64) -> i64 {
+        let mut t = 0;
+        for bp in &self.def(cid).battle_power {
+            if bp.get("only").map_or(false, |o| o == &json!("attacking")) && !attacking {
+                continue;
+            }
+            if bp.get("opponent_filter").is_some() && !self.opp_ok(&bp["opponent_filter"], Some(opp)) {
+                continue;
+            }
+            t += bp["amount"].as_i64().unwrap_or(0);
+        }
+        t
+    }
+
+    fn battle_indestructible(&self, cid: i64, opp: i64) -> bool {
+        let d = self.def(cid);
+        d.battle_ind || d.battle_ind_filters.iter().any(|f| self.opp_ok(f, Some(opp)))
     }
 
     fn chars_json(&self, cid: i64) -> Value {
@@ -2270,8 +2356,8 @@ impl Engine {
         json!({"power": power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races, "keywords": kw,
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
-            "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": false, "unblockable_vs_creatures": false, "must_be_chosen": false, "must_attack_creature": false,
-            "must_attack_creature_first": false, "battle_indestructible": false, "battle_indestructible_filters": [],
+            "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
+            "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "player_rush": false})
     }
@@ -2285,14 +2371,17 @@ impl Engine {
     /// バトル（701.13）: plain はパワーだけで勝敗が決まる
     fn battle(&mut self, x: &Value, y: &Value) -> R<()> {
         let (xc, yc) = (x[0].as_i64().unwrap(), y[0].as_i64().unwrap());
-        let (px, py) = (self.power(xc), self.power(yc));
-        let mut losers: Vec<&Value> = vec![];
+        let (px, py) = (self.power(xc) + self.battle_bonus(xc, true, yc), self.power(yc) + self.battle_bonus(yc, false, xc));
+        let mut by_power: Vec<&Value> = vec![];
         if px <= py {
-            losers.push(x);
+            by_power.push(x);
         }
         if py <= px {
-            losers.push(y);
+            by_power.push(y);
         }
+        // 第59弾・第122弾: バトル中（相手が合う時）破壊されないクリーチャーは、負けても破壊されない
+        let losers: Vec<&Value> = by_power.iter().copied()
+            .filter(|r| !self.battle_indestructible(r[0].as_i64().unwrap(), if *r == x { yc } else { xc })).collect();
         let slay: Vec<Value> = losers
             .iter()
             .filter(|r| self.permits(r[0].as_i64().unwrap(), "slayer"))
@@ -2303,13 +2392,13 @@ impl Engine {
             .map(|r| json!({"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": true}))
             .collect();
         for r in [x, y] {
-            if !losers.contains(&r) {
+            if !by_power.contains(&r) {
                 let c = self.s.cards[r[0].as_i64().unwrap() as usize].controller;
                 evs.push(json!({"ev": "battle_win", "subject": r, "opponent": if r == x { y } else { x }, "controller": c}));
             }
         }
         // 「バトルに負けた時」（Python #463）: 破壊の移動より前に拾い、同じ窓の終わりに解決する
-        let lose_evs: Vec<Value> = losers.iter().map(|r| {
+        let lose_evs: Vec<Value> = by_power.iter().map(|r| {
             let c = self.s.cards[r[0].as_i64().unwrap() as usize].controller;
             json!({"ev": "battle_lose", "subject": r, "opponent": if *r == x { y } else { x }, "controller": c})
         }).collect();

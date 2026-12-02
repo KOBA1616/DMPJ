@@ -60,14 +60,15 @@ LEVELS = ("count", "type", "effect", "name")   # 区別の細かさ: 枚数だ�
 
 
 def effect_signature(card) -> tuple:
-    """札の効果の種類（名前を使わない）: カードタイプ、能力の種別と、その能力が見る出来事（移動の行き先・元・主語）の集合。
+    """札の効果の種類（名前を使わない）: カードタイプ・文明・コスト・パワー・種族、能力の種別と、その能力が見る出来事（移動の行き先・元・主語）の集合。
     能力が無い札は空になり、同じく能力の無い札と同じ種類になる。card は CardDef。"""
     abs_ = []
     for f in [card] + list(getattr(card, "faces", []) or []):
         for a in f.abilities:
             w = a.get("when") or {}
             abs_.append((a.get("kind"), w.get("event"), w.get("from"), w.get("to"), w.get("subject")))
-    return (tuple(card.types), tuple(sorted(abs_, key=str)))
+    # 効果の対象条件（コスト以下・文明・種族・パワー）で選ばれ方が変わるので、それらも鍵に入れる
+    return (tuple(card.types), tuple(sorted(card.civs)), card.cost, card.power, tuple(sorted(card.races)), tuple(sorted(abs_, key=str)))
 
 
 def canonical_graveyard(graveyard: list[str], required, level: str, type_of, effect_of=None) -> list[str]:
