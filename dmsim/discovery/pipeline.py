@@ -49,7 +49,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
     cid, name, core = cand["id"], cand.get("name", cand["id"]), cand["core"]
     board = {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
     mana = cand.get("mana", 5)
-    fold = cand.get("fold_gy", "effect")   # 既定は効果の種類（タイプ・文明・コスト・パワー・種族・能力が同じ札だけを同一視）。None で畳まない。墓地の穴埋めの区別を粗くして探索を速くする: "count"（枚数だけ）/ "type" / "effect"（効果の種類）。畳んだ盤面が新しい入口になり、証明書はその盤面で検証される
+    fold = cand.get("fold_gy")   # 指定した時だけ畳む（実績のある方式は、周の目録で求めたMの「必要部品＋枚数 n」）。墓地の穴埋めの区別を粗くして探索を速くする: "count"（枚数だけ）/ "type" / "effect"（効果の種類）。畳んだ盤面が新しい入口になり、証明書はその盤面で検証される
     if fold and board["graveyard"]:
         from dmsim.search import resolution as R
         board["graveyard"] = R.canonical_graveyard(board["graveyard"], {k for k, v in Counter(board["graveyard"]).items() if v == 1}, fold,
