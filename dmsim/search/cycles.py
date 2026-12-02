@@ -5,6 +5,8 @@
 札の名前・効果の名前は使わない（指紋は場・墓地・手札・マナ・シールドの札の種類の多重集合と山札の枚数）。"""
 from __future__ import annotations
 
+from collections import Counter
+
 from . import compose as C
 
 
@@ -258,10 +260,10 @@ def classify_total(names: tuple[str, ...], total: tuple[int, ...]) -> dict:
     return {"kinds": kinds, "unclassified": {n: v for n, v in t.items() if n not in used}, "change": t}
 
 
-def derive_cycle_any(types: list[dict], start: tuple, names: tuple[str, ...], *, max_laps: int = 12) -> dict | None:
+def derive_cycle_any(types: list[dict], start: tuple, names: tuple[str, ...], *, max_laps: int = 12, keep=None) -> dict | None:
     """方向を決めないサイクルの導出: 自分の成分が1つも減らず、どれかの成分が変わる最短の周の列。同じ長さなら変化の大きい列。
     types の各要素は {"delta": 全成分の差}。戻り: derive_cycle と同じ形に classify の結果を足したもの。"""
-    keep = own_keep(names)
+    keep = own_keep(names) if keep is None else tuple(keep)
     r = derive_cycle(types, start, keep=keep, progress=(), max_laps=max_laps)
     if r is None:
         return None
@@ -279,9 +281,49 @@ def lap_catalog(eng, origin_key: str, *, player: int = 0, max_nodes: int = 30000
         if not (m.get("again") and C.superset(m["core"], c0)):
             continue
         d = tuple(b - a for a, b in zip(v0, full_vector(m["eng"], player)[1]))
-        if d not in best or len(m["keys"]) < len(best[d]["keys"]):
-            best[d] = {"delta": d, "keys": m["keys"], "eng": m["eng"]}
+        alt = {"delta": d, "keys": m["keys"], "eng": m["eng"]}
+        if d not in best:
+            best[d] = {**alt, "alts": [alt]}
+        else:
+            if len(best[d]["alts"]) < 16:
+                best[d]["alts"].append(alt)
+            if len(m["keys"]) < len(best[d]["keys"]):
+                best[d].update(alt)
     return list(best.values())
+
+
+def picked_from(keys, zone: str = "graveyard") -> Counter:
+    """周の選択列で、zone から選んだ札の名前の枚数（例: 墓地から蘇生する札）。その周が次も通るために zone に要る札。"""
+    out = Counter()
+    for k in keys:
+        kind, want = (k[0], k[1]) if isinstance(k, (list, tuple)) else (None, [])
+        if kind == "choose_cards":
+            for w in want:
+                if w.startswith(zone + ":"):
+                    out[w.split(":")[1]] += 1
+    return out
+
+
+def _keeps(eng, need: Counter, player: int = 0) -> bool:
+    gm = C._gy_multiset(eng, player)
+    return all(gm[k] >= v for k, v in need.items())
+
+
+def m_keep(names: tuple[str, ...]) -> tuple[int, ...]:
+    """最小盤面Mで守る枚数の成分: 自分の山札（尽きない）と墓地の枚数（穴埋め n）。場はMの場を含むかで、墓地の中身はMの必要部品で別に見る。"""
+    return tuple(i for i, n in enumerate(names) if n in ("me:deck", "me:graveyard"))
+
+
+def m_need(plan_types: list[dict], known: dict, names: tuple[str, ...]) -> Counter:
+    """Mの墓地の必要部品を周の選択列から求める: 墓地の枚数を減らさない周（減らす周など）が墓地から選ぶ札は、次の周でも要る部品。
+    墓地を減らす周（回復）が選ぶ札は、山札へ戻す穴埋めを含むので数えない。"""
+    gi = names.index("me:graveyard")
+    need = Counter()
+    for t in plan_types:
+        if t["delta"][gi] >= 0:
+            for ks in known.get(t["delta"], [])[:1]:
+                need |= picked_from(ks)
+    return need
 
 
 def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 90000), rounds: int = 2, log=None) -> dict:
@@ -292,7 +334,7 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
     cat = []
     for b in budgets:
         cat = lap_catalog(eng, origin_key, player=player, max_nodes=b, core0=c0)
-        plan = derive_cycle_any(cat, start, names)
+        plan = derive_cycle_any(cat, start, names, keep=m_keep(names))
         if plan:
             break
     out = {"ok": False, "plan": [], "laps": [], "vectors": [start], "classify": None, "result": None, "catalog": [t["delta"] for t in cat]}
@@ -303,6 +345,8 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
     known: dict = {}
     for t in cat:
         known.setdefault(t["delta"], []).append(t["keys"])
+    need = m_need(plan["types"], known, names) & C._gy_multiset(eng, player)   # Mの墓地の必要部品（周の途中で墓地に来た札は除く。周ごとに局面が満たすかを見る）
+    out["M"] = {"bz": list(c0), "graveyard": dict(need), "n": start[names.index("me:graveyard")] - sum(need.values())}
     todo = list(out["plan"]) * rounds
     while todo and len(out["laps"]) < 4 * len(out["plan"]) * rounds:
         want = todo.pop(0)
@@ -311,21 +355,24 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
             r = C.replay(cur, origin_key, [tuple(k) if isinstance(k, list) else k for k in keys], player=player)
             if r is not None and r[1] in ("attack", "main") and C.superset(C.core(r[0], player), c0):
                 d = tuple(b - a for a, b in zip(full_vector(cur, player)[1], full_vector(r[0], player)[1]))
-                if d == want:
+                if d == want and _keeps(r[0], need, player):
                     hit = {"delta": d, "keys": keys, "eng": r[0]}
                     break
         for b in (() if hit else budgets):
             cat = lap_catalog(cur, origin_key, player=player, max_nodes=b, core0=c0)
-            hit = next((t for t in cat if t["delta"] == want), None)
-            if hit:
+            same = next((t for t in cat if t["delta"] == want and any(_keeps(a["eng"], need, player) for a in t.get("alts", [t]))), None)
+            if same:   # 同じ差の周のうち、Mの必要部品を墓地に残す周を選ぶ
+                hit = next(a for a in same.get("alts", [same]) if _keeps(a["eng"], need, player))
                 break
         if hit is None:   # 同じ差の周がこの局面に無い: 今の局面の目録から、起点に戻るサイクルを引き直す（局面で周の種類が変わるため）
             now = full_vector(cur, player)[1]
-            rest = derive_cycle_any(cat, now, names)
+            cat = [t for t in cat if any(_keeps(a["eng"], need, player) for a in t.get("alts", [t]))]
+            rest = derive_cycle_any(cat, now, names, keep=m_keep(names))
             if rest is None:
                 out["stuck"] = {"at": now, "catalog": [t["delta"] for t in cat]}
                 return out
-            hit = next(t for t in cat if t["delta"] == rest["types"][0]["delta"])
+            t0 = next(t for t in cat if t["delta"] == rest["types"][0]["delta"])
+            hit = next(a for a in t0.get("alts", [t0]) if _keeps(a["eng"], need, player))
             todo = [t["delta"] for t in rest["types"][1:]] + todo
         if hit is not None:
             cur = hit["eng"]
@@ -338,5 +385,5 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
                 out["result"] = cur.s.result
                 break
     last = out["vectors"][-1]
-    out["ok"] = all(last[k] >= start[k] for k in own_keep(names))
+    out["ok"] = all(last[k] >= start[k] for k in m_keep(names)) and _keeps(cur, need, player) and C.superset(C.core(cur, player), c0)
     return out
