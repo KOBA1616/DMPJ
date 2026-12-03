@@ -230,7 +230,7 @@ def _simple_when(w) -> bool:
         return False
     for k in ("from", "to"):
         v = w.get(k)
-        if v is not None and not (v in _OK_ZONES or (isinstance(v, list) and all(x in _OK_ZONES for x in v))):
+        if v is not None and not ((isinstance(v, str) and v in _OK_ZONES) or (isinstance(v, list) and all(isinstance(x, str) and x in _OK_ZONES for x in v))):
             return False
     return "reason" not in w or isinstance(w["reason"], (str, list))
 
