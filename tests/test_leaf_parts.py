@@ -40,7 +40,7 @@ def test_saga_spec_comes_from_known_combos():
     assert SAGA_SPEC.coef == 10.0
     assert any(p.zone == "graveyard" and p.ids == (SHAKOGAIRU,) for p in SAGA_SPEC.parts)
     assert any(p.zone == "hand" and p.ids == (DRAGELION,) for p in SAGA_SPEC.parts)
-    assert set(load_specs()) >= {"saga", "tenmon", "knight_dmc", "akashic"}
+    assert set(load_specs()) >= {"saga", "knight_dmc", "akashic"}
 
 
 def test_default_spec_from_core_parts(rules):
@@ -83,7 +83,7 @@ def test_parts_id_for_decks():
 def test_auto_finish_for_combos_without_handwritten_bundles(rules):
     from dmsim.search.leaf_parts import AUTO_FINISH_MAX, auto_finish, load_specs
     specs = load_specs()
-    assert all(s.finish for k, s in specs.items() if k in ("tenmon", "akashic", "knight_dmc"))
+    assert all(s.finish for k, s in specs.items() if k in ("akashic", "knight_dmc"))
     assert specs["saga"].finish[0].items[0][0] == "hand"      # 手書きがあればそれを使う
     a = auto_finish({"parts": [{"id": f"x{i}", "role": "core"} for i in range(9)] + [{"id": "s", "role": "support"}]})
     assert len(a[0].items) == AUTO_FINISH_MAX and all(z == "hand|bz" for z, _, _ in a[0].items)
@@ -104,12 +104,10 @@ def test_heavy_parts_are_derived_from_combo_definition():
     combos = {c["id"]: c for c in yaml.safe_load(open("data/known_combos/combos.yaml", encoding="utf-8"))["combos"]}
     # core が少ないコンボは全部、多いコンボは loopspec か先頭から絞る（天門の core 9種が全部 cards の必要カードにならない）
     assert len(heavy_ids(combos["knight_dmc"])) == 2
-    ten = heavy_ids(combos["tenmon"])
-    assert ten and len(ten) < 9 and "dmx12b-031" in ten
     aka = heavy_ids(combos["akashic"])
     from dmsim.search.leaf_parts import canon
     assert aka == [canon(p["id"]) for p in combos["akashic"]["parts"][:HEAVY_CORE_DEFAULT]]   # 収録IDの違うカードはエンジン側IDに読み替える
-    for k in ("tenmon", "akashic", "knight_dmc"):
+    for k in ("akashic", "knight_dmc"):
         need = default_need(combos[k])
         assert need and len(need) < len([p for p in combos[k]["parts"] if p.get("role") == "core"]) or k == "knight_dmc"
     assert set(default_need(combos["saga"]))    # 手書きのコンボは従来どおり

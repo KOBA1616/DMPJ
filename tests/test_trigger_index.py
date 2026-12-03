@@ -34,12 +34,12 @@ def decks():
     global _RULES
     _RULES = load_rules()
     return {n: load_deck(f"data/decks/{n}.yaml")
-            for n in ("saga", "akashic", "tenmon")}
+            for n in ("saga", "akashic")}
 
 
 def test_index_check_mode_games(decks):
     # check モードの自己照合つきで複数デッキを回す（assert が発火したら失敗）
-    for name in ("saga", "akashic", "tenmon"):
+    for name in ("saga", "akashic"):
         res = _play(decks[name], decks[name], 100)
         assert res is not None and "winner" in res
 
@@ -50,7 +50,7 @@ def test_board_cache_no_cross_game_collision(decks):
     _play(decks["saga"], decks["saga"], 100)
     res = _play(decks["akashic"], decks["akashic"], 100)
     assert res is not None and "winner" in res
-    res = _play(decks["saga"], decks["tenmon"], 200)
+    res = _play(decks["saga"], decks["akashic"], 200)
     assert res is not None and "winner" in res
 
 

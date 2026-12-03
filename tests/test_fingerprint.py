@@ -59,3 +59,17 @@ def test_restores_and_net_changed_match_old_definitions(monkeypatch):
         n_true += new
         assert net_changed(e, m["eng"], 0) == C._net_changed(e, m["eng"], 0)
     assert 0 < n_true < len(mv) or n_true == len(mv)   # 少なくとも1つは成立側を通る
+
+
+def test_find_loops_parallel_matches_serial(monkeypatch):
+    """起点ごとの探索を並列に回しても、結果は逐次と同じ（順序も同じ）。"""
+    from dmsim.discovery.pipeline import _at_origin, find_loops
+    from dmsim.search.origins import auto_origins
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    e = LE.build(load_rules(only_approved=False), LE.load("jashin_abyss"), 1)
+    origins = [(_at_origin(e, k), k) for _, k in auto_origins(e)[:3]]
+    find = dict(laps_max=1, max_nodes=300, tries=2, inner_first=True)
+    ser = find_loops(origins, find, 1)
+    par = find_loops(origins, find, 3)
+    assert [r and r["kind"] for r in ser] == [r and r["kind"] for r in par]
+    assert [r and r.get("laps") for r in ser] == [r and r.get("laps") for r in par]

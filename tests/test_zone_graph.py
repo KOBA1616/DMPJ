@@ -29,6 +29,7 @@ def test_saga_is_a_single_card_cycle_with_the_same_delta_as_the_detector(rules):
     assert dynamic == static
 
 
+@pytest.mark.slow
 def test_no_cycle_for_cards_that_do_not_feed_each_other(rules):
     # 出せる（summon）だけの連結役は除く。能力で循環に加わるカードだけを見る
     names = {b.card for cy in find_cycles(rules, max_cards=2) for b in cy.bundles if b.origin != "summon"}

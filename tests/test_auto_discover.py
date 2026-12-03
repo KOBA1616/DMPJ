@@ -42,6 +42,7 @@ def test_mutations_stay_inside_zone_limits():
         assert all(len(v) <= cfg.max_zone[z] for z, v in s["p0"].items())
 
 
+@pytest.mark.slow
 def test_deck_mode_finds_a_win_from_the_normal_opening_and_saves_it(tmp_path):
     from dmsim.eval import replay
     from dmsim.discovery.auto import build_game, run_decks

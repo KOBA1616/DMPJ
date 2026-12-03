@@ -67,38 +67,6 @@ def run_candidate(cand: dict, cfg: dict) -> dict:
     return rec
 
 
-def run_tenmon_control() -> dict:
-    """tenmon（天門ループ、種別 reroll）は中核の組ではなく記録手順が定義そのものなので、
-    対照は「spec の board から記録手順を再生し、最後まで通って勝てるか」で確認する（evalstarts の汎用再生）。
-    spec は修正済み（board.deck の並び替えで prepare なしに再生できる）を取り込んである。"""
-    from dmsim.base.loopspec import LoopSpec
-    from dmsim.engine import scenario
-    from dmsim.engine.view import result_of
-    from dmsim.eval import evalstarts
-    rules, _, _ = _ensure()
-    t0 = time.time()
-    ls = LoopSpec.from_json(Path("data/loops/tenmon_initial.json").read_text(encoding="utf-8"))
-    steps = evalstarts._steps(ls)
-    e = scenario.build(rules, ls.source["board"])
-    applied = 0
-    for kind, keys, idx in steps:
-        if result_of(e) is not None:
-            break
-        if not evalstarts._answer(e, kind, keys, idx):
-            break
-        applied += 1
-    if applied == len(steps):
-        e.advance()          # 最終手の解決を確定させる（eval.replay.replay_test と同じ終端処理）
-    res = result_of(e)
-    ok = applied == len(steps) and (res or {}).get("winner") == 0
-    row = {"method": "recorded-line replay (evalstarts)", "steps_applied": applied,
-           "steps_total": len(steps), "result": str(res), "pass": ok,
-           "seconds": round(time.time() - t0, 1)}
-    print(f"対照 tenmon: 再生 {applied}/{len(steps)} result={res} -> {'合格' if ok else '不合格'}"
-          f" ({row['seconds']}s)", flush=True)
-    return row
-
-
 def run_controls(budget: int) -> dict:
     """陽性対照: 登録済みループ（akashic / saga）の入口 spec は使わず、
     中核の組 → 機械的な仕込み → エンジン判定／変換判定、という通常経路で通るかを見る。
@@ -132,7 +100,6 @@ def run_controls(budget: int) -> dict:
               + (f" / エンジン(loop部品のみ)={row.get('engine_loop_only', {}).get('pass')}"
                  f" / 変換={row.get('conversion', {}).get('pass')}" if name == "saga" else "")
               + f" ({row['seconds']}s)", flush=True)
-    out["tenmon"] = run_tenmon_control()
     return out
 
 

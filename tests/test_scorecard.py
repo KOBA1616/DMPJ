@@ -27,3 +27,16 @@ def test_improve_core_from_registry():
     from dmsim.discovery.improve import core_of
     c = core_of("akashic_hd2")
     assert c and set(c.values()) == {4} and "dm23ex2-009" in c
+
+
+def test_measure_deck_requires_min_games():
+    import pytest
+    with pytest.raises(ValueError):
+        S.measure_deck(None, "saga", [], range(1, 5))
+
+
+def test_combine_multiplies_reach_and_finish():
+    proc = {"rate": 0.5, "win_turns": {2: 2}, "causes": {"win_step": 2},
+            "rows": [{"procedural": True, "win_turn": 2}, {"procedural": True, "win_turn": 5}, {"procedural": False, "win_turn": None}, {"procedural": False, "win_turn": None}]}
+    r = S.combine(0.4, proc, max_turn=4)
+    assert r["finish_within"] == 0.25 and r["kill_estimate"] == 0.1 and r["causes"] == {"win_step": 2}

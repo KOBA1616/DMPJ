@@ -20,7 +20,7 @@ from dmsim.play_api import InfoLevel, PlayConfig, play  # noqa: E402
 from dmsim.eval.measure import measure  # noqa: E402
 from dmsim.engine.zone_graph import Cycle, bundles_of, feeds  # noqa: E402
 
-REGISTERED = ("tenmon", "saga", "knight_dmc", "akashic")
+REGISTERED = ("saga", "knight_dmc", "akashic")
 
 
 def registered_cards(root: Path = Path("data/decks")) -> set[str]:
