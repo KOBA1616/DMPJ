@@ -481417,3 +481417,99 @@ cards:
     aliases:
     - dm24sp2-002
     - dm24sp2-td02
+- id: dm26rp3-or001
+  name: ∑龍
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 0
+  races:
+  - マスター・ドラゴンZ
+  - ジョーカーズ
+  mana: 1
+  text: 'スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
+
+    ワールド・ブレイカー（このクリーチャーは相手のシールドをすべてブレイクする）
+
+    このクリーチャーが出た時または攻撃する時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを０にする。（パワーが０以下のクリーチャーは破壊される）
+
+    各ターン、相手のクリーチャーがはじめて攻撃する時、そのターン、そのクリーチャーのパワーを０にする。
+
+    このクリーチャーは、パワーが０以下の間離れない。'
+  keywords:
+  - slayer
+  - world_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: victim
+    - op: modify
+      select:
+        ref: victim
+      mod:
+        power_set: 0
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: victim
+    - op: modify
+      select:
+        ref: victim
+      mod:
+        power_set: 0
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      ord:
+        kind: attack
+        eq: 1
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        power_set: 0
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    if:
+      not:
+        power_ge: 1
+    mod:
+      no_leave: true
+  source:
+    official: dm26rp3-or001
+    review: pending
+    aliases:
+    - dm26rp3-sec001

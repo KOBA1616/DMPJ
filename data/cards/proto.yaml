@@ -42949,3 +42949,98 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第494弾の対象型（dm26rp1-sp001 「奇妙」の頂天 クリス=バアル）。face_down_mana は新規語彙ではなくドリフト: G・ゼロの条件は free_if {cmp: [{count: {zone: mana, owner: you, filter: {face_down: true}}}, >=, 5]}（裏向きマナの count は第128弾・第145弾で確立）。「出たターンに相手プレイヤーを攻撃できる」は static {affects: {ref: self}, mod: {allow: [attack_player]}}（dm26sd1-n009 の先例）。墓地回収の「ゼニス・カードまたは無色カード」は filter の any_of [{race_has: ゼニス}, {colorless: true}]。'
+- id: T1350
+  name: ∑龍
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 0
+  races:
+  - マスター・ドラゴンZ
+  - ジョーカーズ
+  mana: 1
+  text: 'スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
+
+    ワールド・ブレイカー（このクリーチャーは相手のシールドをすべてブレイクする）
+
+    このクリーチャーが出た時または攻撃する時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを０にする。（パワーが０以下のクリーチャーは破壊される）
+
+    各ターン、相手のクリーチャーがはじめて攻撃する時、そのターン、そのクリーチャーのパワーを０にする。
+
+    このクリーチャーは、パワーが０以下の間離れない。'
+  keywords:
+  - slayer
+  - world_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: victim
+    - op: modify
+      select:
+        ref: victim
+      mod:
+        power_set: 0
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: victim
+    - op: modify
+      select:
+        ref: victim
+      mod:
+        power_set: 0
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      ord:
+        kind: attack
+        eq: 1
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        power_set: 0
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    if:
+      not:
+        power_ge: 1
+    mod:
+      no_leave: true
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第495弾の対象型（dm26rp3-or001 ∑龍）。power_set は新規語彙ではなくドリフト: 「このターン、そのクリーチャーのパワーを０にする」は mod power_set: 0（第272弾。choose {owner: opp, as: victim} → modify {select: {ref: victim}, mod: {power_set: 0}, duration: end_of_turn} は第370弾・登録先例 dmrp11-zs01 と同形）。括弧書き「パワー０以下のクリーチャーは破壊される」は状況起因処理（703.4c）でエンジンが処理するため条項としては書かない。「各ターン、相手のクリーチャーがはじめて攻撃する時」は when の ord {kind: attack, eq: 1}＋subject owner: opp（登録済み dmr14-003 の先例）で、対象は modify {select: {ref: event.subject}, mod: {power_set: 0}, duration: end_of_turn}。「パワーが０以下の間離れない」は常在型 if {not: {power_ge: 1}}（power_ge は再入しない閾値パワーで評価される第3段・共通基盤）＋ mod {no_leave: true}（第49弾）。'
