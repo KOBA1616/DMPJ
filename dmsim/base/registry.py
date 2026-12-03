@@ -120,6 +120,40 @@ def load(path: Path = PATH) -> dict:
     return {"entries": d.get("entries") or [], "rejected": d.get("rejected") or []}
 
 
+def entry_name(row: dict) -> str | None:
+    """登録簿の行の入口局面の名前（data/loops/entry/ からの相対、拡張子なし。auto/ 配下は "auto/<id>"）。入口が無ければ None。"""
+    e = row.get("entry")
+    if not e:
+        return None
+    return Path(e).relative_to("data/loops/entry").with_suffix("").as_posix()
+
+
+def combo_rows(*, types=None, splits=None, hand_made: bool | None = None, path: Path = PATH) -> list[dict]:
+    """登録簿の entries を条件で絞る（既知・対照・調整対象を手書きタプルでなく登録簿から導くための窓口）。
+    types: いずれかを含む行 / splits: その区分の行 / hand_made: True なら自動生成（入口が auto/ 配下）でない行だけ、False なら自動生成だけ。"""
+    out = []
+    for r in load(path)["entries"]:
+        if types and not set(types) & set(r.get("types") or []):
+            continue
+        if splits and r.get("split") not in splits:
+            continue
+        n = entry_name(r)
+        if hand_made is not None and (n is None or n.startswith("auto/") == hand_made):
+            continue
+        out.append(r)
+    return out
+
+
+def known_loop_names(*, current: bool = True, path: Path = PATH) -> tuple[str, ...]:
+    """手で作った（auto/ でない）ループ型の登録済みの入口の名前（陽性対照・再発見率などの既知）。
+    current=True は旧定義の接尾辞 _v1 を除いた現行の入口の名前（§23）、False は登録簿の入口の名前そのまま。"""
+    names = []
+    for r in combo_rows(types=("loop",), hand_made=True, path=path):
+        n = entry_name(r)
+        names.append(n[:-3] if current and n.endswith("_v1") else n)
+    return tuple(names)
+
+
 def load_candidates(path: Path = CANDIDATES_PATH) -> list[dict]:
     """候補台帳 data/registry/candidates.yaml の candidates（無ければ空）。読み込みの窓口。"""
     p = Path(path)
