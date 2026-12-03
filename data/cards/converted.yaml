@@ -477478,3 +477478,97 @@ cards:
   source:
     official: dmbd21-012
     review: pending
+- id: dm23bd1-011
+  name: 覇王 スカール-1
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 2
+  power: 2000
+  races:
+  - ダークロード
+  - ディスタス
+  mana: 1
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    このカードを自分のマナゾーンに置いた時、自分の手札にある多色カードを１枚、相手に見せてもよい。そうしたら、このカードをアンタップする。
+
+    自分のターン中、ディスペクターを１体、自分の墓地から召喚してもよい。
+
+    ササゲール１（ディスペクターを召喚する時、コストを１少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）'
+  keywords:
+  - g_strike
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      sac_reduce: 1
+  - kind: static
+    affects:
+      owner: you
+      zone: graveyard
+      filter:
+        types:
+        - creature
+        races:
+        - ディスペクター
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: summon_from_graveyard
+        once: true
+  source:
+    official: dm23bd1-011
+    review: pending
+    aliases:
+    - dm23bd1-be008
+- id: dm23bd1-012
+  name: 妖精 ミンメイ-1
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - スノーフェアリー
+  - ディスタス
+  mana: 1
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    このカードを自分のマナゾーンに置いた時、自分の手札にある多色カードを１枚、相手に見せてもよい。そうしたら、このカードをアンタップする。
+
+    自分のターン中、ディスペクターを１体、自分のマナゾーンから召喚してもよい。
+
+    ササゲール１（ディスペクターを召喚する時、コストを１少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）'
+  keywords:
+  - g_strike
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      sac_reduce: 1
+  - kind: static
+    affects:
+      owner: you
+      zone: mana
+      filter:
+        types:
+        - creature
+        races:
+        - ディスペクター
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: summon_from_mana
+        once: true
+  source:
+    official: dm23bd1-012
+    review: pending
+    aliases:
+    - dm23bd1-be009

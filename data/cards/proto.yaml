@@ -20338,3 +20338,49 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第474弾の対象型（dmbd21-012 D２V３ 終断のデッドトロン / デッドリー・ビッグバン、aliases なし）。クリーチャー面: 墓地の闇／火カード数による自己コスト軽減は確立 static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {...}}, cost_min: 0}}、「マナゾーンのカードをタップせずに出した時」は第257弾の unpaid（効果で出されたカードはマナをタップせずに出ている）で照合し、相手自身に選ばせる破壊は登録済み dm26rp1-038 と同形の destroy {chooser: opp}。呪文面: 山札上1枚を墓地＋「自分のフィールドがあれば」は exists {zone: bz, owner: you, filter: {types: [field]}}（フィールドは全種が types に field を持つ）。判別役: T001（自然素体）/ T008（闇素体・墓地役）/ T1293（マナから無料で出す役）/ T069（フィールド役）。"
+
+  - id: T1302
+    name: 覇王 スカール-1
+    types: [creature]
+    civs: [light, darkness]
+    cost: 2
+    power: 2000
+    races: [ダークロード, ディスタス]
+    mana: 1
+    text: "{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）\nこのカードを自分のマナゾーンに置いた時、自分の手札にある多色カードを１枚、相手に見せてもよい。そうしたら、このカードをアンタップする。\n自分のターン中、ディスペクターを１体、自分の墓地から召喚してもよい。\nササゲール１（ディスペクターを召喚する時、コストを１少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）"
+    keywords: [g_strike]
+    abilities:
+      - kind: static
+        affects: {owner: you, zone: graveyard, filter: {types: [creature], races: [ディスペクター]}}
+        if: {is_turn: you}
+        mod: {allow: [{action: summon_from_graveyard, once: true}]}
+      - kind: static
+        affects: self
+        mod: {sac_reduce: 1}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第475弾の対象型（dm23bd1-011 覇王 スカール-1、alias dm23bd1-be008）。once_per_turn_graveyard_summon_permission は新規語彙ではなくドリフト: ターン1回の召喚許可は allow 項目の once: true で表せ、登録済み dm26rp3-040 が同一文面（自分のターン中、ディスペクターを１体、自分の墓地から召喚してもよい）を static {affects: {owner: you, zone: graveyard, filter: {types: [creature], races: [ディスペクター]}}, if: {is_turn: you}, mod: {allow: [{action: summon_from_graveyard, once: true}]}} で登録済み。マナゾーンに置いた時のアンタップはマナチャージ時の処理としてエンジン側に委ねる（登録済み dmex14-062 の notes の先例どおりモデル化しない）。ササゲールは partial の確立 static {affects: self, mod: {sac_reduce: 1}}。判別役: T1033（試験用ディスペクター）/ T001（自然素体・マナ役）。"
+
+  - id: T1303
+    name: 妖精 ミンメイ-1
+    types: [creature]
+    civs: [water, nature]
+    cost: 2
+    power: 2000
+    races: [スノーフェアリー, ディスタス]
+    mana: 1
+    text: "{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）\nこのカードを自分のマナゾーンに置いた時、自分の手札にある多色カードを１枚、相手に見せてもよい。そうしたら、このカードをアンタップする。\n自分のターン中、ディスペクターを１体、自分のマナゾーンから召喚してもよい。\nササゲール１（ディスペクターを召喚する時、コストを１少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）"
+    keywords: [g_strike]
+    abilities:
+      - kind: static
+        affects: {owner: you, zone: mana, filter: {types: [creature], races: [ディスペクター]}}
+        if: {is_turn: you}
+        mod: {allow: [{action: summon_from_mana, once: true}]}
+      - kind: static
+        affects: self
+        mod: {sac_reduce: 1}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第475弾の対象型（dm23bd1-012 妖精 ミンメイ-1、alias dm23bd1-be009）。T1302 と同型で許可先がマナゾーン（summon_from_mana）。登録済み dmrp17-026 が同一文面（自分のターン中、進化クリーチャーを１体、自分のマナゾーンから召喚してもよい）を allow {action: summon_from_mana, once: true} で登録済み。判別役: T1033（試験用ディスペクター）/ T001（自然素体・マナ役）。"
