@@ -88,6 +88,8 @@ class Face:
     fushigi: dict | None = None                           # フシギバース: {cost, civs, min} 自分のクリーチャー1体をタップしてマナに置き、差額を払って墓地から召喚
     recycle: dict | None = None                           # リサイクル: {cost, civs?} 墓地から代替コストで唱え、解決後は山札の一番下へ（第172弾）
     grave_cast: bool = False                              # 墓地から通常コストで唱えられる（解決後は山札の一番下へ。第226弾）
+    mana_cast: bool = False                               # 自分のマナゾーンから通常コストで唱えられる（第470弾）
+    mana_cast_bottom: bool = False                        # マナゾーンから唱えた時は、解決後に墓地のかわりに山札の一番下へ（第470弾）
     rinne: bool = False                                     # 輪廻∞（第267弾）: 呪文側をバトルゾーンに置いたまま通常コストで唱えられる
     mana_bakutan: int | None = None                       # マナ爆誕: 自分のマナゾーンから固定コストで召喚できる（第191弾。0 は支払わずに召喚）
     link_to: list | None = None                           # G・リンク（名前指定・4方向。第197弾）: [{name, pos}]。pos は相手から見た自分の位置
@@ -166,6 +168,8 @@ class CardDef:
     fushigi: dict | None = None                         # フシギバース: {cost, civs, min}
     recycle: dict | None = None                         # リサイクル: {cost, civs?}（第172弾）
     grave_cast: bool = False                            # 墓地から通常コストで唱えられる（第226弾）
+    mana_cast: bool = False                               # 自分のマナゾーンから通常コストで唱えられる（第470弾）
+    mana_cast_bottom: bool = False                        # マナゾーンから唱えた時は山札の一番下へ（第470弾）
     rinne: bool = False                                   # 輪廻∞（第267弾）: 呪文側をバトルゾーンに置いたまま通常コストで唱えられる
     mana_bakutan: int | None = None                     # マナ爆誕: 固定コスト（第191弾）
     link_to: list | None = None                         # G・リンク（名前指定・4方向。第197弾）: [{name, pos}]
@@ -1305,6 +1309,12 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
     if "grave_cast" in raw:   # 墓地から通常コストで唱える（第226弾）: 真偽値のみ
         if not isinstance(raw["grave_cast"], bool):
             raise DefError(f"{where}: grave_cast must be a bool")
+    if "mana_cast" in raw:   # 自分のマナゾーンから通常コストで唱える（第470弾）: 真偽値のみ
+        if not isinstance(raw["mana_cast"], bool):
+            raise DefError(f"{where}: mana_cast must be a bool")
+    if "mana_cast_bottom" in raw:   # マナゾーンから唱えた時の解決後行き先（第470弾）: 真偽値のみ
+        if not isinstance(raw["mana_cast_bottom"], bool):
+            raise DefError(f"{where}: mana_cast_bottom must be a bool")
     if "rinne" in raw:   # 輪廻∞（第267弾）: 真偽値のみ。ツインパクトのクリーチャー側に付ける
         if not isinstance(raw["rinne"], bool):
             raise DefError(f"{where}: rinne must be a bool")
@@ -1374,7 +1384,7 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
             raise DefError(f"{where}: ace must be true")
     return dict(name=raw["name"], types=raw["types"], civs=raw["civs"], cost=raw["cost"],
                 power=raw.get("power", 0), races=split_races(raw.get("races", [])), keywords=names,
-                abilities=abilities, spell=spell, sst_spell=sst_spell, stp_spell=stp_spell, odrive_spell=odrive_spell, o_drive=raw.get("o_drive"), mugen_climb=raw.get("mugen_climb"), alt_cost=raw.get("alt_cost"), vividraw=raw.get("vividraw"), fushigi=raw.get("fushigi"), recycle=raw.get("recycle"), grave_cast=bool(raw.get("grave_cast")), rinne=bool(raw.get("rinne")), mana_bakutan=raw.get("mana_bakutan"), link_to=raw.get("link_to"), deck_evolution=de, evolve_from=raw.get("evolve_from"),
+                abilities=abilities, spell=spell, sst_spell=sst_spell, stp_spell=stp_spell, odrive_spell=odrive_spell, o_drive=raw.get("o_drive"), mugen_climb=raw.get("mugen_climb"), alt_cost=raw.get("alt_cost"), vividraw=raw.get("vividraw"), fushigi=raw.get("fushigi"), recycle=raw.get("recycle"), grave_cast=bool(raw.get("grave_cast")), mana_cast=bool(raw.get("mana_cast")), mana_cast_bottom=bool(raw.get("mana_cast_bottom")), rinne=bool(raw.get("rinne")), mana_bakutan=raw.get("mana_bakutan"), link_to=raw.get("link_to"), deck_evolution=de, evolve_from=raw.get("evolve_from"),
                 evolve_zone=zone, evolve_any=bool(raw.get("evolve_any", False)),
                 evolve_count=(len(raw["evolve_from"]) if isinstance(raw.get("evolve_from"), list)
                               else int(raw.get("evolve_count", 1))),

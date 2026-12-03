@@ -20072,3 +20072,64 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第469弾の対象型（dmex15-a021 最強虫 ナゾまる）。summon_from_mana はドリフト: 第1条項「自分のマナゾーンから召喚してもよい」は確立キーワード summon_from_mana（converted に77件の使用例、エンジンは turn.py _play_options の seen_m 塊で permits summon_from_mana を見て :msum 選択肢を出す）。partial の旧注記「split がミノまじかるの『マナゾーンから出す』を誤認する」は現行 split の実測で覆る: split は第1条項をキーワードとして消費し、rest はミノまじかる条項のみ＝キーワードの出所は第1条項で正しい。ミノまじかるは partial で構築済みの trigger（dm23ex2-055 の cost_le count 式の先例）。判別役: T001（キーワード無し素体）。"
+
+  - id: T1292
+    name: 究極の魔誕
+    types: [spell]
+    civs: [darkness, fire, nature]
+    cost: 5
+    mana: 1
+    mana_cast: true
+    text: "{GS} G・ストライク\nこの呪文を自分のマナゾーンから唱えてもよい。\nコスト４以下のデーモン・コマンドを１つ、自分の、墓地またはマナゾーンから出してもよい。\nコスト６以下のデーモン・コマンドを１つ、自分の、墓地またはマナゾーンから出してもよい。"
+    keywords: [g_strike]
+    spell:
+      - op: modal
+        count: 1
+        modes:
+          - - {op: play_free, select: {zone: graveyard, owner: you, filter: {types: [creature], races: [デーモン・コマンド], cost_le: 4}, count: 1, up_to: true}}
+          - - {op: play_free, select: {zone: mana, owner: you, filter: {types: [creature], races: [デーモン・コマンド], cost_le: 4}, count: 1, up_to: true}}
+      - op: modal
+        count: 1
+        modes:
+          - - {op: play_free, select: {zone: graveyard, owner: you, filter: {types: [creature], races: [デーモン・コマンド], cost_le: 6}, count: 1, up_to: true}}
+          - - {op: play_free, select: {zone: mana, owner: you, filter: {types: [creature], races: [デーモン・コマンド], cost_le: 6}, count: 1, up_to: true}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第470弾の対象型（dm25ex3-rp4s11 究極の魔誕）。cast_from_mana は新語彙: 面項目 mana_cast: true（第226弾 grave_cast の姉妹。自分のマナゾーンから通常コストで唱える。支払いに自分自身は使えない＝_mana_choices が cid を除外する既定。解決後は通常どおり墓地へ）。「墓地またはマナゾーンから出してもよい」は登録済み dmex15-b052 の modal 2択（ゾーンごとの play_free）の先例に up_to: true を足した形。判別役: T1294（コスト4デーモン・コマンド）/ T438（コスト6デーモン・コマンド）/ T603（コスト7デーモン・コマンド＝候補外）。"
+
+  - id: T1293
+    name: 生命と大地と轟破の決断
+    types: [spell]
+    civs: [nature]
+    cost: 5
+    mana: 1
+    mana_cast: true
+    mana_cast_bottom: true
+    text: "この呪文を自分のマナゾーンから唱えてもよい。そうしたら、唱えた後、墓地に置くかわりに自分の山札の一番下に置く。\n次の中から２回選ぶ。（同じものを選んでもよい）\n→自分の山札の上から１枚目を、タップしてマナゾーンに置く。\n→コスト５以下のクリーチャーを１体、自分のマナゾーンからバトルゾーンに出す。\n→このターン、自分のクリーチャー１体はパワーを+3000され、タップまたはアンタップしているクリーチャーを攻撃できる。"
+    spell:
+      - op: modal
+        count: 2
+        repeat: true
+        modes:
+          - - {op: move, select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put, tapped: true}
+          - - {op: play_free, select: {zone: mana, owner: you, filter: {types: [creature], cost_le: 5}, count: 1}}
+          - - {op: modify, select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}, mod: {power: 3000, allow: [{action: attack_creature, other: {tapped: false}}]}, duration: end_of_turn}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第470弾の対象型（dmrp11-s12 生命と大地と轟破の決断、alias dmart04-002）。cast_from_mana は新語彙 mana_cast: true＋mana_cast_bottom: true（マナゾーンから唱えた時だけ、解決後に墓地のかわりに山札の一番下へ。手札から唱えた時は通常どおり墓地へ）。モーダル2回選択（同じもの可）は登録済み dm26ex2-mc004 の modal {count: 2, repeat: true} と同形。モード3の「タップまたはアンタップしているクリーチャーを攻撃できる」は第139弾の確立形 mod {allow: [{action: attack_creature, other: {tapped: false}}]}（マッハファイター付与と同形）。判別役: T001（自然素体＝モード2の対象・マナ役）/ T1294（デーモン・コマンド役）。"
+
+  - id: T1294
+    name: 試験用デーモン・コマンド
+    types: [creature]
+    civs: [darkness]
+    cost: 4
+    power: 4000
+    races: [デーモン・コマンド]
+    mana: 1
+    text: "試験用のデーモン・コマンド（能力なし）。（第470弾の判別役）"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第470弾の判別役: コスト4のデーモン・コマンド素体。T1292 の第1条項（コスト4以下）と第2条項（コスト6以下）の両方の候補になる。"
