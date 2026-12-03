@@ -3011,6 +3011,9 @@
        "additionalProperties": false
       },
       "seals_on": {},
+      "bazurenda_uses": {
+       "type": "string"
+      },
       "turn_count": {
        "type": "object",
        "properties": {

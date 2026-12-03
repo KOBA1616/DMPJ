@@ -9246,3 +9246,24 @@ partial の注記は2件とも「手札にある間の誘発的な無料使用�
 ### 再変換ラウンド549: hand_trigger_free_cast（第515弾）— 結果（新規登録2件、ファミリー完全解消）
 
 新規登録2件: dm24ex3-058 ♪楽楽楽 楽楽楽楽 楽楽楽 / dm24ex4-071 爆裂英雄 C・T・７。提出形は tests/test_vocab_pilot515_cards.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round549.yaml に保存し、reopen〔hand_trigger_free_cast〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（楽楽楽は abilities 1件＋spell、C・T・7 は abilities 1件で重複なし）。alias 畳み込み0件（dm24rp3-038 / dm24ex4-pr031 はいずれも独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,552 → 10,554**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,748 → 1,746**（除去された行は対象2行のみ、git diff で確認）、canonical 重なり0・漏れ0。**hand_trigger_free_cast は完全解消**。センサス（rejects 1,746件）: pure 1,600件 / multi 128件 / 空 gaps 18件。テスト: 第515弾 cards 6 passed＋test_data_audit 8 passed ＝ cards 側 14 passed、proto 側は第515弾本体 9 passed＋関連回帰（第142弾・第502弾・第512弾本体＋test_rust_schema_sync＋test_file_schemas）30 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第515弾のとおり）。次の番号: パイロット516 / ラウンド550 / プロト T1388。次の PR 閾値（converted 10,561件）まで残り7件。
+
+## 第516弾: bazurenda_use_count（バズレンダの [OL] 能力の使用回数を条件式から参照する、pure 2件のうち1件）— 式原子 bazurenda_uses の追加（defs/selectors/schema）
+
+partial の注記は2件とも「[OL] 能力の使用回数を数える／参照する語彙が無い」こと。2件は使用回数の使い方が違う:
+
+- コスパンダメソッドは「出た時、その{OL}能力を4回以上使った場合、このターンの後にもう一度自分のターンを行う」で、使用回数を条件式から読めれば解ける。使用回数は 1＋追加で支払った回数で、追加支払い回数はカード状態 c.bazurenda に残る（支払い時に turn.py が記録し、移動イベントの適用時に events.py が復元する）ため、式原子 {bazurenda_uses: self} = 1＋c.bazurenda を足す小拡張で足りる。defs の検証（値は "self" のみ）＋ selectors の eval_expr と _EXPR_KEYS ＋ schema.py の expr への追加と card.schema.json の再生成（差分3行）。追加ターンは op extra_turn の確立形。
+- マジックスは差し戻し: 「このクリーチャーの[OL]能力を使った時、それがこのターン中3回目なら、コストの合計が6以下になるよう、呪文を2枚まで自分の手札から選び、コストを支払わずに唱えてもよい」は、(1) [OL] 使用時の誘発そのものが未実装（[OL] の複数回解決は pending 解決時に n 回分の子をまとめて積む形で、使用ごとの誘発窓が無い）、(2) ターン内の [OL] 使用カウンタが無い、(3) 合計コスト制約つきの選択（「コストの合計が6以下になるよう2枚まで」）も未実装、の3点が要る。使用回数の参照だけでは解けないため本弾では扱わず、rejects の行を元のまま残す。
+
+対象: dmrp13-s02 コスパンダメソッド（水 / コスト7 / パワー9000、proto T1388 型、alias 無し）を登録し、dmex19-s10 水の魔術師マジックス（alias dmrp14-s02 は独立 rejects 行なし）を差し戻す。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。text は公式行（by_product rp13.jsonl）に一致。
+
+センサス（rejects 1,746件）: pure 1,600件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot516.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形2〔bazurenda_uses の値が "self" 以外／未知の式キー〕＋実挙動2〔追加支払い3回＝使用4回で出すと自分のターンが連続する（charge の active 列 0, 0, 1。追加ターンは実行と同時に extra_turns から消費されるためターン列で観測）／追加支払い2回＝使用3回では通常進行（0, 1, 0）〕）= 6 passed。注意: バズレンダの追加支払いにも文明要件（カードの文明）が付くため、本体支払いで水マナを全部使うと追加支払いが枯れる（テストでは水マナを複数置き、本体は水1枚の組を選ぶ）。エンジン変更: defs.py（bazurenda_uses の検証）＋ selectors.py（bazurenda_uses の評価）＋ schema.py＋ card.schema.json 再生成。Rust は bazurenda_uses を式として評価しないため変更なし（test_rust_schema_sync で確認）。converted/rejects は不変（10,554 / 1,746）。次の番号: パイロット517 / ラウンド551 / プロト T1389（ラウンド550の結果は下記）。
+
+### 再変換ラウンド550: bazurenda_use_count（第516弾）— 結果（新規登録1件・差し戻し1件）
+
+新規登録1件: dmrp13-s02 コスパンダメソッド。提出形は tests/test_vocab_pilot516_cards.py の FORM（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round550.yaml に保存し、reopen〔bazurenda_use_count〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。差し戻し1件: dmex19-s10 水の魔術師マジックス（[OL] 使用時の誘発・ターン内使用カウンタ・合計コスト制約つき選択が未実装のため。rejects の行は reopen で外れた分を HEAD の行と完全一致の形で戻し済み）。alias 畳み込み0件（dmrp14-s02 は独立 rejects 行なし）・stale クリーンアップ0件。照合: converted **10,554 → 10,555**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,746 → 1,745**（除去された行は dmrp13-s02 の1行のみ、git の集合差分で確認）。**bazurenda_use_count は残り1件**（マジックス。[OL] 使用時の誘発が入るまで対象外）。センサス（rejects 1,745件）: pure 1,599件 / multi 128件 / 空 gaps 18件。テスト: 第516弾 cards 5 passed＋test_data_audit 8 passed ＝ cards 側 13 passed、proto 側は第516弾本体 6 passed＋関連回帰（第26弾・第515弾本体＋test_rust_schema_sync＋test_file_schemas）24 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第516弾のとおり）。次の番号: パイロット517 / ラウンド551 / プロト T1389。次の PR 閾値（converted 10,561件）まで残り6件。
+
+### ラウンド551への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 追加ターンの発生は extra_turns の残量では観測できない（実行と同時に消費され、次のターンが始まってしまう）——charge 決定の active 列で観測すること（第516弾）。(2) order_pending は「次に解決する誘発を1つ選ぶ」決定で、空回答では進まない。[0]（先頭）で答えること。(3) バズレンダの追加支払いにはカードの文明のマナが毎回要る——本体支払いでその文明を使い切ると追加支払いが成立しない（第516弾）。見送り確定候補群（過去の申し送り記録分に加え、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

@@ -580,6 +580,10 @@ class Checker:
                 return
             if k == "seals_on":   # self に付いている封印の数（値は self 固定で無視される）
                 return
+            if k == "bazurenda_uses":   # バズレンダの [OL] 能力の使用回数（1＋追加支払い回数。値は "self" 固定。第516弾）
+                if v != "self":
+                    raise DefError(f"{where}: bazurenda_uses needs \"self\"")
+                return
             if k == "crossed_count":   # そのカードにクロスされているギアの数（第170弾）。値は "self" / 変数名 / {ref: 名前} / "crossed"（このギアをクロスしているクリーチャー）
                 if isinstance(v, str):
                     return

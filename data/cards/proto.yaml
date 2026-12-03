@@ -45245,3 +45245,57 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
 
     自分のクリーチャーが攻撃する時、このクリーチャーが自分の手札にあり、このターン自分がカードを７枚以上引いていて、このターン自分の《爆裂英雄 C・T・７》が出ていなければ、このクリーチャーを出してもよい。'
+- id: T1388
+  name: コスパンダメソッド型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 9000
+  races:
+  - トリックス
+  - チームウェイブ
+  mana: 1
+  keywords:
+  - double_breaker
+  bazurenda:
+    cost: 2
+    civs: []
+  abilities:
+  - kind: trigger
+    bazurenda: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - bazurenda_uses: self
+      - '>='
+      - 4
+    effect:
+    - op: extra_turn
+  text: 'バズレンダ [cc02]（このクリーチャーのコストを支払う時、追加で [cc02]を好きな回数支払ってもよい。このクリーチャーがバトルゾーンに出た時、その{OL} 能力を１回と、追加で [cc02]支払った回数、使う）
+
+    {OL}相手のクリーチャーを１体選び、持ち主の手札に戻す。
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、その{OL}能力を４回以上使った場合、このターンの後にもう一度自分のターンを行う。'
