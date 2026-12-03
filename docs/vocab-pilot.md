@@ -8707,3 +8707,25 @@ gap 名 exile_filter は古い記録で、「エグザイルではないクリ�
 ### 再変換ラウンド524: exile_filter（第490弾）— 結果（新規登録1件、ファミリー完全解消。**PR 閾値到達**）
 
 新規登録1件: dmd13-003 裂竜の鉄槌 ヨルムンガルド。提出形は tests/test_vocab_pilot490.py の FORM 群（全面構築）。reopen〔exile_filter〕の出力は対象1件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round524.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 1、重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,510 → 10,511**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,794 → 1,793**（登録前 − 対象1行と順序込みで完全一致）、canonical 重なり0・漏れ0。**exile_filter は完全解消**。テスト: 第490弾 cards 6 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動1〔ヨルムンガルドの両陣営マナ送り〕）、round524 cards を新設1件（登録カード実挙動: エグザイルしかいない側では何も置かれない）。回帰: cards 側＋proto 形の invocation 群（第490弾 cards＋round524 cards＋第490弾本体＋test_vocab_cross＋test_rust_schema_sync＋test_data_audit）で合計 26 passed。エンジン/defs/schema の変更なし。**本ラウンドで再開バッチ（ラウンド502〜524）の新規登録が累計50件（ベースライン 10,461 → 10,511）に達したため、運用ルールによりここで区切る。push と PR 作成は親側の担当。** 次の番号: パイロット491 / ラウンド525 / プロト T1342。
+
+## 第491弾: ultra_dorongo（ウルトラ・ドロン・ゴー、pure 2件全件）— ドリフト（第266弾の確立形）
+
+gap 名 ultra_dorongo と partial の注記「ウルトラ・ドロン・ゴーを表す語彙が無い」は古い記録で、ウルトラ・ドロン・ゴーは第266弾でそのまま語彙化済みだった:
+
+- 誘発 {event: move, from: bz, subject: self}（行き先を問わない「離れた時」）＋ may [move {select: {zone: hand, owner: you, filter: {types: [exile_creature], name_has: X}}, count: 1, to: bz, reason: put}]。
+- 「自分の他の、名前に《X》とあるエグザイル・クリーチャーを出すことはできない」は制限の常在型5件（hand / graveyard / mana / deck / shield、filter {name_has: X, types: [exile_creature]}、mod {deny: [enter_bz]}、チーム・エグザイルの無視は if の否定。第489弾と同形）。
+- 残りの条項も確立形: 攻撃時のパワー-3000 は modify {mod: {power: -3000}, duration: end_of_turn}、「無限にパワーを失う」はパワー-∞の登録先例に倣い -999999。partial の types には第266弾の型印 exile_creature を補う。
+
+対象は pure 2件全件: dmr12-026 豚乱舞 ブータン・ジャクソン（闇 / コスト4 / パワー1000 / アウトレイジMAX、proto T1342 型、alias dmr12-026m は独立行なし）/ dmr12-s03 凶槍乱舞 デスメタル・パンク（闇 / コスト8 / パワー8000 / アウトレイジMAX、proto T1343 型、alias 無し）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。判別役として T1344（《乱舞》名エグザイル・バニラ）を proto に新設。
+
+センサス（rejects 1,793件）: pure 1,647件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot491.py（parse 照合2〔proto／生 parse〕＋不正形2〔modify 選択の未知ゾーン／制限フィルタの未知キー〕＋実挙動4〔ジャクソン型: 攻撃時に相手 T005 をパワー-3000で破壊／デスメタル型: 攻撃時に相手 T005 を無限弱体で破壊／ジャクソン型: 破壊されて離れた時に手札の《乱舞》名 T1344 を場に出す／制限で T1344 は召喚不可・別名エグザイル T739 と非エグザイル T001 は可〕）= 7 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,511 / 1,793）。次の番号: パイロット492 / ラウンド526 / プロト T1345。
+
+### 再変換ラウンド525: ultra_dorongo（第491弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmr12-026 豚乱舞 ブータン・ジャクソン / dmr12-s03 凶槍乱舞 デスメタル・パンク。提出形は tests/test_vocab_pilot491.py の FORM 群（2件とも全面構築、partial の types に exile_creature の型印を補完）。reopen〔ultra_dorongo〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round525.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 各7〔攻撃誘発1＋ウルトラ誘発1＋制限の常在型5〕、重複なし）。alias 畳み込み0件（ジャクソンの dmr12-026m は独立した rejects 行が無く、source.aliases に自動付与された分のみ。デスメタルは alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,511 → 10,513**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,793 → 1,791**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**ultra_dorongo は完全解消**。テスト: 第491弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔ジャクソンの攻撃時-3000／デスメタルのウルトラ・ドロン・ゴー〕）、round525 cards を新設1件（登録カード実挙動: ジャクソンの制限）。回帰: cards 側は第491弾 cards＋round525 cards＋test_data_audit で 16 passed、proto 形は第491弾本体＋第489弾本体＋第266弾本体＋test_vocab_cross＋test_rust_schema_sync で 31 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット492 / ラウンド526 / プロト T1345。
+
+### ラウンド526への申し送り（次候補）
+
+- pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ。本弾の選定で個別精査した候補: fortress_type（pure 2件、同名カードの別刷り2件。フォートレスという種別印は converted / proto のどこにも無く、対象カードへの印付けの移行範囲が確定しないため見送り）、continuous_untap_lock（pure 2件。選んだクリーチャーへの継続的なアンタップ禁止は、発生源が場にある間だけ効く対象固定の modify が未確立で、D2フィールド側は Dスイッチも同居するため見送り）。第488弾で見送り記録済みの placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

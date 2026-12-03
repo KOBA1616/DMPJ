@@ -480792,3 +480792,311 @@ cards:
   source:
     official: dmd13-003
     review: pending
+- id: dmr12-026
+  name: 豚乱舞 ブータン・ジャクソン
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 4
+  power: 1000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: このクリーチャーが攻撃する時、バトルゾーンにある相手のクリーチャーを１体選ぶ。そのターン、そのクリーチャーのパワーは-3000される。（パワー０以下のクリーチャーは破壊される）ウルトラ・ドロン・ゴー：このクリーチャーがバトルゾーンを離れた時、名前に《乱舞》とあるエグザイル・クリーチャーを１体、自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《乱舞》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: -3000
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - exile_creature
+            name_has: 乱舞
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmr12-026
+    review: pending
+    aliases:
+    - dmr12-026m
+- id: dmr12-s03
+  name: 凶槍乱舞 デスメタル・パンク
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 8
+  power: 8000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: このクリーチャーが攻撃する時、バトルゾーンにある相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーは無限にパワーを失う。（パワー０以下のクリーチャーは破壊される）W・ブレイカーウルトラ・ドロン・ゴー：このクリーチャーがバトルゾーンを離れた時、名前に《乱舞》とあるエグザイル・クリーチャーを１体、自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《乱舞》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: -999999
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - exile_creature
+            name_has: 乱舞
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmr12-s03
+    review: pending

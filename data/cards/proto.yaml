@@ -42310,3 +42310,328 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第490弾の対象型（dmd13-003 裂竜の鉄槌 ヨルムンガルド）。exile_filter は新規語彙ではなくドリフト: 「エグザイルではないクリーチャー」は filter の not_types: [exile_creature]（第266弾の型印）で受ける。相手の選択は chooser: opp。判別役: T1340（エグザイル＝対象外）/ T001 / T005（非エグザイル）。'
+- id: T1342
+  name: 豚乱舞 ブータン・ジャクソン
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 4
+  power: 1000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: このクリーチャーが攻撃する時、バトルゾーンにある相手のクリーチャーを１体選ぶ。そのターン、そのクリーチャーのパワーは-3000される。（パワー０以下のクリーチャーは破壊される）ウルトラ・ドロン・ゴー：このクリーチャーがバトルゾーンを離れた時、名前に《乱舞》とあるエグザイル・クリーチャーを１体、自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《乱舞》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: -3000
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - exile_creature
+            name_has: 乱舞
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第491弾の対象型（dmr12-026 豚乱舞 ブータン・ジャクソン）。ultra_dorongo は新規語彙ではなくドリフト:
+      ウルトラ・ドロン・ゴーは第266弾の確立形（誘発 {event: move, from: bz, subject: self}＋ may [move {filter:
+      {types: [exile_creature], name_has: 乱舞}} 手札→場]＋制限の常在型5件）。攻撃時のパワー-3000 は modify
+      {mod: {power: -3000}, duration: end_of_turn} の確立形。判別役: T1344（《乱舞》名エグザイル）/ T739（別名エグザイル）/
+      T005（攻撃時弱体の対象）。'
+- id: T1343
+  name: 凶槍乱舞 デスメタル・パンク
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 8
+  power: 8000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: このクリーチャーが攻撃する時、バトルゾーンにある相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーは無限にパワーを失う。（パワー０以下のクリーチャーは破壊される）W・ブレイカーウルトラ・ドロン・ゴー：このクリーチャーがバトルゾーンを離れた時、名前に《乱舞》とあるエグザイル・クリーチャーを１体、自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《乱舞》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: -999999
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - exile_creature
+            name_has: 乱舞
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 乱舞
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第491弾の対象型（dmr12-s03 凶槍乱舞 デスメタル・パンク）。「無限にパワーを失う」はパワー-∞の登録先例に倣い -999999
+      で受ける。他は T1342 と同形。
+- id: T1344
+  name: 乱舞の試験兵
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - テスト
+  mana: 1
