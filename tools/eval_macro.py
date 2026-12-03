@@ -44,12 +44,13 @@ def main(argv=None):
     ap.add_argument("--n-det", type=int, default=2)
     ap.add_argument("--max-turn", type=int, default=8)
     ap.add_argument("--learned", action="store_true", help="学習した汎用 V の腕も測る（data/autofix/value_models/_generic.json）")
+    ap.add_argument("--skip-base", action="store_true")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     rules = load_rules()
     res = {"deck": a.deck, "budget": a.budget, "n_det": a.n_det, "max_turn": a.max_turn}
     t0 = time.time()
-    arms = [("base", False), ("macro", True)] + ([("learned", "learned")] if a.learned else [])
+    arms = ([] if a.skip_base else [("base", False)]) + [("macro", True)] + ([("learned", "learned")] if a.learned else [])
     for name, macro in arms:
         rows = [run(rules, a.deck, o, s, macro, a.budget, a.n_det, a.max_turn) for o in a.opps.split(",") for s in range(a.games)]
         res[name] = {"summary": summarize(rows), "rows": rows}
@@ -57,7 +58,7 @@ def main(argv=None):
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"deck": a.deck, "base": res["base"]["summary"], "macro": res["macro"]["summary"], **({"learned": res["learned"]["summary"]} if "learned" in res else {}), "sec": res["seconds"]}, ensure_ascii=False))
+    print(json.dumps({"deck": a.deck, "base": res.get("base", {}).get("summary"), "macro": res["macro"]["summary"], **({"learned": res["learned"]["summary"]} if "learned" in res else {}), "sec": res["seconds"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

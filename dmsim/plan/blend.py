@@ -10,7 +10,8 @@ from ..search import route_goal
 from ..search.leaf_eval import Weights, evaluate
 from ..engine.view import result_of
 
-SCALE = 300.0      # プラン項の最大の点（evaluate の shield=100 / threat=40 に対し、1段ぶんの経路が盾3枚ほど）
+import os
+SCALE = float(os.environ.get("DMSIM_BLEND_SCALE", "300"))      # プラン項の最大の点（evaluate の shield=100 / threat=40 に対し、1段ぶんの経路が盾3枚ほど）
 CTRL_SCALE = 0.5   # control の相対の大きさ
 DECK_SCALE = 0.3
 
