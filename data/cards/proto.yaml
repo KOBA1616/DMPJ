@@ -44059,3 +44059,98 @@ cards:
     notes: '語彙パイロット第504弾の対象型（promoy3-002 電脳聖霊グラリス）。「同じ文明のクリーチャーから攻撃されない」は deny be_attacked
       の other の civs に {civs_of: self}（第288弾。other フィルタは対象側を基準に前評価される＝第126弾）を当てる（attacker_restriction
       のドリフト）。'
+- id: T1369
+  name: ハトメラル
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - サイバーロード
+  - フュージョナー
+  mana: 1
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    このクリーチャーから進化する水のクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: static
+    choukon: true
+    affects: self
+    mod:
+      evo_reduce:
+        amount: 2
+        filter:
+          civs:
+          - water
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第505弾の対象型（dm25ex1-058 ハトメラル）。「このクリーチャーから進化する水のクリーチャーの召喚コストを2少なくする」は
+      mod evo_reduce の filter 形（第505弾で追加。進化する側が filter に合う時だけ軽減する evo_gated）。超魂Xの付与分なので
+      choukon: true。'
+- id: T1370
+  name: コッコ・超魂・ルピア
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - アーマード・ファイアー・バード
+  - フュージョナー
+  mana: 1
+  text: 'このクリーチャーから進化するクリーチャーのコストを２少なくする。ただし、コストは０以下にはならない。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    各ターン、このクリーチャーがはじめてバトルに勝った時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      evo_reduce:
+        amount: 2
+  - kind: trigger
+    choukon: true
+    first_time: true
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第505弾の対象型（dm25ex3-049 コッコ・超魂・ルピア）。「このクリーチャーから進化するクリーチャーのコストを2少なくする」は
+      mod evo_reduce（第234弾）の無条件形。「バトルさせる」は force_battle {a: {ref: self}, b: …} の確立形（partial
+      の battle_substitute は単体 op では印のみで実バトルが起きないため置き換えた）。超魂Xの付与分は choukon: true。'

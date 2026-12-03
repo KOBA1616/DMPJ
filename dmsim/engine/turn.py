@@ -756,6 +756,20 @@ class TurnMixin:
         if red:
             out = max(max(mins) if mins else 0, out - red)
             applied = True
+        # 第505弾: 条件つきの付与（evo_gated）。進化する側のカードが filter に合う時だけ、その進化元の分を軽減する
+        gated = []
+        for c in srcs:
+            for amount, gf, gmin in self.chars_ro(c).get("evo_gated", []):
+                if self.filter_match(cid, gf, env={"you": p, "self": self.s.ref(cid), "vars": {}}):
+                    gated.append((amount, gmin))
+        if gated:
+            amounts = sorted((a for a, _ in gated), reverse=True)
+            if chosen is None:
+                n = (min(len(srcs), d.evolve_max) if d.evolve_max else len(srcs)) if d.evolve_any else max(1, d.evolve_count)
+                amounts = amounts[:n]
+            gmin = max(g for _, g in gated)
+            out = max(gmin, out - sum(amounts))
+            applied = True
         return out if applied else cost
 
     def _evo_match(self, c, ef) -> bool:

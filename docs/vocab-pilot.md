@@ -9001,3 +9001,28 @@ gap 名 attacker_restriction と partial の注記「攻撃者を制限する語
 ### ラウンド539への申し送り（次候補）
 
 - evolve_from_self_cost_reduce（pure 2件: ハトメラル／コッコ・超魂・ルピア）を精査する。mod evo_reduce（第234弾）は確立済みだが、ハトメラルの「水のクリーチャー」にだけ効く形には evo_reduce への filter 追加（defs/schema/エンジンの小拡張）が要る。コッコの「バトルさせる」は partial の battle_substitute（単体 op では印のみで実バトルが起きない）ではなく force_battle {a: {ref: self}, b: …} の確立形で書くこと。本バッチで評価して見送った候補: battle_substitute_grant（ラドンの召喚限定条項が現行基盤で表せない）、graveyard_lock（墓地ゾーンの離脱ロックは新規機構）、broken_shields_no_s_trigger（ブレイク処理側の抑制機構が要る）、trigger_when_tapped_by_mugen_climb（tap の理由を区別する印が無い）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第505弾: evolve_from_self_cost_reduce（このクリーチャーから進化するクリーチャーのコストを少なくする、pure 2件全件）— mod evo_reduce＋filter 形の小拡張（defs/schema/エンジン）
+
+gap 名 evolve_from_self_cost_reduce と partial の注記「進化元である自身を参照する常在型が無く表せない」は、mod evo_reduce（第234弾）の小拡張で解消した:
+
+- ハトメラルの「このクリーチャーから進化する水のクリーチャーの召喚コストを２少なくする」は static {choukon: true, affects: self, mod: {evo_reduce: {amount: 2, filter: {civs: [water]}}}}。evo_reduce に filter（進化する側への条件）を追加した: defs.py Checker.mod で filter として検証、schema.py / card.schema.json の evo_reduce の properties に filter を追加（生成し直し、差分はその3行のみ）。
+- コッコの「このクリーチャーから進化するクリーチャーのコストを２少なくする」は無条件形 static {affects: self, mod: {evo_reduce: {amount: 2}}}。
+- エンジン: core.py chars は filter つき evo_reduce を合計に入れず、内訳を ch["evo_gated"] に [amount, filter, min] で積む（sac_gated と同型）。turn.py _evo_base_reduced は、進化する側のカードが filter に合う進化元についてだけ gated 分を軽減する（見積り経路では従来どおり必要数ぶん大きい順に数える）。evo_reduce を持つ札は従来から rustcore の plain 判定を通らず Python 経路で動く（dmex16-014 の先例）。verified_engine のスタンプは本弾の開始時点で既に stale で、本弾では再記録しない。
+- コッコの「各ターン、このクリーチャーがはじめてバトルに勝った時」は trigger {choukon: true, first_time: true, when: {event: battle_win, subject: self}}。**first_time は能力レベル（when の外）に置く確立形**（先例 dmrp12-052 と同型。エンジンも ab.get("first_time") で能力レベルを読む）。when の中に書くと submit の JSON スキーマ追加プロパティ検査で弾かれる（第505弾の初回 submit で検出・修正）。Checker.when は未知キーを黙って通すため parse だけでは検出できず、tests/test_vocab_pilot505.py に FORM を card.schema.json で検証するテスト（test_pilot505_forms_match_json_schema）を追加して再発防止した。
+- ハトメラルのジャストダイバーは partial の誘発形（modify deny [be_chosen, be_attacked] / until_next_own_turn_start）。partial では同じ誘発が2重に書かれていたため1件に畳んだ。evo_reduce は超魂Xの付与分なので choukon: true。
+- コッコの「バトルに勝った時、そのクリーチャーとバトルさせる」は force_battle {a: {ref: self}, b: …} の確立形（partial の battle_substitute は単体 op では印のみで実バトルが起きない）。こちらは超魂Xの付与分で choukon: true。
+
+対象は pure 2件全件: dm25ex1-058 ハトメラル（水 / コスト3 / パワー2000 / サイバーロード, フュージョナー、proto T1369 型、alias 無し）/ dm25ex3-049 コッコ・超魂・ルピア（火 / コスト3 / パワー3000 / アーマード・ファイアー・バード, フュージョナー、proto T1370 型、alias dm25rp1-041 は独立した rejects 行なし）。対象・alias とも `id:` 形で converted.yaml / real.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み。converted.yaml の dm25ex1-058 ヒット1件は別カードの notes 内の言及のみ）。text は公式行（by_product）に一致。
+
+センサス（rejects 1,765件）: pure 1,619件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot505.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1〔FORM を card.schema.json で検証〕＋不正形2〔evo_reduce の filter 未知キー／amount 文字列〕＋実挙動4〔ハトメラル型: 水の進化 T077 は1マナで出せる／火の進化 T281 は軽減を受けずマナ4枚では出せない、コッコ型: 無条件軽減で火の進化 T058 は4マナで出せる／バトル勝ちで相手の T008 を選んでバトルさせ破壊する〕）= 8 passed。エンジン変更: defs.py Checker.mod（evo_reduce の filter 検証）＋ schema.py / card.schema.json（evo_reduce に filter を追加、生成し直し・差分3行）＋ core.py（chars に evo_gated を追加）＋ turn.py（_evo_base_reduced で gated 軽減）。converted/rejects はパイロット段階では不変（10,535 / 1,765）。次の番号: パイロット506 / ラウンド540 / プロト T1371。
+
+### 再変換ラウンド539: evolve_from_self_cost_reduce（第505弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm25ex1-058 ハトメラル / dm25ex3-049 コッコ・超魂・ルピア。提出形は tests/test_vocab_pilot505.py の FORM 群（全面構築。ハトメラルのジャストダイバーは partial の2重誘発を1件に畳み、text は公式行に置き換え）。回答は ~/workspace/DMPJ-work/answers/round539.yaml に保存し、reopen〔evolve_from_self_cost_reduce〕の出力は対象2件ちょうど＝巻き込みなし。submit は2回: 初回はハトメラル合格・コッコ不合格（スキーマ不一致: first_time を when の中に書いていた。FORM・proto T1370・回答ファイルの3箇所で能力レベルへ移動し、パイロットテストに JSON スキーマ照合を追加して再実行 8 passed を確認してから再提出）。再提出ではハトメラルは変換済みのため飛ばされ、コッコが合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: ハトメラル 2 / コッコ 2、重複なし）。alias 畳み込み0件（コッコの alias dm25rp1-041 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,535 → 10,537**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,765 → 1,763**（除去された行は対象2行のみ・追加／変更なし、git diff で順序込み確認）、canonical 重なり0・漏れ0。**evolve_from_self_cost_reduce は完全解消**。センサス（rejects 1,763件）: pure 1,617件 / multi 128件 / 空 gaps 18件。テスト: 第505弾 cards 9 passed＋第504弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 24 passed（混在 invocation は OOM で killed されたため分割実行: 第505弾 cards 単独 9 passed、第504弾 cards＋test_data_audit 15 passed）、proto 形は第505弾本体 8 passed を含む第505弾本体＋第504弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第505弾のとおり）。次の番号: パイロット506 / ラウンド540 / プロト T1371。次の PR 閾値（converted 10,561件）まで残り24件。
+
+### ラウンド540への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ（第504弾・第505弾と同じく、対象2件全件で1ラウンド）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb ほか）には手を付けず、範囲外の大規模系（gr_summon / aura / hyperdimensional_zone / dragheart / psychic_filter / hyperdimensional_summon / out_of_game / duelist_link / outside_game / pandora_shift 等）にも手を付けない。本バッチの教訓: (1) first_time は能力レベル（when の外）に置くこと。Checker.when は未知キーを黙って通すため、FORM は card.schema.json でも検証すること（第505弾でテストを追加済み）、(2) text は rejects 行ではなく公式行（by_product）と照合すること、(3) converted.yaml を編集する時は一意な文脈でアンカーすること（第502弾で別カードの同型箇所を誤って触れ、git diff で検出・復旧）。

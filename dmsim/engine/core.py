@@ -29,7 +29,7 @@ from .turn import TurnMixin
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
 _MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
-                  "no_leave", "cross_reduce", "battle_indestructible_filters")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
+                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
 class IllegalAnswer(ValueError):
@@ -696,14 +696,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             return {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": [], "races": [],
                     "keywords": set(), "name": d.name, "names": [d.name], "allow": [], "deny": [], "require": [],
                     "breaks": 0, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [],
-                    "evo_reduce": 0, "evo_reduce_min": 0,
+                    "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [],
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
                     "battle_indestructible": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
-              "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
+              "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_filters": [], "win_all_battles": False,
               "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None}
@@ -993,8 +993,12 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             else:
                 ch["sac_reduce"] += sr
             if "evo_reduce" in m:   # 第234弾: このカードから進化するクリーチャーへの軽減付与
-                ch["evo_reduce"] += m["evo_reduce"]["amount"]
-                ch["evo_reduce_min"] = max(ch["evo_reduce_min"], m["evo_reduce"].get("min", 0))
+                if "filter" in m["evo_reduce"]:   # 第505弾: 進化する側への条件つきは内訳を evo_gated へ（sac_gated と同型）
+                    ch["evo_gated"].append([m["evo_reduce"]["amount"], m["evo_reduce"]["filter"],
+                                             m["evo_reduce"].get("min", 0)])
+                else:
+                    ch["evo_reduce"] += m["evo_reduce"]["amount"]
+                    ch["evo_reduce_min"] = max(ch["evo_reduce_min"], m["evo_reduce"].get("min", 0))
             if "opt_reduce" in m:
                 ch["opt_reduce"] = m["opt_reduce"]
         ch["pay_cost"] = max(cost_min, ch["pay_cost"])        # コストは0より小さくならない（既定）
@@ -1038,6 +1042,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["crystal_soul"] = max(ch["crystal_soul"], p["crystal_soul"])
                     ch["sac_reduce"] += p["sac_reduce"]
                     ch["sac_gated"] += p["sac_gated"]
+                    ch["evo_gated"] += p["evo_gated"]
         if power_sets:   # 第272弾: パワー置換は加算・ダイナモ・リンク統合のすべてを上書きする
             ch["power"] = min(power_sets)
         ch["keywords"] = sorted(ch["keywords"])   # 状態（LKI）に入るので JSON にできる形で返す

@@ -718,9 +718,11 @@ class Checker:
                 raise DefError(f"{where}: breaks_max must be an int >= 0")
         if "evo_reduce" in m:   # 進化元からの軽減の付与（第234弾）: このカードから進化するクリーチャーのコストを減らす
             er = m["evo_reduce"]
-            if not isinstance(er, dict) or set(er) - {"amount", "min"} or not isinstance(er.get("amount"), int) \
+            if not isinstance(er, dict) or set(er) - {"amount", "min", "filter"} or not isinstance(er.get("amount"), int) \
                     or ("min" in er and not isinstance(er["min"], int)):
-                raise DefError(f"{where}: evo_reduce must be {{amount: int, min?: int}}")
+                raise DefError(f"{where}: evo_reduce must be {{amount: int, min?: int, filter?: filter}}")
+            if "filter" in er:   # 進化する側への条件（第505弾）: 「このクリーチャーから進化する水のクリーチャー」のように、軽減先を絞る
+                self.filter(er["filter"], where + ".evo_reduce.filter")
         if "cross_reduce" in m:   # クロスのコスト軽減（第241弾）: ギア側・ホスト側どちらの常在型からもよい
             cr = m["cross_reduce"]
             if not isinstance(cr, dict) or set(cr) - {"amount", "min", "host", "gear", "may"} or not isinstance(cr.get("amount"), int) \

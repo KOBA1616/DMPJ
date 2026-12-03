@@ -3820,6 +3820,9 @@
       "min": {
        "type": "integer",
        "minimum": 0
+      },
+      "filter": {
+       "$ref": "#/$defs/filter"
       }
      },
      "required": [
