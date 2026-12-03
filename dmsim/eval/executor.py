@@ -9,6 +9,7 @@
 内訳 cause（勝てなかった、または探索に頼った局の理由）:
   loop_replay  … 証明書のループが再生できない（引きなどで選択肢が変わった）
   win_step     … 勝ち手順の途中で選択肢が合わない（分岐が外れた）
+  need_card    … 手順に要る中核の札がこの局では選択肢に無い（引けていない・別の所にある）
   fallback_lost… 外れた後に探索に切り替えたが勝ち切れなかった
   no_win_moves … 勝ち手順が未記録（ループの後は最初から探索）
   opp          … 手順どおり最後まで実行したが相手の妨害などで勝てなかった
@@ -53,6 +54,28 @@ def _core_key(keys, core: set) -> bool:
 def _noise(kind: str, keys, core: set) -> bool:
     """手順に入れない選択: 中核の札に関係しない、チャージ・メインの手（穴埋めの札のチャージ・使用。手札次第で変わる雑音）。"""
     return kind in ("charge", "main") and bool(keys) and "pass" not in keys and not _core_key(keys, core)
+
+
+def _norm(key: str, core: set, idset: set) -> tuple:
+    """選択肢の key を役割で表す: 中核の札はそのまま、それ以外の札（穴埋め・デッキの他の札）は役割 "*"。
+    key は ":" と "," で区切った部品の並びで、札の ID にあたる部品だけを置き換える。"""
+    return tuple(t if (t not in idset or t in core) else "*" for t in key.replace(",", ":").split(":"))
+
+
+def pick(want: list, have: list, core: set, idset: set) -> list | None:
+    """台本の手 want（key の列）を今の選択肢 have に当てはめた選択肢の位置。まず同じ key、無ければ役割が同じ選択肢
+    （中核の札は同じ札、それ以外は役割 "*" の別の札でよい）。1つでも当てはまらなければ None。"""
+    used, out = set(), []
+    for w in want:
+        j = next((j for j, h in enumerate(have) if h == w and j not in used), None)
+        if j is None:
+            nw = _norm(w, core, idset)
+            j = next((j for j, h in enumerate(have) if j not in used and _norm(h, core, idset) == nw), None)
+        if j is None:
+            return None
+        used.add(j)
+        out.append(j)
+    return out
 
 
 def tail_cycle(moves: list, max_period: int = 8) -> list | None:
@@ -139,15 +162,18 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
         out.update(cause="no_win_moves")
     else:
         scripts = [list(x) for x in win_moves] if win_moves and isinstance(win_moves[0][0], list) else [list(win_moves)]
-        ptr, core = [0] * len(scripts), _core_ids(ls)
+        ptr, core, idset = [0] * len(scripts), _core_ids(ls), set(rules.cards)
 
         def match(t: int, d, have):
             """台本 t の次の取れる手（先の WINDOW 手まで）の位置。周の途中で尽きたら周を足す。"""
             sc = scripts[t]
             if ptr[t] >= len(sc) and (cyc := tail_cycle(sc)):
                 sc.extend(cyc)
-            return next((j for j in range(ptr[t], min(ptr[t] + WINDOW, len(sc)))
-                         if sc[j][0] == d["kind"] and all(w in have for w in sc[j][1])), None)
+            rng = range(ptr[t], min(ptr[t] + WINDOW, len(sc)))
+            exact = next((j for j in rng if sc[j][0] == d["kind"] and all(w in have for w in sc[j][1])), None)   # 同じ key を優先
+            if exact is not None:
+                return exact
+            return next((j for j in rng if sc[j][0] == d["kind"] and pick(sc[j][1], have, core, idset) is not None), None)   # 無ければ役割が同じ手
         while True:
             d = cur.advance()
             if d is None or cur.s.result:
@@ -175,13 +201,18 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
                 why = "手順の終わり" if all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) else "取れる手が無い"
-                out.update(cause="win_step", miss={"phase": "win", "step": min(ptr), "why": why, "have": [d["kind"], have[:8]],
+                nxt = [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])]
+                need = {tok for st in nxt for w in st[1] for tok in w.replace(",", ":").split(":") if tok in core}
+                avail = {tok for h in have for tok in h.replace(",", ":").split(":")}
+                if need - avail:
+                    why = "引きで必要な中核の札が無い: " + ",".join(sorted(need - avail))   # 手順の分岐ではなく、この局では引けていない資源
+                out.update(cause="need_card" if need - avail else "win_step", miss={"phase": "win", "step": min(ptr), "why": why, "have": [d["kind"], have[:8]],
                                                    "want": [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])][:2]})
                 break
             _, t0, j0 = min(cands)
             kind, want = scripts[t0][j0]
             try:
-                cur.answer_by_keys(list(want))
+                cur.answer(pick(want, have, core, idset))
             except IllegalAnswer:   # 同じ key の選択肢の数が足りない（重複札の選び方）。取れない手として分岐の外れに数える
                 out.update(cause="win_step", miss={"phase": "win", "step": j0, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
                 break
@@ -189,7 +220,8 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 out.setdefault("skipped", []).extend(scripts[t0][ptr[t0]:j0])   # 台本の飛ばした手（その局では取れなかった）
             out["script"] = t0
             for t in range(len(scripts)):   # 同じ手を持つ台本は、その手の次へ進める
-                jt = next((q for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t]))) if scripts[t][q] == [kind, want]), None)
+                jt = next((q for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t])))
+                           if scripts[t][q][0] == kind and [_norm(w, core, idset) for w in scripts[t][q][1]] == [_norm(w, core, idset) for w in want]), None)
                 if jt is not None:
                     ptr[t] = jt + 1
             if own_turn(cur, 0) > max_turn:

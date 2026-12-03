@@ -13,3 +13,11 @@ def test_tail_cycle_detects_repeated_lap():
     lap = [["main", ["play:a"]], ["choose_mode", ["mode:1"]]]
     assert X.tail_cycle([["charge", ["c"]]] + lap * 3) == lap
     assert X.tail_cycle([["charge", ["c"]]] + lap) is None   # 1周だけは周と見なさない
+
+
+def test_pick_matches_by_role():
+    core, ids = {"c1"}, {"c1", "f1", "f2", "f3"}
+    assert X.pick(["hand:f1:0"], ["hand:f2:0", "hand:c1:0"], core, ids) == [0]          # 穴埋めどうしは役割が同じ
+    assert X.pick(["hand:c1:0"], ["hand:f2:0", "hand:c1:0"], core, ids) == [1]          # 中核の札は同じ札だけ
+    assert X.pick(["hand:c1:0"], ["hand:f2:0"], core, ids) is None
+    assert X.pick(["mana:f1,f2"], ["mana:f2,f3", "pass"], core, ids) == [0]
