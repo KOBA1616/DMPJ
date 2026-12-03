@@ -104,3 +104,25 @@ def make_value_fn(deck, *, portfolio=None, weights: Weights | None = None, scale
         return v + scale * add
     value.routes = routes
     return value
+
+
+def route_want(routes):
+    """メインフェイズで先に使う札の定義IDの集合を返す関数: いちばん進んだ経路の、最初の未達の段が要る札のうち、まだ足りないもの。
+    経路が無ければ空（従来の並び）。search.turn.ROUTE_WANT に差す。"""
+    def want(eng, me: int) -> set:
+        if not routes:
+            return set()
+        best = max(routes, key=lambda r: route_goal.reached(eng, r.stages, me))
+        k = route_goal.reached(eng, best.stages, me)
+        if k >= len(best.stages):
+            return set()
+        out = set()
+        for st in best.stages[k:k + 2]:   # 次の2段のうち、場に出す札(zone=bz)で、まだ場に無いもの
+            for p in st.preds:
+                nm = p.get("match", {}).get("name")
+                if nm is None or p.get("owner", 0) != 0 or p.get("zone") != "bz" or route_goal.holds(eng, p, me):
+                    continue
+                out.add(nm)
+        rules = eng.rules
+        return {d for d in rules.cards if d in out or rules.cards[d].id in out}
+    return want
