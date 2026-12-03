@@ -478749,3 +478749,571 @@ cards:
     review: pending
     aliases:
     - dmex15-b011
+- id: dm22ex1-071
+  name: 神豚 ブータンPOP
+  types:
+  - creature
+  - exile_creature
+  civs: []
+  cost: 4
+  power: 4000
+  races:
+  - アウトレイジMAX
+  - オラクル
+  mana: 1
+  text: 'このクリーチャーが攻撃する時、自分の山札の上から３枚を見てもよい。そうしたら、そのうちの１枚を自分の手札に加え、残りを墓地に置く。
+
+    ドロン・ゴー：このクリーチャーが破壊された時、名前に《神豚》とあるエグザイル・クリーチャーを１体、自分の手札から出してもよい。
+
+    自分の他の、名前に《神》（ルビ：シェン）とあるエグザイル・クリーチャーを出すことはできない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 3
+          look: true
+          count: all
+        as: pile
+      - op: choose
+        select:
+          ref: pile
+          zone: deck
+          count: 1
+        as: pick
+      - op: move
+        select:
+          ref: pick
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          count: all
+        to: graveyard
+        reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            name_has: 神豚
+            types:
+            - exile_creature
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dm22ex1-071
+    review: pending
+    aliases:
+    - dmr11-020
+    - dmr11-020m
+    - dmx25-035
+    - promoy12-053
+- id: dm24ex3-rp2tr05
+  name: 灼熱連鎖 テスタ・ロッサ
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - fire
+  cost: 7
+  power: 6000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: 'W・ブレイカー
+
+    灼熱ドロン・ゴー：名前に《テスタ・ロッサ》とある自分のクリーチャーが破壊された時、このクリーチャーを自分の手札から出してもよい。そうしたら、自分の山札の上から５枚を墓地に置き、その後、その中から名前に《テスタ・ロッサ》とあるエグザイルではないクリーチャーをすべて出す。それらに「スピードアタッカー」を与える。自分のターンの終わりにそれらを好きな順序で山札の下に置く。
+
+    自分の他の、名前に《テスタ・ロッサ》とあるエグザイル・クリーチャーを出すことはできない。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: テスタ・ロッサ
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 5
+          count: all
+        as: milled
+      - op: move
+        select:
+          ref: milled
+          count: all
+        to: graveyard
+        reason: put
+        as: milled
+      - op: move
+        select:
+          ref: milled
+          filter:
+            types:
+            - creature
+            not_types:
+            - exile_creature
+            name_has: テスタ・ロッサ
+          count: all
+        to: bz
+        reason: put
+        as: put_out
+      - op: modify
+        select:
+          ref: put_out
+        mod:
+          grant:
+          - speed_attacker
+        duration: until_next_own_turn_end
+      - op: delayed_trigger
+        when:
+          event: turn_end
+          player: you
+        duration: until_next_own_turn_end
+        effect:
+        - op: move
+          select:
+            ref: put_out
+          to: deck
+          reason: put
+          position: bottom
+          order: choose
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: テスタ・ロッサ
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: テスタ・ロッサ
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: テスタ・ロッサ
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: テスタ・ロッサ
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: テスタ・ロッサ
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dm24ex3-rp2tr05
+    review: pending
+    aliases:
+    - dm24rp2-tr05
+    - dmex16-008
+    - dmr11-s05
+- id: dm26rp2-td001
+  name: 神聖牙 UK パンク
+  types:
+  - creature
+  - exile_creature
+  civs: []
+  cost: 11
+  power: 14000
+  races:
+  - アウトレイジMAX
+  - オラクリオン
+  mana: 1
+  text: 'このクリーチャーが召喚または「ドロン・ゴー」によって出た時、コスト７以下の、オラクルとアウトレイジとデスパペットをすべて、自分の墓地から出す。
+
+    T・ブレイカー
+
+    ドロン・ゴー：このクリーチャーが破壊された時、名前に《神》とあるエグザイル・クリーチャーを１体、自分の手札から出してもよい。
+
+    自分は他の、名前に《神》とあるエグザイル・クリーチャーを出せない。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - オラクル
+          - アウトレイジ
+          - デスパペット
+          cost_le: 7
+        count: all
+      to: bz
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      subject: self
+      reason: put
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - オラクル
+          - アウトレイジ
+          - デスパペット
+          cost_le: 7
+        count: all
+      to: bz
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            name_has: 神
+            types:
+            - exile_creature
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 神
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dm26rp2-td001
+    review: pending
+    aliases:
+    - dmr11-v01
