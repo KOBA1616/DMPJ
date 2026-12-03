@@ -79,7 +79,7 @@ def pick_policy(cfg: dict, seed: int) -> str:
 
 def play_game_watched(rules, deck, opp, seed: int, policy: str, w: LW.GameWatcher, cfg: dict) -> dict | None:
     """方策を閉じ込める1か所（差し替え口）。戻り: 終局の result。"""
-    from ..engine.core import Engine
+    from ..engine import Engine
     eng = Engine.new_game(rules, [deck, opp], seed, 0)
     if policy == "random":
         rng = random.Random(seed)

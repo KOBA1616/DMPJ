@@ -275,6 +275,22 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
+        seen_cm = set()   # 自分のマナゾーンから通常コストで唱える（第470弾）: 自身の mana_cast
+        for cid in self.zlist("mana", p):
+            dn = self.s.cards[cid].defn
+            if dn in seen_cm:
+                continue
+            d = self.cdef(cid)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                if "spell" not in f.types or not f.mana_cast or not self.permits(cid, "cast"):
+                    continue
+                if self._mana_choices(cid, p, fi, limit=1):
+                    seen_cm.add(dn)
+                    opt = {"key": f"play:{dn}:mcast" if fi is None else f"play:{dn}:{fi}:mcast",
+                           "cid": cid, "name": f.name, "mana_cast": True}
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
         seen_n = set()   # 輪廻∞（第267弾）: バトルゾーンにある自分のツインパクト・クリーチャーの呪文側を、置いたまま通常コストで唱える
         for cid in self.bz_tops(p):
             dn = self.s.cards[cid].defn
@@ -1215,6 +1231,8 @@ def st_main(eng, t):                                    # 504
             task["cost_civs"] = fd.recycle.get("civs", fd.civs)
         if o.get("grave_cast"):   # 墓地から通常コストで唱える（第226弾）: コストは通常どおり計算する
             task["grave_cast"] = True
+        if o.get("mana_cast"):   # 自分のマナゾーンから通常コストで唱える（第470弾）: コストは通常どおり計算する
+            task["mana_cast"] = True
         if o.get("rinne"):   # 輪廻∞（第267弾）: 呪文側をバトルゾーンに置いたまま唱える
             task["rinne"] = True
         if o.get("bakutan"):   # マナ爆誕（第191弾）: マナゾーンから固定コストで召喚する（支払い規約は recycle と同じ）
@@ -1930,6 +1948,9 @@ def h_play(eng, t):
             t["resolve_position"] = "bottom"
             if t.get("once_src") is not None:   # 許可の回数制限（ターン1回）を使い切る
                 s.turn_counters[f"cast_once:{t['once_src']}"] = True
+        if t.get("mana_cast") and d.mana_cast_bottom:   # マナゾーンから唱えた呪文（第470弾）: 唱えた後は墓地に置くかわりに山札の一番下へ（面の宣言がある時だけ）
+            t["resolve_to"] = "deck"
+            t["resolve_position"] = "bottom"
         env = {"you": p, "self": ref, "vars": {}}
         if t.get("launcher"):
             env["vars"]["launcher"] = [list(r) for r in t["launcher"]]   # ランチャーEでタップしたクリーチャー（第233弾）
