@@ -486788,6 +486788,118 @@ cards:
       の require attack、duration は until_next_opp_turn_end）で表現。ハンティングはキーワード hunting
       の確立形。
 
+- id: dm26ex4-cho018
+  name: 戦国接続 ギャラクテスト・シデンシーザー
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - ディスペクター
+  - ナイト
+  - サムライ
+  mana: 1
+  keywords:
+  - ex_life
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone:
+        - graveyard
+        - mana
+        owner: you
+        count: 3
+        up_to: true
+      to: hand
+      reason: return
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - ディスタス
+        - ディスペクター
+    mod:
+      cost: -2
+      cost_min: 0
+  text: 'EXライフ
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、カードを３枚まで、自分の墓地またはマナゾーンから手札に戻す。
+
+    自分の、ディスタス・クリーチャーとディスペクター・クリーチャーの召喚コストを２少なくする。ただしコストは０以下にならない。'
+  source:
+    official: dm26ex4-cho018
+    review: pending
+    notes: 第547弾。multi_zone_selection は selector の zone 配列指定の確立形で表現。コスト軽減は cost mod
+      の整数形。
+    aliases:
+    - dmrp20-s09
+- id: dm26ex3-008
+  name: ジュラ子・リューバー＜LOVEですわ＞
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 10
+  power: 13000
+  races:
+  - アーマード・ドラゴン
+  - アオハル組
+  mana: 1
+  keywords:
+  - g_strike
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone:
+        - bz
+        - mana
+        owner: opp
+        chooser: opp
+        filter:
+          face_up: true
+        count: 3
+      to: graveyard
+      reason: put
+  text: '{GS} G・ストライク
+
+    スピードアタッカー
+
+    T・ブレイカー
+
+    このクリーチャーが攻撃する時、相手はバトルゾーンまたはマナゾーンにある自身の表向きのカードを合計３枚選び、墓地に置く。'
+  source:
+    official: dm26ex3-008
+    review: pending
+    notes: '第547弾。multi_zone_selection は selector の zone 配列指定の確立形で表現。相手の選択は chooser:
+      opp。'
+    aliases:
+    - dm26ex3-sec003
+    - dm26ex3-sec003cho
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

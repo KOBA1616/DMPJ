@@ -9965,3 +9965,26 @@ T1444: 闇・コスト4・パワー3000・種族 ダークロード/ハンター
 ### 再変換ラウンド580: conditional_require_attack（第546弾）— 結果（新規登録1件・家族は残置1件）
 
 新規登録1件: dmr01-025 催眠鎌カマン・カマーン。回答は ~/workspace/DMPJ-work/answers/round580.yaml に保存。対象行は reason キーの無い古い形式で reopen の対象にならなかったため、reopen なしで直接 submit（submit は登録分を rejects から pop する。直列1回で合格・警告なし）。登録形は提出形と完全一致（partial の無い行のため）。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。dmr05-042 は見送りのため rejects に残置し、**conditional_require_attack は残置1件（dmr05-042）として未解消**。照合: converted **10,601 → 10,602** / rejects **1,697 → 1,696**。テスト: cards 側は第546弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と別 invocation）。cards 実挙動では、実カードのカマン・カマーンが出た時に実カード dm24ex3-tf44（相手）を選んで require を付け、次の相手のターンに実際に攻撃が強制されることを確認。本弾はエンジン変更なし。次の番号: パイロット547 / ラウンド581 / プロト T1447。次の PR 閾値（converted 10,613件）まで残り11件。
+
+## 第547弾: multi_zone_selection（複数ゾーンにまたがる選択）— zone 配列指定の確立形で解消
+
+rejects の pure 2件（dm26ex4-cho018 戦国接続 ギャラクテスト・シデンシーザー／dm26ex3-008 ジュラ子・リューバー＜LOVEですわ＞）は複数ゾーンにまたがる選択が gap とされていたが、selector の zone は配列指定が正式にサポートされていた（defs の selector 検証が配列を許し、selectors.zones_of が名前／配列／any を処理。「複数ゾーン指定の from_top」等の処理も既存）。新規語彙・エンジン変更なし:
+
+- dm26ex4-cho018: CIP「カードを３枚まで、自分の墓地またはマナゾーンから手札に戻す」= op move {select: {zone: [graveyard, mana], owner: you, count: 3, up_to: true}, to: hand, reason: return}。常在「自分の、ディスタス・クリーチャーとディスペクター・クリーチャーの召喚コストを２少なくする。ただしコストは０以下にならない」= static {affects: {zone: hand, owner: you, filter: {types: [creature], races: [ディスタス, ディスペクター]}}, mod: {cost: -2, cost_min: 0}}（他者のコスト軽減の affects は対象のゾーン＝ hand が確立形）。
+- dm26ex3-008: 攻撃時「相手はバトルゾーンまたはマナゾーンにある自身の表向きのカードを合計３枚選び、墓地に置く」= op move {select: {zone: [bz, mana], owner: opp, chooser: opp, filter: {face_up: true}, count: 3}, to: graveyard, reason: put}。
+
+### 設計（proto T1447 = シデンシーザー型 / T1448 = ジュラ子型 / T1449・T1450 = 種族判別役）
+
+T1447 は実カードと同形（EXライフ・W・ブレイカーのキーワード込み）。T1449（ディスタス）／T1450（ディスペクター）はコスト軽減の対象判別役。
+
+### テスト（tests/test_vocab_pilot547.py、4件）
+
+骨格照合＋parse（T1447–T1450）／ CIP で墓地2枚＋マナ1枚の合計3枚を手札に戻せる／ 在場でディスタスとディスペクターの pay_cost が2下がり対象外は不変／ ジュラ子型の攻撃時に相手が bz とマナから合計3枚選んで墓地に置く。
+
+### 再変換ラウンド581: multi_zone_selection（第547弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm26ex4-cho018 戦国接続 ギャラクテスト・シデンシーザー／dm26ex3-008 ジュラ子・リューバー＜LOVEですわ＞。回答は ~/workspace/DMPJ-work/answers/round581.yaml に保存し、reopen で rejects から外してから submit（直列1回で2件とも合格・警告なし）。登録形は提出形と一致（text は公式全文の単一改行形）。alias: dm26ex4-cho018 に dmrp20-s09、dm26ex3-008 に dm26ex3-sec003／dm26ex3-sec003cho が自動付与（いずれも同名別刷りで独立 rejects 行は無し）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,602 → 10,604** / rejects **1,696 → 1,694**。**multi_zone_selection は解消**。テスト: cards 側は第547弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（proto 側と別 invocation）。cards 実挙動では、実カードのシデンシーザーの CIP で墓地の実カード2枚とマナの1枚を手札に戻せること、実カードのジュラ子の攻撃時に相手が bz とマナから合計3枚を選んで墓地に置くことを確認。本弾はエンジン変更なし。次の番号: パイロット548 / ラウンド582 / プロト T1451。次の PR 閾値（converted 10,613件）まで残り9件。
+
+### dual_zone_cost_reduction（pure 2）— 本バッチでは見送り（精査記録）
+
+dm24ex2-001 切札勝舞&ボルメテウス と dm25ex2-003 王道の弾丸 ジョリー・ザ・ジョニー。コスト軽減の中核は、cost mod が {amount, count} の単一ゾーン仕様のため、ゾーンごとに率が違う前者は2つの static への分割、2ゾーン合算の後者は bz 分とマナ分の2 static 分割が前提になる（合算の意味論の検証が要る）。さらに両件とも付随条項が重い: 前者は「自分のシールドゾーンから手札に加えるドラゴンすべてに『S・トリガー』を与える」（常在型の allow 付与がシールド側の chars に届くかの検証が要る）と攻撃時のシールド化＋自シールドブレイク、後者は canonical が同名の dm24bd2-001 側にあり（dm25ex2-003 は canonical_rows から外れるため alias 畳み込みの流れになる）、「出たターン、相手プレイヤーを攻撃できる」と CIP の文明選択＋文明指定の呪文キャスト deny が同居する。単一パイロットで安全に完遂できる範囲を超えるため本バッチでは見送り、次回以降に分割して扱う。
