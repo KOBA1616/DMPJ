@@ -138,7 +138,16 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
     elif win_moves is None:
         out.update(cause="no_win_moves")
     else:
-        i, core = 0, _core_ids(ls)
+        scripts = [list(x) for x in win_moves] if win_moves and isinstance(win_moves[0][0], list) else [list(win_moves)]
+        ptr, core = [0] * len(scripts), _core_ids(ls)
+
+        def match(t: int, d, have):
+            """台本 t の次の取れる手（先の WINDOW 手まで）の位置。周の途中で尽きたら周を足す。"""
+            sc = scripts[t]
+            if ptr[t] >= len(sc) and (cyc := tail_cycle(sc)):
+                sc.extend(cyc)
+            return next((j for j in range(ptr[t], min(ptr[t] + WINDOW, len(sc)))
+                         if sc[j][0] == d["kind"] and all(w in have for w in sc[j][1])), None)
         while True:
             d = cur.advance()
             if d is None or cur.s.result:
@@ -146,47 +155,43 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             if d["player"] != 0:
                 cur.answer(opp_pol(cur, d))
                 continue
-            if i >= len(win_moves) and (cyc := tail_cycle(win_moves)):
-                win_moves = list(win_moves) + cyc   # 周の数は局ごとに違うので、尽きたら周を足す（結果が出るか、取れなくなるまで）
-            if i >= len(win_moves):
-                out.update(cause="opp" if False else "win_step", miss={"phase": "win", "step": i, "why": "手順の終わり", "kind": d["kind"]})
-                break
             have = [o["key"] for o in d["options"]]
-            # 手順は厳密な列でなく「順番つきの台本」: 今の選択肢で取れる最初の手を、先の WINDOW 手まで探して取る。
-            # 取れる手が無く、チャージなら穴埋めの札を置く（台本は進めない）。それも無ければ分岐が外れたとして記録する。
-            j = next((j for j in range(i, min(i + WINDOW, len(win_moves)))
-                      if win_moves[j][0] == d["kind"] and all(w in have for w in win_moves[j][1])), None)
-            if j is None:
+            # 台本の組: 今の選択肢で取れる手が最も手前にある台本の手を取り、同じ手を持つ台本は進める（引きで分岐する手順に対応）
+            cands = [(j - ptr[t], t, j) for t in range(len(scripts)) if (j := match(t, d, have)) is not None]
+            if not cands:
                 if d["kind"] == "charge":
                     filler = next((q for q, k in enumerate(have) if k != "pass" and not _core_key([k], core)), have.index("pass") if "pass" in have else 0)
                     cur.answer([filler])
                     continue
                 if d["kind"] == "choose_cards":
                     # 札を選ぶ手: 台本の札が今は無い時、同じ枚数を「台本の札があればそれ、無ければ先頭から」選ぶ（近似。approx に数える）
-                    q = next((q for q in range(i, min(i + WINDOW, len(win_moves))) if win_moves[q][0] == "choose_cards"), None)
-                    want = win_moves[q][1] if q is not None else []
+                    want = next((sc[q][1] for t, sc in enumerate(scripts) for q in range(ptr[t], min(ptr[t] + WINDOW, len(sc))) if sc[q][0] == "choose_cards"), [])
                     n = max(d["min"], min(d["max"], len(want) or d["min"]))
                     order = [x for x, k in enumerate(have) if k in want] + [x for x, k in enumerate(have) if k not in want]
                     cur.answer(order[:n])
                     out["approx"] = out.get("approx", 0) + 1
-                    if q is not None:
-                        i = q + 1
                     continue
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
-                out.update(cause="win_step", miss={"phase": "win", "step": i, "want": win_moves[i] if i < len(win_moves) else None, "have": [d["kind"], have[:8]]})
+                why = "手順の終わり" if all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) else "取れる手が無い"
+                out.update(cause="win_step", miss={"phase": "win", "step": min(ptr), "why": why, "have": [d["kind"], have[:8]],
+                                                   "want": [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])][:2]})
                 break
-            kind, want = win_moves[j]
-            if j > i:
-                out.setdefault('skipped', []).extend(win_moves[i:j])   # 台本の飛ばした手（その局では取れなかった）
-            i = j
+            _, t0, j0 = min(cands)
+            kind, want = scripts[t0][j0]
             try:
                 cur.answer_by_keys(list(want))
             except IllegalAnswer:   # 同じ key の選択肢の数が足りない（重複札の選び方）。取れない手として分岐の外れに数える
-                out.update(cause="win_step", miss={"phase": "win", "step": j, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
+                out.update(cause="win_step", miss={"phase": "win", "step": j0, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
                 break
-            i += 1
+            if j0 > ptr[t0]:
+                out.setdefault("skipped", []).extend(scripts[t0][ptr[t0]:j0])   # 台本の飛ばした手（その局では取れなかった）
+            out["script"] = t0
+            for t in range(len(scripts)):   # 同じ手を持つ台本は、その手の次へ進める
+                jt = next((q for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t]))) if scripts[t][q] == [kind, want]), None)
+                if jt is not None:
+                    ptr[t] = jt + 1
             if own_turn(cur, 0) > max_turn:
                 break
     r = cur.s.result or {}
@@ -208,23 +213,26 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
 
 
 def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
-                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False) -> dict:
-    """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で最初に勝てた局）から記録する。
+                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1) -> dict:
+    """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で勝てた局から n_scripts 本）から記録する。台本を複数にする組（ライブラリ）は、今の単純な合流では改善しなかった（saga・ジャシン帝で測定、2026-12-03）ので既定は1本。
     戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
     ls = entry_ls or le.load(name)
     cert = cert or find_certificate(rules, ls)
     if cert is None:
         return {"entry": name, "error": "ループが見つからない（証明書なし）", "rate": 0.0}
-    win_moves, ref = None, None
-    for s in ref_seeds:
-        win_moves = record_win_moves(rules, ls, cert, s, max_turn=max_turn, budget=budget, opp_level=opp_level)
-        if win_moves:
-            ref = s
-            break
+    win_moves, ref = [], []
+    for s in ref_seeds:   # 基準の局ごとに台本を記録し、台本の組（ライブラリ）にする。勝てなかった局は入れない
+        w = record_win_moves(rules, ls, cert, s, max_turn=max_turn, budget=budget, opp_level=opp_level)
+        if w:
+            win_moves.append(w)
+            ref.append(s)
+            if len(win_moves) >= n_scripts:
+                break
+    win_moves = win_moves or None
     seeds = list(seeds)
     rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback) for s in seeds]
     n = len(rows) or 1
-    return {"entry": name, "ref_seed": ref, "win_steps": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
+    return {"entry": name, "ref_seeds": ref, "scripts": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
             "rate": round(sum(r["procedural"] for r in rows) / n, 4),
             "rate_exact": round(sum(r["procedural"] and not r.get("approx") for r in rows) / n, 4),   # 札の選び直し（approx）なしで勝った割合 "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
             "win_turns": dict(sorted(Counter(r["win_turn"] for r in rows if r["win"]).items())),
