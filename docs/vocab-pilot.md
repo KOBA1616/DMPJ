@@ -9810,3 +9810,24 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（
 ### 再変換ラウンド573: no_untap_next_without_tap（第539弾）— 結果（新規登録2件・家族解消）
 
 新規登録2件: dm23bd5-013 龍装の調べ 初不 / ホーリー・スパーク / dm23rp4x-040 ルベル・ゴル・ゲルス。提出形は tests/test_vocab_pilot539_cards.py の FORM_SHOHATSU / FORM_RUBEL。回答は ~/workspace/DMPJ-work/answers/round573.yaml に保存し、submit は直列1回で両件合格・警告なし。登録形は提出形と完全一致（能力数: 初不のクリーチャー面2・呪文面1、ルベル2、重複なし）。alias は自動付与（dm23bd5-013 ← dmbd14-008 / dmrp06-s02、dm23rp4x-040 ← dm23rp4-040。いずれも独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。なお rejects の2行は reason 欄が無いため reopen の対象外で、submit の登録成功時の除去で外れた。照合: converted **10,592 → 10,594**（`^-` 行数で実測）/ rejects **1,706 → 1,704**（除去された行は対象2件のみ）。**no_untap_next_without_tap は解消**。センサス（rejects 1,704件）: pure 1,558件 / multi 128件 / 空 gaps 18件。テスト: 第539弾本体 7 passed、cards 側は第539弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第291弾＋第312弾＋rust_schema_sync＋file_schemas 17 passed（混在させない別 invocation）。エンジン変更は op freeze の追加（opvocab／ops／card.schema.json の3点セット）。次の番号: パイロット540 / ラウンド574 / プロト T1434。次の PR 閾値（converted 10,613件）まで残り19件。
+
+## 第540弾: same_name_bounce（選んだクリーチャーと同じ名前をすべて戻す）— ドリフト解消
+
+rejects の gap `same_name_bounce` は純粋1件（dmrp04m-048 蓄積された魔力の渦）。精査の結果、不足は機構ではなく語彙名のドリフトだった: 「クリーチャーを1体選ぶ。そのクリーチャーと、同じ名前を持つ他のクリーチャーをすべて、バトルゾーンから持ち主の手札に戻す」は、第140弾の name_of 式と bounce の組み合わせで表せる。ただし登録済みの同型カード連弾スパイラル（dmr09-055）の登録形には2点の実害ある不整合が残っていた: (1) filter の name 値が `{ref: first}` で、実行時の式評価（selectors.eval_expr）が `bad expr` で落ちる（正形は `{name_of: {ref: first}}`）、(2) select に owner の指定が無く既定の you になるため、相手の同名クリーチャーが対象から漏れる。本弾の形では owner: any を両段に明示し、name は name_of 形にした。**dmr09-055 の登録形は要是正候補として申し送る**（本弾では触らない）。
+
+### 設計（proto T1434 = 蓄積された魔力の渦型）
+
+水の呪文・コスト4・S・トリガー。spell は2段: (1) bounce {select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}, as: first} で1体選んで戻し束縛、(2) bounce {select: {zone: bz, owner: any, filter: {types: [creature], name: {name_of: {ref: first}}}, count: all} で同名の残りすべてを持ち主の手札へ。エンジン変更・新語彙なし。
+
+### テスト（tests/test_vocab_pilot540.py、5件）
+
+骨格照合（proto の実物 == FORM_UZU、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（未知フィルタキー・未知 op）/ 実挙動1件: 両軍に同名 T001 と異名を置き、渦を唱えて T001 を選ぶと両軍の T001 がそれぞれ持ち主の手札に戻り、異名だけが場に残り、唱えた渦は墓地へ行く。
+
+### 再変換ラウンド574: same_name_bounce（第540弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp04m-048 蓄積された魔力の渦。提出形は tests/test_vocab_pilot540_cards.py の FORM_UZU。回答は ~/workspace/DMPJ-work/answers/round574.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致、alias の自動付与なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,594 → 10,595** / rejects **1,704 → 1,703**。**same_name_bounce は解消**。センサス（rejects 1,703件）: pure 1,557件 / multi 128件 / 空 gaps 18件。テスト: 第540弾本体 5 passed、cards 側は第540弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）。エンジン変更なし。申し送り: 連弾スパイラル（dmr09-055）の登録形は (1) filter name 値が `{ref: first}` で実行時に bad expr、(2) owner 未指定で相手の同名が漏れる、の2点で実害があるため要是正候補（第540弾の形が正形）。次の番号: パイロット541 / ラウンド575 / プロト T1435。次の PR 閾値（converted 10,613件）まで残り18件。
+
+### ラウンド575への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチで評価して見送った候補: victory_trait（pure 2。ビクトリー特性はカードデータにもエンジンにも表現が無く、特性フィールドの新設＋データ規模の同定が要る＝rarity_filter と同型の保留）/ attack_payment（攻撃宣言時の支払い機構が無く、require は攻撃強制の意味で別物。第450〜471弾・第472弾の見送り記録とも一致）/ ignore_cannot_attack_abilities・ignore_restriction_effects・override_cannot_attack_restrictions（いずれも deny（制限効果）の取消し機構が permits 層に無く、mod ignore は能力種別の無視で別物。対象範囲も効果／能力・自軍常在／ターン付与で3家族ばらばら）/ battle_conditional_power（pure 2。dmrp17-084 は evolve_base 誘発＋重ね先へのバトル中パワー付与で event.top 参照と power_when の攻撃／ブロック両対応の検証が要り、dm22rp1-sp4 はバトル開始誘発（event: battle は battle_substitute 置換専用で誘発収集に届かない）＋バトル相手への during 系付与で、2件の機構が別）/ cannot_be_tapped_by_opponent（pure 1。deny の action に be_tapped が無く、op tap 側に permits 照合も無いため原因帰属つきのエンジン変更が要る）/ shield_face_up_spell（pure 2。唱えた後の行き先置換＋表向きシールドからの誘発で、行き先置換の機構確認が先）。
+- 本バッチの教訓: (1) 既存の登録形を「確立形」と決めつけず、実行時の式評価まで通るか実挙動で確かめること（dmr09-055 の `{name: {ref:}}` は parse を通るが実行時に落ちた）。(2) select の owner 既定は you ——「バトルゾーンにある〜すべて」系は owner: any の明示が要る。(3) 同名参照の正形は filter {name: {name_of: {ref: <束縛>}}}（第140弾・第282弾）。
