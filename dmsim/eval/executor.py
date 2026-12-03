@@ -54,6 +54,15 @@ def _noise(kind: str, keys, core: set) -> bool:
     return kind in ("charge", "main") and bool(keys) and "pass" not in keys and not _core_key(keys, core)
 
 
+def tail_cycle(moves: list, max_period: int = 8) -> list | None:
+    """台本の末尾が同じ手の繰り返し（ループの周）なら、その1周分を返す。回す周の数は局ごとに違う（相手の山札の枚数など）ので、
+    台本が尽きたら周を足して続けるために使う。2周以上続いていなければ None。"""
+    for p in range(1, max_period + 1):
+        if len(moves) >= 2 * p and all(moves[-1 - k] == moves[-1 - k - p] for k in range(p)):
+            return [list(m) for m in moves[-p:]]
+    return None
+
+
 def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
     """入口の局面から起点を自動で取って find_loop を回し、ループ手順 {origin, moves, laps, kind} を返す（無ければ None）。"""
     eng = le.build(rules, ls, seed)
@@ -136,6 +145,8 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             if d["player"] != 0:
                 cur.answer(opp_pol(cur, d))
                 continue
+            if i >= len(win_moves) and (cyc := tail_cycle(win_moves)):
+                win_moves = list(win_moves) + cyc   # 周の数は局ごとに違うので、尽きたら周を足す（結果が出るか、取れなくなるまで）
             if i >= len(win_moves):
                 out.update(cause="opp" if False else "win_step", miss={"phase": "win", "step": i, "why": "手順の終わり", "kind": d["kind"]})
                 break
@@ -155,6 +166,8 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 out.update(cause="win_step", miss={"phase": "win", "step": i, "want": win_moves[i] if i < len(win_moves) else None, "have": [d["kind"], have[:8]]})
                 break
             kind, want = win_moves[j]
+            if j > i:
+                out.setdefault('skipped', []).extend(win_moves[i:j])   # 台本の飛ばした手（その局では取れなかった）
             i = j
             cur.answer_by_keys(list(want))
             i += 1
