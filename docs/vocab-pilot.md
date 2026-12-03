@@ -9118,3 +9118,15 @@ gap 名 shield_force_filter と partial の注記「シールド・フォース�
 ### ラウンド544への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) filter の定義ベース述語は partner（第260弾）の同型で足せる——defs FILTER_KEYS＋bool 検証、selectors filter_match、Rust filter_ok、schema 再生成（schema の filter プロパティは FILTER_KEYS から生成される）の4点セット（第509弾）、(2) 共有オブジェクトを参照する FORM を yaml.dump するとアンカーが付き、proto.yaml 既存アンカーと衝突して読み込みが壊れる——dump 時は deepcopy＋ignore_aliases の Dumper を使うこと（第509弾で発生・復旧済み）、(3) extremal の cost 版（第508弾）と sforce（第509弾）のように「絞り込み系」の gap は小拡張で解けることが多い。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment、win_condition、name_restriction、source_restriction、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+### 第510弾の精査記録: repeat_ability（切札縫合 零災）— 見送り（エンジン中核の置換順序に依存）
+
+pure 2件家族 repeat_ability（dm26ex4-036 切札縫合 零災 / dm26ex4-sec018 は同一カードのシークレット刷りで alias）を精査した。形自体は既存語彙で組める: CIP は repeat {times: 3} × may [distribute]（distribute は登録済み《天災 デドダム》dm26rp3-sp004 と同一形）、「パワーが0以下の間破壊されず、すべてのバトルに勝つ」は static {affects: self, if: {not: {power_ge: 1}}, mod: {indestructible: true, win_all_battles: true}}（power_ge の cond 原子は非再帰の _threshold_power で評価される。第187弾の教訓どおり static の if に cmp/power_of を使わない）。proto T1379 として組んで実挙動テストまで進めたが、次のエンジン挙動に当たって見送りとした:
+
+- パワー0で場に出ると、状況起因処理（703.4c、events.py の SBA）の破壊イベントに対して EXライフの置換が先に適用され、出た直後に EXライフシールドが墓地に置かれてしまう（実測: パワー100版ではシールドが正しく作られる／EXライフ無し版では破壊されず場に残る）。実ルールでは「破壊されず」が破壊自体を防ぐため、離れる事象が発生せずシールドは消費されないはず。現行エンジンは indestructible の判定を _apply_one で「置換を経た最終的な破壊に対して」行う設計（events.py のコメント明記）であり、置換の諮問が先に走る。この順序の変更は破壊×置換全般に波及する中核変更のため、本弾の同セット変更としては扱わず、エンジン課題として切り分ける。
+- 切り分け済みの事実: 形の parse・スキーマ照合・chars（パワー0で indestructible / win_all_battles が立つ）は正常。配布（distribute）の解決も反復ごとに手札+1／マナ+1／墓地+1 で正常動作を確認済み。問題は EXライフ×パワー0×破壊されない の相互作用のみ。
+- 対応: proto T1379 の追加と tests/test_vocab_pilot510.py は取り消し済み（ツリーは clean、converted 10,545 / rejects 1,755 のまま不変）。再開条件は「SBA の破壊生成時に indestructible なクリーチャーを対象から外す」等の順序修正が別途エンジン作業として入り、関連テストが通ること。その際は本記録の形をそのまま使える（次の番号は据え置き: パイロット510 / ラウンド544 / プロト T1379）。
+
+### ラウンド544への申し送り（追補）
+
+- 次候補は引き続き未精査の pure 2件家族から個別精査して選ぶ。repeat_ability は上記のエンジン課題が解けるまで触らないこと。
