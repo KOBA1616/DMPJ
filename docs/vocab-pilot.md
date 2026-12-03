@@ -9119,7 +9119,7 @@ gap 名 shield_force_filter と partial の注記「シールド・フォース�
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) filter の定義ベース述語は partner（第260弾）の同型で足せる——defs FILTER_KEYS＋bool 検証、selectors filter_match、Rust filter_ok、schema 再生成（schema の filter プロパティは FILTER_KEYS から生成される）の4点セット（第509弾）、(2) 共有オブジェクトを参照する FORM を yaml.dump するとアンカーが付き、proto.yaml 既存アンカーと衝突して読み込みが壊れる——dump 時は deepcopy＋ignore_aliases の Dumper を使うこと（第509弾で発生・復旧済み）、(3) extremal の cost 版（第508弾）と sforce（第509弾）のように「絞り込み系」の gap は小拡張で解けることが多い。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment、win_condition、name_restriction、source_restriction、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
 
-### 第510弾の精査記録: repeat_ability（切札縫合 零災）— 見送り（エンジン中核の置換順序に依存）
+### 第510弾精査記録（repeat_ability・見送り）: 切札縫合 零災 — エンジン中核の置換順序に依存（※第510弾の本登録は once_per_turn_free_summon_permission。下記の「第510弾」節を参照）
 
 pure 2件家族 repeat_ability（dm26ex4-036 切札縫合 零災 / dm26ex4-sec018 は同一カードのシークレット刷りで alias）を精査した。形自体は既存語彙で組める: CIP は repeat {times: 3} × may [distribute]（distribute は登録済み《天災 デドダム》dm26rp3-sp004 と同一形）、「パワーが0以下の間破壊されず、すべてのバトルに勝つ」は static {affects: self, if: {not: {power_ge: 1}}, mod: {indestructible: true, win_all_battles: true}}（power_ge の cond 原子は非再帰の _threshold_power で評価される。第187弾の教訓どおり static の if に cmp/power_of を使わない）。proto T1379 として組んで実挙動テストまで進めたが、次のエンジン挙動に当たって見送りとした:
 
