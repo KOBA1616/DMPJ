@@ -21,7 +21,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "policy": "mix", "search_ratio": 0.5, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "policy": "mix", "search_ratio": 0.5, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -108,9 +108,31 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
             "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
 
 
+def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
+    """登録簿の証明書つきの入口を再生し、段1（ループ成立）が今のエンジンでも保たれているか確かめる。新規発見には数えない。
+    戻り: {id: {ok, laps, detail}}。証明書の無い項目は {skipped: "no_certificate"}。"""
+    from ..base.loopspec import LoopSpec
+    from ..eval import verify as V
+    out = {}
+    for e in registry.load(path)["entries"]:
+        cert, entry = e.get("certificate"), e.get("entry")
+        if not (cert and entry):
+            out[e["id"]] = {"skipped": "no_certificate"}
+            continue
+        try:
+            ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
+            m: dict = {}
+            ok = V._check_cert(rules, ls, cert, m)
+            out[e["id"]] = {"ok": bool(ok), "detail": m["stage1_cert"]["detail"][:40]}
+        except Exception as ex:   # 1件の失敗で止めない
+            out[e["id"]] = {"ok": False, "detail": f"{type(ex).__name__}: {ex}"}
+    return out
+
+
 def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
     """設定の全デッキを予算内で回し、記録を書く。戻り: 要約。"""
     t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
+    regression = regression_check(rules, path) if cfg.get("regression") else {}
     rows, games = [], 0
     for ref in cfg["decks"]:
         deck = load_deck(ref)
@@ -129,6 +151,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
             skipped.update(g.get("skipped", []))
             log(f"{ref} seed={seed} {g.get('result')} {g.get('stages') or g.get('error', '')}")
     summary = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "head": _head(), "games": games, "errors": sum("error" in r for r in rows),
+               "regression": regression, "regression_failed": [k for k, v in regression.items() if v.get("ok") is False],
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}

@@ -46,3 +46,10 @@ def test_search_policy_game(rules, tmp_path):
     cfg = {**AH.DEFAULTS, "policy": "search", "max_turn": 2, "budget": 30, "n_det": 2}
     g = AH.play_one(rules, deck, deck, 1, seen=set(), cfg=cfg, path=tmp_path / "n.yaml", run=lambda *a, **k: {"stage": "none"})
     assert g["policy"] == "search"
+
+
+def test_regression_check_empty(rules, tmp_path):
+    import yaml
+    p = tmp_path / "reg.yaml"
+    p.write_text(yaml.safe_dump({"entries": [{"id": "x", "name": "x"}], "rejected": []}), encoding="utf-8")
+    assert AH.regression_check(rules, p) == {"x": {"skipped": "no_certificate"}}

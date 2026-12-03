@@ -25,8 +25,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     cfg = AH.load_config(a.config, seconds=a.seconds, games_per_deck=a.games, seed=a.seed)
     s = AH.run_hunt(load_rules(), cfg)
-    print(json.dumps({k: s[k] for k in ("games", "errors", "stages", "registered", "certified", "seconds")}, ensure_ascii=False))
-    return 1 if s["errors"] else 0
+    print(json.dumps({k: s[k] for k in ("games", "errors", "stages", "registered", "certified", "regression_failed", "seconds")}, ensure_ascii=False))
+    return 1 if s["errors"] or s["regression_failed"] else 0
 
 
 if __name__ == "__main__":
