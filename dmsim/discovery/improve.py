@@ -22,7 +22,7 @@ def core_of(combo_id: str, path=registry.PATH) -> dict:
     return {c["id"]: B.COPIES for c in row["core"] if c.get("id") and c.get("part", "loop") == "loop"}
 
 
-def improve(rules, combo_id: str, *, entry: str | None = None, seeds=range(1, 21), max_steps: int = 6, route: str | None = None,
+def improve(rules, combo_id: str, *, entry: str | None = None, seeds=range(1, 25), max_steps: int = 6, route: str | None = None,
             write: bool = True, path=registry.PATH, log=None) -> dict:
     row = next(r for r in registry.load(path)["entries"] if r["id"] == combo_id)
     name = entry or registry.entry_name(row)

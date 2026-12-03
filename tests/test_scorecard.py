@@ -27,3 +27,9 @@ def test_improve_core_from_registry():
     from dmsim.discovery.improve import core_of
     c = core_of("akashic_hd2")
     assert c and set(c.values()) == {4} and "dm23ex2-009" in c
+
+
+def test_measure_deck_requires_min_games():
+    import pytest
+    with pytest.raises(ValueError):
+        S.measure_deck(None, "saga", [], range(1, 5))
