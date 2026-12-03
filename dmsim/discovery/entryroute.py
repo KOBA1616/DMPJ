@@ -308,7 +308,32 @@ def route_from_chains(rules, minimal: list[dict], pool: list[str], entry: str, *
         stages.append({"name": "鎖が墓地から出す札が墓地", "weight": 60, "all": pre(gy_pre, "graveyard")})
     if roots:
         stages.append({"name": "加えて鎖の起点が場", "weight": 150, "all": pre(gy_pre, "graveyard") + pre(roots, "bz")})
+        ace = ace_needs(rules, picked)
+        if ace:   # 起点が ACE タマシードで、攻撃時の効果で鎖が進む: 同じ文明のクリーチャー/タマシードが4つ要る（攻撃できる条件）
+            stages.append({"name": "加えて起点が攻撃できる（同じ文明のクリーチャー/タマシードが4つ）", "weight": 200,
+                           "all": pre(gy_pre, "graveyard") + pre(roots, "bz") + ace})
     stages.append({"name": "M の場の札がすべて場", "weight": 250, "all": pre(dict(bz_need), "bz")})
+    gy_need = [p for p in minimal if p.get("zone") == "graveyard" and (p.get("match") or {}).get("name")]
+    if gy_need:   # M の墓地の名前つきの札（穴埋め以外の部品）も、入口の前の段にする
+        stages.append({"name": "加えて M の墓地の部品", "weight": 280,
+                       "all": pre(dict(bz_need), "bz") + [{"zone": "graveyard", "match": {"name": p["match"]["name"]}, "n": p.get("n", 1)} for p in gy_need]})
     stages.append({"name": "入口", "weight": 300, "entry": entry})
     return {"name": f"{entry}_chain", "via": "; ".join(describe_chain(rules, c, t) for t, c in picked.items()),
             "generated": "entryroute.route_from_chains", "stages": stages}
+
+
+ACE_N = 4   # ACEタマシード（第179弾、engine.core._ace_active）: 同じ文明のクリーチャー/タマシードが4つでクリーチャーとして扱う
+
+
+def ace_needs(rules, picked: dict) -> list[dict]:
+    """鎖の起点が ACE タマシードで、その攻撃時の効果で鎖が進むなら、攻撃できる条件（同じ文明の札が場に4つ）の述語。"""
+    out = []
+    for ch in picked.values():
+        if not ch or ch[0]["trigger"] != "attack":
+            continue
+        d = rules.cards[ch[0]["src"]]
+        if "tamaseed" in (d.types or []) and any("ACE" in r for r in (d.races or [])):
+            p = {"zone": "bz", "match": {"types": ["creature", "tamaseed"], "civs": sorted(d.civs)}, "n": ACE_N}
+            if p not in out:
+                out.append(p)
+    return out
