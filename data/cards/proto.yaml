@@ -20417,3 +20417,53 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第476弾の対象型（dm26ex4-007 切札電融 ”銃銃銃“ジョランド、alias dm26ex4-sec017）。cost_reduce_per_element は新規語彙ではなくドリフト: 「自分のエレメント１つにつき１少なくする」は count {zone: bz, owner: you}（フィルタ無し＝バトルゾーンの自分のカード全て＝エレメント）で数えられ、登録済み dm26rp1-075 が「自分のコスト３以下のエレメント１つにつき」を count {zone: bz, owner: you, filter: {cost_le: 3}} で登録済み、自己軽減の形は確立 static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {...}}, cost_min: 0}}。スピードアタッカー付与は grant の確立形（種族の OR は filter の any_of＋race_has）。攻撃時の「捨てたカードの出た時能力を使う」は確立 op use_entry_abilities（登録済み dm26ex4-cho005 が同型のドロー→捨てる→use_entry_abilities を登録済み）。判別役: T718（ジョーカーズの出た時ドロー）/ T068（ジョーカーズ素体）/ T001（自然素体）/ T1033（パワー14000の判別役）。"
+
+  - id: T1305
+    name: アゲアゲ・マイコー
+    types: [creature]
+    civs: [nature]
+    cost: 3
+    power: 4000
+    races: [ジョーカーズ]
+    mana: 1
+    text: "このクリーチャーがバトルゾーンに出た時、または攻撃する時、いずれかのプレイヤーのシールドゾーンからシールドを１つ選んでもよい。そうしたら、その持ち主はそれを自身の山札の一番下に置き、その後、自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect: &shield_cycle_any
+          - op: may
+            body:
+              - {op: move, select: {zone: shield, owner: any, count: 1}, to: deck, reason: put, position: bottom, as: sh}
+              - {op: move, select: {zone: deck, owner_of: sh, from_top: 1, count: 1}, to: shield, reason: put}
+      - kind: trigger
+        when: {event: attack, subject: self}
+        effect: *shield_cycle_any
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第477弾の対象型（dmrp07-028 アゲアゲ・マイコー）。shield_manipulation は新規語彙ではなくドリフト: 「シールドを持ち主の山札の下に置き、持ち主が山札の上から新しいシールドを置く」は確立 op move の組み合わせ（select {zone: shield, owner: any} → to: deck, position: bottom、続いて select {zone: deck, owner_of: sh, from_top: 1} → to: shield）で表せる。owner_of は selector の確立キー（第○弾: 「持ち主の〜」）。判別役: T001（自然素体）。"
+
+  - id: T1306
+    name: アクア警備員 ラスト
+    types: [creature]
+    civs: [water]
+    cost: 4
+    power: 2000
+    races: [リキッド・ピープル閃, 革命軍]
+    mana: 1
+    text: "このクリーチャーがバトルゾーンに出た時、カードを１枚引く。その後、いずれかのシールドゾーンからシールドをひとつ選ぶ。そのシールドの持ち主はそれを自身の山札に加えてシャッフルする。そのターンの終わりに、そのプレイヤーは自身の山札の上から１枚を裏向きのまま、新しいシールドとしてシールドゾーンに置く。"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: draw, count: 1}
+          - {op: move, select: {zone: shield, owner: any, count: 1}, to: deck, reason: put, as: sh}
+          - {op: shuffle, player_from: sh}
+          - op: delayed_trigger
+            when: {event: turn_end}
+            effect:
+              - {op: move, select: {zone: deck, owner_of: sh, from_top: 1, count: 1}, to: shield, reason: put}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第477弾の対象型（dmr18-016 アクア警備員 ラスト）。「持ち主は山札に加えてシャッフル」は move {to: deck} ＋ shuffle {player_from: sh}（player_from は「その変数の最初のカードの持ち主の山札をシャッフルする」確立形）。「そのターンの終わりに、そのプレイヤーは新しいシールドを置く」は delayed_trigger {when: {event: turn_end}} で、捕捉した vars の sh を owner_of で参照する。判別役: T001（自然素体）。"

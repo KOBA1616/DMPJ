@@ -477665,3 +477665,192 @@ cards:
     review: pending
     aliases:
     - dm26ex4-sec017
+- id: dmrp07-028
+  name: アゲアゲ・マイコー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 4000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、または攻撃する時、いずれかのプレイヤーのシールドゾーンからシールドを１つ選んでもよい。そうしたら、その持ち主はそれを自身の山札の一番下に置き、その後、自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect: &id317
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: shield
+          owner: any
+          count: 1
+        to: deck
+        reason: put
+        position: bottom
+        as: sh
+      - op: move
+        select:
+          zone: deck
+          owner_of: sh
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect: *id317
+  source:
+    official: dmrp07-028
+    review: pending
+- id: dmr18-016
+  name: アクア警備員 ラスト
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - リキッド・ピープル閃
+  - 革命軍
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、カードを１枚引く。その後、いずれかのシールドゾーンからシールドをひとつ選ぶ。そのシールドの持ち主はそれを自身の山札に加えてシャッフルする。そのターンの終わりに、そのプレイヤーは自身の山札の上から１枚を裏向きのまま、新しいシールドとしてシールドゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: move
+      select:
+        zone: shield
+        owner: any
+        count: 1
+      to: deck
+      reason: put
+      as: sh
+    - op: shuffle
+      player_from: sh
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          zone: deck
+          owner_of: sh
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+  source:
+    official: dmr18-016
+    review: pending
+- id: dmr18-024
+  name: 雪精 バケラッタ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 3000
+  races:
+  - スノーフェアリー風
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時または攻撃する時、自分の山札の上から１枚目をマナゾーンに置き、相手のシールドをひとつ選ぶ。相手はそのシールドを山札の一番下に置く。その後、相手は自身の山札の上から１枚目を裏向きのまま新しいシールドとしてシールドゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect: &id318
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      to: deck
+      reason: put
+      position: bottom
+      as: sh
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 1
+        count: 1
+      to: shield
+      reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect: *id318
+  source:
+    official: dmr18-024
+    review: pending
+- id: dmr19-061
+  name: ガチャンコ ミニロボ３号
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - グレートメカオー
+  - 侵略者
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、相手のシールドをひとつ選んで見る。そのシールドを持ち主の山札の一番下に置かせてもよい。そうしたら、相手は自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+        look: true
+      as: sh
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: sh
+        to: deck
+        reason: put
+        position: bottom
+      - op: move
+        select:
+          zone: deck
+          owner: opp
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+  source:
+    official: dmr19-061
+    review: pending
