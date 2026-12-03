@@ -810,6 +810,8 @@ impl Engine {
                 "colorless" => (d.civs.is_empty() || (d.civs.len() == 1 && d.civs[0] == "zero")) == v.as_bool().unwrap_or(false),
                 "hyper" => c.hyper == v.as_bool().unwrap_or(false),
                 "exlife" => c.exlife_of.is_some() == v.as_bool().unwrap_or(false),
+                "sforce" => d.abil.iter().any(|ab| ab.get("sforce").and_then(|x| x.as_bool()).unwrap_or(false)
+                    || ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| o.get("op").and_then(|x| x.as_str()) == Some("sforce_link"))).unwrap_or(false)) == v.as_bool().unwrap_or(false),
                 "any_of" => {
                     let mut hit = false;
                     for sub in v.as_array().unwrap() {
@@ -2937,6 +2939,10 @@ impl Engine {
                     let has_host = rec.get("host").map_or(false, |v| !v.is_null());
                     if frm == "shield" && to != "shield" && !has_host {
                         self.hist_bump("shield_left", ctrl, 1);
+                    }
+                    if frm == "shield" && to == "graveyard" && !has_host {
+                        // 第512弾（Python と同じ）: 「このターン、シールドから墓地に置かれた」条件用に cid リストも残す
+                        self.push_list(format!("shield_grave:{}", ctrl), rec["subject"][0].as_i64().unwrap());
                     }
                     if to == "mana" {
                         let n = self.hist_bump("mana_put", rc, 1);

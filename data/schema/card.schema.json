@@ -197,6 +197,7 @@
       "races": {},
       "races_all": {},
       "sealed": {},
+      "sforce": {},
       "spell_cost_ge": {},
       "spell_cost_le": {},
       "tapped": {},
@@ -599,6 +600,7 @@
         "races": {},
         "races_all": {},
         "sealed": {},
+        "sforce": {},
         "spell_cost_ge": {},
         "spell_cost_le": {},
         "tapped": {},
@@ -2656,6 +2658,7 @@
     "races": {},
     "races_all": {},
     "sealed": {},
+    "sforce": {},
     "spell_cost_ge": {},
     "spell_cost_le": {},
     "tapped": {},
@@ -2828,7 +2831,9 @@
     "extremal": {
      "enum": [
       "min_power",
-      "max_power"
+      "max_power",
+      "min_cost",
+      "max_cost"
      ]
     },
     "exclude": {
@@ -2915,6 +2920,9 @@
         },
         "other": {
          "type": "boolean"
+        },
+        "filter": {
+         "$ref": "#/$defs/filter"
         }
        },
        "additionalProperties": false
@@ -3003,6 +3011,9 @@
        "additionalProperties": false
       },
       "seals_on": {},
+      "bazurenda_uses": {
+       "type": "string"
+      },
       "turn_count": {
        "type": "object",
        "properties": {
@@ -3377,6 +3388,16 @@
           "type": "integer",
           "minimum": 1
          },
+         "free": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "$ref": "#/$defs/filter"
+           }
+          ]
+         },
          "count": {
           "enum": [
            "attack",
@@ -3398,6 +3419,7 @@
            "mana_put",
            "shield_left",
            "shield_put",
+           "shield_to_graveyard",
            "summon",
            "tap",
            "untap",
@@ -3504,6 +3526,16 @@
           "type": "integer",
           "minimum": 1
          },
+         "free": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "$ref": "#/$defs/filter"
+           }
+          ]
+         },
          "count": {
           "enum": [
            "attack",
@@ -3525,6 +3557,7 @@
            "mana_put",
            "shield_left",
            "shield_put",
+           "shield_to_graveyard",
            "summon",
            "tap",
            "untap",
@@ -3820,6 +3853,9 @@
       "min": {
        "type": "integer",
        "minimum": 0
+      },
+      "filter": {
+       "$ref": "#/$defs/filter"
       }
      },
      "required": [
@@ -3878,13 +3914,21 @@
      "type": "object",
      "properties": {
       "amount": {
-       "type": "integer"
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "$ref": "#/$defs/expr"
+        }
+       ]
       },
       "then": {
        "enum": [
         "destroy",
         "deck_bottom_draw",
-        "entry_destroy"
+        "entry_destroy",
+        "destroy_own"
        ]
       },
       "floor": {
@@ -4161,6 +4205,39 @@
       }
      ]
     },
+    "not_from": {
+     "anyOf": [
+      {
+       "enum": [
+        "abyss",
+        "bz",
+        "deck",
+        "gr",
+        "graveyard",
+        "hand",
+        "hyper",
+        "mana",
+        "shield"
+       ]
+      },
+      {
+       "type": "array",
+       "items": {
+        "enum": [
+         "abyss",
+         "bz",
+         "deck",
+         "gr",
+         "graveyard",
+         "hand",
+         "hyper",
+         "mana",
+         "shield"
+        ]
+       }
+      }
+     ]
+    },
     "reason": {
      "anyOf": [
       {
@@ -4367,6 +4444,7 @@
      "enum": [
       "d_d_d",
       "generate",
+      "kirifudash",
       "revolution_change",
       "rinne"
      ]
