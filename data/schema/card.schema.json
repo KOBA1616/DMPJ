@@ -409,6 +409,8 @@
   "stp_spell": {},
   "recycle": {},
   "grave_cast": {},
+  "mana_cast": {},
+  "mana_cast_bottom": {},
   "rinne": {},
   "deck_evolution": {}
  },
@@ -811,6 +813,8 @@
     "stp_spell": {},
     "recycle": {},
     "grave_cast": {},
+    "mana_cast": {},
+    "mana_cast_bottom": {},
     "rinne": {},
     "deck_evolution": {}
    },
