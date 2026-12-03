@@ -18,8 +18,8 @@ import してよいのは dmsim.base（S0）と dmsim.cards（S1）だけ。旧�
 """
 from . import ops  # noqa: F401  op を登録する
 from .core import Engine, IllegalAnswer
-from .fingerprint import closes, fingerprint
+from .fingerprint import closes, fingerprint, net_changed, restores
 from .registry import OPS, TASKS
 from .state import GameState
 
-__all__ = ["Engine", "IllegalAnswer", "GameState", "OPS", "TASKS", "fingerprint", "closes"]
+__all__ = ["Engine", "IllegalAnswer", "GameState", "OPS", "TASKS", "fingerprint", "closes", "restores", "net_changed"]

@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections import Counter
 from itertools import combinations
 
-from ..engine import fingerprint
+from ..engine import fingerprint, net_changed, restores
 
 END_KINDS = ("attack", "main", "charge")
 
@@ -394,20 +394,13 @@ def repeat_count(keys: list, max_period: int = 6) -> tuple[int, int]:
     return best
 
 
-def _net_changed(a, b, player: int = 0) -> bool:
-    """山札が減らない繰り返しをループと数える条件: 自分の山札・手札・マナ・盾が減らず（手札を使い減らすだけの繰り返しは止まる）、
-    両者の全ゾーンの札の枚数のどれかが変わる（何も変わらない繰り返しは除く）。"""
-    zs = ("deck", "hand", "graveyard", "mana", "shield")
-    za = [len(a.zlist(z, p)) for p in (player, 1 - player) for z in zs]
-    zb = [len(b.zlist(z, p)) for p in (player, 1 - player) for z in zs]
-    own = [i for i, z in enumerate(zs) if z != "graveyard"]
-    return za != zb and all(zb[i] >= za[i] for i in own)
+_net_changed = net_changed   # 実体は dmsim.engine.fingerprint（山札が減らない繰り返しをループと数える条件。旧名の互換）
 
 
 def restores_minimum(c0, g0, e, player: int = 0) -> bool:
     """ループ成立の共通の判定: 終わりの局面 e が、起点の局面の最小部品（場の札 c0、墓地の札の種類 g0）を元と同じだけ揃えている。
     山札などの資源の増減は条件にしない（増減は成立の後に classify_total で勝ち方へ分類する）。周の目録からも同じ判定を呼べる。"""
-    return superset(core(e, player), c0) and kinds(e, "graveyard", player) >= g0
+    return restores((c0, g0), fingerprint(e, player, "min"))   # 判定の実体は dmsim.engine.fingerprint.restores
 
 
 def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, min_repeat: int = 3) -> dict | None:
