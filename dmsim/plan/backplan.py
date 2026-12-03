@@ -1,0 +1,164 @@
+"""逆算の計画（S3、大局観の0ターン目からの道筋）: 目標 M の各部品を、何ターン目に・どのマナで・どの札で出すかを逆にたどり、
+ターンごとの中間目標の列にする。札の名前は持たない（経路は効果データから entryroute が拾う）。
+
+目標 Goal の窓口（登録簿に依存しない）: from_minimal（入口の最小盤面の述語列）/ from_registry / from_loop_board（find_loop が見つけた盤面）/ from_yaml（手書き）。
+部品ごとの入手方法: 手札から支払って出す(hand) / 手で出せる札(コスト root_cost 以下)から始まる踏み倒しの鎖(chain)。
+鎖の誘発が出た時(enter)なら同じターン、攻撃時(attack)なら次のターン以降。1ターンに使えるマナは「そのターン数」（毎ターン1チャージの近似）。
+部品ごとの方法の組み合わせを全部試し、全部品が最も早く揃うもの（同ターンなら使うマナが少ないもの）を選ぶ。
+出力 Plan.steps = [{turn, cast:[札ID], mana, present:[述語…]}]、Plan.turn = M に届く最速ターン、unresolved = 方法が見つからない部品。
+前提と限界: 手札に要る札は引けている前提（need_in_hand に出す）。攻撃できる条件(ACE)・墓地の部品の準備は notes に条件として残し、時間には入れない。"""
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass, field
+
+from ..discovery import entryroute as ER
+
+
+@dataclass
+class Part:
+    card: str
+    zone: str      # bz | graveyard
+    n: int = 1
+
+
+@dataclass
+class Goal:
+    parts: list
+    source: str = ""
+
+    @classmethod
+    def from_minimal(cls, minimal: list[dict], source: str = "minimal") -> "Goal":
+        parts = [Part(p["match"]["name"], p["zone"], p.get("n", 1)) for p in minimal
+                 if p.get("zone") in ("bz", "graveyard") and p.get("owner", 0) == 0 and (p.get("match") or {}).get("name")]
+        return cls(parts, source)
+
+    @classmethod
+    def from_registry(cls, combo_id: str, path=None) -> "Goal":
+        from ..base import registry
+        from ..eval import loop_entry as L
+        rows = registry.load(path) if path else registry.load()
+        row = next((r for r in rows["entries"] if r["id"] == combo_id), None)
+        if row is None:
+            raise KeyError(f"登録簿にない: {combo_id}")
+        return cls.from_minimal(L.load(registry.entry_name(row))["minimal"], f"registry:{combo_id}")
+
+    @classmethod
+    def from_loop_board(cls, board: dict, source: str = "loop") -> "Goal":
+        """find_loop などが見つけたループ盤面 {ゾーン: {札ID: 枚数} か [札ID…]} から。"""
+        parts = []
+        for z, v in board.items():
+            if z not in ("bz", "graveyard"):
+                continue
+            cnt = v if isinstance(v, dict) else {c: v.count(c) for c in set(v)}
+            parts += [Part(c, z, n) for c, n in cnt.items()]
+        return cls(parts, source)
+
+    @classmethod
+    def from_yaml(cls, path) -> "Goal":
+        import yaml
+        d = yaml.safe_load(open(path, encoding="utf-8"))
+        return cls([Part(p["card"], p.get("zone", "bz"), p.get("n", 1)) for p in d["parts"]], f"yaml:{path}")
+
+
+@dataclass
+class Plan:
+    goal: Goal
+    turn: int | None
+    steps: list = field(default_factory=list)
+    unresolved: list = field(default_factory=list)
+    need_in_hand: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
+    chosen: dict = field(default_factory=dict)
+
+    def milestones(self) -> list[dict]:
+        """ターンごとの中間目標（そのターン終わりに場にあるべき部品の述語）。"""
+        return [{"turn": s["turn"], "all": list(s["present"])} for s in self.steps]
+
+
+def _options(rules, edges, part: Part, root_cost: int, depth: int) -> list[dict]:
+    """部品を場に出す方法 [{kind, root, cost, effects:[(札ID, 遅れ)]}]。"""
+    c = rules.cards[part.card]
+    opts = []
+    for ch in ER.chains_to(rules, edges, part.card, "bz", max_cost=root_cost, depth=depth)[:4]:
+        if not ch:
+            opts.append({"kind": "hand", "root": part.card, "cost": c.cost or 0, "effects": [(part.card, 0)]})
+            continue
+        root = ch[0]["src"]
+        eff, delay = [(root, 0)], 0
+        for e in ch:
+            delay += 1 if e["trigger"] == "attack" else 0
+            eff.append((e["dst"], delay))
+        opts.append({"kind": "chain", "root": root, "cost": rules.cards[root].cost or 0, "effects": eff,
+                     "via": ER.describe_chain(rules, ch, part.card)})
+    if not any(o["kind"] == "hand" for o in opts):
+        opts.append({"kind": "hand", "root": part.card, "cost": c.cost or 0, "effects": [(part.card, 0)]})
+    return opts
+
+
+def _simulate(parts, picks, horizon):
+    """選んだ方法の組で、部品が全部揃う最速ターンと各ターンの動き。根の札は重複して払わない。"""
+    roots = {}
+    for o in picks:
+        roots.setdefault(o["root"], o)
+    order = sorted(roots.values(), key=lambda o: o["cost"])
+    present_at: dict[str, int] = {}
+    cast_turn: dict[str, int] = {}
+    steps, spent_total = [], 0
+    pending = list(order)
+    for t in range(1, horizon + 1):
+        mana, cast = t, []
+        for o in list(pending):
+            if o["cost"] <= mana:
+                mana -= o["cost"]
+                spent_total += o["cost"]
+                cast.append(o["root"])
+                cast_turn[o["root"]] = t
+                pending.remove(o)
+        for o in picks:
+            r = o["root"]
+            if r in cast_turn:
+                for card, delay in o["effects"]:
+                    at = cast_turn[r] + delay
+                    present_at[card] = min(present_at.get(card, 99), at)
+        have = {c: [n for n, ct in [(c, a)] if a <= t] for c, a in present_at.items()}
+        steps.append({"turn": t, "cast": cast, "mana": t - mana, "have": {c for c, a in present_at.items() if a <= t}})
+        if all(present_at.get(p.card, 99) <= t for p in parts):
+            return t, steps, spent_total
+    return None, steps, spent_total
+
+
+def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int = 5, depth: int = 3) -> Plan:
+    """目標 goal を pool（デッキの札）で最速に組む計画。"""
+    edges = ER.chain_edges(rules, pool)
+    bz = [p for p in goal.parts if p.zone == "bz"]
+    gy = [p for p in goal.parts if p.zone == "graveyard"]
+    per = [_options(rules, edges, p, root_cost, depth) for p in bz]
+    best = None
+    for combo in itertools.product(*per) if per else [()]:
+        t, steps, spent = _simulate(bz, list(combo), horizon)
+        if t is None:
+            continue
+        key = (t, spent)
+        if best is None or key < best[0]:
+            best = (key, combo, steps)
+    notes, unresolved = [], []
+    if best is None:
+        return Plan(goal, None, unresolved=[p.card for p in bz], notes=["horizon 内に揃う方法が見つからない"])
+    (t, spent), combo, steps = best
+    out_steps = []
+    for s in steps[:t]:
+        pres = [{"zone": "bz", "match": {"name": c}, "n": 1} for c in sorted(s["have"])]
+        out_steps.append({"turn": s["turn"], "cast": s["cast"], "mana": s["mana"], "present": pres})
+    chosen = {p.card: {"kind": o["kind"], "root": o["root"], "via": o.get("via")} for p, o in zip(bz, combo)}
+    need_hand = sorted({o["root"] for o in combo})
+    for p in gy:
+        fills = ER.fill_roots(rules, edges, [p.card], root_cost)
+        notes.append(f"墓地の部品 {p.card}×{p.n}: " + (f"墓地置きの起点 {sorted(fills)}" if fills else "墓地へ置く手段は未特定（時間に入れていない）"))
+    via = " ".join(o.get("via") or "" for o in combo)
+    if "attack" in via:
+        notes.append("条件(時間に入れていない): 攻撃時の誘発は、起点が攻撃できること(ACE なら同じ文明のクリーチャー/タマシード4つ等)が要る")
+    if "graveyardから" in via:
+        notes.append("条件(時間に入れていない): 鎖が墓地から出す札は、先に墓地にあること")
+    notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
+    return Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen)
