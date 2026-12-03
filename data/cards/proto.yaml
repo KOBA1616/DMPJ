@@ -20519,3 +20519,67 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第478弾の対象型（dmrp20-014 Disグラークラ）。「一番パワーが大きいクリーチャーが自分のクリーチャー」は式 max_power（第219弾: 対象群の最大パワー）の比較 {cmp: [{max_power: {zone: bz, owner: any}}, ==, {max_power: {zone: bz, owner: you}}]} で表せる。「自分の手札が相手より多くなければ攻撃できない」は static の if ＋ deny [attack_player, attack_creature] の確立形（proto に同型の先例）。ジャストダイバーは partial 構築済みの modify 形をそのまま使う。判別役: T1033（パワー14000）/ T001（自然素体）。"
+
+  - id: T1309
+    name: 魔光人形ドンキノフ
+    types: [creature]
+    civs: [darkness]
+    cost: 3
+    power: 2000
+    races: [デスパペット, ナイト]
+    mana: 1
+    text: "このクリーチャーをバトルゾーンに出した時、そのターン、次に唱える自分の呪文のコストを最大３少なくしてもよい。ただしコストは１より少なくならない。"
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: modify, select: {zone: hand, owner: you, filter: {types: [spell]}}, mod: {cost_may: {amount: 3, min: 1, once: true}}, duration: end_of_turn, dynamic: true}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第479弾の対象型（dm29-046 魔光人形ドンキノフ）。next_spell_cost_reduction は新規語彙ではなくドリフト: 「そのターン、次に唱える呪文のコストを最大N少なくしてもよい」は modify {select: 手札の呪文, mod: {cost_may: {amount: N, min: F, once: true}}, duration: end_of_turn} の確立形（第478弾時点で dmex14-060 が「次に召喚する1体」を cost_may(once) で登録済み）。once は発生源ごとにターン1回＝「次に唱える1回」に対応する。判別役: T523（火コスト3ドロー呪文）/ T329（火マナ役）/ T008（闇マナ役）。"
+
+  - id: T1310
+    name: 音愛楽団 ブリーチ
+    types: [creature]
+    civs: [water]
+    cost: 2
+    power: 2000
+    races: [マジック・マーメイド]
+    mana: 1
+    text: "このクリーチャーが攻撃する時、相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。\nこのクリーチャーがアンタップした時、このターン、次に自分が唱える呪文のコストを最大３少なくする。（ただし、コストは０以下にはならない）"
+    abilities:
+      - kind: trigger
+        when: {event: attack, subject: self}
+        effect:
+          - {op: modify, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, mod: {deny: [attack_player, attack_creature, block]}, duration: until_next_own_turn_start}
+      - kind: trigger
+        when: {event: untap, subject: self}
+        effect:
+          - {op: modify, select: {zone: hand, owner: you, filter: {types: [spell]}}, mod: {cost_may: {amount: 3, min: 0, must: true, once: true}}, duration: end_of_turn, dynamic: true}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第479弾の対象型（dm23rp2x-035 音愛楽団 ブリーチ）。攻撃時能力は partial 構築済みの modify 形。アンタップ時能力は「少なくする」（強制）なので cost_may {must: true} で確認なしに適用し、下限は「０以下にはならない」＝ min: 0。判別役: T241（水コスト5ドロー呪文）/ T030（水マナ役）/ T001（自然素体）。"
+
+  - id: T1311
+    name: スペル・セブ・パーロック
+    types: [creature]
+    civs: [water]
+    cost: 5
+    power: 4000
+    races: [サイバーロード, エイリアン]
+    mana: 1
+    text: "スペース・チャージ：光（自分のマナゾーンに光のカードが置かれた時、このクリーチャーの q 能力を使ってもよい）\nq このターン、次に自分が呪文を唱える時、その呪文を唱えるコストを最大２少なくしてもよい。ただし、コストは１より少なくならない。"
+    abilities:
+      - kind: trigger
+        optional: true
+        when: {event: move, to: mana, subject: {owner: you, filter: {civs: [light]}}}
+        effect:
+          - op: may
+            body:
+              - {op: modify, select: {zone: hand, owner: you, filter: {types: [spell]}}, mod: {cost_may: {amount: 2, min: 1, once: true}}, duration: end_of_turn, dynamic: true}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第479弾の対象型（dmr01-080 スペル・セブ・パーロック）。スペース・チャージは第10弾の確立形（move to mana ＋文明フィルタ＋ optional）。効果本体は T1309 と同じ cost_may(once) の modify（amount 2 / min 1）。判別役: T557（光コスト3ドロー呪文）/ T211（光の単色カード＝チャージ役。多色はマナにタップして置かれるため単色にする）/ T001（自然素体）。"

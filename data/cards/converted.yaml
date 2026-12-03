@@ -478046,3 +478046,135 @@ cards:
     - dmd18-016
     - dmr13-034
     - promoy13-036
+- id: dm29-046
+  name: 魔光人形ドンキノフ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - デスパペット
+  - ナイト
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、そのターン、次に唱える自分の呪文のコストを最大３少なくしてもよい。ただしコストは１より少なくならない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select: &id319
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - spell
+      duration: end_of_turn
+      dynamic: true
+      mod:
+        cost_may:
+          amount: 3
+          min: 1
+          once: true
+  source:
+    official: dm29-046
+    review: pending
+- id: dm23rp2x-035
+  name: 音愛楽団 ブリーチ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - マジック・マーメイド
+  mana: 1
+  text: 'このクリーチャーが攻撃する時、相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。
+
+    このクリーチャーがアンタップした時、このターン、次に自分が唱える呪文のコストを最大３少なくする。（ただし、コストは０以下にはならない）'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: untap
+      subject: self
+    effect:
+    - op: modify
+      select: *id319
+      duration: end_of_turn
+      dynamic: true
+      mod:
+        cost_may:
+          amount: 3
+          min: 0
+          must: true
+          once: true
+  source:
+    official: dm23rp2x-035
+    review: pending
+    aliases:
+    - dm23rp2-035
+- id: dmr01-080
+  name: スペル・セブ・パーロック
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - サイバーロード
+  - エイリアン
+  mana: 1
+  text: 'スペース・チャージ：光（自分のマナゾーンに光のカードが置かれた時、このクリーチャーの q 能力を使ってもよい）
+
+    q このターン、次に自分が呪文を唱える時、その呪文を唱えるコストを最大２少なくしてもよい。ただし、コストは１より少なくならない。'
+  abilities:
+  - kind: trigger
+    optional: true
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          civs:
+          - light
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select: *id319
+        duration: end_of_turn
+        dynamic: true
+        mod:
+          cost_may:
+            amount: 2
+            min: 1
+            once: true
+  source:
+    official: dmr01-080
+    review: pending
