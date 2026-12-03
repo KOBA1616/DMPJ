@@ -20384,3 +20384,36 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第475弾の対象型（dm23bd1-012 妖精 ミンメイ-1、alias dm23bd1-be009）。T1302 と同型で許可先がマナゾーン（summon_from_mana）。登録済み dmrp17-026 が同一文面（自分のターン中、進化クリーチャーを１体、自分のマナゾーンから召喚してもよい）を allow {action: summon_from_mana, once: true} で登録済み。判別役: T1033（試験用ディスペクター）/ T001（自然素体・マナ役）。"
+
+  - id: T1304
+    name: 切札電融 ”銃銃銃“ジョランド
+    types: [creature]
+    civs: [fire]
+    cost: 7
+    power: 10000
+    races: [ディスペクター, ジョーカーズ・ドラゴン, ビートジョッキー]
+    mana: 1
+    text: "このクリーチャーの召喚コストを、自分のエレメント１つにつき１少なくする。ただしコストは０以下にならない。\nEXライフ\nW・ブレイカー\n自分のジョーカーズまたはビートジョッキーすべてに「スピードアタッカー」を与える。\nこのクリーチャーが攻撃する時、カードを１枚引き、自分の手札を１枚捨てる。その後、相手のパワー9000以下のクリーチャーを１体選び、破壊する。こうしてジョーカーズ・クリーチャーまたはビートジョッキー・クリーチャーを捨てたら、そのカードの「このクリーチャーが出た時」で始まる能力を１つ使ってもよい。"
+    keywords: [ex_life, double_breaker]
+    abilities:
+      - kind: static
+        affects: self
+        zone: hand
+        mod: {cost: {amount: -1, count: {zone: bz, owner: you}}, cost_min: 0}
+      - kind: static
+        affects: {owner: you, zone: bz, filter: {types: [creature], any_of: [{race_has: ジョーカーズ}, {race_has: ビートジョッキー}]}}
+        mod: {grant: [speed_attacker]}
+      - kind: trigger
+        when: {event: attack, subject: self}
+        effect:
+          - {op: draw, count: 1}
+          - {op: move, select: {zone: hand, owner: you, count: 1}, to: graveyard, reason: discard, as: dropped}
+          - {op: destroy, select: {zone: bz, owner: opp, filter: {types: [creature], power_le: 9000}, count: 1}}
+          - op: if
+            cond: {exists: {ref: dropped, filter: {types: [creature], any_of: [{race_has: ジョーカーズ}, {race_has: ビートジョッキー}]}}}
+            then:
+              - {op: may, body: [{op: use_entry_abilities, select: {ref: dropped}, count: 1}]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第476弾の対象型（dm26ex4-007 切札電融 ”銃銃銃“ジョランド、alias dm26ex4-sec017）。cost_reduce_per_element は新規語彙ではなくドリフト: 「自分のエレメント１つにつき１少なくする」は count {zone: bz, owner: you}（フィルタ無し＝バトルゾーンの自分のカード全て＝エレメント）で数えられ、登録済み dm26rp1-075 が「自分のコスト３以下のエレメント１つにつき」を count {zone: bz, owner: you, filter: {cost_le: 3}} で登録済み、自己軽減の形は確立 static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {...}}, cost_min: 0}}。スピードアタッカー付与は grant の確立形（種族の OR は filter の any_of＋race_has）。攻撃時の「捨てたカードの出た時能力を使う」は確立 op use_entry_abilities（登録済み dm26ex4-cho005 が同型のドロー→捨てる→use_entry_abilities を登録済み）。判別役: T718（ジョーカーズの出た時ドロー）/ T068（ジョーカーズ素体）/ T001（自然素体）/ T1033（パワー14000の判別役）。"

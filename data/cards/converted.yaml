@@ -477572,3 +477572,96 @@ cards:
     review: pending
     aliases:
     - dm23bd1-be009
+- id: dm26ex4-007
+  name: 切札電融 ”銃銃銃“ジョランド
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 10000
+  races:
+  - ディスペクター
+  - ジョーカーズ・ドラゴン
+  - ビートジョッキー
+  mana: 1
+  text: 'このクリーチャーの召喚コストを、自分のエレメント１つにつき１少なくする。ただしコストは０以下にならない。
+
+    EXライフ
+
+    W・ブレイカー
+
+    自分のジョーカーズまたはビートジョッキーすべてに「スピードアタッカー」を与える。
+
+    このクリーチャーが攻撃する時、カードを１枚引き、自分の手札を１枚捨てる。その後、相手のパワー9000以下のクリーチャーを１体選び、破壊する。こうしてジョーカーズ・クリーチャーまたはビートジョッキー・クリーチャーを捨てたら、そのカードの「このクリーチャーが出た時」で始まる能力を１つ使ってもよい。'
+  keywords:
+  - ex_life
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+      cost_min: 0
+  - kind: static
+    affects:
+      owner: you
+      zone: bz
+      filter:
+        types:
+        - creature
+        any_of: &id316
+        - race_has: ジョーカーズ
+        - race_has: ビートジョッキー
+    mod:
+      grant:
+      - speed_attacker
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: graveyard
+      reason: discard
+      as: dropped
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 9000
+        count: 1
+    - op: if
+      cond:
+        exists:
+          ref: dropped
+          filter:
+            types:
+            - creature
+            any_of: *id316
+      then:
+      - op: may
+        body:
+        - op: use_entry_abilities
+          select:
+            ref: dropped
+          count: 1
+  source:
+    official: dm26ex4-007
+    review: pending
+    aliases:
+    - dm26ex4-sec017
