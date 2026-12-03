@@ -2469,6 +2469,7 @@ impl Engine {
             }
             let ch: Vec<i64> = self.s.tasks.last().unwrap()["chosen"].as_array().unwrap().iter().map(|v| v.as_i64().unwrap()).collect();
             let victim_p = victim;
+            self.tset("st_waiting", json!(true)); // 113.6a: 宣言窓の間は chosen が待機状態（Python の st_waiting と同じ）
             let mut opts: Vec<Value> = vec![];
             for &c in &ch {
                 let k = &self.s.cards[c as usize];
@@ -2501,6 +2502,7 @@ impl Engine {
                 }
             }
             self.tset("declared", json!(declared));
+            self.tset("st_waiting", json!(false));
             self.tset("phase", json!(2));
             return Ok(None);
         }
