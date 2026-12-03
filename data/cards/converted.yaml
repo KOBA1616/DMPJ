@@ -476841,3 +476841,54 @@ cards:
     - dmrp03-s03
     - dmrp18-a17
     - dmrp18-b17
+- id: dmex15-a021
+  name: 最強虫 ナゾまる
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - グランセクト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: mana
+        reason: put
+        tapped: true
+      - op: play_free
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            evolution: false
+            cost_le:
+              count:
+                zone: mana
+                owner: you
+          count: 1
+  text: 'このクリーチャーを自分のマナゾーンから召喚してもよい。
+
+    ミノまじかる：自分のターンのはじめに、このクリーチャーをタップしてマナゾーンに置いてもよい。そうしたら、自分のマナゾーンにあるカードの枚数以下のコストを持つ、進化ではないクリーチャーを１体、自分のマナゾーンから出す。'
+  source:
+    official: dmex15-a021
+    review: pending
+    notes: 第469弾のドリフト形で登録。第1条項は確立キーワード summon_from_mana、ミノまじかるは partial 構築済みの trigger（cost_le
+      にマナ枚数の count 式）。現行 split は第1条項をキーワードとして消費し rest はミノまじかる条項のみ（旧注記の見送り理由は現行 split
+      の実測で覆る）。
+    aliases:
+    - dmex02-001
+  keywords:
+  - summon_from_mana

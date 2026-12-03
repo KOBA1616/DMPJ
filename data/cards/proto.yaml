@@ -20048,3 +20048,27 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第468弾の対象型（dm26rp3-tr004 水上第九院 シャコガイル、alias 行 dm26sd1-p002f も同型）。deck_out_win はドリフト: 山札最後の1枚のドロー置換は real.yaml 登録済み dmrp03-s03（本カードの alias 刷）の確立形 replace {when: {event: draw, player: you}, if: {cmp: [{count: {zone: deck, owner: you}}, '==', 1]}, instead: [{op: win, player: you}]} そのまま。出た時の墓地全戻し＋シャッフルと相手ターン開始時の5ドロー3捨ても同登録形と同一。partial の注記「勝利に置き換える語彙が無い」は dmrp03-s03 の手変換で確立済みの形を見落とした古い記録。判別役: T001（自然素体）。"
+
+  - id: T1291
+    name: 最強虫 ナゾまる
+    types: [creature]
+    civs: [nature]
+    cost: 2
+    power: 1000
+    races: [グランセクト]
+    mana: 1
+    text: "このクリーチャーを自分のマナゾーンから召喚してもよい。\nミノまじかる：自分のターンのはじめに、このクリーチャーをタップしてマナゾーンに置いてもよい。そうしたら、自分のマナゾーンにあるカードの枚数以下のコストを持つ、進化ではないクリーチャーを１体、自分のマナゾーンから出す。"
+    keywords: [summon_from_mana]
+    abilities:
+      - kind: trigger
+        when: {event: turn_start, player: you}
+        effect:
+          - op: may
+            body:
+              - {op: move, select: {ref: self}, to: mana, reason: put, tapped: true}
+              - op: play_free
+                select: {zone: mana, owner: you, filter: {types: [creature], evolution: false, cost_le: {count: {zone: mana, owner: you}}}, count: 1}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第469弾の対象型（dmex15-a021 最強虫 ナゾまる）。summon_from_mana はドリフト: 第1条項「自分のマナゾーンから召喚してもよい」は確立キーワード summon_from_mana（converted に77件の使用例、エンジンは turn.py _play_options の seen_m 塊で permits summon_from_mana を見て :msum 選択肢を出す）。partial の旧注記「split がミノまじかるの『マナゾーンから出す』を誤認する」は現行 split の実測で覆る: split は第1条項をキーワードとして消費し、rest はミノまじかる条項のみ＝キーワードの出所は第1条項で正しい。ミノまじかるは partial で構築済みの trigger（dm23ex2-055 の cost_le count 式の先例）。判別役: T001（キーワード無し素体）。"
