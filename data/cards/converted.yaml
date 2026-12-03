@@ -482596,3 +482596,212 @@ cards:
   source:
     official: dmrp06-013
     review: pending
+- id: dm23bd4-005
+  name: 裏斬隠裏蒼頭 バルガリスク
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 7
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - シノビ
+  mana: 1
+  text: 'ニンジャ・ストライク ８（相手のクリーチャーが攻撃またはブロックした時、自分のマナゾーンにカードが８枚以上あり、その攻撃中に「ニンジャ・ストライク」能力を使っていなければ、このシノビをコストを支払わずに召喚してもよい。そのターンの終わりに、このシノビを山札の下に置く）
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、山札の上から１枚目を表向きにしてもよい。それが、自分のマナゾーンにあるカードの枚数以下のコストを持つドラゴン・エレメントなら、出す。そうでなければ、タップしてマナゾーンに置く。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 8
+    effect:
+    - op: play_free
+      select:
+        ref: self
+      as: ninja
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: ninja
+        to: deck
+        reason: put
+        position: bottom
+  - kind: declare
+    zone: hand
+    when:
+      event: block
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 8
+    effect:
+    - op: play_free
+      select:
+        ref: self
+      as: ninja
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: ninja
+        to: deck
+        reason: put
+        position: bottom
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: all
+        as: top
+        reveal: true
+      - op: if
+        cond:
+          exists:
+            ref: top
+            filter:
+              race_has: ドラゴン
+              cost_le:
+                count:
+                  zone: mana
+                  owner: you
+        then:
+        - op: move
+          select:
+            ref: top
+          to: bz
+          reason: put
+        else:
+        - op: move
+          select:
+            ref: top
+          to: mana
+          reason: charge
+          tapped: true
+  source:
+    official: dm23bd4-005
+    review: pending
+    aliases:
+    - dmart17-005
+- id: dm22ex2-015
+  name: 完全神核トリノ・アトム
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - nature
+  cost: 4
+  power: 4703
+  races:
+  - オリジン
+  - クリエイター
+  mana: 1
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    自分のターンのはじめに、自分の山札の上から１枚目を表向きにする。そのカードのコストが、自分のマナゾーンの枚数以下なら、コストを支払わずに使ってもよい。そのカードのコストが自分のマナゾーンの枚数より大きい場合、または、使わない場合、そのカードをマナゾーンに置く。
+
+    相手のターンの終わりに、自分の手札をすべて捨てる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      is_turn: you
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: all
+      as: top
+      reveal: true
+    - op: if
+      cond:
+        exists:
+          ref: top
+          filter:
+            cost_le:
+              count:
+                zone: mana
+                owner: you
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: top
+    - op: if
+      cond:
+        exists:
+          ref: top
+          zone: deck
+      then:
+      - op: move
+        select:
+          ref: top
+        to: mana
+        reason: charge
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      is_turn: opp
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: all
+  source:
+    official: dm22ex2-015
+    review: pending
