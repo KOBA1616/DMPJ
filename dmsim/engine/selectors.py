@@ -190,9 +190,14 @@ class SelectorMixin:
                            if any(self.s.cards[c].face_up for c in [t] + self.s.cards[t].under) == want)
             if "entered" in x:   # このターン、そのプレイヤーがバトルゾーンに出したクリーチャーの数
                 spec = x["entered"]
-                lst = self.s.turn_counters.get(f"entered:{self._rel(spec.get('owner', 'you'), env)}", [])
+                lst = list(self.s.turn_counters.get(f"entered:{self._rel(spec.get('owner', 'you'), env)}", []))
                 if spec.get("other") and env.get("self"):   # 「自分の他のクリーチャー」: 自分自身は数えない
                     lst = [c for c in lst if c != env["self"][0]]
+                f = spec.get("filter")
+                if f:   # 第515弾: 特性で絞る（「このターン自分の同名が出ていなければ」等。照合は問い合わせ時点の特性）
+                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 return len(lst)
             if "drew" in x:   # このターン、そのプレイヤーがカードを引いた枚数（第142弾）
                 spec = x["drew"]

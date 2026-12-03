@@ -513,9 +513,11 @@ class Checker:
                 return self.selector(v, where)
             if k == "max_power":   # 対象カード群の最大パワー（第219弾）
                 return self.selector(v, where)
-            if k == "entered":   # このターンに出したクリーチャーの数 {owner, other?}
-                if not isinstance(v, dict) or set(v) - {"owner", "other"} or v.get("owner", "you") not in ("you", "opp"):
-                    raise DefError(f"{where}: entered needs {{owner: you/opp, other?: bool}}")
+            if k == "entered":   # このターンに出したクリーチャーの数 {owner, other?, filter?}（filter は第515弾: 「このターン自分の同名が出ていなければ」用）
+                if not isinstance(v, dict) or set(v) - {"owner", "other", "filter"} or v.get("owner", "you") not in ("you", "opp"):
+                    raise DefError(f"{where}: entered needs {{owner: you/opp, other?: bool, filter?: <filter>}}")
+                if "filter" in v:
+                    self.filter(v["filter"], where)
                 return
             if k == "drew":   # このターンに引いたカードの枚数 {owner}（第142弾）
                 if not isinstance(v, dict) or set(v) - {"owner"} or v.get("owner", "you") not in ("you", "opp"):

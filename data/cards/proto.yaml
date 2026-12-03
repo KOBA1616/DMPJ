@@ -45123,3 +45123,125 @@ cards:
     自分の手札を１枚、裏向きにして、新しいシールドとしてシールドゾーンに加えてもよい。そうした場合、自分のシールドを１枚、手札に加える。ただし、そのシールドの「S・トリガー」能力は使えない。
 
     相手の手札を見て、その中から１枚選ぶ。そのカードを裏向きにし、新しいシールドとして持ち主のシールドゾーンに加えてもよい。そうした場合、相手のシールドを１枚選び、相手はそれを自身の手札に加える。ただし、そのシールドの「S・トリガー」能力は使えない。'
+- id: T1386
+  name: ♪楽楽楽 楽楽楽楽 楽楽楽型
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  races:
+  - マジック・ソング
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_ge: 6
+      reason: summon
+    if:
+      exists:
+        zone: mana
+        owner: you
+        filter:
+          civs:
+          - water
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: t
+  - op: may
+    player: opp
+    body:
+    - op: move
+      select:
+        ref: t
+      to: deck
+      position: top
+      reason: put
+    else:
+    - op: move
+      select:
+        ref: t
+      to: deck
+      position: bottom
+      reason: put
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    自分のコスト６以上のクリーチャーが召喚によって出た時、自分のマナゾーンに水文明があれば、この呪文を自分の手札から、コストを支払わずに唱えてもよい。
+
+    相手のクリーチャーを１体選ぶ。相手はそれを山札の上か下に置く。'
+- id: T1387
+  name: 爆裂英雄 C・T・７型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 7000
+  races:
+  - マジック・フレイム・コマンド
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      all:
+      - cmp:
+        - drew:
+            owner: you
+        - '>='
+        - 7
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              name:
+                name_of: self
+        - ==
+        - 0
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分のクリーチャーが攻撃する時、このクリーチャーが自分の手札にあり、このターン自分がカードを７枚以上引いていて、このターン自分の《爆裂英雄 C・T・７》が出ていなければ、このクリーチャーを出してもよい。'

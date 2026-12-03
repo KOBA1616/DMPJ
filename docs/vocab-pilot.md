@@ -9228,3 +9228,21 @@ partial の注記は2件とも「手札とシールドの交換・再シール�
 ### ラウンド549への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) trigger の確立形は {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [...]} で、簡略形 {event, do} は parse で落ちる（第513弾で発生・対処済み）。op: if の本文キーは do でなく then。(2) 捨てる処理に op: discard は無い——move {to: graveyard, reason: discard} が形。置換の提示は kind: choose_replacement（options は replace:<id>:<n> / decline）。(3) 「すべて〜なら」の束照合は、ref の世代が進むと移動済みのカードが束から外れるため、判定を移動より前に置くこと（第513弾）。(4) 呪文の効果はトップレベルの spell: [ops]。候補が1枚だけの選択は決定が出ず自動で進む——テストの駆動は選択肢の cid とゾーン／持ち主で割り当てること（第514弾）。(5) reason: return の移動はブレイク処理を通らないので、「S・トリガーを使えない」は strigger: off でなく reason: return で満たされる（トリック・クラッカーの先例）。見送り確定候補群（過去の申し送り記録分に加え、discard_replacement_summon の残り dm24ex3-rp1s08〔束単位の once 置換〕、hand_shield_recycle の残り dm26sd1-f004〔order の諮問先〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第515弾: hand_trigger_free_cast（手札にある間の誘発で自分自身を無料で使う、pure 2件全件）— 手札ゾーン誘発の確立＋式 entered への filter の追加（defs/selectors/schema）
+
+partial の注記は2件とも「手札にある間の誘発的な無料使用／出現を表す語彙が無い」こと。発生源ゾーンの指定（zone: hand。第512弾ノシーレの zone: graveyard と同型）と自己参照の使用（play_free {ref: self}／move {ref: self} reason: put。第502弾バトライオウDXの手札ゾーン attack 誘発が先例）までは確立済みで、残る新規点は C・T・7 の条件「このターン自分の同名が出ていなければ」を数える術だけだった:
+
+- 式 entered に filter を追加: 従来は {owner, other} のみで、出したクリーチャーを特性で絞れなかった。defs の検証（filter を許可し self.filter で検証）＋ selectors の評価（式値の filter は問い合わせ時点の env で評価してから filter_match）＋ schema.py の entered への filter 追加と card.schema.json の再生成（差分3行）。{entered: {owner: you, filter: {name: {name_of: self}}}} で同名の既出を数える。
+- 楽楽楽: when {event: move, to: bz, subject: {owner: you, filter: {types: [creature], cost_ge: 6}}, reason: summon}（「召喚によって出た時」）＋ if {exists: {zone: mana, owner: you, filter: {civs: [water]}}} ＋ may [play_free {select: {ref: self}}]（112.3g で唱えたことになる）。本体の「相手はそれを山札の上か下に置く」は第96弾の確立形（choose as: t ＋ may {player: opp, body: [move position: top], else: [move position: bottom]}）。
+- C・T・7: when {event: attack, subject: {owner: you, filter: {types: [creature]}}}（第502弾アラシの opp 版と同型）＋ if {all: [{cmp: [{drew: {owner: you}}, ">=", 7]}, {cmp: [{entered: {owner: you, filter: {name: {name_of: self}}}}, "==", 0]}]} ＋ may [move {select: {ref: self}, to: bz, reason: put}]（「出す」は召喚ではないため第536弾の教訓どおり move reason: put）。
+
+対象: dm24ex3-058 ♪楽楽楽 楽楽楽楽 楽楽楽（水 / コスト6呪文、proto T1386 型、alias dm24rp3-038 は独立 rejects 行なし）/ dm24ex4-071 爆裂英雄 C・T・７（火 / コスト7 / パワー7000、proto T1387 型、alias dm24ex4-pr031 は独立 rejects 行なし）。対象・alias とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。alias も含めて照合済み）。text は公式行（by_product 24ex3.jsonl / 24ex4.jsonl）に一致。
+
+センサス（rejects 1,748件）: pure 1,602件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot515.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形3〔entered の未知キー／entered の filter の未知キー／trigger の未知ゾーン〕＋実挙動5〔楽楽楽型: 水マナありでコスト7召喚→手札から無料で唱え、相手クリーチャーは相手の選択で山札の上へ（相手の最初のドローで手札に来ることで確認。本体の choose は候補1枚で自動確定）／水マナなしでは提示なし、C・T・7型: 7枚引いて攻撃すると手札から出る／6枚では提示なし／同名が同ターン既出なら2枚目は提示なし〕）= 9 passed。エンジン変更: defs.py（entered の filter 検証）＋ selectors.py（entered の filter 評価）＋ schema.py（entered の filter）＋ card.schema.json 再生成。Rust は entered を式として評価しないため変更なし（test_rust_schema_sync で確認）。converted/rejects は不変（10,552 / 1,748）。次の番号: パイロット516 / ラウンド550 / プロト T1388（ラウンド549の結果は下記）。
+
+### 再変換ラウンド549: hand_trigger_free_cast（第515弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm24ex3-058 ♪楽楽楽 楽楽楽楽 楽楽楽 / dm24ex4-071 爆裂英雄 C・T・７。提出形は tests/test_vocab_pilot515_cards.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round549.yaml に保存し、reopen〔hand_trigger_free_cast〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（楽楽楽は abilities 1件＋spell、C・T・7 は abilities 1件で重複なし）。alias 畳み込み0件（dm24rp3-038 / dm24ex4-pr031 はいずれも独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,552 → 10,554**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,748 → 1,746**（除去された行は対象2行のみ、git diff で確認）、canonical 重なり0・漏れ0。**hand_trigger_free_cast は完全解消**。センサス（rejects 1,746件）: pure 1,600件 / multi 128件 / 空 gaps 18件。テスト: 第515弾 cards 6 passed＋test_data_audit 8 passed ＝ cards 側 14 passed、proto 側は第515弾本体 9 passed＋関連回帰（第142弾・第502弾・第512弾本体＋test_rust_schema_sync＋test_file_schemas）30 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第515弾のとおり）。次の番号: パイロット516 / ラウンド550 / プロト T1388。次の PR 閾値（converted 10,561件）まで残り7件。
