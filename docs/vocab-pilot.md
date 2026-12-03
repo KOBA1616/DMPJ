@@ -8576,3 +8576,24 @@ gap 名 opponent_random_choice と partial の注記「相手による手札の�
 ### ラウンド518への申し送り（次候補）
 
 - pure 3件の残り家族: attack_chance / copy_abilities / historic_field / ignore_abilities / majibomber / opponent_reveal_choice / wd_field ほか（all_civs_treatment / cancel_attack / cost_matching_selection / negate_cannot_attack / negate_effects / effect_negation は第481弾の精査で見送り記録済み。doron_go / exclude_ref / opponent_random_choice は解消済み）。第484弾はこの中から単一の確立形に落ちる家族を精査して選ぶ。
+
+## 第484弾: attack_chance（ツインパクト呪文面のアタック・チャンス、pure 3件全件）— ドリフトで解消（追加語彙・エンジン変更なし）
+
+gap 名 attack_chance と partial の注記「アタック・チャンスを表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- アタック・チャンス自体は単体呪文で declare {zone: hand, when: {event: attack, subject: {owner: you, filter: ...}}} → may [play_free {select: {ref: self}}] の確立形（第24弾・proto T066、登録済み dmr06-042 ほか多数）。
+- ツインパクトでは宣言の走査が面ごとに行われる（combat._declarable は faces を列挙する）ため、呪文面に置いた declare が手札にある時に提示される。唱える面は play_free の face: spell（ラスト・バーストの「呪文側」指定の先例）で明示する。バトルゾーンにある時は zone: hand の declare は提示されず、呪文面は従来どおりスマッシュ・バースト（cast_face）で唱える。第455弾の見送り理由（「自分の呪文面を場に置いたまま唱える別機構」）はスマッシュ・バースト側の機構であり、アタック・チャンス（手札からの宣言）と取り違えたものだった。本弾の実挙動で、手札からの宣言→呪文面の無料唱え→墓地行き、場からは宣言が提示されないこと、種族が合わない攻撃では宣言が出ないことを確認した。
+
+対象は pure 3件全件: dmex17-110 緊急機装エクス・コプター / 合身秘伝メカ・マシーン（proto T1325 型、alias 無し。partial 骨格完備で呪文面に declare を補完）/ dmex17-131 味息子サン・グリル / 千切秘伝ワイルド・ベジタブル（proto T1326 型、alias 無し。同上）/ dmex17-124 熱血姫様プリン / 狩人秘伝ハンター・ファイア（proto T1327 型、alias 無し。partial は仮置き faces のみのため全面構築。呪文面のバトルは登録済み単体版 dmr07-032 の force_battle 形）。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。identity 実測で canon は各対象自身・aliases 無し。エンジン/defs/schema の変更なし。
+
+センサス（rejects 1,807件）: pure 1,661件（941家族）/ multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot484.py（parse 照合2〔proto／生 parse〕＋不正形2〔declare の未知イベント／force_battle の未知フィルタキー〕＋実挙動5〔コプターのアタック・チャンス（グレートメカオーの攻撃で宣言→2ドロー→墓地）／他種族の攻撃では宣言なし／コプターのスマッシュ・バースト（場に残る）／グリルのアタック・チャンス（+6000 で2ブレイク）／プリンのアタック・チャンス（force_battle で相手クリーチャー破壊）〕）= 8 passed。
+
+### 再変換ラウンド518: attack_chance（第484弾）— 結果（新規登録3件、ファミリー完全解消）
+
+新規登録3件: dmex17-110 緊急機装エクス・コプター / 合身秘伝メカ・マシーン / dmex17-131 味息子サン・グリル / 千切秘伝ワイルド・ベジタブル / dmex17-124 熱血姫様プリン / 狩人秘伝ハンター・ファイア。提出形は tests/test_vocab_pilot484.py の FORM 群（コプター／グリルは partial 骨格＋呪文面 declare の補完、プリンは全面構築）。reopen〔attack_chance〕の出力は対象3件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round518.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を全フィールドで照合済み（faces の abilities/spell 件数: コプター (2,0)/(1,1)・グリル (1,0)/(1,2)・プリン (1,0)/(1,1)、重複なし）。alias 畳み込み0件（3件とも alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,497 → 10,500**（`^-` 行数で実測、新規 id は対象3件のみ）/ rejects **1,807 → 1,804**。**attack_chance は完全解消**。テスト: 第484弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔コプターのアタック・チャンス／グリルのアタック・チャンス〕）、round518 cards を新設2件（登録カード実挙動: プリンのアタック・チャンス／コプターのスマッシュ・バースト）。回帰: cards 側は第484弾 cards＋round518 cards＋test_data_audit で 17 passed（登録形のみの invocation）、proto 形は第484弾本体8＋test_vocab_cross＋test_rust_schema_sync で 15 passed（同一 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット485 / ラウンド519 / プロト T1328。
+
+### ラウンド519への申し送り（次候補）
+
+- pure 3件の残り家族: copy_abilities / historic_field / ignore_abilities / majibomber / opponent_reveal_choice / wd_field（いずれも第455・456弾で機構が揃わない旨の記録あり。第484弾で attack_chance は解消）。pure 2件家族へ降りる場合は、個別精査で単一の確立形に落ちるものを選ぶ。
