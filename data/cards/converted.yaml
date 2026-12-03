@@ -477343,3 +477343,138 @@ cards:
     review: pending
     aliases:
     - dmrp16-083
+- id: dmbd01-001
+  name: 闇鎧亜キング・アルカディアス
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - エンジェル・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。進化：自分の多色クリーチャー１体の上に置く。W・ブレイカー相手がコストを支払わずにクリーチャーをバトルゾーンに出した時、そのクリーチャーを破壊する。相手の多色ではないクリーチャーを召喚するコストは５多くなる。
+  keywords:
+  - double_breaker
+  evolve_from:
+    types:
+    - creature
+    multicolor: true
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      unpaid: true
+    effect:
+    - op: destroy
+      select:
+        ref: event.subject
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - creature
+        multicolor: false
+    mod:
+      cost: 5
+  source:
+    official: dmbd01-001
+    review: pending
+- id: dmbd21-012
+  name: D２V３ 終断のデッドトロン / デッドリー・ビッグバン
+  faces:
+  - name: D２V３ 終断のデッドトロン
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 8
+    power: 8000
+    races:
+    - ソニック・コマンド
+    - マスター・イニシャルズX
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      affects: self
+      zone: hand
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: graveyard
+            owner: you
+            filter:
+              civs:
+              - darkness
+              - fire
+        cost_min: 0
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: opp
+          filter:
+            types:
+            - creature
+        unpaid: true
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+          chooser: opp
+    text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+      自分の墓地にある闇または火のカード１枚につき、このクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。
+
+      相手がマナゾーンのカードをタップせずにクリーチャーを出した時、相手は自身のクリーチャーを１体破壊する。'
+  - name: デッドリー・ビッグバン
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    spell:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: graveyard
+      reason: put
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - field
+      then:
+      - op: draw
+        count: 1
+    text: '自分の山札の上から１枚目を墓地に置く。
+
+      自分のフィールドがあれば、カードを１枚引く。'
+  source:
+    official: dmbd21-012
+    review: pending

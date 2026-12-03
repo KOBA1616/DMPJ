@@ -20278,3 +20278,63 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第473弾の対象型（dm24ex1-083 開運うれぴーマネッキー、alias dmrp16-083）。T1298 と同型で破壊置換が無い分だけ軽い。判別役: T001（自然素体・マナ役・相手役）。"
+
+  - id: T1300
+    name: 闇鎧亜キング・アルカディアス
+    types: [creature, evolution]
+    civs: [light, darkness]
+    cost: 7
+    power: 9000
+    races: [エンジェル・コマンド, ロスト・クルセイダー]
+    mana: 1
+    text: "マナゾーンに置く時、このカードはタップして置く。進化：自分の多色クリーチャー１体の上に置く。W・ブレイカー相手がコストを支払わずにクリーチャーをバトルゾーンに出した時、そのクリーチャーを破壊する。相手の多色ではないクリーチャーを召喚するコストは５多くなる。"
+    keywords: [double_breaker]
+    evolve_from: {types: [creature], multicolor: true}
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: {owner: opp, filter: {types: [creature]}}, unpaid: true}
+        effect:
+          - {op: destroy, select: {ref: event.subject}}
+      - kind: static
+        affects: {owner: opp, zone: hand, filter: {types: [creature], multicolor: false}}
+        mod: {cost: 5}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第474弾の対象型（dmbd01-001 闇鎧亜キング・アルカディアス、aliases なし）。played_free_trigger は新規語彙ではなくドリフト: 「コストを支払わずに出た時」は when の unpaid: true（第257弾で move レコードにも載るよう拡張済み）で照合でき、登録済み dm26ex2-022 が同一文面を trigger {when: {event: move, to: bz, subject: {owner: opp}, unpaid: true}, effect: [destroy {select: {ref: event.subject}}]} で登録済み。「マナゾーンに置く時タップ」は多色ルールのリマインダで text のみ（登録済み383件の先例）。進化元は evolve_from {types: [creature], multicolor: true}、コスト増は登録済み dmrp05-s02（天命）の static {affects: {owner: opp, zone: hand, filter: {...}}, mod: {cost: N}} と同形で filter を multicolor: false に替えたもの。判別役: T001（自然素体）/ T030（多色素体）/ T1293（マナから無料で出す役）。"
+
+  - id: T1301
+    name: D２V３ 終断のデッドトロン / デッドリー・ビッグバン
+    faces:
+      - name: D２V３ 終断のデッドトロン
+        types: [creature]
+        civs: [darkness]
+        cost: 8
+        power: 8000
+        races: [ソニック・コマンド, マスター・イニシャルズX]
+        keywords: [double_breaker]
+        abilities:
+          - kind: static
+            affects: self
+            zone: hand
+            mod: {cost: {amount: -1, count: {zone: graveyard, owner: you, filter: {civs: [darkness, fire]}}}, cost_min: 0}
+          - kind: trigger
+            when: {event: move, to: bz, subject: {owner: opp, filter: {types: [creature]}}, unpaid: true}
+            effect:
+              - {op: destroy, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1, chooser: opp}}
+        text: "W・ブレイカー（このクリーチャーはシールドを２つブレイクする）\n自分の墓地にある闇または火のカード１枚につき、このクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。\n相手がマナゾーンのカードをタップせずにクリーチャーを出した時、相手は自身のクリーチャーを１体破壊する。"
+      - name: デッドリー・ビッグバン
+        types: [spell]
+        civs: [darkness]
+        cost: 2
+        spell:
+          - {op: move, select: {zone: deck, owner: you, from_top: 1}, to: graveyard, reason: put}
+          - op: if
+            cond: {exists: {zone: bz, owner: you, filter: {types: [field]}}}
+            then:
+              - {op: draw, count: 1}
+        text: "自分の山札の上から１枚目を墓地に置く。\n自分のフィールドがあれば、カードを１枚引く。"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第474弾の対象型（dmbd21-012 D２V３ 終断のデッドトロン / デッドリー・ビッグバン、aliases なし）。クリーチャー面: 墓地の闇／火カード数による自己コスト軽減は確立 static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {...}}, cost_min: 0}}、「マナゾーンのカードをタップせずに出した時」は第257弾の unpaid（効果で出されたカードはマナをタップせずに出ている）で照合し、相手自身に選ばせる破壊は登録済み dm26rp1-038 と同形の destroy {chooser: opp}。呪文面: 山札上1枚を墓地＋「自分のフィールドがあれば」は exists {zone: bz, owner: you, filter: {types: [field]}}（フィールドは全種が types に field を持つ）。判別役: T001（自然素体）/ T008（闇素体・墓地役）/ T1293（マナから無料で出す役）/ T069（フィールド役）。"
