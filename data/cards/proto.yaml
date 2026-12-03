@@ -46060,3 +46060,130 @@ cards:
       to: graveyard
       reason: put
   text: "ワールド・ブレイカー\nこのクリーチャーが出た時、次の自分のターンのはじめまで、自分はこのクリーチャーよりパワーが小さいクリーチャーに攻撃されない。\nこのクリーチャーがブロックされた時、このクリーチャーは相手のシールドを３つブレイクする。\nこのクリーチャーが離れる時、かわりにカードを４枚、自分のマナゾーンから墓地に置いてもよい。"
+- id: T1402
+  name: 名札呪文型
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 7
+  mana: 1
+  keywords:
+  - s_trigger
+  text: "S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）\n相手のクリーチャーを１体破壊する。次の自分のターンのはじめまで、相手はそれと同じ名前のクリーチャーを出せず、同じ名前のクリーチャーで攻撃もブロックもできない。"
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: t
+  - op: destroy
+    select:
+      ref: t
+  - op: modify
+    select:
+      zone:
+      - hand
+      - deck
+      - graveyard
+      - mana
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          name_of:
+            ref: t
+      count: all
+    mod:
+      deny:
+      - summon
+      - enter_bz
+    duration: until_next_own_turn_start
+    dynamic: true
+  - op: modify
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          name_of:
+            ref: t
+      count: all
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - block
+    duration: until_next_own_turn_start
+    dynamic: true
+- id: T1403
+  name: 海幻型
+  types:
+  - tamaseed
+  civs:
+  - water
+  cost: 3
+  races:
+  - マジック・コマンド
+  - レクスターズ
+  mana: 1
+  keywords:
+  - shinka_rise
+  text: "シンカライズ：このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい。\nこのタマシードが出た時、相手のクリーチャーを１体選び、持ち主の手札に戻す。それが多色クリーチャーなら、次の自分のターンのはじめまで、相手は戻したクリーチャーと同じ名前のクリーチャーを出せない。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: move
+      select:
+        ref: t
+      to: hand
+      reason: return
+      as: bounced
+    - op: if
+      cond:
+        exists:
+          ref: bounced
+          filter:
+            multicolor: true
+      then:
+      - op: modify
+        select:
+          zone:
+          - hand
+          - deck
+          - graveyard
+          - mana
+          owner: opp
+          filter:
+            types:
+            - creature
+            name:
+              name_of:
+                ref: bounced
+          count: all
+        mod:
+          deny:
+          - summon
+          - enter_bz
+        duration: until_next_own_turn_start
+        dynamic: true
