@@ -8693,3 +8693,17 @@ gap 名 exile_category_restriction は古い記録で、制限そのものは第
 ### 再変換ラウンド523: exile_category_restriction（第489弾）— 結果（新規登録2件、ファミリー完全解消）
 
 新規登録2件: dm22ex2-036 制服槍 ブータン / dmr11-s03 翔帆轟音 グローバ・ライズ。提出形は tests/test_vocab_pilot489.py の FORM 群（2件とも全面構築）。reopen〔exile_category_restriction〕の出力は dm22ex2-036 の1件（dmr11-s03 は stub 行〔id / name / text / gaps のみ〕のため reopen の対象外だが、submit で rejects から除かれたことを差分で確認済み。巻き込みなし）。回答は ~/workspace/DMPJ-work/answers/round523.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: ブータン 6 / グローバ 7、重複なし）。alias 畳み込み0件（ブータンの dm22ex2-12a / dm22ex2-12b は独立した rejects 行が無く、source.aliases に自動付与された分のみ。グローバは alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,508 → 10,510**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,796 → 1,794**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**exile_category_restriction は完全解消**。テスト: 第489弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔ブータンの出た時破壊／グローバのパワー+3000〕）、round523 cards を新設2件（登録カード実挙動: ブータンの制限／グローバの出た時マナチャージ）。回帰: cards 側＋proto 形の混在しない invocation 群（第489弾 cards＋round523 cards＋第489弾本体＋第481弾本体＋test_vocab_cross＋test_rust_schema_sync＋test_data_audit）で合計 40 passed。エンジン/defs/schema の変更なし。次の番号: パイロット490 / ラウンド524 / プロト T1341。
+
+## 第490弾: exile_filter（エグザイルではないクリーチャーを選ぶ、pure 1件）— ドリフト（filter の not_types: [exile_creature]）
+
+gap 名 exile_filter は古い記録で、「エグザイルではないクリーチャー」は filter の not_types: [exile_creature]（第266弾の型印）でそのまま受けられる。相手に自身のクリーチャーを選ばせるのは chooser: opp の確立形。本弾は再開バッチの新規登録累計50件（10,461→10,511）の到達点として pure 1件家族から選んだ。
+
+対象は pure 1件: dmd13-003 裂竜の鉄槌 ヨルムンガルド（自然 / コスト8 / パワー6000 / アウトレイジMAX、proto T1341 型、alias 無し）。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+センサス（rejects 1,794件）: pure 1,648件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot490.py（parse 照合2〔proto／生 parse〕＋不正形2〔move 選択の未知ゾーン／フィルタの未知キー〕＋実挙動1〔ヨルムンガルド型: 自分と相手の非エグザイル２体ずつがマナゾーンに置かれ、エグザイル T1340 は両陣営とも場に残る〕）= 4 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,510 / 1,794）。次の番号: パイロット491 / ラウンド525 / プロト T1342。
+
+### 再変換ラウンド524: exile_filter（第490弾）— 結果（新規登録1件、ファミリー完全解消。**PR 閾値到達**）
+
+新規登録1件: dmd13-003 裂竜の鉄槌 ヨルムンガルド。提出形は tests/test_vocab_pilot490.py の FORM 群（全面構築）。reopen〔exile_filter〕の出力は対象1件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round524.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 1、重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,510 → 10,511**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,794 → 1,793**（登録前 − 対象1行と順序込みで完全一致）、canonical 重なり0・漏れ0。**exile_filter は完全解消**。テスト: 第490弾 cards 6 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動1〔ヨルムンガルドの両陣営マナ送り〕）、round524 cards を新設1件（登録カード実挙動: エグザイルしかいない側では何も置かれない）。回帰: cards 側＋proto 形の invocation 群（第490弾 cards＋round524 cards＋第490弾本体＋test_vocab_cross＋test_rust_schema_sync＋test_data_audit）で合計 26 passed。エンジン/defs/schema の変更なし。**本ラウンドで再開バッチ（ラウンド502〜524）の新規登録が累計50件（ベースライン 10,461 → 10,511）に達したため、運用ルールによりここで区切る。push と PR 作成は親側の担当。** 次の番号: パイロット491 / ラウンド525 / プロト T1342。

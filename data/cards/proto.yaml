@@ -42260,3 +42260,53 @@ cards:
   races:
   - テスト
   mana: 1
+- id: T1341
+  name: 裂竜の鉄槌 ヨルムンガルド
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 6000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、バトルゾーンにある自分の、エグザイルではないクリーチャーを２体選び、マナゾーンに置く。その後、相手はバトルゾーンにある自身の、エグザイルではないクリーチャーを２体選び、マナゾーンに置く。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          not_types:
+          - exile_creature
+        count: 2
+      to: mana
+      reason: charge
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+          not_types:
+          - exile_creature
+        count: 2
+      to: mana
+      reason: charge
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第490弾の対象型（dmd13-003 裂竜の鉄槌 ヨルムンガルド）。exile_filter は新規語彙ではなくドリフト: 「エグザイルではないクリーチャー」は filter の not_types: [exile_creature]（第266弾の型印）で受ける。相手の選択は chooser: opp。判別役: T1340（エグザイル＝対象外）/ T001 / T005（非エグザイル）。'

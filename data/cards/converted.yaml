@@ -480747,3 +480747,48 @@ cards:
   source:
     official: dmr11-s03
     review: pending
+- id: dmd13-003
+  name: 裂竜の鉄槌 ヨルムンガルド
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 6000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、バトルゾーンにある自分の、エグザイルではないクリーチャーを２体選び、マナゾーンに置く。その後、相手はバトルゾーンにある自身の、エグザイルではないクリーチャーを２体選び、マナゾーンに置く。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter: &id328
+          types:
+          - creature
+          not_types:
+          - exile_creature
+        count: 2
+      to: mana
+      reason: charge
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter: *id328
+        count: 2
+      to: mana
+      reason: charge
+  source:
+    official: dmd13-003
+    review: pending
