@@ -479317,3 +479317,204 @@ cards:
     review: pending
     aliases:
     - dmr11-v01
+- id: dmex14-s04
+  name: 世界獣龍 テライグニス・アクアエル
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ビーストフォーク・ドラゴン
+  - 暴拳王国
+  mana: 1
+  text: 'マッハファイター（このクリーチャーは、バトルゾーンに出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、自分のクリーチャーを１体選び、それ以外のクリーチャーをすべてタップしてもよい。
+
+    アバレチェーン：自分のクリーチャーが攻撃する時、それがこのターン最初の攻撃なら、それ以外の自分のクリーチャーを１体選ぶ。その選んだクリーチャーをアンタップし、このターン、そのパワーを+7000し、「パワード・ブレイカー」を与える。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: keep
+      - op: tap
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+          exclude:
+            ref: keep
+          count: all
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        exclude:
+          ref: event.subject
+        count: 1
+      as: c
+    - op: untap
+      select:
+        ref: c
+    - op: modify
+      select:
+        ref: c
+      mod:
+        power: 7000
+        grant:
+        - powered_breaker
+      duration: end_of_turn
+  source:
+    official: dmex14-s04
+    review: pending
+- id: dmex14-027
+  name: 遅丸の鎖 アチョーボア
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - ビーストフォーク
+  - 暴拳王国
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    アバレチェーン：自分のクリーチャーが攻撃する時、それがこのターン最初の攻撃なら、それ以外の自分のクリーチャーを１体、マナゾーンに置いてもよい。そうしたら、相手は自身のクリーチャーを１体選び、マナゾーンに置く。'
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          exclude:
+            ref: event.subject
+          count: 1
+        to: mana
+        reason: put
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+          chooser: opp
+        to: mana
+        reason: put
+  source:
+    official: dmex14-027
+    review: pending
+- id: dm30-014
+  name: 影武者 ソウル・ブリンガー
+  types:
+  - cross_gear
+  civs:
+  - darkness
+  cost: 2
+  races:
+  - サムライ
+  mana: 1
+  text: 'クロスギア : このカードをバトルゾーンに置く。クリーチャーにクロスするには、このカードのコストをもう一度支払う。そのクリーチャーがバトルゾーンを離れても、このカードはバトルゾーンに残る。
+
+    これをクロスしたクリーチャーのパワーは+2000される。
+
+    これをクロスしたクリーチャーが破壊される時、かわりに自分の他のクリーチャーを１体破壊してもよい。'
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      power: 2000
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: crossed
+    instead:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        exclude:
+          ref: crossed
+        count: 1
+      to: graveyard
+      reason: destroy
+  source:
+    official: dm30-014
+    review: pending
