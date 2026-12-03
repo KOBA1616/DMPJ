@@ -482120,3 +482120,140 @@ cards:
     review: pending
     aliases:
     - dmrp01-002
+- id: dmx12a-s01
+  name: 真実の名 アラシ・タイガー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  power: 12000
+  races:
+  - エンジェル・コマンド
+  - アンノウン
+  mana: 1
+  text: 'このクリーチャーまたは自分の他のエンジェル・コマンドをバトルゾーンに出した時、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに加えてもよい。
+
+    相手のクリーチャーが攻撃する時、光のエンジェル・コマンドを１体、自分の手札からバトルゾーンに出してもよい。
+
+    T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: エンジェル・コマンド
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: shield
+        reason: charge
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            race_has: エンジェル・コマンド
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmx12a-s01
+    review: pending
+- id: dmx22a-015
+  name: 熱血逆転 バトライオウDX
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  mana: 1
+  text: 相手のクリーチャーが自分の火のドラゴンを攻撃する時、自分の《熱血逆転 バトライオウDX》がバトルゾーンに１体もなければ、このクリーチャーを自分の手札からバトルゾーンに出してもよい。W・ブレイカー自分の他の火のクリーチャーが相手のクリーチャーとバトルする時、かわりにこのクリーチャーにバトルさせてもよい。バトル中、このクリーチャーのパワーを+5000する。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      target:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+          race_has: ドラゴン
+    if:
+      not:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            name: 熱血逆転 バトライオウDX
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  - kind: replace
+    when:
+      event: battle
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+        other: true
+    instead:
+    - op: battle_substitute
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 5000
+  source:
+    official: dmx22a-015
+    review: pending
+    aliases:
+    - promoy13-029

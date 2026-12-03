@@ -1554,9 +1554,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
   spell:
   - op: draw
     count: 1
@@ -14726,9 +14728,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
 - id: T545
   name: リベンジ見本・登場数
   types:
@@ -14753,9 +14757,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
 - id: T546
   name: リベンジ見本・シールド
   types:
@@ -14781,9 +14787,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
 - id: T547
   name: リベンジ見本・ドロー
   types:
@@ -14808,9 +14816,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
 - id: T548
   name: 手札シールド呪文
   types:
@@ -15348,9 +15358,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
   spell:
   - op: draw
     count: 1
@@ -15380,9 +15392,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
 - id: T572
   name: 試験用バイオ・T（手札比例）
   types:
@@ -17813,9 +17827,11 @@ cards:
     effect:
     - op: may
       body:
-      - op: play_free
+      - op: move
         select:
           ref: self
+        to: bz
+        reason: put
         as: gen
       - op: cross_free
         gear:
@@ -43751,3 +43767,136 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第501弾の対象型（dmex13-004 星の導き 翔天）。攻撃先変更は第171弾の activate {cost: {untap: self}, redirect: true} の確立形、ターン開始時誘発は partial の骨格どおり（guardman_untap_variant のドリフト）。'
+- id: T1363
+  name: 真実の名 アラシ・タイガー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  power: 12000
+  races:
+  - エンジェル・コマンド
+  - アンノウン
+  mana: 1
+  text: "このクリーチャーまたは自分の他のエンジェル・コマンドをバトルゾーンに出した時、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに加えてもよい。\n相手のクリーチャーが攻撃する時、光のエンジェル・コマンドを１体、自分の手札からバトルゾーンに出してもよい。\nT・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）"
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: エンジェル・コマンド
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: shield
+        reason: charge
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            race_has: エンジェル・コマンド
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第502弾の対象型（dmx12a-s01 真実の名 アラシ・タイガー）。攻撃時に手札から出す処理は attack 誘発＋play_free の確立形（attack_flash_summon のドリフト）。'
+- id: T1364
+  name: 熱血逆転 バトライオウDX
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  mana: 1
+  text: "相手のクリーチャーが自分の火のドラゴンを攻撃する時、自分の《熱血逆転 バトライオウDX》がバトルゾーンに１体もなければ、このクリーチャーを自分の手札からバトルゾーンに出してもよい。W・ブレイカー自分の他の火のクリーチャーが相手のクリーチャーとバトルする時、かわりにこのクリーチャーにバトルさせてもよい。バトル中、このクリーチャーのパワーを+5000する。"
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      target:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+          race_has: ドラゴン
+    if:
+      not:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            name: 熱血逆転 バトライオウDX
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  - kind: replace
+    when:
+      event: battle
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+        other: true
+    instead:
+    - op: battle_substitute
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 5000
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第502弾の対象型（dmx22a-015 熱血逆転 バトライオウDX）。手札ゾーンの attack 誘発（when の target 照合＋exists の名前照合）＋第186弾 battle_substitute＋battle_power の確立形（attack_flash_summon のドリフト）。'
