@@ -8643,3 +8643,21 @@ gap 名 category_selection と partial の注記「カテゴリ別選択を表�
 ### ラウンド521への申し送り（次候補）
 
 - pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ（name_or_filter は any_of の name_has 分解＋山札サーチの確立形で落とせる見込み。第485弾で見送り記録済みの forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger と、過去の見送り確定候補・範囲外の大規模系には手を付けない）。
+
+## 第487弾: name_or_filter（名前の OR フィルタ、pure 2件全件）— ドリフト（filter の any_of に name_has を並べる確立形＋山札サーチの確立形）
+
+gap 名 name_or_filter と partial の注記「名前の OR フィルタを表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 名前の OR は filter の any_of に {name_has: X} を並べて受ける（any_of は種族 OR 等で確立済み。登録済み dmc61-025 の any_of 先例）。
+- 「手札からコストを支払わずに使う」は may [play_free {select: {zone: hand, owner: you, filter: ..., count: 1}}] の確立形。
+- チャル名人の「自分の山札を見る」は山札サーチ choose {zone: deck, owner: you, look: true, ...} の確立形（dm22ex2-058 先例）。「好きな数」は count: all ＋ up_to: true（defs が明示的に許す形）で受け、手札側も同形の choose ＋ move {to: bz, reason: put}。シャッフルは op: shuffle。
+
+対象は pure 2件全件: dmex08-225 東京ミステリーサーカスからの挑戦状（ゼロ / コスト5の呪文、proto T1332 型、alias 無し）/ dmex08-229 出前百丁 チャル名人（ゼロ / コスト9 / パワー4000 / ジョーカーズ、proto T1333 型、alias dmrp05-001 は独立行なし）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。判別役として T1334（《漢》名バニラ）/ T1335（《謎》名呪文）を proto に新設。
+
+センサス（rejects 1,800件）: pure 1,654件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot487.py（parse 照合2〔proto／生 parse〕＋不正形2〔play_free の未知ゾーン／choose の未知キー〕＋実挙動3〔挑戦状型: 《ミステリー》名クリーチャー T401 を無料召喚／《謎》名呪文 T1335 を無料で唱える、チャル名人型: 山札2枚＋手札1枚の《漢》名 T1334 をすべて場に出し、対象外は山札に残る〕）= 6 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,504 / 1,800）。次の番号: パイロット488 / ラウンド522 / プロト T1336。
+
+### 再変換ラウンド521: name_or_filter（第487弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmex08-225 東京ミステリーサーカスからの挑戦状 / dmex08-229 出前百丁 チャル名人。提出形は tests/test_vocab_pilot487.py の FORM 群（2件とも全面構築）。reopen〔name_or_filter〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round521.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities/spell 件数: 挑戦状 spell 1 op / チャル名人 abilities 1、重複なし）。alias 畳み込み0件（チャル名人の dmrp05-001 は独立した rejects 行が無く、source.aliases に自動付与された分のみ。挑戦状は alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,504 → 10,506**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,800 → 1,798**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**name_or_filter は完全解消**。テスト: 第487弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔挑戦状の無料召喚／チャル名人の《漢》全出し〕）、round521 cards を新設2件（登録カード実挙動: 挑戦状の呪文無料唱え／チャル名人の《漢》無しでは何も出ない）。回帰: cards 側は第487弾 cards＋round521 cards＋test_data_audit で 17 passed、proto 形は第487弾本体＋第486弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（同一 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット488 / ラウンド522 / プロト T1336。

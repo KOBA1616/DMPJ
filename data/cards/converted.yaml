@@ -480210,3 +480210,88 @@ cards:
     aliases:
     - dm31-043
     - dmx14-070
+- id: dmex08-225
+  name: 東京ミステリーサーカスからの挑戦状
+  types:
+  - spell
+  civs: []
+  cost: 5
+  mana: 1
+  text: 'S・トリガー
+
+    名前に《ミステリー》、《ナゾ》、《謎》または《クエスチョン》とあるカードを１枚、自分の手札からコストを支払わずに使ってもよい。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          any_of:
+          - name_has: ミステリー
+          - name_has: ナゾ
+          - name_has: 謎
+          - name_has: クエスチョン
+        count: 1
+  source:
+    official: dmex08-225
+    review: pending
+- id: dmex08-229
+  name: 出前百丁 チャル名人
+  types:
+  - creature
+  civs: []
+  cost: 9
+  power: 4000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札を見る。自分の山札と手札から《漢》と名前にあるクリーチャーを好きな数バトルゾーンに出す。その後、自分の山札をシャッフルする。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        filter: &id327
+          types:
+          - creature
+          name_has: 漢
+        count: all
+        up_to: true
+      as: picks
+    - op: move
+      select:
+        ref: picks
+        count: all
+      to: bz
+      reason: put
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        filter: *id327
+        count: all
+        up_to: true
+      as: picks2
+    - op: move
+      select:
+        ref: picks2
+        count: all
+      to: bz
+      reason: put
+    - op: shuffle
+  source:
+    official: dmex08-229
+    review: pending
+    aliases:
+    - dmrp05-001

@@ -41693,3 +41693,114 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第486弾の対象型（dmx22a-043 フォーチュン・スロット、alias dm31-043 / dmx14-070）。category_selection のドリフト（T1330 と同型）。城は types の g_castle（第176弾の型印）で受ける。判別役: T001（クリーチャー）/ T006（呪文）/ T656（クロスギア）/ T1020（城）/ T005（余分なクリーチャー＝残り）。'
+- id: T1332
+  name: 東京ミステリーサーカスからの挑戦状
+  types:
+  - spell
+  civs: []
+  cost: 5
+  mana: 1
+  text: |-
+    S・トリガー
+    名前に《ミステリー》、《ナゾ》、《謎》または《クエスチョン》とあるカードを１枚、自分の手札からコストを支払わずに使ってもよい。
+  keywords:
+  - s_trigger
+  spell:
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          any_of:
+          - name_has: ミステリー
+          - name_has: ナゾ
+          - name_has: 謎
+          - name_has: クエスチョン
+        count: 1
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第487弾の対象型（dmex08-225 東京ミステリーサーカスからの挑戦状）。name_or_filter は新規語彙ではなくドリフト: 名前の OR は filter の any_of（第1弾以来の確立形）に name_has を並べて受ける。使うは may [play_free {select: {zone: hand, filter: ...}}] の確立形。判別役: T401（《ミステリー》名クリーチャー）/ T1335（《謎》名呪文）/ T001（対象外）。'
+- id: T1333
+  name: 出前百丁 チャル名人
+  types:
+  - creature
+  civs: []
+  cost: 9
+  power: 4000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札を見る。自分の山札と手札から《漢》と名前にあるクリーチャーを好きな数バトルゾーンに出す。その後、自分の山札をシャッフルする。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        filter:
+          types:
+          - creature
+          name_has: 漢
+        count: all
+        up_to: true
+      as: picks
+    - op: move
+      select:
+        ref: picks
+        count: all
+      to: bz
+      reason: put
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: 漢
+        count: all
+        up_to: true
+      as: picks2
+    - op: move
+      select:
+        ref: picks2
+        count: all
+      to: bz
+      reason: put
+    - op: shuffle
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第487弾の対象型（dmex08-229 出前百丁 チャル名人、alias dmrp05-001）。name_or_filter のドリフト: 山札サーチは choose {zone: deck, look: true, count: 1} の確立形（dm22ex2-058 先例）の count: all ＋ up_to: true 拡張（defs が明示的に許す形）で「好きな数」を受け、手札側も同形。シャッフルは op: shuffle。判別役: T1334（《漢》名クリーチャー）/ T001（対象外）。'
+- id: T1334
+  name: 漢の試験兵
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+- id: T1335
+  name: 謎の試験呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 2
+  mana: 1
+  text: カードを１枚引く。
+  spell:
+  - op: draw
+    count: 1
