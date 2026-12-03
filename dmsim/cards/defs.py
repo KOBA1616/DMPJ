@@ -1028,13 +1028,14 @@ class Checker:
         if "accel" in ab:   # アクセル（第175弾）: クロスギアがクロスされている間だけ得る能力。true だけ
             if ab["accel"] is not True:
                 raise DefError(f"{where}: accel is only for abilities, as true")
-        if "no_lose" in ab:   # 第188弾: 敗北の防止（常在型）。static だけ。true か {deck_out_only?: bool}
+        if "no_lose" in ab:   # 第188弾: 敗北の防止（常在型）。static だけ。true か {deck_out_only?: bool, player?: opp}（第521弾: player: opp = 持ち主ではなく相手が負けない。例: スペルビア「自分はゲームに勝てず、相手はゲームに負けない」）
             if kind != "static":
                 raise DefError(f"{where}: no_lose is only for static")
             nl = ab["no_lose"]
-            if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"deck_out_only"}
-                                       and isinstance(nl.get("deck_out_only", False), bool)):
-                raise DefError(f"{where}: no_lose must be true or {{deck_out_only?: bool}}")
+            if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"deck_out_only", "player"}
+                                       and isinstance(nl.get("deck_out_only", False), bool)
+                                       and nl.get("player", "opp") == "opp"):
+                raise DefError(f"{where}: no_lose must be true or {{deck_out_only?: bool, player?: opp}}")
         if "fort_e" in ab:   # フォートE（第168弾）: 召喚時にタップしたマナの種族で得る能力
             fe = ab["fort_e"]
             if not isinstance(fe, dict) or not isinstance(fe.get("races"), list) or not fe["races"] \

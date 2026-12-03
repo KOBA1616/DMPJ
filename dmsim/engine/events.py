@@ -795,7 +795,8 @@ class EventMixin:
         (1) op no_lose の継続的効果（once なら防いだ時に消費する）。(2) バトルゾーンの
         常在型能力 no_lose（if があれば評価する。deck_out_only は山札切れだけ）。
         「相手はゲームに勝てない」は「自分はゲームに負けない」と同じことなので、勝敗の
-        両側はこの1つの判定で足りる。"""
+        両側はこの1つの判定で足りる。第521弾: 常在型 no_lose の {player: opp} は
+        持ち主ではなく相手を守る（スペルビア型）ため、走査は両プレイヤーの場を見る。"""
         s = self.s
         consumed = []
         for ce in s.continuous:
@@ -812,18 +813,23 @@ class EventMixin:
             for ce in consumed:
                 s.continuous.remove(ce)
             return True
-        for c in self.bz_tops(loser):
-            for _, ab in self.abilities(c, "static"):
-                if "no_lose" not in ab:
-                    continue
-                nl = ab["no_lose"]
-                if isinstance(nl, dict) and nl.get("deck_out_only") and reason != "deck_out":
-                    continue
-                if "if" in ab:
-                    env = {"you": loser, "self": s.ref(c), "vars": {}}
-                    if not self._static_cond(ab["if"], env):
+        for p in (0, 1):
+            for c in self.bz_tops(p):
+                ctrl = s.cards[c].controller
+                for _, ab in self.abilities(c, "static"):
+                    if "no_lose" not in ab:
                         continue
-                return True
+                    nl = ab["no_lose"]
+                    protected = 1 - ctrl if isinstance(nl, dict) and nl.get("player") == "opp" else ctrl
+                    if protected != loser:
+                        continue
+                    if isinstance(nl, dict) and nl.get("deck_out_only") and reason != "deck_out":
+                        continue
+                    if "if" in ab:
+                        env = {"you": ctrl, "self": s.ref(c), "vars": {}}
+                        if not self._static_cond(ab["if"], env):
+                            continue
+                    return True
         return False
 
     def _lose_candidates(self, loser: int, reason: str | None = None) -> list[tuple[int, int, dict]]:

@@ -45774,3 +45774,112 @@ cards:
   text: 'このクリーチャーは攻撃できない。
 
     相手のターン中に、相手のマナゾーンにあるカードの枚数よりコストが大きい相手のクリーチャーが出る時、バトルゾーンまたはマナゾーンに自分のジョーカーズが合計３枚以上あれば、相手はかわりにそのクリーチャーを山札の下に置き、その後、このクリーチャーを山札の下に置く。'
+- id: T1396
+  name: スペルビア型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 15000
+  races:
+  - デーモン・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    no_lose:
+      player: opp
+  text: "T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）\n自分はゲームに勝てず、相手はゲームに負けない。"
+- id: T1397
+  name: ジョニー型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 7
+  power: 10000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: break
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+      - '>='
+      - 5
+    mod:
+      deny:
+      - be_blocked
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    if:
+      all:
+      - cmp:
+        - sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                race_has: ジョーカーズ
+          - count:
+              zone: mana
+              owner: you
+              filter:
+                race_has: ジョーカーズ
+        - '>='
+        - 5
+      - cmp:
+        - count:
+            zone: shield
+            owner: opp
+        - ==
+        - 0
+      - cmp:
+        - count:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+        - ==
+        - 0
+    effect:
+    - op: win
+  text: "スピードアタッカー\nマスター・W・ブレイカー（このクリーチャーはシールドを２つブレイクする。このクリーチャーが出たターン、各ブレイクの前に、相手のクリーチャーを１体破壊する）\nバトルゾーンまたはマナゾーンに自分のジョーカーズが５枚以上あれば、このクリーチャーはブロックされず、攻撃の後、相手のシールドもクリーチャーもなければ、自分はゲームに勝つ。"
