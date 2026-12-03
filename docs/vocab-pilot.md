@@ -8751,3 +8751,22 @@ gap 名 break_all_except と partial の注記「選択以外全ブレイクを�
 ### ラウンド527への申し送り（次候補）
 
 - pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ。第491弾の選定で見送り記録済みの fortress_type / continuous_untap_lock、第488弾で見送り記録済みの placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第493弾: first_turn_attack_trigger（このクリーチャーが出たターンに攻撃する時、pure 2件全件）— ドリフト（entered_this_turn フィルタ＋確立形の束）
+
+gap 名 first_turn_attack_trigger と partial の注記「出たターンの攻撃を照合する語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「出たターンに攻撃する時」は攻撃誘発の if {exists: {ref: self, filter: {entered_this_turn: true}}}（第134弾のフィルタ、dm25rp3-021 轟速 ジャ・ヴェルデの先例）。
+- 「相手は自身の手札をすべて捨てる」は choose {zone: hand, owner: opp, count: all, as: h}＋move {ref: h, count: all, to: graveyard, reason: discard} の確立形。
+- 「このクリーチャーの攻撃中、相手はクリーチャーを出せない」は攻撃誘発の modify {select: {zone: hand, owner: opp, count: all, filter: {types: [creature]}}, mod: {deny: [enter_bz]}, duration: during_attack}（dmex13-064 暴突の虹幻の呪文版と同形。count: all を付けないと modify の select が1体選択になってしまうため必須）。
+- 「相手のクリーチャーは自分を攻撃できない」は常在型 affects {owner: opp, zone: bz, filter: {types: [creature]}} の mod {deny: [attack_player]}（dm24rp2-047 ヨメイサンビョウダケの先例）。
+
+対象は pure 2件全件（同名の別刷り2件）: dm26rp3-s010 祝え！冥帝王 ダイジュ・ディダノス（闇/火/自然 / コスト12 / パワー50000、proto T1347 型）/ dm26rp3-sec011 同名別刷り（dm26rp3-s010 の alias で、独立した rejects 行あり。登録は canonical の dm26rp3-s010 で行い、sec011 は alias として畳み込む）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon_id(dm26rp3-sec011) = dm26rp3-s010 を実測）。
+
+センサス（rejects 1,789件）: pure 1,643件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot493.py（parse 照合2〔proto／生 parse〕＋不正形2〔exists フィルタの未知キー／modify 選択の未知ゾーン〕＋実挙動3〔ダイジュ型: 出たターンに攻撃すると相手の手札3枚すべてが墓地へ／出たターンでない攻撃中は相手ブロッカーのブロック決定時点で手札クリーチャーの enter_bz が落ち、攻撃後は解ける／場にある間は相手クリーチャーの attack_player が落ちる〕）= 6 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,515 / 1,789）。次の番号: パイロット494 / ラウンド528 / プロト T1348。
+
+### 再変換ラウンド527: first_turn_attack_trigger（第493弾）— 結果（新規登録1件＋alias 畳み込み1件、ファミリー完全解消）
+
+新規登録1件: dm26rp3-s010 祝え！冥帝王 ダイジュ・ディダノス。提出形は tests/test_vocab_pilot493.py の FORM 群（全面構築）。reopen〔first_turn_attack_trigger〕の出力は対象2件ちょうど（dm26rp3-s010 / dm26rp3-sec011）＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round527.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 3、重複なし）。alias 畳み込み1件（dm26rp3-sec011 は dm26rp3-s010 の alias で独立した rejects 行があったため、submit で rejects から除去されたことを差分で確認済み）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,515 → 10,516**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,789 → 1,787**（対象2行の除去）、canonical 重なり0・漏れ0。**first_turn_attack_trigger は完全解消**。テスト: 第493弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔出たターンの全捨て／攻撃先制限〕）、round527 cards を新設1件（登録カード実挙動: 出たターンでない攻撃では全捨てが発火しない）。回帰: cards 側は第493弾 cards＋round527 cards＋test_data_audit で 16 passed、proto 形は第493弾本体＋第492弾本体＋test_vocab_cross＋test_rust_schema_sync で 18 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット494 / ラウンド528 / プロト T1348。

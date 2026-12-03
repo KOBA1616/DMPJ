@@ -42746,3 +42746,92 @@ cards:
       と同形。後段「手札を１枚捨ててもよい。そうしたら、次のターン、相手は２体以上クリーチャーを出せない」は may [discard, enter_limit
       {player: opp, count: 1, until: opp_next_turn}]（第453弾の保留形）。Ｊ・Ｏ・Ｅ ２は partial の
       opt_reduce 確立形。'
+- id: T1347
+  name: 祝え！冥帝王 ダイジュ・ディダノス
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  - nature
+  cost: 12
+  power: 50000
+  races:
+  - ディスペクター
+  - ジャイアント・ドラゴン
+  - フェニックス
+  - 不死樹王国
+  - 美孔麗王国
+  mana: 1
+  text: '{GS} G・ストライク
+
+    EXライフ
+
+    スピードアタッカー
+
+    ワールド・ブレイカー
+
+    このクリーチャーが出たターンに攻撃する時、相手は自身の手札をすべて捨てる。
+
+    このクリーチャーの攻撃中、相手はクリーチャーを出せない。
+
+    相手のクリーチャーは自分を攻撃できない。'
+  keywords:
+  - g_strike
+  - ex_life
+  - speed_attacker
+  - world_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: h
+    - op: move
+      select:
+        ref: h
+        count: all
+      to: graveyard
+      reason: discard
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+      duration: during_attack
+  - kind: static
+    affects:
+      owner: opp
+      zone: bz
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第493弾の対象型（dm26rp3-s010 祝え！冥帝王 ダイジュ・ディダノス）。first_turn_attack_trigger は新規語彙ではなくドリフト: 「出たターンに攻撃する時」は攻撃誘発の if {exists: {ref: self, filter: {entered_this_turn: true}}}（dm25rp3-021 轟速 ジャ・ヴェルデの先例、第134弾のフィルタ）。「相手は自身の手札をすべて捨てる」は choose {zone: hand, owner: opp, count: all, as: h}＋move {ref: h, count: all, to: graveyard, reason: discard} の確立形。「このクリーチャーの攻撃中、相手はクリーチャーを出せない」は攻撃誘発の modify {select: {zone: hand, owner: opp, count: all, filter: {types: [creature]}}, mod: {deny: [enter_bz]}, duration: during_attack}（dmex13-064 暴突の虹幻の呪文版と同形）。「相手のクリーチャーは自分を攻撃できない」は常在型 affects {owner: opp, zone: bz, filter: {types: [creature]}} の mod {deny: [attack_player]}（dm24rp2-047 ヨメイサンビョウダケの先例）。'

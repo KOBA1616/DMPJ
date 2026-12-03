@@ -481208,3 +481208,93 @@ cards:
     - dmex19-s12
     - dmrp05-s08
     - promoy17-054
+- id: dm26rp3-s010
+  name: 祝え！冥帝王 ダイジュ・ディダノス
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  - nature
+  cost: 12
+  power: 50000
+  races:
+  - ディスペクター
+  - ジャイアント・ドラゴン
+  - フェニックス
+  - 不死樹王国
+  - 美孔麗王国
+  mana: 1
+  text: '{GS} G・ストライク
+
+    EXライフ
+
+    スピードアタッカー
+
+    ワールド・ブレイカー
+
+    このクリーチャーが出たターンに攻撃する時、相手は自身の手札をすべて捨てる。
+
+    このクリーチャーの攻撃中、相手はクリーチャーを出せない。
+
+    相手のクリーチャーは自分を攻撃できない。'
+  keywords:
+  - g_strike
+  - ex_life
+  - speed_attacker
+  - world_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: h
+    - op: move
+      select:
+        ref: h
+        count: all
+      to: graveyard
+      reason: discard
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+      duration: during_attack
+  - kind: static
+    affects:
+      owner: opp
+      zone: bz
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: dm26rp3-s010
+    review: pending
+    aliases:
+    - dm26rp3-sec011
