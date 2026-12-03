@@ -766,12 +766,7 @@ def candidate_rank(feats: dict) -> tuple:
 
 # ---------------------------------------------------------------- 陽性対照
 
-SAGA = "dm22ex2-021"
-XENARCH = "dm22rp2x-004"
-AKASHIC = "dm23ex2-009"
-ORZEKIA = "dm23bd7-035"
-WOKANNA = "dm24ex1-038"
-HOLYEND = "dmrp12-s01"          # alias（正準は dm25sp1-003）
+from ..base.known_ids import SAGA, XENARCH, AKASHIC, ORZEKIA, WOKANNA, HOLYEND  # noqa: E402  共通の札ID（base/known_ids.py）
 
 #: 健全性ゲートの対照（カード種集合。正準 ID に直して比較する）。
 #: core は v3 判定で確定した最小コアの種。ゲートは「最小コア種 ⊆ 候補 ⊆ 対照種」
