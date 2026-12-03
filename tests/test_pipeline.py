@@ -32,3 +32,15 @@ def test_pipeline_saga_inner_loop(tmp_path, monkeypatch):
     assert rep["certificate"]["inner"] and rep["certificate"]["laps"] >= 3
     assert "cycle" not in rep   # 周の目録は回していない
     assert rep["minimal"]   # 縮約は証明書の再生で試み、通らなければ渡した盤面を M とする（探索のやり直しはしない）
+
+
+def test_pipeline_rejects_hand_spending_laps(tmp_path, monkeypatch):
+    """手札の札を1枚ずつ出すだけの周（山札は減らないが手札が毎周減る）は回帰として登録しない（drill_lock で出た偽陽性）。"""
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("dmsim.cards.decks.REPO", tmp_path)
+    rules = load_rules(only_approved=False)
+    cand = dict(id="t_spend", name="手札を出すだけ", core=[{"id": "dm10-076", "copies": 1}], hand=["dm10-076"] * 3, cycle=False)
+    rep = P.run_candidate(rules, cand, root=tmp_path, path=tmp_path / "reg", shrink=False,
+                          find=dict(laps_max=3, max_nodes=800, tries=2))
+    assert rep["stage"] == "none", rep

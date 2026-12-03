@@ -378,10 +378,13 @@ def repeat_count(keys: list, max_period: int = 6) -> tuple[int, int]:
 
 
 def _net_changed(a, b, player: int = 0) -> bool:
-    """2つの局面で、両者の全ゾーンの札の枚数のどれかが違う（何も変わらない繰り返しをループと数えないため）。"""
-    za = [len(a.zlist(z, p)) for p in (0, 1) for z in ("deck", "hand", "graveyard", "mana", "shield")]
-    zb = [len(b.zlist(z, p)) for p in (0, 1) for z in ("deck", "hand", "graveyard", "mana", "shield")]
-    return za != zb
+    """山札が減らない繰り返しをループと数える条件: 自分の山札・手札・マナ・盾が減らず（手札を使い減らすだけの繰り返しは止まる）、
+    両者の全ゾーンの札の枚数のどれかが変わる（何も変わらない繰り返しは除く）。"""
+    zs = ("deck", "hand", "graveyard", "mana", "shield")
+    za = [len(a.zlist(z, p)) for p in (player, 1 - player) for z in zs]
+    zb = [len(b.zlist(z, p)) for p in (player, 1 - player) for z in zs]
+    own = [i for i, z in enumerate(zs) if z != "graveyard"]
+    return za != zb and all(zb[i] >= za[i] for i in own)
 
 
 def restores_minimum(c0, g0, e, player: int = 0) -> bool:
