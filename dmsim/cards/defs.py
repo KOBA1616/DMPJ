@@ -438,8 +438,8 @@ class Checker:
         if "bundle_of" in sel and isinstance(sel["bundle_of"], dict):
             self.selector(sel["bundle_of"], where)   # 束のトップを指すセレクタとして再帰検証する（文字列なら "self" / 変数名）
         if "extremal" in sel:
-            if sel["extremal"] not in ("min_power", "max_power"):
-                raise DefError(f"{where}: extremal must be min_power or max_power")
+            if sel["extremal"] not in ("min_power", "max_power", "min_cost", "max_cost"):
+                raise DefError(f"{where}: extremal must be min_power, max_power, min_cost or max_cost")
             if any(k in sel for k in ("ref", "under_of", "bundle_of", "exlife_of", "castle_of", "crossed_to", "host_of")):
                 raise DefError(f"{where}: extremal needs a zone selector")
         if "distinct_costs" in sel or "distinct_from" in sel or "distinct_names" in sel:

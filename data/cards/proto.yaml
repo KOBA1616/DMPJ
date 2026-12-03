@@ -44458,3 +44458,140 @@ cards:
       を辞退／条件不成立で公開カードが山札に残ることを exists {ref: top, zone: deck}（第169弾の ref＋zone 併記）で見てから move
       {to: mana} する後段で受ける。相手ターン終わりの手札全捨ては turn_end 誘発＋if {is_turn: opp}（dm23ex2-056 フィオナの森の鏡形）。ジャストダイバーは
       partial の誘発形をそのまま採用。'
+- id: T1375
+  name: ブラック・タッチ
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  text: 'アタック・チャンス：闇のコマンド（自分の闇のコマンドが攻撃する時、この呪文をコストを支払わずに唱えてもよい）
+
+    相手の手札を見て、その中からコストが一番大きいカードを１枚選び、捨てさせる。その後、そのコスト以下のクリーチャーを１体、自分の墓地から手札に戻す。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - darkness
+          race_has: コマンド
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  spell:
+  - op: discard
+    select:
+      zone: hand
+      owner: opp
+      look: true
+      count: 1
+      extremal: max_cost
+    as: big
+  - op: move
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+        cost_le:
+          cost_of: big
+      count: 1
+    to: hand
+    reason: return
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第508弾の対象型（dmex15-b064 ブラック・タッチ）。extremal max_cost は本弾で追加（第162弾
+      min_power/max_power のコスト版）。「そのコスト以下」は cost_le {cost_of: big}（dmex17-cho34 先例）、「手札を見て」は
+      discard select の look: true（dm22-012 先例）。アタック・チャンスは partial の declare＋play_free
+      をそのまま採用。'
+- id: T1376
+  name: 夢の兵器 デュエロウ / イッツ・ショータイム
+  mana: 1
+  text: '夢の兵器 デュエロウ: このクリーチャーが出た時、カードを２枚引く。その後、相手はカードを１枚引く。
+
+    自分の水の呪文を唱えるコストを２少なくする。ただし、コストは０以下にならない。／イッツ・ショータイム: 相手は進化ではないクリーチャーを好きな数、自身の手札から出してもよい。その後、自分は、その中でコストが一番大きいクリーチャー以上のコストを持つクリーチャーを１体、自分の手札からコストを支払わずに召喚してもよい。'
+  faces:
+  - name: 夢の兵器 デュエロウ
+    types:
+    - creature
+    civs:
+    - water
+    cost: 5
+    power: 3000
+    races:
+    - ジ・アンサー
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: draw
+        count: 2
+      - op: draw
+        player: opp
+        count: 1
+    - kind: static
+      affects:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - spell
+          civs:
+          - water
+      mod:
+        cost: -2
+        cost_min: 0
+  - name: イッツ・ショータイム
+    types:
+    - spell
+    civs:
+    - water
+    cost: 8
+    spell:
+    - op: play_free
+      player: opp
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+          evolution: false
+        count: any
+      as: put
+    - op: if
+      cond:
+        exists:
+          ref: put
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_ge:
+                cost_of: put
+            count: 1
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第508弾の対象型（dm25ex2-043 夢の兵器 デュエロウ / イッツ・ショータイム）。呪文面の相手の出場は play_free
+      {player: opp, select: {chooser: opp, evolution: false, count: any}}（dm32-019
+      先例）、「その中でコストが一番大きいクリーチャー以上」は cost_of の複数参照＝最大値＋cost_ge、相手が出さなければ exists {ref:
+      put} で後段を飛ばす。水呪文軽減は mod {cost: -2, cost_min: 0}。'

@@ -9073,3 +9073,26 @@ gap 名 compare_card_cost_to_count と partial の注記「公開したカード
 ### ラウンド542への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) when {event: turn_start, subject: self} 形は turn_start イベントに subject が無く発火しない（登録先例が1件あるが実測で不発。第507弾で if {is_turn: you} 形に統一）、(2) 山札は new_game でシャッフルされるため、上面の制御はデッキ全量同名で（第507弾）、(3) 多色カードの支払いには各文明のマナが要る（第507弾バルガリスクの火＋自然）、(4) submit の reason 警告は原文の動詞で判断する（「出す／置く」→ move reason: put、「使う」→ play_free が正形で警告は誤検出）。本バッチで評価して見送った候補: cast_opponent_spell（相手が残りの順序を決める点が deck_bottom_order_owner と同根）、reveal_hand（dmex12-dr6 の常在型の公開状態は別機構でファミリーが均一に解けない）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第508弾: extremal_cost_selection（コストが一番大きいカードを選ぶ、pure 2件全件）— セレクタ extremal への max_cost / min_cost 追加（defs/schema/エンジン）
+
+gap 名 extremal_cost_selection と partial の注記「コストが一番大きいカードを選ぶ極値選択ができない」は、extremal セレクタ（第162弾: min_power / max_power。候補を現在パワーの最小／最大だけに絞る）のコスト版が無かったため、小拡張で解消した:
+
+- extremal に max_cost / min_cost を追加: defs.py Checker.selector で受理、schema.py / card.schema.json の enum に追加（生成し直し、差分はその分のみ）、selectors.py の extremal 処理はキー（power / cost）を値で切り替える（現在コストで絞る。power 版と同作法）。
+- ブラック・タッチの「そのコスト以下」は filter の cost_le に {cost_of: big} を渡す確立形（捨てた手札の as 保持＋cost_of 参照は dmex17-cho34 の先例）。「相手の手札を見て」は discard の select に look: true（dm22-012 の先例）。アタック・チャンスは partial の declare＋play_free をそのまま採用。
+- デュエロウ呪文面イッツ・ショータイムの「相手は進化ではないクリーチャーを好きな数、自身の手札から出してもよい」は play_free {player: opp, select: {chooser: opp, filter: {types: [creature], evolution: false}, count: any}}（dm32-019 の play_free player: opp 先例。「進化ではない」は filter の evolution: false が dm32-019 の確立形）。「その中でコストが一番大きいクリーチャー以上のコストを持つクリーチャーを召喚してもよい」は cost_of が複数参照で最大値を返す仕様を使い filter の cost_ge に {cost_of: put} を渡し、相手が1枚も出さなかった場合は exists {ref: put} で後段ごと飛ばす。
+- デュエロウ本体の CIP は draw 2＋draw {player: opp} 1、水呪文軽減は static {affects: {zone: hand, owner: you, filter: {types: [spell], civs: [water]}}, mod: {cost: -2, cost_min: 0}}。
+
+対象は pure 2件全件: dmex15-b064 ブラック・タッチ（闇 / コスト5 呪文、proto T1375 型、alias dmr22-016 は独立した rejects 行なし）/ dm25ex2-043 夢の兵器 デュエロウ / イッツ・ショータイム（水 / クリーチャー コスト5・パワー3000・ジ・アンサー / 呪文 コスト8 のツインパクト、proto T1376 型、alias 無し）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。text は公式行（by_product）に一致（ツインパクトのトップ text は dm22bd3-014 型の併記形）。
+
+センサス（rejects 1,759件）: pure 1,613件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot508.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形2〔extremal の未知値／cost_le の未知式キー〕＋実挙動5〔ブラック・タッチ型: 相手の手札からコスト最大の T683 だけが捨てられ墓地の T277 が戻る／捨てたのがコスト2ではコスト10は戻せない、デュエロウ型: CIP で自分2ドロー・相手1ドロー／水呪文 T241 が軽減でマナ3枚で唱えられる（対照: 本体なしでは唱えられない）／呪文面で相手が T001・T683 を出し（進化 T058 は候補に出ない）、自分がコスト10以上の T683 を無料召喚する〕）= 10 passed。エンジン変更: defs.py Checker.selector（extremal に min_cost / max_cost を追加）＋ schema.py / card.schema.json（extremal の enum に追加、生成し直し）＋ selectors.py（extremal のキーを power / cost で切替）。converted/rejects は不変（10,541 / 1,759）。次の番号: パイロット509 / ラウンド543 / プロト T1377。
+
+### 再変換ラウンド542: extremal_cost_selection（第508弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmex15-b064 ブラック・タッチ / dm25ex2-043 夢の兵器 デュエロウ / イッツ・ショータイム。提出形は tests/test_vocab_pilot508.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round542.yaml に保存し、reopen〔extremal_cost_selection〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（ブラック・タッチ abilities 1＋spell 2 op / デュエロウ faces 2、重複なし）。alias 畳み込み0件（ブラック・タッチの alias dmr22-016 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,541 → 10,543**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,759 → 1,757**（除去された行は対象2行のみ・追加／変更なし、git diff で確認）、canonical 重なり0・漏れ0。**extremal_cost_selection は完全解消**。センサス（rejects 1,757件）: pure 1,611件 / multi 128件 / 空 gaps 18件。テスト: 第508弾 cards 8 passed＋第507弾 cards 10 passed＋test_data_audit 8 passed ＝ cards 側 26 passed、proto 形は第508弾本体 10 passed を含む第508弾本体＋第507弾本体＋test_vocab_cross＋test_rust_schema_sync で 28 passed（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第508弾のとおり）。次の番号: パイロット509 / ラウンド543 / プロト T1377。次の PR 閾値（converted 10,561件）まで残り18件。
+
+### ラウンド543への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) バトルゾーンは共有ゾーン（zlist は両プレイヤー共通のリストを返す）ため、実挙動テストで持ち主を区別する時は Card.owner で絞ること（第508弾で _bz_defns を導入）、(2) ツインパクトの play キーは play:<id>:<面番号>、(3) extremal は power 版（第162弾）に cost 版（max_cost / min_cost）を本弾で追加済み——「コストが一番大きい／小さい」で止まっている他家族の精査ではまず extremal を疑うこと。本バッチで評価して見送った候補: cast_opponent_spell（相手が残りの順序を決める点が deck_bottom_order_owner と同根）、reveal_hand（dmex12-dr6 の常在型の公開状態は別機構でファミリーが均一に解けない）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment〔攻撃時の支払い要求は新規機構〕、win_condition〔2件が均一でない: ジョニーの条件勝利とスペルビアの勝敗変更〕、name_restriction〔同名参照＋期限つき deny は新規機構〕、source_restriction〔発生源で絞る deny は未対応〕、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

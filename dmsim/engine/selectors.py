@@ -735,8 +735,10 @@ class SelectorMixin:
                 excluded.update(self.candidates(sub, env))
             out = [c for c in out if c not in excluded]
         if "extremal" in sel and out:   # 「パワーが一番小さい／大きいクリーチャー」（第162弾）: 候補の中で現在パワー（常在型の修整込み）が最小／最大のものだけに絞る。同点はすべて残し、どちらを選ぶかは chooser の選択に委ねる
-            pw = {c: self.chars_ro(c)["power"] for c in out}
-            edge = min(pw.values()) if sel["extremal"] == "min_power" else max(pw.values())
+            # min_cost / max_cost は「コストが一番小さい／大きいカード」（第508弾）: 現在コストで同じ絞り込みをする
+            key = "power" if sel["extremal"].endswith("power") else "cost"
+            pw = {c: self.chars_ro(c)[key] for c in out}
+            edge = min(pw.values()) if sel["extremal"].startswith("min") else max(pw.values())
             out = [c for c in out if pw[c] == edge]
         return out
 

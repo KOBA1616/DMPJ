@@ -2828,7 +2828,9 @@
     "extremal": {
      "enum": [
       "min_power",
-      "max_power"
+      "max_power",
+      "min_cost",
+      "max_cost"
      ]
     },
     "exclude": {
