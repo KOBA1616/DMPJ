@@ -43343,3 +43343,197 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第497弾の判別役（名前に《ジャシン》とある素体。T1354 型の墓地からの召喚先）。'
+- id: T1356
+  name: 邪眼左神エンドレス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - ゴッド・ガルド
+  - サイバー・コマンド
+  mana: 1
+  text: 'S・トリガー
+
+    このクリーチャーが出た時、各プレイヤー１人につき、そのプレイヤーのクリーチャーを２体選び、そのうち１体をもう１体の下に置いてもよい。
+
+    左G・リンク（このクリーチャーが出る時、「中央G・リンク」または「右G・リンク」を持つゴッドの左側にリンクしてもよい。リンクしたゴッドは、パワーや能力など各ゴッドの特性を持つ１体のクリーチャーとなる。離れる場合、その中の選んだ１枚が離れる）'
+  keywords:
+  - s_trigger
+  - left_g_link
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: base
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+          exclude:
+            ref: base
+        as: under
+      - op: put_under
+        select:
+          ref: under
+        onto:
+          ref: base
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: base_o
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+          exclude:
+            ref: base_o
+        as: under_o
+      - op: put_under
+        select:
+          ref: under_o
+        onto:
+          ref: base_o
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第498弾の対象型（dm26ex2-018 邪眼左神エンドレス）。stack_creatures_each_player はドリフト: 「各プレイヤー1人につき、そのプレイヤーのクリーチャーを2体選び、そのうち1体をもう1体の下に置いてもよい」は プレイヤーごとに may [choose {zone: bz, owner: P, filter: {types: [creature]}, count: 1, as: base} → choose {zone: bz, owner: P, count: 1, exclude: {ref: base}, as: under} → put_under {select: {ref: under}, onto: {ref: base}}] を you / opp の順に並べた形（put_under は dm25ex3-tf09 時空の庭園の登録形。2体を1束に選んでから ref＋exclude で「もう1体」を指す形は、exclude がゾーン経路にしか適用されない（selectors.py の仕様）ため採らず、土台→下の順に選ぶ等価形にした）。選ぶのは能力のコントローラー（公式QA: 相手の《六番龍 シックスフォール Par滝》の能力で自分のクリーチャー2体が選ばれる）ため chooser は付けない。公式 power は 3000+（リンク時の加算）で、partial の 3000 を採る。'
+- id: T1357
+  name: 六番龍 シックスフォール Par滝
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - ジャイアント・ドラゴン
+  - フュージョナー
+  mana: 1
+  text: 'このクリーチャーが出た時、各プレイヤー１人につき、そのプレイヤーのクリーチャーを２体選び、そのうち１体をもう１体の下に置いてもよい。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    このクリーチャーは、これよりコストが小さいカードの効果によって、相手に選ばれない。
+
+    このクリーチャーは、これよりコストが小さいクリーチャーに攻撃されない。'
+  keywords: []
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: base
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+          exclude:
+            ref: base
+        as: under
+      - op: put_under
+        select:
+          ref: under
+        onto:
+          ref: base
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: base_o
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+          exclude:
+            ref: base_o
+        as: under_o
+      - op: put_under
+        select:
+          ref: under_o
+        onto:
+          ref: base_o
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          cost_le:
+            sum:
+            - cost_of: self
+            - -1
+    choukon: true
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - cost_of: self
+            - -1
+    choukon: true
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第498弾の対象型（dm25ex3-rp2s02 六番龍 シックスフォール Par滝）。出た時能力は T1356 と同形（stack_creatures_each_player のドリフト）。超魂X の2能力は partial の choukon: true つき static をそのまま採る。'

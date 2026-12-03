@@ -8843,3 +8843,25 @@ gap 名 delayed_return と partial の注記「遅延帰還を表す語彙が無
 ### ラウンド532への申し送り（次候補）
 
 - 候補は stack_creatures_each_player（put_under の先例あり、pure 2件）、tamaseed_from_mana（要検証、pure 2件）の残りと、未精査 pure 2件家族からの個別精査。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第498弾: stack_creatures_each_player（各プレイヤー1人につき、そのプレイヤーのクリーチャーを2体選び、そのうち1体をもう1体の下に置いてもよい、pure 2件全件）— ドリフト（プレイヤーごとの may＋土台→下の順に選ぶ choose＋put_under）
+
+gap 名 stack_creatures_each_player と partial の注記「そのプレイヤーのクリーチャーを2体選び、そのうち1体をもう1体の下に置く処理を表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「下に置く」は put_under {select, onto}（dm25ex3-tf09 時空の庭園の登録形）。「各プレイヤー1人につき」はプレイヤーごとに may [...] を you / opp の順に並べる（各プレイヤー処理の確立形は dm23bd4-007 の you/opp 並列）。
+- 「2体選び、そのうち1体をもう1体の下に」は may [choose {zone: bz, owner: P, filter: {types: [creature]}, count: 1, as: base} → choose {zone: bz, owner: P, count: 1, exclude: {ref: base}, as: under} → put_under {select: {ref: under}, onto: {ref: base}}]。当初案の「2体を1束に選んで（as: pair）ref＋exclude で『もう1体』を指す」形は、exclude がゾーン経路にしか適用されず ref 経路には適用されない（dmsim/engine/selectors.py の仕様）ため、実挙動プローブで「自分自身の下に置かれる」不発を確認して却下し、土台→下の順に選ぶ等価形を採った。
+- 選ぶのは能力のコントローラー: 公式QA「相手の《六番龍 シックスフォール Par滝》の『出た時』の能力で、自分のクリーチャー2体が選ばれ」より、相手側の2体もコントローラーが選ぶため chooser は付けない。「てもよい」はプレイヤーごとの may で受ける（片側だけ選ぶこともできる。公式QA「片方のプレイヤーのクリーチャーだけを2体選べますか？」参照）。
+
+対象は pure 2件全件: dm26ex2-018 邪眼左神エンドレス（水 / コスト4 / パワー3000、proto T1356 型、alias 無し。公式 power は 3000+〔リンク時の加算〕で partial の 3000 を採る）/ dm25ex3-rp2s02 六番龍 シックスフォール Par滝（水 / コスト4 / パワー4000、proto T1357 型、alias dm25ex3-rp2sec03 / dm25rp2-s02 / dm25rp2-sec03 は独立行なし。超魂X の2能力は partial の choukon: true つき static をそのまま採用）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。
+
+センサス（rejects 1,779件）: pure 1,633件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot498.py（parse 照合1〔proto／生 parse〕＋不正形1〔choose の未知ゾーン／put_under の onto 欠落〕＋実挙動4〔エンドレス型: 両プレイヤーのクリーチャーがそれぞれ重なる／両方辞退で何も重ならない、シックスフォール型: 両プレイヤーが重なる、エンドレス型: 相手が1体しかいない側は重ならず自分の側だけ重なる〕）= 7 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,522 / 1,779）。次の番号: パイロット499 / ラウンド533 / プロト T1358。
+
+### 再変換ラウンド532: stack_creatures_each_player（第498弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm26ex2-018 邪眼左神エンドレス / dm25ex3-rp2s02 六番龍 シックスフォール Par滝。提出形は tests/test_vocab_pilot498.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round532.yaml に保存し、reopen〔stack_creatures_each_player〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: エンドレス1 / シックスフォール3、重複なし）。alias 畳み込み0件（シックスフォールの alias 3件はいずれも独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,522 → 10,524**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,779 → 1,777**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**stack_creatures_each_player は完全解消**。センサス（rejects 1,777件）: pure 1,631件 / multi 128件 / 空 gaps 18件。テスト: 第498弾 cards 7 passed＋round532 cards 2 passed＋test_data_audit 8 passed ＝ cards 側 17 passed、proto 形は第498弾本体＋第497弾本体＋test_vocab_cross＋test_rust_schema_sync で 22 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット499 / ラウンド533 / プロト T1358。
+
+### ラウンド533への申し送り（次候補）
+
+- 候補は tamaseed_from_mana（要検証、pure 2件）の残りと、未精査 pure 2件家族からの個別精査。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
