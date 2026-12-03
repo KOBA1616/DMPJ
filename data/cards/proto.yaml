@@ -20157,3 +20157,80 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第471弾の対象型（dmrp03-010 ルツパーフェ・パンツァー）。from_hand_trigger は新語彙ではなく確立イディオム: move イベントの when は from で唱えた／出た元のゾーンを照合でき（第226弾で cast の from を追加し「手札から唱えた時」が照合可能になったのと同基盤、events._match_when は from のリスト指定＝いずれかも対応済みで converted に from: [deck, ...] の登録先例あり）、「手札から出た時」は from: hand、「手札以外のゾーンから出た時」は hand と bz を除く全ゾーンのリストで表す。判別役: T1293（モード2でマナから出す役）/ T001（相手クリーチャー役・マナ役）。"
+
+  - id: T1296
+    name: 天地命動 バラギアラ / 輪廻暴聖
+    faces:
+      - name: 天地命動 バラギアラ
+        types: [creature]
+        civs: [nature]
+        cost: 9
+        power: 17000
+        races: [マスター・ハザード, グランセクト]
+        keywords: [triple_breaker]
+        rinne: true
+        abilities:
+          - kind: trigger
+            when: {event: move, to: bz, subject: self, reason: summon}
+            effect:
+              - {op: untap, select: {zone: mana, owner: you, count: all}}
+          - kind: trigger
+            when: {event: cast, via: rinne, subject: self}
+            effect:
+              - op: repeat
+                times: {count: {zone: bz, owner: you, filter: {name_has: 天地命動 バラギアラ}}}
+                body:
+                  - {op: move, select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put}
+        text: "このクリーチャーが召喚によって出た時、自分のマナゾーンにあるカードをすべてアンタップする。\n輪廻∞（ルビ：リンフィニティ）：このカードの呪文側を、バトルゾーンに置いたまま唱えてもよい（コストは支払う）。そうした時、自分の《天地命動 バラギアラ》１体につき、自分の山札の上から１枚をマナゾーンに置く。\nT・ブレイカー"
+      - name: 輪廻暴聖
+        types: [spell]
+        civs: [light]
+        cost: 5
+        keywords: [s_trigger]
+        spell:
+          - {op: tap, select: {zone: bz, owner: opp, chooser: opp, filter: {types: [creature], tapped: false}, count: 2}}
+          - {op: draw, count: 1}
+        text: "S・トリガー\n相手は、自身のアンタップしているクリーチャーを２体選んでタップする。\nカードを１枚引く。"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第472弾の対象型（dm22rp2x-sp2 天地命動 バラギアラ / 輪廻暴聖、alias dm22rp2-sp2 / dmrp08-mh01）。rinfinity は新語彙ではなく第267弾の確立形: クリーチャー面の rinne: true＋ cast {via: rinne} 誘発の repeat チャージ。クリーチャー面は登録済み dm26rp3-s011（同名カードの別印刷）の登録形と同一。呪文面（輪廻暴聖）は tap {chooser: opp, filter: {tapped: false}}＋draw の既存語彙のみ。判別役: T030（光マナ役）/ T001（自然素体・相手クリーチャー役）/ T008（闇クリーチャー役）。"
+
+  - id: T1297
+    name: 天地命動 バラギアラ / 輪廻暴氷
+    faces:
+      - name: 天地命動 バラギアラ
+        types: [creature]
+        civs: [nature]
+        cost: 9
+        power: 17000
+        races: [マスター・ハザード, グランセクト]
+        keywords: [triple_breaker]
+        rinne: true
+        abilities:
+          - kind: trigger
+            when: {event: move, to: bz, subject: self, reason: summon}
+            effect:
+              - {op: untap, select: {zone: mana, owner: you, count: all}}
+          - kind: trigger
+            when: {event: cast, via: rinne, subject: self}
+            effect:
+              - op: repeat
+                times: {count: {zone: bz, owner: you, filter: {name_has: 天地命動 バラギアラ}}}
+                body:
+                  - {op: move, select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put}
+        text: "このクリーチャーが召喚によって出た時、自分のマナゾーンにあるカードをすべてアンタップする。\n輪廻∞：このカードの呪文側を、バトルゾーンに置いたまま唱えてもよい（コストは支払う）。そうした時、自分の《天地命動 バラギアラ》１体につき、自分の山札の上から１枚をマナゾーンに置く。\nT・ブレイカー"
+      - name: 輪廻暴氷
+        types: [spell]
+        civs: [water]
+        cost: 4
+        spell:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile}
+          - {op: choose, select: {ref: pile, count: 2}, as: keep}
+          - {op: move, select: {ref: keep}, to: hand, reason: return}
+          - {op: move, select: {ref: pile, count: all}, to: deck, position: bottom, reason: put}
+        text: "自分の山札の上から３枚を見る。その中から２枚を自分の手札に加え、残りの１枚を山札の下に置く。"
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第472弾の対象型（dm23ex2-003 天地命動 バラギアラ / 輪廻暴氷、alias dmrp08-mh02）。クリーチャー面は T1296 と同一（公式の相違は輪廻∞のルビ注記のみ）。呪文面（輪廻暴氷）は choose pile → choose keep 2 → hand へ、残りを山札の下への確立イディオム（T119 型）のみ。判別役: T003（水マナ役）/ T001（自然素体）。"

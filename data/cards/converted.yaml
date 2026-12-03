@@ -477086,3 +477086,188 @@ cards:
     review: pending
     notes: '第471弾のドリフト形で登録。手札から出た時は move の when {from: hand}、手札以外のゾーンから出た時は from のリスト指定（hand
       と bz を除く全ゾーン）で照合する確立イディオム。'
+- id: dm22rp2x-sp2
+  name: 天地命動 バラギアラ / 輪廻暴聖
+  faces:
+  - name: 天地命動 バラギアラ
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 9
+    power: 17000
+    races:
+    - マスター・ハザード
+    - グランセクト
+    keywords:
+    - triple_breaker
+    rinne: true
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+        reason: summon
+      effect:
+      - op: untap
+        select:
+          zone: mana
+          owner: you
+          count: all
+    - kind: trigger
+      when:
+        event: cast
+        via: rinne
+        subject: self
+      effect:
+      - op: repeat
+        times:
+          count:
+            zone: bz
+            owner: you
+            filter:
+              name_has: 天地命動 バラギアラ
+        body:
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+          to: mana
+          reason: put
+    text: 'このクリーチャーが召喚によって出た時、自分のマナゾーンにあるカードをすべてアンタップする。
+
+      輪廻∞（ルビ：リンフィニティ）：このカードの呪文側を、バトルゾーンに置いたまま唱えてもよい（コストは支払う）。そうした時、自分の《天地命動 バラギアラ》１体につき、自分の山札の上から１枚をマナゾーンに置く。
+
+      T・ブレイカー'
+  - name: 輪廻暴聖
+    types:
+    - spell
+    civs:
+    - light
+    cost: 5
+    keywords:
+    - s_trigger
+    spell:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+          tapped: false
+        count: 2
+    - op: draw
+      count: 1
+    text: 'S・トリガー
+
+      相手は、自身のアンタップしているクリーチャーを２体選んでタップする。
+
+      カードを１枚引く。'
+  source:
+    official: dm22rp2x-sp2
+    review: pending
+    notes: '第472弾のドリフト形で登録。輪廻∞は第267弾の確立形（クリーチャー面 rinne: true＋cast {via: rinne} の repeat
+      チャージ）で、クリーチャー面は登録済み dm26rp3-s011 の登録形と同一。呪文面（輪廻暴聖）は tap {chooser: opp, tapped:
+      false}＋draw の既存語彙のみ。'
+    aliases:
+    - dm22rp2-sp2
+    - dmrp08-mh01
+- id: dm23ex2-003
+  name: 天地命動 バラギアラ / 輪廻暴氷
+  faces:
+  - name: 天地命動 バラギアラ
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 9
+    power: 17000
+    races:
+    - マスター・ハザード
+    - グランセクト
+    keywords:
+    - triple_breaker
+    rinne: true
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+        reason: summon
+      effect:
+      - op: untap
+        select:
+          zone: mana
+          owner: you
+          count: all
+    - kind: trigger
+      when:
+        event: cast
+        via: rinne
+        subject: self
+      effect:
+      - op: repeat
+        times:
+          count:
+            zone: bz
+            owner: you
+            filter:
+              name_has: 天地命動 バラギアラ
+        body:
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+          to: mana
+          reason: put
+    text: 'このクリーチャーが召喚によって出た時、自分のマナゾーンにあるカードをすべてアンタップする。
+
+      輪廻∞：このカードの呪文側を、バトルゾーンに置いたまま唱えてもよい（コストは支払う）。そうした時、自分の《天地命動 バラギアラ》１体につき、自分の山札の上から１枚をマナゾーンに置く。
+
+      T・ブレイカー'
+  - name: 輪廻暴氷
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 2
+      as: keep
+    - op: move
+      select:
+        ref: keep
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+    text: 自分の山札の上から３枚を見る。その中から２枚を自分の手札に加え、残りの１枚を山札の下に置く。
+  source:
+    official: dm23ex2-003
+    review: pending
+    notes: 第472弾のドリフト形で登録。輪廻∞は第267弾の確立形で、クリーチャー面は登録済み dm26rp3-s011 の登録形と同一。呪文面（輪廻暴氷）は
+      choose pile → keep 2 → 手札、残りを山札の下の確立イディオムのみ。
+    aliases:
+    - dmrp08-mh02
