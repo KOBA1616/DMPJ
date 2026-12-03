@@ -486731,6 +486731,63 @@ cards:
     notes: '第545弾。partial の unsupported（相手の手札プレイ制限）は公式全文に無い誤記録だった。実条項は B・A・D 変種の任意軽減で、式
       min の二値化と opt_reduce.then: attack_destroy（いずれも第545弾で追加）で表現。'
 
+- id: dmr01-025
+  name: 催眠鎌カマン・カマーン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 3000
+  races:
+  - ダークロード
+  - ハンター
+  mana: 1
+  keywords:
+  - hunting
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - darkness
+          races:
+          - ハンター
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+        up_to: true
+      as: t
+    - op: modify
+      select:
+        ref: t
+        count: all
+      mod:
+        require:
+        - attack
+      duration: until_next_opp_turn_end
+  text: 'このクリーチャーまたは自分の他の闇のハンターをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選んでもよい。次の相手のターン中、そのクリーチャーは可能であれば攻撃する。
+
+    ハンティング(バトル中、このクリーチャーのパワーは、バトルゾーンにある自分のハンター１体につき+1000される)'
+  source:
+    official: dmr01-025
+    review: pending
+    notes: 第546弾。conditional_require_attack は対象指定の遅延付与として確立形（観測型 trigger＋choose＋modify
+      の require attack、duration は until_next_opp_turn_end）で表現。ハンティングはキーワード hunting
+      の確立形。
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

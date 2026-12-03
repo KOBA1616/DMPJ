@@ -9942,3 +9942,26 @@ T1441: 火・コスト10・パワー8000・種族 ビートジョッキー/レ�
 ### 再変換ラウンド579: opponent_hand_play_limit_once_per_turn（第545弾）— 結果（新規登録2件・家族解消）
 
 新規登録2件: dmsd20-007 オヴ・シディア ＜サザン.Star＞／promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞。回答は ~/workspace/DMPJ-work/answers/round579.yaml に保存し、reopen で rejects から外してから submit（直列1回で2件とも合格・警告なし）。**登録形の注意**: submit は rule_convert.split の partial を正として merge_split し、validate で正規化するため、登録形は提出形と一致しない。実測の登録形は tests/test_vocab_pilot545_cards.py の FORM_OV／FORM_BRAND のとおり（types に evolution、star: true、evolve_from はトップレベルの {any_of: [{race_has: レクスターズ}, {civs: [...]}]} 形、repeat の本文キーは body、draw は count 形、text は partial の公式全文）。提出時に書いた star の static mod 形や概略値は partial 側で置き換えられる。alias: dmsd20-007 に dmrp17-012／dmrp17-coro06 の2件が自動付与（いずれも同名別刷りで独立 rejects 行は無し）。promoy20-cp04 は alias なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,599 → 10,601** / rejects **1,699 → 1,697**。**opponent_hand_play_limit_once_per_turn は解消**（ラベル自体が誤記録で、2件はそれぞれの実条項で解決）。テスト: cards 側は第545弾 cards 5 passed＋test_data_audit 8 passed（proto 側と別 invocation）。cards 実挙動: オヴ・シディアの攻撃で自分のコスト4以下クリーチャー3体（自身＋実カード dm24ex3-tf44×2）につき3枚引くこと（コスト5の dm24ex4-006 は数えない）、ブランドが火マナ7つで軽減召喚でき6つでは選択肢に出ないこと（進化元として場の火クリーチャーが要る点、プレイ不可だと main 決定自体が省略される点に注意）。本弾はエンジン変更を含む（式 min/max 追加＋opt_reduce.then: attack_destroy 追加。defs.py／schema.py／selectors.py／turn.py／card.schema.json 再生成のセット）。次の番号: パイロット546 / ラウンド580 / プロト T1444。次の PR 閾値（converted 10,613件）まで残り12件。
+
+## 第546弾: conditional_require_attack の個別精査（対象指定の遅延付与型のみ確立形で解決）＋ next_shield_grant の再精査（見送り）
+
+### next_shield_grant（pure 1、dm39-007 ピュアガゼルスター）— 再精査のうえ見送り
+
+過去の見送り（第392・409・445弾系統）を覆す材料があるか技術的に再精査した。S・トリガーの印（card.strigger_on／move op の strigger フラグ／op strigger）はいずれも既存で、「シールドから手札に加わる移動に印を付ける」自体は書ける。しかし本条項は「そのターン、**次に**自分の手札に加えるシールド」への待ち構えであり、S・トリガーの宣言判定はブレイク処理の phase 1（カードが手札へ移動する前の待機状態）で行われるため、move イベントへの反応（delayed_trigger 等）では原理的に間に合わない。ブレイク置換の諮問（_break_consult）は置換専用で、適用するとブレイク自体が取り消されるため流用できない。実現には「次のシールド追加への付与フラグ」を宣言判定側（combat.py の phase 1 と効果による手札追加の経路、および Rust 側の shield_allow 判定）が参照する新機構が要り、パイロットの範囲を超える。**見送り確定**（宣言判定側の状態参照機構が入るまでは再提案しない）。
+
+### conditional_require_attack（pure 2）— 2件で機構が違うため個別精査
+
+- dmr05-042 偽りの名オラオラ・レオーネ: **見送り**。常在型「相手のターンに、クリーチャーがそのターンまだ一度も攻撃していなければ、相手のクリーチャーは可能であれば攻撃する」は、対象ごとの攻撃履歴条件（このターン攻撃したか）を表すフィルタ／条件が無い（FILTER_KEYS に攻撃履歴系が無く、static の if は発生源基準で対象ごとに評価できない）。攻撃済みクリーチャーは通常タップして攻撃対象から外れるため近似は可能だが、原文との厳密一致を欠く（攻撃後にアンタップするクリーチャー等で差異が出る）ため登録しない。rejects に残置（gaps は conditional_require_attack のまま）。
+- dmr01-025 催眠鎌カマン・カマーン: **確立形で解決**。誘発で選んだ相手クリーチャーへの「可能であれば攻撃する」の付与は、観測型 trigger（when {event: move, to: bz, subject: {owner: you, filter: {types: [creature], civs: [darkness], races: [ハンター]}}}）＋ op choose（up_to: true で「選んでもよい」）＋ op modify {mod: {require: [attack]}, duration: until_next_opp_turn_end} で書ける。require [attack] 自体と modify での付与には先例がある（dm10-094 魂縛は duration: until_next_own_turn_start の形）。duration の意味論は第276弾の確立どおり（生成ターンより後の相手ターンの終了時に切れる）。ハンティングはキーワード hunting の確立形。新規語彙・エンジン変更なし。
+
+### 設計（proto T1444 = カマン型 / T1445 = 闇ハンター / T1446 = 光ハンター）
+
+T1444: 闇・コスト4・パワー3000・種族 ダークロード/ハンター、keywords [hunting]、上記の trigger。T1445／T1446 は観測型誘発の判別役（闇ハンターは誘発する／光ハンターは文明が違い誘発しない）。
+
+### テスト（tests/test_vocab_pilot546.py、6件）
+
+骨格照合＋parse（T1444–T1446）／自身が出た時に誘発し選んだ相手クリーチャーが require: attack を得る／選ばなければ付かない／次の相手のターンに対象が実際に攻撃を強制される（攻撃対象がプレイヤーのみだと選択肢が1つで attack 決定自体が省略され自動実行されるため、タップとシールドのブレイクで判定）／他の闇のハンターが出た時も誘発する／光のハンターでは誘発しない。
+
+### 再変換ラウンド580: conditional_require_attack（第546弾）— 結果（新規登録1件・家族は残置1件）
+
+新規登録1件: dmr01-025 催眠鎌カマン・カマーン。回答は ~/workspace/DMPJ-work/answers/round580.yaml に保存。対象行は reason キーの無い古い形式で reopen の対象にならなかったため、reopen なしで直接 submit（submit は登録分を rejects から pop する。直列1回で合格・警告なし）。登録形は提出形と完全一致（partial の無い行のため）。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。dmr05-042 は見送りのため rejects に残置し、**conditional_require_attack は残置1件（dmr05-042）として未解消**。照合: converted **10,601 → 10,602** / rejects **1,697 → 1,696**。テスト: cards 側は第546弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と別 invocation）。cards 実挙動では、実カードのカマン・カマーンが出た時に実カード dm24ex3-tf44（相手）を選んで require を付け、次の相手のターンに実際に攻撃が強制されることを確認。本弾はエンジン変更なし。次の番号: パイロット547 / ラウンド581 / プロト T1447。次の PR 閾値（converted 10,613件）まで残り11件。

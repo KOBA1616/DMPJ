@@ -48197,3 +48197,62 @@ cards:
         floor: 0
   text: このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。スピードアタッカー。
   source: {official: pilot545, review: synthetic}
+- id: T1444
+  name: T1444 カマン型
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 3000
+  races: [ダークロード, ハンター]
+  mana: 1
+  keywords: [hunting]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+          civs: [darkness]
+          races: [ハンター]
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+        count: 1
+        up_to: true
+      as: t
+    - op: modify
+      select:
+        ref: t
+        count: all
+      mod:
+        require: [attack]
+      duration: until_next_opp_turn_end
+  text: このクリーチャーまたは自分の他の闇のハンターをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選んでもよい。次の相手のターン中、そのクリーチャーは可能であれば攻撃する。ハンティング
+  source: {official: pilot546, review: synthetic}
+- id: T1445
+  name: T1445 闇ハンター
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 2000
+  races: [ハンター]
+  mana: 1
+  text: 闇のハンター（判別役）。
+  source: {official: pilot546, review: synthetic}
+- id: T1446
+  name: T1446 光ハンター
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2000
+  races: [ハンター]
+  mana: 1
+  text: 光のハンター（判別役。文明が違うので誘発しない）。
+  source: {official: pilot546, review: synthetic}
