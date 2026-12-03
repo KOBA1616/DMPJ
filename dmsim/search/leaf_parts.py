@@ -83,13 +83,7 @@ def auto_finish(combo: dict) -> tuple[Bundle, ...]:
     return (Bundle(tuple(("hand|bz", i, 1) for i in ids), 5.0),) if len(ids) >= 2 else ()
 
 
-# known_combos 側の収録IDとエンジン登録IDが違う同一カード。combos.yaml は触らず、部品表の導出でエンジン側のIDに読み替える
-# （読み替えないと、デッキに入っているカードが部品として数えられず、cards 段階が常に未達になる。例: アカシック3 が 0 枚扱い）
-ID_ALIAS = {"dm23ex2-cho005": "dm23ex2-009"}  # 完全水中要塞 アカシック3（combos.yaml は 2026-11-13 に dm23ex2-009 へ直した。古い記録の読み替え用に残す）
-
-
-def canon(i: str) -> str:
-    return ID_ALIAS.get(i, i)
+from ..base.known_ids import ID_ALIAS, canon  # noqa: E402,F401  読み替え表は base/known_ids.py に集約
 
 
 HEAVY_CORE_DEFAULT = 3   # loopspec が無く core が多いコンボで、定義の先頭から重い部品とみなす種数
@@ -135,8 +129,7 @@ def load_specs(path: Path = KNOWN_COMBOS, split: str | None = None) -> dict[str,
     return {c["id"]: spec_from_combo(c) for c in combos if split in (None, c.get("split"))}
 
 
-SAGA = "dm22ex2-021"
-DRAGELION, SHAKOGAIRU, ET = "dm22ex1-007", "dmrp03-s03", "dm26ex2-071"
+from ..base.known_ids import SAGA, DRAGELION, SHAKOGAIRU, ET  # noqa: E402,F401
 # 絶望神サガ: 手書きの値は data/known_combos/combos.yaml の saga.leaf_parts にある。
 # キル手前(T3開始)の最小局面は、墓地にサガ+シャコガイル+クリーチャー1体、手札にサガ+ドラゲリオン、水・闇のマナ3
 # （data/eval/saga_near_kill を縮めて確認）。coef=10 は evaluate の打点項（場のクリーチャー1体で+40）に勝てる大きさ。

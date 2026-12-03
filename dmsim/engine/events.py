@@ -294,6 +294,11 @@ class EventMixin:
                     # 束の下のカードは host 付き（第169弾）。シールドの数は束で1つなので、
                     # 下のカードの分は数えない（トップのレコードで1回だけ数える）
                     self._hist_bump("shield_left", ctrl)
+                if frm == "shield" and to == "graveyard" and not rec.get("host"):
+                    # 第512弾: 「このターン、自分のシールドが墓地に置かれていたら」の条件用。
+                    # 束の下のカードは数えない（shield_left と同じ）。文明・種族のフィルタで
+                    # 絞れるよう cid リストで残す（enter_unpaid と同じ方式）
+                    tc.setdefault(f"shield_grave:{ctrl}", []).append(rec["subject"][0])
                 if to == "mana":
                     n = self._hist_bump("mana_put", rec["controller"])
                     self._hist_bump_from("mana_put", frm, rec["controller"])
@@ -320,6 +325,8 @@ class EventMixin:
             elif ev == "summon":
                 n = self._hist_bump("summon", rec["controller"])
                 rec.setdefault("ord", {})["summon"] = n
+                if rec.get("subject") is not None:   # 第518弾: 種類で絞れるよう cid リストも残す（turn_count kind: summon の filter 用。enter_unpaid と同じ方式）
+                    tc.setdefault(f"summoned:{rec['controller']}", []).append(rec["subject"][0])
             elif ev == "cast":
                 p = rec["player"]
                 n = self._hist_bump("cast", p)
@@ -788,7 +795,8 @@ class EventMixin:
         (1) op no_lose の継続的効果（once なら防いだ時に消費する）。(2) バトルゾーンの
         常在型能力 no_lose（if があれば評価する。deck_out_only は山札切れだけ）。
         「相手はゲームに勝てない」は「自分はゲームに負けない」と同じことなので、勝敗の
-        両側はこの1つの判定で足りる。"""
+        両側はこの1つの判定で足りる。第521弾: 常在型 no_lose の {player: opp} は
+        持ち主ではなく相手を守る（スペルビア型）ため、走査は両プレイヤーの場を見る。"""
         s = self.s
         consumed = []
         for ce in s.continuous:
@@ -805,18 +813,23 @@ class EventMixin:
             for ce in consumed:
                 s.continuous.remove(ce)
             return True
-        for c in self.bz_tops(loser):
-            for _, ab in self.abilities(c, "static"):
-                if "no_lose" not in ab:
-                    continue
-                nl = ab["no_lose"]
-                if isinstance(nl, dict) and nl.get("deck_out_only") and reason != "deck_out":
-                    continue
-                if "if" in ab:
-                    env = {"you": loser, "self": s.ref(c), "vars": {}}
-                    if not self._static_cond(ab["if"], env):
+        for p in (0, 1):
+            for c in self.bz_tops(p):
+                ctrl = s.cards[c].controller
+                for _, ab in self.abilities(c, "static"):
+                    if "no_lose" not in ab:
                         continue
-                return True
+                    nl = ab["no_lose"]
+                    protected = 1 - ctrl if isinstance(nl, dict) and nl.get("player") == "opp" else ctrl
+                    if protected != loser:
+                        continue
+                    if isinstance(nl, dict) and nl.get("deck_out_only") and reason != "deck_out":
+                        continue
+                    if "if" in ab:
+                        env = {"you": ctrl, "self": s.ref(c), "vars": {}}
+                        if not self._static_cond(ab["if"], env):
+                            continue
+                    return True
         return False
 
     def _lose_candidates(self, loser: int, reason: str | None = None) -> list[tuple[int, int, dict]]:
@@ -1045,6 +1058,13 @@ class EventMixin:
                 if rec.get("reason") in nv:
                     return False
             elif rec.get("reason") == nv:
+                return False
+        if "not_from" in when:   # 出発ゾーンの否定（第522弾）: 「手札以外のどこからでも出る時」
+            nv = when["not_from"]
+            if isinstance(nv, list):
+                if rec.get("from") in nv:
+                    return False
+            elif rec.get("from") == nv:
                 return False
         if rec.get("ev") == "move" and rec.get("from") == "bz" and rec.get("to") == "bz" \
                 and "from" in when and "to" not in when:

@@ -41,7 +41,7 @@ class Config:
     register_min: float = 0.75         # 段2の率がこれ以上なら登録簿の候補に通す
     register: bool = True
     workers: int | None = None         # None は DMSIM_WORKERS
-    controls: tuple = ("saga", "akashic")
+    controls: tuple = ("saga", "akashic")   # 陽性対照の既定。登録簿の既知は registry.known_loop_names()
     fast_heavy: bool = False           # 早く出せる重い札の三角（collect_fast_heavy）も集める
     since: str | None = None           # 前回の出力フォルダ。札データの指紋が変わった札（新しく変換された札など）を含む組だけ試す（差分）
 

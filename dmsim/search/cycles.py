@@ -7,21 +7,16 @@ from __future__ import annotations
 
 from collections import Counter
 
+from ..engine import closes, fingerprint
 from . import compose as C
 
 
 def lap_state(eng, player: int = 0) -> tuple:
-    """周の終わりの局面の指紋。戻る部分（場・墓地・手札・マナの札の名前の多重集合、相手のシールド枚数）と、進む部分（山札の枚数）。"""
-    s = eng.s
-    names = lambda z, p=player: tuple(sorted(s.cards[c].defn for c in eng.zlist(z, p)))
-    board = tuple(sorted(s.cards[c].defn for c in eng.bz_tops()))
-    return (board, names("graveyard"), len(eng.zlist("hand", player)), len(eng.zlist("mana", player)),
-            len(eng.zlist("shield", 1 - player)), len(eng.zlist("deck", player)))
+    """周の終わりの局面の指紋（実体は dmsim.engine.fingerprint の "lap"）。"""
+    return fingerprint(eng, player, "lap")
 
 
-def _closes(a: tuple, b: tuple) -> bool:
-    """b が a 以上に戻っている: 山札以外が同じで、山札が a 以上。"""
-    return a[:-1] == b[:-1] and b[-1] >= a[-1]
+_closes = closes   # 旧名（互換）
 
 
 def find_lap_cycle(eng, edges, *, sig=lap_state, max_depth: int = 8, max_states: int = 200) -> dict:

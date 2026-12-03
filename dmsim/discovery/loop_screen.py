@@ -382,7 +382,8 @@ def third_cards(ok_cycles, by_card, rules, pool, limit=200):
     return out
 
 
-KNOWN = ("saga", "akashic", "akashic_hd2")    # 登録済みのループ型（holdout のドリルは使わない）
+from ..base.registry import known_loop_names as _known
+KNOWN = _known()    # 登録簿から導く。 登録済みのループ型（holdout のドリルは使わない）
 
 
 def known_check(rules, by_card, strict):

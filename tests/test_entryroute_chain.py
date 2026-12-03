@@ -38,3 +38,14 @@ def test_route_stages(rules, raw):
     assert out["stages"][-1] == {"name": "入口", "weight": 300, "entry": "x"}
     roots = [p["match"]["name"] for p in out["stages"][1]["all"] if p["zone"] == "bz"]
     assert roots == [JT]
+
+
+def test_fill_stage_for_graveyard_parts(rules, raw):
+    """M の墓地の部品を墓地へ置く鎖（fill 辺）の起点が段に入る（ジャシン帝の出た時に山札の上から墓地へ）。"""
+    minimal = [{"zone": "bz", "match": {"name": x}, "n": 1} for x in (JT, MG, JB, JBL)] + \
+              [{"zone": "graveyard", "match": {"name": x}, "n": 1} for x in (GO, OA, MG)]
+    out = ER.route_from_chains(rules, minimal, [JT, MG, JB, JBL, GO, OA], "x", raw=raw)
+    names = [s["name"] for s in out["stages"]]
+    assert "加えて墓地を肥やす札が場、墓地が部品の数以上" in names and names.index("加えて M の墓地の部品") == names.index("入口") - 1
+    fill = out["stages"][names.index("加えて墓地を肥やす札が場、墓地が部品の数以上")]["all"]
+    assert {"zone": "graveyard", "match": {"types": ["creature", "tamaseed", "spell"]}, "n": 3} in fill

@@ -83,7 +83,11 @@ def test_attack_cancel_by_destroying_attacker_breaks_no_shield(monkeypatch):
     mv, _ = C.enumerate_moves(e, f"attack:{S}:player", max_nodes=500)
     destroyed = [m for m in mv if len(m["eng"].zlist("graveyard", 0)) > len(e.zlist("graveyard", 0))]
     assert destroyed
-    assert all(len(m["eng"].zlist("shield", 1)) == shields for m in mv)
+    # 攻撃者が場に戻らず破壊された手（ジャシン帝が場に無い）ではシールドは割れない。破壊しない手（攻撃が通る）は対象外
+    # （置換表つきの列挙は深い枝まで届くので、攻撃が通って2枚割る手も見つかる）
+    gone = [m for m in mv if S not in m["core"]]
+    assert gone
+    assert all(len(m["eng"].zlist("shield", 1)) == shields for m in gone)
 
 
 def test_ore_nateha_discards_each_lap_and_opponent_redraws(monkeypatch):

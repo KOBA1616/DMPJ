@@ -1,4 +1,4 @@
-# entryroute.route_from_chains で自動生成（2026-12-02、koba 指定の置換デッキの札で）
+# entryroute.route_from_chains で自動生成（2026-12-03）
 name: jashin_ore_deckout_chain
 via: 漆黒の深淵 ジャシン帝 を出す → 漆黒の深淵 ジャシン帝 の attack（graveyardから）で 百発人形マグナム を出す; 漆黒の深淵 ジャシン帝
   を手から出す; 邪龍 ジャブラッド を手から出す; 漆黒の深淵 ジャシン帝 を出す → 漆黒の深淵 ジャシン帝 の attack（graveyardから）で 邪魂龍
@@ -31,6 +31,29 @@ stages:
     match:
       name: dm25sd1-001
     n: 1
+- name: 加えて起点が攻撃できる（同じ文明のクリーチャー/タマシードが4つ）
+  weight: 200
+  all:
+  - zone: graveyard
+    match:
+      name: dm20-013
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      types:
+      - creature
+      - tamaseed
+      civs:
+      - darkness
+    n: 4
 - name: M の場の札がすべて場
   weight: 250
   all:
@@ -49,6 +72,71 @@ stages:
   - zone: bz
     match:
       name: dm26ex1-018
+    n: 1
+- name: 加えて墓地を肥やす札が場、墓地が部品の数以上
+  weight: 265
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: graveyard
+    match:
+      types:
+      - creature
+      - tamaseed
+      - spell
+    n: 7
+- name: 加えて M の墓地の部品
+  weight: 280
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm01-090
+    n: 4
+  - zone: graveyard
+    match:
+      name: dm20-013
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm25rp4-066
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26ex2-pr004
     n: 1
 - name: 入口
   weight: 300

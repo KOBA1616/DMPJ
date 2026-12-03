@@ -28,6 +28,36 @@ REPO = S.REPO
 FIND = dict(laps_max=6, max_nodes=2500, tries=6, inner_first=True)   # inner_first: 1手の中で回る型（サガ）を周回の探索より先に調べる
 
 
+_PAR: list = []    # fork した子プロセスが読む（起点ごとの (エンジン, 起点キー)）。引数で渡さず、局面の複製を避ける
+
+
+def _find_one(i: int, find: dict):
+    e0, k = _PAR[i]
+    return C.find_loop(e0, k, **find)
+
+
+def find_loops(origins: list, find: dict, workers: int = 1) -> list:
+    """起点ごとの C.find_loop の結果のリスト（origins と同じ順）。workers>1 なら fork したプロセスで並列に回す
+    （起点は互いに独立。結果は workers=1 と同じ。起点が None のものは None）。fork が使えない環境は逐次に戻す。"""
+    live = [(e0, k) for e0, k in origins if e0 is not None]
+    if workers <= 1 or len(live) <= 1:
+        return [None if e0 is None else C.find_loop(e0, k, **find) for e0, k in origins]
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+    try:
+        ctx = mp.get_context("fork")
+    except ValueError:
+        return [None if e0 is None else C.find_loop(e0, k, **find) for e0, k in origins]
+    _PAR[:] = live
+    try:
+        with ProcessPoolExecutor(max_workers=min(workers, len(live)), mp_context=ctx) as ex:
+            res = list(ex.map(_find_one, range(len(live)), [find] * len(live)))
+    finally:
+        _PAR.clear()
+    it = iter(res)
+    return [None if e0 is None else next(it) for e0, k in origins]
+
+
 def _zones(spec: dict) -> dict:
     p0 = spec["p0"]
     return {z: list(p0.get(z) or []) for z in ("bz", "graveyard", "hand")}
@@ -43,7 +73,7 @@ def _at_origin(eng, k: str):
 
 
 def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True, seed: int = 1, path=registry.PATH,
-                  root: Path = REPO, find: dict | None = None, **submit_kw) -> dict:
+                  root: Path = REPO, find: dict | None = None, workers: int = 1, **submit_kw) -> dict:
     """候補 dict を最初から最後まで流す。戻り: {stage, origin, certificate, minimal, evidence, row, tests}。"""
     find = {**FIND, **(find or {})}
     cid, name, core = cand["id"], cand.get("name", cand["id"]), cand["core"]
@@ -54,7 +84,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         from dmsim.search import resolution as R
         board["graveyard"] = R.canonical_graveyard(board["graveyard"], {k for k, v in Counter(board["graveyard"]).items() if v == 1}, fold,
                                                    lambda k: tuple(rules.cards[k].types), lambda k: R.effect_signature(rules.cards[k]))
-    entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, **board)
+    entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)
     ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
     given = cand.get("origin")
     eng = LE.build(rules, ls, seed)
@@ -65,11 +95,14 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         origins = auto_origins(eng)
     rep = {"id": cid, "folded": fold or None, "stage": "none", "origin": None, "certificate": None, "minimal": None, "evidence": None, "row": None, "tests": 0}
     hit = None
-    for e0, k in origins[: cand.get("max_origins", 8)]:
+    origins = origins[: cand.get("max_origins", 8)]
+    mode = cand.get("cycle", "auto")
+    pre = find_loops(origins, find, workers) if (workers > 1 and mode is not True) else None   # 起点ごとの探索を並列に先回しする（採る起点は逐次と同じ：先頭から最初に見つかった起点）
+    for oi, (e0, k) in enumerate(origins):
         if e0 is None:
             continue
         mode = cand.get("cycle", "auto")   # True: 周の目録だけ / "auto"(既定): 1周の回帰が無いか有限なら周の目録も試す / False: 1周の回帰だけ
-        r = {"kind": "none"} if mode is True else C.find_loop(e0, k, **find)
+        r = {"kind": "none"} if mode is True else (pre[oi] if pre is not None else C.find_loop(e0, k, **find))
         if mode is True or (mode == "auto" and r["kind"] != "infinite" and not r.get("inner")):   # 1手の中で回る型（inner）は周の目録の対象外（周に分かれず、目録を回すと長く掛かって閉じない）
             c = _cycle_loop(rules, e0, k, cand, rep)   # 周の組み合わせ（回復＋減らす）の回帰: 周の目録からサイクルを導いて回す（M も目録から求まる）
             if c["kind"] in MB.LOOP_KINDS:
@@ -100,7 +133,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         board = _zones(mb.spec)
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "board": board}
         rep["tests"] = mb.tests
-        entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, **board)
+        entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)
         ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
         e1 = LE.build(rules, ls, seed)
         # 縮約後の盤面でも同じ起点から求め直す（auto_origins の鍵は盤面ごとに変わるので、起点キーで選択点まで進めて取る）。
