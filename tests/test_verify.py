@@ -1,7 +1,9 @@
 """一括検証ハーネス（dmsim.verify）の検査。"""
+import pytest
 from dmsim.engine.verify import greedy_policy, verify_all, verify_card
 
 
+@pytest.mark.slow
 def test_verify_all_real_cards_run_without_error(rules):
     """real.yaml の全カードが「試す」シナリオで例外なく数百手回せること。"""
     res = verify_all(rules, steps=200)

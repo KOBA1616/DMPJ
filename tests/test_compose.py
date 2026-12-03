@@ -37,6 +37,7 @@ def test_find_loop_reports_finite_loop_for_jashin_board(monkeypatch):
     assert r["kind"] in ("finite", "infinite") and r["laps"] >= 1
 
 
+@pytest.mark.slow
 def test_minimal_board_shrinks_jashin_loop(monkeypatch):
     """ジャシン帝の盤面を縮約して、ループが成立する最小盤面を LoopSpec で得る。墓地は必要な部品＋任意 n 枚で表す。"""
     from dmsim.discovery import minboard as MB
@@ -198,6 +199,7 @@ def test_procedure_lap_follows_the_note_recovery_and_restores_the_board(monkeypa
     assert C.check_certificate(e, o, [r["keys"]], required_only=True)["ok"]
 
 
+@pytest.mark.slow
 def test_run_laps_replays_recovery_then_use_laps_on_the_jashin_board(monkeypatch):
     """周ごとに探索し直す run_laps: ジャシン帝の盤面（墓地の穴埋め4枚）で、最初の周が山札を増やす周（回復）になり、場と必要な墓地札が戻る。"""
     from dmsim.search import cycles as CY

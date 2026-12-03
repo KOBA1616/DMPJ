@@ -33,6 +33,7 @@ def cycles_of(rules, card, other=None, max_cards=2):
 
 # ---- 静的: ゾーン変換グラフ ----------------------------------------------------------------
 
+@pytest.mark.slow
 def test_attack_trigger_loops_only_if_it_untaps(xr):
     """攻撃時の誘発は、アンタップして攻撃し直せる時だけ自分で回る（攻撃は1体につき1回）。"""
     (c,) = cycles_of(xr, "X001")
@@ -45,6 +46,7 @@ def test_spell_returned_to_hand_is_a_cycle_with_its_mana_cost(xr):
     assert c.period == "in_turn" and c.mana() == 1 and c.opp_delta() == {"deck": -1, "graveyard": 1}
 
 
+@pytest.mark.slow
 def test_cast_trigger_returning_the_spell_pairs_with_any_spell(xr):
     """唱えた時の誘発が墓地の呪文を手札に戻すと、呪文→誘発→呪文 で回る。"""
     (c,) = cycles_of(xr, "X003", "X004")
@@ -79,11 +81,13 @@ def test_real_twin_spell_and_creature_form_a_cast_loop(rules):
     assert cs[0].mana() == 6 and cs[0].opp_delta() == {"bz": -1, "graveyard": 1}   # 唱えるたびに相手のクリーチャーを破壊
 
 
+@pytest.mark.slow
 def test_real_cards_without_untap_do_not_loop_on_attack(rules):
     """ドラゲリオンはメテオバーンで攻撃時に動くが、アンタップがないので攻撃時だけでは回らない。"""
     assert cycles_of(rules, DRAGELION, max_cards=1) == []
 
 
+@pytest.mark.slow
 def test_real_turn_start_cards_are_clocks(rules):
     gated = {rules.cards[x].name for c in find_cycles(rules, max_cards=1) if c.gates() for x in c.cards}
     assert {"絶望神サガ", "水上第九院 シャコガイル"} <= gated
