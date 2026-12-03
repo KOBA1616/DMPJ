@@ -1359,6 +1359,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "freeze"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "gacha"
        },
        "kind": {

@@ -265,6 +265,22 @@ def op_flip_down(eng, t, op, env):
     return None
 
 
+@op("freeze", select="selector")
+def op_freeze(eng, t, op, env):
+    """タップさせずに「次の持ち主のターンのはじめにアンタップしない」印を付ける（第539弾）。
+    tap の no_untap_next と同じ印（Card.no_untap_next）を、タップのイベントなしで付ける
+    （hyper_release／flip_down と同じ旗立て型）。対象がタップしているかどうかは問わない。
+    印は持ち主のターン開始のアンタップステップで消費される（turn.py）。
+    「相手のクリーチャーは次の相手のターンのはじめにアンタップしない」のような、
+    タップを伴わない全体・選択の凍結に使う。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        eng.s.mut_card(c).no_untap_next = True
+    return None
+
+
 @op("flip_up", select="selector")
 def op_flip_up(eng, t, op, env):
     """カードを表向きにする（第148弾）: シールドゾーンのカードは表向きにし（公開を記録する）、

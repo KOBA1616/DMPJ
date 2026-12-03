@@ -9788,3 +9788,25 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（
 
 - 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
 - 教訓: (1) 式 civs_of はセレクタ形（{zone, owner, filter}）でゾーン内のカード群の文明の和集合が取れる（第537弾）。deny の other は対象側基準の前評価なので、owner: you は保護される側で解決される。(2) affects の zone は単一文字列のみ（リスト不可）。ゾーン列挙の制限は static をゾーン×所有者で分ける（第538弾。絶十の先例）。(3) proto.yaml への追記は末尾へのテキスト追記が安全（全体を yaml.dump し直すと既存の notes の折り返し・引用符が変わって大きな差分になる。第537弾で実測し差し戻した）。
+
+## 第539弾 no_untap_next_without_tap（タップを伴わない凍結）
+
+### 設計（新規 op freeze）
+
+- 不足は「タップさせずに『次の相手のターンのはじめにアンタップしない』の印だけを付ける」形。既存の凍結は tap の no_untap_next（第1弾・第10弾の型）でタップと一体のため、タップしていないクリーチャー全体や、選んだエレメント／マナカードには使えなかった。
+- 新規 op `freeze` {select: selector}: 選んだカードに Card.no_untap_next の印を付けるだけの旗立て型 op（hyper_release／flip_down と同じ直操作でイベントは作らない）。印は持ち主のターン開始のアンタップステップで消費される（turn.py の既存処理）。対象がタップしているかどうかは問わない。
+- セット変更: dmsim/base/opvocab.py の OP_ARGS に 'freeze' を追加、dmsim/engine/ops.py に op_freeze を実装、data/schema/card.schema.json を再生成（差分は freeze の追加のみ）。Card の状態フィールドは既存の no_untap_next を使うため Rust 側の状態同期は不要。freeze を使うカードは Rust の plain ゲートを通らないため Python 経路になる（sforce の先例どおり）。
+
+### プロト（T1432–T1433）
+
+- T1432 初不型（dm23bd5-013 のツインパクト写し）: クリーチャー面はブロッカー＋W・ブレイカー＋誘発2つ（出た時／自分が名前に《スパーク》とある呪文を唱えた時＝ when {event: cast, subject: {owner: you, filter: {types: [spell], name_has: スパーク}}}）で、どちらも freeze {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}}。呪文面は S・トリガー＋全体タップの既存形。
+- T1433 ルベル型（dm23rp4x-040 の写し）: 革命チェンジは declare＋swap の確立形（filter {cost_ge: 5, race_has: メカ}）。出た時は freeze {select: {zone: bz, owner: opp, count: 1}}＋freeze {select: {zone: mana, owner: opp, count: 1}}。
+
+### テスト（tests/test_vocab_pilot539.py、7件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（未知の引数・select 欠落・未知ゾーン）／ 実挙動3件: (1) 初不型の出た時で相手クリーチャー全員に印が付き、タップ状態は変わらない（印は自分の攻撃フェイズの決定時点で観測。相手ターン開始で消費されるため）。(2) 次の相手ターン開始で、タップした凍結クリーチャーは起きず印は消費され、凍結されていない相手マナは通常通りアンタップする。(3) ルベル型の出た時では、選んだエレメントにだけ印が付き（2番目の選択の決定時点で観測）、選んだタップ済みマナだけが次の相手ターン開始で起きない。
+- 実挙動の観測上の注意: bz は共有ゾーンなので zlist("bz", p) は全カードを返す。controller で絞って観測すること。ツインパクトの再生キーは play:<id>:<面番号>。
+
+### 再変換ラウンド573: no_untap_next_without_tap（第539弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm23bd5-013 龍装の調べ 初不 / ホーリー・スパーク / dm23rp4x-040 ルベル・ゴル・ゲルス。提出形は tests/test_vocab_pilot539_cards.py の FORM_SHOHATSU / FORM_RUBEL。回答は ~/workspace/DMPJ-work/answers/round573.yaml に保存し、submit は直列1回で両件合格・警告なし。登録形は提出形と完全一致（能力数: 初不のクリーチャー面2・呪文面1、ルベル2、重複なし）。alias は自動付与（dm23bd5-013 ← dmbd14-008 / dmrp06-s02、dm23rp4x-040 ← dm23rp4-040。いずれも独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。なお rejects の2行は reason 欄が無いため reopen の対象外で、submit の登録成功時の除去で外れた。照合: converted **10,592 → 10,594**（`^-` 行数で実測）/ rejects **1,706 → 1,704**（除去された行は対象2件のみ）。**no_untap_next_without_tap は解消**。センサス（rejects 1,704件）: pure 1,558件 / multi 128件 / 空 gaps 18件。テスト: 第539弾本体 7 passed、cards 側は第539弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第291弾＋第312弾＋rust_schema_sync＋file_schemas 17 passed（混在させない別 invocation）。エンジン変更は op freeze の追加（opvocab／ops／card.schema.json の3点セット）。次の番号: パイロット540 / ラウンド574 / プロト T1434。次の PR 閾値（converted 10,613件）まで残り19件。

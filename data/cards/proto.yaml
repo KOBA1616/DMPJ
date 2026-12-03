@@ -47763,3 +47763,118 @@ cards:
       deny:
       - enter_bz
   text: "G-NEO進化：光のクリーチャー１体の上に置いてもよい。（カードが下にあれば、NEO進化クリーチャーとして扱い、離れる時、かわりに下のカードすべてが離れる）\nW・ブレイカー\nプレイヤーは手札以外からエレメントを出せない。\n自分の光のクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。"
+- id: T1432
+  name: 龍装の調べ 初不 / ホーリー・スパーク
+  mana: 1
+  text: "ブロッカー\nW・ブレイカー\nこのクリーチャーが出た時または自分が名前に《スパーク》とある呪文を唱えた時、相手のクリーチャーは次の相手のターンのはじめにアンタップしない。\n／ S・トリガー\n相手のクリーチャーをすべてタップする。"
+  faces:
+  - name: 龍装の調べ 初不
+    types:
+    - creature
+    civs:
+    - light
+    cost: 6
+    power: 7500
+    races:
+    - ドラゴンギルド
+    - メタリカ
+    keywords:
+    - blocker
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: freeze
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: all
+    - kind: trigger
+      when:
+        event: cast
+        subject:
+          owner: you
+          filter:
+            types:
+            - spell
+            name_has: スパーク
+      effect:
+      - op: freeze
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: all
+  - name: ホーリー・スパーク
+    types:
+    - spell
+    civs:
+    - light
+    cost: 6
+    keywords:
+    - s_trigger
+    spell:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+- id: T1433
+  name: ルベル・ゴル・ゲルス型
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 7
+  power: 9500
+  races:
+  - メカ・エンジェル・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 5
+          race_has: メカ
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: freeze
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+    - op: freeze
+      select:
+        zone: mana
+        owner: opp
+        count: 1
+  text: "革命チェンジ：コスト５以上のメカ（自分のコスト５以上のメカが攻撃する時、そのクリーチャーと手札にあるこのクリーチャーを入れ替えてもよい）\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーが出た時、相手のエレメント１つと、相手のマナゾーンにあるカードを１枚選ぶ。次の相手のターンのはじめに、それらのカードはアンタップしない。"
