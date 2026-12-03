@@ -481979,3 +481979,60 @@ cards:
   source:
     official: dm35-019
     review: pending
+- id: dmex02-010
+  name: ジョニー＆ジョラゴン 〜Ｊの意志〜
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 10
+  power: 12000
+  races:
+  - マスター・ドラゴン
+  - ジョーカーズ
+  mana: 1
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時、自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーの各ブレイクの前に、相手のクリーチャーを１体破壊する。'
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: delayed_trigger
+      when:
+        event: break_before
+        subject:
+          ref: c
+      once: false
+      duration: end_of_turn
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: dmex02-010
+    review: pending
+    aliases:
+    - promoy17-001

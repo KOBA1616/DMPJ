@@ -8890,3 +8890,26 @@ battle_win_power_difference は先行弾（第379弾頃・第414弾・第423弾�
 ### ラウンド534への申し送り（次候補）
 
 - tamaseed_from_mana は第499弾で検証し、タマシードのマナゾーン実行許可（generate のゾーン許可アクション＋許可への追随効果付随）が無いためドリフトでは崩れることを記録済み。新規エンジン機構として扱う場合は別途設計が要る。未精査 pure 2件家族から個別精査して選ぶ。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第500弾: break_pre_event（このターン、そのクリーチャーの各ブレイクの前に、相手のクリーチャーを1体破壊する、pure 2件）— ドリフト（break_before 誘発〔第239弾〕＋delayed_trigger の subject {ref:} 束縛）
+
+gap 名 break_pre_event と partial の注記「ブレイクの直前を照合する語彙が無い」は古い記録で、第239弾で新イベント break_before（ブレイクタスクが選ばれたシールドを割る直前に、シールド1枚につき1回、subject = ブレイクするクリーチャーで発火）が確立済みだった:
+
+- 「選んだクリーチャーの各ブレイクの前に」は choose {as: c} → delayed_trigger {when: {event: break_before, subject: {ref: c}}, once: false, duration: end_of_turn}（シンカパワーの進化時付与と同形。subject の {ref: 変数} は生成時に参照列へ変換される＝op_delayed_trigger の作法）。
+- 「相手のクリーチャーを1体破壊する」は destroy {select: {zone: bz, owner: opp, count: 1}} の確立形（parse で move {to: graveyard, reason: destroy} に正規化される。第497弾と同じく照合側で展開）。
+
+対象は pure 2件のうち dmex02-010 のみ: dmex02-010 ジョニー＆ジョラゴン 〜Ｊの意志〜（ゼロ / コスト10 / パワー12000 / マスター・ドラゴン, ジョーカーズ、proto T1360 型、alias 無し）。**dmex06-003 ブラッキング・ザ・ジョニーは差し戻し**: マスター・ブレイカー条項自体は break_before 誘発＋entered_this_turn 条件で書け、「出たターン、相手プレイヤーを攻撃できる」も登録済み dm26sd1-n009 の先例形（static {affects: {ref: self}, mod: {allow: [attack_player]}}）があるが、第3条項「山札の上から3枚を表向きにし、無色クリーチャーの数だけパワー+5000／ブレイク+1し、表向きにしたカードをすべて好きな順序で山札の一番上または下に置く」の着地（各カードごとに上／下を選ぶ束の再配置）に確立形が無く、カード全体としては登録できない。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。
+
+本弾で個別に評価して見送った候補: tamaseed_from_mana（第499弾で検証記録済み。タマシードのマナゾーン実行許可が無い）、conditional_require_attack（dmr05-042 の「そのターンまだ一度も攻撃していなければ」がクリーチャー単位か全体かの読みが確定せず、常在型 if の対象単位の裏付けも弱い）、g_link_five_god_chain（partial 自身の注記どおり5体チェーンは現行の位置モデルで表せない）、d_d_d_alt_cost（play_self はマナコスト専用で、捨てる／シャッフル等の行動コストに確立形が無い）、dual_zone_cost_reduction（ジョリー・ザ・ジョニーの文明選択＋唱え禁止条項が残る）、dynamic_power_reference（片行 dmrp08-048 が text 空で評価不能）。
+
+センサス（rejects 1,775件）: pure 1,629件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot500.py（parse 照合2〔proto／生 parse。destroy マクロの move 正規化を照合側で展開〕＋不正形2〔delayed_trigger の duration 未知値／destroy の未知引数〕＋実挙動3〔ジョニー型: 自身を選ぶと3ブレイクそれぞれの前に1体ずつ破壊／他のクリーチャーを選ぶと1ブレイクの前に1体だけ破壊／次の自分のターンには効果が切れて破壊が起きない〕）= 6 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,526 / 1,775）。次の番号: パイロット501 / ラウンド535 / プロト T1361。
+
+### 再変換ラウンド534: break_pre_event（第500弾）— 結果（新規登録1件＋alias 畳み込み1件＋差し戻し1件、ファミリー残り1件）
+
+新規登録1件: dmex02-010 ジョニー＆ジョラゴン 〜Ｊの意志〜。提出形は tests/test_vocab_pilot500.py の FORM（全面構築）。回答は ~/workspace/DMPJ-work/answers/round534.yaml に保存し、reopen〔break_pre_event〕の出力は対象2件ちょうど＝巻き込みなし、submit は dmex02-010 が合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件、重複なし）。**alias 畳み込み1件**: promoy17-001（同名・同文の別刷り）は選定段階の照合で漏らしていた alias で、独立した rejects 行が別 gap（master_breaker。誤ラベル）で存在したため、submit の自動付与（source.aliases）後にその行を手作業で除去した（第529弾の先例。教訓: 選定時は対象 id だけでなく aliases_for の結果も rejects 行と照合すること）。**差し戻し1件**: dmex06-003 ブラッキング・ザ・ジョニーは unsupported を残した partial のまま提出して差し戻し、登録後の rejects 行が HEAD と行全体で完全一致することを照合済み。stale クリーンアップ0件。照合: converted **10,526 → 10,527**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,775 → 1,773**（HEAD 比で除去された行は dmex02-010 と promoy17-001 の2行のみ・追加／変更なし）、canonical 重なり0・漏れ0。**break_pre_event は残り1件（dmex06-003）**。センサス（rejects 1,773件）: pure 1,627件 / multi 128件 / 空 gaps 18件。テスト: 第500弾 cards 6 passed＋round534 cards 2 passed＋test_data_audit 8 passed ＝ cards 側 16 passed、proto 形は第500弾本体 6 passed を含む第500弾本体＋第499弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット501 / ラウンド535 / プロト T1361。
+
+### ラウンド535への申し送り（次候補）
+
+- 未精査 pure 2件家族から個別精査して選ぶ。第499・500弾で評価して見送った候補（tamaseed_from_mana〔新規エンジン機構が要る〕、conditional_require_attack〔読みの確定が必要〕、g_link_five_god_chain〔位置モデルの限界〕、d_d_d_alt_cost〔行動コストの play_self が無い〕、dual_zone_cost_reduction〔文明選択条項が残る〕、dynamic_power_reference〔片行が text 空〕、break_pre_event の残り dmex06-003〔公開3枚の着地〕）と、見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）、過去の見送り確定候補・範囲外の大規模系には手を付けない。

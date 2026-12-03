@@ -43621,3 +43621,55 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第499弾の対象型（dm35-019 ぶちかまし・ギザスマッシュ）。ターン監視は delayed_trigger {once: false}＋効果内 if（battle_win_power_difference のドリフト）。'
+- id: T1360
+  name: ジョニー＆ジョラゴン 〜Ｊの意志〜
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 10
+  power: 12000
+  races:
+  - マスター・ドラゴン
+  - ジョーカーズ
+  mana: 1
+  text: "スピードアタッカー（このクリーチャーは召喚酔いしない）\nT・ブレイカー（このクリーチャーはシールドを３つブレイクする）\nこのクリーチャーがバトルゾーンに出た時、自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーの各ブレイクの前に、相手のクリーチャーを１体破壊する。"
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: delayed_trigger
+      when:
+        event: break_before
+        subject:
+          ref: c
+      once: false
+      duration: end_of_turn
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第500弾の対象型（dmex02-010 ジョニー＆ジョラゴン 〜Ｊの意志〜）。break_before 誘発（第239弾）＋delayed_trigger の subject {ref:} 束縛（break_pre_event のドリフト）。'
