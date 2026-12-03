@@ -17,7 +17,9 @@ def main(argv=None) -> int:
     ap.add_argument("mode", choices=["new", "score", "improve"])
     ap.add_argument("combo", nargs="?")
     ap.add_argument("--entry", default=None, help="入口局面の名前（既定は登録簿の入口。新入口で測る時に指定）")
-    ap.add_argument("--seeds", type=int, default=20)
+    ap.add_argument("--seeds", type=int, default=24, help="局数（24未満は --small が要る）")
+    ap.add_argument("--small", action="store_true", help="確認用に24局未満を許す")
+    ap.add_argument("--opp-level", type=int, default=1, help="相手の抵抗の段階（1=トリガーデッキ）")
     a = ap.parse_args(argv)
     from dmsim.eval import scorecard as SC
     if a.mode == "new":
@@ -27,7 +29,7 @@ def main(argv=None) -> int:
     rules = load_rules()
     seeds = range(1, a.seeds + 1)
     if a.mode == "score":
-        print(json.dumps(SC.scorecard(rules, a.combo, seeds, entry=a.entry), ensure_ascii=False, indent=1))
+        print(json.dumps(SC.scorecard(rules, a.combo, seeds, entry=a.entry, opp_level=a.opp_level, allow_small=a.small), ensure_ascii=False, indent=1))
     else:
         from dmsim.discovery.improve import improve
         print(json.dumps(improve(rules, a.combo, entry=a.entry, seeds=seeds, log=lambda s: print(s, flush=True)), ensure_ascii=False, indent=1))
