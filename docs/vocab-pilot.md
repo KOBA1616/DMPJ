@@ -8661,3 +8661,21 @@ gap 名 name_or_filter と partial の注記「名前の OR フィルタを表�
 ### 再変換ラウンド521: name_or_filter（第487弾）— 結果（新規登録2件、ファミリー完全解消）
 
 新規登録2件: dmex08-225 東京ミステリーサーカスからの挑戦状 / dmex08-229 出前百丁 チャル名人。提出形は tests/test_vocab_pilot487.py の FORM 群（2件とも全面構築）。reopen〔name_or_filter〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round521.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities/spell 件数: 挑戦状 spell 1 op / チャル名人 abilities 1、重複なし）。alias 畳み込み0件（チャル名人の dmrp05-001 は独立した rejects 行が無く、source.aliases に自動付与された分のみ。挑戦状は alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,504 → 10,506**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,800 → 1,798**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**name_or_filter は完全解消**。テスト: 第487弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔挑戦状の無料召喚／チャル名人の《漢》全出し〕）、round521 cards を新設2件（登録カード実挙動: 挑戦状の呪文無料唱え／チャル名人の《漢》無しでは何も出ない）。回帰: cards 側は第487弾 cards＋round521 cards＋test_data_audit で 17 passed、proto 形は第487弾本体＋第486弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（同一 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット488 / ラウンド522 / プロト T1336。
+
+## 第488弾: infinite_spell_cost_for_opponent（相手の呪文を唱えるコストは無限、pure 2件全件）— ドリフト（常在型の cost mod の確立形で無限を受ける）
+
+gap 名 infinite_spell_cost_for_opponent と partial の注記「コストを無限にする効果を表す語彙が無い」は古い記録で、部品は確立済みだった:
+
+- 「相手の呪文を唱えるコストはN多くなる」は static {affects: {owner: opp, zone: hand, filter: {types: [spell]}}, mod: {cost: N}} の確立形（登録済み dmbd17-teki005 の cost: 2、dmd19-020 の {amount: 1, count: ...} 先例）。
+- 「無限」はその N に到達可能なマナ総量（山札枚数が上限）をはるかに上回る 9999 を置いて受ける。支払いは常に不可能になり、コストを支払わずに唱える効果はコスト自体を経由しないので妨げない（無限コストのルールどおり。deny: [cast] で置き換えると無料唱えまで妨げてしまうので採らない）。
+- あわせて本弾の選定で個別精査して見送った候補: placeholder_name（pure 2件。dm38-048 単体は deny: [be_attacked] ＋ name_has: XX で書けるが、dm36-097 のセイバー：ドラゴンは種族パラメータつきセイバー＝既知の別 gap saver_race_grant が要り、家族として単一形に落ちない）、battle_conditional_power（pure 2件。dm22rp1-sp4 は公式データを持たない stub 行で、相手参照＋バトル終了までの duration が無いという記録どおり）、no_untap_next_without_tap（pure 2件。凍結の印 no_untap_next は tap op 経由でしか付けられず、タップせずに付けるにはエンジン変更が要る）、victory_trait（pure 2件。ビクトリー特性はデータのフィールドとして存在せずフィルタで参照できない。従来の評価どおり）、civilization_protection（pure 2件。dm25-031 は3文明持ちで「同じ文明」が固定フィルタに落とせず、dm25-041 は自分のクリーチャー全体の文明集合が動的で同型でない）。
+
+対象は pure 2件全件: dm23ex1-043 戦武の無限皇 ジャッキー / 「俺たちの夢は終わらねぇ！」（水/火のツインパクト、proto T1336 型、alias dm22ex1-065 / dmbd17-001 は独立行なし。呪文面は may [play_free] ＋ if {exists: put_out} → may [force_battle] の確立形）/ dmex16-007 無限皇 ジャッキー（水/火 / コスト8 / パワー8000 / アウトレイジMAX、proto T1337 型、alias dmr10-v02 は独立行なし。partial 骨格＋攻撃時誘発完備で常在型を補完）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+センサス（rejects 1,798件）: pure 1,652件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot488.py（parse 照合2〔proto／生 parse〕＋不正形2〔static の未知ゾーン／exists の未知キー〕＋実挙動3〔無限皇型・ジャッキー型とも相手はマナ10枚でも呪文 T006 を唱えられずクリーチャー T001 は召喚可／ジャッキー呪文面: T915 を出して相手 T001 とバトル（相打ち）〕）= 6 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,506 / 1,798）。次の番号: パイロット489 / ラウンド523 / プロト T1338。
+
+### 再変換ラウンド522: infinite_spell_cost_for_opponent（第488弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm23ex1-043 戦武の無限皇 ジャッキー / 「俺たちの夢は終わらねぇ！」 / dmex16-007 無限皇 ジャッキー。提出形は tests/test_vocab_pilot488.py の FORM 群（ジャッキーは全面構築、無限皇は partial 骨格＋攻撃時誘発を土台に常在型を補完）。reopen〔infinite_spell_cost_for_opponent〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round522.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: ジャッキー クリーチャー面1＋呪文面 spell 2 op / 無限皇 2、重複なし）。alias 畳み込み0件（ジャッキーの dm22ex1-065 / dmbd17-001、無限皇の dmr10-v02 はいずれも独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,506 → 10,508**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,798 → 1,796**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**infinite_spell_cost_for_opponent は完全解消**。テスト: 第488弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔無限皇の相手呪文封じ／ジャッキー呪文面のバトル〕）、round522 cards を新設2件（登録カード実挙動: ジャッキーの相手呪文封じ／無限皇は自分の呪文を妨げない）。回帰: cards 側は第488弾 cards＋round522 cards＋test_data_audit で 17 passed、proto 形は第488弾本体6＋第487弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（同一 invocation 分を含む）。エンジン/defs/schema の変更なし。次の番号: パイロット489 / ラウンド523 / プロト T1338。

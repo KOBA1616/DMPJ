@@ -41804,3 +41804,145 @@ cards:
   spell:
   - op: draw
     count: 1
+- id: T1336
+  faces:
+  - name: 戦武の無限皇 ジャッキー
+    types:
+    - creature
+    civs:
+    - water
+    cost: 6
+    power: 6000
+    races:
+    - アウトレイジMAX
+    mana: 1
+    text: |-
+      W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+      相手の呪文を唱えるコストは無限のマナを必要とする。
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      affects:
+        owner: opp
+        zone: hand
+        filter:
+          types:
+          - spell
+      mod:
+        cost: 9999
+  - name: 「俺たちの夢は終わらねぇ！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 6
+    mana: 1
+    text: |-
+      S・トリガー
+      コスト８以下のアウトレイジ・クリーチャーを１体、自分の手札から出してもよい。その後、相手のクリーチャーを１体選んでもよい。そうしたら、この２体をバトルさせる。
+    keywords:
+    - s_trigger
+    spell:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: アウトレイジ
+            cost_le: 8
+          count: 1
+        as: put_out
+    - op: if
+      cond:
+        exists:
+          ref: put_out
+          zone: bz
+      then:
+      - op: may
+        body:
+        - op: force_battle
+          a:
+            ref: put_out
+          b:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+  mana: 1
+  text: '戦武の無限皇 ジャッキー: W・ブレイカー（このクリーチャーはシールドを２つブレイクする）／相手の呪文を唱えるコストは無限のマナを必要とする。 ／ 「俺たちの夢は終わらねぇ！」: S・トリガー／コスト８以下のアウトレイジ・クリーチャーを１体、自分の手札から出してもよい。その後、相手のクリーチャーを１体選んでもよい。そうしたら、この２体をバトルさせる。'
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第488弾の対象型（dm23ex1-043 戦武の無限皇 ジャッキー / 「俺たちの夢は終わらねぇ！」、alias dm22ex1-065 / dmbd17-001）。infinite_spell_cost_for_opponent は新規語彙ではなくドリフト: 「相手の呪文を唱えるコストはN多くなる」の確立形 static {affects: {owner: opp, zone: hand, filter: {types: [spell]}}, mod: {cost: N}}（dmbd17-teki005 の cost: 2 先例）の N を無限の受け値 9999 としたもの。到達可能なマナ総量（山札枚数が上限）をはるかに上回るため支払いは常に不可能で、コストを支払わずに唱える効果はコスト自体を経由しないので妨げない（無限コストのルールどおり）。判別役: T006（相手の呪文）/ T001（相手のクリーチャー＝通常どおり召喚可）/ T915（アウトレイジ）。'
+- id: T1337
+  name: 無限皇 ジャッキー
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: |-
+    スピードアタッカー
+    W・ブレイカー
+    このクリーチャーが攻撃する時、自分の山札の上から１枚目を墓地に置いてもよい。そのカードが進化ではないアウトレイジなら出す。
+    相手の呪文を唱えるコストは無限のマナを必要とする。
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: graveyard
+        reason: put
+        as: dropped
+      - op: if
+        cond:
+          exists:
+            ref: dropped
+            filter:
+              types:
+              - creature
+              race_has: アウトレイジ
+              evolution: false
+        then:
+        - op: move
+          select:
+            ref: dropped
+          to: bz
+          reason: put
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      cost: 9999
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第488弾の対象型（dmex16-007 無限皇 ジャッキー）。infinite_spell_cost_for_opponent のドリフトは T1336 と同形（mod {cost: 9999}）。攻撃時誘発は partial 構築済みの形。'

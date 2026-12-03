@@ -480295,3 +480295,151 @@ cards:
     review: pending
     aliases:
     - dmrp05-001
+- id: dm23ex1-043
+  faces:
+  - name: 戦武の無限皇 ジャッキー
+    types:
+    - creature
+    civs:
+    - water
+    cost: 6
+    power: 6000
+    races:
+    - アウトレイジMAX
+    mana: 1
+    text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+      相手の呪文を唱えるコストは無限のマナを必要とする。'
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      affects:
+        owner: opp
+        zone: hand
+        filter:
+          types:
+          - spell
+      mod:
+        cost: 9999
+  - name: 「俺たちの夢は終わらねぇ！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 6
+    mana: 1
+    text: 'S・トリガー
+
+      コスト８以下のアウトレイジ・クリーチャーを１体、自分の手札から出してもよい。その後、相手のクリーチャーを１体選んでもよい。そうしたら、この２体をバトルさせる。'
+    keywords:
+    - s_trigger
+    spell:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: アウトレイジ
+            cost_le: 8
+          count: 1
+        as: put_out
+    - op: if
+      cond:
+        exists:
+          ref: put_out
+          zone: bz
+      then:
+      - op: may
+        body:
+        - op: force_battle
+          a:
+            ref: put_out
+          b:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+  mana: 1
+  text: '戦武の無限皇 ジャッキー: W・ブレイカー（このクリーチャーはシールドを２つブレイクする）／相手の呪文を唱えるコストは無限のマナを必要とする。 ／
+    「俺たちの夢は終わらねぇ！」: S・トリガー／コスト８以下のアウトレイジ・クリーチャーを１体、自分の手札から出してもよい。その後、相手のクリーチャーを１体選んでもよい。そうしたら、この２体をバトルさせる。'
+  source:
+    official: dm23ex1-043
+    review: pending
+    aliases:
+    - dm22ex1-065
+    - dmbd17-001
+- id: dmex16-007
+  name: 無限皇 ジャッキー
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の山札の上から１枚目を墓地に置いてもよい。そのカードが進化ではないアウトレイジなら出す。
+
+    相手の呪文を唱えるコストは無限のマナを必要とする。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: graveyard
+        reason: put
+        as: dropped
+      - op: if
+        cond:
+          exists:
+            ref: dropped
+            filter:
+              types:
+              - creature
+              race_has: アウトレイジ
+              evolution: false
+        then:
+        - op: move
+          select:
+            ref: dropped
+          to: bz
+          reason: put
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      cost: 9999
+  source:
+    official: dmex16-007
+    review: pending
+    aliases:
+    - dmr10-v02
