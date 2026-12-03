@@ -483871,3 +483871,100 @@ cards:
   source:
     official: dmart10-001
     review: pending
+- id: dm25ex1-026
+  name: 裏切の決闘
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: declare
+    zone: hand
+    group: ninja
+    when:
+      event: attack
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_ge: 3
+            any_of:
+            - race_has: メカ
+            - race_has: シノビ
+          count: 1
+        to: hand
+        reason: return
+        as: bounced
+    - op: if
+      cond:
+        exists:
+          ref: bounced
+      then:
+      - op: play_free
+        select:
+          ref: self
+  - kind: declare
+    zone: hand
+    group: ninja
+    when:
+      event: block
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_ge: 3
+            any_of:
+            - race_has: メカ
+            - race_has: シノビ
+          count: 1
+        to: hand
+        reason: return
+        as: bounced
+    - op: if
+      cond:
+        exists:
+          ref: bounced
+      then:
+      - op: play_free
+        select:
+          ref: self
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+  - op: may
+    body:
+    - op: mill
+      owner: you
+      count: 3
+  text: 'ニンジャ・K３（相手のクリーチャーが攻撃またはブロックした時、その攻撃中に自分が「ニンジャ」能力を使っていなければ、自分のコスト３以上の、メカまたはシノビのクリーチャーを１体、手札に戻してもよい。そうしたら、この呪文をコストを支払わずに唱える）
+
+    相手のクリーチャーを１体選び、破壊する。
+
+    自分の山札の上から３枚を墓地に置いてもよい。'
+  source:
+    official: dm25ex1-026
+    review: pending

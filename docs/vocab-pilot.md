@@ -9310,3 +9310,28 @@ partial の注記は2件とも「マスターB・A・Dを表す語彙が無い�
 ### ラウンド553への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) opt_reduce は B・A・D / J・O・E のための基盤で、単純形は登録先例がある——gap 名で新規語彙と決めつけず、基盤の有無を turn.py のコメントと登録先例で確認すること（第518弾）。(2) turn_count の filter は kind ごとに許可が要る（attack / enter_unpaid / shield_to_graveyard / summon〔第518弾で追加〕）。filter が要るのに許可が無い kind は、記録側（events の cid リスト）＋評価側（selectors の分岐）＋検証側（defs）の3点セットで足す。(3) partial の text の改行は登録時に公式の \n 区切りへ正規化される——FORM の text は by_product の公式行で作ること（第518弾で \n\n のまま提出し、登録形との差分で検出した）。見送り確定候補群（過去の申し送り記録分に加え、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第519弾: ninja_k（ニンジャ・K、pure 2件のうち1件）— 新規語彙なし（declare + group: ninja の確立形）
+
+partial の注記は2件とも「ニンジャ・Kを表す語彙が無い」こと。ニンジャ・K N は「相手のクリーチャーが攻撃またはブロックした時、その攻撃中に自分が『ニンジャ』能力を使っていなければ、自分のコストN以上の、メカまたはシノビのクリーチャーを1体、手札に戻してもよい。そうしたら、この呪文をコストを支払わずに唱える」。精査の結論: 新規語彙は要らず、既存部品の組み合わせで足りる。
+
+- 「その攻撃中にニンジャ能力を使っていなければ」は declare の group: ninja（第262弾、ニンジャ・チェンジと同グループで共有される）。
+- 宣言は attack / block の2窓（when の subject {owner: opp}。ニンジャ・チェンジと同形）。
+- 「戻してもよい。そうしたら唱える」は op: may の中の move（zone: bz、owner: you、filter {types: [creature], cost_ge: N, any_of: [race_has: メカ, race_has: シノビ]}、count: 1、to: hand、reason: return、as: bounced）＋ op: if {exists: {ref: bounced}} → play_free {ref: self}（dm10-020 の確立形）。戻せるクリーチャーがいない／戻さない場合は exists が偽になり唱えられない。
+- 呪文本体は通常の spell: に書く（裏切の決闘は destroy＋may の mill）。
+
+対象: dm25ex1-026 裏切の決闘（闇 / コスト6、proto T1392 型、alias 無し）を登録し、dm25ex4-003 怒流牙忍法 照宝闘の術を差し戻す。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。text は公式行（by_product 25ex1.jsonl）と一致。
+
+- 照宝闘の術は差し戻し: 跳次元召喚４（コスト４以下で、その文明がすべて自分のマナゾーンにあるクリーチャーを１体、自分の超次元ゾーンからコストを支払ったものとして召喚してもよい）は、超次元ゾーンからの召喚の確立形が無い（zone: hyper の登録使用は条件・affects のみで、出場の経路が無い）。ブロッカー付与（次の自分のターンのはじめまで）は grant の確立形で書けるが、跳次元召喚が残るため本弾では扱わず、rejects の行を元のまま残す。
+
+センサス（rejects 1,742件）: pure 1,596件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot519.py（parse 照合2〔T1392／T1393〕＋JSONスキーマ照合1＋不正形3〔group を trigger に付ける／group が数値／move の未知 reason〕＋実挙動4〔相手の攻撃時に宣言→シノビを戻して無料詠唱→攻撃クリーチャーを破壊／ニンジャ・K が手札に2枚あっても同じ攻撃で唱えられるのは1枚だけ（group 共有）／相手のブロック時に宣言→ブロッカーを破壊／戻せるクリーチャーがいなければ宣言しても唱えられない〕）= 8 passed。エンジン変更なし（defs/schema の変更なし。proto は T1392/T1393 の追加のみ）。converted/rejects は不変（10,558 / 1,742）。次の番号: パイロット520 / ラウンド554 / プロト T1394（ラウンド553の結果は下記）。
+
+### 再変換ラウンド553: ninja_k（第519弾）— 結果（新規登録1件・差し戻し1件）
+
+新規登録1件: dm25ex1-026 裏切の決闘。提出形は tests/test_vocab_pilot519_cards.py の FORM（partial の骨格＋abilities/spell の全面構築。text は公式行と一致）。回答は ~/workspace/DMPJ-work/answers/round553.yaml に保存し、reopen〔ninja_k〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。差し戻し1件: dm25ex4-003 怒流牙忍法 照宝闘の術（跳次元召喚＝超次元ゾーンからの召喚の確立形が無いため。rejects の行は reopen で外れた分を HEAD の行と完全一致の形で戻し済み）。alias 畳み込み0件・stale クリーンアップ0件。照合: converted **10,558 → 10,559**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,742 → 1,741**（除去された行は dm25ex1-026 の1行のみ、git の集合差分で確認）。**ninja_k は残り1件**（照宝闘の術。超次元ゾーンからの召喚が入るまで対象外）。センサス（rejects 1,741件）: pure 1,595件 / multi 128件 / 空 gaps 18件。テスト: 第519弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第519弾本体 8 passed＋第262弾本体 3 passed ＝ 11 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット520 / ラウンド554 / プロト T1394。次の PR 閾値（converted 10,561件）まで残り2件。
+
+### ラウンド554への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「その攻撃中に〜能力を使っていなければ」は declare の group で表す（第262弾）。同じ group は異なるカード同士でも共有される（第519弾で実挙動確認）。(2) 「〜してもよい。そうしたら」は may の中の move（as 束縛）＋ if {exists: {ref}} が確立形（dm10-020、第519弾）。(3) deck_bottom_order_owner は過去に複数回「順序の決定者が相手」で見送られた確定候補（cast_opponent_spell と同根）——再提案しない。見送り確定候補群（過去の申し送り記録分に加え、ninja_k の残り dm25ex4-003〔超次元ゾーンからの召喚〕、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
