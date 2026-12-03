@@ -480010,3 +480010,203 @@ cards:
       from_top: 1, to: shield, reason: charge}'
     aliases:
     - dm31-044hc
+- id: dmx17-031
+  name: 龍素遊戯
+  types:
+  - spell
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）自分の山札の上から３枚をすべてのプレイヤーに見せる。その中からドラゴン、ドラゴン以外のクリーチャー、または呪文をそれぞれ１枚ずつ、好きな組み合わせで自分の手札に加えてもよい。その後、残りのカードを好きな順序で自分の山札の一番下に置く。
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id320
+          race_has: ドラゴン
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id320
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id321
+          types:
+          - creature
+          not_race_has: ドラゴン
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id321
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id322
+          types:
+          - spell
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id322
+          count: 1
+        to: hand
+        reason: put
+  - op: move
+    select:
+      ref: pile
+      zone: deck
+      count: all
+    to: deck
+    reason: put
+    position: bottom
+    order: choose
+  source:
+    official: dmx17-031
+    review: pending
+- id: dmx22a-043
+  name: フォーチュン・スロット
+  types:
+  - spell
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）自分の山札の上から４枚を表向きにする。その中から、クリーチャーを１体、呪文を１枚、クロスギアを１枚、城を１枚、手札に加えてもよい。残りを好きな順序で自分の山札の一番下に置く。
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 4
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id323
+          types:
+          - creature
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id323
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id324
+          types:
+          - spell
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id324
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id325
+          types:
+          - cross_gear
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id325
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id326
+          types:
+          - g_castle
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id326
+          count: 1
+        to: hand
+        reason: put
+  - op: move
+    select:
+      ref: pile
+      zone: deck
+      count: all
+    to: deck
+    reason: put
+    position: bottom
+    order: choose
+  source:
+    official: dmx22a-043
+    review: pending
+    aliases:
+    - dm31-043
+    - dmx14-070

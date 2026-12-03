@@ -8620,3 +8620,26 @@ gap 名 opponent_selects_shield と partial の注記「相手にシールドを
 ### ラウンド520への申し送り（次候補）
 
 - pure 3件の残り家族: copy_abilities / historic_field / ignore_abilities / majibomber / opponent_reveal_choice / wd_field（第455・456弾の精査記録あり。opponent_reveal_choice は dm24bd2-003 呪文面の一括移動が現行セレクタで表せず家族としては未完のまま）。pure 2件では第485弾で forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger を個別精査して見送り済み（理由は第485弾の記録参照）。
+
+## 第486弾: category_selection（山札の上から見て、カテゴリごとに１枚ずつ手札に加える、pure 2件全件）— ドリフト（カテゴリごとの if {exists} ＋ may [move] への分解）
+
+gap 名 category_selection と partial の注記「カテゴリ別選択を表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 山札の上からの束縛は choose {select: {zone: deck, owner: you, from_top: N, look: true, count: all}, as: pile}。
+- 「カテゴリごとに１枚ずつ」はカテゴリごとの if {exists: {ref: pile, zone: deck, filter: ...}} → may [move {select: {ref: pile, zone: deck, filter: ..., count: 1}, to: hand}] への分解（第480弾 per_civilization_selection の文明ごとの if/may/play_free 分解と同型。本弾は出すのではなく手札に加えるので move）。ドラゴンは race_has、ドラゴン以外のクリーチャーは not_race_has（第81弾）、城は types の g_castle（第176弾の型印）で受ける。
+- 残りは move {select: {ref: pile, zone: deck, count: all}, to: deck, position: bottom, order: choose}（第480弾と同形）。
+- 過去の見送り記録（「複合条項・新機構が残る」）は、第480弾で同型の分解が確立したことで覆る（第485弾で個別精査して見送った forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger には引き続き手を付けない）。
+
+対象は pure 2件全件: dmx17-031 龍素遊戯（水 / コスト4の呪文、proto T1330 型、alias 無し）/ dmx22a-043 フォーチュン・スロット（水 / コスト4の呪文、proto T1331 型、alias dm31-043 / dmx14-070 は独立行なし）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+センサス（rejects 1,802件）: pure 1,656件（939家族）/ multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot486.py（parse 照合2〔proto／生 parse〕＋不正形2〔choose の未知ゾーン／exists の未知フィルタキー〕＋実挙動4〔龍素遊戯型: ３カテゴリすべて手札へ／対象外のクロスギアは山札の一番下へ、フォーチュン型: ４カテゴリすべて手札へ／クリーチャーは２枚あっても１体だけ手札へ、もう１体は一番下へ〕）= 7 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,502 / 1,802）。次の番号: パイロット487 / ラウンド521 / プロト T1332。
+
+### 再変換ラウンド520: category_selection（第486弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmx17-031 龍素遊戯 / dmx22a-043 フォーチュン・スロット。提出形は tests/test_vocab_pilot486.py の FORM 群（2件とも全面構築）。reopen〔category_selection〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round520.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 件数: 各5 op＋残り移動1、重複なし）。alias 畳み込み0件（フォーチュンの dm31-043 / dmx14-070 は独立した rejects 行が無く、source.aliases に自動付与された分のみ。龍素遊戯は alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,502 → 10,504**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,802 → 1,800**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**category_selection は完全解消**。テスト: 第486弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔龍素遊戯の３カテゴリ回収／フォーチュンの４カテゴリ回収〕）、round520 cards を新設2件（登録カード実挙動: 龍素遊戯の残り→山札の下／フォーチュンのカテゴリ内１体限定）。回帰: cards 側は第486弾 cards＋round520 cards＋test_data_audit、proto 形は第486弾本体＋第480弾本体＋test_vocab_cross＋test_rust_schema_sync で合計 36 passed（混在させない別 invocation 分を含む）。エンジン/defs/schema の変更なし。次の番号: パイロット487 / ラウンド521 / プロト T1332。
+
+### ラウンド521への申し送り（次候補）
+
+- pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ（name_or_filter は any_of の name_has 分解＋山札サーチの確立形で落とせる見込み。第485弾で見送り記録済みの forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger と、過去の見送り確定候補・範囲外の大規模系には手を付けない）。

@@ -41480,3 +41480,216 @@ cards:
             from_top: 1
           to: shield
           reason: charge
+- id: T1330
+  name: 龍素遊戯
+  types:
+  - spell
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）自分の山札の上から３枚をすべてのプレイヤーに見せる。その中からドラゴン、ドラゴン以外のクリーチャー、または呪文をそれぞれ１枚ずつ、好きな組み合わせで自分の手札に加えてもよい。その後、残りのカードを好きな順序で自分の山札の一番下に置く。
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          race_has: ドラゴン
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            race_has: ドラゴン
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+          not_race_has: ドラゴン
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            not_race_has: ドラゴン
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - spell
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - spell
+          count: 1
+        to: hand
+        reason: put
+  - op: move
+    select:
+      ref: pile
+      zone: deck
+      count: all
+    to: deck
+    reason: put
+    position: bottom
+    order: choose
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第486弾の対象型（dmx17-031 龍素遊戯）。category_selection は新規語彙ではなくドリフト: 「カテゴリごとに１枚ずつ」はカテゴリごとの if {exists} ＋ may [move {to: hand}] への分解（第480弾 per_civilization_selection の文明ごと分解と同型）。山札上３枚の束縛は choose {from_top: 3, look: true, count: all, as: pile}、残りは move {ref: pile, to: deck, position: bottom, order: choose}。判別役: T329（ドラゴン）/ T001（ドラゴン以外のクリーチャー）/ T006（呪文）/ T656（クロスギア＝対象外）。'
+- id: T1331
+  name: フォーチュン・スロット
+  types:
+  - spell
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）自分の山札の上から４枚を表向きにする。その中から、クリーチャーを１体、呪文を１枚、クロスギアを１枚、城を１枚、手札に加えてもよい。残りを好きな順序で自分の山札の一番下に置く。
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 4
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - spell
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - spell
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - cross_gear
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - cross_gear
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - g_castle
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - g_castle
+          count: 1
+        to: hand
+        reason: put
+  - op: move
+    select:
+      ref: pile
+      zone: deck
+      count: all
+    to: deck
+    reason: put
+    position: bottom
+    order: choose
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第486弾の対象型（dmx22a-043 フォーチュン・スロット、alias dm31-043 / dmx14-070）。category_selection のドリフト（T1330 と同型）。城は types の g_castle（第176弾の型印）で受ける。判別役: T001（クリーチャー）/ T006（呪文）/ T656（クロスギア）/ T1020（城）/ T005（余分なクリーチャー＝残り）。'
