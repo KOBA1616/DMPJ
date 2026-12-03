@@ -37,6 +37,8 @@ def load_config(path, **over) -> dict:
 def discover_decks(root: Path = REPO) -> list[str]:
     out = []
     for p in sorted([*(root / "data/decks").glob("*.yaml"), *(root / "data/decks/auto").glob("*.yaml")]):
+        if p.stem.startswith("lw-"):
+            continue   # 監視役が候補ごとに書く入口用デッキは対局の対象にしない
         try:
             load_deck(str(p))
             out.append(str(p.relative_to(root)))
@@ -92,7 +94,15 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
     policy = pick_policy(cfg, seed)
     w = LW.GameWatcher()
     res = play_game_watched(rules, deck, opp, seed, policy, w, cfg)
+    if run is None:
+        from .pipeline import run_candidate as run
+    base = run
+    run = lambda r, c, **k: base(r, {**c, "deck": list(deck)}, **k)   # 盤面の札は対局のデッキから配る（中核4枚ずつのデッキでは足りない）
     out = LW.watch_game(rules, w, res, run=run, tail=cfg["tail"], path=path, seen=seen)
+    for r in out["reports"]:   # 回帰が無かった候補の入口・デッキは残さない（候補ごとに書かれるため溜まる）
+        if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-"):
+            for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
+                f.unlink(missing_ok=True)
     return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
             "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
             "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
