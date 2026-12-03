@@ -9697,3 +9697,8 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（
 ### 再変換ラウンド569: w_sympathy（第535弾）— 結果（新規登録2件・家族解消）
 
 新規登録2件: dm26sd1-p001 天風のゲイル・ヴェスパー / dm26rp3-006 煌風逆夢 サヴェスヴァーク。提出形は tests/test_vocab_pilot535_cards.py の FORM_GAIL / FORM_VARK。回答は ~/workspace/DMPJ-work/answers/round569.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 3件（dm26sd1-p001star / dmrp03-s09 / dmrp22-tr5）はゲイルへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形の照合: ゲイルは提出形と一致（能力数2）。サヴェスヴァークは partial の既存能力（マッハファイター誘発）が先頭に来る pipeline の並びで能力数5、重複なし。text は解析値では単一 \n 区切り（提出形＝rejects 原文どおり）。照合: converted **10,584 → 10,586**（`^-` 行数で実測）/ rejects **1,714 → 1,712**（除去された行は対象2件のみ）。**w_sympathy は解消**。センサス（rejects 1,712件）: pure 1,566件 / multi 128件 / 空 gaps 18件。テスト: 第535弾本体 11 passed、cards 側は第535弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed、proto 側の関連回帰は第532・531・528・534弾＋test_vocab_bundles＋rust_schema_sync＋file_schemas 50 passed, 1 skipped（混在させない別 invocation）。エンジン変更なし。次の番号: パイロット536 / ラウンド570 / プロト T1426。次の PR 閾値（converted 10,613件）まで残り27件。
+
+### ラウンド570への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) 手札への付与形（affects {zone: hand}）は発生源が手札にある間は _aff_sources に入らず、自己シンパシーと二重に効かない（第535弾）。(2) 表向きシールドを数える時は素の zone: shield セレクタでは束のトップしか返さないため bundle_of を使う（第535弾。第148弾の読み）。(3) 登録形の能力順序は partial の既存能力が先頭に来ることがある——FORM は登録形に合わせる（第535弾。第532弾と同じ）。
