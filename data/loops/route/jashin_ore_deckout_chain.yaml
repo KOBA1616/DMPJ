@@ -73,6 +73,36 @@ stages:
     match:
       name: dm26ex1-018
     n: 1
+- name: 加えて墓地を肥やす札が場、墓地が部品の数以上
+  weight: 265
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: graveyard
+    match:
+      types:
+      - creature
+      - tamaseed
+      - spell
+    n: 7
 - name: 加えて M の墓地の部品
   weight: 280
   all:

@@ -314,6 +314,11 @@ def route_from_chains(rules, minimal: list[dict], pool: list[str], entry: str, *
                            "all": pre(gy_pre, "graveyard") + pre(roots, "bz") + ace})
     stages.append({"name": "M の場の札がすべて場", "weight": 250, "all": pre(dict(bz_need), "bz")})
     gy_need = [p for p in minimal if p.get("zone") == "graveyard" and (p.get("match") or {}).get("name")]
+    fillers = fill_roots(rules, edges, [p["match"]["name"] for p in gy_need], root_cost)
+    if fillers:   # M の墓地の部品を墓地へ置く鎖（fill 辺）の起点が場にあり、墓地が部品の数だけ肥えている
+        stages.append({"name": "加えて墓地を肥やす札が場、墓地が部品の数以上", "weight": 265,
+                       "all": pre(dict(bz_need), "bz") + pre(fillers, "bz") +
+                              [{"zone": "graveyard", "match": {"types": ["creature", "tamaseed", "spell"]}, "n": sum(p.get("n", 1) for p in gy_need)}]})
     if gy_need:   # M の墓地の名前つきの札（穴埋め以外の部品）も、入口の前の段にする
         stages.append({"name": "加えて M の墓地の部品", "weight": 280,
                        "all": pre(dict(bz_need), "bz") + [{"zone": "graveyard", "match": {"name": p["match"]["name"]}, "n": p.get("n", 1)} for p in gy_need]})
@@ -336,4 +341,15 @@ def ace_needs(rules, picked: dict) -> list[dict]:
             p = {"zone": "bz", "match": {"types": ["creature", "tamaseed"], "civs": sorted(d.civs)}, "n": ACE_N}
             if p not in out:
                 out.append(p)
+    return out
+
+
+def fill_roots(rules, edges: list[dict], targets: list[str], root_cost: int = 3) -> dict:
+    """墓地に要る札ごとに、手で出せる（コスト root_cost 以下）札から始まる最短の墓地置きの鎖の起点。{札ID: 1}。"""
+    out = {}
+    for t in targets:
+        for ch in chains_to(rules, edges, t, "graveyard", max_cost=root_cost):
+            if ch and (rules.cards[ch[0]["src"]].cost or 0) <= root_cost:
+                out[ch[0]["src"]] = 1
+                break
     return out

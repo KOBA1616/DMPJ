@@ -10,8 +10,8 @@ from dmsim.eval.api import measure_assembly
 CORE = ["dm25sd1-001", "dm20-013", "dm26ex1-018", "dm25sd1-003", "dm26ex2-pr004", "dm25rp4-066"]
 ROUTE = ["dm26sd1-m005", "dm25sd1-010", "dm25ex3-044", "dm26sd1-m004"]
 ap = argparse.ArgumentParser()
-ap.add_argument("--seeds", type=int, default=8); ap.add_argument("--max-turn", type=int, default=6)
-ap.add_argument("--budget", type=int, default=200); ap.add_argument("--entry", default="auto/jashin_ore_deckout"); ap.add_argument("--route", default="jashin_ore_deckout_chain")
+ap.add_argument("--seeds", type=int, default=24); ap.add_argument("--max-turn", type=int, default=6)
+ap.add_argument("--budget", type=int, default=200); ap.add_argument("--entry", default="auto/jashin_ore_deckout"); ap.add_argument("--mult", type=float, default=None); ap.add_argument("--opp", type=int, default=1); ap.add_argument("--route", default="jashin_ore_deckout_chain")
 a = ap.parse_args()
 rules = load_rules()
 deck = [c for c in CORE + ROUTE for _ in range(4)]
@@ -19,7 +19,7 @@ out = {}
 for name, route in (("なし", None), ("経路の段", a.route)):
     t0 = time.time()
     rows = measure_assembly(rules, a.entry, deck, range(1, a.seeds + 1), max_turn=a.max_turn, budget=a.budget,
-                            route=route, route_log=a.route)
+                            route=route, route_log=a.route, route_opts=({"mult": a.mult} if a.mult and route else None), opp_level=a.opp)
     out[name] = rows
     ent = [r["entry_turn"] for r in rows]
     print(f"== {name}: 入口到達 {sum(x is not None for x in ent)}/{len(rows)} ターン{ent} 段{[r['stage_turn'] for r in rows]} "
