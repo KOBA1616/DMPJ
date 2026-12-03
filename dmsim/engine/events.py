@@ -1059,6 +1059,13 @@ class EventMixin:
                     return False
             elif rec.get("reason") == nv:
                 return False
+        if "not_from" in when:   # 出発ゾーンの否定（第522弾）: 「手札以外のどこからでも出る時」
+            nv = when["not_from"]
+            if isinstance(nv, list):
+                if rec.get("from") in nv:
+                    return False
+            elif rec.get("from") == nv:
+                return False
         if rec.get("ev") == "move" and rec.get("from") == "bz" and rec.get("to") == "bz" \
                 and "from" in when and "to" not in when:
             # 第183弾: バトルゾーン内の移動（S級侵略で既に場にいるカードを重ねる等）は

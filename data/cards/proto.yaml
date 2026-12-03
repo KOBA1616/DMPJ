@@ -45883,3 +45883,86 @@ cards:
     effect:
     - op: win
   text: "スピードアタッカー\nマスター・W・ブレイカー（このクリーチャーはシールドを２つブレイクする。このクリーチャーが出たターン、各ブレイクの前に、相手のクリーチャーを１体破壊する）\nバトルゾーンまたはマナゾーンに自分のジョーカーズが５枚以上あれば、このクリーチャーはブロックされず、攻撃の後、相手のシールドもクリーチャーもなければ、自分はゲームに勝つ。"
+- id: T1398
+  name: BRELLA型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 4000
+  races:
+  - ビートジョッキー
+  - チームボンバー
+  mana: 1
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      not_from: hand
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le: 4
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          cost_le: 4
+  text: "相手のコスト４以下のクリーチャーが、手札以外のどこからでも出る時、相手はかわりにそのクリーチャーを墓地に置く。\nコスト４以下の呪文の効果によって、相手がクリーチャーを選ぶ時、このクリーチャーは選べない。"
+- id: T1399
+  name: グラッサ型
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - ヒューマノイド爆
+  - チルドレン
+  - ドラグナー
+  mana: 1
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - speed_attacker
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      not_reason: summon
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      is_turn: opp
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hyper
+      reason: put
+  text: "自分のクリーチャーすべてに「スピードアタッカー」を与える。\n相手のターン中に、相手のクリーチャーが召喚以外の方法で出る時、相手はかわりにそのクリーチャーを超次元ゾーンに置く。"

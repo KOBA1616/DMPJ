@@ -952,6 +952,11 @@ class Checker:
             for v in vals:
                 if v not in allowed:
                     raise DefError(f"{where}: unknown not_reason '{v}'")
+        if "not_from" in w:   # 出発ゾーンの否定（第522弾）: 「手札以外のどこからでも出る時」など
+            vals = w["not_from"] if isinstance(w["not_from"], list) else [w["not_from"]]
+            for v in vals:
+                if v not in self.zones:
+                    raise DefError(f"{where}: unknown not_from zone '{v}'")
         if "position" in w and w["position"] not in POSITIONS:   # 置かれた位置（山札の上か下か。第290弾: 「山札の一番下に置かれた時」）
             raise DefError(f"{where}: unknown position '{w['position']}'")
         tg = w.get("target")

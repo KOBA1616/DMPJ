@@ -484126,3 +484126,50 @@ cards:
     aliases:
     - dmrp01-m01
     - promoy16-coro40th001
+- id: dmex18-043
+  name: U・S・A・BRELLA
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 4000
+  races:
+  - ビートジョッキー
+  - チームボンバー
+  mana: 1
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      not_from: hand
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le: 4
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          cost_le: 4
+  text: '相手のコスト４以下のクリーチャーが、手札以外のどこからでも出る時、相手はかわりにそのクリーチャーを墓地に置く。
+
+    コスト４以下の呪文の効果によって、相手がクリーチャーを選ぶ時、このクリーチャーは選べない。'
+  source:
+    official: dmex18-043
+    review: pending
+    aliases:
+    - dmrp13-041
