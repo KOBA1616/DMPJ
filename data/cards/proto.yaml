@@ -47996,3 +47996,68 @@ cards:
         to: bz
         reason: put
   text: 相手のクリーチャーが召喚以外の方法で持ち主の手札から出た時、そのクリーチャーのコスト以下の、光のクリーチャー１体または光のタマシードを１枚、自分の手札から出してもよい。
+- id: T1437
+  name: 龍装車マグマジゴク型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 6000
+  races:
+  - ドラゴンギルド
+  - ビートジョッキー
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: break
+      player: opp
+      count: 1
+    - op: break
+      player: you
+      count: 1
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+          name_has: スクラッパー
+    effect:
+    - op: break
+      player: opp
+      count: 1
+    - op: break
+      player: you
+      count: 1
+  text: "スピードアタッカー\nW・ブレイカー\nこのクリーチャーがバトルゾーンに出た時あるいは自分が名前に《スクラッパー》とある呪文を唱えた時、このクリーチャーは相手のシールドを１つブレイクする。その後、自分のシールドを１つブレイクする。"
+- id: T1438
+  name: 地獄スクラッパー型
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 7
+  mana: 1
+  keywords:
+  - s_trigger
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      total_power_le: 5000
+  text: "S・トリガー\n相手のクリーチャーを、パワーの合計が5000以下になるように好きな数選び、破壊する。"

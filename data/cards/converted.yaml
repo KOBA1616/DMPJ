@@ -486514,6 +486514,82 @@ cards:
     aliases:
     - dm22rp2-030
 
+- id: dmrp06-007
+  name: 龍装車 マグマジゴク/地獄スクラッパー
+  faces:
+  - name: 龍装車 マグマジゴク
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 7
+    power: 6000
+    races:
+    - ドラゴンギルド
+    - ビートジョッキー
+    mana: 1
+    keywords:
+    - speed_attacker
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: break
+        player: opp
+        count: 1
+      - op: break
+        player: you
+        count: 1
+    - kind: trigger
+      when:
+        event: cast
+        subject:
+          owner: you
+          filter:
+            types:
+            - spell
+            name_has: スクラッパー
+      effect:
+      - op: break
+        player: opp
+        count: 1
+      - op: break
+        player: you
+        count: 1
+  - name: 地獄スクラッパー
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 7
+    mana: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        total_power_le: 5000
+  text: '龍装車 マグマジゴク： スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時あるいは自分が名前に《スクラッパー》とある呪文を唱えた時、このクリーチャーは相手のシールドを１つブレイクする。その後、自分のシールドを１つブレイクする。／地獄スクラッパー：
+    S・トリガー
+
+    相手のクリーチャーを、パワーの合計が5000以下になるように好きな数選び、破壊する。'
+  source:
+    official: dmrp06-007
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

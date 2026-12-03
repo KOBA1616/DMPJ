@@ -9872,3 +9872,24 @@ rejects の gap `enter_without_summon_trigger` は純粋1件（dm22rp2x-030 星�
 ### 再変換ラウンド576: enter_without_summon_trigger（第542弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm22rp2x-030 星姫械 デネビア。提出形は tests/test_vocab_pilot542_cards.py の FORM_DENEBIA。回答は ~/workspace/DMPJ-work/answers/round576.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（能力1つ、重複なし）。alias は自動付与（dm22rp2x-030 ← dm22rp2-030。独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件（本ラウンド前段の dmr09-055 是正は stale 修正1件として別コミット）。照合: converted **10,596 → 10,597** / rejects **1,702 → 1,701**。**enter_without_summon_trigger は解消**。センサス（rejects 1,701件）: pure 1,555件 / multi 128件 / 空 gaps 18件。テスト: 第542弾本体 8 passed、cards 側は第542弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）、関連回帰（第520弾・第256弾＋rust_schema_sync＋file_schemas）15 passed, 1 skipped。エンジン変更なし。次の番号: パイロット543 / ラウンド577 / プロト T1437。次の PR 閾値（converted 10,613件）まで残り16件。
+
+## 第543弾: self_break_own_shield（効果で相手と自分のシールドをブレイクする）— ドリフト解消
+
+rejects の gap `self_break_own_shield` は純粋1件（dmrp06-007 龍装車 マグマジゴク/地獄スクラッパー、ツインパクト）。不足とされた「自分のシールドを1つブレイクする」は既存の op break {player: you, count: 1} で表せる（登録済みの自分のシールドブレイクと同形。ブレイクの帰属はエンジンの _breaker が効果の発生源クリーチャーに自動で付けるため、「このクリーチャーは〜ブレイクする」の帰属も正しくなる）。相手分は {player: opp, count: 1}。残りの条項もすべて確立形: 出た時誘発は when {event: move, to: bz, subject: self}、「自分が名前に《スクラッパー》とある呪文を唱えた時」は when {event: cast, subject: {owner: you, filter: {types: [spell], name_has: スクラッパー}}}（dm22-036 の cast 誘発と同型）、呪文面「パワーの合計が5000以下になるように好きな数選び、破壊する」は select の total_power_le（dmd20-017 スーパー炎獄スクラッパーと同型）。新語彙・エンジン変更なし。
+
+### 設計（proto T1437 = 龍装車マグマジゴク型〔クリーチャー面〕/ T1438 = 地獄スクラッパー型〔呪文面〕）
+
+クリーチャー面: 火・コスト7・パワー6000・種族 ドラゴンギルド/ビートジョッキー、speed_attacker / double_breaker。能力は2つ: (1) 出た時誘発 → break {player: opp, count: 1} の後 break {player: you, count: 1}、(2) スクラッパー呪文を唱えた時誘発 → 同じ効果。呪文面: 火・コスト7・S・トリガー、destroy（total_power_le: 5000）。
+
+### テスト（tests/test_vocab_pilot543.py、7件）
+
+骨格照合2件（proto の実物 == FORM_MAGMA / FORM_JIGOKU、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（break の player に不正値、total_power_le に文字列）/ 実挙動2件: (1) 出た時、相手のシールドが1つブレイクされ（持ち主の手札へ）、その後自分のシールドも1つブレイクされる（自分の手札へ）、(2) 呪文面で合計パワー5000以下の選択（2000＋1000）を破壊し、3000の1体は残る。合計パワー制約つき選択は1枚ずつ反復して諮問されることも実挙動で確認。唱えた時誘発の実挙動は実カード側（cards テスト）で固定する。
+
+### 再変換ラウンド577: self_break_own_shield（第543弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp06-007 龍装車 マグマジゴク/地獄スクラッパー。提出形は tests/test_vocab_pilot543_cards.py の FORM_MAGMAJIGOKU。回答は ~/workspace/DMPJ-work/answers/round577.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（ツインパクト2面、能力2つ＋呪文1つ、重複なし。text は YAML 折り畳み後の値が提出形と一致）。alias の自動付与なし（同名別刷りなし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,597 → 10,598** / rejects **1,701 → 1,700**。**self_break_own_shield は解消**。センサス（rejects 1,700件）: pure 1,554件 / multi 128件 / 空 gaps 18件。テスト: 第543弾本体 7 passed、cards 側は第543弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と混在させない別 invocation）。cards 側の実挙動では、在場の実カード マグマジゴクが実カード dmd20-017 スーパー炎獄スクラッパーの詠唱に誘発して両者のシールドをブレイクすることも確認。エンジン変更なし。次の番号: パイロット544 / ラウンド578 / プロト T1439。次の PR 閾値（converted 10,613件）まで残り15件。
+
+### ラウンド578への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド576・577）で解消したのは enter_without_summon_trigger / self_break_own_shield の2家族（いずれも pure 1件・ドリフト解消）。候補の例: mana_enters_untapped（pure 1。マナ配置の置換で「かわりにアンタップして置く」の先例確認が先）/ next_shield_grant（pure 1。「次に手札に加えるシールド」への1回限りの付与で、タイミングの検証が要る）/ end_of_turn_bounce_total_cost_play_self（pure 2。同一カードの2刷り。合計コスト条件つき選択の可否が焦点）/ opponent_hand_play_limit_once_per_turn（pure 2。gap ラベルと文面の対応確認が先）。
+- 本バッチの教訓: (1) 「このクリーチャーはシールドをブレイクする」は op break でよく、帰属は _breaker が発生源クリーチャーに自動で付ける。(2) 合計パワー/コスト制約つきの「好きな数」選択は1枚ずつ反復して諮問される（複数同時選択の答えは IllegalAnswer）。(3) ツインパクトの登録 text は YAML 折り畳み後の値で照合する（ファイル上の空行は \n、改行のみは空白に折られる）。
