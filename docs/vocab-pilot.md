@@ -8913,3 +8913,24 @@ gap 名 break_pre_event と partial の注記「ブレイクの直前を照合�
 ### ラウンド535への申し送り（次候補）
 
 - 未精査 pure 2件家族から個別精査して選ぶ。第499・500弾で評価して見送った候補（tamaseed_from_mana〔新規エンジン機構が要る〕、conditional_require_attack〔読みの確定が必要〕、g_link_five_god_chain〔位置モデルの限界〕、d_d_d_alt_cost〔行動コストの play_self が無い〕、dual_zone_cost_reduction〔文明選択条項が残る〕、dynamic_power_reference〔片行が text 空〕、break_pre_event の残り dmex06-003〔公開3枚の着地〕）と、見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第501弾: guardman_untap_variant（このクリーチャーをアンタップして、相手クリーチャーの攻撃先をこのクリーチャーまたは自分のタップしているクリーチャーに変更してもよい、pure 2件全件）— ドリフト（第171弾 attack_redirect の activate {cost: {untap: self}, redirect: true}）
+
+gap 名 guardman_untap_variant と partial の注記「攻撃先変更を表す語彙が無い」は古い記録で、第171弾でこの条項そのものが確立済みだった:
+
+- 「このクリーチャーをアンタップして、相手クリーチャーの攻撃先をこのクリーチャーまたは自分のタップしているクリーチャーに変更してもよい」は activate {cost: {untap: self}, redirect: true}（第171弾の型 (1)。proto T357 型、登録先例 dm26rp3-053 祝の瞬き 流終は同文）。新しい攻撃先はコストのクリーチャー（redirect: true は include_cost 既定で真）と自分のタップしているクリーチャー（combat._redirect_options の確立動作）。
+- NEO進化は partial の neo: true ＋ evolve_from {civs: [light]} の確立形。翔天の第2条項（相手のターンのはじめにタップしていたら手札の光クリーチャーをタップして出す）は partial の骨格（turn_start 誘発＋exists {ref: self, filter: {tapped: true}}＋may move hand→bz tapped）をそのまま採用。
+
+対象は pure 2件全件: dmbd04-014 奇石 トーパズ（光 / コスト2 / パワー2000 / メタリカ、proto T1361 型、alias dmrp02-060 は独立した rejects 行なし）/ dmex13-004 星の導き 翔天（光 / コスト6 / パワー5500 / メタリカ、proto T1362 型、alias dmrp01-002 は独立した rejects 行なし）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み。alias 2件の rejects 行が無いことも実測）。
+
+センサス（rejects 1,773件）: pure 1,627件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot501.py（parse 照合2〔proto／生 parse〕＋不正形2〔redirect の文字列／untap＋tap 併用〕＋実挙動5〔トーパズ型: 自身へ変更してバトルで破壊される／タップした他のクリーチャーへ変更して自身はアンタップして残る／タップしていなければ redirect 決定自体が出ない、翔天型: 自身へ変更して攻撃側がバトルで破壊される／相手ターン開始時にタップしていたら手札の T004 を出す〕）= 8 passed。注: エンジンのターン開始は turn_start 誘発の解決後にアンタップステップが走るため、「タップして出す」のタップ状態は決定境界では観測できず、出場自体を検証した。エンジン/defs/schema の変更なし。converted/rejects は不変（10,527 / 1,773）。次の番号: パイロット502 / ラウンド536 / プロト T1363。
+
+### 再変換ラウンド535: guardman_untap_variant（第501弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmbd04-014 奇石 トーパズ / dmex13-004 星の導き 翔天。提出形は tests/test_vocab_pilot501.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round535.yaml に保存し、reopen〔guardman_untap_variant〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: トーパズ1 / 翔天2、重複なし）。alias 畳み込み0件（alias 2件はいずれも独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,527 → 10,529**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,773 → 1,771**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**guardman_untap_variant は完全解消**。センサス（rejects 1,771件）: pure 1,625件 / multi 128件 / 空 gaps 18件。テスト: 第501弾 cards 7 passed＋第500弾 cards 6 passed＋test_data_audit 8 passed ＝ cards 側 21 passed、proto 形は第501弾本体 8 passed を含む第501弾本体＋第500弾本体＋test_vocab_cross＋test_rust_schema_sync で 21 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット502 / ラウンド536 / プロト T1363。
+
+### ラウンド536への申し送り（次候補）
+
+- attack_flash_summon（pure 2件。攻撃時に手札から出す処理は手札ゾーン誘発＋play_free の確立形で書ける見込み。dmx22a-015 のバトル置換条項は第186弾 battle_substitute の確立形）を精査する。見送り確定候補群（tamaseed_from_mana〔新規エンジン機構が要る〕、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

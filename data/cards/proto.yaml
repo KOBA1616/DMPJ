@@ -43673,3 +43673,81 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第500弾の対象型（dmex02-010 ジョニー＆ジョラゴン 〜Ｊの意志〜）。break_before 誘発（第239弾）＋delayed_trigger の subject {ref:} 束縛（break_pre_event のドリフト）。'
+- id: T1361
+  name: 奇石 トーパズ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - メタリカ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+  text: "NEO進化：自分の光のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）このクリーチャーをアンタップして、相手クリーチャーの攻撃先をこのクリーチャーまたは自分のタップしているクリーチャーに変更してもよい。"
+  abilities:
+  - kind: activate
+    cost:
+      untap: self
+    redirect: true
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第501弾の対象型（dmbd04-014 奇石 トーパズ）。攻撃先変更は第171弾の activate {cost: {untap: self}, redirect: true} の確立形（guardman_untap_variant のドリフト）。'
+- id: T1362
+  name: 星の導き 翔天
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 5500
+  races:
+  - メタリカ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+  text: "NEO進化：自分の光のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）\nこのクリーチャーをアンタップして、相手クリーチャーの攻撃先を、このクリーチャーまたは自分のタップしているクリーチャーに変更してもよい。\n相手のターンのはじめに、このクリーチャーがタップしていたら、光のコスト８以下の進化ではないクリーチャーを１体、自分の手札からバトルゾーンにタップして出してもよい。"
+  abilities:
+  - kind: activate
+    cost:
+      untap: self
+    redirect: true
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    if:
+      exists:
+        filter:
+          tapped: true
+        ref: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - light
+            cost_le: 8
+            not_types:
+            - evolution
+            types:
+            - creature
+          count: 1
+        to: bz
+        reason: put
+        tapped: true
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第501弾の対象型（dmex13-004 星の導き 翔天）。攻撃先変更は第171弾の activate {cost: {untap: self}, redirect: true} の確立形、ターン開始時誘発は partial の骨格どおり（guardman_untap_variant のドリフト）。'
