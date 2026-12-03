@@ -485957,6 +485957,285 @@ cards:
     official: dm25-041
     review: pending
 
+- id: dm23ex1-008
+  name: 反逆龍 5000typeR / 無法頂上会談
+  mana: 1
+  text: このクリーチャーの召喚コストを、自分の墓地にあるクリーチャー１体につき１少なくする。ただし、コストは０以下にはならない。 / このクリーチャーが出た時、パワー5000以下のクリーチャーをすべて破壊する。
+    / すべてのプレイヤーは、手札からしかクリーチャーを出せない。 / スピードアタッカー / T・ブレイカー ／ カードを３枚引き、自分の手札を２枚捨てる。
+  faces:
+  - name: 反逆龍 5000typeR
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 12
+    power: 12000
+    races:
+    - アウトレイジMAX
+    keywords:
+    - speed_attacker
+    - triple_breaker
+    abilities:
+    - kind: static
+      zone: hand
+      affects: self
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+            power_le: 5000
+          count: all
+    - kind: static
+      affects:
+        zone: deck
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: shield
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: deck
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: graveyard
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: mana
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: shield
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: hyper
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+  - name: 無法頂上会談
+    types:
+    - spell
+    civs:
+    - water
+    cost: 3
+    spell:
+    - op: draw
+      count: 3
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 2
+  source:
+    official: dm23ex1-008
+    review: pending
+    aliases:
+    - dmex16-006
+    - dmrp22-tr1
+- id: dm25ex2-022
+  name: 真聖霊王アルカヴァイン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 9500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+  keywords:
+  - double_breaker
+  - g_neo
+  text: 'G-NEO進化：光のクリーチャー１体の上に置いてもよい。（カードが下にあれば、NEO進化クリーチャーとして扱い、離れる時、かわりに下のカードすべてが離れる）
+
+    W・ブレイカー
+
+    プレイヤーは手札以外からエレメントを出せない。
+
+    自分の光のクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        civs:
+        - light
+        types:
+        - creature
+    mod:
+      cost: -1
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: hyper
+      owner: you
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: hyper
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dm25ex2-022
+    review: pending
+    aliases:
+    - dm25ex2-chog11
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

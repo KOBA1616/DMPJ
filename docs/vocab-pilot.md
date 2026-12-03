@@ -9759,3 +9759,32 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（
 ### 再変換ラウンド571: civilization_protection（第537弾）— 結果（新規登録2件・家族解消）
 
 新規登録2件: dm25-031 霊王機ブルファリオン / dm25-041 封魔カメレオス。提出形は tests/test_vocab_pilot537_cards.py の FORM_BULFARION / FORM_KAMELEOS。回答は ~/workspace/DMPJ-work/answers/round571.yaml に保存し、submit は直列1回で両件合格・警告なし。alias は両件ともなし（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数 各1、重複なし）。照合: converted **10,588 → 10,590**（`^-` 行数で実測）/ rejects **1,710 → 1,708**（除去された行は対象2件のみ）。**civilization_protection は解消**。センサス（rejects 1,708件）: pure 1,562件 / multi 128件 / 空 gaps 18件。テスト: 第537弾本体 7 passed、cards 側は第537弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第288弾（civs_of）＋第504弾＋rust_schema_sync＋file_schemas 25 passed（混在させない別 invocation）。次の番号: パイロット538 / ラウンド572 / プロト T1430。次の PR 閾値（converted 10,613件）まで残り23件。
+
+## 第538弾 only_from_hand_play_restriction（手札からしか出せない）
+
+対象家族: only_from_hand_play_restriction（pure 2件）。dm23ex1-008 反逆龍 5000typeR / 無法頂上会談（ツインパクト。クリーチャー面: 火・コスト12・パワー12000、アウトレイジMAX。partial あり、alias 2件）／ dm25ex2-022 真聖霊王アルカヴァイン（光・コスト5・パワー9500、エンジェル・コマンド、G-NEO。partial あり、alias 1件）。両件とも partial の注記で「手札からしか出せない全体制限を表す語彙が無い」として残されていた。
+
+### 設計（追加語彙なし: 絶十のゾーン列挙形の適用範囲拡張）
+
+- 「手札以外から出せない」は行き先ではなく元のゾーンで絞る制限で、登録済み dmrp19-s01（絶十）が「相手は手札以外からカードを出せない／呪文を唱えられない」を、手札以外のゾーン（deck / graveyard / mana / shield / hyper）を列挙した static {affects: {zone: Z, owner: opp}, mod: {deny: [enter_bz, cast]}} の組で表現している。本弾はその形を (1) owner を you/opp 両方へ（「すべてのプレイヤー」「プレイヤーは」）、(2) dm23ex1-008 では affects に filter {types: [creature]} を付けてクリーチャーだけへ、拡張して適用する。行動は「出す」だけなので deny は enter_bz のみ（絶十の cast は「唱えられない」条項に対応する分）。
+- 実測で確認した制約: affects の zone は単一文字列しか取れない（リストは defs の検証で落ちる）。そのためゾーンごとに static を分ける（両プレイヤー分で10個）。
+- dm23ex1-008 の残りは確立形: 墓地のクリーチャー数による自己コスト軽減は static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: graveyard, owner: you, filter: {types: [creature]}}}}}（シンパシー形）。CIP「パワー5000以下のクリーチャーをすべて破壊」は destroy {select: {zone: bz, owner: any, filter: {types: [creature], power_le: 5000}, count: all}}。呪文面「カードを３枚引き、自分の手札を２枚捨てる」は draw 3＋discard {select: {zone: hand, owner: you, count: 2}}。
+- dm25ex2-022 の残りは partial 構築済み（G-NEO の面項目＋光クリーチャーのコスト−1 static）。
+
+### プロト（T1430–T1431）
+
+- T1430 5000typeR型（dm23ex1-008 の写し）: 軽減 static＋CIP 破壊誘発＋制限 static 10個＋呪文面。
+- T1431 アルカヴァイン型（dm25ex2-022 の写し）: コスト−1 static＋制限 static 10個。
+
+### テスト（tests/test_vocab_pilot538.py、7件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（affects の未知ゾーン・未知の deny 行動）／ 実挙動（permits 照合）: アルカヴァイン型が場にいる間は両プレイヤーとも墓地・マナから出せず、手札からは出せる（発生源なしの対照では墓地から出せる）。5000typeR型では墓地のクリーチャーは両プレイヤーとも出せないが、墓地の呪文は制限を受けない（フィルタがクリーチャー限定）。
+
+### 再変換ラウンド572: only_from_hand_play_restriction（第538弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm23ex1-008 反逆龍 5000typeR / 無法頂上会談 / dm25ex2-022 真聖霊王アルカヴァイン。提出形は tests/test_vocab_pilot538_cards.py の FORM_5000TYPER / FORM_ARCAVINE。回答は ~/workspace/DMPJ-work/answers/round572.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 3件（dmex16-006 / dmrp22-tr1 は 5000typeR へ、dm25ex2-chog11 はアルカヴァインへ）は自動付与（独立 rejects 行なし。選定時に canon_id でも照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数: 5000typeR のクリーチャー面12・アルカヴァイン11、重複なし）。照合: converted **10,590 → 10,592**（`^-` 行数で実測）/ rejects **1,708 → 1,706**（除去された行は対象2件のみ）。**only_from_hand_play_restriction は解消**。センサス（rejects 1,706件）: pure 1,560件 / multi 128件 / 空 gaps 18件。テスト: 第538弾本体 7 passed、cards 側は第538弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第182弾＋第537弾 16 passed（混在させない別 invocation）。エンジン変更なし。次の番号: パイロット539 / ラウンド573 / プロト T1432。次の PR 閾値（converted 10,613件）まで残り21件。
+
+### ラウンド573への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) 式 civs_of はセレクタ形（{zone, owner, filter}）でゾーン内のカード群の文明の和集合が取れる（第537弾）。deny の other は対象側基準の前評価なので、owner: you は保護される側で解決される。(2) affects の zone は単一文字列のみ（リスト不可）。ゾーン列挙の制限は static をゾーン×所有者で分ける（第538弾。絶十の先例）。(3) proto.yaml への追記は末尾へのテキスト追記が安全（全体を yaml.dump し直すと既存の notes の折り返し・引用符が変わって大きな差分になる。第537弾で実測し差し戻した）。
