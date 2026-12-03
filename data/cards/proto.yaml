@@ -47305,3 +47305,134 @@ cards:
   - テスト
   mana: 1
   text: パワー12000の試験用クリーチャー（第535弾の数え用）。
+- id: T1426
+  name: 刃鬼型
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 11
+  power: 17000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ジャイアント・ハンター
+  - ゼニス
+  mana: 1
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: ハンター
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: mekurade
+      filter:
+        types:
+        - creature
+        race_has: ハンター
+      cost_le: 10
+      look: 6
+      count: 2
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: mekurade
+      filter:
+        types:
+        - creature
+        race_has: ハンター
+      cost_le: 10
+      look: 6
+      count: 2
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: opp
+      - '>='
+      - 5
+    mod:
+      grant:
+      - speed_attacker
+  text: "シンパシー：自分のハンター・クリーチャー（このカードの実行コストを、自分のハンター・クリーチャー１体につき１少なくする。ただしコストは０以下にならない）\nジャストダイバー\nT・ブレイカー （このクリーチャーはシールドを３つブレイクする）\nこのクリーチャーが召喚によって出た時または攻撃する時、ハンター・W・メクレイド10する。（自分の山札の上から６枚を見る。その中から指定の種族で指定のコスト以下のクリーチャーを２体まで、コストを支払わずに召喚してもよい。残りを好きな順序で山札の下に置く）\n相手のシールドが５つ以上あれば、このクリーチャーに「スピードアタッカー」を与える。"
+- id: T1427
+  name: シス型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 9000
+  races:
+  - アビスキマイラ
+  mana: 1
+  keywords:
+  - abyss_rush
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+      mod:
+        power: -999999
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: mekurade
+        filter:
+          types:
+          - creature
+          race_has: アビス
+        cost_le: 5
+        look: 6
+        count: 2
+  text: "アビスラッシュ（このクリーチャーを自分の墓地から召喚してもよい。そうしたら、このターン、このクリーチャーはプレイヤーを攻撃でき、このターンの終わりに山札の下に置かれる）\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーが出た時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを －∞ する。（パワー０以下のクリーチャーは破壊される）\nこのクリーチャーが攻撃する時、アビス・W・メクレイド５してもよい。（自分の山札の上から６枚を見る。その中から指定の種族で指定のコスト以下のクリーチャーを２体まで、コストを支払わずに召喚してもよい。残りを好きな順序で山札の下に置く）"

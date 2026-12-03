@@ -710,10 +710,13 @@ def op_play_free(eng, t, op, env):
     return None
 
 
-@op("mekurade", filter="filter?", cost_le="int?", look="int?")
+@op("mekurade", filter="filter?", cost_le="int?", look="int?", count="int?")
 def op_mekurade(eng, t, op, env):
-    """メクレイド: 自分の山札の上からN枚（既定3）を見て、条件に合う1枚をコストを支払わずに使ってもよい。
-    残りは好きな順序で山札の下に置く。条件は filter と cost_le（「コストN以下」）。"""
+    """メクレイド: 自分の山札の上からN枚（既定3）を見て、条件に合うカードを count 枚まで
+    （既定1）コストを支払わずに使ってもよい。残りは好きな順序で山札の下に置く。
+    条件は filter と cost_le（「コストN以下」）。W・メクレイドは look: 6, count: 2（第536弾）。
+    2枚目の諮問にまたがるため、進行は t の os に持つ（shield_plus と同じ作法）。
+    選んだ順に実行する（play_task を選んだ順に積む）。"""
     s = eng.s
     p = env["you"]
     os_ = t.setdefault("os", {})
@@ -725,17 +728,22 @@ def op_mekurade(eng, t, op, env):
     f = dict(op.get("filter") or {})
     if "cost_le" in op:
         f["cost_le"] = op["cost_le"]
-    cands = [c for c in looked if s.cards[c].zone == "deck" and eng.filter_match(c, f, env=env)]
-    if cands and "picked" not in os_:
+    picks = os_.setdefault("picks", [])
+    while len(picks) < op.get("count", 1):
+        cands = [c for c in looked if c not in picks and s.cards[c].zone == "deck"
+                 and eng.filter_match(c, f, env=env)]
+        if not cands:
+            break
         ans, d = eng.ask(t, p, "choose_cards", [eng._card_option(c, True) for c in cands], 0, 1)
         if d:
             return d
-        os_["picked"] = cands[ans[0]] if ans else None
-    pick = os_.get("picked")
-    rest = [c for c in looked if c != pick and s.cards[c].zone == "deck"]
+        if not ans:
+            break
+        picks.append(cands[ans[0]])
+    rest = [c for c in looked if c not in picks and s.cards[c].zone == "deck"]
     tasks = []
-    if pick is not None:
-        want = (op.get("filter") or {}).get("types")
+    want = (op.get("filter") or {}).get("types")
+    for pick in picks:
         tasks.append(eng.play_task(pick, p, True, _free_face(eng, pick, want)))
     if rest:
         env.setdefault("vars", {})["mek_rest"] = [s.ref(c) for c in rest]

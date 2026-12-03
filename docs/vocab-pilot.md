@@ -9702,3 +9702,30 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（
 
 - 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
 - 教訓: (1) 手札への付与形（affects {zone: hand}）は発生源が手札にある間は _aff_sources に入らず、自己シンパシーと二重に効かない（第535弾）。(2) 表向きシールドを数える時は素の zone: shield セレクタでは束のトップしか返さないため bundle_of を使う（第535弾。第148弾の読み）。(3) 登録形の能力順序は partial の既存能力が先頭に来ることがある——FORM は登録形に合わせる（第535弾。第532弾と同じ）。
+
+## 第536弾 w_mekurade（W・メクレイド）
+
+対象家族: w_mekurade（pure 2件）。dm26sd1-l001 「勝利」の頂カイザー「刃鬼」（水/火/自然・コスト11・パワー17000、レッド・コマンド・ドラゴン/ジャイアント・ハンター/ゼニス。partial あり、alias 4件）／ dm26sd1-m003f 邪闘 シス（闇・コスト6・パワー9000、アビスキマイラ。partial あり、alias 8件）。両件とも山札の上から6枚を見て指定種族・指定コスト以下のカードを2枚まで実行する「W・メクレイド」を持ち、既存の op mekurade（第8弾。通常メクレイド＝3枚見て1枚まで）では2枚目が表せなかった（第466弾でも精査済み）。
+
+### 設計（エンジン変更あり）
+
+- op mekurade に引数 `count`（実行できる枚数の上限、既定1）を追加する（セット変更: dmsim/engine/ops.py の @op 宣言＋実装／ dmsim/base/opvocab.py の mekurade 項目／ data/schema/card.schema.json 再生成＝mekurade の count 追加のみ）。実装は picks を t の os に持つ while ループに変え、条件に合う候補から1枚ずつ諮問して選ばれた順に play_task を積む（shield_plus と同じ作法。断れば／候補が尽きれば打ち切り、残りは従来どおり好きな順序で山札の下）。count 無し・1 の既存形は従来と同一挙動（第8弾・第353弾のテストで回帰確認）。bundle_canon の mekurade 分類は枚数に依存しないため変更なし。Rust に mekurade の実装は無いため同期対象なし。
+- 刃鬼「このクリーチャーが召喚によって出た時または攻撃する時、ハンター・W・メクレイド10する」: 誘発2つに分解——when {event: move, to: bz, subject: self, reason: summon}（「召喚によって出た」は第282弾の確立形）と when {event: attack, subject: self}、効果はどちらも {op: mekurade, filter: {types: [creature], race_has: ハンター}, cost_le: 10, look: 6, count: 2}。メクレイド自体が「実行してもよい」を内包する（choose は min 0）ため外側の may は付けない。残り（シンパシー：ハンター、ジャストダイバー、相手シールド5つ以上でスピードアタッカー付与）は partial の確立形そのまま。
+- シス「このクリーチャーが攻撃する時、アビス・W・メクレイド5してもよい」: when {event: attack, subject: self}＋op may の中に {op: mekurade, filter: {types: [creature], race_has: アビス}, cost_le: 5, look: 6, count: 2}。残り（アビスラッシュ、W・ブレイカー、CIP のパワー −∞）は partial のキーワード／確立形そのまま。
+- 両カードとも公式のリマインダーは実行対象を「クリーチャー」に限定している（「ハンターであり、コスト10以下のクリーチャーを２体まで…召喚する」）ため、filter に types: [creature] を含める。
+
+### プロト（T1426–T1427）
+
+- T1426 刃鬼型（dm26sd1-l001 の写し）: シンパシー static＋ジャストダイバー誘発＋召喚誘発 W・メクレイド＋攻撃誘発 W・メクレイド＋SA付与 static。
+- T1427 シス型（dm26sd1-m003f の写し）: CIP パワー−∞誘発＋攻撃誘発 may W・メクレイド。
+
+### テスト（tests/test_vocab_pilot536.py、9件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（count の文字列・look の文字列）／ 実挙動: T1427 が攻撃すると上6枚からアビス2枚（T858・T860）を選んで両方とも場に出し、非アビス（T859）と残りは山札の下へ。2枚目を断れば1枚だけ出て残りは山札へ ／ T1426 を召喚すると召喚誘発でハンター2枚（T1246・T1248）が場に出て、見た残り4枚は山札の下へ。
+
+### 第570弾の結果（w_mekurade 家族、pure 2件 → 新規登録2件）
+
+- dm26sd1-l001 「勝利」の頂カイザー「刃鬼」／ dm26sd1-m003f 邪闘 シス の2件を登録（answers/round570.yaml、警告なし）。alias は刃鬼4件（dm23ex1-007 ほか）・シス8件（dm23rp2-02b ほか）が source.aliases に自動付着（converted の行数には数えない）。差し戻し・stale はなし。converted 10,586 → 10,588件、rejects 1,712 → 1,710件。
+- テスト: tests/test_vocab_pilot536_cards.py（登録形の完全一致2件）＋ test_data_audit 10 passed。回帰: 第8弾・第353弾（既存メクレイド）6 passed、第442弾＋rust_schema_sync＋file_schemas 12 passed・1 skipped、第535弾系＋第536弾 23 passed、bundle_canon＋bundles 33 passed。
+- 申し送り: op の引数追加は ops.py の @op 宣言・base/opvocab.py・card.schema.json 再生成の3点セットで、bundle_canon は引数名で分岐しない限り触らない。op 内の複数回諮問は picks を os に持つ while ループ（shield_plus と同じ作法）で安全に書ける。
+- 次の番号: パイロット537 / ラウンド571 / プロト T1428。次の PR 閾値まで残り25件（converted 10,613）。

@@ -1571,6 +1571,9 @@
        },
        "look": {
         "type": "integer"
+       },
+       "count": {
+        "type": "integer"
        }
       },
       "required": [
