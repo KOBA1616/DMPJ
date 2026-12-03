@@ -104,11 +104,11 @@ def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
             if op == "move" and d.get("to") == "bz":
                 z = _sel_ok(d.get("select"), card, ZONES_SRC)
                 if z:
-                    out.append({"kind": "put", "via": z, "trigger": _trigger(a)})
+                    out.append({"kind": "put", "via": z, "trigger": _trigger(a), "how": "move"})   # 場へ移す（プレイではない）
             elif op == "play_free":
                 z = _sel_ok(d.get("select"), card, ("hand", "graveyard", "mana", "deck", "shield"))
                 if z:
-                    out.append({"kind": "put", "via": z, "trigger": _trigger(a)})
+                    out.append({"kind": "put", "via": z, "trigger": _trigger(a), "how": "play"})   # コストを払わずプレイ（手札以外からのプレイも含む）
             elif op == "move" and d.get("to") == "graveyard" and d.get("reason") != "discard_cost":
                 z = _sel_ok(d.get("select"), card, ("deck", "hand", "mana"))
                 if z:
