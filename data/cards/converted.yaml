@@ -485261,6 +485261,108 @@ cards:
     - dmex02-036
     - dmex08-084
 
+- id: dm24ex4-020
+  name: 守護地龍 ザノウハウ
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 8
+  power: 12000
+  races:
+  - ジャイアント・ドラゴン
+  - スノーフェアリー
+  mana: 1
+  text: 'シンパシー：スノーフェアリー（自分のスノーフェアリー１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない）
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、カードを３枚まで引く。
+
+    自分のスノーフェアリー・クリーチャーすべてに「セイバー：スノーフェアリー」を与える。（自分のスノーフェアリーが破壊される時、「セイバー：スノーフェアリー」を持つクリーチャーをかわりに破壊してもよい）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - スノーフェアリー
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - スノーフェアリー
+    mod:
+      gain:
+      - kind: replace
+        optional: true
+        when:
+          event: move
+          to: graveyard
+          reason: destroy
+          subject:
+            owner: you
+            filter:
+              races:
+              - スノーフェアリー
+            other: true
+        instead:
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: graveyard
+          reason: destroy
+  keywords:
+  - triple_breaker
+  source:
+    official: dm24ex4-020
+    review: pending
+    aliases:
+    - dm24ex4-chosec007
+    - dm24ex4-sec007
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

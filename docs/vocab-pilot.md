@@ -9592,3 +9592,31 @@ parse（付与 static の affects/filter/mod と CIP の op 列、T1416 の自�
 ### 再変換ラウンド565: j_o_e（第531弾）— 結果（新規登録1件・alias畳み込み1件・家族解消）
 
 新規登録1件: dm25ex2-009 ドンドド・ドラ息子。提出形は tests/test_vocab_pilot531_cards.py の FORM_DONDO。回答は ~/workspace/DMPJ-work/answers/round565.yaml に保存し、submit は直列1回で合格・警告なし。alias 2件（dmex02-036 / dmex08-084）は partial の source.aliases から自動付与。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数2で重複なし）。alias 畳み込み1件: promoy16-090 ドッカン！ ゴートッQ は dmex02-037 の同名別刷りのため、converted.yaml の source.aliases に手作業で追加し rejects 行を除去した（promoy16-030 の先例どおり。by_product の文明表記は火だが本体は無色登録で、別刷りの畳み込みは製品内の先例に従う）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,578 → 10,579**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,721 → 1,719**（除去された行は対象2件のみ）。**j_o_e は解消**。センサス（rejects 1,719件）: pure 1,573件 / multi 128件 / 空 gaps 18件。テスト: 第531弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第531弾本体 6 passed＋関連回帰（第528弾 pattern・第13弾 opt_reduce・test_cost・rust_schema_sync・file_schemas＝30 passed。混在させない別 invocation）。エンジン変更なし。次の番号: パイロット532 / ラウンド566 / プロト T1417。次の PR 閾値（converted 10,613件）まで残り34件。
+
+## 第532弾 saver_race_grant（種族セイバーの付与）
+
+対象家族: saver_race_grant（pure 1件）。dm24ex4-020 守護地龍 ザノウハウ（水/自然・コスト8・パワー12000、ジャイアント・ドラゴン/スノーフェアリー。partial あり）。
+
+### 設計
+
+- 「自分のスノーフェアリー・クリーチャーすべてに『セイバー：スノーフェアリー』を与える」は、第240弾で確立した static の mod gain（能力の付与）に、セイバーの置換形を載せて書く。セイバー形は dm20-038 の登録先例（replace {optional: true, when: {event: move, to: graveyard, reason: destroy, subject: {owner: you, filter, other: true}}, instead: destroy self}）。**エンジン変更なし**。
+- 注意点（実測で判明）: gain で与える能力の中では op マクロ（destroy 等）が展開されず Checker が KeyError になるため、instead は第240弾 T650 の先例どおり move {to: graveyard, reason: destroy} の形で書く。フィルタは部分一致の race_has ではなく完全一致の races: [スノーフェアリー]（スノーフェアリー風を巻き込まないため。dm20-038 と同じ）。
+- 残りの条項はすべて確立形: シンパシー：スノーフェアリーは static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {races: [スノーフェアリー]}}}}}（dmex02-043 の先例。下限0は既定なので cost_min は付けない）、マッハファイターは partial の誘発形そのまま、「カードを3枚まで引く」は repeat 3＋may draw（登録先例の notes どおり）。
+
+### プロト（T1417–T1418）
+
+- T1417 ザノウハウ型（dm24ex4-020 の写し）: 上記4能力。
+- T1418 試験用スノーフェアリー（小型の素スノーフェアリー。守られる側の実挙動確認用）。
+
+### テスト（tests/test_vocab_pilot532.py、5件）
+
+parse（シンパシー static・付与 static の gain 置換形）／ シンパシーの chars（場のスノーフェアリー2体で pay_cost 8→6、0体では8）／ 実挙動: 相手の T006 で T1418 が破壊される時、choose_replacement で T1417 が身代わりになって墓地へ行き T1418 が残る。付与者がいなければ T1418 はそのまま破壊される ／ CIP で may ドローを3回引き切る。
+
+### 再変換ラウンド566: saver_race_grant（第532弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex4-020 守護地龍 ザノウハウ。提出形は tests/test_vocab_pilot532_cards.py の FORM_ZANOHAU。回答は ~/workspace/DMPJ-work/answers/round566.yaml に保存し、submit は直列1回で合格・警告なし。alias 2件（dm24ex4-chosec007 / dm24ex4-sec007）は partial の source.aliases から自動付与。差し戻し0件・alias畳み込み（rejects 行の除去としては）0件・stale クリーンアップ0件。登録形の照合: 能力の順序が提出形と異なる（partial の既存能力＝マッハファイター誘発が先頭に来る pipeline の並び）ため、cards テストの FORM は登録形の順序に合わせた。能力数は展開前4で重複なし。照合: converted **10,579 → 10,580**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,719 → 1,718**（除去された行は対象1件のみ）。**saver_race_grant は解消**。センサス（rejects 1,718件）: pure 1,572件 / multi 128件 / 空 gaps 18件。テスト: 第532弾 cards 3 passed＋test_data_audit 8 passed ＝ cards 側 11 passed、proto 側は第532弾本体 5 passed＋関連回帰（第240弾 gain・第531弾・rust_schema_sync・file_schemas＝16 passed。混在させない別 invocation）。エンジン変更なし。次の番号: パイロット533 / ラウンド567 / プロト T1419。次の PR 閾値（converted 10,613件）まで残り33件。
+
+### ラウンド567への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) gain で与える能力の中では op マクロ（destroy 等）が展開されない——instead 等は move の形で書く（第532弾。第240弾 T650 の先例）。(2) 種族フィルタは部分一致の race_has と完全一致の races で意味が違う（スノーフェアリー風のような派生種族を巻き込むか否か。第532弾）。(3) 登録形の能力順序は partial の既存能力が先頭に来ることがある——FORM は登録形に合わせる（第532弾）。

@@ -46874,3 +46874,110 @@ cards:
   keywords:
   - speed_attacker
   - double_breaker
+- id: T1417
+  name: ザノウハウ型
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 8
+  power: 12000
+  races:
+  - ジャイアント・ドラゴン
+  - スノーフェアリー
+  mana: 1
+  text: 'シンパシー：スノーフェアリー（自分のスノーフェアリー１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない）
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、カードを３枚まで引く。
+
+    自分のスノーフェアリー・クリーチャーすべてに「セイバー：スノーフェアリー」を与える。（自分のスノーフェアリーが破壊される時、「セイバー：スノーフェアリー」を持つクリーチャーをかわりに破壊してもよい）'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - スノーフェアリー
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - スノーフェアリー
+    mod:
+      gain:
+      - kind: replace
+        optional: true
+        when:
+          event: move
+          to: graveyard
+          reason: destroy
+          subject:
+            owner: you
+            filter:
+              races:
+              - スノーフェアリー
+            other: true
+        instead:
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: graveyard
+          reason: destroy
+  keywords:
+  - triple_breaker
+- id: T1418
+  name: 試験用スノーフェアリー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: 試験用のスノーフェアリー。
