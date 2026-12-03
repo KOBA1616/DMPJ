@@ -45457,3 +45457,54 @@ cards:
           kind: attack
           owner: you
           distinct: true
+- id: T1391
+  name: “罰怒“ブランド型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 9000
+  races:
+  - ビートジョッキー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マスターB・A・D（このクリーチャーを、コストを２少なくし、さらに、このターンに召喚した自分の他の火のクリーチャー１体につき追加で２少なくして召喚してもよい。そうしたら、このターンの終わりに自分のクリーチャーを１体破壊する。ただし、このクリーチャーのコストは０以下にはならない）
+
+    W・ブレイカー
+
+    自分の火のクリーチャーすべてに「スピードアタッカー」を与える。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 2
+          - mul:
+            - 2
+            - turn_count:
+                kind: summon
+                owner: you
+                filter:
+                  types:
+                  - creature
+                  civs:
+                  - fire
+        then: destroy_own
+        floor: 0
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - fire
+    mod:
+      grant:
+      - speed_attacker

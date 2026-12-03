@@ -9288,3 +9288,25 @@ partial の注記は2件とも「山札の上から1枚を見て／表向きに�
 ### ラウンド552への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「山札の上から1枚だけ見て条件で出す」は reveal_until の limit: 1 が確立形（第517弾）。(2) 「残りすべてを移す」move には count: all が要る（第517弾）。(3) partial の faces 骨格は仮置きのことがある——ツインパクトは by_product の faces で公式値を必ず確認すること（第517弾。partial は cost 1/1 で実際は 6/2 だった）。見送り確定候補群（過去の申し送り記録分に加え、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第518弾: master_bad（マスターB・A・D、pure 2件）— opt_reduce の2点拡張（amount の式対応＋then: destroy_own）と turn_count kind: summon の filter 対応
+
+partial の注記は2件とも「マスターB・A・Dを表す語彙が無い」こと。マスターB・A・D は「このクリーチャーを、コストを2少なくし、さらに、このターンに召喚した自分の他の火のクリーチャー1体につき追加で2少なくして召喚してもよい。そうしたら、このターンの終わりに自分のクリーチャーを1体破壊する。ただしコストは0以下にならない」。任意軽減の基盤 opt_reduce（turn.py のコメントに「B・A・D / J・O・E」と明記され、単純形の B・A・D 2 は登録先例 dm24bd1-013 がある）に、履歴連動の軽減額と選択式のデメリットが欠けていたため、3点を足した:
+
+1. opt_reduce.amount に式を許可する（defs 検証: int か式 dict。schema.py の amount を anyOf [integer, expr] にし card.schema.json を再生成、差分は amount の anyOf 化＋then enum の2点）。軽減額 = {sum: [2, {mul: [2, {turn_count: {kind: summon, owner: you, filter: {types: [creature], civs: [fire]}}}]}]}。評価は turn._opt_reduced（提示可否の見積もり）と turn._opt_amount（実支払い）の両方で行う（式の場合は値そのものが軽減額で、do/per の件数乗算はしない）。「自分の他の」は、評価時点でこのカード自身はまだ召喚されていない（手札にいる）ため自然に満たす。
+2. opt_reduce.then に "destroy_own" を追加する（turn.py の then 処理に分岐を追加。ターンの終わりに自分のクリーチャーを1体選んで破壊する。既存の then: destroy は「出たクリーチャー自身を破壊」で意味が違い、entry_destroy は出場時版。destroy_own は entry_destroy の effect を turn_end の delayed_trigger に載せた形）。
+3. turn_count kind: summon の filter 対応（defs の許可 kind に summon を追加。events._record_history の summon 分岐で cid リスト summoned:<player> を残し〔enter_unpaid と同じ方式〕、selectors._turn_count に filter 分岐を追加。照合は問い合わせ時点の特性＝attack と同じ既定）。注記: デッキ進化など summon レコードを出さない経路で出たクリーチャーは数えない（turn_count summon の従来の意味のまま）。
+
+対象: dm24sd1-003 “罰怒“ブランド（alias 6件: dm23rp4-tr02 / dm23rp4x-tr02 / dmex19-ms07 / dmrp02-m02 / dmrp17-a17 / dmrp17-b17、いずれも独立 rejects 行なし、partial の source.aliases に既存）と dmart10-001 オプティマスプライム [“罰怒“ブランド]（alias 無し）の2件を登録する。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。partial の骨格に abilities（proto T1391 と同形）を足した全面構築で、text は公式行（by_product 24sd1.jsonl / art10.jsonl）と一致する。
+
+センサス（rejects 1,744件）: pure 1,598件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot518.py（parse 照合1＋JSONスキーマ照合1＋不正形3〔then の未知値／turn_count の未知 kind／amount の文字列〕＋実挙動4〔reduce で 7→5 の召喚＋ターン終わりに T001 を選んで破壊（自身固定でないこと）／_opt_reduced の見積もりが履歴で 5→3 に変わる／_opt_amount の式評価が履歴なし2・火1体召喚後4／normal では破壊なし〕）= 7 passed。注意: このエンジンは main で1枚プレイすると attack フェイズへ進むため、同ターン2枚プレイの実駆動では履歴連動を観測できない（_opt_reduced / _opt_amount の単体検証で担保した）。エンジン変更: defs.py（opt_reduce.amount の式検証＋turn_count filter の許可 kind 追加）＋ schema.py＋ card.schema.json 再生成＋ turn.py（_opt_reduced / _opt_amount の式評価＋then: destroy_own 分岐）＋ events.py（summoned リストの記録）＋ selectors.py（turn_count summon の filter 分岐）。Rust は opt_reduce / turn_count summon filter を評価しないため変更なし（test_rust_schema_sync で確認）。converted/rejects は不変（10,556 / 1,744）。次の番号: パイロット519 / ラウンド553 / プロト T1392（ラウンド552の結果は下記）。
+
+### 再変換ラウンド552: master_bad（第518弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm24sd1-003 “罰怒“ブランド、dmart10-001 オプティマスプライム [“罰怒“ブランド]。提出形は tests/test_vocab_pilot518_cards.py の FORM_BRAND / FORM_PRIME（partial の骨格＋abilities の全面構築。text は公式行と一致）。回答は ~/workspace/DMPJ-work/answers/round552.yaml に保存し、reopen〔master_bad〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。差し戻し0件・alias 畳み込み0件（dm24sd1-003 の alias 6件は partial の source.aliases に既存で、独立 rejects 行なし）・stale クリーンアップ0件。照合: converted **10,556 → 10,558**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,744 → 1,742**（除去された行は対象2件のみ、git の集合差分で確認）。**master_bad は解消**。センサス（rejects 1,742件）: pure 1,596件 / multi 128件 / 空 gaps 18件。テスト: 第518弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第518弾本体 7 passed＋関連回帰（第517弾・第13弾・第189弾本体＋test_rust_schema_sync＋test_file_schemas）33 passed, 1 skipped、test_cost 8 passed（いずれも混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第518弾のとおり）。次の番号: パイロット519 / ラウンド553 / プロト T1392。次の PR 閾値（converted 10,561件）まで残り3件。
+
+### ラウンド553への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) opt_reduce は B・A・D / J・O・E のための基盤で、単純形は登録先例がある——gap 名で新規語彙と決めつけず、基盤の有無を turn.py のコメントと登録先例で確認すること（第518弾）。(2) turn_count の filter は kind ごとに許可が要る（attack / enter_unpaid / shield_to_graveyard / summon〔第518弾で追加〕）。filter が要るのに許可が無い kind は、記録側（events の cid リスト）＋評価側（selectors の分岐）＋検証側（defs）の3点セットで足す。(3) partial の text の改行は登録時に公式の \n 区切りへ正規化される——FORM の text は by_product の公式行で作ること（第518弾で \n\n のまま提出し、登録形との差分で検出した）。見送り確定候補群（過去の申し送り記録分に加え、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

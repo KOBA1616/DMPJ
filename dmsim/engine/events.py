@@ -325,6 +325,8 @@ class EventMixin:
             elif ev == "summon":
                 n = self._hist_bump("summon", rec["controller"])
                 rec.setdefault("ord", {})["summon"] = n
+                if rec.get("subject") is not None:   # 第518弾: 種類で絞れるよう cid リストも残す（turn_count kind: summon の filter 用。enter_unpaid と同じ方式）
+                    tc.setdefault(f"summoned:{rec['controller']}", []).append(rec["subject"][0])
             elif ev == "cast":
                 p = rec["player"]
                 n = self._hist_bump("cast", p)

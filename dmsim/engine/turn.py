@@ -710,23 +710,30 @@ class TurnMixin:
         base = d.cost if cost is None else cost
         o = self.chars_ro(cid, face)["opt_reduce"]
         if o:
-            n = 1
-            if o.get("do") and o.get("per"):   # 支払い時の行動1件につき軽減: 選べる最大数で見積もる
-                env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid)}
-                do = o["do"]
-                if "selects" in do:   # 第189弾: 複数の選択肢の合計で見積もる
-                    n = sum(min(e.get("max", 99), len([c for c in self.candidates(e["select"], env) if c != cid]))
-                            for e in do["selects"])
-                else:
-                    n = min(do.get("max", 99), len([c for c in self.candidates(do["select"], env) if c != cid]))
-            base = max(o.get("floor", 0), base - o["amount"] * n)
+            if isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
+                env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid), "vars": {}}
+                base = max(o.get("floor", 0), base - self.eval_expr(o["amount"], env))
+            else:
+                n = 1
+                if o.get("do") and o.get("per"):   # 支払い時の行動1件につき軽減: 選べる最大数で見積もる
+                    env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid)}
+                    do = o["do"]
+                    if "selects" in do:   # 第189弾: 複数の選択肢の合計で見積もる
+                        n = sum(min(e.get("max", 99), len([c for c in self.candidates(e["select"], env) if c != cid]))
+                                for e in do["selects"])
+                    else:
+                        n = min(do.get("max", 99), len([c for c in self.candidates(do["select"], env) if c != cid]))
+                base = max(o.get("floor", 0), base - o["amount"] * n)
         cm = self._cost_may_avail(cid, face)
         if cm:
             base = max(max(e.get("min", 0) for e in cm), base - sum(e["amount"] for e in cm))
         return base if (o or cm) else cost
 
-    def _opt_amount(self, o, fuel) -> int:
-        """実際に得る軽減量: per なら支払い時の行動の件数 × amount。"""
+    def _opt_amount(self, o, fuel, env=None) -> int:
+        """実際に得る軽減量: per なら支払い時の行動の件数 × amount。
+        amount が式（第518弾）の場合は式の値そのもの。"""
+        if isinstance(o["amount"], dict):
+            return self.eval_expr(o["amount"], env or {})
         return o["amount"] * (len(fuel) if o.get("per") else 1)
 
     @read_only
@@ -1812,7 +1819,7 @@ def h_play(eng, t):
         cost = eng._evo_base_reduced(cid, face, d, cost, p, chosen=[r[0] for r in t.get("evo", [])])   # 第234弾: 進化元依存の軽減
         if t.get("reduced"):
             o = ch0["opt_reduce"]
-            cost = max(o.get("floor", 0), (d.cost if cost is None else cost) - eng._opt_amount(o, t.get("fuel", [])))
+            cost = max(o.get("floor", 0), (d.cost if cost is None else cost) - eng._opt_amount(o, t.get("fuel", []), {"you": p, "self": s.ref(cid), "vars": {}}))
         if t.get("cost_may_total"):
             cost = max(t.get("cost_may_min", 0), (d.cost if cost is None else cost) - t["cost_may_total"])
         if t.get("cost_override") is not None:   # 代替コスト（キリフダッシュ等）は他の軽減より優先して総額を置き換える
@@ -2054,6 +2061,12 @@ def h_play(eng, t):
         then = ch0["opt_reduce"]["then"]
         if then == "entry_destroy":   # 第310弾: 減らして実行したら、このターン、このクリーチャーがバトルゾーンに出た時に自分のクリーチャーを1体破壊する。遅延誘発の登録は移動イベントより先に処理される（後に積んだ子タスクが先に動く）ため、出た時の照合に間に合う
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "move", "to": "bz", "subject": "self"},
+                                   "effect": [{"op": "move", "select": {"zone": "bz", "owner": "you",
+                                                                        "filter": {"types": ["creature"]}, "count": 1},
+                                               "to": "graveyard", "reason": "destroy"}]}],
+                                 {"you": p, "self": ref, "vars": {}}))
+        elif then == "destroy_own":   # 第518弾: 減らして実行したら、このターンの終わりに自分のクリーチャーを1体選んで破壊する（マスターB・A・D。entry_destroy のターン終わり版）
+            eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"},
                                    "effect": [{"op": "move", "select": {"zone": "bz", "owner": "you",
                                                                         "filter": {"types": ["creature"]}, "count": 1},
                                                "to": "graveyard", "reason": "destroy"}]}],

@@ -326,6 +326,16 @@ class SelectorMixin:
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]   # フィルタは問い合わせ時点の特性で照合する（バンドA の設計既定）
                 total += len(lst)
             return total
+        if kind == "summon" and spec.get("filter"):   # 第518弾: 召喚したクリーチャーを種類で絞る（cid リスト方式。enter_unpaid と同じ）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"summoned:{p}", []))
+                f = spec["filter"]
+                if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
+                    f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                lst = [c for c in lst if self.filter_match(c, f, env=env)]   # フィルタは問い合わせ時点の特性で照合する（attack と同じ既定）
+                total += len(lst)
+            return total
         if kind == "enter_unpaid":   # 第348弾: cid リスト＋filter 対応（attack と同じ方式）
             total = 0
             for p in players:

@@ -3914,13 +3914,21 @@
      "type": "object",
      "properties": {
       "amount": {
-       "type": "integer"
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "$ref": "#/$defs/expr"
+        }
+       ]
       },
       "then": {
        "enum": [
         "destroy",
         "deck_bottom_draw",
-        "entry_destroy"
+        "entry_destroy",
+        "destroy_own"
        ]
       },
       "floor": {

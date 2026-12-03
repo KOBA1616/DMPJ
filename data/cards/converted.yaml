@@ -483756,3 +483756,118 @@ cards:
   source:
     official: dmrp07-007
     review: pending
+- id: dm24sd1-003
+  name: “罰怒“ブランド
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 9000
+  races:
+  - ビートジョッキー
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 2
+          - mul:
+            - 2
+            - turn_count:
+                kind: summon
+                owner: you
+                filter:
+                  types:
+                  - creature
+                  civs:
+                  - fire
+        then: destroy_own
+        floor: 0
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - fire
+    mod:
+      grant:
+      - speed_attacker
+  text: 'マスターB・A・D（このクリーチャーを、コストを２少なくし、さらに、このターンに召喚した自分の他の火のクリーチャー１体につき追加で２少なくして召喚してもよい。そうしたら、このターンの終わりに自分のクリーチャーを１体破壊する。ただし、このクリーチャーのコストは０以下にはならない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分の火のクリーチャーすべてに「スピードアタッカー」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない）'
+  source:
+    official: dm24sd1-003
+    review: pending
+    aliases:
+    - dm23rp4-tr02
+    - dm23rp4x-tr02
+    - dmex19-ms07
+    - dmrp02-m02
+    - dmrp17-a17
+    - dmrp17-b17
+- id: dmart10-001
+  name: オプティマスプライム [“罰怒“ブランド]
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 9000
+  races:
+  - ビートジョッキー
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 2
+          - mul:
+            - 2
+            - turn_count:
+                kind: summon
+                owner: you
+                filter:
+                  types:
+                  - creature
+                  civs:
+                  - fire
+        then: destroy_own
+        floor: 0
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - fire
+    mod:
+      grant:
+      - speed_attacker
+  text: 'マスターB・A・D（このクリーチャーを、コストを２少なくし、さらに、このターンに召喚した自分の他の火のクリーチャー１体につき追加で２少なくして召喚してもよい。そうしたら、このターンの終わりに自分のクリーチャーを１体破壊する。ただし、このクリーチャーのコストは０以下にはならない）
+
+    W・ブレイカー
+
+    自分の火のクリーチャーすべてに「スピードアタッカー」を与える。'
+  source:
+    official: dmart10-001
+    review: pending

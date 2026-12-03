@@ -552,8 +552,8 @@ class Checker:
                     if "distinct" in v and (kind != "attack" or not isinstance(v["distinct"], bool)):
                         raise DefError(f"{where}: turn_count distinct is only for kind: attack, as a bool")
                     if "filter" in v:
-                        if kind not in ("attack", "enter_unpaid", "shield_to_graveyard"):
-                            raise DefError(f"{where}: turn_count filter is only for kind: attack / enter_unpaid / shield_to_graveyard")
+                        if kind not in ("attack", "enter_unpaid", "shield_to_graveyard", "summon"):
+                            raise DefError(f"{where}: turn_count filter is only for kind: attack / enter_unpaid / shield_to_graveyard / summon")
                         self.filter(v["filter"], where)
                 return
             if k == "used_count":   # 「使った」履歴の特性つき数え {owner?, filter?}（バンドC1 U19）
@@ -832,12 +832,14 @@ class Checker:
                 raise DefError(f"{where}: ignore_ids must be a list of ability id strings")
         if "opt_reduce" in m:
             o = m["opt_reduce"]
-            if not isinstance(o, dict) or not isinstance(o.get("amount"), int):
-                raise DefError(f"{where}: opt_reduce needs amount (int)")
+            if not isinstance(o, dict) or not (isinstance(o.get("amount"), int) or isinstance(o.get("amount"), dict)):
+                raise DefError(f"{where}: opt_reduce needs amount (int or expr)")
+            if isinstance(o.get("amount"), dict):   # 第518弾: 軽減額を式で書く（マスターB・A・D の「このターンに召喚した数」連動）
+                self.expr(o["amount"], where)
             if set(o) - {"amount", "then", "floor", "per", "do"}:
                 raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do'})}")
-            if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy"):
-                raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy")
+            if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own"):
+                raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own")
             if "do" in o:
                 do = o["do"]
                 if not isinstance(do, dict) or set(do) - {"select", "selects", "move_to", "shuffle", "min", "max", "tap", "strigger_off"}:
