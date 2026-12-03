@@ -1087,22 +1087,24 @@ class Checker:
         if "group" in ab:   # 宣言のグループ（第262弾）: 同じ group の宣言は、1回の攻撃につきプレイヤーごとに1回まで（ニンジャ・チェンジの「この攻撃中に自分がニンジャ能力を使っていなければ」）
             if kind != "declare" or not isinstance(ab["group"], str) or not ab["group"]:
                 raise DefError(f"{where}: group is only for declare and must be a non-empty str")
-        if "cast_limit" in ab:   # 呪文を唱える回数の制限（第261弾）: この常在型がある間、相手は各ターン count 回までしか呪文を唱えられない
+        if "cast_limit" in ab:   # 呪文を唱える回数の制限（第261弾）: この常在型がある間、相手は各ターン count 回までしか呪文を唱えられない。both: true（第527弾）なら置いた側自身にも効く（「プレイヤーは」型）
             if kind != "static":
                 raise DefError(f"{where}: cast_limit is only for static")
             cl = ab["cast_limit"]
-            if not isinstance(cl, dict) or set(cl) - {"count"} \
+            if not isinstance(cl, dict) or set(cl) - {"count", "both"} \
                     or not isinstance(cl.get("count"), int) or isinstance(cl.get("count"), bool) \
-                    or cl["count"] < 0:
-                raise DefError(f"{where}: cast_limit needs {{count: int}}")
-        if "enter_limit" in ab:   # クリーチャー出場回数の制限（第452弾）: この常在型がある間、相手は自身のターンに count 体までしかクリーチャーをバトルゾーンに出せない
+                    or cl["count"] < 0 \
+                    or ("both" in cl and not isinstance(cl["both"], bool)):
+                raise DefError(f"{where}: cast_limit needs {{count: int, both?: bool}}")
+        if "enter_limit" in ab:   # クリーチャー出場回数の制限（第452弾）: この常在型がある間、相手は自身のターンに count 体までしかクリーチャーをバトルゾーンに出せない。both: true（第527弾）なら置いた側自身にも効く（「プレイヤーは」型）
             if kind != "static":
                 raise DefError(f"{where}: enter_limit is only for static")
             el = ab["enter_limit"]
-            if not isinstance(el, dict) or set(el) - {"count"} \
+            if not isinstance(el, dict) or set(el) - {"count", "both"} \
                     or not isinstance(el.get("count"), int) or isinstance(el.get("count"), bool) \
-                    or el["count"] < 0:
-                raise DefError(f"{where}: enter_limit needs {{count: int}}")
+                    or el["count"] < 0 \
+                    or ("both" in el and not isinstance(el["both"], bool)):
+                raise DefError(f"{where}: enter_limit needs {{count: int, both?: bool}}")
         if "untap_limit" in ab:   # アンタップ制限（第227弾）: 相手のターン開始時に、そのゾーンのアンタップを count 枚までに制限する常在型
             if kind != "static":
                 raise DefError(f"{where}: untap_limit is only for static")

@@ -46382,3 +46382,89 @@ cards:
         to: bz
         reason: put
   text: "W・ブレイカー（このクリーチャーはシールドを２つブレイクする）\n水の呪文または水のクリーチャーの能力によって、相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。\nこのクリーチャーまたは自分の他のクリーチャーがバトルゾーンから自分の手札に戻された時、自分の山札の上から１枚目を表向きにする。それが火のクリーチャーであれば、バトルゾーンに出してもよい。"
+- id: T1408
+  name: パルテノン型
+  types:
+  - field
+  civs: []
+  cost: 2
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: static
+    enter_limit:
+      count: 3
+      both: true
+  - kind: static
+    cast_limit:
+      count: 3
+      both: true
+  text: "このDGフィールドが出た時、カードを１枚引く。\nプレイヤーは、各ターン、クリーチャーを３体までしか出せない。\nプレイヤーは、各ターン、呪文を３回までしか唱えられない。"
+- id: T1409
+  name: プラン型
+  types:
+  - field
+  civs: []
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      is_turn: you
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: move
+      select:
+        ref: t
+      to: hand
+      reason: put
+      as: t
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of: t
+              - mul:
+                - -1
+                - 1
+          count: 1
+        to: bz
+        reason: put
+        as: played
+    - op: if
+      cond:
+        not:
+          exists:
+            ref: played
+      then:
+      - op: move
+        select:
+          zone: shield
+          owner: you
+          count: 1
+        to: graveyard
+        reason: put
+  text: "自分のターンの終わりに、自分の山札の上から１枚目を表向きにし、手札に加える。その後、そのカードよりコストが小さいクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。出さなければ、自分のシールドを１つ墓地に置く。"

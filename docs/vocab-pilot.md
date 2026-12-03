@@ -9489,3 +9489,34 @@ parse（T1406/T1407）／ JSON スキーマ照合 ／ 不正形2件（other の�
 ### ラウンド561への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「（発生源）によって選ばれない」は第164弾の deny {action: be_chosen, other: <発生源フィルタ>} が確立形で、other は解決中のカードに対して照合される。攻撃されない側も {action: be_attacked, other: ...} で同型（第525・526弾）。(2) 「出す」は play_free でなく move reason: put——submit の reason 警告は原文の動詞で判断し、「出す／置く」なら警告が正しい（第536弾・第526弾）。バルガライザー等の旧登録に play_free の同型文面があっても、新規は put に統一する。(3) ササゲールの付与は affects 経由の mod {sac_reduce} で表せる（第525弾）。(4) 多色カードの支払いは1文明につき別々のマナ1枚が要るため、軽減後コスト ≥ 文明数でないと払えない（第525弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
+
+## 第527弾 dg_field（DGフィールド）＋ enter_limit/cast_limit の both 拡張
+
+対象家族: dg_field（pure 2件）。dm26ex3-041 DG-パルテノン ～龍の創り出される地～（ゼロ・コスト2、partial は types [field] 済み・alias 4件: dm23ex2-041 / dm25ex2-cho024 / dmex12-023 / dmex17-048。dmex17-048 は by_product 公式データでもパルテノンの同名別刷りと確認）と dmrp02-002 プランDG（ゼロ・コスト6、partial の types は [] で未解決）。どちらも「DGフィールドというタイプ自体が語彙に無い」として残っていた。
+
+### 設計
+
+- フィールドは既存の types: [field] で足りる（D2フィールド／ヒストリック・フィールドの登録先例 dm23ex2-056 等。場に残る永続物として扱われる）。プランDG の partial の types [] は [field] にそろえる。
+- パルテノンの出場／詠唱制限は既存の常在型キー enter_limit（第452弾）／cast_limit（第261弾）だが、どちらも「相手は」型（相手のバトルゾーンの常在型だけを読む）専用だった。パルテノンは「プレイヤーは」型で両プレイヤーにかかるため、**エンジン拡張**: 両 dict に任意キー `both: true` を追加した。
+  - defs.py: cast_limit / enter_limit の検証を {count: int, both?: bool} に拡張（both が bool でなければ DefError）。
+  - turn.py: _cast_limit / _enter_limit は自陣営の常在型でも both のものだけを併せて読む（_enter_limit は相手側と同じく ability の if を発生源側で評価）。相手型の既存挙動は不変。
+  - schema.py / card.schema.json: 両キーの値は無型（{}）のため変更なし。再生成して差分ゼロを確認済み。
+- パルテノンの残りは CIP ドロー（when {event: move, to: bz, subject: self} → draw 1）。
+- プランDG のターン終了誘発: when {event: turn_end}＋if {is_turn: you}（確立形）。山札の上1枚は choose {from_top: 1, look: true, count: 1} で束縛 → move {to: hand, reason: put, as: t} で加え（移動後の再束縛）、「そのカードよりコストが小さい」は filter の cost_le に {sum: [{cost_of: t}, {mul: [-1, 1]}]}（= cost_of − 1）を渡す。出す側は may＋move {zone: hand, filter, count: 1, to: bz, reason: put, as: played}、「出さなければ」は if {not: {exists: {ref: played}}} で自分のシールド1枚を move {to: graveyard, reason: put}。
+
+### プロト（T1408–T1409）
+
+- T1408 パルテノン型（dm26ex3-041 の写し）: CIP ドロー＋ enter_limit {count: 3, both: true} ＋ cast_limit {count: 3, both: true}。
+- T1409 プラン型（dmrp02-002 の写し）: ターン終了誘発（上記）。
+
+### テスト（tests/test_vocab_pilot527.py、7件）
+
+parse＋JSON スキーマ照合 ／ both の検証（bool 以外・負の count で DefError、両キー）／ リーダー確認（両プレイヤーに cast_limit 3、自ターンに enter_limit 3 が自分へも効く。フィールド無しでは制限なし）／ 実挙動: 置いた側自身が1ターン3体まで（マナが足りるのに4体目が出せず手札に残る）／ CIP で1枚引く ／ プラン型（上の高コスト札を加えて安いクリーチャーを出す・シールド不変／出せる札が無ければシールド1枚が墓地へ）。関連回帰: 第261弾・第452弾・第453弾・第461弾（cast_limit / enter_limit の既存挙動）29 passed。
+
+### 再変換ラウンド561: dg_field（第527弾）— 結果（新規登録2件・alias畳み込み4件・家族解消）
+
+新規登録2件: dm26ex3-041 DG-パルテノン ～龍の創り出される地～、dmrp02-002 プランDG。提出形は tests/test_vocab_pilot527_cards.py の FORM_PARTHENON / FORM_PLAN。回答は ~/workspace/DMPJ-work/answers/round561.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込み4件: パルテノンの同名別刷り dm23ex2-041 / dm25ex2-cho024 / dmex12-023 / dmex17-048 が source.aliases に自動で畳み込まれた（dmex17-048 は by_product 公式データでもパルテノンの同名別刷りと確認済み）。差し戻し0件・stale クリーンアップ0件。**注意（データの落とし穴）**: 両カードとも partial の text が実テキストでなく 'DGフィールド' という退化値だったため、提出形の text は rejects 行の text（公式テキストと一致）から取り直し、登録後に converted.yaml と回答ファイルの両方を実テキストへ修正した上で FORM 照合を通した。partial の text は鵜呑みにせず行の text と突き合わせること。登録形 == 提出形（text 修正後の回答ファイル）を source 以外の全フィールドで照合済み。照合: converted **10,571 → 10,573**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,728 → 1,726**（除去された行は対象2件のみ）。**dg_field は解消**。センサス（rejects 1,726件）: pure 1,580件 / multi 128件 / 空 gaps 18件。テスト: 第527弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第527弾本体 7 passed＋関連回帰（第261弾・第452弾・第453弾・第461弾＝29 passed。混在させない別 invocation）。エンジン変更あり: defs.py（cast_limit / enter_limit に both?: bool を追加）と turn.py（_cast_limit / _enter_limit が自陣営の both 常在型も読む）。schema.py / card.schema.json は両キーの値が無型のため変更なし（再生成で差分ゼロを確認）。次の番号: パイロット528 / ラウンド562 / プロト T1410。次の PR 閾値（converted 10,613件）まで残り40件。
+
+### ラウンド562への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「プレイヤーは〜までしか出せない／唱えられない」は enter_limit / cast_limit の both: true（第527弾）。相手型は従来どおり both 無し。(2) partial の text が退化値（カードタイプ文字列だけ等）のことがある——提出前に rejects 行の text と突き合わせる（第527弾）。(3) 「（発生源）によって選ばれない」は deny {action: be_chosen, other: <発生源フィルタ>}（第526弾）。(4) ササゲールの付与は affects 経由の mod {sac_reduce}（第525弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
