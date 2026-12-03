@@ -6,7 +6,8 @@
 from __future__ import annotations
 from dmsim.eval import loop_entry as LE
 
-KNOWN = ("akashic", "akashic_hd2", "saga", "jashin_abyss")   # data/loops/entry の現行の入口（*_v1 は旧定義で除く）
+from ..base.registry import known_loop_names as _known
+KNOWN = _known() + ("jashin_abyss",)   # 登録簿から導く（jashin_abyss は未登録の手作り入口なので足す）。 data/loops/entry の現行の入口（*_v1 は旧定義で除く）
 
 
 from dmsim.search.origins import auto_origins as _origins   # 起点の自動取得は共有（search/origins.py）

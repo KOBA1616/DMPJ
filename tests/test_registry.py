@@ -196,3 +196,12 @@ def test_no_direct_yaml_read_of_candidates_or_known_combos():
     bad = [str(p.relative_to(root)) for d in ("dmsim", "tools") for p in (root / d).rglob("*.py")
            if str(p.relative_to(root)) not in allow and pat.search(p.read_text(encoding="utf-8"))]
     assert not bad, bad
+
+
+def test_known_loop_names_from_registry():
+    """既知ループの名前は登録簿から導く（手書きタプルをやめた、2026-12-03）。"""
+    from dmsim.base import registry as R
+    cur, raw = R.known_loop_names(), R.known_loop_names(current=False)
+    assert {"saga", "akashic", "akashic_hd2"} <= set(cur)
+    assert all(n.endswith("_v1") for n in raw) and not any(n.startswith("auto/") for n in raw)
+    assert all(r["id"].startswith("jashin") for r in R.combo_rows(types=("loop",), hand_made=False))
