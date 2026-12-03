@@ -486406,6 +486406,60 @@ cards:
     official: dmrp04m-048
     review: pending
 
+- id: dm23bd4-016
+  name: リュウセイ・天下五剣カイザー
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ハンター
+  mana: 1
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: no_lose
+      player: you
+      duration: until_next_own_turn_start
+  text: 'スピードアタッカー
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーがバトルに勝った時、次の自分のターンのはじめまで、自分はゲームに負けない。'
+  source:
+    official: dm23bd4-016
+    review: pending
+    aliases:
+    - dmbd09-004
+    - dmex09-s03
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

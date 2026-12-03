@@ -47910,3 +47910,44 @@ cards:
             ref: first
       count: all
   text: "S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）\nクリーチャーを１体選ぶ。そのクリーチャーと、同じ名前を持つ他のクリーチャーをすべて、バトルゾーンから持ち主の手札に戻す。"
+- id: T1435
+  name: リュウセイ・天下五剣カイザー型
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ハンター
+  mana: 1
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: no_lose
+      player: you
+      duration: until_next_own_turn_start
+  text: "スピードアタッカー\nマッハファイター\nT・ブレイカー\nこのクリーチャーがバトルに勝った時、次の自分のターンのはじめまで、自分はゲームに負けない。"

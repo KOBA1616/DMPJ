@@ -9831,3 +9831,24 @@ rejects の gap `same_name_bounce` は純粋1件（dmrp04m-048 蓄積された�
 
 - 未精査の pure 家族から個別精査して選ぶ。本バッチで評価して見送った候補: victory_trait（pure 2。ビクトリー特性はカードデータにもエンジンにも表現が無く、特性フィールドの新設＋データ規模の同定が要る＝rarity_filter と同型の保留）/ attack_payment（攻撃宣言時の支払い機構が無く、require は攻撃強制の意味で別物。第450〜471弾・第472弾の見送り記録とも一致）/ ignore_cannot_attack_abilities・ignore_restriction_effects・override_cannot_attack_restrictions（いずれも deny（制限効果）の取消し機構が permits 層に無く、mod ignore は能力種別の無視で別物。対象範囲も効果／能力・自軍常在／ターン付与で3家族ばらばら）/ battle_conditional_power（pure 2。dmrp17-084 は evolve_base 誘発＋重ね先へのバトル中パワー付与で event.top 参照と power_when の攻撃／ブロック両対応の検証が要り、dm22rp1-sp4 はバトル開始誘発（event: battle は battle_substitute 置換専用で誘発収集に届かない）＋バトル相手への during 系付与で、2件の機構が別）/ cannot_be_tapped_by_opponent（pure 1。deny の action に be_tapped が無く、op tap 側に permits 照合も無いため原因帰属つきのエンジン変更が要る）/ shield_face_up_spell（pure 2。唱えた後の行き先置換＋表向きシールドからの誘発で、行き先置換の機構確認が先）。
 - 本バッチの教訓: (1) 既存の登録形を「確立形」と決めつけず、実行時の式評価まで通るか実挙動で確かめること（dmr09-055 の `{name: {ref:}}` は parse を通るが実行時に落ちた）。(2) select の owner 既定は you ——「バトルゾーンにある〜すべて」系は owner: any の明示が要る。(3) 同名参照の正形は filter {name: {name_of: {ref: <束縛>}}}（第140弾・第282弾）。
+
+## 第541弾: cannot_lose_game_grant（バトル勝利で期限つき敗北防止を付与）— ドリフト解消
+
+rejects の gap `cannot_lose_game_grant` は純粋1件（dm23bd4-016 リュウセイ・天下五剣カイザー）。不足は「このクリーチャーがバトルに勝った時、次の自分のターンのはじめまで、自分はゲームに負けない」という期限つき敗北防止の付与で、第188弾の op no_lose（player / duration つき）が既にある。ability キーの no_lose は static 専用（defs が弾く）だが、誘発の effect 側は {op: no_lose, player: you, duration: until_next_own_turn_start} の確立形（dm25ex3-rp4s08 の duration: end_of_turn が先例）。マッハファイターはキーワードではなく keyword_patterns の展開形（出た時誘発で allow attack_creature {other: {tapped: false}} を end_of_turn 付与）で登録する。新語彙・エンジン変更なし。
+
+### 設計（proto T1435 = リュウセイ・天下五剣カイザー型）
+
+火/自然のクリーチャー・コスト8・パワー14000・種族 レッド・コマンド・ドラゴン/ハンター。キーワードは speed_attacker / triple_breaker。能力は2つ: (1) マッハファイターの展開形（出た時 modify で allow を付与）、(2) battle_win 誘発 {subject: self} → {op: no_lose, player: you, duration: until_next_own_turn_start}。
+
+### テスト（tests/test_vocab_pilot541.py、5件）
+
+骨格照合（proto の実物 == FORM_KAISER、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（no_lose op への未知引数・未知 duration）/ 実挙動1件: T1435 がタップ状態の T001 とのバトルに勝つと自分の no_lose が継続的効果に載り、相手のターン中も残り、次の自分のターンのはじめには落ちていることを3時点で観測。
+
+### 再変換ラウンド575: cannot_lose_game_grant（第541弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23bd4-016 リュウセイ・天下五剣カイザー。提出形は tests/test_vocab_pilot541_cards.py の FORM_KAISER。回答は ~/workspace/DMPJ-work/answers/round575.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（能力2つ、重複なし）。alias は自動付与（dm23bd4-016 ← dmbd09-004 / dmex09-s03。いずれも独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,595 → 10,596** / rejects **1,703 → 1,702**。**cannot_lose_game_grant は解消**。センサス（rejects 1,702件）: pure 1,556件 / multi 128件 / 空 gaps 18件。テスト: 第541弾本体 5 passed、cards 側は第541弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）。エンジン変更なし。次の番号: パイロット542 / ラウンド576 / プロト T1436。次の PR 閾値（converted 10,613件）まで残り17件。
+
+### ラウンド576への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド573〜575）で評価して見送った候補: victory_trait（ビクトリー特性の表現が無く特性フィールド新設が要る）/ attack_payment（攻撃宣言時の支払い機構なし。第450〜471弾の見送り記録と一致）/ ignore_cannot_attack_abilities・ignore_restriction_effects・override_cannot_attack_restrictions（deny 取消し機構が permits 層に無く、mod ignore は能力種別の無視で別物）/ battle_conditional_power（dmrp17-084 は evolve_base 誘発＋重ね先への付与で event.top 参照の検証が要り、dm22rp1-sp4 はバトル開始誘発が誘発収集に届かず、2件の機構が別）/ cannot_be_tapped_by_opponent（deny action に be_tapped が無く op tap に permits 照合も無い）/ shield_face_up_spell（唱えた後の行き先置換の機構確認が先）。
+- 本バッチの教訓: (1) 既存の登録形を「確立形」と決めつけず実行時の式評価まで通るか実挙動で確かめること（dmr09-055 連弾スパイラルの `{name: {ref:}}` は parse を通るが実行時に bad expr で落ち、owner 未指定で相手の同名も漏れる——要是正候補）。(2) select の owner 既定は you。「バトルゾーンにある〜すべて」系は owner: any を明示。(3) 同名参照の正形は filter {name: {name_of: {ref: <束縛>}}}。(4) キーワードに見えても keyword_patterns の展開形のものがある（マッハファイター＝出た時誘発の allow 付与）。keywords 列挙に入れる前に schema の enum と patterns を確認すること。(5) op freeze（第539弾）: タップさせずに「次の相手のターンのはじめにアンタップしない」印だけを付ける形。既存の tap＋modify {deny: [untap]}（第291弾）とは「タップさせるか」で使い分ける。
