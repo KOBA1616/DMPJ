@@ -43900,3 +43900,102 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第502弾の対象型（dmx22a-015 熱血逆転 バトライオウDX）。手札ゾーンの attack 誘発（when の target 照合＋exists の名前照合）＋第186弾 battle_substitute＋battle_power の確立形（attack_flash_summon のドリフト）。'
+- id: T1365
+  name: 甲型龍帝式 キリコ３
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 8
+  power: 13000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  mana: 1
+  evolve_from:
+    civs:
+    - water
+    race_has: ドラゴン
+  text: "進化：水のドラゴン１体の上に置く。\nT・ブレイカー\nこのクリーチャーが出た時、自分の手札をすべて、好きな順序で山札の下に置く。その後、自分の山札の上から、呪文が３枚出るまで、カードを表向きにする。こうして表向きにした、呪文以外のカードをすべて山札に加えてシャッフルし、その後、その３枚の呪文をコストを支払わずに唱える。"
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    - op: reveal_until
+      filter:
+        types:
+        - spell
+      count: 3
+      as: spells
+    - op: shuffle
+      player: you
+    - op: play_free
+      select:
+        ref: spells
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第503弾の対象型（dm22ex1-005 甲型龍帝式 キリコ３）。反復公開は op reveal_until（第181弾で limit 追加）の確立形（reveal_until_spells_free_cast のドリフト）。'
+- id: T1366
+  name: 不可思議 ビダダ魔ン
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - デーモン・コマンド
+  - チーム零
+  mana: 1
+  mugen_climb:
+    tap: 3
+    cost: 3
+    civs:
+    - water
+    - darkness
+  text: "ムゲンクライム ３（自分のクリーチャーを３体タップし、 [wd03]支払って、このクリーチャーを自分の手札または墓地から召喚してもよい）\nW・ブレイカー\nこのクリーチャーが攻撃する時、相手は自身の山札の上から呪文が出るまでカードを表向きにする。相手はその呪文を墓地に置き、その後、山札をシャッフルする。自分がその呪文をコストを支払わずに唱え、持ち主の墓地に置く。"
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: reveal_until
+      player: opp
+      filter:
+        types:
+        - spell
+      count: 1
+      as: sp
+    - op: move
+      select:
+        ref: sp
+      to: graveyard
+      reason: put
+    - op: shuffle
+      player: opp
+    - op: play_free
+      select:
+        ref: sp
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第503弾の対象型（dmex13-003 不可思議 ビダダ魔ン）。反復公開は op reveal_until の確立形、唱えた呪文は持ち主の墓地に置かれる（play_free の既定の解決先。reveal_until_spells_free_cast のドリフト）。'

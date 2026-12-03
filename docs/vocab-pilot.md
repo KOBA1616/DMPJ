@@ -8956,3 +8956,25 @@ gap 名 attack_flash_summon と partial の注記「攻撃時に手札から出�
 ### ラウンド537への申し送り（次候補）
 
 - 未精査 pure 2件家族から個別精査して選ぶ。本バッチで完遂したのは guardman_untap_variant（第501弾: 第171弾 redirect の確立形）と attack_flash_summon（第502弾: attack 誘発＋手札ゾーン誘発＋move reason: put＋battle_substitute）。教訓2件: (1) 「出す」は play_free（召喚したことになる）ではなく move reason: put（submit の reason 警告で検出できる）、(2) text は rejects 行ではなく公式行（by_product）と照合すること（３つ／３枚の相違）。見送り確定候補群（tamaseed_from_mana〔新規エンジン機構が要る〕、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第503弾: reveal_until_spells_free_cast（呪文が出るまで山札を表向きにし、その呪文をコストを支払わずに唱える、pure 2件全件）— ドリフト（op reveal_until＋shuffle＋play_free）
+
+gap 名 reveal_until_spells_free_cast と partial の注記「反復公開と、その呪文の無料詠唱を表す語彙が無い」は古い記録で、op reveal_until（「〜が出るまで表向きにする」。第181弾で limit を追加、登録先例多数）が確立済みだった:
+
+- キリコ３の「呪文が3枚出るまで表向きにする」は reveal_until {filter: {types: [spell]}, count: 3, as: spells}。前段の「手札をすべて、好きな順序で山札の下に置く」は move {select: {zone: hand, count: all}, to: deck, position: bottom, order: choose, reason: put}、「呪文以外のカードをすべて山札に加えてシャッフルする」は公開カードが山札に残る reveal_until の仕様上 shuffle {player: you} のみで受ける（行き先は後続 op が決める、という op の作法）。「その3枚の呪文をコストを支払わずに唱える」は play_free {select: {ref: spells}}。
+- ビダダ魔ンの攻撃時処理は reveal_until {player: opp, filter: {types: [spell]}, count: 1, as: sp} → move {select: {ref: sp}, to: graveyard, reason: put}（相手はその呪文を墓地に置く）→ shuffle {player: opp} → play_free {select: {ref: sp}}（自分が唱え、解決後は持ち主の墓地に置かれる＝play_free の既定の解決先）。
+- キリコ３の進化元「水のドラゴン」は evolve_from {civs: [water], race_has: ドラゴン}（登録先例の闇版と同型）。partial の evolve_from {races: [ドラゴン]} は文明条件が落ちていたため公式行に合わせて補完。名前は公式行の全角「キリコ３」（partial は半角3）。
+
+対象は pure 2件全件: dm22ex1-005 甲型龍帝式 キリコ３（水 / コスト8 / パワー13000 / クリスタル・コマンド・ドラゴン、proto T1365 型、alias dmx17-s01 は独立した rejects 行なし）/ dmex13-003 不可思議 ビダダ魔ン（水/闇 / コスト7 / パワー9000 / デーモン・コマンド, チーム零、proto T1366 型、alias 無し。ムゲンクライムは partial の mugen_climb をそのまま採用）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。
+
+センサス（rejects 1,769件）: pure 1,623件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot503.py（parse 照合2〔proto／生 parse〕＋不正形2〔reveal_until の count 文字列／player 未知値〕＋実挙動2〔キリコ型: 手札をすべて山札の下に置き、呪文3枚〔T003×2・T012〕を公開して無料で唱え、唱えた呪文が墓地に置かれる／ビダダ型: 相手が呪文〔T003〕まで公開して墓地に置き、シャッフルの後に自分が唱えて2枚引き、呪文は持ち主の墓地に残る〕）= 5 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,531 / 1,769）。次の番号: パイロット504 / ラウンド538 / プロト T1367。
+
+### 再変換ラウンド537: reveal_until_spells_free_cast（第503弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm22ex1-005 甲型龍帝式 キリコ３ / dmex13-003 不可思議 ビダダ魔ン。提出形は tests/test_vocab_pilot503.py の FORM 群（全面構築。キリコ３の evolve_from は partial の {races: [ドラゴン]} に文明条件を補完し、名前は公式行の全角表記に統一）。回答は ~/workspace/DMPJ-work/answers/round537.yaml に保存し、reopen〔reveal_until_spells_free_cast〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: キリコ３ 1 / ビダダ魔ン 1、重複なし）。alias 畳み込み0件（キリコ３の alias dmx17-s01 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,531 → 10,533**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,769 → 1,767**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**reveal_until_spells_free_cast は完全解消**。センサス（rejects 1,767件）: pure 1,621件 / multi 128件 / 空 gaps 18件。テスト: 第503弾 cards 7 passed＋第502弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 22 passed、proto 形は第503弾本体 5 passed を含む第503弾本体＋第502弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット504 / ラウンド538 / プロト T1367。次の PR 閾値（converted 10,561件）まで残り28件。
+
+### ラウンド538への申し送り（次候補）
+
+- 未精査 pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「出す」は play_free（召喚したことになる）ではなく move reason: put（第502弾。submit の reason 警告で検出）、(2) text は rejects 行ではなく公式行（by_product）と照合すること、(3) converted.yaml を編集する時は一意な文脈でアンカーすること（第502弾で別カードの同型箇所を誤って触れ、git diff で検出・復旧）。見送り確定候補群（tamaseed_from_mana〔新規エンジン機構が要る〕、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
