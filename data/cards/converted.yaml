@@ -481891,3 +481891,91 @@ cards:
     - dm25ex3-rp2sec03
     - dm25rp2-s02
     - dm25rp2-sec03
+- id: dm35-013
+  name: 黒神龍ギザバッカル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - ドラゴン・ゾンビ
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーがバトルに勝った時、負けたクリーチャーよりパワーが4000以上大きければ、このクリーチャーは相手のシールドを１枚ブレイクする。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    if:
+      cmp:
+      - power_of: self
+      - '>='
+      - sum:
+        - power_of:
+            ref: event.opponent
+        - 4000
+    effect:
+    - op: break
+      count: 1
+  source:
+    official: dm35-013
+    review: pending
+- id: dm35-019
+  name: ぶちかまし・ギザスマッシュ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 'このターン、バトルゾーンにある自分のクリーチャーすべてのパワーは+2000される。
+
+    このターン、自分のクリーチャーがバトルに勝った時、負けたクリーチャーよりパワーが4000以上大きければ、そのクリーチャーは相手のシールドを１枚ブレイクする。'
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: all
+    mod:
+      power: 2000
+    duration: end_of_turn
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    once: false
+    duration: end_of_turn
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - power_of:
+            ref: event.subject
+        - '>='
+        - sum:
+          - power_of:
+              ref: event.opponent
+          - 4000
+      then:
+      - op: break
+        count: 1
+  source:
+    official: dm35-019
+    review: pending

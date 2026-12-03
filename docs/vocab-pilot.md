@@ -8865,3 +8865,28 @@ gap 名 stack_creatures_each_player と partial の注記「そのプレイヤ�
 ### ラウンド533への申し送り（次候補）
 
 - 候補は tamaseed_from_mana（要検証、pure 2件）の残りと、未精査 pure 2件家族からの個別精査。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第499弾: battle_win_power_difference（バトルに勝った時、負けたクリーチャーよりパワーが4000以上大きければ、相手のシールドを1枚ブレイクする、pure 2件全件）— ドリフト（battle_win 誘発＋power_of の event.opponent 参照＋delayed_trigger のターン監視）
+
+本弾の選定に先立ち、申し送りの **tamaseed_from_mana（pure 2件）を検証し、ドリフトでは崩れることを確認した**（見送り）: 「自分のターン中、タマシードを1つ、自分のマナゾーンから実行してもよい」は常在型の実行許可だが、エンジンのマナゾーン実行経路は呪文の mana_cast（面フラグ・対象は呪文のみ、第470弾）とクリーチャーの summon_from_mana 許可だけであり、タマシードの generate に対応するゾーン許可アクションが無い。さらに両件とも「そうしたら、自分の山札の上から1枚を（タップして）マナゾーンに置いてもよい」という追随効果が許可条項に付随しており、許可への効果付随の確立形も無い。新規の許可アクション＋追随効果フックというエンジン機構が要るため本弾では扱わない（dm25ex3-rp4s07 は G-NEO 進化・コスト軽減・NEO 下置きが同居、dmrp21-023 は partial のマッハファイター誘発が重複する不整合も残る）。
+
+battle_win_power_difference は先行弾（第379弾頃・第414弾・第423弾・第458弾）で「勝敗イベントの相手パワーを参照する条件形が未確立」として繰り返し見送られてきたが、その後に確立した部品で覆る:
+
+- バトル勝利の誘発は trigger {when: {event: battle_win, subject: self}}（登録先例多数。第306弾は battle_win＋name_of: event.opponent の組み合わせで完全解消）。
+- 「負けたクリーチャーのパワー」は式のイベント参照 {power_of: {ref: event.opponent}}（基盤 expr-event-ref。battle_win レコードは opponent キーを持つ＝combat.py の battle_win レコード生成）。勝者のパワーは {power_of: self}、呪文版の監視では {power_of: {ref: event.subject}}。
+- 「相手のシールドを1枚ブレイクする」は {op: break, count: 1}（登録済み dm10-092 のサイレントスキル形。player 省略時は相手）。
+- 呪文版の「このターン、自分のクリーチャーがバトルに勝った時」は delayed_trigger {when: {event: battle_win, subject: {owner: you, filter: {types: [creature]}}}, once: false, duration: end_of_turn} のターン監視で受け、条件は効果内の if op で受ける（delayed_trigger op に if 引数は無いが、遅延誘発の解決 env には event レコードが入ることを events.py で確認）。
+
+対象は pure 2件全件: dm35-013 黒神龍ギザバッカル（闇 / コスト7 / パワー9000 / ドラゴン・ゾンビ、proto T1358 型、alias 無し）/ dm35-019 ぶちかまし・ギザスマッシュ（自然 / コスト3 呪文、proto T1359 型、alias 無し。partial の modify はそのまま採用）。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。
+
+センサス（rejects 1,777件）: pure 1,631件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot499.py（parse 照合2〔proto／生 parse〕＋不正形2〔break op の未知引数／delayed_trigger の duration 未知値〕＋実挙動4〔ギザバッカル型: パワー5000に勝つと差ちょうど4000でブレイク／パワー7000に勝っても差2000でブレイクなし、ギザスマッシュ型: +2000込みで差4000になりブレイク／呪文なしの対照では差2000でブレイクなし〕）= 7 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,524 / 1,777）。次の番号: パイロット500 / ラウンド534 / プロト T1360。
+
+### 再変換ラウンド533: battle_win_power_difference（第499弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm35-013 黒神龍ギザバッカル / dm35-019 ぶちかまし・ギザスマッシュ。提出形は tests/test_vocab_pilot499.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round533.yaml に保存し、reopen〔battle_win_power_difference〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（ギザバッカル abilities 1件 / ギザスマッシュ spell 2 op、重複なし）。alias 畳み込み0件（両件とも alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,524 → 10,526**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,777 → 1,775**（対象2行の除去）、canonical 重なり0・漏れ0。**battle_win_power_difference は完全解消**。センサス（rejects 1,775件）: pure 1,629件 / multi 128件 / 空 gaps 18件。テスト: 第499弾 cards 7 passed＋round533 cards 2 passed＋test_data_audit 8 passed ＝ cards 側 17 passed、proto 形は第499弾本体 7 passed を含む第499弾本体＋第498弾本体＋test_vocab_cross＋test_rust_schema_sync で 21 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット500 / ラウンド534 / プロト T1360。
+
+### ラウンド534への申し送り（次候補）
+
+- tamaseed_from_mana は第499弾で検証し、タマシードのマナゾーン実行許可（generate のゾーン許可アクション＋許可への追随効果付随）が無いためドリフトでは崩れることを記録済み。新規エンジン機構として扱う場合は別途設計が要る。未精査 pure 2件家族から個別精査して選ぶ。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

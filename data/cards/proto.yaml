@@ -43537,3 +43537,87 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第498弾の対象型（dm25ex3-rp2s02 六番龍 シックスフォール Par滝）。出た時能力は T1356 と同形（stack_creatures_each_player のドリフト）。超魂X の2能力は partial の choukon: true つき static をそのまま採る。'
+- id: T1358
+  name: 黒神龍ギザバッカル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - ドラゴン・ゾンビ
+  mana: 1
+  text: "ブロッカー\nこのクリーチャーがバトルに勝った時、負けたクリーチャーよりパワーが4000以上大きければ、このクリーチャーは相手のシールドを１枚ブレイクする。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    if:
+      cmp:
+      - power_of: self
+      - '>='
+      - sum:
+        - power_of:
+            ref: event.opponent
+        - 4000
+    effect:
+    - op: break
+      count: 1
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第499弾の対象型（dm35-013 黒神龍ギザバッカル）。battle_win 誘発＋power_of の event.opponent 参照（battle_win_power_difference のドリフト）。'
+- id: T1359
+  name: ぶちかまし・ギザスマッシュ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: "このターン、バトルゾーンにある自分のクリーチャーすべてのパワーは+2000される。\nこのターン、自分のクリーチャーがバトルに勝った時、負けたクリーチャーよりパワーが4000以上大きければ、そのクリーチャーは相手のシールドを１枚ブレイクする。"
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: all
+    mod:
+      power: 2000
+    duration: end_of_turn
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    once: false
+    duration: end_of_turn
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - power_of:
+            ref: event.subject
+        - '>='
+        - sum:
+          - power_of:
+              ref: event.opponent
+          - 4000
+      then:
+      - op: break
+        count: 1
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第499弾の対象型（dm35-019 ぶちかまし・ギザスマッシュ）。ターン監視は delayed_trigger {once: false}＋効果内 if（battle_win_power_difference のドリフト）。'
