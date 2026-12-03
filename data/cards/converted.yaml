@@ -483667,3 +483667,92 @@ cards:
   source:
     official: dmrp13-s02
     review: pending
+- id: dmrp07-007
+  name: メガブースト・チュリス/「ぶっ飛び特攻ッス！」
+  faces:
+  - name: メガブースト・チュリス
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 6
+    power: 6000
+    races:
+    - ビートジョッキー
+    mana: 1
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      affects:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+      mod:
+        grant:
+        - speed_attacker
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: reveal_until
+        filter:
+          races:
+          - ビートジョッキー
+          cost_le: 5
+        count: 1
+        limit: 1
+        as: t
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: t
+            count: 1
+  - name: 「ぶっ飛び特攻ッス！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 2
+    mana: 1
+    spell:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      as: keep
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        exclude:
+          ref: keep
+        count: all
+      to: graveyard
+      reason: discard
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: draw
+        count:
+          turn_count:
+            kind: attack
+            owner: you
+            distinct: true
+  text: 'メガブースト・チュリス： W・ブレイカー
+
+    自分の火のクリーチャーすべてに「スピードアタッカー」を与える。
+
+    このクリーチャーが攻撃する時、自分の山札の上から１枚目を見る。それがコスト５以下のビートジョッキーなら、バトルゾーンに出してもよい。／「ぶっ飛び特攻ッス！」：
+    自分の手札を１枚選び、残りを捨てる。このターンの終わりに、このターン中に攻撃したクリーチャー１体につき１枚、カードを引く。'
+  source:
+    official: dmrp07-007
+    review: pending

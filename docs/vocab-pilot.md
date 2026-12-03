@@ -9267,3 +9267,24 @@ partial の注記は2件とも「[OL] 能力の使用回数を数える／参照
 ### ラウンド551への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 追加ターンの発生は extra_turns の残量では観測できない（実行と同時に消費され、次のターンが始まってしまう）——charge 決定の active 列で観測すること（第516弾）。(2) order_pending は「次に解決する誘発を1つ選ぶ」決定で、空回答では進まない。[0]（先頭）で答えること。(3) バズレンダの追加支払いにはカードの文明のマナが毎回要る——本体支払いでその文明を使い切ると追加支払いが成立しない（第516弾）。見送り確定候補群（過去の申し送り記録分に加え、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第517弾: reveal_top_conditional_put（山札の上から1枚を見て／表向きにし、条件に合えば出す、pure 2件のうち1件）— 新規語彙なし（reveal_until の limit: 1 の確立形）
+
+partial の注記は2件とも「山札の上から1枚を見て／表向きにし、それが条件に合えば出す」部分。精査の結論:
+
+- チュリスは既存語彙の組み合わせで解ける。「山札の上から1枚目を見る。それがコスト5以下のビートジョッキーならバトルゾーンに出してもよい」は、reveal_until の limit: 1（第181弾の docstring にある「山札の上から1枚目を表向きにし、それが多色なら手札に加える」の確立形。limit は公開する合計枚数の上限）＋ hit 束への may play_free で表す。束が空なら may の決定自体出ず、見たカードは山札の上に残る（原文どおり）。「自分の火のクリーチャーすべてにスピードアタッカーを与える」は static の mod grant（登録先例 dm26ex4-030 と同形）。ツインパクト呪文面「自分の手札を1枚選び、残りを捨てる。このターンの終わりに、このターン中に攻撃したクリーチャー1体につき1枚、カードを引く」は choose（as: keep）→ move（zone: hand、exclude {ref: keep}、count: all、to: graveyard、reason: discard）＋ delayed_trigger（turn_end）→ draw（count: {turn_count: {kind: attack, owner: you, distinct: true}}）。「攻撃したクリーチャー1体につき」は体数読み＝ distinct（公式QA 47928、第387弾の docstring に明記）。
+- BOLSHA9 は差し戻し: 「このクリーチャーを[ff04]支払って召喚してもよい。そうしたら、このクリーチャーをバトルゾーンから超次元ゾーンに置く」の [ff04] は第172弾のリサイクル記法（文明2文字＋数字2桁）と同じアイコン表記だが、本件はリサイクルではなく代替コストで、支払額はアイコンの数字だけでは確定できない（第172弾の [ll04] も実額はカード側の recycle.cost 6 で、記法の数字と一致しない）。額を推測で置くのは原文厳密一致に反するため扱わず、代替支払い連動の超次元配置も未検証の形として残す。reveal 部分自体は reveal_until で書ける。
+
+対象: dmrp07-007 メガブースト・チュリス/「ぶっ飛び特攻ッス！」（ツインパクト、proto T1389＋T1390 型、alias 無し）を登録し、dm25ex4-011 BOLSHA9-銅鑼-5 を差し戻す。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。partial の faces は仮置き（cost 1/1）で不正確だったため、公式 faces（by_product rp07.jsonl、クリーチャー面コスト6・パワー6000／呪文面コスト2）で全面構築した。
+
+センサス（rejects 1,745件）: pure 1,599件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot517.py（parse 照合2〔T1389／T1390〕＋JSONスキーマ照合1＋実挙動6〔攻撃時の reveal ヒットでビートジョッキーが出る／ミスでは何も出ず山札の上に残る／付与で召喚ターンに攻撃できる／呪文面で keep 1枚を残し残りを捨てる／ターン終わりに攻撃した2体分引く／攻撃なしでは引かない〕）= 9 passed。注意: move で「残りすべて」を移す時は select に count: all が要る（無いと対象選択の決定が出る）。エンジン変更なし（defs/schema/proto の式追加なし。proto は T1389/T1390 の追加のみ）。converted/rejects は不変（10,555 / 1,745）。次の番号: パイロット518 / ラウンド552 / プロト T1391（ラウンド551の結果は下記）。
+
+### 再変換ラウンド551: reveal_top_conditional_put（第517弾）— 結果（新規登録1件・差し戻し1件）
+
+新規登録1件: dmrp07-007 メガブースト・チュリス/「ぶっ飛び特攻ッス！」。提出形は tests/test_vocab_pilot517_cards.py の FORM（ツインパクト全面構築。公式 faces とのコスト・パワー・text の対応をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round551.yaml に保存し、reopen〔reveal_top_conditional_put〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。差し戻し1件: dm25ex4-011 BOLSHA9-銅鑼-5（[ff04] 代替コストの額が確定できず、代替支払い連動の超次元配置も未検証のため。rejects の行は reopen で外れた分を HEAD の行と完全一致の形で戻し済み）。alias 畳み込み0件・stale クリーンアップ0件。照合: converted **10,555 → 10,556**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,745 → 1,744**（除去された行は dmrp07-007 の1行のみ、git の集合差分で確認）。**reveal_top_conditional_put は残り1件**（BOLSHA9。[ff04] の額が確定できる資料が得られるまで対象外）。センサス（rejects 1,744件）: pure 1,598件 / multi 128件 / 空 gaps 18件。テスト: 第517弾 cards 5 passed＋test_data_audit 8 passed ＝ cards 側 13 passed、proto 側は第517弾本体 9 passed＋関連回帰（第515弾・第516弾本体＋test_file_schemas）24 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット518 / ラウンド552 / プロト T1391。次の PR 閾値（converted 10,561件）まで残り5件。
+
+### ラウンド552への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「山札の上から1枚だけ見て条件で出す」は reveal_until の limit: 1 が確立形（第517弾）。(2) 「残りすべてを移す」move には count: all が要る（第517弾）。(3) partial の faces 骨格は仮置きのことがある——ツインパクトは by_product の faces で公式値を必ず確認すること（第517弾。partial は cost 1/1 で実際は 6/2 だった）。見送り確定候補群（過去の申し送り記録分に加え、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
