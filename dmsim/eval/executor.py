@@ -1,0 +1,201 @@
+"""手順実行器（S4、2026-12-03）: 入口の局面 M に着いた後を「手順どおりに実行したら何割勝てるか」で測る（段2の判定）。
+
+探索の強さは測らない。手順は次の2つ（どちらも選択肢の key で書いた、山札の並びを見ない条件つきの手順）:
+- loop_moves : 証明書の周ごとの選択列（find_loop の結果。compose.replay で再生）
+- win_moves  : ループの後に勝ちまでつなぐ自分の選択列（基準の1局を公平探索で回して記録。record_win_moves）
+実行は自分の決定ごとに、次の手順の種類と key が今の選択肢にあればその手を取る（機械的）。無ければ「分岐が外れた」として
+記録し、そこから公平探索（FAIR）に切り替えて続ける（fallback。探索で勝てたかは別の欄）。山札の並びは一切見ない。
+
+内訳 cause（勝てなかった、または探索に頼った局の理由）:
+  loop_replay  … 証明書のループが再生できない（引きなどで選択肢が変わった）
+  win_step     … 勝ち手順の途中で選択肢が合わない（分岐が外れた）
+  fallback_lost… 外れた後に探索に切り替えたが勝ち切れなかった
+  no_win_moves … 勝ち手順が未記録（ループの後は最初から探索）
+  opp          … 手順どおり最後まで実行したが相手の妨害などで勝てなかった
+"""
+from __future__ import annotations
+
+import random
+from collections import Counter
+
+from ..engine import Engine, scenario
+from ..search import compose as C
+from ..search.origins import auto_origins, origin_key
+from ..search.turn import charge_only_policy, own_turn
+from . import loop_entry as le
+from . import ruler_control as rc
+
+
+def build_start(rules, ls, seed: int, opp_level: int = 0):
+    """入口 M の局面（シードで配り直し、相手の盾にトリガーを置く）。ruler_control.run_one と同じ作り方。"""
+    deck = rc._deck(ls)
+    spec = rc._entry_spec(rc.vary(rules, ls, seed), deck, seed)
+    opp = None
+    if opp_level:
+        from ..search.opponent import resistance
+        opp, odeck = resistance(opp_level)
+        spec["p1"] = dict(spec["p1"], shield=random.Random(seed * 104729 + opp_level).sample(odeck, opp.shields))
+    return scenario.build(rules, spec, first_player=0), deck, opp
+
+
+WINDOW = 8   # 台本の先読み幅（取れない手を飛ばして先の手を取れる範囲）
+
+
+def _core_ids(ls) -> set:
+    return set(le.core_ids(ls))
+
+
+def _core_key(keys, core: set) -> bool:
+    return any(len(k.split(":")) > 1 and k.split(":")[1] in core for k in keys)
+
+
+def _noise(kind: str, keys, core: set) -> bool:
+    """手順に入れない選択: 中核の札に関係しない、チャージ・メインの手（穴埋めの札のチャージ・使用。手札次第で変わる雑音）。"""
+    return kind in ("charge", "main") and bool(keys) and "pass" not in keys and not _core_key(keys, core)
+
+
+def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
+    """入口の局面から起点を自動で取って find_loop を回し、ループ手順 {origin, moves, laps, kind} を返す（無ければ None）。"""
+    eng = le.build(rules, ls, seed)
+    for e0, k in auto_origins(eng)[:8]:
+        if e0 is None:
+            continue
+        r = C.find_loop(e0, k, **{"laps_max": 6, "max_nodes": 2500, "tries": 6, "inner_first": True, **find})
+        if r["kind"] in ("finite", "infinite") and r.get("moves"):
+            return {"origin": k, "moves": r["moves"], "laps": r["laps"], "kind": r["kind"], "inner": bool(r.get("inner"))}
+    return None
+
+
+def _to_origin(e, k: str):
+    e0 = e.clone()
+    while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
+        ks = [o["key"] for o in d["options"]]
+        e0.answer([ks.index("pass") if "pass" in ks else 0])
+    return e0 if d is not None else None
+
+
+def _run_loops(e, cert: dict, laps: int | None):
+    """証明書の周を順に再生。戻り (局面, 回した周, 外れた周 or None)。"""
+    cur, n = e, 0
+    k = cert["origin"]
+    for i, keys in enumerate(cert["moves"][: laps or None]):
+        r = C.replay(cur, k, [tuple(x) if isinstance(x, list) else x for x in keys])
+        if r is None:
+            return cur, n, i
+        cur, n = r[0], n + 1
+        if r[1] == "result":
+            break
+        if i + 1 < len(cert["moves"]) and (cur.advance() is None):
+            break
+    return cur, n, None
+
+
+def record_win_moves(rules, ls, cert: dict, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0) -> list | None:
+    """基準の1局: 入口 M から勝つまで回して、自分の選択（ループの周も含む全部）を [kind, [keys]] の列で記録する。勝てなければ None。
+    ループ部分だけを証明書で別に再生するのは、段1の確認（execute の loop_laps）に使う。"""
+    from ..play_api import play_cheat
+    from .lockcheck import lock_probe
+    e, deck, opp = build_start(rules, ls, seed, opp_level)
+    cur = e
+    at = len(cur.log)
+    # 基準の記録は手順を作る作業（証明書を作るのと同じ）なので、速い探索（CHEAT）で1局回して選択を取る。実行（execute）は山札を見ない
+    res, eng = play_cheat(rules, deck, [], seed, first_player=0, max_turn=max_turn, budget=le.measure_budget(ls, budget),
+                          start=cur.clone(), lock_judge=lock_probe, opp=opp)
+    if (eng.s.result or {}).get("winner") != 0:
+        return None
+    return [[x["kind"], x["keys"]] for x in eng.log[at:] if x["p"] == 0]
+
+
+def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
+            fallback: bool = False) -> dict:
+    """1局の手順実行。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
+    from ..search.game import fair_game
+    e, deck, opp = build_start(rules, ls, seed, opp_level)
+    opp_pol = opp.policy if opp is not None else charge_only_policy
+    if opp is not None:
+        opp.setup(e)
+    out = {"seed": seed, "m": True, "loop_laps": 0, "win": False, "procedural": False, "fallback": False, "win_turn": None, "cause": None, "miss": None}
+    e0 = _to_origin(e.clone(), cert["origin"])
+    if e0 is None:
+        out.update(m=False, cause="loop_replay", miss={"phase": "origin"})
+        return out
+    _, out["loop_laps"], miss = _run_loops(e0, cert, None)   # 証明書のループがこの局面で再生できるか（段1の確認。手順の実行とは別）
+    cur = e
+    if miss is not None:
+        out["loop_miss"] = miss
+    if False:
+        pass
+    elif win_moves is None:
+        out.update(cause="no_win_moves")
+    else:
+        i, core = 0, _core_ids(ls)
+        while True:
+            d = cur.advance()
+            if d is None or cur.s.result:
+                break
+            if d["player"] != 0:
+                cur.answer(opp_pol(cur, d))
+                continue
+            if i >= len(win_moves):
+                out.update(cause="opp" if False else "win_step", miss={"phase": "win", "step": i, "why": "手順の終わり", "kind": d["kind"]})
+                break
+            have = [o["key"] for o in d["options"]]
+            # 手順は厳密な列でなく「順番つきの台本」: 今の選択肢で取れる最初の手を、先の WINDOW 手まで探して取る。
+            # 取れる手が無く、チャージなら穴埋めの札を置く（台本は進めない）。それも無ければ分岐が外れたとして記録する。
+            j = next((j for j in range(i, min(i + WINDOW, len(win_moves)))
+                      if win_moves[j][0] == d["kind"] and all(w in have for w in win_moves[j][1])), None)
+            if j is None:
+                if d["kind"] == "charge":
+                    filler = next((q for q, k in enumerate(have) if k != "pass" and not _core_key([k], core)), have.index("pass") if "pass" in have else 0)
+                    cur.answer([filler])
+                    continue
+                if d["kind"] == "pay_mana":
+                    cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
+                    continue
+                out.update(cause="win_step", miss={"phase": "win", "step": i, "want": win_moves[i] if i < len(win_moves) else None, "have": [d["kind"], have[:8]]})
+                break
+            kind, want = win_moves[j]
+            i = j
+            cur.answer_by_keys(list(want))
+            i += 1
+            if own_turn(cur, 0) > max_turn:
+                break
+    r = cur.s.result or {}
+    if r.get("winner") == 0:
+        out.update(win=True, procedural=out["cause"] is None, win_turn=own_turn(cur, 0, r.get("turn")))
+        return out
+    if out["cause"] is None:
+        out["cause"] = "opp"
+    # 外れた所（または手順の終わり）から公平探索で続ける。手順で勝てたかとは別に、探索で勝てたかを記録する
+    if not r and fallback:
+        res, eng = fair_game(rules, deck, [], seed, 0, max_turn, le.measure_budget(ls, budget), start=cur.clone(), opp=opp)
+        out["fallback"] = True
+        rr = eng.s.result or {}
+        if rr.get("winner") == 0:
+            out.update(win=True, win_turn=own_turn(eng, 0, rr.get("turn")))
+        elif out["cause"] != "opp":
+            out["cause"] = "fallback_lost"
+    return out
+
+
+def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
+                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False) -> dict:
+    """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で最初に勝てた局）から記録する。
+    戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
+    ls = entry_ls or le.load(name)
+    cert = cert or find_certificate(rules, ls)
+    if cert is None:
+        return {"entry": name, "error": "ループが見つからない（証明書なし）", "rate": 0.0}
+    win_moves, ref = None, None
+    for s in ref_seeds:
+        win_moves = record_win_moves(rules, ls, cert, s, max_turn=max_turn, budget=budget, opp_level=opp_level)
+        if win_moves:
+            ref = s
+            break
+    seeds = list(seeds)
+    rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback) for s in seeds]
+    n = len(rows) or 1
+    return {"entry": name, "ref_seed": ref, "win_steps": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
+            "rate": round(sum(r["procedural"] for r in rows) / n, 4), "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
+            "win_turns": dict(sorted(Counter(r["win_turn"] for r in rows if r["win"]).items())),
+            "causes": dict(Counter(r["cause"] for r in rows if r["cause"])), "rows": rows}

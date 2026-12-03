@@ -94,3 +94,13 @@ def new_combos(path=registry.PATH) -> dict:
         elif f:
             new.append(f)
     return {"count": len(new), "families": new, "known": sorted(known)}
+
+
+def combine(entry_reach: float, proc: dict, max_turn: int = 4) -> dict:
+    """最終目標の分解: 通常開幕から max_turn までの3〜4Tキル率 ≒ M到達率 × Mからの勝ち切り率（手順実行器 executor.measure_procedure の結果）。
+    勝ち切りは max_turn（Mに着いてからの自分のターン数ではなく、入口局面の局内のターン）以内に手順どおり勝った割合。"""
+    rows = proc.get("rows") or []
+    n = len(rows) or 1
+    within = sum(1 for r in rows if r.get("procedural") and r.get("win_turn") is not None and r["win_turn"] <= max_turn) / n
+    return {"entry_reach": entry_reach, "finish_rate": round(proc.get("rate", 0.0), 4), "finish_within": round(within, 4),
+            "finish_turns": proc.get("win_turns", {}), "causes": proc.get("causes", {}), "kill_estimate": round(entry_reach * within, 4)}
