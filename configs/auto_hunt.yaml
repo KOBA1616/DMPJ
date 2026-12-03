@@ -9,4 +9,5 @@ search_ratio: 0.5     # mix のとき search にする局の割合
 max_turn: 8           # search の自分のターン数の上限
 budget: 200           # search の1ターンの探索予算
 n_det: 4              # search の決定化数
+macro: true         # 大局観(plan.blend)を公平探索の葉の評価に足す
 regression: true   # 登録簿の証明書を再生して段1が保たれているか確認（新規発見には数えない）

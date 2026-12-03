@@ -1,58 +1,63 @@
-"""大局観(Plan)つきの順位づけが、段階到達率を上げるかの測定。
-天門: 強制3枚(手札)開始・段階目標の鎖を reach_target で順に到達。--plan-w 0 が基準（手で決めた priority のみ）。
-使い方: python tools/eval_macro.py --stages data/eval/stages/tenmon.yaml --deck data/decks/tenmon.yaml --seeds 8 --plan-w 0 30"""
-from __future__ import annotations
-
-import argparse
-import sys
+"""大局観(plan.blend)あり/なしの物差し: 同じシード・同じ相手で公平探索を回し、勝率・勝ちターン・3〜4T勝ち率を出す。
+  python tools/eval_macro.py --deck saga --games 12 [--out logs/macro_eval/saga.json]
+登録済み(経路あり)/未登録のデッキを同じ手順で測る。相手は --opps（既定 knight_dmc, drill_lock）、先手は自分。"""
+import argparse, json, sys, time
 from pathlib import Path
+import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-import yaml  # noqa: E402
-
-from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.search.bestfirst import priority  # noqa: E402
-from dmsim.search.reachsearch import reach_target  # noqa: E402
-from dmsim.engine import Engine  # noqa: E402
-from dmsim.eval.vfeatures import Plan, v_priority  # noqa: E402
-from dmsim.plan.macro import load_stage_file  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from dmsim import load_rules, play_api as PA  # noqa: E402
+from dmsim.engine.core import Engine  # noqa: E402
 
 
-def run(rules, deck, stages, seed, plan_w, width, max_turn, force):
-    e = Engine.new_game(rules, [deck, ["T001"] * 40], seed, first_player=0)
-    for name in force:   # 強制開始: 指定札を山札から手札へ
-        c = next((c for c in e.zlist("deck", 0) if e.s.cards[c].defn == name), None)
-        if c is not None:
-            e._raw_move(c, "hand", controller=0)
-    cur, got = e, 0
-    for k, tg in enumerate(stages):
-        plan = Plan(stages=stages, idx=k)
-        prio = (lambda en, me, w, _p=plan: v_priority(en, me, w, priority, plan=_p, plan_w=plan_w)) if plan_w else None
-        r = reach_target(cur, tg, 0, width=width, max_turn=max_turn, prio=prio)
-        if not r.reached:
-            break
-        cur, got = r.engine, got + 1
-    return got
+def deck(n):
+    return yaml.safe_load((ROOT / "data/decks" / f"{n}.yaml").read_text(encoding="utf-8"))["deck"]
+
+
+def run(rules, d, o, seed, macro, budget, n_det, max_turn):
+    eng = Engine.new_game(rules, [deck(d), deck(o)], seed, 0)
+    vf = PA.macro_value_fn(deck(d)) if macro else None
+    if macro == "learned":   # 大局観 + 学習した汎用 V（順位づけの加点）
+        from dmsim.plan import learned as L
+        m = L.load()
+        vf = L.with_model(vf, m, 1.0, vf.routes) if m else vf
+    pc = PA.PlayConfig(seed=seed, max_turn=max_turn, budget=budget, n_det=n_det, value_fn=vf)
+    r = PA.play_turns(eng, pc, PA.InfoLevel.FAIR).s.result or {}
+    won = r.get("winner") == 0
+    return {"seed": seed, "opp": o, "won": won, "turn": (r["turn"] + 1) // 2 if won else None, "reason": r.get("reason")}
+
+
+def summarize(rows):
+    w = [x for x in rows if x["won"]]
+    n = max(1, len(rows))
+    return {"n": len(rows), "win": len(w) / n, "mean_turn": sum(x["turn"] for x in w) / len(w) if w else None,
+            "kill_le4": sum(1 for x in w if x["turn"] <= 4) / n, "kill_le5": sum(1 for x in w if x["turn"] <= 5) / n}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stages", required=True)
     ap.add_argument("--deck", required=True)
-    ap.add_argument("--seeds", type=int, default=8)
-    ap.add_argument("--plan-w", type=float, nargs="+", default=[0.0, 30.0])
-    ap.add_argument("--width", type=int, default=150)
-    ap.add_argument("--max-turn", type=int, default=14)
-    ap.add_argument("--force", nargs="*", default=["dm16-007", "dmx19-s06", "dm23bd7-022"])
+    ap.add_argument("--opps", default="knight_dmc,drill_lock")
+    ap.add_argument("--games", type=int, default=12, help="相手1デッキあたりの局数")
+    ap.add_argument("--budget", type=int, default=100)
+    ap.add_argument("--n-det", type=int, default=2)
+    ap.add_argument("--max-turn", type=int, default=8)
+    ap.add_argument("--learned", action="store_true", help="学習した汎用 V の腕も測る（data/autofix/value_models/_generic.json）")
+    ap.add_argument("--out")
     a = ap.parse_args(argv)
     rules = load_rules()
-    stages, _ = load_stage_file(a.stages)
-    from dmsim.cards.decks import load_deck
-    deck = load_deck(a.deck)
-    for pw in a.plan_w:
-        res = [run(rules, deck, stages, sd, pw, a.width, a.max_turn, a.force) for sd in range(1, a.seeds + 1)]
-        print(f"plan_w={pw}: 到達段数 {res} 平均 {sum(res)/len(res):.2f} / {len(stages)}", flush=True)
+    res = {"deck": a.deck, "budget": a.budget, "n_det": a.n_det, "max_turn": a.max_turn}
+    t0 = time.time()
+    arms = [("base", False), ("macro", True)] + ([("learned", "learned")] if a.learned else [])
+    for name, macro in arms:
+        rows = [run(rules, a.deck, o, s, macro, a.budget, a.n_det, a.max_turn) for o in a.opps.split(",") for s in range(a.games)]
+        res[name] = {"summary": summarize(rows), "rows": rows}
+    res["seconds"] = round(time.time() - t0)
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({"deck": a.deck, "base": res["base"]["summary"], "macro": res["macro"]["summary"], **({"learned": res["learned"]["summary"]} if "learned" in res else {}), "sec": res["seconds"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
