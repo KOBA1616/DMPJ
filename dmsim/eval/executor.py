@@ -19,6 +19,7 @@ import random
 from collections import Counter
 
 from ..engine import Engine, scenario
+from ..engine.core import IllegalAnswer
 from ..search import compose as C
 from ..search.origins import auto_origins, origin_key
 from ..search.turn import charge_only_policy, own_turn
@@ -160,6 +161,17 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     filler = next((q for q, k in enumerate(have) if k != "pass" and not _core_key([k], core)), have.index("pass") if "pass" in have else 0)
                     cur.answer([filler])
                     continue
+                if d["kind"] == "choose_cards":
+                    # 札を選ぶ手: 台本の札が今は無い時、同じ枚数を「台本の札があればそれ、無ければ先頭から」選ぶ（近似。approx に数える）
+                    q = next((q for q in range(i, min(i + WINDOW, len(win_moves))) if win_moves[q][0] == "choose_cards"), None)
+                    want = win_moves[q][1] if q is not None else []
+                    n = max(d["min"], min(d["max"], len(want) or d["min"]))
+                    order = [x for x, k in enumerate(have) if k in want] + [x for x, k in enumerate(have) if k not in want]
+                    cur.answer(order[:n])
+                    out["approx"] = out.get("approx", 0) + 1
+                    if q is not None:
+                        i = q + 1
+                    continue
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
@@ -169,7 +181,11 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             if j > i:
                 out.setdefault('skipped', []).extend(win_moves[i:j])   # 台本の飛ばした手（その局では取れなかった）
             i = j
-            cur.answer_by_keys(list(want))
+            try:
+                cur.answer_by_keys(list(want))
+            except IllegalAnswer:   # 同じ key の選択肢の数が足りない（重複札の選び方）。取れない手として分岐の外れに数える
+                out.update(cause="win_step", miss={"phase": "win", "step": j, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
+                break
             i += 1
             if own_turn(cur, 0) > max_turn:
                 break
@@ -209,6 +225,7 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
     rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback) for s in seeds]
     n = len(rows) or 1
     return {"entry": name, "ref_seed": ref, "win_steps": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
-            "rate": round(sum(r["procedural"] for r in rows) / n, 4), "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
+            "rate": round(sum(r["procedural"] for r in rows) / n, 4),
+            "rate_exact": round(sum(r["procedural"] and not r.get("approx") for r in rows) / n, 4),   # 札の選び直し（approx）なしで勝った割合 "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
             "win_turns": dict(sorted(Counter(r["win_turn"] for r in rows if r["win"]).items())),
             "causes": dict(Counter(r["cause"] for r in rows if r["cause"])), "rows": rows}
