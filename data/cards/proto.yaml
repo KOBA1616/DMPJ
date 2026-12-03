@@ -45683,3 +45683,94 @@ cards:
   text: 'ニンジャ・K３（相手のクリーチャーが攻撃またはブロックした時、その攻撃中に自分が「ニンジャ」能力を使っていなければ、自分のコスト３以上の、メカまたはシノビのクリーチャーを１体、手札に戻してもよい。そうしたら、この呪文をコストを支払わずに唱える）
 
     カードを１枚引く。'
+- id: T1394
+  name: ルピア炎鬼型
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 3
+  power: 5000
+  races:
+  - ファイアー・バード
+  - デモニオ
+  mana: 1
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      not_reason: summon
+      subject:
+        filter:
+          types:
+          - creature
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  text: プレイヤーが召喚以外の方法でクリーチャーを出す時、その持ち主はかわりにそのクリーチャーを墓地に置く。
+- id: T1395
+  name: ベイビーポンの助型
+  types:
+  - creature
+  civs: []
+  cost: 1
+  power: 6000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - cannot_attack
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      all:
+      - is_turn: opp
+      - cmp:
+        - cost_of: event.subject
+        - '>'
+        - count:
+            zone: mana
+            owner: opp
+      - cmp:
+        - sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                race_has: ジョーカーズ
+          - count:
+              zone: mana
+              owner: you
+              filter:
+                race_has: ジョーカーズ
+        - '>='
+        - 3
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: deck
+      position: bottom
+      reason: put
+    - op: move
+      select:
+        ref: self
+      to: deck
+      position: bottom
+      reason: put
+  text: 'このクリーチャーは攻撃できない。
+
+    相手のターン中に、相手のマナゾーンにあるカードの枚数よりコストが大きい相手のクリーチャーが出る時、バトルゾーンまたはマナゾーンに自分のジョーカーズが合計３枚以上あれば、相手はかわりにそのクリーチャーを山札の下に置き、その後、このクリーチャーを山札の下に置く。'

@@ -9335,3 +9335,24 @@ partial の注記は2件とも「ニンジャ・Kを表す語彙が無い」こ�
 ### ラウンド554への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「その攻撃中に〜能力を使っていなければ」は declare の group で表す（第262弾）。同じ group は異なるカード同士でも共有される（第519弾で実挙動確認）。(2) 「〜してもよい。そうしたら」は may の中の move（as 束縛）＋ if {exists: {ref}} が確立形（dm10-020、第519弾）。(3) deck_bottom_order_owner は過去に複数回「順序の決定者が相手」で見送られた確定候補（cast_opponent_spell と同根）——再提案しない。見送り確定候補群（過去の申し送り記録分に加え、ninja_k の残り dm25ex4-003〔超次元ゾーンからの召喚〕、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第520弾: entering_replacement（出場の置換、pure 2件）— 新規語彙なし（kind: replace の確立形）
+
+partial の注記は2件とも「出場を置換する語彙が無い」こと。第545弾の申し送りでは「出場を置換する機構自体が未実装（登録済みカードに when {to: bz} の replace は実測0件）」とされたが、これは trigger の修飾としての replace を探したための誤認で、**kind: replace（when {event: move, to: bz} + if + instead）は第465弾 PP-「P」で実装・登録済み**だった。本弾はその適用範囲の拡大で、新規語彙・エンジン変更はなし:
+
+- dm25sd1-013 ルピア炎鬼: 「プレイヤーが召喚以外の方法でクリーチャーを出す時、その持ち主はかわりにそのクリーチャーを墓地に置く」。「召喚以外の方法」は when の not_reason: summon（第256弾。play_free は召喚扱い＝reason: summon を持つため対象外で正しい）。subject は filter のみ（両プレイヤー対象。置換の諮問は両プレイヤーに行く）。instead は move {ref: event.subject} → graveyard（reason: put）。proto T1394 型。
+- dm24rp3-012 ベイビーポンの助: **正本 dm26rp3-t001 が既に登録済み**だった（別作業の登録。kind: replace の等価形で、コスト条件は subject フィルタの cost_ge に {sum: [count mana opp, 1]} の式を渡す形、ジョーカーズ合計は sum(count bz, count mana) の if）。本弾では alias 畳み込みとして rejects 行を除去する（新規登録には数えない）。proto T1395 は本カードの文面（dm24rp3-012 版）で同じ形を検証したもの（条件は if の cmp 形で記述。両形式とも等価）。
+
+対象の照合: ルピア炎鬼（正本は自身。alias dm22ex2-047 / dm24ex1-068 は独立 rejects 行なし）とベイビーポンの助（正本 dm26rp3-t001、alias dm24rp3-012 / dm24rp3-sec018 / promoy23-065）とも、登録にあたって real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml を照合済み。**教訓: 選定時の照合は対象 ID だけでなく canon_id（正本 ID）でも行うこと**（本弾は当初 dm24rp3-012 だけを見て正本の登録済みに気づかなかった）。
+
+センサス（rejects 1,741件）: pure 1,595件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot520.py（parse 照合2〔T1394／T1395〕＋JSONスキーマ照合1＋不正形3〔not_reason の未知値／cmp の未知演算子／replace への group〕＋実挙動6〔ルピア型: 自分の出す効果で置換／相手の出す効果でも置換／通常召喚は置換されない（対照）／ベイビーポン型: 条件成立で対象と自身が山札の下／ジョーカーズ不足では置換されない（対照）／コストがマナ枚数以下では置換されない（対照）〕）= 10 passed。エンジン変更なし（proto は T1394/T1395 の追加のみ）。converted/rejects は不変（10,559 / 1,741）。次の番号: パイロット521 / ラウンド555 / プロト T1396（ラウンド554の結果は下記）。
+
+### 再変換ラウンド554: entering_replacement（第520弾）— 結果（新規登録1件・alias 畳み込み1件・家族解消）
+
+新規登録1件: dm25sd1-013 ルピア炎鬼。提出形は tests/test_vocab_pilot520_cards.py の FORM（partial の骨格＋abilities の全面構築。text は公式行と一致）。回答は ~/workspace/DMPJ-work/answers/round554.yaml に保存し、reopen〔entering_replacement〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。source.aliases に [dm22ex2-047, dm24ex1-068] が自動付与されたことを実測確認。alias 畳み込み1件: dm24rp3-012 ベイビーポンの助（正本 dm26rp3-t001 が登録済みのため提出せず畳み込み処理。登録後の rejects に行は残留していないことを実測）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,559 → 10,560**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,741 → 1,739**（除去された行は対象2件のみ、git の集合差分で確認）。**entering_replacement は解消**。センサス（rejects 1,739件）: pure 1,593件 / multi 128件 / 空 gaps 18件。テスト: 第520弾 cards 6 passed＋test_data_audit 8 passed ＝ cards 側 14 passed、proto 側は第520弾本体 10 passed＋関連回帰（第465弾・第256弾本体）21 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット521 / ラウンド555 / プロト T1396。次の PR 閾値（converted 10,561件）まで残り1件。
+
+### ラウンド555への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 出場の置換は kind: replace（第465弾で確立）。「replace が無い」という過去の評価は trigger 修飾の探索に寄った誤認——gap の精査では kind としての有無を先に確認すること（第520弾）。(2) 選定時の ID 照合は canon_id（正本）でも行うこと。正本が登録済みの alias 行は畳み込みで処理する（第520弾）。(3) bz は共有ゾーン——実挙動テストで持ち主を区別する時は Card.controller で絞ること（第520弾で再確認）。見送り確定候補群（過去の申し送り記録分に加え、ninja_k の残り dm25ex4-003〔超次元ゾーンからの召喚〕、reveal_top_conditional_put の残り dm25ex4-011〔[ff04] 代替コスト〕、bazurenda_use_count の残り dmex19-s10〔[OL] 使用時の誘発〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

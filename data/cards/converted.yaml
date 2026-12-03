@@ -483968,3 +483968,39 @@ cards:
   source:
     official: dm25ex1-026
     review: pending
+- id: dm25sd1-013
+  name: ルピア炎鬼
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 3
+  power: 5000
+  races:
+  - ファイアー・バード
+  - デモニオ
+  mana: 1
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      not_reason: summon
+      subject:
+        filter:
+          types:
+          - creature
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  text: プレイヤーが召喚以外の方法でクリーチャーを出す時、その持ち主はかわりにそのクリーチャーを墓地に置く。
+  source:
+    official: dm25sd1-013
+    review: pending
+    aliases:
+    - dm22ex2-047
+    - dm24ex1-068
