@@ -9,3 +9,8 @@
 | slow 化 | 60秒以上かかる15ファイル29件(test_verify, test_pipeline, test_trigger_loops, test_zone_graph, test_known_loops ほか) | 29件 | 通常実行では除外(`-m "slow or not slow"` で全部走らせる)。ワーカー異常終了の原因 |
 | 残す | test_rules(総合ルール), test_layers, test_known_loops, test_registry/submit, test_rust_*, 語彙パイロットのうちエンジンを動かすもの(約400ファイル) | - | ルール・層の向き・既知ループ・Rust一致の回帰 |
 | 未着手 | 窓口整理(#629)・汎用化(#630)が触る test_layers.py 等 | - | 衝突回避で触らない |
+
+## 追記: 役割で見た除外
+- 削除: tests/test_tenmon_loopspec.py(天門は開発中止)
+- 保持(判断待ち): `*_v1` 入口を使うテスト(test_chosen_loops 等)。旧定義だが #630 の旧入口移行が済むまで触らない
+- 外部AI連携・Actions 関連のテストは残っていないことを確認
