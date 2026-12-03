@@ -14,3 +14,7 @@
 - 削除: tests/test_tenmon_loopspec.py(天門は開発中止)
 - 保持(判断待ち): `*_v1` 入口を使うテスト(test_chosen_loops 等)。旧定義だが #630 の旧入口移行が済むまで触らない
 - 外部AI連携・Actions 関連のテストは残っていないことを確認
+
+## 追記2: 天門の削除(koba 許可 2026-12-04)
+削除: tests/test_evalstarts.py(天門専用)、tools/tenmon_walk.py・build_tenmon_loopspec.py、data/loops/tenmon_initial.json、data/eval/stages/tenmon*.yaml、data/decks/tenmon*.yaml・mix_tenmon_saga.yaml、known_combos の tenmon 登録、combo_hunt2/3 の天門対照。
+混在テスト(autofix・leaf_parts・trigger_index・stagegen・macro_planner・bestfirst)は天門の部分だけ除いた。

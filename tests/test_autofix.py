@@ -120,7 +120,6 @@ def test_cards_stage_tries_prep_bonus_and_default_need():
     from dmsim.autofix.batch import default_need
     c = {x["id"]: x for x in yaml.safe_load(open("data/known_combos/combos.yaml", encoding="utf-8"))["combos"]}
     assert set(default_need(c["saga"])) == {"dm22ex2-021", "dmrp03-s03", "dm22ex1-007"}
-    assert len(default_need(c["tenmon"])) >= 5                    # leaf_parts が無いコンボは core 全部
 
     def m(k):
         n = 20
@@ -209,8 +208,6 @@ def test_deck_fix_resolve_setup():
     r = load_rules()
     sp, o = deck_fix.resolve_setup(r, {"combo": "saga", "deck_setup": "tests/saga_prep_setup.yaml"})
     assert o == "tests/saga_prep_setup.yaml" and "p0" in sp
-    sp, o = deck_fix.resolve_setup(r, {"combo": "tenmon"})
-    assert o == "LoopSpec自動" and "deck_exact" not in sp
     assert deck_fix.resolve_setup(r, {"combo": "nonexistent_combo"}) == (None, "冷たい開幕")
 
 
