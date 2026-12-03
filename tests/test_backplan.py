@@ -1,5 +1,5 @@
 import yaml
-from dmsim.plan import backplan as B
+from dmsim.discovery import backplan as B
 
 
 def test_goal_sources_without_registry():

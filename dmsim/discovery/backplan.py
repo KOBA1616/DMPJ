@@ -12,7 +12,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass, field
 
-from ..discovery import entryroute as ER
+from . import entryroute as ER
 
 
 @dataclass
