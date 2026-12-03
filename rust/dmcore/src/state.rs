@@ -69,6 +69,7 @@ pub struct GameState {
     pub deck_emptied: Vec<i64>,
     pub declares: Map<String, Value>,
     pub delayed: Vec<Value>,
+    pub enter_limits: Vec<Value>,
     pub ev_seq: i64,
     pub extra_turn: bool,
     pub extra_turns: Vec<i64>,

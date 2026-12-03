@@ -142,6 +142,7 @@ class GameState:
     delayed: list[dict] = field(default_factory=list)      # 遅延誘発型能力（603.6）
     untap_caps: list[dict] = field(default_factory=list)   # 次のターン開始時のアンタップ上限（第227弾: {player, zone, count}。消費されるまで残る）
     action_limits: list[dict] = field(default_factory=list)   # 攻撃/ブロック回数の制限（第254弾: {player, attack, block, caster, created, until}。期限は st_start で落とす）
+    enter_limits: list[dict] = field(default_factory=list)   # クリーチャー出場体数の制限の保留（第453弾: {player, count, caster, created, applies_turn, until}。applies_turn は効くターン〔次の相手のターン〕、期限は st_start で落とす）
     step_mods: list[dict] = field(default_factory=list)    # ターン構造の変更（ステップを飛ばす・追加する）
     tasks: list[dict] = field(default_factory=list)        # 実行中の処理のスタック
     waiting: dict | None = None                            # 決定待ちの Decision（純データ）

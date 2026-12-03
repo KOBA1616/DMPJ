@@ -27,13 +27,13 @@ EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "
           "use_s_trigger", "battle_end", "trigger", "janken"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
 ABILITY_KEYS = {"kind", "when", "if", "effect", "instead", "optional", "affects", "mod", "zone", "keyword", "cost", "id",
-                "once_per_turn", "first_time", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "group"}
+                "once_per_turn", "first_time", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "enter_limit", "group"}
 REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "break",
            "draw", "battle", "sba", "resolve", "evolve", "seal"}
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
 VIAS = {"revolution_change", "generate", "d_d_d", "rinne"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」など）
 DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end"}
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "gain", "require", "add_of", "add_races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures"}
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "gain", "require", "add_of", "add_races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost"}
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -742,6 +742,15 @@ class Checker:
                     raise DefError(f"{where}: sac_reduce dict must be {{amount: int, for: filter}} or {{amount: int, cost_min: int}}")
             elif not isinstance(sr, int) or isinstance(sr, bool):
                 raise DefError(f"{where}: sac_reduce must be an int or a dict {{amount, for}} / {{amount, cost_min}}")
+        if "gachinko_cost" in m:   # ガチンコ・ジャッジ中に自分が見せるカードのコスト加算（第454弾）: 特性のコスト自体は変えず、ジャッジの比較（op_gachinko）でのみ効く。int 形は見せるカードすべて、dict 形は filter に合うカードだけ
+            gc = m["gachinko_cost"]
+            if isinstance(gc, dict):
+                if set(gc) - {"amount", "filter"} or not isinstance(gc.get("amount"), int) or isinstance(gc.get("amount"), bool) or gc.get("amount", 0) < 0:
+                    raise DefError(f"{where}: gachinko_cost dict needs amount (int >= 0) and optional filter")
+                if "filter" in gc:
+                    self.filter(gc["filter"], where + ".gachinko_cost.filter")
+            elif not isinstance(gc, int) or isinstance(gc, bool) or gc < 0:
+                raise DefError(f"{where}: gachinko_cost must be an int >= 0 or {{amount: int >= 0, filter?: filter}}")
         if "no_leave" in m:
             nl = m["no_leave"]
             if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"except_destroy", "by_opp", "except_battle", "by_opp_spell"}
@@ -1060,6 +1069,14 @@ class Checker:
                     or not isinstance(cl.get("count"), int) or isinstance(cl.get("count"), bool) \
                     or cl["count"] < 0:
                 raise DefError(f"{where}: cast_limit needs {{count: int}}")
+        if "enter_limit" in ab:   # クリーチャー出場回数の制限（第452弾）: この常在型がある間、相手は自身のターンに count 体までしかクリーチャーをバトルゾーンに出せない
+            if kind != "static":
+                raise DefError(f"{where}: enter_limit is only for static")
+            el = ab["enter_limit"]
+            if not isinstance(el, dict) or set(el) - {"count"} \
+                    or not isinstance(el.get("count"), int) or isinstance(el.get("count"), bool) \
+                    or el["count"] < 0:
+                raise DefError(f"{where}: enter_limit needs {{count: int}}")
         if "untap_limit" in ab:   # アンタップ制限（第227弾）: 相手のターン開始時に、そのゾーンのアンタップを count 枚までに制限する常在型
             if kind != "static":
                 raise DefError(f"{where}: untap_limit is only for static")

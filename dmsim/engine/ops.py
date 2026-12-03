@@ -584,6 +584,25 @@ def op_action_limit(eng, t, op, env):
     return None
 
 
+@op("enter_limit", player="player?", count="int", until="str")
+def op_enter_limit(eng, t, op, env):
+    """クリーチャー出場体数の制限の保留（第453弾）: player は次の自分のターンに
+    count 体までしかクリーチャーをバトルゾーンに出せない。保留として
+    s.enter_limits に積み、期限（until: opp_next_turn = 次の相手のターン）は
+    st_start で落とす。読み取りと執行は第452弾の常在型 enter_limit と同じ
+    turn.py の _enter_limit / _play_options（効果による出場は止めず、出た分は
+    entered:{p} で数える）。
+    効くターンは applies_turn に固定する: 解決したのが制限される側のターン中
+    なら、そのターンは「次の」ではないので次の次の相手のターンに効く。"""
+    p = eng._rel(op.get("player", "opp"), env)
+    created = eng.s.turn
+    applies = created + 1 if eng.s.active != p else created + 2
+    eng.s.enter_limits.append({"player": p, "count": op["count"],
+                               "caster": env["you"], "created": created,
+                               "applies_turn": applies, "until": op["until"]})
+    return None
+
+
 @op("untap_limit", player="player?", zone="str", count="int")
 def op_untap_limit(eng, t, op, env):
     """アンタップ制限（第227弾）: player の次のターン開始時に、そのゾーンのカードは
@@ -1020,6 +1039,35 @@ def op_reveal_until(eng, t, op, env):
     return None
 
 
+def _gachinko_bonus(eng, player: int, cid: int) -> int:
+    """ガチンコ・ジャッジ中に player が見せるカード cid へのコスト加算（第454弾）。
+    player のバトルゾーンの常在型 mod.gachinko_cost の合計。int 形は見せる
+    カードすべてに、dict 形は filter に合うカードだけに効く。特性のコスト
+    自体は変えず、ジャッジの比較（op_gachinko）でのみ読む。各プレイヤーの
+    加算は、そのプレイヤー自身の常在型からだけ来る（相手の見せるカードには
+    効かない）。"""
+    s = eng.s
+    total = 0
+    for src in list(s.zones["bz"][player]):
+        if s.cards[src].top_of >= 0:
+            continue
+        for _, ab in eng.abilities(src, "static"):
+            mod = ab.get("mod") or {}
+            if "gachinko_cost" not in mod:
+                continue
+            env = {"you": player, "self": s.ref(src)}
+            if "if" in ab and not eng._static_cond(ab["if"], env):
+                continue
+            gc = mod["gachinko_cost"]
+            if isinstance(gc, dict):
+                if "filter" in gc and not eng.filter_match(cid, gc["filter"], env=env):
+                    continue
+                total += gc["amount"]
+            else:
+                total += gc
+    return total
+
+
 @op("gachinko", times="expr?", until_lose="bool?", stoppable="bool?", by="str?", mine_as="str?", **{"as": "str?"})
 def op_gachinko(eng, t, op, env):
     """ガチンコ・ジャッジ: 各プレイヤーは自身の山札の上から1枚を見せ、それを一番下に置く。
@@ -1055,7 +1103,11 @@ def op_gachinko(eng, t, op, env):
         a, b = mine[0], theirs[0]
         eng.note_public("reveal", a)
         eng.note_public("reveal", b)
-        win = (eng.chars_ro(a)[key] or 0) >= (eng.chars_ro(b)[key] or 0)
+        if key == "cost":   # 第454弾: ガチンコ・ジャッジ中のコスト加算（mod.gachinko_cost）はこの比較でのみ効く
+            win = (eng.chars_ro(a)[key] or 0) + _gachinko_bonus(eng, me, a) \
+                >= (eng.chars_ro(b)[key] or 0) + _gachinko_bonus(eng, opp, b)
+        else:
+            win = (eng.chars_ro(a)[key] or 0) >= (eng.chars_ro(b)[key] or 0)
         if "mine_as" in op:
             st["held"] = a
         else:
