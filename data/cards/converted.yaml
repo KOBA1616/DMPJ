@@ -485190,6 +485190,77 @@ cards:
     - dmrp19-a17
     - dmrp19-b17
 
+- id: dm25ex2-009
+  name: ドンドド・ドラ息子
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: '自分の手札にある火のジョーカーズ・クリーチャーすべてに「J･O･E ２」を与える。 (「J･O･E ２」を持つクリーチャーを、コストを２少なくして召喚してもよい。こうして出したら、このターンの終わりに、それを自分の山札の下に置く。そうしたら、カードを１枚引く)
+
+    このクリーチャーが出た時、自分の山札の上から４枚を表向きにする。その中からジョーカーズ・カードを１枚、自分の手札に加えてもよい。その後、残りを好きな順序で山札の下に置く。'
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - fire
+        race_has: ジョーカーズ
+    mod:
+      opt_reduce:
+        amount: 2
+        then: deck_bottom_draw
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: pile
+          filter:
+            race_has: ジョーカーズ
+          count: 1
+        as: a
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: hand
+        reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+  source:
+    official: dm25ex2-009
+    review: pending
+    aliases:
+    - dmex02-036
+    - dmex08-084
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

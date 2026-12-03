@@ -9568,3 +9568,27 @@ parse＋JSON スキーマ照合 ／ pattern の検証（未知の定型名で De
 ### 再変換ラウンド564: evolve_from_hand_onto_self（第530弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm22bd2-003 エヴォ・ルピア。提出形は tests/test_vocab_pilot530_cards.py の FORM_LUPIA。回答は ~/workspace/DMPJ-work/answers/round564.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込みは rejects 行の除去としては0件（除去された行は対象1件のみ）だが、source.aliases への自動付与は4件（dm22ex1-cho18 / dmbd15-008 / dmrp19-a17 / dmrp19-b17）。差し戻し0件・stale クリーンアップ0件。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数1で重複なし）。照合: converted **10,577 → 10,578** / rejects **1,722 → 1,721**。**evolve_from_hand_onto_self は解消**。センサス（rejects 1,721件）: pure 1,575件 / multi 128件 / 空 gaps 18件。テスト: 第530弾 cards 3 passed＋test_data_audit 8 passed ＝ cards 側 11 passed、proto 側は第530弾本体 3 passed（第529弾の関連回帰 48 passed を同機構の根拠として併記）。エンジン変更なし。次の番号: パイロット531 / ラウンド565 / プロト T1415。次の PR 閾値（converted 10,613件）まで残り35件。
+
+## 第531弾 j_o_e（J・O・E の付与形）
+
+対象家族: j_o_e（pure 2件）。dm25ex2-009 ドンドド・ドラ息子（火・コスト4・パワー2000、ジョーカーズ。partial あり）と promoy16-090 ドッカン！ ゴートッQ（火・コスト7・パワー8000、ジョーカーズ。partial あり）。
+
+### 設計
+
+- 自身の J・O・E は確立形がある: static {affects: self, zone: hand, mod: {opt_reduce: {amount: 2, then: deck_bottom_draw}}}（dmex02-037 等多数）。第528弾で pattern: joe の判定もこの形を見ている。
+- 本弾の新規点は付与形: 「自分の手札にある火のジョーカーズ・クリーチャーすべてに『J・O・E ２』を与える」は static {affects: {zone: hand, owner: you, filter: {types: [creature], civs: [fire], race_has: ジョーカーズ}}, mod: {opt_reduce: {amount: 2, then: deck_bottom_draw}}}。chars 集約（core.py）は affects 経由の mod も対象カードの特性値に合算し、opt_reduce もその1つ（第525弾の sac_reduce 付与と同型）なので、**エンジン変更なし**で付与が効くはずという設計を実挙動で検証した。
+- ドラ息子の CIP「山札の上から4枚を表向きにし、ジョーカーズを1枚手札に加えてもよく、残りを好きな順序で山札の下に置く」は dm23ex2-cho038 の確立形（choose {zone: deck, from_top: 4, look: true, count: all} as: pile → may（choose {ref: pile, filter} → move to: hand）→ move {ref: pile, count: all} to: deck, reason: put）。
+- promoy16-090 は dmex02-037 ドッカン！ ゴートッＱ の同名別刷り（能力・コスト・パワー同一。by_product の文明は火だが、同製品の promoy16-030 も火表記で dmex02-037（無色）の alias に畳み込まれている先例に従う）。新規登録ではなく alias 畳み込みとして処理する。
+
+### プロト（T1415–T1416）
+
+- T1415 ドンドド・ドラ息子型（dm25ex2-009 の写し）: 上記の付与 static＋CIP 誘発。
+- T1416 ゴートッＱ型（promoy16-090 の写し）: 自身 J・O・E 2＋スピードアタッカー＋W・ブレイカー＋攻撃時に相手のブロッカーを破壊。
+
+### テスト（tests/test_vocab_pilot531.py、6件）
+
+parse（付与 static の affects/filter/mod と CIP の op 列、T1416 の自身 J・O・E）／ chars 検証: 付与者が場にいると手札の T519（火・ジョーカーズ・素の試験獣）の opt_reduce に {amount: 2, then: deck_bottom_draw} が入り、対象外の T001 には入らない。付与者がいなければ入らず、T1416 の自身 J・O・E は単独で効く ／ 実挙動: 付与された T519（コスト3）がマナ1枚で召喚でき（軽減2）、ターン終わりに山札の一番下へ置かれて1ドロー ／ CIP: 山札がすべてジョーカーズ（filler=T1416）のとき1枚が手札に加わり、ジョーカーズが無い山札では何も加わらず4枚とも山札へ戻る。
+
+### 再変換ラウンド565: j_o_e（第531弾）— 結果（新規登録1件・alias畳み込み1件・家族解消）
+
+新規登録1件: dm25ex2-009 ドンドド・ドラ息子。提出形は tests/test_vocab_pilot531_cards.py の FORM_DONDO。回答は ~/workspace/DMPJ-work/answers/round565.yaml に保存し、submit は直列1回で合格・警告なし。alias 2件（dmex02-036 / dmex08-084）は partial の source.aliases から自動付与。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数2で重複なし）。alias 畳み込み1件: promoy16-090 ドッカン！ ゴートッQ は dmex02-037 の同名別刷りのため、converted.yaml の source.aliases に手作業で追加し rejects 行を除去した（promoy16-030 の先例どおり。by_product の文明表記は火だが本体は無色登録で、別刷りの畳み込みは製品内の先例に従う）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,578 → 10,579**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,721 → 1,719**（除去された行は対象2件のみ）。**j_o_e は解消**。センサス（rejects 1,719件）: pure 1,573件 / multi 128件 / 空 gaps 18件。テスト: 第531弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第531弾本体 6 passed＋関連回帰（第528弾 pattern・第13弾 opt_reduce・test_cost・rust_schema_sync・file_schemas＝30 passed。混在させない別 invocation）。エンジン変更なし。次の番号: パイロット532 / ラウンド566 / プロト T1417。次の PR 閾値（converted 10,613件）まで残り34件。
