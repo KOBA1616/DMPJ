@@ -54,7 +54,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         from dmsim.search import resolution as R
         board["graveyard"] = R.canonical_graveyard(board["graveyard"], {k for k, v in Counter(board["graveyard"]).items() if v == 1}, fold,
                                                    lambda k: tuple(rules.cards[k].types), lambda k: R.effect_signature(rules.cards[k]))
-    entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, **board)
+    entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)
     ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
     given = cand.get("origin")
     eng = LE.build(rules, ls, seed)
@@ -100,7 +100,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         board = _zones(mb.spec)
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "board": board}
         rep["tests"] = mb.tests
-        entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, **board)
+        entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)
         ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
         e1 = LE.build(rules, ls, seed)
         # 縮約後の盤面でも同じ起点から求め直す（auto_origins の鍵は盤面ごとに変わるので、起点キーで選択点まで進めて取る）。

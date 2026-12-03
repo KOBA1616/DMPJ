@@ -1,0 +1,163 @@
+"""発見の自動実行（Claude なしで回る本体、2026-12-03）: 対戦 → 対戦ログ監視 → run_candidate → 結果の記録 を人手なしで流す。
+
+札の ID は書かない。デッキ・対局数・予算は設定（configs/auto_hunt.yaml）で渡す。入口は `python tools/auto_hunt.py`。
+Claude の定期実行も、cron など Claude 無しの実行も、同じこの1コマンドを呼ぶだけ（切り替えは呼び出し側の差だけ）。
+記録: data/discovery/hunt_runs.jsonl（1局1行、追記）と data/discovery/hunt_latest.json（直近の実行の要約）。
+"""
+from __future__ import annotations
+
+import json
+import random
+import subprocess
+import time
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+from ..base import registry
+from . import logwatch as LW
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "data" / "discovery"
+DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
+            "regression": True, "policy": "mix", "search_ratio": 0.5, "max_turn": 8, "budget": 200, "n_det": 4}
+
+
+def load_config(path, **over) -> dict:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    cfg = {**DEFAULTS, **raw, **{k: v for k, v in over.items() if v is not None}}
+    if cfg["seed"] == "date":   # 毎日違う対局にする（同じ日・同じ設定なら再現できる）
+        cfg["seed"] = int(time.strftime("%Y%m%d"))
+    if cfg["decks"] == "auto":  # data/decks の 40枚デッキを全部（追加すれば自動で入る）
+        cfg["decks"] = discover_decks()
+    return cfg
+
+
+def discover_decks(root: Path = REPO) -> list[str]:
+    out = []
+    for p in sorted([*(root / "data/decks").glob("*.yaml"), *(root / "data/decks/auto").glob("*.yaml")]):
+        if p.stem.startswith("lw-"):
+            continue   # 監視役が候補ごとに書く入口用デッキは対局の対象にしない
+        try:
+            load_deck(str(p))
+            out.append(str(p.relative_to(root)))
+        except Exception:
+            continue   # 40枚のデッキ形式でないもの（基盤選びの設定など）は除く
+    return out
+
+
+def load_deck(ref: str, root: Path = REPO) -> list[str]:
+    p = Path(ref) if Path(ref).is_absolute() else root / ref
+    d = yaml.safe_load(p.read_text(encoding="utf-8"))["deck"]
+    if len(d) != 40:
+        raise ValueError(f"{ref}: 40枚ではない ({len(d)})")
+    return list(d)
+
+
+def random_policy(rng: random.Random):
+    def pick(e, d):
+        n = len(d["options"])
+        k = min(max(d["min"], 0), n) if d["min"] == d.get("max", d["min"]) else rng.randint(d["min"], min(d.get("max", n), n))
+        return rng.sample(range(n), k)
+    return pick
+
+
+def _head() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    except Exception:
+        return ""
+
+
+def pick_policy(cfg: dict, seed: int) -> str:
+    """この局の方策。random=完全ランダム / search=公平探索（play_api）/ mix=局ごとに search_ratio の確率で search。"""
+    if cfg["policy"] != "mix":
+        return cfg["policy"]
+    return "search" if random.Random(seed * 31 + 7).random() < cfg["search_ratio"] else "random"
+
+
+def play_game_watched(rules, deck, opp, seed: int, policy: str, w: LW.GameWatcher, cfg: dict) -> dict | None:
+    """方策を閉じ込める1か所（差し替え口）。戻り: 終局の result。"""
+    from ..engine.core import Engine
+    eng = Engine.new_game(rules, [deck, opp], seed, 0)
+    if policy == "random":
+        rng = random.Random(seed)
+        return LW.play_watched(rules, eng, [random_policy(rng)] * 2, w, cfg["max_decisions"])
+    from .. import play_api as PA
+    pc = PA.PlayConfig(seed=seed, max_turn=cfg["max_turn"], budget=cfg["budget"], n_det=cfg["n_det"])
+    end = PA.play_turns(eng, pc, PA.InfoLevel.FAIR, on_turn=lambda e, ot, n: w.observe(e) or False)
+    return end.s.result
+
+
+def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry.PATH, run=None) -> dict:
+    policy = pick_policy(cfg, seed)
+    w = LW.GameWatcher()
+    res = play_game_watched(rules, deck, opp, seed, policy, w, cfg)
+    if run is None:
+        from .pipeline import run_candidate as run
+    base = run
+    run = lambda r, c, **k: base(r, {**c, "deck": list(deck)}, **k)   # 盤面の札は対局のデッキから配る（中核4枚ずつのデッキでは足りない）
+    out = LW.watch_game(rules, w, res, run=run, tail=cfg["tail"], path=path, seen=seen)
+    for r in out["reports"]:   # 回帰が無かった候補の入口・デッキは残さない（候補ごとに書かれるため溜まる）
+        if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-"):
+            for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
+                f.unlink(missing_ok=True)
+    return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
+            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
+            "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
+
+
+def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
+    """登録簿の証明書つきの入口を再生し、段1（ループ成立）が今のエンジンでも保たれているか確かめる。新規発見には数えない。
+    戻り: {id: {ok, laps, detail}}。証明書の無い項目は {skipped: "no_certificate"}。"""
+    from ..base.loopspec import LoopSpec
+    from ..eval import verify as V
+    out = {}
+    for e in registry.load(path)["entries"]:
+        cert, entry = e.get("certificate"), e.get("entry")
+        if not (cert and entry):
+            out[e["id"]] = {"skipped": "no_certificate"}
+            continue
+        try:
+            ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
+            m: dict = {}
+            ok = V._check_cert(rules, ls, cert, m)
+            out[e["id"]] = {"ok": bool(ok), "detail": m["stage1_cert"]["detail"][:40]}
+        except Exception as ex:   # 1件の失敗で止めない
+            out[e["id"]] = {"ok": False, "detail": f"{type(ex).__name__}: {ex}"}
+    return out
+
+
+def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
+    """設定の全デッキを予算内で回し、記録を書く。戻り: 要約。"""
+    t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
+    regression = regression_check(rules, path) if cfg.get("regression") else {}
+    rows, games = [], 0
+    for ref in cfg["decks"]:
+        deck = load_deck(ref)
+        for i in range(cfg["games_per_deck"]):
+            if clock() - t0 > cfg["seconds"]:
+                break
+            seed = cfg["seed"] * 100003 + i
+            try:
+                g = play_one(rules, deck, deck, seed, seen=seen, cfg=cfg, path=path, run=run)
+            except Exception as ex:   # 1局の失敗で全体を止めない（記録して続ける）
+                g = {"seed": seed, "error": f"{type(ex).__name__}: {ex}"}
+            g["deck"] = ref
+            rows.append(g)
+            games += 1
+            stages.update(g.get("stages", {}))
+            skipped.update(g.get("skipped", []))
+            log(f"{ref} seed={seed} {g.get('result')} {g.get('stages') or g.get('error', '')}")
+    summary = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "head": _head(), "games": games, "errors": sum("error" in r for r in rows),
+               "regression": regression, "regression_failed": [k for k, v in regression.items() if v.get("ok") is False],
+               "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
+               "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
+               "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "hunt_runs.jsonl").open("a", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps({"head": summary["head"], "time": summary["time"], **r}, ensure_ascii=False) + "\n")
+    (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    return summary
