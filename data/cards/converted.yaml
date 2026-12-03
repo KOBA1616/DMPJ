@@ -482936,3 +482936,65 @@ cards:
   source:
     official: dm25ex2-043
     review: pending
+- id: dm28-021
+  name: フォース・オペレーション
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: 'S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)
+
+    バトルゾーンにある自分の、「シールド・フォース」能力を持つクリーチャー１体につき１枚、カードを引く。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: draw
+    count:
+      count:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          sforce: true
+  source:
+    official: dm28-021
+    review: pending
+- id: dm30-025
+  name: フォース・リローデッド
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: 'S・トリガー
+
+    バトルゾーンにある自分の、「シールド・フォース」を持つクリーチャーを１体、自分の手札に戻す。その後、そのクリーチャーをバトルゾーンに出してもよい。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        sforce: true
+      count: 1
+    to: hand
+    reason: return
+    as: back
+  - op: may
+    body:
+    - op: move
+      select:
+        ref: back
+      to: bz
+      reason: put
+  source:
+    official: dm30-025
+    review: pending

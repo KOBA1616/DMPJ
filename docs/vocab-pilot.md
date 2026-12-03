@@ -9096,3 +9096,25 @@ gap 名 extremal_cost_selection と partial の注記「コストが一番大き
 ### ラウンド543への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) バトルゾーンは共有ゾーン（zlist は両プレイヤー共通のリストを返す）ため、実挙動テストで持ち主を区別する時は Card.owner で絞ること（第508弾で _bz_defns を導入）、(2) ツインパクトの play キーは play:<id>:<面番号>、(3) extremal は power 版（第162弾）に cost 版（max_cost / min_cost）を本弾で追加済み——「コストが一番大きい／小さい」で止まっている他家族の精査ではまず extremal を疑うこと。本バッチで評価して見送った候補: cast_opponent_spell（相手が残りの順序を決める点が deck_bottom_order_owner と同根）、reveal_hand（dmex12-dr6 の常在型の公開状態は別機構でファミリーが均一に解けない）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment〔攻撃時の支払い要求は新規機構〕、win_condition〔2件が均一でない: ジョニーの条件勝利とスペルビアの勝敗変更〕、name_restriction〔同名参照＋期限つき deny は新規機構〕、source_restriction〔発生源で絞る deny は未対応〕、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第509弾: shield_force_filter（「シールド・フォース」能力を持つクリーチャーを filter で絞る、pure 2件全件）— filter キー sforce の追加（defs/schema/エンジン/Rust）
+
+gap 名 shield_force_filter と partial の注記「シールド・フォースを filter で絞る語彙が無い」は、filter に定義ベースの述語（partner〔第260弾〕等）はあったがシールド・フォース用が無かったため、小拡張で解消した:
+
+- filter キー sforce（真偽）を追加: defs.py FILTER_KEYS に追加＋bool 検証、schema.py は FILTER_KEYS から filter プロパティを生成するため再生成のみ（差分は sforce の3箇所）、selectors.py filter_match は「定義に sforce_link の誘発か sforce 印の能力があるか」で判定する（紐付けの有無ではない。原文は能力を持つこと自体を数える）、Rust の filter_ok にも同じ判定を追加（hyper / exlife と同型の同期。Rust の再ビルドはこの環境では行わないため、実挙動の検証は Python 経路）。
+- フォース・オペレーションの「１体につき１枚、カードを引く」は draw の count に {count: {zone: bz, owner: you, filter: {types: [creature], sforce: true}}} を渡す確立形（dm22rp2x-tf6 の count 式先例）。
+- フォース・リローデッドの「手札に戻す。その後、そのクリーチャーをバトルゾーンに出してもよい」は move {to: hand, reason: return, as: back} → may [move {select: {ref: back}, to: bz, reason: put}]（「出す」は move reason: put。第502弾の教訓）。
+
+対象は pure 2件全件: dm28-021 フォース・オペレーション（水 / コスト3 呪文、proto T1377 型、alias 無し）/ dm30-025 フォース・リローデッド（水 / コスト1 呪文、proto T1378 型、alias 無し）。対象とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。text は公式行（by_product）に一致。
+
+センサス（rejects 1,757件）: pure 1,611件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot509.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形2〔sforce の文字列値／未知 filter キー〕＋実挙動4〔フォース・オペレーション型: シールド・フォース持ち T310・T311 の2体で2ドロー／対照: 持ちがいなければ引かない、フォース・リローデッド型: T310 を戻して出し直す／辞退すると手札に残る〕）= 8 passed。エンジン変更: defs.py FILTER_KEYS（sforce 追加＋bool 検証）＋ schema.py 経由で card.schema.json を再生成（sforce の3箇所）＋ selectors.py filter_match（sforce 判定）＋ rust/dmcore/src/engine.rs filter_ok（sforce 判定。ソース同期のみ）。converted/rejects は不変（10,543 / 1,757）。次の番号: パイロット510 / ラウンド544 / プロト T1379。
+
+### 再変換ラウンド543: shield_force_filter（第509弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm28-021 フォース・オペレーション / dm30-025 フォース・リローデッド。提出形は tests/test_vocab_pilot509.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round543.yaml に保存し、reopen〔shield_force_filter〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（両件とも spell のみ、重複なし）。alias 畳み込み0件（両件とも alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,543 → 10,545**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,757 → 1,755**（除去された行は対象2行のみ・追加／変更なし、git diff で確認）、canonical 重なり0・漏れ0。**shield_force_filter は完全解消**。センサス（rejects 1,755件）: pure 1,609件 / multi 128件 / 空 gaps 18件。テスト: 第509弾 cards 7 passed＋第508弾 cards 8 passed＋test_data_audit 8 passed ＝ cards 側 23 passed、proto 形は第509弾本体 8 passed を含む第509弾本体＋第508弾本体＋第166弾本体（sforce 先行弾）＋test_vocab_cross＋test_rust_schema_sync で 32 passed（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第509弾のとおり。Rust はソース同期のみで再ビルドなし）。次の番号: パイロット510 / ラウンド544 / プロト T1379。次の PR 閾値（converted 10,561件）まで残り16件。
+
+### ラウンド544への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) filter の定義ベース述語は partner（第260弾）の同型で足せる——defs FILTER_KEYS＋bool 検証、selectors filter_match、Rust filter_ok、schema 再生成（schema の filter プロパティは FILTER_KEYS から生成される）の4点セット（第509弾）、(2) 共有オブジェクトを参照する FORM を yaml.dump するとアンカーが付き、proto.yaml 既存アンカーと衝突して読み込みが壊れる——dump 時は deepcopy＋ignore_aliases の Dumper を使うこと（第509弾で発生・復旧済み）、(3) extremal の cost 版（第508弾）と sforce（第509弾）のように「絞り込み系」の gap は小拡張で解けることが多い。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment、win_condition、name_restriction、source_restriction、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

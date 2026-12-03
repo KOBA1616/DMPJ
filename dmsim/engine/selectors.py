@@ -569,6 +569,11 @@ class SelectorMixin:
             has_p = any(ab.get("kind") == "partner" for ab in self.fdef(cid).abilities)
             if has_p != bool(f["partner"]):
                 return False
+        if "sforce" in f:   # 「『シールド・フォース』能力を持つクリーチャー」（第509弾で追加）: 定義に sforce_link の誘発か sforce 印の能力があるかで判定する（紐付けの有無ではない）
+            has_sf = any(ab.get("sforce") or any(o.get("op") == "sforce_link" for o in ab.get("effect", []))
+                         for ab in self.fdef(cid).abilities)
+            if has_sf != bool(f["sforce"]):
+                return False
         if "vanilla" in f:   # 「カードに能力が書かれていない」: 能力もキーワードも無く、進化・NEO 等の書かれた仕組みも持たない
             d = self.fdef(cid)
             is_v = not d.abilities and not d.keywords and "evolution" not in d.types \

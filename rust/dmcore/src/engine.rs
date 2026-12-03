@@ -810,6 +810,8 @@ impl Engine {
                 "colorless" => (d.civs.is_empty() || (d.civs.len() == 1 && d.civs[0] == "zero")) == v.as_bool().unwrap_or(false),
                 "hyper" => c.hyper == v.as_bool().unwrap_or(false),
                 "exlife" => c.exlife_of.is_some() == v.as_bool().unwrap_or(false),
+                "sforce" => d.abil.iter().any(|ab| ab.get("sforce").and_then(|x| x.as_bool()).unwrap_or(false)
+                    || ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| o.get("op").and_then(|x| x.as_str()) == Some("sforce_link"))).unwrap_or(false)) == v.as_bool().unwrap_or(false),
                 "any_of" => {
                     let mut hit = false;
                     for sub in v.as_array().unwrap() {

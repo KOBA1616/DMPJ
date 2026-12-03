@@ -44595,3 +44595,71 @@ cards:
       {player: opp, select: {chooser: opp, evolution: false, count: any}}（dm32-019
       先例）、「その中でコストが一番大きいクリーチャー以上」は cost_of の複数参照＝最大値＋cost_ge、相手が出さなければ exists {ref:
       put} で後段を飛ばす。水呪文軽減は mod {cost: -2, cost_min: 0}。'
+- id: T1377
+  name: フォース・オペレーション
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: 'S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)
+
+    バトルゾーンにある自分の、「シールド・フォース」能力を持つクリーチャー１体につき１枚、カードを引く。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: draw
+    count:
+      count:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          sforce: true
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第509弾の対象型（dm28-021 フォース・オペレーション）。filter sforce は本弾で追加（定義に sforce_link
+      の誘発か sforce 印の能力があるかで判定。partner と同型の定義ベース述語）。「１体につき１枚引く」は draw count への {count:
+      selector} 式（dm22rp2x-tf6 先例）。'
+- id: T1378
+  name: フォース・リローデッド
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: 'S・トリガー
+
+    バトルゾーンにある自分の、「シールド・フォース」を持つクリーチャーを１体、自分の手札に戻す。その後、そのクリーチャーをバトルゾーンに出してもよい。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        sforce: true
+      count: 1
+    to: hand
+    reason: return
+    as: back
+  - op: may
+    body:
+    - op: move
+      select:
+        ref: back
+      to: bz
+      reason: put
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第509弾の対象型（dm30-025 フォース・リローデッド）。filter sforce は本弾で追加。戻した後の「出してもよい」は
+      move {to: bz, reason: put} を may で包む形（第502弾の教訓: 「出す」は play_free ではなく move reason:
+      put）。'
