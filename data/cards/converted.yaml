@@ -478178,3 +478178,574 @@ cards:
   source:
     official: dmr01-080
     review: pending
+- id: dm26ex2-mc007
+  name: 天罪堕将 アルカクラウン
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - nature
+  cost: 9
+  power: 12000
+  races:
+  - エンジェル・コマンド
+  - デーモン・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  text: 'T・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から５枚を見る。その中から、コスト７以下の各文明のクリーチャーを１体ずつ選び、出してもよい。その後、残りを好きな順序で山札の下に置く。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - light
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - water
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - water
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - darkness
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - darkness
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - fire
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - fire
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - nature
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - nature
+              cost_le: 7
+            count: 1
+    - op: move
+      select:
+        ref: pile
+        zone: deck
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  source:
+    official: dm26ex2-mc007
+    review: pending
+    aliases:
+    - dmbd01-003
+- id: dm26ex3-014
+  name: 邪帝類五龍目 ドミティウス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  power: 12000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  text: 'T・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から５枚を見る。その中から、コスト７以下の各文明のクリーチャーを１体ずつ選び、出してもよい。その後、残りを好きな順序で山札の下に置く。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - light
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - water
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - water
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - darkness
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - darkness
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - fire
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - fire
+              cost_le: 7
+            count: 1
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - nature
+            cost_le: 7
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - nature
+              cost_le: 7
+            count: 1
+    - op: move
+      select:
+        ref: pile
+        zone: deck
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  source:
+    official: dm26ex3-014
+    review: pending
+    aliases:
+    - dmex16-032
+    - dmr14-s05
+    - promoy15-062
+- id: dm25ex3-td10
+  name: ジョー！ジョー！友ジョー！
+  types:
+  - spell
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 9
+  mana: 1
+  text: '自分のターンのはじめに、この呪文が自分のマナゾーンにあれば、手札に戻してもよい。
+
+    自分の山札の上から５枚を見る。その中から、コスト９以下のクリーチャーを各文明１体ずつ出してもよい。その後、残りを手札に加える。次の自分のターンのはじめまで、こうして出したクリーチャーに「スピードアタッカー」と「スレイヤー」と「ブロッカー」を与える。'
+  abilities:
+  - kind: trigger
+    zone: mana
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: hand
+        reason: return
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 5
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+          civs:
+          - light
+          cost_le: 9
+    then:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            cost_le: 9
+          count: 1
+        as: put_out
+      - op: modify
+        select:
+          ref: put_out
+        mod:
+          grant:
+          - speed_attacker
+          - slayer
+          - blocker
+        duration: until_next_own_turn_start
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+          civs:
+          - water
+          cost_le: 9
+    then:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - water
+            cost_le: 9
+          count: 1
+        as: put_out
+      - op: modify
+        select:
+          ref: put_out
+        mod:
+          grant:
+          - speed_attacker
+          - slayer
+          - blocker
+        duration: until_next_own_turn_start
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+          civs:
+          - darkness
+          cost_le: 9
+    then:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - darkness
+            cost_le: 9
+          count: 1
+        as: put_out
+      - op: modify
+        select:
+          ref: put_out
+        mod:
+          grant:
+          - speed_attacker
+          - slayer
+          - blocker
+        duration: until_next_own_turn_start
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+          cost_le: 9
+    then:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - fire
+            cost_le: 9
+          count: 1
+        as: put_out
+      - op: modify
+        select:
+          ref: put_out
+        mod:
+          grant:
+          - speed_attacker
+          - slayer
+          - blocker
+        duration: until_next_own_turn_start
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter:
+          types:
+          - creature
+          civs:
+          - nature
+          cost_le: 9
+    then:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - nature
+            cost_le: 9
+          count: 1
+        as: put_out
+      - op: modify
+        select:
+          ref: put_out
+        mod:
+          grant:
+          - speed_attacker
+          - slayer
+          - blocker
+        duration: until_next_own_turn_start
+  - op: move
+    select:
+      ref: pile
+      zone: deck
+      count: all
+    to: hand
+    reason: return
+  source:
+    official: dm25ex3-td10
+    review: pending
+    aliases:
+    - dmex15-b011

@@ -20583,3 +20583,163 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第479弾の対象型（dmr01-080 スペル・セブ・パーロック）。スペース・チャージは第10弾の確立形（move to mana ＋文明フィルタ＋ optional）。効果本体は T1309 と同じ cost_may(once) の modify（amount 2 / min 1）。判別役: T557（光コスト3ドロー呪文）/ T211（光の単色カード＝チャージ役。多色はマナにタップして置かれるため単色にする）/ T001（自然素体）。"
+
+  - id: T1312
+    name: 天罪堕将 アルカクラウン
+    types: [creature]
+    civs: [light, darkness, nature]
+    cost: 9
+    power: 12000
+    races: [エンジェル・コマンド, デーモン・コマンド, ロスト・クルセイダー]
+    mana: 1
+    text: "T・ブレイカー\nこのクリーチャーが出た時、自分の山札の上から５枚を見る。その中から、コスト７以下の各文明のクリーチャーを１体ずつ選び、出してもよい。その後、残りを好きな順序で山札の下に置く。"
+    keywords: [triple_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 5, look: true, count: all}, as: pile}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [light], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [light], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [water], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [water], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [darkness], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [darkness], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [fire], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [fire], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [nature], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [nature], cost_le: 7}, count: 1}}
+          - {op: move, select: {ref: pile, zone: deck, count: all}, to: deck, reason: put, position: bottom, order: choose}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第480弾の対象型（dm26ex2-mc007 天罪堕将 アルカクラウン）。per_civilization_selection は新規語彙ではなくドリフト: 「各文明のクリーチャーを１体ずつ」は文明ごとの if {exists} ＋ may [play_free] への分解（登録済み dm26rp3-s011 輪廻虹災の呪文面が同型で、dm24bd1-007 は「各文明１枚ずつ」を文明ごとの select ５回に分解した先例）。山札上５枚の束縛は choose {from_top: 5, look: true, count: all, as: pile}、残りは move {ref: pile, to: deck, position: bottom, order: choose}。判別役: T339（光バニラ）/ T127（闇バニラ）/ T329（火バニラ）/ T001（自然バニラ）/ T523（呪文＝対象外）。"
+
+  - id: T1313
+    name: 邪帝類五龍目 ドミティウス
+    types: [creature]
+    civs: [nature]
+    cost: 9
+    power: 12000
+    races: [ジュラシック・コマンド・ドラゴン]
+    mana: 1
+    text: "T・ブレイカー\nこのクリーチャーが出た時、自分の山札の上から５枚を見る。その中から、コスト７以下の各文明のクリーチャーを１体ずつ選び、出してもよい。その後、残りを好きな順序で山札の下に置く。"
+    keywords: [triple_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: choose, select: {zone: deck, owner: you, from_top: 5, look: true, count: all}, as: pile}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [light], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [light], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [water], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [water], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [darkness], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [darkness], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [fire], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [fire], cost_le: 7}, count: 1}}
+          - op: if
+            cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [nature], cost_le: 7}}}
+            then:
+              - op: may
+                body:
+                  - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [nature], cost_le: 7}, count: 1}}
+          - {op: move, select: {ref: pile, zone: deck, count: all}, to: deck, reason: put, position: bottom, order: choose}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第480弾の対象型（dm26ex3-014 邪帝類五龍目 ドミティウス）。能力文は T1312 と同一（文明ごとの if/may/play_free 分解）。判別役は T1312 と同じ。"
+
+  - id: T1314
+    name: ジョー！ジョー！友ジョー！
+    types: [spell]
+    civs: [light, water, darkness, fire, nature]
+    cost: 9
+    mana: 1
+    text: "自分のターンのはじめに、この呪文が自分のマナゾーンにあれば、手札に戻してもよい。\n自分の山札の上から５枚を見る。その中から、コスト９以下のクリーチャーを各文明１体ずつ出してもよい。その後、残りを手札に加える。次の自分のターンのはじめまで、こうして出したクリーチャーに「スピードアタッカー」と「スレイヤー」と「ブロッカー」を与える。"
+    abilities:
+      - kind: trigger
+        zone: mana
+        when: {event: turn_start, player: you}
+        effect:
+          - op: may
+            body:
+              - {op: move, select: {ref: self}, to: hand, reason: return}
+    spell:
+      - {op: choose, select: {zone: deck, owner: you, from_top: 5, look: true, count: all}, as: pile}
+      - op: if
+        cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [light], cost_le: 9}}}
+        then:
+          - op: may
+            body:
+              - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [light], cost_le: 9}, count: 1}, as: put_out}
+              - {op: modify, select: {ref: put_out}, mod: {grant: [speed_attacker, slayer, blocker]}, duration: until_next_own_turn_start}
+      - op: if
+        cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [water], cost_le: 9}}}
+        then:
+          - op: may
+            body:
+              - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [water], cost_le: 9}, count: 1}, as: put_out}
+              - {op: modify, select: {ref: put_out}, mod: {grant: [speed_attacker, slayer, blocker]}, duration: until_next_own_turn_start}
+      - op: if
+        cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [darkness], cost_le: 9}}}
+        then:
+          - op: may
+            body:
+              - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [darkness], cost_le: 9}, count: 1}, as: put_out}
+              - {op: modify, select: {ref: put_out}, mod: {grant: [speed_attacker, slayer, blocker]}, duration: until_next_own_turn_start}
+      - op: if
+        cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [fire], cost_le: 9}}}
+        then:
+          - op: may
+            body:
+              - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [fire], cost_le: 9}, count: 1}, as: put_out}
+              - {op: modify, select: {ref: put_out}, mod: {grant: [speed_attacker, slayer, blocker]}, duration: until_next_own_turn_start}
+      - op: if
+        cond: {exists: {ref: pile, zone: deck, filter: {types: [creature], civs: [nature], cost_le: 9}}}
+        then:
+          - op: may
+            body:
+              - {op: play_free, select: {ref: pile, zone: deck, filter: {types: [creature], civs: [nature], cost_le: 9}, count: 1}, as: put_out}
+              - {op: modify, select: {ref: put_out}, mod: {grant: [speed_attacker, slayer, blocker]}, duration: until_next_own_turn_start}
+      - {op: move, select: {ref: pile, zone: deck, count: all}, to: hand, reason: return}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第480弾の対象型（dm25ex3-td10 ジョー！ジョー！友ジョー！）。マナゾーンからの手札回収誘発は partial 構築済みの形。「各文明１体ずつ」は T1312 と同じ文明ごとの if/may/play_free 分解（上限はコスト９以下）。「こうして出したクリーチャー」への付与は play_free の as: put_out 束縛＋ modify {select: {ref: put_out}, mod: {grant: [speed_attacker, slayer, blocker]}, duration: until_next_own_turn_start}（出した対象への modify は dmex06-022 の ref: summoned 先例と同型）。残りは move {ref: pile, to: hand}。判別役: T339（光）/ T153（水）/ T127（闇）/ T329（火）のバニラ＋ T523（呪文＝残りとして手札へ）。"
