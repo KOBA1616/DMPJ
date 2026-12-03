@@ -223,3 +223,92 @@ def build_routes(rules, core: dict, entry: str, targets: list[str], *, seeds=Non
     b.deck, b.score = deck, cur
     b.measured["summary"] = summ
     return b
+
+
+# ---- 中核どうしの連鎖（2026-12-02）: 「札Aの効果が札Bを場に出す・墓地へ置く」の有向グラフと、M から逆にたどる鎖 ----
+
+def chain_edges(rules, pool: list[str], raw: dict | None = None) -> list[dict]:
+    """pool（デッキの札）どうしの経路の辺 [{src, dst, kind, via, trigger}]。中核自身も発生源に含める（find_routes は外す）。
+    自分自身への辺（アビスラッシュなど、墓地の自分を出す）は src==dst で残す。"""
+    raw = raw if raw is not None else B._raw_cards(rules)
+    ids = sorted(set(pool))
+    out, seen = [], set()
+    for s in ids:
+        r = raw.get(s)
+        if r is None:
+            continue
+        for t in ids:
+            for rt in routes_for(r, rules.cards[t]):
+                k = (s, t, rt["kind"], rt["via"], rt["trigger"])
+                if k not in seen:
+                    seen.add(k)
+                    out.append({"src": s, "dst": t, "kind": rt["kind"], "via": rt["via"], "trigger": rt["trigger"]})
+    return out
+
+
+def chains_to(rules, edges: list[dict], target: str, zone: str = "bz", *, max_cost: int = 4, depth: int = 3) -> list[list[dict]]:
+    """target を zone（bz=場へ出す / graveyard=墓地へ置く）に届ける鎖を、手で出せる札（コスト max_cost 以下）から始まる形で列挙。
+    鎖は [辺, ...]（先頭が最初に唱える札の効果）。target 自身を手で出せるなら長さ0の鎖 [] も含む。短い順。"""
+    want = "put" if zone == "bz" else "fill"
+    found: list[list[dict]] = []
+    if zone == "bz" and (rules.cards[target].cost or 0) <= max_cost:
+        found.append([])
+
+    def rec(dst, kind, path, used):
+        for e in edges:
+            if e["dst"] != dst or e["kind"] != kind or e["src"] in used:
+                continue
+            p2 = [e] + path
+            if (rules.cards[e["src"]].cost or 0) <= max_cost:
+                found.append(p2)
+            if len(p2) < depth:
+                rec(e["src"], "put", p2, used | {e["src"]})   # 発生源を場に出す（誘発の主は場にいる前提）
+    rec(target, want, [], {target})
+    found.sort(key=len)
+    return found
+
+
+def describe_chain(rules, chain: list[dict], target: str) -> str:
+    if not chain:
+        return f"{rules.cards[target].name} を手から出す"
+    head = rules.cards[chain[0]["src"]].name
+    steps = [f"{head} を出す"] + [f"{rules.cards[e['src']].name} の {e['trigger'] or '効果'}（{e['via']}から）で {rules.cards[e['dst']].name} を{'出す' if e['kind'] == 'put' else '墓地へ'}" for e in chain]
+    return " → ".join(steps)
+
+
+def route_from_chains(rules, minimal: list[dict], pool: list[str], entry: str, *, root_cost: int = 3, raw: dict | None = None) -> dict:
+    """入口の最小盤面M（LoopSpec.minimal の述語列）と、デッキの札 pool から、大局観が読む経路の段（data/loops/route 形）を作る。
+    場に要る札ごとに、コスト root_cost 以下の札から始まる最短の鎖を選ぶ（手から出せるなら手から）。段は
+    1) 鎖が墓地から出す札が墓地にある 2) 加えて鎖の起点の札が場 3) 加えて M の場の札がすべて場 4) 入口。"""
+    edges = chain_edges(rules, pool, raw)
+    bz_need = [(p["match"]["name"], p.get("n", 1)) for p in minimal if p.get("zone") == "bz" and "name" in (p.get("match") or {})]
+    gy_pre, roots, picked = {}, {}, {}
+    for t, _ in bz_need:
+        best = None
+        for ch in chains_to(rules, edges, t, "bz", max_cost=max(root_cost, 0) if True else 0):
+            if not ch:
+                if (rules.cards[t].cost or 0) <= root_cost:
+                    best = ch
+                    break
+                continue
+            if (rules.cards[ch[0]["src"]].cost or 0) <= root_cost:
+                best = ch
+                break
+        if best is None:
+            continue
+        picked[t] = best
+        for e in best:
+            if e["via"] == "graveyard":
+                gy_pre[e["dst"]] = 1
+        if best:
+            roots[best[0]["src"]] = 1
+    pre = lambda d, z: [{"zone": z, "match": {"name": k}, "n": n} for k, n in d.items()]
+    stages = []
+    if gy_pre:
+        stages.append({"name": "鎖が墓地から出す札が墓地", "weight": 60, "all": pre(gy_pre, "graveyard")})
+    if roots:
+        stages.append({"name": "加えて鎖の起点が場", "weight": 150, "all": pre(gy_pre, "graveyard") + pre(roots, "bz")})
+    stages.append({"name": "M の場の札がすべて場", "weight": 250, "all": pre(dict(bz_need), "bz")})
+    stages.append({"name": "入口", "weight": 300, "entry": entry})
+    return {"name": f"{entry}_chain", "via": "; ".join(describe_chain(rules, c, t) for t, c in picked.items()),
+            "generated": "entryroute.route_from_chains", "stages": stages}

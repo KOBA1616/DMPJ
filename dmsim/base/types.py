@@ -30,6 +30,7 @@ class Option(TypedDict, total=False):
     once_src: int                        # 回数制限つき許可（ターン1回）の発生源カード
     free: bool                           # コストを支払わずに実行する選択肢（G・ゼロ）
     rush: bool                           # アビスラッシュ（墓地から召喚する選択肢）
+    abyss: NotRequired[bool]             # 他の札から与えられたアビスラッシュ（付随処理を付ける）
     gshield: bool                        # ギャラクシールド（表向きにシールド化する選択肢）
     neo: bool                            # NEO進化（進化元に重ねて出す選択肢）
     hyper_act: NotRequired[bool]         # ハイパーモード解放（メインステップの行動）
@@ -305,6 +306,7 @@ class PlayTask(TypedDict):
     cost_may_min: NotRequired[int]       # cost_may の下限（使った発生源の最大）
     cost_may_done: NotRequired[bool]
     rush: NotRequired[bool]              # アビスラッシュ（墓地からの召喚）
+    abyss: NotRequired[bool]             # 他の札から与えられたアビスラッシュ（付随処理を付ける）
     once_src: NotRequired[int]           # 回数制限つき許可（ターン1回）の発生源。使用したら記録する
     evo_mode: NotRequired[bool]          # NEO進化として重ねて出す
     to_shield: NotRequired[bool]         # ギャラクシールド（代替コストで表向きにシールド化する）
