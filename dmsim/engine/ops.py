@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..base.types import GachaTask, JankenTask
+from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import op, task
 
 
@@ -435,9 +436,22 @@ def op_modify(eng, t, op, env):
         sel = op["select"]
         ce["affected"] = None
         # dynamic の範囲フィルタは特性計算のたびに env なしで照合されるため、宣言・変数の参照は生成時にベイクする（基盤B4）
+        _f = _bake_refs(sel.get("filter", {}), eng, env)
+        # 第523弾: 算術式の値（{sum: [{power_of: self}, -1]} 等）は _bake_refs では参照だけが
+        # 焼かれて辞書のまま残り、env なしの filter_match が数値と比較できずに落ちる。
+        # 式の値は生成時点の env で畳んでから格納する（参照式のベイクと同じ「生成時固定」の意味論）
+        for _k in list(_f):
+            _v = _f[_k]
+            if _k in FILTER_EXPR_KEYS and isinstance(_v, dict) and _v \
+                    and (any(k in _v for k in eng._LEGACY_EXPR_KEYS)
+                         or (len(_v) == 1 and next(iter(_v)) in eng._EXPR_KEYS)):
+                try:
+                    _f[_k] = eng.eval_expr(_v, env)
+                except Exception:
+                    pass
         ce["filter"] = {"zone": sel.get("zone", "bz"), "owner": eng._rel(sel["owner"], env)
                         if sel.get("owner", "you") != "any" else "any",
-                        "filter": _bake_refs(sel.get("filter", {}), eng, env)}
+                        "filter": _f}
     else:
         cids, d = eng.select(t, op["select"], env)
         if d:

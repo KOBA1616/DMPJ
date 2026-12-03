@@ -9386,3 +9386,24 @@ proto: T1398（BRELLA型）/ T1399（グラッサ型）。テスト: tests/test_
 ### ラウンド557への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) when の否定は reason（not_reason・第256弾）と from（not_from・第522弾）の両方が揃った。gap の「〜以外のどこからでも」はまず not_from を疑うこと。(2) 無色（civs: [zero]）のコスト支払いには無色マナが1枚要る（第521弾）。(3) 「選べない」の発生源制限は deny be_chosen の辞書形 {action, other} で表せる（第200弾・第522弾）。見送り確定候補群（過去の申し送り記録分に加え、enters_replacement の残り dmex18-009〔ウエポン／装備〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第523弾: player_attack_protection（「自分は相手のパワーX以下のクリーチャーに攻撃されない」、pure 2件）— dynamic modify の範囲フィルタの式畳み込み（エンジン変更1点）
+
+partial の注記は2件とも「プレイヤー保護を継続効果として表す語彙が無い」こと。不足は2点に分かれた:
+
+- 形そのものは既存部品で足りる: 攻撃側クリーチャー全体への modify {deny: [attack_player]} を dynamic: true でクラス全体に及ぼし、duration: until_next_own_turn_start を付ける（登録先例 dm25ex1-mc001 の dynamic deny 形）。プレイヤーへの攻撃だけを奪い、クリーチャーへの攻撃は奪わないため、「〜に攻撃されない」の範囲と一致する。バラギアラ型は battle_win 誘発（第499弾）＋閾値リテラル power_le: 6000、首領竜型は CIP 誘発＋閾値 {sum: [{power_of: {ref: self}}, -1]}（第116弾のイディオム）。
+- ただし首領竜型の閾値式は dynamic の範囲フィルタでは従来動かなかった: dynamic の照合は特性計算のたびに env なしで行われ（core._ce_applies）、_bake_refs は {power_of: ...} の参照だけを焼いて {sum: [...]} を辞書のまま残すため、filter_match が数値と辞書を比較して落ちる。本弾のエンジン変更は ops.py の op_modify（dynamic 分岐）1点: _bake_refs の後、FILTER_EXPR_KEYS の値が式辞書（_EXPR_KEYS / _LEGACY_EXPR_KEYS の形）なら生成時点の env で eval_expr して畳んでから格納する（参照式のベイクと同じ「生成時固定」の意味論。第263弾の {cost_of: 変数} ベイクの一般化）。畳めない形は従来どおり残す。defs/schema の変更なし（power_le の式値は FILTER_EXPR_KEYS で検証・スキーマとも既存）。
+
+対象: dmrp21-7a バラギアラ-MAX（partial の骨格＋不足能力1件の追加。alias dmrp21-9b / dmrp21-s7 は partial の source.aliases に既存）と dm23rp1-2b 首領竜 ゴルファンタジスタ（partial 無し、公式行から全面構築）。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測、canon_id 照合も含む）。text は公式行（by_product 21.jsonl / 23rp1.jsonl）と一致。
+
+センサス（rejects 1,736件）: pure 1,590件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot523.py（parse 照合2〔T1400／T1401〕＋JSONスキーマ照合1＋不正形2〔deny の未知アクション／power_le の未知式〕＋実挙動7〔首領竜型: CIP で保護生成＋閾値が 8999 に畳まれる／期限切れで再び攻撃できる／後から出たスピードアタッカーにも及ぶ（dynamic）／バラギアラ型: ブロッカーを倒してバトル勝利後に保護生成／首領竜型: ブロックされた時に3ブレイク／離れる時の置換（マナ4枚→墓地で残る）／置換を断れば墓地へ〕）= 11 passed。教訓: (1) ブロック決定の選択肢キーは `bz:<defn>:<n>` 形式（block:<defn> の時もある）——接頭辞で照合すること。(2) 保護中に選択肢が pass だけになる攻撃決定は提示自体が省略される——期限切れの判別には提示される対照役を置くこと。エンジン変更: dmsim/engine/ops.py のみ（defs/schema 変更なし）。converted/rejects は不変（10,563 / 1,736）。次の番号: パイロット524 / ラウンド558 / プロト T1402（ラウンド557の結果は下記）。
+
+### 再変換ラウンド557: player_attack_protection（第523弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmrp21-7a バラギアラ-MAX、dm23rp1-2b 首領竜 ゴルファンタジスタ。提出形は tests/test_vocab_pilot523_cards.py の FORM_BARA / FORM_GOLF（バラギアラは partial の骨格＋不足能力1件の追加、ゴルフは公式行から全面構築。text は公式行と一致）。回答は ~/workspace/DMPJ-work/answers/round557.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件: バラギアラの alias 2件（dmrp21-9b / dmrp21-s7）は partial の source.aliases に既存、ゴルフの alias 2件（dm23rp1-2s / dm23rp1-or2）は submit 時に自動付与、いずれも独立 rejects 行なし。差し戻し0件・stale クリーンアップ0件。照合: converted **10,563 → 10,565**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,736 → 1,734**（除去された行は対象2件のみ）。**player_attack_protection は解消**。センサス（rejects 1,734件）: pure 1,588件 / multi 128件 / 空 gaps 18件。テスト: 第523弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 15 passed、proto 側は第523弾本体 11 passed＋関連回帰（第263弾・第522弾・第520弾本体＋test_rust_schema_sync＋test_file_schemas）46 passed, 1 skipped（混在させない別 invocation）。エンジン変更は ops.py（op_modify の dynamic フィルタ式畳み込み）のみ。次の番号: パイロット524 / ラウンド558 / プロト T1402。次の PR 閾値（converted 10,613件）まで残り48件。備考: dm23rp1-2b の rejects 行は reason 欄が無く reopen の対象外だったため、行を手作業で除去した（reopen と等価の操作として記録する）。
+
+### ラウンド558への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「自分は〜に攻撃されない」はプレイヤーに mod を付けるのではなく、攻撃側への dynamic modify {deny: [attack_player]} で表す（第523弾）。閾値が「自分より小さい」形なら power_le の式を dynamic フィルタに書けば生成時に畳まれる。(2) 保護中に選択肢が pass だけになる決定は提示自体が省略される——実挙動の観測は「決定が提示されないこと」自体を証拠に使うか、提示される対照役を置くこと（第523弾）。(3) ブロック決定の選択肢キーは `bz:<defn>:<n>` 形式のことがある（第523弾）。(4) rejects 行に reason が無い行は reopen で外れない——手作業除去で対処し、その旨を記録すること（第523弾）。見送り確定候補群（過去の申し送り記録分）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
