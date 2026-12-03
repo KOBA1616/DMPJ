@@ -477271,3 +477271,75 @@ cards:
       choose pile → keep 2 → 手札、残りを山札の下の確立イディオムのみ。
     aliases:
     - dmrp08-mh02
+- id: dm24bd5-029
+  name: 爆転の妖精
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 3000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 'S・トリガー
+
+    このクリーチャーをタップして出してもよい。
+
+    相手のクリーチャーが攻撃する時、可能ならこのクリーチャーを攻撃する。
+
+    このクリーチャーが破壊される時、墓地のかわりにマナゾーンに置く。'
+  keywords:
+  - s_trigger
+  tap_entry: true
+  abilities:
+  - &id315
+    kind: static
+    affects: self
+    mod:
+      must_be_attacked: true
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  source:
+    official: dm24bd5-029
+    review: pending
+    aliases:
+    - dm24ex3-039
+    - dm24rp1-026
+- id: dm24ex1-083
+  name: 開運うれぴーマネッキー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - ドリームメイト
+  mana: 1
+  text: 'S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）
+
+    このクリーチャーをタップして出してもよい。
+
+    相手のクリーチャーが攻撃する時、可能ならこのクリーチャーを攻撃する。'
+  keywords:
+  - s_trigger
+  tap_entry: true
+  abilities:
+  - *id315
+  source:
+    official: dm24ex1-083
+    review: pending
+    aliases:
+    - dmrp16-083

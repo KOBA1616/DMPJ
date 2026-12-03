@@ -20234,3 +20234,47 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第472弾の対象型（dm23ex2-003 天地命動 バラギアラ / 輪廻暴氷、alias dmrp08-mh02）。クリーチャー面は T1296 と同一（公式の相違は輪廻∞のルビ注記のみ）。呪文面（輪廻暴氷）は choose pile → choose keep 2 → hand へ、残りを山札の下への確立イディオム（T119 型）のみ。判別役: T003（水マナ役）/ T001（自然素体）。"
+
+  - id: T1298
+    name: 爆転の妖精
+    types: [creature]
+    civs: [nature]
+    cost: 2
+    power: 3000
+    races: [ジャイアント・スノーフェアリー]
+    mana: 1
+    text: "S・トリガー\nこのクリーチャーをタップして出してもよい。\n相手のクリーチャーが攻撃する時、可能ならこのクリーチャーを攻撃する。\nこのクリーチャーが破壊される時、墓地のかわりにマナゾーンに置く。"
+    keywords: [s_trigger]
+    tap_entry: true
+    abilities:
+      - kind: static
+        affects: self
+        mod: {must_be_attacked: true}
+      - kind: replace
+        when: {event: move, from: bz, to: graveyard, reason: destroy, subject: self}
+        instead:
+          - {op: move, select: {ref: self}, to: mana, reason: put}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第473弾の対象型（dm24bd5-029 爆転の妖精、aliases dm24ex3-039 / dm24rp1-026）。enters_tapped_optional は新規語彙ではなくドリフト: 「タップして出してもよい」は第259弾の確立面項目 tap_entry: true、「可能ならこのクリーチャーを攻撃する」は第51弾の確立 mod must_be_attacked（static、affects: self）、破壊→マナ置換は登録済み dmrp08-052 等の確立 replace 形。判別役: T001（自然素体・マナ役・相手役）/ T008（闇クリーチャー役）。"
+
+  - id: T1299
+    name: 開運うれぴーマネッキー
+    types: [creature]
+    civs: [nature]
+    cost: 2
+    power: 1000
+    races: [ドリームメイト]
+    mana: 1
+    text: "S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）\nこのクリーチャーをタップして出してもよい。\n相手のクリーチャーが攻撃する時、可能ならこのクリーチャーを攻撃する。"
+    keywords: [s_trigger]
+    tap_entry: true
+    abilities:
+      - kind: static
+        affects: self
+        mod: {must_be_attacked: true}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第473弾の対象型（dm24ex1-083 開運うれぴーマネッキー、alias dmrp16-083）。T1298 と同型で破壊置換が無い分だけ軽い。判別役: T001（自然素体・マナ役・相手役）。"
