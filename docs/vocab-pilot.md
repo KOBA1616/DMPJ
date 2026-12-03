@@ -8369,3 +8369,22 @@ proto T1256（dm25ex2-006 型）を追加し、判別役 T1257（保留形 count
 ### 再変換ラウンド504: cast_from_mana（第470弾）— 結果（新規登録2件、ファミリー pure 完全解消）
 
 新規登録2件: dm25ex3-rp4s11 究極の魔誕 / dmrp11-s12 生命と大地と轟破の決断。提出形は tests/test_vocab_pilot470.py の FORM_A / FORM_B（バッチ構築時に partial 骨格との一致を assert: dm25ex3-rp4s11 は spell のみ補完、dmrp11-s12 は text 公式全文＋spell＋mana_cast/mana_cast_bottom の全面構築）。回答は ~/workspace/DMPJ-work/answers/round504.yaml に保存し、submit は直列1回で全件合格。登録形 == 提出形を source 以外の全フィールドで照合済み、dm25ex3-rp4s11 は書かれた形で spell 2件・keywords [g_strike]、dmrp11-s12 は spell 1件（modal）、alias は dm25ex3-rp4s11 に4件（dm25ex3-rp4sec12 / dm25rp4-chosec07 / dm25rp4-s11 / dm25rp4-sec12）・dmrp11-s12 に dmart04-002 が source.aliases に自動付与されたことを実測確認。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,463 → 10,465**（新規 id は対象2件のみ、converted の差分は追加138行のみ）/ rejects **1,842 → 1,840**（reopen〔cast_from_mana〕の出力は対象2件ちょうど＝巻き込みなし、登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**cast_from_mana の pure は完全解消**（multi 行 dmrp21-025 に cip_reuse と組で残る）。テスト: 第470弾 cards を登録形に書き換え（5件）、round504 cards を新設2件（登録カード実挙動: マナ詠唱で墓地＋マナのデーモン・コマンド2体が出て呪文は墓地へ／マナ詠唱で山札の一番下へ）。エンジン変更あり（mana_cast / mana_cast_bottom: defs・schema・card.schema.json・dataaudit・types・turn.py の6ファイル。第226弾と同セット）。次の番号: パイロット471 / ラウンド505 / プロト T1295。
+
+## 第471弾 from_hand_trigger（手札から出た時／手札以外のゾーンから出た時）— ドリフト（move の when from 照合の確立イディオム、pure 2件のうち1件）
+
+「自分の手札からバトルゾーンに出た時」は新規語彙ではなく、move イベントの when の **from 照合**（第226弾で cast レコードに from を追加し「手札から唱えた時」の照合が可能になったのと同じ基盤。events._match_when は from を見て、リスト指定は「いずれか」に照合する。converted に from: [deck, ...] の登録先例あり）で表せる。partial の注記「手札からの登場を照合する語彙が無い」は古い記録＝ドリフト。
+
+- センサス（rejects 1,840件を取り直し）: pure 1,694件（953家族）/ multi 128件 / 空 gaps 18件。範囲外の内訳は第468弾の記録と同じ。在範囲の pure 家族はすべて4件以下のロングテール。第450〜470弾で個別評価して見送った候補群と残置群は覆す根拠が無く再提案しない。
+- 対象は **pure 2件のうち dmrp03-010 ルツパーフェ・パンツァーの1件**（自然 / コスト3 / パワー12000 / グランセクト、keywords [triple_breaker]、partial 骨格完備で未解決は本 gap 1件だけ、補完なし）。形: trigger {when: {event: move, from: hand, to: bz, subject: self}, effect: [move {select: {ref: self}, to: mana, reason: put}]} ＋ trigger {when: {event: move, from: [deck, graveyard, mana, shield, hyper, gr, abyss], to: bz, subject: self}, effect: [move {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, to: mana, reason: put}]}。「手札以外のゾーン」は hand と bz（重ね置きは「出す」ではない）を除く全ゾーンのリスト。identity 実測: canon は自身、aliases は無し。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+- もう1件の dmrp01-044 凶鬼33号 ブスートは、後続条項（他のクリーチャーを破壊してもよい。そうしたら、その持ち主は同名のクリーチャーを自身の墓地から出す）が複合で対象外: 破壊を跨ぐと ref の gen が進んで name_of が引けなくなる（第395弾で実測した candidates の ref 分岐の性質）うえ、持ち主動的の選択者（player / chooser の owner_of 対応は modal のみ）も要る。ファミリーは解消しない（第469弾と同じ扱い。ラウンドでは差し戻す）。
+- proto T1295（dmrp03-010 型）。判別役: T1293（第470弾。モード2でマナゾーンから出す役）/ T001（相手クリーチャー役・マナ役）。
+- テスト: 第471弾本体4件（proto parse〔triple_breaker の static 展開込み〕/ raw parse / 手札から召喚すると自身がマナゾーンに置かれる / マナゾーンから出ると相手クリーチャーが持ち主のマナへ行き自身は場に残る＝手札条項の不発判別込み）＋ cards 5件（disposition・identity・未登録照合・提出形 parse と proto 一致・公式行照合）。エンジン・defs・スキーマ変更なし。converted/rejects は不変（10,465 / 1,840）。次の番号: パイロット472 / ラウンド506 / プロト T1296。
+
+### ラウンド505への申し送り（from_hand_trigger）
+
+- 対象は dmrp03-010 の1件、reopen（from_hand_trigger）の出力は2件のはずだが要計数。提出形は tests/test_vocab_pilot471.py の FORM（partial 骨格そのまま、補完なし）。
+- dmrp01-044 は unsupported を残した partial のまま提出して差し戻し、登録後の rejects 行が差し戻し前と内容完全一致することを照合する。
+
+### 再変換ラウンド505: from_hand_trigger（第471弾）— 結果（新規登録1件＋差し戻し1件、ファミリーは解消しない）
+
+新規登録1件: dmrp03-010 ルツパーフェ・パンツァー。提出形は partial の骨格そのまま（自然 / コスト3 / パワー12000 / グランセクト、mana 1、keywords [triple_breaker]、text は公式全文、abilities は from 照合の trigger 2件）で **補完なし**、unsupported のみ除去。回答は ~/workspace/DMPJ-work/answers/round505.yaml に保存し、submit は直列1回。登録形 == 提出形を source 以外の全フィールドで照合済み、alias なし。alias 畳み込み0件・stale クリーンアップ0件・**差し戻し1件: dmrp01-044**（reopen〔from_hand_trigger〕の出力は対象2件ちょうど。dmrp01-044 は後続が複合のため unsupported を残した partial のまま提出して差し戻し、登録後の rejects 行が差し戻し前と内容・順序とも完全一致することを照合済み）。照合: converted **10,465 → 10,466**（新規 id は対象1件のみ）/ rejects **1,840 → 1,839**（登録前 − 対象1行と順序込みで完全一致、差し戻し行は不変）、canonical 重なり0・漏れ0。**from_hand_trigger は解消しない**（残り1件 dmrp01-044、破壊を跨ぐ同名参照＋持ち主動的の復活が実体）。テスト: 第471弾 cards を登録形に書き換え（5件）、round505 cards を新設2件（登録カード実挙動: 手札から召喚すると自身がマナへ／マナから出ると相手クリーチャーが持ち主のマナへ）。エンジン/defs/schema の変更なし。次の番号: パイロット472 / ラウンド506 / プロト T1296。

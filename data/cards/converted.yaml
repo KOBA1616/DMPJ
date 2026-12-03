@@ -477030,3 +477030,59 @@ cards:
       dm26ex2-mc004 の modal {count: 2, repeat: true} と同形、モード3の攻撃許可は第139弾のマッハファイター付与形。'
     aliases:
     - dmart04-002
+- id: dmrp03-010
+  name: ルツパーフェ・パンツァー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 12000
+  races:
+  - グランセクト
+  mana: 1
+  text: T・ブレイカーこのクリーチャーを自分の手札からバトルゾーンに出した時、マナゾーンに置く。手札以外のゾーンから出した時、相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      from:
+      - deck
+      - graveyard
+      - mana
+      - shield
+      - hyper
+      - gr
+      - abyss
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: mana
+      reason: put
+  source:
+    official: dmrp03-010
+    review: pending
+    notes: '第471弾のドリフト形で登録。手札から出た時は move の when {from: hand}、手札以外のゾーンから出た時は from のリスト指定（hand
+      と bz を除く全ゾーン）で照合する確立イディオム。'

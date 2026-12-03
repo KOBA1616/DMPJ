@@ -20133,3 +20133,27 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第470弾の判別役: コスト4のデーモン・コマンド素体。T1292 の第1条項（コスト4以下）と第2条項（コスト6以下）の両方の候補になる。"
+
+  - id: T1295
+    name: ルツパーフェ・パンツァー
+    types: [creature]
+    civs: [nature]
+    cost: 3
+    power: 12000
+    races: [グランセクト]
+    mana: 1
+    text: "T・ブレイカーこのクリーチャーを自分の手札からバトルゾーンに出した時、マナゾーンに置く。手札以外のゾーンから出した時、相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。"
+    keywords: [triple_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, from: hand, to: bz, subject: self}
+        effect:
+          - {op: move, select: {ref: self}, to: mana, reason: put}
+      - kind: trigger
+        when: {event: move, from: [deck, graveyard, mana, shield, hyper, gr, abyss], to: bz, subject: self}
+        effect:
+          - {op: move, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, to: mana, reason: put}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第471弾の対象型（dmrp03-010 ルツパーフェ・パンツァー）。from_hand_trigger は新語彙ではなく確立イディオム: move イベントの when は from で唱えた／出た元のゾーンを照合でき（第226弾で cast の from を追加し「手札から唱えた時」が照合可能になったのと同基盤、events._match_when は from のリスト指定＝いずれかも対応済みで converted に from: [deck, ...] の登録先例あり）、「手札から出た時」は from: hand、「手札以外のゾーンから出た時」は hand と bz を除く全ゾーンのリストで表す。判別役: T1293（モード2でマナから出す役）/ T001（相手クリーチャー役・マナ役）。"
