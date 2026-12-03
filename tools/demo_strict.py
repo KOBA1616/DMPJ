@@ -33,7 +33,7 @@ from dmsim.ai.selfplay import train_iters  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.engine.loop import LoopDetector  # noqa: E402
-from dmsim.search.turn import charge_only_policy  # noqa: E402
+from dmsim.search.api import charge_only_policy  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 
 

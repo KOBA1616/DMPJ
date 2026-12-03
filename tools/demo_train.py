@@ -27,7 +27,7 @@ from dmsim.ai.model import Model  # noqa: E402
 from dmsim.ai.selfplay import evaluate, train_iters  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
-from dmsim.search import loop_first as lf  # noqa: E402
+from dmsim.search.api import loop_first as lf  # noqa: E402
 
 
 def main() -> int:
@@ -53,7 +53,7 @@ def main() -> int:
     spec = yaml.safe_load(Path(args.setup).read_text(encoding="utf-8"))
     eng = sc.build(rules, spec)
     # 教材にループ区間を含めるため、探索が自分でループを回して勝つ経路を切る
-    import dmsim.search.turn as _T
+    from dmsim.search.api import turn as _T
     _T.REPEAT_FIRST = False
     found = lf.two_stage(eng, 0, discover_budget=1500, seek_budget=1500,
                          first_win_only=False)

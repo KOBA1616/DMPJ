@@ -30,7 +30,7 @@ from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.loop import LoopDetector  # noqa: E402
 from dmsim.engine.play import random_policy  # noqa: E402
-from dmsim.search.turn import TurnSearch  # noqa: E402
+from dmsim.search.api import TurnSearch  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 
 

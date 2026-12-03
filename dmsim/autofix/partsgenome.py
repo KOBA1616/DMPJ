@@ -33,7 +33,7 @@ def load_specs_evolved(store_path: str = "data/autofix/parts.yaml") -> dict:
 
     import yaml
 
-    from ..search.leaf_parts import load_specs
+    from ..search.api import load_specs
     specs = load_specs()
     p = Path(store_path)
     st = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}

@@ -10,11 +10,11 @@ from ..base.registry import known_loop_names as _known
 KNOWN = _known() + ("jashin_abyss",)   # 登録簿から導く（jashin_abyss は未登録の手作り入口なので足す）。 data/loops/entry の現行の入口（*_v1 は旧定義で除く）
 
 
-from dmsim.search.origins import auto_origins as _origins   # 起点の自動取得は共有（search/origins.py）
+from dmsim.search.api import auto_origins as _origins   # 起点の自動取得は共有（search/origins.py）
 
 
 def measure_one(rules, name: str, seed: int = 1, max_origins: int = 8, **kw) -> dict:
-    from dmsim.search import compose as C
+    from dmsim.search.api import compose as C
     try:
         eng = LE.build(rules, LE.load(name), seed)
     except Exception as x:   # 入口が組めない（例: 盤面を持たない型）

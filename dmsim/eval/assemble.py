@@ -22,10 +22,10 @@ from collections import Counter
 from ..engine import Engine
 from ..engine.view import cards_met, result_of
 from ..play_api import InfoLevel, PlayConfig, play_turns
-from ..search.game import GameResult
-from ..search.opponent import resistance
-from ..search import route_goal as RG
-from ..search.game import finish_result
+from ..search.api import GameResult
+from ..search.api import resistance
+from ..search.api import route_goal as RG
+from ..search.api import finish_result
 from . import loop_entry as L
 from .measure import wilson
 from .reach import cards_ceiling
@@ -148,7 +148,7 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
     opts = dict(route_opts or {})
     ratchet = [0] if opts.pop("ratchet", False) else None   # route_opts={"ratchet": True}: 達成済みの段を下げない
     keep = opts.pop("keep_hand", False)   # route_opts={"keep_hand": True}: 経路に要る札をマナ・捨て札で後回し（§21）
-    from ..search import turn as TS
+    from ..search.api import turn as TS
     old_keep = TS.KEEP_HAND
     if keep and route:
         TS.KEEP_HAND = RG.keep_hand(stages, me, ratchet)

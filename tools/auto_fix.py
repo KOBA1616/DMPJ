@@ -11,7 +11,7 @@ from dmsim.base.registry import load_known_combos  # noqa: E402
 from dmsim.autofix import Knobs, Rule, autofix, harness_measure  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.eval.progress import ProgressSpec  # noqa: E402
-from dmsim.search.leaf_parts import load_specs  # noqa: E402
+from dmsim.search.api import load_specs  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
 
 

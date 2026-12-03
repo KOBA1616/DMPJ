@@ -11,7 +11,7 @@ from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.eval import fair_runner  # noqa: E402
 from dmsim.eval.harness import EvalConfig, compare, run_eval  # noqa: E402
 from dmsim.eval.infolevel import InfoLevel  # noqa: E402
-from dmsim.search.opponent import PRESETS  # noqa: E402
+from dmsim.search.api import PRESETS  # noqa: E402
 from dmsim.engine.play import default_decks  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
 

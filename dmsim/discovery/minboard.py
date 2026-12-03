@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from ..base.loopspec import LoopSpec, Pred
 from ..engine import scenario as sc
 from ..eval import shrink as S
-from ..search import compose as C
+from ..search.api import compose as C
 
 LOOP_KINDS = ("finite", "infinite")
 
@@ -60,7 +60,7 @@ def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max
                         ok = C.find_loop(e, origin_key, player=me, laps_max=laps_max, max_nodes=max_nodes,
                                          tries=tries)["kind"] in kinds
                     if not ok and cycle and inner_keys is None:   # 周の組み合わせ（回復＋減らす）で回帰する盤面も成立とみなす。守る条件は最小盤面M（周の目録から導く）
-                        from dmsim.search import cycles as CY
+                        from dmsim.search.api import cycles as CY
                         ok = CY.catalog_cycle(e, origin_key, player=me, budgets=(max_nodes,), rounds=1)["ok"]
             except (KeyError, StopIteration, ValueError):
                 ok = False    # 外した結果、盤面を作れない配置は「成立しない」

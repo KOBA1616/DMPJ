@@ -14,9 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.search.bestfirst import priority  # noqa: E402
+from dmsim.search.api import priority  # noqa: E402
 from dmsim.discovery.cyclesetup import setup_from_cycle  # noqa: E402
-from dmsim.search.reachsearch import reach_target  # noqa: E402
+from dmsim.search.api import reach_target  # noqa: E402
 from dmsim.eval.opp_pressure import make_term  # noqa: E402
 from dmsim.eval.vfeatures import v_priority  # noqa: E402
 from dmsim.engine.scenario import build  # noqa: E402

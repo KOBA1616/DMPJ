@@ -39,8 +39,8 @@ from dmsim.engine import state as _state_mod  # noqa: E402
 if os.environ.get("DMSIM_COW") != "0":
     _state_mod.COW = True
 from dmsim.eval.measure import load_deck  # noqa: E402
-import dmsim.search.turn as turn  # noqa: E402
-import dmsim.search.game as game  # noqa: E402
+from dmsim.search.api import turn as turn  # noqa: E402
+from dmsim.search.api import game as game  # noqa: E402
 from exhaustive_proto import STAGES, _make_stage_search, cfg_suffix, stage_candidates  # noqa: E402
 
 OPP_DECK = ["dm01-080"] * 40   # 無抵抗の相手（チャージのみ）

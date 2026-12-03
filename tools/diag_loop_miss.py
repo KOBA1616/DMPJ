@@ -6,7 +6,7 @@ import sys,collections; sys.path.insert(0,'.')  # noqa
 from dmsim.cards.defs import load_rules
 from dmsim.eval import loop_entry as le, ruler_control as rc
 from dmsim.engine import scenario
-import dmsim.search.turn as T
+from dmsim.search.api import turn as T
 r=load_rules(); ls=le.load(sys.argv[1] if len(sys.argv)>1 and not sys.argv[1].isdigit() else "saga"); deck=rc._deck(ls)
 stat=collections.Counter()
 ov=T.Detectors.observe

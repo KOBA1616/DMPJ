@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         else:
             from dmsim.eval import loop_entry as L
             from dmsim.eval.api import measure_assembly
-            from dmsim.search import macro
+            from dmsim.search.api import macro
             cur = L.deck_of(L.load(entry))
             new = load_deck("data/decks/" + f"basebuild_{name}.yaml")
             seeds = range(1, a.games + 1)

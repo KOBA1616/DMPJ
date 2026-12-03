@@ -12,7 +12,7 @@ from dataclasses import asdict
 
 from ..cards.decks import load_deck  # noqa: F401  （デッキ読み込みの窓口。従来の import 先を保つ）
 from ..play_api import play_cheat as play_game
-from ..search.game import GameResult
+from ..search.api import GameResult
 from . import lockcheck  # noqa: F401  （import 時に play_game の既定のロック判定役 lock_probe を登録する）
 
 
@@ -109,7 +109,7 @@ def main(argv=None):
     rules = load_rules()
     deck = load_deck(a.deck) if a.deck else default_decks(rules, "dm")[0]
     opp_deck = load_deck(a.opp_deck) if a.opp_deck else ["T001"] * 40
-    from ..search.opponent import PRESETS
+    from ..search.api import PRESETS
     kw = {"max_turn": a.turns, "budget": a.budget, "opp": PRESETS[a.opp]}
     if a.record:
         fp = 1 if a.first == "second" else 0
