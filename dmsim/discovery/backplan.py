@@ -6,7 +6,7 @@
 鎖の誘発が出た時(enter)なら同じターン、攻撃時(attack)なら次のターン以降。1ターンに使えるマナは「そのターン数」（毎ターン1チャージの近似）。
 部品ごとの方法の組み合わせを全部試し、全部品が最も早く揃うもの（同ターンなら使うマナが少ないもの）を選ぶ。
 出力 Plan.steps = [{turn, cast:[札ID], mana, present:[述語…]}]、Plan.turn = M に届く最速ターン、unresolved = 方法が見つからない部品。
-前提と限界: 手札に要る札は引けている前提（need_in_hand に出す）。攻撃できる条件(ACE)・墓地の部品の準備は notes に条件として残し、時間には入れない。"""
+前提と限界: 手札に要る札は引けている前提（need_in_hand に出す）。攻撃できる条件(ACE: 同じ文明の4つ)は穴埋めの札のマナとターンに入れる。墓地の部品の準備は notes に条件として残し、時間には入れない。"""
 from __future__ import annotations
 
 import itertools
@@ -90,13 +90,14 @@ def _options(rules, edges, part: Part, root_cost: int, depth: int) -> list[dict]
             delay += 1 if e["trigger"] == "attack" else 0
             eff.append((e["dst"], delay))
         opts.append({"kind": "chain", "root": root, "cost": rules.cards[root].cost or 0, "effects": eff,
-                     "via": ER.describe_chain(rules, ch, part.card)})
+                     "via": ER.describe_chain(rules, ch, part.card), "attack": any(e["trigger"] == "attack" for e in ch),
+                     "ace": bool(ER.ace_needs(rules, {part.card: ch})), "civs": sorted(rules.cards[root].civs)})
     if not any(o["kind"] == "hand" for o in opts):
         opts.append({"kind": "hand", "root": part.card, "cost": c.cost or 0, "effects": [(part.card, 0)]})
     return opts
 
 
-def _simulate(parts, picks, horizon):
+def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
     """選んだ方法の組で、部品が全部揃う最速ターンと各ターンの動き。根の札は重複して払わない。"""
     roots = {}
     for o in picks:
@@ -106,6 +107,7 @@ def _simulate(parts, picks, horizon):
     cast_turn: dict[str, int] = {}
     steps, spent_total = [], 0
     pending = list(order)
+    fill_left, ace_ready = fillers, (0 if fillers else 1)
     for t in range(1, horizon + 1):
         mana, cast = t, []
         for o in list(pending):
@@ -115,11 +117,22 @@ def _simulate(parts, picks, horizon):
                 cast.append(o["root"])
                 cast_turn[o["root"]] = t
                 pending.remove(o)
+        while fill_left and filler_cost <= mana:   # 攻撃できる条件(ACE)を満たす穴埋めの札を、残りのマナで出す
+            mana -= filler_cost
+            spent_total += filler_cost
+            fill_left -= 1
+            cast.append("filler")
+            if not fill_left:
+                ace_ready = t
         for o in picks:
             r = o["root"]
             if r in cast_turn:
                 for card, delay in o["effects"]:
                     at = cast_turn[r] + delay
+                    if o.get("ace") and delay:
+                        if fill_left:
+                            continue
+                        at = max(at, ace_ready + 1)   # 穴埋めが揃った次のターン以降に攻撃できる
                     present_at[card] = min(present_at.get(card, 99), at)
         have = {c: [n for n, ct in [(c, a)] if a <= t] for c, a in present_at.items()}
         steps.append({"turn": t, "cast": cast, "mana": t - mana, "have": {c for c, a in present_at.items() if a <= t}})
@@ -136,7 +149,15 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
     per = [_options(rules, edges, p, root_cost, depth) for p in bz]
     best = None
     for combo in itertools.product(*per) if per else [()]:
-        t, steps, spent = _simulate(bz, list(combo), horizon)
+        fillers, fc = 0, 0
+        if any(o.get("ace") for o in combo):
+            field = {c for o in combo for c, d in o["effects"] if d == 0}
+            fillers = max(0, ER.ACE_N - len(field))
+            civs = set(next(o for o in combo if o.get("ace"))["civs"])
+            costs = [rules.cards[c].cost or 0 for c in pool if c in rules.cards and (set(rules.cards[c].types or ()) & {"creature", "tamaseed"})
+                     and set(rules.cards[c].civs or ()) & civs]
+            fc = min(costs) if costs else 99
+        t, steps, spent = _simulate(bz, list(combo), horizon, fillers, fc)
         if t is None:
             continue
         key = (t, spent)
@@ -157,7 +178,7 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
         notes.append(f"墓地の部品 {p.card}×{p.n}: " + (f"墓地置きの起点 {sorted(fills)}" if fills else "墓地へ置く手段は未特定（時間に入れていない）"))
     via = " ".join(o.get("via") or "" for o in combo)
     if "attack" in via:
-        notes.append("条件(時間に入れていない): 攻撃時の誘発は、起点が攻撃できること(ACE なら同じ文明のクリーチャー/タマシード4つ等)が要る")
+        notes.append("攻撃時の誘発は起点が攻撃できること(ACE: 同じ文明のクリーチャー/タマシード4つ)を満たす穴埋めの札のマナと、その次のターン以降として時間に入れた")
     if "graveyardから" in via:
         notes.append("条件(時間に入れていない): 鎖が墓地から出す札は、先に墓地にあること")
     notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
