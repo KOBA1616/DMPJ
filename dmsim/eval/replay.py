@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 
 from ..engine import scenario
-from ..engine.core import IllegalAnswer
+from ..engine import IllegalAnswer
 from ..engine.view import result_of
 
 

@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass, field
 
 from ..engine import Engine
-from ..engine.core import IllegalAnswer
+from ..engine import IllegalAnswer
 from ..engine.loop import LoopCertificate, fast_forward, verify
 from .turn import TurnSearch
 

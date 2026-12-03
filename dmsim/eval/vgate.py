@@ -12,7 +12,7 @@ from .lock_terms import make_term as lock_make
 from .key_terms import make_term
 
 from ..search.bestfirst import priority
-from ..engine.core import Engine
+from ..engine import Engine
 from ..engine.view import force_hand
 from ..play_api import InfoLevel, PlayConfig, play
 from .vfeatures import macro_prio, v_priority

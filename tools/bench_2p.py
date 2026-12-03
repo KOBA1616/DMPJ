@@ -19,7 +19,7 @@ import yaml  # noqa: E402
 
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import rustcore  # noqa: E402
-from dmsim.engine.core import Engine  # noqa: E402
+from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.play import random_policy, run  # noqa: E402
 
 

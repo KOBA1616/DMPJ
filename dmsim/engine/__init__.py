@@ -19,5 +19,6 @@ import してよいのは dmsim.base（S0）と dmsim.cards（S1）だけ。旧�
 from . import ops  # noqa: F401  op を登録する
 from .core import Engine, IllegalAnswer
 from .registry import OPS, TASKS
+from .state import GameState
 
-__all__ = ["Engine", "IllegalAnswer", "OPS", "TASKS"]
+__all__ = ["Engine", "IllegalAnswer", "GameState", "OPS", "TASKS"]

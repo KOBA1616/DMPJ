@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
-from ..engine.core import Engine
+from ..engine import Engine
 from ..search.game import GameResult
 from ..search.game import origin as _origin
 from ..play_api import PlayConfig, play_turns

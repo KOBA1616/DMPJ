@@ -309,3 +309,22 @@ def test_discovery_eval_play_through_play_api():
     bad = [str(p.relative_to(ROOT)) for d in ("discovery", "eval") for p in (ROOT / d).glob("*.py")
            if re.search(r"search\.game import[^\n]*\bplay_game\b", p.read_text(encoding="utf-8"))]
     assert not bad, bad
+
+
+def test_no_deep_engine_imports_from_outside():
+    """engine の外からは dmsim.engine（Engine・IllegalAnswer・GameState）か dmsim.engine.api だけを import する。内部モジュール(core/state 等)は直接 import しない。"""
+    pub = {"dmsim.engine", "dmsim.engine.api", "dmsim.engine.view", "dmsim.engine.scenario"}
+    bad = []
+    for p, mod, pkg in _modules():
+        if mod.startswith("dmsim.engine") or mod in {"dmsim.state", "dmsim.play"}:
+            continue
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            if isinstance(n, ast.ImportFrom):
+                if n.level:
+                    base = pkg.split(".")[: len(pkg.split(".")) - (n.level - 1)]
+                    m = ".".join(base + ([n.module] if n.module else []))
+                else:
+                    m = n.module or ""
+                if m.startswith("dmsim.engine.") and m not in pub and m.split(".")[2] in {"core", "state", "events", "ops", "selectors", "turn", "combat", "interpreter", "registry"}:
+                    bad.append((mod, m))
+    assert not bad, f"engine 内部の直接 import: {bad}"

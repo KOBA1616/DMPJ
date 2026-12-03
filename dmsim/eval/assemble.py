@@ -19,7 +19,7 @@ from __future__ import annotations
 import time
 from collections import Counter
 
-from ..engine.core import Engine
+from ..engine import Engine
 from ..engine.view import cards_met, result_of
 from ..play_api import InfoLevel, PlayConfig, play_turns
 from ..search.game import GameResult

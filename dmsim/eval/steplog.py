@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..engine.core import Engine
+from ..engine import Engine
 from .explog import LogWriter
 from ..engine.view import digest_of, turn_of
 

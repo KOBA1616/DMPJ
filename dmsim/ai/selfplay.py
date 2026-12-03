@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..engine.core import Engine
+from ..engine import Engine
 from ..engine.play import random_policy, run
 from ..engine import rustcore
 from .encode import Vocab, encode_options, encode_state

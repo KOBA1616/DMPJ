@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.engine.core import Engine  # noqa: E402
+from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.view import active_of, result_of  # noqa: E402
 from dmsim.eval.opp_pressure import opp_pressure  # noqa: E402
 from dmsim.play_api import InfoLevel, PlayConfig, search_turn  # noqa: E402

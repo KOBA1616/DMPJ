@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from ..cards.defs import DATA
-from ..engine.core import Engine
+from ..engine import Engine
 from dmsim.engine.view import trace_of, trace_on
 
 RES = ("hand", "shield", "mana", "board", "board_power", "graveyard", "deck")
