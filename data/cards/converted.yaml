@@ -486590,6 +486590,39 @@ cards:
     official: dmrp06-007
     review: pending
 
+- id: dm25-028
+  name: 幻獣妖精ユキゴン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - スノーフェアリー
+  - ドリームメイト
+  mana: 1
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: charge
+      untapped: true
+  text: 多色カードをタップして自分のマナゾーンに置く時、かわりにアンタップして置く。
+  source:
+    official: dm25-028
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

@@ -48061,3 +48061,45 @@ cards:
         - creature
       total_power_le: 5000
   text: "S・トリガー\n相手のクリーチャーを、パワーの合計が5000以下になるように好きな数選び、破壊する。"
+- id: T1439
+  name: T1439 多色マナアンタップ置換型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - スノーフェアリー
+  - ドリームメイト
+  mana: 1
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: charge
+      untapped: true
+  text: 多色カードをタップして自分のマナゾーンに置く時、かわりにアンタップして置く。
+  source: {official: pilot544, review: synthetic}
+- id: T1440
+  name: T1440 多色フィラー
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 2
+  power: 2000
+  mana: 1
+  text: 多色のテスト用フィラー（能力なし）。
+  source: {official: pilot544, review: synthetic}

@@ -9893,3 +9893,28 @@ rejects の gap `self_break_own_shield` は純粋1件（dmrp06-007 龍装車 マ
 
 - 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド576・577）で解消したのは enter_without_summon_trigger / self_break_own_shield の2家族（いずれも pure 1件・ドリフト解消）。候補の例: mana_enters_untapped（pure 1。マナ配置の置換で「かわりにアンタップして置く」の先例確認が先）/ next_shield_grant（pure 1。「次に手札に加えるシールド」への1回限りの付与で、タイミングの検証が要る）/ end_of_turn_bounce_total_cost_play_self（pure 2。同一カードの2刷り。合計コスト条件つき選択の可否が焦点）/ opponent_hand_play_limit_once_per_turn（pure 2。gap ラベルと文面の対応確認が先）。
 - 本バッチの教訓: (1) 「このクリーチャーはシールドをブレイクする」は op break でよく、帰属は _breaker が発生源クリーチャーに自動で付ける。(2) 合計パワー/コスト制約つきの「好きな数」選択は1枚ずつ反復して諮問される（複数同時選択の答えは IllegalAnswer）。(3) ツインパクトの登録 text は YAML 折り畳み後の値で照合する（ファイル上の空行は \n、改行のみは空白に折られる）。
+
+## 第544弾: mana_enters_untapped（多色カードをマナゾーンに置く時、かわりにアンタップして置く）— 置換＋move op の untapped フラグ新設
+
+rejects の gap `mana_enters_untapped` は純粋1件（dm25-028 幻獣妖精ユキゴン）。文面は置換効果: 「多色カードをタップして自分のマナゾーンに置く時、かわりにアンタップして置く」。when は {event: move, to: mana, subject: {owner: you, filter: {multicolor: true}}} で照合できる（filter の multicolor は civs の数が2以上かで判定される既存キー）。問題は instead の実現方法だった。多色カードのマナ配置時タップは _raw_move が移動そのものに焼き付ける（405.1）ため、instead で [move → untap op] と並べても、instead 内のイベントは capture されて元の束の最後にまとめて適用される（609.9）一方、untap のような非イベント op は即時実行されるので、untap が移動前のカードに空転して効かない（実測で確認）。
+
+### エンジン変更（本弾のセット）
+
+move op に `untapped` フラグ（既存の `tapped` フラグの対）を新設した。op_move がイベントに untapped を載せ、_apply_move が _raw_move の直後（tapped 適用と同じ場所）で `c.tapped = False` にする。変更点: dmsim/base/opvocab.py の move 引数に 'untapped': 'bool?' / dmsim/engine/ops.py の @op("move") 宣言と op_move のイベント生成 / dmsim/engine/events.py の _apply_move / data/schema/card.schema.json 再生成（差分は move op への untapped プロパティ追加のみ）。instead は単一の move で書ける: [move {select: {ref: event.subject}, to: mana, reason: charge, untapped: true}]。
+
+### 設計（proto T1439 = 幻獣妖精ユキゴン型 / T1440 = 多色フィラー）
+
+T1439: 自然・コスト3・パワー2000・種族 スノーフェアリー/ドリームメイト。能力は上記の kind: replace 1つ（任意ではない＝常時置換）。proto には多色カードが1枚も無かったため、光/水のバニラ T1440 をフィラーとして追加した。
+
+### テスト（tests/test_vocab_pilot544.py、8件）
+
+骨格照合 / parse / JSON スキーマ照合 / 不正形2件（存在しないゾーン・イベント）/ 実挙動4件: (1) ユキゴン型がいる時、多色カード（T1440）のチャージはアンタップで置かれる、(2) 対照: いなければタップして置かれる、(3) 相手の多色チャージには影響しない（subject owner: you）、(4) 単色カードのチャージは通常どおり。回帰: test_file_schemas＋test_rust_schema_sync＋test_engine 15 passed 1 skipped、第520・494・542・543弾 32 passed。
+
+### 再変換ラウンド578: mana_enters_untapped（第544弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm25-028 幻獣妖精ユキゴン。提出形は tests/test_vocab_pilot544_cards.py の FORM_YUKIGON。回答は ~/workspace/DMPJ-work/answers/round578.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（重複なし）。alias の自動付与なし（同名別刷りなし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,598 → 10,599** / rejects **1,700 → 1,699**。**mana_enters_untapped は解消**。センサス（rejects 1,699件）: pure 1,553件 / multi 128件 / 空 gaps 18件。テスト: 第544弾本体 8 passed、cards 側は第544弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と混在させない別 invocation）。cards 側の実挙動では、実カードのユキゴン在場で実在の多色カード dm26ex3-dcr013 龍仙ロマネスクのチャージがアンタップで置かれることを確認。本弾はエンジン変更を含む（move op の untapped フラグ新設。opvocab / ops.py / events.py / card.schema.json 再生成の4点セット）。回帰: test_file_schemas＋test_rust_schema_sync＋test_engine 15 passed 1 skipped、第520・494・542・543弾 32 passed。次の番号: パイロット545 / ラウンド579 / プロト T1441。次の PR 閾値（converted 10,613件）まで残り14件。
+
+### ラウンド579への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド576–578）で解消したのは enter_without_summon_trigger / self_break_own_shield / mana_enters_untapped の3家族。候補の例: next_shield_grant（pure 1。「次に手札に加えるシールド」への1回限りの付与で、タイミングの検証が要る）/ end_of_turn_bounce_total_cost_play_self（pure 2。同一カードの2刷り。合計コスト条件つき選択の可否が焦点）/ opponent_hand_play_limit_once_per_turn（pure 2。gap ラベルと文面の対応確認が先）。
+- 本バッチの教訓: (1) 置換の instead 内で起こすイベントは capture されて束の最後に適用されるため、instead 内の非イベント op（untap 等）はイベントより先に実行される。移動そのものに付随する状態変更は、op のフラグ（tapped / untapped / face_up / face_down）でイベントに載せるのが正しい形。(2) proto には多色カードが無かった（多色の実在カードは converted 側にのみ存在）。多色が要るテストはフィラーを追加するか実カードを使う。(3) チャージ後にやることが無いとメイン決定自体が出ず、次のターンのアンタップステップまで進んでしまう。チャージ直後の状態を見るテストは、チャージに答えた直後の advance() で止める。

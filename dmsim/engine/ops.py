@@ -47,7 +47,7 @@ def op_cross_free(eng, t, op, env):
 
 
 @op("move", select="selector", to="zone", reason="reason", position="position?", card_only="bool?",
-    order="str?", tapped="bool?", face_up="bool?", face_down="bool?", seal="int?", stack_on="selector?",
+    order="str?", tapped="bool?", untapped="bool?", face_up="bool?", face_down="bool?", seal="int?", stack_on="selector?",
     stack_evo="bool?", evo_source="selector?", strigger="str?", no_trigger="bool?", **{"as": "str?"})
 def op_move(eng, t, op, env):
     """ゾーン移動。as を付けると、移動した後のカード（新しいオブジェクト）を変数に入れる（「その〜」で使う）。
@@ -150,6 +150,9 @@ def op_move(eng, t, op, env):
     if op.get("tapped"):
         for e in evs:
             e["tapped"] = True
+    if op.get("untapped"):
+        for e in evs:
+            e["untapped"] = True   # 「かわりにアンタップして置く」: 移動に焼き付いたタップ（多色マナ等）を置かれた時点で外す
     if op.get("face_up"):
         for e in evs:
             e["face_up"] = True

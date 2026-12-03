@@ -460,6 +460,8 @@ class EventMixin:
                 c.bazurenda = ev["bazurenda"]
             if ev.get("tapped"):   # 「タップして置く」: 置かれた時点でタップ状態（別のタップ イベントにしない）
                 c.tapped = True
+            if ev.get("untapped"):   # 「かわりにアンタップして置く」: _raw_move が焼き付けたタップ（多色カードのマナ配置 405.1 等）を置かれた時点で外す
+                c.tapped = False
             if ev.get("face_up") and ev["to"] == "shield":   # 「表向きでシールドゾーンに置く」（ギャラクシールド）
                 c.face_up = True
                 self.note_public("face_up", cid)

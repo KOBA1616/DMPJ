@@ -1746,6 +1746,9 @@
        "tapped": {
         "type": "boolean"
        },
+       "untapped": {
+        "type": "boolean"
+       },
        "face_up": {
         "type": "boolean"
        },
