@@ -486463,6 +486463,57 @@ cards:
     - dmbd09-004
     - dmex09-s03
 
+- id: dm22rp2x-030
+  name: 星姫械 デネビア
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - メカ・デル・ステラ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      not_reason: summon
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - light
+            any_of:
+            - types:
+              - creature
+            - types:
+              - tamaseed
+            cost_le:
+              cost_of:
+                ref: event.subject
+          count: 1
+        to: bz
+        reason: put
+  text: 相手のクリーチャーが召喚以外の方法で持ち主の手札から出た時、そのクリーチャーのコスト以下の、光のクリーチャー１体または光のタマシードを１枚、自分の手札から出してもよい。
+  source:
+    official: dm22rp2x-030
+    review: pending
+    aliases:
+    - dm22rp2-030
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

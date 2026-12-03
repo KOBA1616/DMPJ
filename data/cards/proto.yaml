@@ -47951,3 +47951,48 @@ cards:
       player: you
       duration: until_next_own_turn_start
   text: "スピードアタッカー\nマッハファイター\nT・ブレイカー\nこのクリーチャーがバトルに勝った時、次の自分のターンのはじめまで、自分はゲームに負けない。"
+- id: T1436
+  name: 星姫械デネビア型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - メカ・デル・ステラ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      not_reason: summon
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - light
+            any_of:
+            - types:
+              - creature
+            - types:
+              - tamaseed
+            cost_le:
+              cost_of:
+                ref: event.subject
+          count: 1
+        to: bz
+        reason: put
+  text: 相手のクリーチャーが召喚以外の方法で持ち主の手札から出た時、そのクリーチャーのコスト以下の、光のクリーチャー１体または光のタマシードを１枚、自分の手札から出してもよい。

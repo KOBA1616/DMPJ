@@ -9856,3 +9856,19 @@ rejects の gap `cannot_lose_game_grant` は純粋1件（dm23bd4-016 リュウ�
 ### stale 是正: 連弾スパイラル（dmr09-055）の登録形を第540弾の正形へ（ラウンド576の前段）
 
 第540弾・第541弾の申し送りにあった要是正候補を実施した。新規登録ではなく stale 修正1件として数える。converted.yaml の dmr09-055 エントリの spell を2点是正: (1) 第2段 filter の name 値を `{ref: first}` → `{name_of: {ref: first}}`（旧形は実行時の式評価 selectors.eval_expr が bad expr で落ちた）、(2) 両段の select に `owner: any` を明示（旧形は既定 you で相手の同名クリーチャーが対象から漏れた）。文面（「そのクリーチャーと、バトルゾーンにある同じ名前を持つクリーチャーをすべて」）は第1段で選んだ1体を先に戻し、第2段で残りの同名すべてを戻す形で等価。回帰テストは tests/test_vocab_pilot540_cards.py に追加: FORM_SPIRAL との完全一致＋実挙動1件（full_rules で実カードを唱え、相手の同名 T001 も持ち主の手札に戻ることを確認。旧形では式評価で落ちる）。テスト: 第540弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed。照合: converted 10,596（件数不変）/ rejects 1,702（不変）。
+
+## 第542弾: enter_without_summon_trigger（相手の非召喚の出場に誘発して手札から出す）— ドリフト解消
+
+rejects の gap `enter_without_summon_trigger` は純粋1件（dm22rp2x-030 星姫械 デネビア）。不足は誘発条件「相手のクリーチャーが召喚以外の方法で持ち主の手札から出た時」で、新語彙・エンジン変更なしに既存部品の組み合わせで足りる: when は第256弾の not_reason: summon ＋ from: hand ＋ subject {owner: opp, filter: {types: [creature]}}（第520弾の replace と同じ when 形を trigger で使う）。「そのクリーチャーのコスト以下」は filter の cost_le に式 {cost_of: {ref: event.subject}}（第499弾の power_of {ref: event.*} と同系。FILTER_EXPR_KEYS のため解決時に計算される）。対象の「光のクリーチャー1体または光のタマシード1枚」は filter {civs: [light], any_of: [{types: [creature]}, {types: [tamaseed]}]}。「自分の手札から出してもよい」は第536弾の確立形 move reason: put（play_free は召喚扱いになるため不可）を may で包む。
+
+### 設計（proto T1436 = 星姫械デネビア型）
+
+光のクリーチャー・コスト2・パワー2000・種族 メカ・デル・ステラ。能力は1つ: 上記 when の trigger → may {move（手札→bz、reason: put、上限フィルタつき select）}。
+
+### テスト（tests/test_vocab_pilot542.py、8件）
+
+骨格照合（proto の実物 == FORM_DENEBIA、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（未知 reason の not_reason、cost_le の未知式）/ 実挙動4件: (1) 相手が T102 でコスト4の T706 を手札から出すと誘発し、コスト3の光クリーチャー T103 を出せる（コスト5の T157 は対象外で手札に残る）、(2) コスト4の光タマシード T404 も出せる、(3) 対照: 相手の通常召喚では誘発しない、(4) 対照: 自分のクリーチャーが手札から出ても誘発しない（subject owner: opp）。
+
+### 再変換ラウンド576: enter_without_summon_trigger（第542弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22rp2x-030 星姫械 デネビア。提出形は tests/test_vocab_pilot542_cards.py の FORM_DENEBIA。回答は ~/workspace/DMPJ-work/answers/round576.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（能力1つ、重複なし）。alias は自動付与（dm22rp2x-030 ← dm22rp2-030。独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件（本ラウンド前段の dmr09-055 是正は stale 修正1件として別コミット）。照合: converted **10,596 → 10,597** / rejects **1,702 → 1,701**。**enter_without_summon_trigger は解消**。センサス（rejects 1,701件）: pure 1,555件 / multi 128件 / 空 gaps 18件。テスト: 第542弾本体 8 passed、cards 側は第542弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）、関連回帰（第520弾・第256弾＋rust_schema_sync＋file_schemas）15 passed, 1 skipped。エンジン変更なし。次の番号: パイロット543 / ラウンド577 / プロト T1437。次の PR 閾値（converted 10,613件）まで残り16件。
