@@ -484173,3 +484173,126 @@ cards:
     review: pending
     aliases:
     - dmrp13-041
+- id: dm23rp4-017
+  name: 忍蛇の聖沌 c0br4
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 5000
+  races:
+  - メカ・デル・ステラ
+  - シノビ
+  mana: 1
+  keywords:
+  - s_trigger
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: mill
+      count: 2
+      owner: you
+    - op: move
+      reason: put
+      select:
+        zone: graveyard
+        owner: you
+        count: 1
+        filter:
+          types:
+          - creature
+          cost_le: 5
+      to: bz
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    if:
+      all:
+      - is_turn: opp
+      - cmp:
+        - turn_count:
+            kind: broken
+            owner: you
+        - <
+        - 2
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dm23rp4-017
+    aliases:
+    - dm23rp4x-017
+    review: pending
+    notes: '出た時: 山札の上2枚を墓地に置き、その後コスト5以下のクリーチャーを墓地から出す(mill 後の墓地から選べる)。相手のターン中の自壊は
+      dm26sd1-g008 と同じ型。2026-12-03 到達上限スレッドで変換(koba 承認)。'
+  text: 'S・トリガー
+
+    ブロッカー
+
+    このクリーチャーが出た時、自分の山札の上から２枚を墓地に置く。その後、コスト５以下のクリーチャーを１体、自分の墓地から出す。
+
+    相手のターン中に、このクリーチャーが出た時、このターンに２つ以上自分のシールドがブレイクされていなければ、このクリーチャーを破壊する。'
+- id: dm25ex2-045
+  name: 欲望の邪道 ニガ=アブシューム / 支配の邪道 獄鬼夜城
+  types:
+  - field
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: break
+      subject:
+        filter:
+          types:
+          - creature
+    if:
+      not:
+        marked:
+          name: niga_flipped
+          scope: game
+    effect:
+    - op: destroy
+      select:
+        ref: subject
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      reason: destroy
+      subject:
+        filter:
+          types:
+          - creature
+        owner: you
+      to: graveyard
+    if:
+      not:
+        marked:
+          name: niga_flipped
+          scope: game
+    instead:
+    - op: mark
+      name: niga_flipped
+      scope: game
+  source:
+    official: dm25ex2-045
+    aliases:
+    - dm26ex4-cho035
+    review: pending
+    notes: ニガ側のみ。『獄鬼夜城側にする』は game スコープの印 niga_flipped で表し(1人1枚のフィールドとして近似)、獄鬼夜城側の能力(ターン開始時のシールド墓地置き→ドロー+コスト軽減、シールドが離れた時にニガ側へ戻す)は未実装(到達の上限測定に影響しない)。2026-12-03
+      koba 承認で変換。
+  text: 'クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。
+
+    自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。'
