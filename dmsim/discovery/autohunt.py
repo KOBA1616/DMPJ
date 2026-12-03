@@ -1,0 +1,95 @@
+"""発見の自動実行（Claude なしで回る本体、2026-12-03）: 対戦 → 対戦ログ監視 → run_candidate → 結果の記録 を人手なしで流す。
+
+札の ID は書かない。デッキ・対局数・予算は設定（configs/auto_hunt.yaml）で渡す。入口は `python tools/auto_hunt.py`。
+Claude の定期実行も、cron など Claude 無しの実行も、同じこの1コマンドを呼ぶだけ（切り替えは呼び出し側の差だけ）。
+記録: data/discovery/hunt_runs.jsonl（1局1行、追記）と data/discovery/hunt_latest.json（直近の実行の要約）。
+"""
+from __future__ import annotations
+
+import json
+import random
+import subprocess
+import time
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+from ..base import registry
+from . import logwatch as LW
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "data" / "discovery"
+DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000}
+
+
+def load_config(path, **over) -> dict:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    return {**DEFAULTS, **raw, **{k: v for k, v in over.items() if v is not None}}
+
+
+def load_deck(ref: str, root: Path = REPO) -> list[str]:
+    p = Path(ref) if Path(ref).is_absolute() else root / ref
+    d = yaml.safe_load(p.read_text(encoding="utf-8"))["deck"]
+    if len(d) != 40:
+        raise ValueError(f"{ref}: 40枚ではない ({len(d)})")
+    return list(d)
+
+
+def random_policy(rng: random.Random):
+    def pick(e, d):
+        n = len(d["options"])
+        k = min(max(d["min"], 0), n) if d["min"] == d.get("max", d["min"]) else rng.randint(d["min"], min(d.get("max", n), n))
+        return rng.sample(range(n), k)
+    return pick
+
+
+def _head() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    except Exception:
+        return ""
+
+
+def play_one(rules, deck, opp, seed: int, *, seen: set, path=registry.PATH, tail: int = 3, max_decisions: int = 20000, run=None) -> dict:
+    from ..engine.core import Engine
+    eng = Engine.new_game(rules, [deck, opp], seed, 0)
+    rng = random.Random(seed)
+    w = LW.GameWatcher()
+    res = LW.play_watched(rules, eng, [random_policy(rng)] * 2, w, max_decisions)
+    out = LW.watch_game(rules, w, res, run=run, tail=tail, path=path, seen=seen)
+    return {"seed": seed, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
+            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
+            "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
+
+
+def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
+    """設定の全デッキを予算内で回し、記録を書く。戻り: 要約。"""
+    t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
+    rows, games = [], 0
+    for ref in cfg["decks"]:
+        deck = load_deck(ref)
+        for i in range(cfg["games_per_deck"]):
+            if clock() - t0 > cfg["seconds"]:
+                break
+            seed = cfg["seed"] * 100003 + i
+            try:
+                g = play_one(rules, deck, deck, seed, seen=seen, path=path, tail=cfg["tail"], max_decisions=cfg["max_decisions"], run=run)
+            except Exception as ex:   # 1局の失敗で全体を止めない（記録して続ける）
+                g = {"seed": seed, "error": f"{type(ex).__name__}: {ex}"}
+            g["deck"] = ref
+            rows.append(g)
+            games += 1
+            stages.update(g.get("stages", {}))
+            skipped.update(g.get("skipped", []))
+            log(f"{ref} seed={seed} {g.get('result')} {g.get('stages') or g.get('error', '')}")
+    summary = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "head": _head(), "games": games, "errors": sum("error" in r for r in rows),
+               "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
+               "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
+               "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "hunt_runs.jsonl").open("a", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps({"head": summary["head"], "time": summary["time"], **r}, ensure_ascii=False) + "\n")
+    (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    return summary

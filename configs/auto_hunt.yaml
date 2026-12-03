@@ -1,0 +1,8 @@
+# 発見の自動実行の設定（tools/auto_hunt.py）。デッキは 40枚の yaml（deck: [...]）。
+decks:
+  - data/decks/akashic.yaml
+  - data/decks/auto/jashin_part_a.yaml
+games_per_deck: 4     # 1デッキあたりの対局数（同じ設定・同じシードなら同じ対局）
+seed: 1
+seconds: 1200         # 予算（局の切れ目で確認する。1候補の探索中は止まらない）
+tail: 3               # 勝者の最後の何ターン分の盤面を候補にするか
