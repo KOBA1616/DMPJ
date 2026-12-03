@@ -9171,3 +9171,22 @@ partial の注記は2件とも「『キリフダッシュによって出た』�
 ### ラウンド546への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) allow 項目の free（第510弾）——許可に「無料」を伝えるキーは、墓地／マナ／山札の上の各召喚許可と手札からの召喚で共用できる。手札の once 消費は召喚完了時の対象ゾーンに hand を足すだけだった、(2) via の追加（第511弾）は VIAS への1語追加＋スキーマ再生成だけで、when 照合と play_self 検証の両方に効く、(3) 選択肢が pass だけのメインステップは決定を出さず自動で進む——「使用後の選択肢確認」は次のメイン決定まで進めず、その場で _play_options を再計算して見ること（第510弾で発生・対処済み）、(4) _can_play_face は文明支払いの見積りまで見るので、無料召喚でも支払い見積りが立つマナ構成がテストに要る。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment、win_condition、name_restriction、source_restriction、repeat_ability〔SBA×置換の順序〕、kirifudash_revo の残り dmex06-003 ではなく dmrp16-011〔出場の置換〕、cast_opponent_spell、reveal_hand、rarity_filter〔レアリティはカードのスキーマ自体に無い〕ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第512弾: shield_event_condition（シールドが墓地に置かれたことを条件にする、pure 2件全件）— 履歴式 turn_count への kind: shield_to_graveyard の追加（defs/schema/エンジン）
+
+partial の注記は2件とも「シールドゾーンのイベントを条件にする語彙が無い」こと。2件とも「ターンの終わりに、そのターン（中）に自分のシールド（のうち闇のコマンド）が墓地に置かれていた場合」という、ターンの履歴への条件で、既存の履歴式 {turn_count: {kind: shield_left}} は「シールドが離れた」までしか数えず、墓地に置かれた場合だけを絞れなかったため:
+
+- 履歴式の kind に shield_to_graveyard を追加: events の _record_history が、シールドゾーンから墓地への移動（束の下のカードは host 付きで除く。shield_left と同じ）を turn_counters の shield_grave:{player} に cid リストで残し（enter_unpaid・第348弾と同じ方式）、selectors の _turn_count が filter（文明・種族など）つきで数える。defs は TURN_COUNT_KINDS への追加と filter の許可 kind への追加、card.schema.json を再生成（差分は kind 列挙の2箇所のみ）。Rust は record_history の記録側だけソース同期（式の評価は Python 側で行い、cargo が無いため再ビルドなし。第509弾と同じ扱い）。
+- カリイサビラ: turn_end 誘発＋ if {cmp: [{turn_count: {kind: shield_to_graveyard, owner: you}}, ">=", 1]}。効果は may の move {select: {zone: graveyard, owner: you, filter: {civs: [darkness], race_has: コマンド}, count: 1}, to: shield, reason: charge}（新しいシールドは裏向きが既定。第506弾の確立形）。
+- ノシーレ: 墓地にいる間の誘発は zone: graveyard（グールジェネレイドの先例）＋同じ turn_end 誘発。条件は filter {civs: [darkness], race_has: コマンド} つきの turn_count。効果は may の play_free {select: {ref: self}}（墓地からの自己登場の先例形）。
+- 注意: シールドが手札に加わる（ブレイク等）のは「墓地に置かれた」ではないので数えない（テストで対照確認済み）。turn_counters はターン開始処理（st_start）でリセットされるため、履歴の assert は prev_counters（前ターン退避分）で読むか、ターンの終わりの提示で止めて読むこと。
+
+対象: dmx11-025 乾杯の堕天カリイサビラ（闇 / コスト5 / パワー6000、proto T1382 型、alias dmd08-020 は独立 rejects 行なし）/ dmx11-027 結納の堕天 ノシーレ（闇 / コスト4 / パワー4000、proto T1383 型、alias 無し）。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。proto.yaml の一致は本弾の proto 注記のみ）。text は公式行（by_product x11.jsonl）に一致。
+
+センサス（rejects 1,752件）: pure 1,606件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot512.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形3〔未知 kind／filter 不可の kind への filter／未知 filter キー〕＋実挙動4〔カリイサビラ型: シールドが墓地に置かれたターンの終わりに墓地の闇コマンドを裏向きシールドとして加える／シールドが手札に加わっただけのターンは提示なし（shield_left との対照）／ノシーレ型: 闇コマンドのシールドが墓地に置かれたターンの終わりに墓地から出る／墓地に置かれたシールドが闇コマンドでなければ提示なし（記録はされ filter で落ちる）〕）= 8 passed。エンジン変更: defs.py（TURN_COUNT_KINDS＋filter 許可）＋ events.py（_record_history の記録）＋ selectors.py（_turn_count の評価）＋ card.schema.json 再生成＋ Rust engine.rs の記録側ソース同期。converted/rejects は不変（10,548 / 1,752）。次の番号: パイロット513 / ラウンド547 / プロト T1384（ラウンド546の結果は下記）。
+
+### 再変換ラウンド546: shield_event_condition（第512弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmx11-025 乾杯の堕天カリイサビラ / dmx11-027 結納の堕天 ノシーレ。提出形は tests/test_vocab_pilot512.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round546.yaml に保存し、reopen〔shield_event_condition〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格。登録形 == 提出形を source 以外の全フィールドで照合済み（両件とも abilities 1件で重複なし）。alias 畳み込み0件（カリイサビラの dmd08-020 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,548 → 10,550**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,752 → 1,750**（除去された行は対象2行のみ、git diff で確認）、canonical 重なり0・漏れ0。**shield_event_condition は完全解消**。センサス（rejects 1,750件）: pure 1,604件 / multi 128件 / 空 gaps 18件。テスト: 第512弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 15 passed、proto 側は第512弾本体 8 passed＋関連回帰（test_vocab_hist_counters＋test_rust_schema_sync＋test_file_schemas＋第511弾本体・cards＋第510弾本体・cards）42 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第512弾のとおり）。次の番号: パイロット513 / ラウンド547 / プロト T1384。次の PR 閾値（converted 10,561件）まで残り11件。

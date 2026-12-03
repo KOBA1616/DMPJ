@@ -483219,3 +483219,96 @@ cards:
     review: pending
     aliases:
     - promoy19-067
+- id: dmx11-025
+  name: 乾杯の堕天カリイサビラ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 6000
+  races:
+  - エンジェル・コマンド
+  - アンノイズ
+  mana: 1
+  text: 'ターンの終わりに、そのターン、自分のシールドが墓地に置かれていた場合、自分の墓地から闇のコマンドを１体新しいシールドとして、自分のシールドゾーンに裏向きにして加えてもよい。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_to_graveyard
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            civs:
+            - darkness
+            race_has: コマンド
+          count: 1
+        to: shield
+        reason: charge
+  keywords:
+  - double_breaker
+  source:
+    official: dmx11-025
+    review: pending
+    aliases:
+    - dmd08-020
+- id: dmx11-027
+  name: 結納の堕天 ノシーレ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - エンジェル・コマンド
+  - アンノイズ
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーは攻撃することができない。
+
+    ターンの終わりに、このクリーチャーが自分の墓地にあり、そのターン中に闇のコマンドが自分のシールドゾーンから墓地に置かれていた場合、このクリーチャーをバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_to_graveyard
+          owner: you
+          filter:
+            civs:
+            - darkness
+            race_has: コマンド
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  source:
+    official: dmx11-027
+    review: pending

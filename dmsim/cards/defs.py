@@ -52,7 +52,7 @@ FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
 TURN_COUNT_KINDS = {"shield_put", "shield_left", "mana_put", "cast", "summon", "attack", "destroyed",
                     "broke_by_self", "broke_by_self_attack", "draw", "broken", "enter", "discard", "leave", "tap", "untap", "untap_creature",
-                    "block", "enter_unpaid", "attack_by", "attack_on", "dynamo_tap", "battle_win"}   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）
+                    "block", "enter_unpaid", "attack_by", "attack_on", "dynamo_tap", "battle_win", "shield_to_graveyard"}   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）
 TURN_COUNT_ANY_KINDS = {"destroyed", "attack"}
 ORD_KINDS = {"mana_put", "enter", "cast", "summon", "draw", "attack", "attack_by"}   # when の {ord: ...} で照合できる kind
 
@@ -550,8 +550,8 @@ class Checker:
                     if "distinct" in v and (kind != "attack" or not isinstance(v["distinct"], bool)):
                         raise DefError(f"{where}: turn_count distinct is only for kind: attack, as a bool")
                     if "filter" in v:
-                        if kind not in ("attack", "enter_unpaid"):
-                            raise DefError(f"{where}: turn_count filter is only for kind: attack / enter_unpaid")
+                        if kind not in ("attack", "enter_unpaid", "shield_to_graveyard"):
+                            raise DefError(f"{where}: turn_count filter is only for kind: attack / enter_unpaid / shield_to_graveyard")
                         self.filter(v["filter"], where)
                 return
             if k == "used_count":   # 「使った」履歴の特性つき数え {owner?, filter?}（バンドC1 U19）

@@ -2940,6 +2940,10 @@ impl Engine {
                     if frm == "shield" && to != "shield" && !has_host {
                         self.hist_bump("shield_left", ctrl, 1);
                     }
+                    if frm == "shield" && to == "graveyard" && !has_host {
+                        // 第512弾（Python と同じ）: 「このターン、シールドから墓地に置かれた」条件用に cid リストも残す
+                        self.push_list(format!("shield_grave:{}", ctrl), rec["subject"][0].as_i64().unwrap());
+                    }
                     if to == "mana" {
                         let n = self.hist_bump("mana_put", rc, 1);
                         self.hist_bump_from("mana_put", frm, rc);

@@ -294,6 +294,11 @@ class EventMixin:
                     # 束の下のカードは host 付き（第169弾）。シールドの数は束で1つなので、
                     # 下のカードの分は数えない（トップのレコードで1回だけ数える）
                     self._hist_bump("shield_left", ctrl)
+                if frm == "shield" and to == "graveyard" and not rec.get("host"):
+                    # 第512弾: 「このターン、自分のシールドが墓地に置かれていたら」の条件用。
+                    # 束の下のカードは数えない（shield_left と同じ）。文明・種族のフィルタで
+                    # 絞れるよう cid リストで残す（enter_unpaid と同じ方式）
+                    tc.setdefault(f"shield_grave:{ctrl}", []).append(rec["subject"][0])
                 if to == "mana":
                     n = self._hist_bump("mana_put", rec["controller"])
                     self._hist_bump_from("mana_put", frm, rec["controller"])

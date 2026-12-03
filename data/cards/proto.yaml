@@ -44874,3 +44874,100 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第511弾の対象型（dmrp16-020 スパダチ モンキッドR）。キリフダッシュの play_self に via: kirifudash を付け（本弾で VIAS に追加）、キリフダReVo は when の via 照合で表す。相手クリーチャーすべてを持ち主のマナへは move {to: mana, reason: put} の確立形（dm22ex1-cho26 先例）。'
+- id: T1382
+  name: 乾杯の堕天カリイサビラ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 6000
+  races:
+  - エンジェル・コマンド
+  - アンノイズ
+  mana: 1
+  text: 'ターンの終わりに、そのターン、自分のシールドが墓地に置かれていた場合、自分の墓地から闇のコマンドを１体新しいシールドとして、自分のシールドゾーンに裏向きにして加えてもよい。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_to_graveyard
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            civs:
+            - darkness
+            race_has: コマンド
+          count: 1
+        to: shield
+        reason: charge
+  keywords:
+  - double_breaker
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第512弾の対象型（dmx11-025 乾杯の堕天カリイサビラ）。「そのターン、自分のシールドが墓地に置かれていた場合」は本弾で追加した履歴式
+      {turn_count: {kind: shield_to_graveyard}}（シールドゾーンから墓地への移動を cid リストで記録し、filter
+      で絞れる）で表す。墓地から新しいシールドとして加えるのは move {to: shield, reason: charge} の確立形（裏向きはシールドの既定）。'
+- id: T1383
+  name: 結納の堕天 ノシーレ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - エンジェル・コマンド
+  - アンノイズ
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーは攻撃することができない。
+
+    ターンの終わりに、このクリーチャーが自分の墓地にあり、そのターン中に闇のコマンドが自分のシールドゾーンから墓地に置かれていた場合、このクリーチャーをバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_to_graveyard
+          owner: you
+          filter:
+            civs:
+            - darkness
+            race_has: コマンド
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第512弾の対象型（dmx11-027 結納の堕天 ノシーレ）。墓地にいる間の誘発は zone: graveyard（グールジェネレイドの先例）。条件の「闇のコマンドがシールドゾーンから墓地に置かれていた」は本弾の
+      turn_count kind: shield_to_graveyard に filter {civs: [darkness], race_has: コマンド}
+      を付けて表す。'
