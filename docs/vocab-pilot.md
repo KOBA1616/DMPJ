@@ -8473,3 +8473,22 @@ gap 名 shield_manipulation と partial の注記「シールドを山札に加�
 ### 再変換ラウンド511: shield_manipulation（第477弾）— 結果（新規登録4件、ファミリー完全解消）
 
 新規登録4件: dmrp07-028 アゲアゲ・マイコー / dmr18-016 アクア警備員 ラスト / dmr18-024 雪精 バケラッタ / dmr19-061 ガチャンコ ミニロボ３号。提出形は tests/test_vocab_pilot477.py の FORM 群（全面構築。バッチ構築時に partial 骨格・公式 text との一致を assert）。reopen〔shield_manipulation〕の出力は対象4件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round511.yaml に保存し、submit は直列1回で全件合格。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: マイコー2 / ラスト1 / バケラッタ2 / ミニロボ1、重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,475 → 10,479** / rejects **1,829 → 1,825**、canonical 重なり0・漏れ0。**shield_manipulation は完全解消**。テスト: 第477弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔バケラッタのマナ補充＋相手シールド置き直し／ミニロボの見る＋置き直し〕）＋第477弾本体7 passed＋test_data_audit（同一 invocation で 22 passed 中 cards の1件のみ検証式の誤りで失敗し、実挙動そのものは正しいことを確認して式を修正後に cards 単体 7 passed で再確認）。エンジン/defs/schema の変更なし。次の番号: パイロット478 / ラウンド512 / プロト T1307。
+
+## 第478弾 power_comparison（パワーの比較による対象選択・条件、pure 3件全件）— ドリフト（filter の式 power_of / max_power の確立形）
+
+gap 名 power_comparison と partial の注記「パワーの比較を表す語彙が無い」は古い記録で、比較の部品はすべて確立済み: 「そのクリーチャーとパワーが同じかそれ以下」は filter の power_le に式 {power_of: {ref: x}} を渡す形（FILTER_EXPR_KEYS は式を許し、proto に power_le: {power_of: {ref: crossed}} の先例）、「一番パワーが大きいクリーチャーが自分のクリーチャーなら」は式 max_power（第219弾）の比較 {cmp: [{max_power: {zone: bz, owner: any}}, ==, {max_power: {zone: bz, owner: you}}]}、「自分の手札が相手より多くなければ攻撃できない」は static の if ＋ deny [attack_player, attack_creature] の確立形（proto に同型先例）。
+
+- センサス（rejects 1,825件）: pure 1,679件 / multi 128件 / 空 gaps 18件。在範囲の pure 家族はすべて4件以下。
+- 対象は pure 3件全件: sp-007 ボルスレッド・ファイアー・ドラゴン（火 / コスト7 / パワー7000 / アーマード・ドラゴン、proto T1307 型、alias 無し）、dmrp20-014 Disグラークラ（水 / コスト3 / パワー6000 / サイバー・クラスター, ディスタス、proto T1308 型、alias 無し。ジャストダイバーは partial 構築済み、その他は全面構築）、dmx20-031 天守閣 龍王武陣（火 / コスト5の呪文、keywords [s_trigger]、choose ＋ power_of ＋ マナ武装の組み合わせ。alias 3件 dmd18-016 / dmr13-034 / promoy13-036 は登録時に畳み込まれる想定）。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+- テスト: 第478弾本体 **8 passed**（proto parse〔T1307/T1308〕・FORM raw parse 3件・不正形 DefError 2〔未知の式キー／未知ゾーンの max_power〕＋実挙動5〔ボルスレッドの攻撃時: パワー5000のドラゴンを捨てて5000以下を破壊・14000は対象外／断ると不発／Dis のターン開始ドロー（自分のクリーチャーが最大の時だけ）／手札条件の攻撃可否を chars の deny で判別〕）。エンジン・defs・スキーマ変更なし。converted/rejects は不変（10,479 / 1,825）。次の番号: パイロット479 / ラウンド513 / プロト T1309。
+
+### 再変換ラウンド512: power_comparison（第478弾）— 結果（新規登録3件、ファミリー完全解消）
+
+新規登録3件: sp-007 ボルスレッド・ファイアー・ドラゴン / dmrp20-014 Disグラークラ / dmx20-031 天守閣 龍王武陣。提出形は tests/test_vocab_pilot478.py の FORM 群（バッチ構築時に partial 骨格・公式 text との一致を assert）。reopen〔power_comparison〕の出力は対象3件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round512.yaml に保存し、submit は直列1回で全件合格。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（dmx20-031 の alias 3件 dmd18-016 / dmr13-034 / promoy13-036 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,479 → 10,482** / rejects **1,825 → 1,822**、canonical 重なり0・漏れ0。**power_comparison は完全解消**。テスト: 第478弾 cards 6 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動1〔天守閣: 山札上5枚から火のクリーチャーを見せて3000以下を破壊・マナ武装で手札へ〕）＋回帰 39 passed（第477弾・第478弾の一式＋test_data_audit＋test_rust_schema_sync、同一 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット479 / ラウンド513 / プロト T1309。
+
+### ラウンド513への申し送り（次候補の見送り記録）
+
+- spell_replay（pure 4件）は見送る: 4件とも機構が別（唱えた呪文の墓地からの再唱／唱えた後の行き先変更を伴う墓地再唱／同名呪文の山札からの無料唱え／ハイパー化を伴う手札再唱）で、単一の確立形へのドリフトにならない。特に「唱えた呪文そのものをもう一度唱える」は解決済み呪文の再実行という新しい実行経路が要る。
+- cost_sum_of_revealed（pure 4件）は見送る: 「表向きにした複数枚のコストの合計」を参照する式（公開集合の total_cost は count 系の式にはあるが、reveal した集合への束縛と合計比較の組み合わせ）が未検証で、4件とも合計の使い方（条件分岐／上限選択／単体上限）が異なる。
+- dynamic_name_reference_filter（pure 4件のうち2件は partial 構造が通常形でない行を含む）は見送る: 「自分のマナゾーンにあるクリーチャーと同じ名前」等の動的な名前参照フィルタは name_of 式の先例はあるが、名前集合への所属判定としての filter は未確立。
+- next_spell_cost_reduction（pure 3件）は次点候補: 「このターン、次に唱える呪文のコストを最大N少なくする」は使い切りの軽減状態が要り、既存の cost mod（常在・回数制限つき許可）では表せない。最小語彙追加（ターン内1回限りの呪文コスト軽減 mod）の設計から入る必要がある。

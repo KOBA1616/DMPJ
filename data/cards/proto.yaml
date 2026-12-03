@@ -20467,3 +20467,55 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第477弾の対象型（dmr18-016 アクア警備員 ラスト）。「持ち主は山札に加えてシャッフル」は move {to: deck} ＋ shuffle {player_from: sh}（player_from は「その変数の最初のカードの持ち主の山札をシャッフルする」確立形）。「そのターンの終わりに、そのプレイヤーは新しいシールドを置く」は delayed_trigger {when: {event: turn_end}} で、捕捉した vars の sh を owner_of で参照する。判別役: T001（自然素体）。"
+
+  - id: T1307
+    name: ボルスレッド・ファイアー・ドラゴン
+    types: [creature]
+    civs: [fire]
+    cost: 7
+    power: 7000
+    races: [アーマード・ドラゴン]
+    mana: 1
+    text: "W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)\nこのクリーチャーが攻撃する時、種族にドラゴンとあるクリーチャーを１体、自分の手札から捨ててもよい。そうした場合、そのクリーチャーとパワーが同じかそれ以下の相手のクリーチャーを１体、破壊する。"
+    keywords: [double_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: attack, subject: self}
+        effect:
+          - op: may
+            body:
+              - {op: move, select: {zone: hand, owner: you, filter: {types: [creature], race_has: ドラゴン}, count: 1}, to: graveyard, reason: discard, as: dropped}
+              - {op: destroy, select: {zone: bz, owner: opp, filter: {types: [creature], power_le: {power_of: {ref: dropped}}}, count: 1}}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第478弾の対象型（sp-007 ボルスレッド・ファイアー・ドラゴン）。power_comparison は新規語彙ではなくドリフト: 「捨てたクリーチャーとパワーが同じかそれ以下」は filter の power_le に式 {power_of: {ref: dropped}} を渡す確立形（FILTER_EXPR_KEYS は式を許し、proto に power_le: {power_of: {ref: crossed}} の先例がある）。判別役: T1033（パワー14000）/ T001（自然素体）。"
+
+  - id: T1308
+    name: Disグラークラ
+    types: [creature]
+    civs: [water]
+    cost: 3
+    power: 6000
+    races: [サイバー・クラスター, ディスタス]
+    mana: 1
+    text: "ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\n自分のターンのはじめに、バトルゾーンにある一番パワーが大きいクリーチャーが自分のクリーチャーなら、カードを１枚引いてもよい。\n自分の手札が相手より多くなければ、このクリーチャーは攻撃できない。"
+    keywords: [double_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: modify, select: {ref: self}, mod: {deny: [be_chosen, be_attacked]}, duration: until_next_own_turn_start}
+      - kind: trigger
+        when: {event: turn_start, player: you}
+        if: {cmp: [{max_power: {zone: bz, owner: any}}, "==", {max_power: {zone: bz, owner: you}}]}
+        effect:
+          - {op: may, body: [{op: draw, count: 1}]}
+      - kind: static
+        affects: self
+        if: {not: {cmp: [{count: {zone: hand, owner: you}}, ">", {count: {zone: hand, owner: opp}}]}}
+        mod: {deny: [attack_player, attack_creature]}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第478弾の対象型（dmrp20-014 Disグラークラ）。「一番パワーが大きいクリーチャーが自分のクリーチャー」は式 max_power（第219弾: 対象群の最大パワー）の比較 {cmp: [{max_power: {zone: bz, owner: any}}, ==, {max_power: {zone: bz, owner: you}}]} で表せる。「自分の手札が相手より多くなければ攻撃できない」は static の if ＋ deny [attack_player, attack_creature] の確立形（proto に同型の先例）。ジャストダイバーは partial 構築済みの modify 形をそのまま使う。判別役: T1033（パワー14000）/ T001（自然素体）。"

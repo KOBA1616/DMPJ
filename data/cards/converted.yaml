@@ -477854,3 +477854,195 @@ cards:
   source:
     official: dmr19-061
     review: pending
+- id: sp-007
+  name: ボルスレッド・ファイアー・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 7000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: 'W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    このクリーチャーが攻撃する時、種族にドラゴンとあるクリーチャーを１体、自分の手札から捨ててもよい。そうした場合、そのクリーチャーとパワーが同じかそれ以下の相手のクリーチャーを１体、破壊する。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: ドラゴン
+          count: 1
+        to: graveyard
+        reason: discard
+        as: dropped
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le:
+              power_of:
+                ref: dropped
+          count: 1
+  source:
+    official: sp-007
+    review: pending
+- id: dmrp20-014
+  name: Disグラークラ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 6000
+  races:
+  - サイバー・クラスター
+  - ディスタス
+  mana: 1
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分のターンのはじめに、バトルゾーンにある一番パワーが大きいクリーチャーが自分のクリーチャーなら、カードを１枚引いてもよい。
+
+    自分の手札が相手より多くなければ、このクリーチャーは攻撃できない。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    if:
+      cmp:
+      - max_power:
+          zone: bz
+          owner: any
+      - ==
+      - max_power:
+          zone: bz
+          owner: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    affects: self
+    if:
+      not:
+        cmp:
+        - count:
+            zone: hand
+            owner: you
+        - '>'
+        - count:
+            zone: hand
+            owner: opp
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+  source:
+    official: dmrp20-014
+    review: pending
+- id: dmx20-031
+  name: 天守閣 龍王武陣
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）自分の山札の上から５枚を見る。その中から火のクリーチャーを１体、相手に見せ、そのクリーチャーのパワー以下の相手のクリーチャーを１体破壊してもよい。マナ武装
+    ５：自分のマナゾーンに火のカードが５枚以上あれば、その見せたカードを自分の手札に加える。自分の山札をシャッフルする。
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 5
+      look: true
+      filter:
+        types:
+        - creature
+        civs:
+        - fire
+      count: 1
+    as: shown
+  - op: if
+    cond:
+      exists:
+        ref: shown
+    then:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le:
+              power_of:
+                ref: shown
+          count: 1
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+      - '>='
+      - 5
+    then:
+    - op: move
+      select:
+        ref: shown
+      to: hand
+      reason: return
+  - op: shuffle
+  source:
+    official: dmx20-031
+    review: pending
+    aliases:
+    - dmd18-016
+    - dmr13-034
+    - promoy13-036
