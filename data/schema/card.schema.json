@@ -1224,6 +1224,48 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "enter_limit"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
+       "count": {
+        "type": "integer"
+       },
+       "until": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "op",
+       "count",
+       "until"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "extra_turn"
        },
        "player": {
@@ -3639,6 +3681,30 @@
      "type": "integer",
      "minimum": 1
     },
+    "gachinko_cost": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "object",
+       "properties": {
+        "amount": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "filter": {
+         "$ref": "#/$defs/filter"
+        }
+       },
+       "required": [
+        "amount"
+       ],
+       "additionalProperties": false
+      }
+     ]
+    },
     "power_when": {
      "type": "object",
      "properties": {
@@ -3966,6 +4032,7 @@
      "deny",
      "double_power",
      "evo_reduce",
+     "gachinko_cost",
      "gain",
      "grant",
      "ignore",
@@ -4407,6 +4474,7 @@
     "cast_limit": {},
     "choukon": {},
     "dswitch": {},
+    "enter_limit": {},
     "fort_e": {},
     "group": {},
     "keyword": {},

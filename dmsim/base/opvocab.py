@@ -40,6 +40,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'pay_or_lose': {'cost': 'int', 'civs': 'any?'},
     'untap_limit': {'player': 'player?', 'zone': 'str', 'count': 'int'},
     'action_limit': {'player': 'player?', 'attack': 'int?', 'block': 'int?', 'until': 'str'},
+    'enter_limit': {'player': 'player?', 'count': 'int', 'until': 'str'},
     'no_lose': {'player': 'players?', 'duration': 'duration?', 'once': 'bool?', 'deck_out_only': 'bool?'},
     'set_var': {'name': 'str', 'value': 'any?'},
     'extra_turn': {'player': 'player?'},

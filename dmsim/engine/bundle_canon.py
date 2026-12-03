@@ -101,7 +101,7 @@ _NO_MOVE_OPS = {"cast_face", "tap", "shuffle", "modify", "mark", "force_battle",
                 "battle_substitute", "cancel_attack", "flip_up", "flip_down",
                 "attach_seal", "remove_seal", "castle_link", "sforce_link",
                 "dswitch", "hyper_release", "uncross", "rush", "strigger",
-                "action_limit", "untap_limit", "no_lose", "lose", "win",
+                "action_limit", "untap_limit", "enter_limit", "no_lose", "lose", "win",
                 "end_turn", "extra_turn", "janken", "gacha",
                 "use_cip", "use_entry_abilities", "use_triggered_ability",
                 "use_partner", "cross_free"}

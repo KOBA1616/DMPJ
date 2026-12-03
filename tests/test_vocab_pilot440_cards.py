@@ -1,5 +1,5 @@
 """語彙パイロット第440弾（cards 側）: bottom_deck_mill —
-ラウンド474で登録見込み。
+ラウンド474で登録済み。
 
 対象は dmx13-010 真実の名 ハデスギル・スキル
 （pure 1件）。提出形は partial（骨格〔クリーチャー /
@@ -22,7 +22,10 @@ abilities**（trigger 2件とも。text・keywords の
 確立形（登録先例 dmx13-015 形E・dm26sd1-n006）、
 同名除外つき墓地からの play_free は登録済み
 dmd19-006、colorless の受けは登録済み dmx13-015
-形E＝ドリフト。alias は無し（canon は対象自身、
+形E＝ドリフト。登録形は提出形と完全一致〔source
+以外の全フィールドを照合〕、abilities は trigger
+2件ちょうど、keywords は [double_breaker] のまま、
+text は公式全文。alias は無し（canon は対象自身、
 同名の公式行は x13 の1件のみ）。
 
 注意: conftest を import すると DMSIM_SKIP_CONVERTED が
@@ -70,31 +73,37 @@ def _reject_rows():
             .read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def test_target_row_remains_and_family_shape():
+def test_target_registered_and_family_cleared():
     rows = _reject_rows()
     mine = {r["id"]: r for r in rows}
-    row = mine[TARGET]                   # 対象行はまだ残っている
-    assert row["gaps"] == [GAP]
-    assert row["reason"] == "vocab"
-    # ファミリーは pure 1件のみ（multi にも現れない）
+    assert TARGET not in mine            # 対象行は登録で解消
+    # ファミリーは完全解消（pure 1件のみだった）
     fam = sorted(r["id"] for r in rows if GAP in (r.get("gaps") or []))
-    assert fam == [TARGET]
-    p = row["partial"]
-    assert p["text"] == FULL_TEXT        # text は公式全文のまま
-    assert p["keywords"] == ["double_breaker"]
-    assert "abilities" not in p          # abilities は未構築＝補完対象
-    src = p["source"]
-    assert [u["need"] for u in src["unsupported"]] == [GAP]
+    assert fam == []
+    c = find(CONVERTED, TARGET)
+    assert c is not None
+    reg = {k: v for k, v in c.items() if k != "source"}
+    assert reg == SUBMIT                 # 登録形 == 提出形
+    assert len(c["abilities"]) == 2      # abilities は trigger 2件ちょうど
+    assert [a["kind"] for a in c["abilities"]] == ["trigger", "trigger"]
+    assert c["abilities"] == FORM
+    assert c["text"] == FULL_TEXT        # 公式全文
+    assert c["keywords"] == ["double_breaker"]
+    src = c.get("source") or {}
+    assert not src.get("unsupported")
+    assert not src.get("aliases")        # alias 無し
     # alias 無し・正本は対象自身
     assert canon_id(TARGET) == TARGET
     assert aliases_for(NAME, TARGET) == []
-    # まだ登録されていない
-    assert find(CONVERTED, TARGET) is None
     assert find(str(PROTO), TARGET) is None
+    # 判断待ちの stale 行には触っていない
+    assert mine["dm02-046"]["gaps"] == [
+        "destroy_self_after_attacking_player"]
 
 
-def test_submit_form_parses_and_matches_proto():
-    d = parse_card(copy.deepcopy(SUBMIT), TABLES)
+def test_registered_form_parses_and_matches_proto():
+    c = find(CONVERTED, TARGET)
+    d = parse_card(copy.deepcopy(c), TABLES)
     assert d.types == ["creature"]
     assert d.cost == 8 and d.power == 8000
     for a in FORM:
