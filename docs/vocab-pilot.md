@@ -9520,3 +9520,31 @@ parse＋JSON スキーマ照合 ／ both の検証（bool 以外・負の count 
 ### ラウンド562への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「プレイヤーは〜までしか出せない／唱えられない」は enter_limit / cast_limit の both: true（第527弾）。相手型は従来どおり both 無し。(2) partial の text が退化値（カードタイプ文字列だけ等）のことがある——提出前に rejects 行の text と突き合わせる（第527弾）。(3) 「（発生源）によって選ばれない」は deny {action: be_chosen, other: <発生源フィルタ>}（第526弾）。(4) ササゲールの付与は affects 経由の mod {sac_reduce}（第525弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
+
+## 第528弾 filter_keyword_pattern_keywords（定型能力のフィルタ）＋ pattern フィルタ新設
+
+対象家族: filter_keyword_pattern_keywords（pure 2件）。dm22bd2-004 その子供、可憐につき（光/水/火・コスト3・パワー3500、ヒューマノイド/チルドレン。行は素行で partial 無し）と dmex03-g03 ビギニング・ザ・メラビート（火・コスト6・パワー5000、ジョーカーズ。素行）。どちらも「『〜』能力を持つクリーチャー」をフィルタで指す条項が残っていた。
+
+### 設計
+
+- 「スピードアタッカー」を持つは既存の filter {keyword: speed_attacker}（実効キーワード＝付与分を含む特性値で判定）、進化クリーチャーは {evolution: true} で足りる。しかしマッハファイターと J・O・E は keywords.yaml のキーワードではなく keyword_patterns.yaml の定型能力で、展開形がカード定義に直接書かれる（マッハファイター＝move→bz・subject: self の誘発で自分に attack_creature の other {tapped: false} を許可する形、J・O・E＝手札の常在型 opt_reduce で then: deck_bottom_draw の形）ため、keyword フィルタでは指せない。
+- **エンジン拡張**: filter に新キー `pattern`（値＝定型能力名）を追加した。判定は sforce（第509弾）・partner と同型にカード定義を見る。
+  - defs.py: FILTER_KEYS に "pattern" を追加し、PATTERN_FILTERS = {"mach_fighter", "joe"} を新設。Checker.filter は値がこの集合に無ければ DefError。
+  - schema.py / card.schema.json: filter のプロパティは FILTER_KEYS から自動生成されるため、再生成で "pattern" の3箇所追加のみの差分。
+  - selectors.py: filter_match に pattern 判定（モジュール関数 _pattern_of）。mach_fighter の判定は誘発形だけを見る——静的な同許可（「タップされていないクリーチャーを攻撃できる」attack_untapped_creatures 定型）は誘発でないので当たらない。
+  - Rust（rust/dmcore/src/engine.rs の filter_ok）に同判定をソース同期（再ビルドは環境に cargo が無いため未実施。rustcore.py の plain 判定は sforce と同様に未対応のまま＝Python 経路で処理される）。
+- その子供の第1文は static {affects: {zone: bz, owner: you, filter: {types: [creature], cost_ge: 4}}, mod: {grant: [speed_attacker]}}。第2文は dmex19-m20 の先例（static・affects {zone: bz, owner: opp, filter}＋mod {grant: [enters_tapped]}）に filter {any_of: [{evolution: true}, {keyword: speed_attacker}, {pattern: mach_fighter}]} を組み合わせる。
+- メラビートは keywords: [speed_attacker]＋誘発 {when: {event: move, to: bz, subject: self, reason: summon}}。効果は may の body に move {zone: hand, filter: {types: [creature], races: [ジョーカーズ], pattern: joe}, count: 1, to: bz, reason: put, as: mera}（「出す」は move reason: put。第536弾の教訓）と、ninja_strike 定型の delayed_trigger {when: {event: turn_end}}（山札の一番下に置く move {ref: mera, to: deck, position: bottom, as: putback}＋「下に置いたら引く」を if {exists: {ref: putback}} → draw 1）。
+
+### プロト（T1410–T1411）
+
+- T1410 その子供型（dm22bd2-004 の写し）: 上記2常在型。
+- T1411 メラビート型（dmex03-g03 の写し）: 上記の召喚誘発。
+
+### テスト（tests/test_vocab_pilot528.py、10件）
+
+parse＋JSON スキーマ照合 ／ pattern の検証（未知の定型名で DefError）／ 定義判定の単体確認（T1092＝マッハファイター定型・T1346＝J・O・E 定型・T005＝素のスピードアタッカー・T017＝進化・T001＝無地で、pattern 2種と any_of フィルタの当たり外れ）／ その子供型の付与（コスト4の T092 にだけスピードアタッカー）／ 実挙動: 相手のスピードアタッカー・マッハファイター・進化クリーチャーはタップして出て、無地のクリーチャーはアンタップで出る ／ メラビート型（J・O・E ジョーカーズの T1346 を出せる→ターン終わりに山札の一番下へ＋1ドロー。J・O・E を持たないジョーカーズ T408 は対象にならない）。
+
+### 再変換ラウンド562: filter_keyword_pattern_keywords（第528弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm22bd2-004 その子供、可憐につき、dmex03-g03 ビギニング・ザ・メラビート。提出形は tests/test_vocab_pilot528_cards.py の FORM_KODOM / FORM_MERA。回答は ~/workspace/DMPJ-work/answers/round562.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込みは rejects 行の除去としては0件（除去された行は対象2件のみ）だが、source.aliases への自動付与は その子供に4件（dmart07-001 / dmbd15-be7 / dmbd15-se4 / dmex08-046）、メラビートに2件（dmbd03-003 / promoy16-053）。差し戻し0件・stale クリーンアップ0件。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数は その子供2・メラビート1で重複なし）。照合: converted **10,573 → 10,575**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,726 → 1,724**。**filter_keyword_pattern_keywords は解消**。センサス（rejects 1,724件）: pure 1,578件 / multi 128件 / 空 gaps 18件。テスト: 第528弾 cards 5 passed＋test_data_audit 8 passed ＝ cards 側 13 passed、proto 側は第528弾本体 10 passed＋関連回帰（第509弾 sforce・第473弾 enters_tapped・第262弾 ninja・第527弾＋colorless フィルタ修正＋rust_schema_sync＋file_schemas＝31 passed, 1 skipped。混在させない別 invocation）。エンジン変更あり: defs.py（FILTER_KEYS に pattern 追加＋PATTERN_FILTERS 新設＋Checker 検証）、selectors.py（filter_match に _pattern_of 判定）、card.schema.json 再生成（pattern の3箇所追加のみ）、Rust engine.rs の filter_ok に同判定をソース同期（再ビルド未実施）。次の番号: パイロット529 / ラウンド563 / プロト T1412。次の PR 閾値（converted 10,613件）まで残り38件。

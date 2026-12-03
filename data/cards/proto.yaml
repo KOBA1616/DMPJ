@@ -46468,3 +46468,98 @@ cards:
         to: graveyard
         reason: put
   text: "自分のターンの終わりに、自分の山札の上から１枚目を表向きにし、手札に加える。その後、そのカードよりコストが小さいクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。出さなければ、自分のシールドを１つ墓地に置く。"
+- id: T1410
+  name: その子供型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 3
+  power: 3500
+  races:
+  - ヒューマノイド
+  - チルドレン
+  mana: 1
+  text: "自分のコスト４以上のクリーチャーすべてに「スピードアタッカー」を与える。\n相手の進化クリーチャーと、「スピードアタッカー」または「マッハファイター」を持つ相手のクリーチャーは、タップして出る。"
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        cost_ge: 4
+    mod:
+      grant:
+      - speed_attacker
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        any_of:
+        - evolution: true
+        - keyword: speed_attacker
+        - pattern: mach_fighter
+    mod:
+      grant:
+      - enters_tapped
+- id: T1411
+  name: メラビート型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: "スピードアタッカー\nマスター・メラビート：このクリーチャーが召喚によってバトルゾーンに出た時、「J・O・E」能力を持つジョーカーズを１体、自分の手札からバトルゾーンに出してもよい。このターンの終わりに、それを自分の山札の一番下に置く。下に置いたら、カードを１枚引く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            races:
+            - ジョーカーズ
+            pattern: joe
+          count: 1
+        to: bz
+        reason: put
+        as: mera
+      - op: delayed_trigger
+        when:
+          event: turn_end
+        effect:
+        - op: move
+          select:
+            ref: mera
+          to: deck
+          reason: put
+          position: bottom
+          as: putback
+        - op: if
+          cond:
+            exists:
+              ref: putback
+          then:
+          - op: draw
+            count: 1

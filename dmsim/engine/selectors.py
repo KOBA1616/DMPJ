@@ -15,6 +15,34 @@ def _civ_list(v) -> list:
     return []
 
 
+def _pattern_of(d, name: str) -> bool:
+    """keyword_patterns の定型能力をカード定義が持つか（pattern フィルタの判定。第528弾）。
+    mach_fighter: 「出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる」の
+    誘発形（move→bz・subject: self で自分に attack_creature の other {tapped: false} を許可）。
+    静的な同許可（「タップされていないクリーチャーを攻撃できる」）は誘発でないので当たらない。
+    joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。"""
+    if name == "joe":
+        return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
+                   and ab["mod"]["opt_reduce"].get("then") == "deck_bottom_draw"
+                   for ab in d.abilities)
+    if name == "mach_fighter":
+        for ab in d.abilities:
+            if ab.get("kind") != "trigger":
+                continue
+            w = ab.get("when") or {}
+            if w.get("event") != "move" or w.get("to") != "bz" or w.get("subject") != "self":
+                continue
+            for o in ab.get("effect") or []:
+                if o.get("op") != "modify" or (o.get("select") or {}).get("ref") != "self":
+                    continue
+                for a in (o.get("mod") or {}).get("allow") or []:
+                    if isinstance(a, dict) and a.get("action") == "attack_creature" \
+                            and (a.get("other") or {}).get("tapped") is False:
+                        return True
+        return False
+    return False
+
+
 def _requires_evolution(ef: dict) -> bool:
     """進化元フィルタが進化クリーチャーを要求するか（究極進化の述語。第265弾）。
     types に evolution を含む場合に真。any_of は全分岐が要求する場合に真。"""
@@ -602,6 +630,8 @@ class SelectorMixin:
                          for ab in self.fdef(cid).abilities)
             if has_sf != bool(f["sforce"]):
                 return False
+        if "pattern" in f and not _pattern_of(self.fdef(cid), f["pattern"]):
+            return False   # 「『マッハファイター』を持つ」「『J・O・E』能力を持つ」（第528弾）: keyword_patterns の展開形を定義に持つかで判定する（sforce と同型の定義判定）
         if "vanilla" in f:   # 「カードに能力が書かれていない」: 能力もキーワードも無く、進化・NEO 等の書かれた仕組みも持たない
             d = self.fdef(cid)
             is_v = not d.abilities and not d.keywords and "evolution" not in d.types \

@@ -812,6 +812,25 @@ impl Engine {
                 "exlife" => c.exlife_of.is_some() == v.as_bool().unwrap_or(false),
                 "sforce" => d.abil.iter().any(|ab| ab.get("sforce").and_then(|x| x.as_bool()).unwrap_or(false)
                     || ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| o.get("op").and_then(|x| x.as_str()) == Some("sforce_link"))).unwrap_or(false)) == v.as_bool().unwrap_or(false),
+                // pattern（第528弾）: keyword_patterns の展開形を定義に持つか（Python 版 _pattern_of と同判定）
+                "pattern" => match v.as_str() {
+                    Some("joe") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("deck_bottom_draw")),
+                    Some("mach_fighter") => d.abil.iter().any(|ab| {
+                        ab.get("kind").and_then(|x| x.as_str()) == Some("trigger")
+                            && ab.get("when").map(|w| w.get("event").and_then(|x| x.as_str()) == Some("move")
+                                && w.get("to").and_then(|x| x.as_str()) == Some("bz")
+                                && w.get("subject").and_then(|x| x.as_str()) == Some("self")).unwrap_or(false)
+                            && ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| {
+                                o.get("op").and_then(|x| x.as_str()) == Some("modify")
+                                    && o.get("select").and_then(|s| s.get("ref")).and_then(|x| x.as_str()) == Some("self")
+                                    && o.get("mod").and_then(|m| m.get("allow")).and_then(|a| a.as_array()).map(|al| al.iter().any(|x| {
+                                        x.get("action").and_then(|y| y.as_str()) == Some("attack_creature")
+                                            && x.get("other").and_then(|ot| ot.get("tapped")).and_then(|t| t.as_bool()) == Some(false)
+                                    })).unwrap_or(false)
+                            })).unwrap_or(false)
+                    }),
+                    _ => return uns("pattern value".into()),
+                },
                 "any_of" => {
                     let mut hit = false;
                     for sub in v.as_array().unwrap() {

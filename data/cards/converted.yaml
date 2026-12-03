@@ -484846,6 +484846,120 @@ cards:
     official: dmrp02-002
     review: pending
 
+- id: dm22bd2-004
+  name: その子供、可憐につき
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 3
+  power: 3500
+  races:
+  - ヒューマノイド
+  - チルドレン
+  mana: 1
+  text: '自分のコスト４以上のクリーチャーすべてに「スピードアタッカー」を与える。
+
+    相手の進化クリーチャーと、「スピードアタッカー」または「マッハファイター」を持つ相手のクリーチャーは、タップして出る。'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        cost_ge: 4
+    mod:
+      grant:
+      - speed_attacker
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        any_of:
+        - evolution: true
+        - keyword: speed_attacker
+        - pattern: mach_fighter
+    mod:
+      grant:
+      - enters_tapped
+  source:
+    official: dm22bd2-004
+    review: pending
+    aliases:
+    - dmart07-001
+    - dmbd15-be7
+    - dmbd15-se4
+    - dmex08-046
+- id: dmex03-g03
+  name: ビギニング・ザ・メラビート
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'スピードアタッカー
+
+    マスター・メラビート：このクリーチャーが召喚によってバトルゾーンに出た時、「J・O・E」能力を持つジョーカーズを１体、自分の手札からバトルゾーンに出してもよい。このターンの終わりに、それを自分の山札の一番下に置く。下に置いたら、カードを１枚引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            races:
+            - ジョーカーズ
+            pattern: joe
+          count: 1
+        to: bz
+        reason: put
+        as: mera
+      - op: delayed_trigger
+        when:
+          event: turn_end
+        effect:
+        - op: move
+          select:
+            ref: mera
+          to: deck
+          reason: put
+          position: bottom
+          as: putback
+        - op: if
+          cond:
+            exists:
+              ref: putback
+          then:
+          - op: draw
+            count: 1
+  source:
+    official: dmex03-g03
+    review: pending
+    aliases:
+    - dmbd03-003
+    - promoy16-053
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
