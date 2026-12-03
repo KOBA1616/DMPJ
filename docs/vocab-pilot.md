@@ -8597,3 +8597,26 @@ gap 名 attack_chance と partial の注記「アタック・チャンスを表�
 ### ラウンド519への申し送り（次候補）
 
 - pure 3件の残り家族: copy_abilities / historic_field / ignore_abilities / majibomber / opponent_reveal_choice / wd_field（いずれも第455・456弾で機構が揃わない旨の記録あり。第484弾で attack_chance は解消）。pure 2件家族へ降りる場合は、個別精査で単一の確立形に落ちるものを選ぶ。
+
+## 第485弾: opponent_selects_shield（自分のシールドを相手に選ばせる、pure 2件全件）— ドリフトで解消（追加語彙・エンジン変更なし）
+
+gap 名 opponent_selects_shield と partial の注記「相手にシールドを選ばせる処理を表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「自分のシールドを１枚相手に選ばせる」は choose {select: {zone: shield, owner: you, chooser: opp, count: 1}, as: pick}。登録済み dm23ex3-tr06《「俺」の頂 ライオネル》が「自分のシールドを１つ相手に選ばせる」を同形で登録済み。
+- 選ばれたカードの振り分けは if {exists: {ref: pick, zone: shield, filter: ...}} の確立形（第483弾のモヒートと同系統）。「そうした場合」の接続は may の body に両 op を入れる形（第483弾と同形）で、イザハヤテの墓地行き＋シールド追加は move {select: {zone: deck, owner: you, from_top: 1}, to: shield, reason: charge}（ライオネルのシールド化と同形）。
+
+あわせて本弾の選定で個別精査して見送った候補（いずれも pure 2件）: forced_break（「相手は自身のシールドを１枚選ぶ。このクリーチャーはそのシールドをブレイクする」は op break {player: opp} ではシールドの選択者が効果の使用者になることを登録済み dm26rp1-071 で実測。被害者自身に選ばせるには break タスクの選択者分離が要るエンジン変更案件）、civ_blocker（文明限定ブロッカーは permits の block 判定に文明条件を差し込むエンジン変更が要り、「その文明とのバトルに負けても墓地に置かれない」もバトル敗北時の置換で相手文明の参照が未確立）、attack_limit_once_per_turn（常在型は op action_limit の保留形ではなく mod 化が要る）、conditional_s_trigger（条件つき S・トリガー自体は第483弾の付与形で表せるが、dm26ex1-013 は LL 代替コスト＋相手ターン初回誘発＋コスト比較の複合、dm26ex2-025 はモーダル2回選択＋エレメント出場の複合で、未解決が本 gap に収まらない）。
+
+対象は pure 2件全件: dm30-018 森獣妖精ポニーネイチャー（proto T1328 型、alias dm30-018hc。partial 骨格＋keywords 完備で CIP を構築）/ dm31-044 貴星虫イザハヤテ（proto T1329 型、alias dm31-044hc。partial は断片のみのため全面構築）。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。エンジン/defs/schema の変更なし。
+
+センサス（rejects 1,804件）: pure 1,658件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot485.py（parse 照合2〔proto／生 parse〕＋不正形2〔choose の未知ゾーン／exists の未知フィルタキー〕＋実挙動4〔ポニー: 相手が選んだクリーチャー（T005）を場に出す／呪文（T006）は場に出ずシールドに残る、イザハヤテ: サムライ破壊時に相手が選んだサムライ（T930）を場に出す／サムライでない T006 は墓地へ＋山札上から新しいシールド（総数不変）〕）= 7 passed。
+
+### 再変換ラウンド519: opponent_selects_shield（第485弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm30-018 森獣妖精ポニーネイチャー / dm31-044 貴星虫イザハヤテ。提出形は tests/test_vocab_pilot485.py の FORM 群（ポニーは partial 骨格＋keywords を土台に CIP を構築、イザハヤテは全面構築）。reopen〔opponent_selects_shield〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round519.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を全フィールドで照合済み（abilities 件数: ポニー 1 / イザハヤテ 1、重複なし）。alias 畳み込み0件（dm30-018hc / dm31-044hc は source.aliases に記録、rejects に別行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,500 → 10,502**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,804 → 1,802**。**opponent_selects_shield は完全解消**。テスト: 第485弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔ポニーのシールドから出場／イザハヤテのサムライ出場〕）、round519 cards を新設2件（登録カード実挙動: ポニーの呪文は残る／イザハヤテの墓地行き＋シールド追加）。回帰: cards 側は第485弾 cards＋round519 cards＋test_data_audit で 17 passed（登録形のみの invocation）、proto 形は第485弾本体7＋test_vocab_cross＋test_rust_schema_sync で 14 passed（同一 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット486 / ラウンド520 / プロト T1330。
+
+### ラウンド520への申し送り（次候補）
+
+- pure 3件の残り家族: copy_abilities / historic_field / ignore_abilities / majibomber / opponent_reveal_choice / wd_field（第455・456弾の精査記録あり。opponent_reveal_choice は dm24bd2-003 呪文面の一括移動が現行セレクタで表せず家族としては未完のまま）。pure 2件では第485弾で forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger を個別精査して見送り済み（理由は第485弾の記録参照）。

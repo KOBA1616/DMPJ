@@ -479879,3 +479879,134 @@ cards:
     notes: 'アタック・チャンスは呪文面の declare {zone: hand, when: {event: attack, subject: {owner:
       you, filter: {race_has: ハンター}}}} ＋ play_free {face: spell}（第484弾）。呪文面のバトルは登録済み単体版
       dmr07-032 の force_battle 形。スマッシュ・バーストは攻撃時誘発＋may＋cast_face {face: 1}'
+- id: dm30-018
+  name: 森獣妖精ポニーネイチャー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 6000
+  races:
+  - スノーフェアリー
+  - エメラルド・モンスター
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、自分のシールドからカードを１枚相手に選ばせる。そのカードを見て、進化以外のクリーチャーであれば、バトルゾーンに出してもよい。
+
+    W・ブレイカー'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: you
+        chooser: opp
+        count: 1
+      as: pick
+    - op: if
+      cond:
+        exists:
+          ref: pick
+          zone: shield
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pick
+          to: bz
+          reason: put
+  source:
+    official: dm30-018
+    review: pending
+    notes: '相手にシールドを選ばせる処理は choose {select: {zone: shield, owner: you, chooser: opp,
+      count: 1}, as: pick}（登録済み dm23ex3-tr06 の先例。第485弾）'
+    aliases:
+    - dm30-018hc
+- id: dm31-044
+  name: 貴星虫イザハヤテ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - パラサイトワーム
+  - オリジン
+  - サムライ
+  mana: 1
+  text: 自分のサムライ・クリーチャーが破壊された時、自分のシールドゾーンからカードを１枚相手に選ばせ、そのカードを表向きにする。それが進化ではないサムライであれば、バトルゾーンに出してもよい。それ以外の場合、そのカードを墓地に置いてもよい。そうした場合、自分の山札の上から１枚目を裏向きのままシールドに加える。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: サムライ
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: you
+        chooser: opp
+        count: 1
+      as: pick
+    - op: if
+      cond:
+        exists:
+          ref: pick
+          zone: shield
+          filter:
+            race_has: サムライ
+            not_types:
+            - evolution
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pick
+          to: bz
+          reason: put
+      else:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pick
+          to: graveyard
+          reason: put
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+          to: shield
+          reason: charge
+  source:
+    official: dm31-044
+    review: pending
+    notes: '相手にシールドを選ばせる処理は choose {select: {zone: shield, owner: you, chooser: opp,
+      count: 1}, as: pick}（登録済み dm23ex3-tr06 の先例。第485弾）。シールド追加は move {zone: deck,
+      from_top: 1, to: shield, reason: charge}'
+    aliases:
+    - dm31-044hc
