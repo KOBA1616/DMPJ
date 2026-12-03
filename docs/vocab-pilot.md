@@ -9149,3 +9149,25 @@ partial の注記は2件とも「無料化を許可に伝える語彙が無い�
 ### 再変換ラウンド544: once_per_turn_free_summon_permission（第510弾）— 結果（新規登録2件、ファミリー完全解消）
 
 新規登録2件: dmex15-b040 大集結！アクア・ブラザーズ / dm26ex3-023 砕慄接続 グレイトフル・ベン。提出形は tests/test_vocab_pilot510.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round544.yaml に保存し、reopen〔once_per_turn_free_summon_permission〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（両件とも abilities 2件で重複なし）。alias 畳み込み0件（dmx25-001 と ベンの alias 7件はいずれも独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,545 → 10,547**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,755 → 1,753**（除去された行は対象2行のみ、git diff で確認）、canonical 重なり0・漏れ0。**once_per_turn_free_summon_permission は完全解消**。センサス（rejects 1,753件）: pure 1,607件 / multi 128件 / 空 gaps 18件。テスト: 第510弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 15 passed、proto 側は第510弾本体 9 passed＋関連回帰（第37弾・第50弾・第226弾・第334弾・第509弾本体＋test_vocab_cross 相当の test_rust_schema_sync＋test_file_schemas）29 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第510弾のとおり。Rust は変更なし＝対象外）。次の番号: パイロット511 / ラウンド545 / プロト T1381。次の PR 閾値（converted 10,561件）まで残り14件。
+
+## 第511弾: kirifudash_revo（キリフダReVo、pure 2件のうち1件）— via への kirifudash の追加（defs/schema）
+
+partial の注記は2件とも「『キリフダッシュによって出た』ことを照合する via が無い」こと。出し方の印（via、第149弾）の選択肢は revolution_change / generate / d_d_d / rinne の4つで、キリフダッシュが無かったため:
+
+- defs.py の VIAS に kirifudash を追加（when の via 検証・play_self の via 検証はどちらも VIAS を見る）。schema.py は VIAS から when.via の enum を生成するため再生成のみ（差分1行）。Rust は via の値を検証しないため変更なし（test_rust_schema_sync で同期を確認）。
+- モンキッドR: キリフダッシュ（第11弾の確立形: zone: hand の attack_end 誘発＋play_self）の play_self に via: kirifudash を付け、キリフダReVo は when {event: move, subject: self, to: bz, via: kirifudash} の誘発で表す。効果「相手のクリーチャーをすべて、持ち主のマナゾーンに置く」は move {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, to: mana, reason: put} の確立形（dm22ex1-cho26 先例。出た時の能力は partial の確立形のまま）。
+- ケントナークR は差し戻し: そのキリフダReVo は「キリフダッシュで出たターンの間、相手がクリーチャーをバトルゾーンに出す時、相手はかわりにそれをマナゾーンに置く」という出場の置換で、出場を置換する機構自体が未実装（登録済みカードに when {to: bz} の replace は実測0件。enters_replacement / entering_replacement の各 gap と同根）。via の照合だけでは解けないため、本弾では扱わず rejects の行を元のまま残す。
+
+対象: dmrp16-020 スパダチ モンキッドR（自然 / コスト3 / パワー2000、proto T1381 型、alias promoy19-067 は独立 rejects 行なし）を登録し、dmrp16-011 スパダチ ケントナークR（alias 無し）を差し戻す。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。text は公式行（by_product）に一致。
+
+センサス（rejects 1,753件）: pure 1,607件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot511.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形1〔play_self と when の via に未知値〕＋実挙動2〔キリフダッシュで出たら ReVo が発火し相手クリーチャーすべてが持ち主のマナへ／ブロックされてブレイクしなければ確認自体が出ない〕）= 6 passed。関連回帰（第11弾・第149弾・第267弾＋test_rust_schema_sync＋test_file_schemas）= 35 passed, 1 skipped 相当（第11弾らと合わせて分割実行）。エンジン変更: defs.py（VIAS に kirifudash）＋ card.schema.json 再生成のみ（エンジン本体の変更なし。via の伝播は第149弾の仕組みをそのまま使う）。converted/rejects は不変（10,547 / 1,753）。次の番号: パイロット512 / ラウンド546 / プロト T1382（ラウンド545の結果は下記）。
+
+### 再変換ラウンド545: kirifudash_revo（第511弾）— 結果（新規登録1件・差し戻し1件）
+
+新規登録1件: dmrp16-020 スパダチ モンキッドR。提出形は tests/test_vocab_pilot511.py の FORM（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round545.yaml に保存し、reopen〔kirifudash_revo〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。差し戻し1件: dmrp16-011 スパダチ ケントナークR（出場の置換が未実装のため。rejects の行は reopen で外れた分を HEAD の行と完全一致の形で戻し済み）。alias 畳み込み0件（promoy19-067 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件。照合: converted **10,547 → 10,548**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,753 → 1,752**（除去された行は dmrp16-020 の1行のみ、git の集合差分で確認）。**kirifudash_revo は残り1件**（ケントナークR。出場置換の機構が入るまで対象外）。センサス（rejects 1,752件）: pure 1,606件 / multi 128件 / 空 gaps 18件。テスト: 第511弾 cards 6 passed＋第510弾 cards 7 passed ＝ cards 側 13 passed、proto 側は第511弾本体 6 passed＋関連回帰（第11弾・第149弾・第267弾＋test_rust_schema_sync＋test_file_schemas）で別 invocation 実行済み。エンジン/defs/schema の変更あり（上記第511弾のとおり。defs の VIAS 追加＋スキーマ再生成のみ）。次の番号: パイロット512 / ラウンド546 / プロト T1382。次の PR 閾値（converted 10,561件）まで残り13件。
+
+### ラウンド546への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) allow 項目の free（第510弾）——許可に「無料」を伝えるキーは、墓地／マナ／山札の上の各召喚許可と手札からの召喚で共用できる。手札の once 消費は召喚完了時の対象ゾーンに hand を足すだけだった、(2) via の追加（第511弾）は VIAS への1語追加＋スキーマ再生成だけで、when 照合と play_self 検証の両方に効く、(3) 選択肢が pass だけのメインステップは決定を出さず自動で進む——「使用後の選択肢確認」は次のメイン決定まで進めず、その場で _play_options を再計算して見ること（第510弾で発生・対処済み）、(4) _can_play_face は文明支払いの見積りまで見るので、無料召喚でも支払い見積りが立つマナ構成がテストに要る。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、attack_payment、win_condition、name_restriction、source_restriction、repeat_ability〔SBA×置換の順序〕、kirifudash_revo の残り dmex06-003 ではなく dmrp16-011〔出場の置換〕、cast_opponent_spell、reveal_hand、rarity_filter〔レアリティはカードのスキーマ自体に無い〕ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

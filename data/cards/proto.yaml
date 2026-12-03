@@ -44783,3 +44783,94 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第510弾の対象型（dm26ex3-023 砕慄接続 グレイトフル・ベン）。マナゾーンからの召喚許可（第50弾の allow once）に、本弾で追加した free のフィルタ形（race_has: ディスタス）を足し、「ディスタスならコストを支払わずに」を表す。出た時の墓地一括マナ置きは partial の確立形。'
+- id: T1381
+  name: スパダチ モンキッドR
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: 'キリフダッシュ [nn10]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを [nn10]支払って召喚してもよい）
+
+    このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を見る。その中からチーム切札を１枚、タップしてマナゾーンに置いてもよい。残りを好きな順序で山札の下に置く。
+
+    キリフダReVo：このクリーチャーが「キリフダッシュ」能力によってバトルゾーンに出た時、相手のクリーチャーをすべて、持ち主のマナゾーンに置く。'
+  abilities:
+  - effect:
+    - body:
+      - civs:
+        - nature
+        cost: 10
+        op: play_self
+        via: kirifudash
+      op: may
+    kind: trigger
+    optional: true
+    when:
+      broke: true
+      event: attack_end
+      subject:
+        owner: you
+    zone: hand
+  - effect:
+    - as: pile
+      op: choose
+      select:
+        count: all
+        from_top: 3
+        look: true
+        owner: you
+        zone: deck
+    - as: picked
+      op: choose
+      select:
+        count: 1
+        filter:
+          race_has: チーム切札
+        ref: pile
+        up_to: true
+    - op: move
+      reason: charge
+      select:
+        ref: picked
+      tapped: true
+      to: mana
+    - op: move
+      order: choose
+      position: bottom
+      reason: put
+      select:
+        count: all
+        ref: pile
+      to: deck
+    kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+  - effect:
+    - op: move
+      reason: put
+      select:
+        count: all
+        filter:
+          types:
+          - creature
+        owner: opp
+        zone: bz
+      to: mana
+    kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+      via: kirifudash
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第511弾の対象型（dmrp16-020 スパダチ モンキッドR）。キリフダッシュの play_self に via: kirifudash を付け（本弾で VIAS に追加）、キリフダReVo は when の via 照合で表す。相手クリーチャーすべてを持ち主のマナへは move {to: mana, reason: put} の確立形（dm22ex1-cho26 先例）。'
