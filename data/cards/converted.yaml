@@ -485424,6 +485424,130 @@ cards:
     official: dm25-003
     review: pending
 
+- id: dmr16s-s02
+  name: 龍素記号 Sb リュウイーソウ(DMR16真 S2/S2)
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  text: W・ブレイカー自分が呪文を唱えた時、カードを１枚引いてもよい。自分の手札にある呪文はすべて「S・バック-同文明」を得る。（その呪文と同じ文明のカードを自分のシールドゾーンから手札に加える時、そのカードを捨ててもよい。そうした場合、コストを支払わずにその呪文を唱える）
+  power: 7000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - spell
+    mod:
+      s_back: same
+  source:
+    official: dmr16s-s02
+    review: pending
+- id: dm23rp2x-02a
+  faces:
+  - name: マジック・H・コレクター
+    types:
+    - creature
+    civs:
+    - water
+    cost: 5
+    power: 6000
+    races:
+    - マジック・サイバー・コマンド
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          deny:
+          - be_chosen
+          - be_attacked
+        duration: until_next_own_turn_start
+    - kind: static
+      affects:
+        zone: hand
+        owner: you
+        filter:
+          twinpact: true
+      mod:
+        s_back:
+          twinpact: true
+  - name: ♪マジソンを 集めて早し ストリーム
+    types:
+    - spell
+    civs:
+    - water
+    cost: 3
+    races:
+    - マジック・ソング
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: a
+    - op: move
+      select:
+        ref: a
+        filter:
+          twinpact: true
+        count: any
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  mana: 1
+  text: ジャストダイバー / W・ブレイカー / 自分の手札にあるツインパクトカードに、「S・バック：ツインパクト」を与える。（ツインパクトカードを自分のシールドゾーンから手札に加える時、そのカードを捨ててもよい。そうしたら、自分の手札からツインパクトカード１枚の片側を、コストを支払わずに使う）
+    ／ 自分の山札の上から３枚を見る。その中からツインパクトカードを好きな枚数選んで相手に見せ、手札に加える。残りを好きな順序で山札の下に置く。
+  source:
+    official: dm23rp2x-02a
+    review: pending
+    aliases:
+    - dm23rp2-02a
+    - dm23rp2-04b
+    - dm23rp2-s02
+    - dm23rp2x-04b
+    - dm23rp2x-s02
+    - dm23rp2x-s02x
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

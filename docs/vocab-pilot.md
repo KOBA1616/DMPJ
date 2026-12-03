@@ -9642,3 +9642,32 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（
 ### 再変換ラウンド567: lose_protection（第533弾）— 結果（新規登録2件・家族解消）
 
 新規登録2件: dm24ex3-tf01 ジャッジCREWニー / dm25-003 剛勇王機フルメタル・レモン。提出形は tests/test_vocab_pilot533_cards.py の FORM_CREW / FORM_LEMON。回答は ~/workspace/DMPJ-work/answers/round567.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 2件（dm24rp3-t01 / dmex08-098）は CREWニーへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数 CREWニー2・レモン1、重複なし）。照合: converted **10,580 → 10,582**（`^-` 行数で実測）/ rejects **1,718 → 1,716**（除去された行は対象2件のみ）。**lose_protection は解消**。センサス（rejects 1,716件）: pure 1,570件 / multi 128件 / 空 gaps 18件。テスト: 第533弾本体 12 passed、cards 側は第533弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed、proto 側の関連回帰は第521弾＋rust_schema_sync＋file_schemas 16 passed, 1 skipped、第188弾＋第533弾本体 25 passed（混在させない別 invocation）。次の番号: パイロット534 / ラウンド568 / プロト T1421。次の PR 閾値（converted 10,613件）まで残り31件。
+
+## 第534弾 s_back_grant（S・バックの付与）
+
+対象家族: s_back_grant（pure 2件）。dmr16s-s02 龍素記号 Sb リュウイーソウ（水・コスト6・パワー7000、クリスタル・コマンド・ドラゴン。partial あり）／ dm23rp2x-02a マジック・H・コレクター / ♪マジソンを 集めて早し ストリーム（ツインパクト。partial あり）。両件とも「手札のカードに S・バックを与える」常在型で、S・バック自体は第52弾で面項目として実装済みだったが、combat の宣言判定は印刷値（cdef）しか見ておらず、他のカードから与える受け口が無かった。
+
+### 設計（エンジン変更あり）
+
+- mod キー `s_back` を新設する（セット変更: defs.py の MOD_KEYS＋Checker.mod の検証（値域は面項目と同じ＝文明名／filter に、付与専用の "same"（このカードと共通の文明を持つカードを捨てる）を追加）／ schema.py の mods 型上書き＋card.schema.json 再生成／ core.py の chars 集約（新規キー s_back、既定 None、mod があれば後に現れたものを採る。_MUTABLE_CHARS に追加）／ combat.py の宣言判定は chars の付与値を印刷値より優先し、"same" の照合を追加）。card.schema.json の再生成では、第533弾で ops に追加した non_attack_only の op 引数もあわせて反映された（第533弾時点で生成物が未同期だった分）。Rust は S・バック自体を実装していないため同期対象なし。
+- 実装上の注意（実測で判明）: chars() のコピーループは _MUTABLE_CHARS の値を一律 .copy() していたため、s_back が文字列（"same"／文明名）の時に落ちた。コピーは dict/list/set の時だけ行うよう修正した。
+- リュウイーソウ: 「自分の手札にある呪文はすべて『S・バック-同文明』を得る」= static {affects: {zone: hand, owner: you, filter: {types: [spell]}}, mod: {s_back: "same"}}。「自分が呪文を唱えた時、カードを1枚引いてもよい」は cast 誘発の確立形（when {event: cast, subject: {owner: you, filter: {types: [spell]}}}＋may draw）。
+- コレクター: 「自分の手札にあるツインパクトカードに『S・バック：ツインパクト』を与える」= static {affects: {zone: hand, owner: you, filter: {twinpact: true}}, mod: {s_back: {twinpact: true}}}（クリーチャー面に追加）。ジャストダイバーと呪文面は partial の確立形そのまま。
+
+### プロト（T1421–T1422）
+
+- T1421 リュウイーソウ型（dmr16s-s02 の写し）: cast 誘発＋付与 static。
+- T1422 コレクター型（dm23rp2x-02a の写し）: ジャストダイバー誘発＋付与 static＋呪文面。
+
+### テスト（tests/test_vocab_pilot534.py、10件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（未知の文明名・数値・未知フィルタキー）／ chars: T1421 がいる間は手札の呪文が s_back: same を得て、付与者がいなければ得ない。T1422 がいる間は手札のツインパクトだけが s_back: {twinpact: true} を得る ／ 実挙動: T1421＋水呪文（T003）＋水シールド（T003）が割れると、シールドを捨てて呪文を無料で唱えられる（墓地に T003 が2枚）。割れたシールドが水でなければ宣言できない（対照）。T1422＋手札ツインパクト（T430）＋ツインパクトシールド（T431）が割れると、シールドを捨てて T430 を無料で使える。
+
+### 再変換ラウンド568: s_back_grant（第534弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmr16s-s02 龍素記号 Sb リュウイーソウ / dm23rp2x-02a マジック・H・コレクター / ♪マジソンを 集めて早し ストリーム。提出形は tests/test_vocab_pilot534_cards.py の FORM_RYU / FORM_COL。回答は ~/workspace/DMPJ-work/answers/round568.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 6件（dm23rp2-02a / dm23rp2-04b / dm23rp2-s02 / dm23rp2x-04b / dm23rp2x-s02 / dm23rp2x-s02x）はコレクターへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致。照合: converted **10,582 → 10,584**（`^-` 行数で実測）/ rejects **1,716 → 1,714**（除去された行は対象2件のみ）。**s_back_grant は解消**。センサス（rejects 1,714件）: pure 1,568件 / multi 128件 / 空 gaps 18件。テスト: 第534弾本体 10 passed、cards 側は第534弾 cards 4 passed＋test_data_audit 8 passed（別 invocation の合算で 12 passed 相当）、proto 側の関連回帰は test_vocab_s_back＋第52弾＋第505弾＋rust_schema_sync＋file_schemas 18 passed, 1 skipped（混在させない別 invocation）。次の番号: パイロット535 / ラウンド569 / プロト T1423。次の PR 閾値（converted 10,613件）まで残り29件。
+
+### ラウンド569への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) chars に新しいキーを足す時は、値が文字列になりうるなら chars() のコピーループ（_MUTABLE_CHARS の .copy()）が落ちないか確認する（第534弾）。(2) op の引数を追加したら card.schema.json の再生成も同じセットに含める——第533弾の non_attack_only は生成物への反映が漏れていた（第534弾で解消）。

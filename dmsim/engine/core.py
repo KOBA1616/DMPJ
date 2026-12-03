@@ -29,7 +29,7 @@ from .turn import TurnMixin
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
 _MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
-                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
+                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
 class IllegalAnswer(ValueError):
@@ -577,7 +577,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         out = self.chars_ro(cid, face).copy()
         for k2 in _MUTABLE_CHARS:
             v = out.get(k2)
-            if v is not None:
+            if isinstance(v, (dict, list, set)):   # s_back のように文字列のこともある（第534弾）
                 out[k2] = v.copy()
         return out
 
@@ -700,13 +700,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None}
+                    "battle_indestructible": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
+                    "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_filters": [], "win_all_battles": False,
-              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None}
+              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
             t = self._xcache.get(tkey)
@@ -912,6 +913,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["indestructible"] = True
             if m.get("crystal_soul"):   # 水晶ソウルの付与（第154弾）: 自前宣言と競合したら大きい方
                 ch["crystal_soul"] = max(ch["crystal_soul"], m["crystal_soul"])
+            if "s_back" in m:   # S・バックの付与（第534弾）: 印刷値（cdef の s_back）より優先する。重なったら後に現れたものを採る
+                ch["s_back"] = m["s_back"]
             if "mana_number" in m:   # マナの数字の変更（第212弾）: 「Nにする」置換。重なったら大きい方を採る。0への置換もありうる（第236弾: 未設定は None で区別）
                 cur = ch["mana_number"]
                 ch["mana_number"] = m["mana_number"] if cur is None else max(cur, m["mana_number"])

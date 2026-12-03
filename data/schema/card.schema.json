@@ -1847,6 +1847,9 @@
        },
        "deck_out_only": {
         "type": "boolean"
+       },
+       "non_attack_only": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -4059,6 +4062,16 @@
     "must_be_chosen": {},
     "no_leave": {},
     "player_rush": {},
+    "s_back": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "#/$defs/filter"
+      }
+     ]
+    },
     "win_all_battles": {}
    },
    "additionalProperties": false,
@@ -4101,6 +4114,7 @@
      "power_set",
      "power_when",
      "require",
+     "s_back",
      "sac_reduce",
      "trigger_double",
      "unblockable_vs_creatures",

@@ -626,11 +626,18 @@ def h_break(eng, t):
     sopts = []
     for h in eng.zlist("hand", victim):
         hd = eng.cdef(h)
-        if hd.s_back and eng.permits(h, "summon" if hd.is_creature() else "cast"):
-            # 対象指定: 文明名（文字列）はその文明のカード、filter（辞書）はその条件に合うカード（第52弾）
+        sb = eng.chars(h).get("s_back") or hd.s_back   # 第534弾: mod で付与された S・バック（chars 集約）を印刷値より優先する
+        if sb and eng.permits(h, "summon" if hd.is_creature() else "cast"):
+            # 対象指定: 文明名（文字列）はその文明のカード、"same"（第534弾）はこのカードと共通の文明を持つカード、filter（辞書）はその条件に合うカード（第52弾）
+            if sb == "same":
+                hcivs = set(hd.civs)
+                pool_ok = [x for x in pool if hcivs & set(eng.cdef(x).civs)]
+            elif isinstance(sb, str):
+                pool_ok = [x for x in pool if sb in eng.cdef(x).civs]
+            else:
+                pool_ok = [x for x in pool if eng.filter_match(x, sb)]
             sopts += [{"key": f"sback:{s.cards[h].defn}:{s.cards[x].defn}", "cid": h, "shield": x}
-                      for x in pool if (hd.s_back in eng.cdef(x).civs if isinstance(hd.s_back, str)
-                                        else eng.filter_match(x, hd.s_back))]
+                      for x in pool_ok]
     if sopts:
         ans, d = eng.ask(t, victim, "declare_sback", sopts, 0, len(sopts))
         if d:

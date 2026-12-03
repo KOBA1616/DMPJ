@@ -33,7 +33,7 @@ REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "b
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
 VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
 DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end"}
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "gain", "require", "add_of", "add_races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost"}
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "gain", "require", "add_of", "add_races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back"}
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -759,6 +759,15 @@ class Checker:
                     raise DefError(f"{where}: sac_reduce dict must be {{amount: int, for: filter}} or {{amount: int, cost_min: int}}")
             elif not isinstance(sr, int) or isinstance(sr, bool):
                 raise DefError(f"{where}: sac_reduce must be an int or a dict {{amount, for}} / {{amount, cost_min}}")
+        if "s_back" in m:   # S・バックの付与（第534弾）: 値は面項目 s_back と同じ値域＋"same"（このカードと共通の文明のカードを捨てる。例: リュウイーソウ「S・バック-同文明」を得る）
+            sb = m["s_back"]
+            if isinstance(sb, str):
+                if sb != "same" and sb not in CIVS:
+                    raise DefError(f"{where}: s_back civ '{sb}' is unknown")
+            elif isinstance(sb, dict):
+                self.filter(sb, where + ".s_back")
+            else:
+                raise DefError(f"{where}: s_back must be a civ name, 'same', or a filter")
         if "gachinko_cost" in m:   # ガチンコ・ジャッジ中に自分が見せるカードのコスト加算（第454弾）: 特性のコスト自体は変えず、ジャッジの比較（op_gachinko）でのみ効く。int 形は見せるカードすべて、dict 形は filter に合うカードだけ
             gc = m["gachinko_cost"]
             if isinstance(gc, dict):

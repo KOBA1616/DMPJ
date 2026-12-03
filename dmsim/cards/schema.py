@@ -140,6 +140,7 @@ def build() -> dict:
     for k in sorted(MOD_KEYS):   # defs.MOD_KEYS が正。型を書いていない項目は何でも受ける
         mods.setdefault(k, {})
     mods["cost_min"] = {"anyOf": [{"type": "integer"}, {"type": "object"}]}
+    mods["s_back"] = {"anyOf": [{"type": "string"}, {"$ref": "#/$defs/filter"}]}   # S・バックの付与（第534弾）: 文明名／"same"／filter
     mods["sac_reduce"] = {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"amount": {"type": "integer"}, "for": {"$ref": "#/$defs/filter"}}, "required": ["amount", "for"], "additionalProperties": False}, {"type": "object", "properties": {"amount": {"type": "integer"}, "cost_min": {"type": "integer"}}, "required": ["amount", "cost_min"], "additionalProperties": False}]}   # dict 形は2系統: {amount, for}＝第292弾（対象フィルタ付き）、{amount, cost_min}＝既存形（dmex01-042）
     mods["breaks"] = {"anyOf": [{"type": "integer"}, {"type": "object"}]}
     return s
