@@ -43044,3 +43044,110 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第495弾の対象型（dm26rp3-or001 ∑龍）。power_set は新規語彙ではなくドリフト: 「このターン、そのクリーチャーのパワーを０にする」は mod power_set: 0（第272弾。choose {owner: opp, as: victim} → modify {select: {ref: victim}, mod: {power_set: 0}, duration: end_of_turn} は第370弾・登録先例 dmrp11-zs01 と同形）。括弧書き「パワー０以下のクリーチャーは破壊される」は状況起因処理（703.4c）でエンジンが処理するため条項としては書かない。「各ターン、相手のクリーチャーがはじめて攻撃する時」は when の ord {kind: attack, eq: 1}＋subject owner: opp（登録済み dmr14-003 の先例）で、対象は modify {select: {ref: event.subject}, mod: {power_set: 0}, duration: end_of_turn}。「パワーが０以下の間離れない」は常在型 if {not: {power_ge: 1}}（power_ge は再入しない閾値パワーで評価される第3段・共通基盤）＋ mod {no_leave: true}（第49弾）。'
+- id: T1351
+  name: メガ・タイマン・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  races:
+  - メガ・コマンド・ドラゴン
+  - 革命軍
+  mana: 1
+  text: 'W・ブレイカーバトル中、このクリーチャーのパワーを+8000する。このクリーチャーのアタック中、相手はクリーチャーをバトルゾーンに出せない。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 8000
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+      duration: during_attack
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第496弾の対象型（dmr18-008 メガ・タイマン・ドラゴン）。during_attack_restriction は新規語彙ではなくドリフト: 「アタック中、相手はクリーチャーを出せない」は攻撃誘発の modify {select: {zone: hand, owner: opp, filter: {types: [creature]}}, mod: {deny: [enter_bz]}, duration: during_attack}（登録済み dmex13-064 暴突の虹幻の呪文版 deny cast と同形で、対象をクリーチャーの enter_bz に替えたもの。第479弾の記録参照）。「バトル中、このクリーチャーのパワーを+8000する」は static {affects: self, mod: {battle_power: {amount: 8000}}}（登録済み dm24rp2-068 ブレイズザウルスと同形、only は付けない）。'
+- id: T1352
+  name: メテヲシャワァ・ヲヲロラシアタァ
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 7
+  power: 12000
+  races:
+  - フェニックス
+  - 美孔麗王国
+  mana: 1
+  vividraw:
+    cost: 5
+    civs:
+    - water
+    - fire
+  text: 'ビビッドロー [wf05]（自分のターン中、攻撃の前にこのクリーチャーをドローした時、表向きにしてもよい。そうしたら、このターンこのクリーチャーを[wf05]支払って召喚してもよい）
+
+    スピードアタッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、カードを３枚引く。
+
+    このクリーチャーは、ブロックされない。
+
+    このクリーチャーの攻撃中、自分の手札の枚数以下のコストを持つクリーチャーを、相手は出せない。'
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  - unblockable
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 3
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            count:
+              zone: hand
+              owner: you
+      mod:
+        deny:
+        - enter_bz
+      duration: during_attack
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第496弾の対象型（dmex19-m6 メテヲシャワァ・ヲヲロラシアタァ、alias dmrp15-km2）。during_attack_restriction は新規語彙ではなくドリフト: 「攻撃中、相手は出せない」は攻撃誘発の modify {mod: {deny: [enter_bz]}, duration: during_attack}（dmex13-064 の呪文版と同形）。コスト上限「自分の手札の枚数以下」は filter の cost_le に手札枚数の count 式を渡す確立形（登録済み dm23ex2-055 のマナ枚数版と同形）。ビビッドローは第30弾の面宣言 vividraw、出た時のドロー3枚とスピードアタッカー／T・ブレイカー／ブロックされない（unblockable）は partial 構築済み。'
