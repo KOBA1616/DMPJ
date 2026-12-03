@@ -45057,3 +45057,69 @@ cards:
     このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中からアーマード・ドラゴンとファイアー・バードをすべて手札に加え、残りを好きな順序で山札の下に置く。表向きにしたカードがすべてドラゴンなら、このターン、このクリーチャーに「スピードアタッカー」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない）
 
     相手のターン中に、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに出しても良い。'
+- id: T1385
+  name: サイキック・ユー型
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  spell:
+  - op: may
+    body:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: shield
+      reason: charge
+      as: added
+  - op: if
+    cond:
+      exists:
+        ref: added
+    then:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+  - op: choose
+    select:
+      zone: hand
+      owner: opp
+      count: 1
+      look: true
+    as: picked
+  - op: may
+    body:
+    - op: move
+      select:
+        ref: picked
+        count: 1
+      to: shield
+      reason: charge
+      as: added2
+  - op: if
+    cond:
+      exists:
+        ref: added2
+    then:
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      to: hand
+      reason: return
+  text: 'S・トリガー
+
+    自分の手札を１枚、裏向きにして、新しいシールドとしてシールドゾーンに加えてもよい。そうした場合、自分のシールドを１枚、手札に加える。ただし、そのシールドの「S・トリガー」能力は使えない。
+
+    相手の手札を見て、その中から１枚選ぶ。そのカードを裏向きにし、新しいシールドとして持ち主のシールドゾーンに加えてもよい。そうした場合、相手のシールドを１枚選び、相手はそれを自身の手札に加える。ただし、そのシールドの「S・トリガー」能力は使えない。'

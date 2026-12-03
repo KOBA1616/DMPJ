@@ -9207,3 +9207,24 @@ partial の注記は2件とも「手札から捨てられる時の置換・条�
 ### 再変換ラウンド547: discard_replacement_summon（第513弾）— 結果（新規登録1件・差し戻し1件）
 
 新規登録1件: dm23sd1-004 翔竜提督ザークピッチ。提出形は tests/test_vocab_pilot513_cards.py の FORM（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round547.yaml に保存し、reopen〔discard_replacement_summon〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。差し戻し1件: dm24ex3-rp1s08 グラディアン・バレット・ドラゴン（束単位の once 置換が未実装のため。rejects の行は reopen で外れた分を HEAD の行と完全一致の形で戻し済み）。alias 畳み込み0件（alias 6件はいずれも独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件。照合: converted **10,550 → 10,551**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,750 → 1,749**（除去された行は dm23sd1-004 の1行のみ、git の集合差分で確認）。**discard_replacement_summon は残り1件**（グラディアン・バレット・ドラゴン。束を1回の諮問にまとめる置換が入るまで対象外）。センサス（rejects 1,749件）: pure 1,603件 / multi 128件 / 空 gaps 18件。テスト: 第513弾 cards 6 passed＋第512弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 21 passed、proto 側は第513弾本体 6 passed＋関連回帰（第512弾・第511弾本体＋test_vocab_hist_counters＋test_rust_schema_sync＋test_file_schemas）28 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット514 / ラウンド548 / プロト T1385。次の PR 閾値（converted 10,561件）まで残り10件。
+
+## 第514弾: hand_shield_recycle（手札とシールドの入れ替え、pure 2件のうち1件）— トリック・クラッカーの確立形（may＋exists）で解消
+
+partial の注記は2件とも「手札とシールドの交換・再シールド化の語彙が無い」こと:
+
+- サイキック・ユーは2段ともトリック・クラッカー（dm10-020）の確立形で表せる: may [move {zone: hand, owner: you, count: 1} to shield reason: charge, as: added] の後、if {exists: {ref: added}} の then で move {zone: shield, owner: you, count: 1} to hand reason: return。「そのシールドの S・トリガー能力は使えない」は、reason: return の移動がブレイク処理を通らないことで形そのもので満たされる（dm10-020 の原文も同文で同形）。相手側は choose {select: {zone: hand, owner: opp, count: 1, look: true}, as: picked} で相手の手札を見て1枚選び、同じ may＋exists の型で持ち主のシールドゾーンへ加え、相手のシールド1枚（選ぶのは使用者）を reason: return で相手の手札に加える。加えたばかりのシールドも「自分のシールド」として選び直せる（テストで確認）。
+- Vチャロンは差し戻し: 「プレイヤーを1人選ぶ。そのプレイヤーは自身の手札をすべて好きな順序で山札の下に置き、同数を引く。その後、自身のシールドもすべて同じように置き、同数を山札の上からシールド化する」——choose_player＋owner {var:}（第192弾／LOVE＆ABYSS）と draw の count {var:}（サイクロン・パニック）自体は確立済みだが、並び順の決定者が「選ばれたプレイヤー自身」でなければならないところ、move の order: choose は効果の使用者（env["you"]）にしか諮問できない（ops.py の op_move）。順序の帰属が原文とずれるため、本弾では扱わず rejects の行を元のまま残す。
+
+対象: dm33-011 サイキック・ユー（水 / コスト5 呪文、proto T1385 型、alias 無し）を登録し、dm26sd1-f004 Vチャロン（alias dmrp07-001 は独立 rejects 行なし）を差し戻す。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。text は公式行（by_product 33.jsonl）に一致。
+
+センサス（rejects 1,749件）: pure 1,603件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot514.py（parse 照合1＋不正形3〔exists の未知キー／未知ゾーン／select の未知キー〕＋実挙動3〔両側とも入れ替えが成立／両方とも断ると変化なし（pick の選択だけは走る）／加えたばかりのシールドをそのまま手札に戻せる〕）= 5 passed。エンジン変更なし（確立形の組み合わせのみ）。converted/rejects は不変（10,551 / 1,749）。次の番号: パイロット515 / ラウンド549 / プロト T1386（ラウンド548の結果は下記）。
+
+### 再変換ラウンド548: hand_shield_recycle（第514弾）— 結果（新規登録1件・差し戻し1件）
+
+新規登録1件: dm33-011 サイキック・ユー。提出形は tests/test_vocab_pilot514_cards.py の FORM（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round548.yaml に保存し、reopen〔hand_shield_recycle〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 5 op で重複なし）。差し戻し1件: dm26sd1-f004 Vチャロン（並び順の決定者の帰属が原文とずれるため。rejects の行は reopen で外れた分を HEAD の行と完全一致の形で戻し済み）。alias 畳み込み0件・stale クリーンアップ0件。照合: converted **10,551 → 10,552**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,749 → 1,748**（除去された行は dm33-011 の1行のみ、git の集合差分で確認）。**hand_shield_recycle は残り1件**（Vチャロン。move の order の諮問先を選べるようになるまで対象外）。センサス（rejects 1,748件）: pure 1,602件 / multi 128件 / 空 gaps 18件。テスト: 第514弾 cards 5 passed＋第513弾 cards 6 passed＋test_data_audit 8 passed ＝ cards 側 19 passed、proto 側は第514弾本体 5 passed＋関連回帰（第513弾・第512弾・第511弾本体）20 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット515 / ラウンド549 / プロト T1386。次の PR 閾値（converted 10,561件）まで残り9件。
+
+### ラウンド549への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) trigger の確立形は {kind: trigger, when: {event: move, to: bz, subject: self}, effect: [...]} で、簡略形 {event, do} は parse で落ちる（第513弾で発生・対処済み）。op: if の本文キーは do でなく then。(2) 捨てる処理に op: discard は無い——move {to: graveyard, reason: discard} が形。置換の提示は kind: choose_replacement（options は replace:<id>:<n> / decline）。(3) 「すべて〜なら」の束照合は、ref の世代が進むと移動済みのカードが束から外れるため、判定を移動より前に置くこと（第513弾）。(4) 呪文の効果はトップレベルの spell: [ops]。候補が1枚だけの選択は決定が出ず自動で進む——テストの駆動は選択肢の cid とゾーン／持ち主で割り当てること（第514弾）。(5) reason: return の移動はブレイク処理を通らないので、「S・トリガーを使えない」は strigger: off でなく reason: return で満たされる（トリック・クラッカーの先例）。見送り確定候補群（過去の申し送り記録分に加え、discard_replacement_summon の残り dm24ex3-rp1s08〔束単位の once 置換〕、hand_shield_recycle の残り dm26sd1-f004〔order の諮問先〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
