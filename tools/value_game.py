@@ -27,7 +27,7 @@ from dmsim.ai.demo import greedy_policy, state_value  # noqa: E402
 from dmsim.ai.encode import Vocab, encode_state  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.engine.core import Engine  # noqa: E402
+from dmsim.engine import Engine  # noqa: E402
 from dmsim.search.leaf_eval import Weights, evaluate  # noqa: E402
 from dmsim.search.turn import TurnSearch  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402

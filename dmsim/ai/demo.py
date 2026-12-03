@@ -79,7 +79,7 @@ def execution_rate(rules, vocab, model, start_eng, me: int = 0,
 def _teacher_choice(eng, d, me: int, budget: int) -> list[int]:
     """候補手を1つ指した後に TurnSearch でターン終了まで読み、最良の手を返す。
     勝ちに届く手があればそれを最優先する（教材生成専用の重い教師）。"""
-    from ..engine.core import IllegalAnswer
+    from ..engine import IllegalAnswer
     n = len(d["options"])
     lo, hi = d["min"], d["max"]
     cands = [greedy_policy()(eng, d)]           # 常に合法な基準候補

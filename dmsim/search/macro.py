@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from ..base import registry
 from ..base.store import REPO
-from ..engine.core import IllegalAnswer
+from ..engine import IllegalAnswer
 from .route_goal import holds
 
 _ENABLED: bool | None = None

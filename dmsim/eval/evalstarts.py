@@ -16,7 +16,7 @@ import hashlib
 import json
 
 from ..engine import scenario
-from ..engine.core import IllegalAnswer
+from ..engine import IllegalAnswer
 from ..base.loopspec import LoopSpec
 from ..engine.view import active_of, defn_of, result_of, turn_of, zone_of
 

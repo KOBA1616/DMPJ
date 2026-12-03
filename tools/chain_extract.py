@@ -28,7 +28,7 @@ import yaml  # noqa: E402
 
 from dmsim import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
-from dmsim.engine.core import Engine  # noqa: E402
+from dmsim.engine import Engine  # noqa: E402
 
 ZONES = ("hand", "bz", "graveyard", "mana", "shield", "deck")
 GUARD_DECK_MIN = 2          # 共通ガード（生成側の定数。軌跡からは学習しない）

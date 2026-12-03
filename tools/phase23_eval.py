@@ -19,7 +19,7 @@ from dmsim.ai.encode import Vocab  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.ai.selfplay import evaluate, model_policy  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.engine.core import Engine  # noqa: E402
+from dmsim.engine import Engine  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 from tools.curriculum_train import eval_positions  # noqa: E402
 from tools.game_content import play_content  # noqa: E402

@@ -84,7 +84,7 @@ class PlayResult:
 
 
 def _new_engine(rules, cfg: PlayConfig):
-    from .engine.core import Engine
+    from .engine import Engine
     return Engine.new_game(rules, [list(cfg.deck), list(cfg.opp_deck)], cfg.seed, cfg.first_player)
 
 
