@@ -3045,6 +3045,20 @@
         "$ref": "#/$defs/expr"
        }
       },
+      "min": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/expr"
+       },
+       "minItems": 1
+      },
+      "max": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/expr"
+       },
+       "minItems": 1
+      },
       "seals": {
        "type": "object",
        "properties": {
@@ -3972,7 +3986,8 @@
         "destroy",
         "deck_bottom_draw",
         "entry_destroy",
-        "destroy_own"
+        "destroy_own",
+        "attack_destroy"
        ]
       },
       "floor": {

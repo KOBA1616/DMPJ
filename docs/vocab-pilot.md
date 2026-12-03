@@ -9918,3 +9918,27 @@ T1439: 自然・コスト3・パワー2000・種族 スノーフェアリー/ド
 
 - 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド576–578）で解消したのは enter_without_summon_trigger / self_break_own_shield / mana_enters_untapped の3家族。候補の例: next_shield_grant（pure 1。「次に手札に加えるシールド」への1回限りの付与で、タイミングの検証が要る）/ end_of_turn_bounce_total_cost_play_self（pure 2。同一カードの2刷り。合計コスト条件つき選択の可否が焦点）/ opponent_hand_play_limit_once_per_turn（pure 2。gap ラベルと文面の対応確認が先）。
 - 本バッチの教訓: (1) 置換の instead 内で起こすイベントは capture されて束の最後に適用されるため、instead 内の非イベント op（untap 等）はイベントより先に実行される。移動そのものに付随する状態変更は、op のフラグ（tapped / untapped / face_up / face_down）でイベントに載せるのが正しい形。(2) proto には多色カードが無かった（多色の実在カードは converted 側にのみ存在）。多色が要るテストはフィラーを追加するか実カードを使う。(3) チャージ後にやることが無いとメイン決定自体が出ず、次のターンのアンタップステップまで進んでしまう。チャージ直後の状態を見るテストは、チャージに答えた直後の advance() で止める。
+
+## 第545弾: opponent_hand_play_limit_once_per_turn 家族の再精査（gap ラベルの誤記録を是正）＋式 min/max と opt_reduce.then: attack_destroy の追加
+
+rejects の pure 2件（dmsd20-007 オヴ・シディア ＜サザン.Star＞／promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞）は、partial の unsupported に「各ターン、相手が自身の手札からカードを出すのは、１枚だけ」と記録されていたが、by_product の公式全文を確認すると**両カードともその条項を持たない**（gap ラベルの誤記録。第578弾申し送りの「gap ラベルと文面の対応確認が先」が的中）。実際の未表現条項は2件で別々だった:
+
+- dmsd20-007: 攻撃時ドロー「このクリーチャーが攻撃する時、自分のコスト４以下のクリーチャー１体につき、カードを１枚引く」。dm24ex4-006 パルフェル・トリセラティの確立形（op repeat {times: {count: {zone: bz, owner: you, filter: {types: [creature], cost_le: 4}}}} ＋ draw）で書ける（本カードは「引いてもよい」でなく強制なので may は付けない）。新規語彙なし。
+- promoy20-cp04: コスト軽減条項（マスターB・A・D の変種）「コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない」。下記の2点の拡張で opt_reduce に載せた。
+
+### エンジン変更（本弾のセット）
+
+1. **式 min / max の追加**: defs.py の expr 検証（要素は式のリスト、非空）／ selectors.py の eval_expr（min は最小値、max は最大値）＋ _EXPR_KEYS ／ schema.py の expr ／ card.schema.json 再生成（差分は expr への min/max 追加と then enum の2箇所のみ）。追加軽減の条件は「召喚していれば」の二値であり、turn_count の回数を比例させると2体以上で過剰軽減になるため、min で上限1に抑える: amount = {sum: [3, {mul: [3, {min: [{turn_count: {kind: summon, owner: you, filter: {types: [creature], civs: [fire]}}}, 1]}]}]}。「自分の他の」は評価時点で自身が未召喚のため自然に満たす（第518弾と同じ）。turn_count kind: summon の filter は第518弾で対応済み。
+2. **opt_reduce.then に "attack_destroy" を追加**: defs.py の許可値／ schema.py の enum／ card.schema.json 再生成／ turn.py の then 処理に分岐追加。減らして実行したら delayed_trigger {when: {event: attack_end, subject: self}, effect: [move {ref: self_entered} → graveyard, reason: destroy]} を積む（第319弾の形A）。注意: effect は実行時に組み立てるため、マクロの op destroy は使えない（KeyError になる。dm26-055 の登録形は定義側でマクロ展開されるため destroy で書けている）。既存の then: destroy（ターンの終わりに自身を破壊）とは意味が違う。Rust は opt_reduce を評価しないため変更なし（test_rust_schema_sync で確認）。
+
+### 設計（proto T1441 = ブランド型 / T1442 = 火フィラー / T1443 = ブランド型SA）
+
+T1441: 火・コスト10・パワー8000・種族 ビートジョッキー/レクスターズ、keywords [double_breaker]、static {affects: self, zone: hand, mod: {opt_reduce: {amount: 上記式, then: attack_destroy, floor: 0}}}。スター進化は語彙検証の対象外のため proto では除いた（実カードの提出形には partial の star/evolve_from が入る）。T1442 は召喚履歴用の火フィラー（SA 持ち。SA が無いと同一ターン内に攻撃フェイズの決定が出ず、turn_counters のリセットを跨いでしまうため）。T1443 は T1441 に speed_attacker を足した型で、攻撃後破壊の実挙動検証用（実カードのブランドは SA を持たず、出したターンに攻撃できない限り delayed は不発のまま消えるのが仕様どおり）。
+
+### テスト（tests/test_vocab_pilot545.py、8件）
+
+骨格照合＋parse（T1441–T1443）／ JSON スキーマ照合 ／ 不正形3件（then の未知値、min の空リスト、min の非リスト）／ 式 min/max の単体評価 ／ 軽減額の二値化（火1体の実召喚で _opt_amount 3→6。2体目は同一ターンに実駆動で召喚できない〔main のプレイは1ターン1枚〕ため履歴カウンタへの直接加算で turn_count=2 でも 6 のままを確認）／ 実挙動3件（reduce 召喚→同ターン攻撃→攻撃後に自身が墓地／ normal 召喚→攻撃しても残る／ reduce 召喚→攻撃しなければターン終わりでも残る）。回帰: 第518・544・516弾＋test_rust_schema_sync＋test_file_schemas 24 passed 1 skipped、test_repair_delayed_attack_end 11 passed（別 invocation。proto テストと混ぜると汚染で落ちる）、第541・531弾 11 passed。
+
+### 再変換ラウンド579: opponent_hand_play_limit_once_per_turn（第545弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmsd20-007 オヴ・シディア ＜サザン.Star＞／promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞。回答は ~/workspace/DMPJ-work/answers/round579.yaml に保存し、reopen で rejects から外してから submit（直列1回で2件とも合格・警告なし）。**登録形の注意**: submit は rule_convert.split の partial を正として merge_split し、validate で正規化するため、登録形は提出形と一致しない。実測の登録形は tests/test_vocab_pilot545_cards.py の FORM_OV／FORM_BRAND のとおり（types に evolution、star: true、evolve_from はトップレベルの {any_of: [{race_has: レクスターズ}, {civs: [...]}]} 形、repeat の本文キーは body、draw は count 形、text は partial の公式全文）。提出時に書いた star の static mod 形や概略値は partial 側で置き換えられる。alias: dmsd20-007 に dmrp17-012／dmrp17-coro06 の2件が自動付与（いずれも同名別刷りで独立 rejects 行は無し）。promoy20-cp04 は alias なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,599 → 10,601** / rejects **1,699 → 1,697**。**opponent_hand_play_limit_once_per_turn は解消**（ラベル自体が誤記録で、2件はそれぞれの実条項で解決）。テスト: cards 側は第545弾 cards 5 passed＋test_data_audit 8 passed（proto 側と別 invocation）。cards 実挙動: オヴ・シディアの攻撃で自分のコスト4以下クリーチャー3体（自身＋実カード dm24ex3-tf44×2）につき3枚引くこと（コスト5の dm24ex4-006 は数えない）、ブランドが火マナ7つで軽減召喚でき6つでは選択肢に出ないこと（進化元として場の火クリーチャーが要る点、プレイ不可だと main 決定自体が省略される点に注意）。本弾はエンジン変更を含む（式 min/max 追加＋opt_reduce.then: attack_destroy 追加。defs.py／schema.py／selectors.py／turn.py／card.schema.json 再生成のセット）。次の番号: パイロット546 / ラウンド580 / プロト T1444。次の PR 閾値（converted 10,613件）まで残り12件。

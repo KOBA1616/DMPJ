@@ -2088,6 +2088,11 @@ def h_play(eng, t):
                                                                         "filter": {"types": ["creature"]}, "count": 1},
                                                "to": "graveyard", "reason": "destroy"}]}],
                                  {"you": p, "self": ref, "vars": {}}))
+        elif then == "attack_destroy":   # 第545弾: 減らして実行したら、このターン、このクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する（ブランド＜ガイアール・ゼロ.Star＞型。第319弾の形A＝attack_end の delayed_trigger。effect は実行時に組み立てるためマクロ destroy でなく move 形で書く＝destroy の then と同じ）
+            eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "attack_end", "subject": "self"},
+                                   "effect": [{"op": "move", "select": {"ref": "self_entered"},
+                                               "to": "graveyard", "reason": "destroy"}]}],
+                                 {"you": p, "self": ref, "vars": {}}))
         else:
             end = [{"op": "move", "select": {"ref": "self_entered"}, "to": "graveyard", "reason": "destroy"}] if then == "destroy" else \
                   [{"op": "move", "select": {"ref": "self_entered"}, "to": "deck", "reason": "put", "position": "bottom"},

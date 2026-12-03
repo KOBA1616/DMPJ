@@ -601,6 +601,12 @@ class Checker:
                 for e in v:
                     self.expr(e, where)
                 return
+            if k in ("min", "max"):   # 第545弾: 小さい方／大きい方（「〜していれば」の二値化に min で上限をかける）
+                if not isinstance(v, list) or not v:
+                    raise DefError(f"{where}: {k} needs a non-empty list of exprs")
+                for e in v:
+                    self.expr(e, where)
+                return
         raise DefError(f"{where}: bad expr {x!r}")
 
     def cond(self, c, where):
@@ -854,8 +860,8 @@ class Checker:
                 self.expr(o["amount"], where)
             if set(o) - {"amount", "then", "floor", "per", "do"}:
                 raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do'})}")
-            if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own"):
-                raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own")
+            if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own", "attack_destroy"):
+                raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy")
             if "do" in o:
                 do = o["do"]
                 if not isinstance(do, dict) or set(do) - {"select", "selects", "move_to", "shuffle", "min", "max", "tap", "strigger_off"}:

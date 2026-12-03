@@ -486623,6 +486623,114 @@ cards:
     official: dm25-028
     review: pending
 
+- id: dmsd20-007
+  name: オヴ・シディア ＜サザン.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 4
+  power: 6000
+  races:
+  - メタリカ
+  - エンジェル・コマンド・ドラゴン
+  - レクスターズ
+  mana: 1
+  keywords:
+  - double_breaker
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - light
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: repeat
+      times:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 4
+      body:
+      - op: draw
+        count: 1
+  text: 'スター進化：レクスターズまたは光のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが攻撃する時、自分のコスト４以下のクリーチャー１体につき、カードを１枚引く。'
+  source:
+    official: dmsd20-007
+    review: pending
+    aliases:
+    - dmrp17-012
+    - dmrp17-coro06
+    notes: 第545弾。partial の unsupported（相手の手札プレイ制限）は公式全文に無い誤記録だった。実条項の攻撃時ドローは dm24ex4-006
+      の確立形（repeat＋count式）。本カードは「引く」で強制のため may なし。
+- id: promoy20-cp04
+  name: ブランド ＜ガイアール・ゼロ.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 10
+  power: 8000
+  races:
+  - ビートジョッキー
+  - レクスターズ
+  mana: 1
+  keywords:
+  - double_breaker
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy
+        floor: 0
+  text: 'このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。
+
+    スター進化：レクスターズまたは火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）'
+  source:
+    official: promoy20-cp04
+    review: pending
+    notes: '第545弾。partial の unsupported（相手の手札プレイ制限）は公式全文に無い誤記録だった。実条項は B・A・D 変種の任意軽減で、式
+      min の二値化と opt_reduce.then: attack_destroy（いずれも第545弾で追加）で表現。'
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

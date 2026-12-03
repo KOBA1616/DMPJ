@@ -48103,3 +48103,97 @@ cards:
   mana: 1
   text: 多色のテスト用フィラー（能力なし）。
   source: {official: pilot544, review: synthetic}
+- id: T1441
+  name: T1441 ブランド型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 10
+  power: 8000
+  races:
+  - ビートジョッキー
+  - レクスターズ
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy
+        floor: 0
+  text: このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。
+  source: {official: pilot545, review: synthetic}
+- id: T1442
+  name: T1442 火フィラー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ビートジョッキー
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 火のテスト用フィラー（スピードアタッカー）。
+  source: {official: pilot545, review: synthetic}
+- id: T1443
+  name: T1443 ブランド型SA
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 10
+  power: 8000
+  races:
+  - ビートジョッキー
+  - レクスターズ
+  mana: 1
+  keywords:
+  - double_breaker
+  - speed_attacker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy
+        floor: 0
+  text: このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。スピードアタッカー。
+  source: {official: pilot545, review: synthetic}

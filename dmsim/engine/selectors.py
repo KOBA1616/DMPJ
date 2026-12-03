@@ -270,13 +270,17 @@ class SelectorMixin:
                 for v in x["mul"]:
                     r *= self.eval_expr(v, env)
                 return r
+            if "min" in x:   # 第545弾: 小さい方（「召喚していれば」の二値化など、上限で抑える用）
+                return min(self.eval_expr(v, env) for v in x["min"])
+            if "max" in x:   # 第545弾: 大きい方（min の対）
+                return max(self.eval_expr(v, env) for v in x["max"])
         raise ValueError(f"bad expr {x}")
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "bundles", "declared",
+                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "min", "max", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
