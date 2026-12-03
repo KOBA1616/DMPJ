@@ -377,6 +377,22 @@ def repeat_count(keys: list, max_period: int = 6) -> tuple[int, int]:
     return best
 
 
+def _net_changed(a, b, player: int = 0) -> bool:
+    """山札が減らない繰り返しをループと数える条件: 自分の山札・手札・マナ・盾が減らず（手札を使い減らすだけの繰り返しは止まる）、
+    両者の全ゾーンの札の枚数のどれかが変わる（何も変わらない繰り返しは除く）。"""
+    zs = ("deck", "hand", "graveyard", "mana", "shield")
+    za = [len(a.zlist(z, p)) for p in (player, 1 - player) for z in zs]
+    zb = [len(b.zlist(z, p)) for p in (player, 1 - player) for z in zs]
+    own = [i for i, z in enumerate(zs) if z != "graveyard"]
+    return za != zb and all(zb[i] >= za[i] for i in own)
+
+
+def restores_minimum(c0, g0, e, player: int = 0) -> bool:
+    """ループ成立の共通の判定: 終わりの局面 e が、起点の局面の最小部品（場の札 c0、墓地の札の種類 g0）を元と同じだけ揃えている。
+    山札などの資源の増減は条件にしない（増減は成立の後に classify_total で勝ち方へ分類する）。周の目録からも同じ判定を呼べる。"""
+    return superset(core(e, player), c0) and kinds(e, "graveyard", player) >= g0
+
+
 def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, min_repeat: int = 3) -> dict | None:
     """1手の中で回る回帰（出た時の効果が、場と墓地の同じ札を行き来して自分を再び起動する型。サガなど）。
     起点を1回選ぶだけで、同じ形の選択のまとまりが min_repeat 回以上続き、その間に山札が減り、
@@ -386,12 +402,12 @@ def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, 
     mv, _n = enumerate_moves(eng, origin_key, player=player, max_nodes=max_nodes)
     cands = []
     for m in mv:
-        if m.get("end") == "result" or not (superset(m["core"], c0) and kinds(m["eng"], "graveyard", player) >= g0):
+        if m.get("end") == "result" or not restores_minimum(c0, g0, m["eng"], player):
             continue
         n, p = repeat_count(m["keys"])
         loss = d0 - m["counts"]["deck"]
-        if n >= min_repeat and loss >= n:
-            cands.append((n, loss, p, m))
+        if n >= min_repeat and (loss > 0 or _net_changed(eng, m["eng"], player)):   # 山札が減らなくても、同じ形の繰り返しで何かが正味で変われば成立（何も変わらない繰り返しは除く）
+            cands.append((n, max(loss, 0), p, m))
     hidden = lambda c: any(k.split(":", 1)[0] == "shield" for _kind, ks in c[3]["keys"] for k in ks)   # 盾の選択は再生がずれる
     cands.sort(key=lambda c: (hidden(c), -c[0], -c[1]))
     best = None
@@ -402,16 +418,21 @@ def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, 
     if best is None:
         return None
     n, loss, p, m = best
-    return {"kind": "finite", "laps": n, "deltas": [-(loss // n)] * n, "deck_start": d0, "est_laps": n,
+    return {"kind": "finite" if loss > 0 else "infinite", "laps": n, "deltas": [-(loss // n)] * n, "deck_start": d0, "est_laps": n if loss > 0 else None,
             "decks": [d0, m["counts"]["deck"]], "last": (m["counts"]["deck"], m["counts"]["graveyard"], len(m["keys"])),
             "moves": [m["keys"]], "inner": True, "period": p}
 
 
-def find_loop(eng, origin_key: str, *, player: int = 0, laps_max: int = 6, max_nodes: int = 2500, tries: int = 6) -> dict:
+def find_loop(eng, origin_key: str, *, player: int = 0, laps_max: int = 6, max_nodes: int = 2500, tries: int = 6,
+              inner_first: bool = False) -> dict:
     """合成手の連鎖でループを探し、判定をまとめて返す。
     kind: none（1周も回帰しない） / finite（山札が毎周減る。見積り周回数つき） / infinite（山札が減らない周が続く）。
     1周でも回帰が見つかれば none にはしない（有限ループも検出する）。"""
     d0 = counts(eng, player)["deck"]
+    if inner_first:   # 1手の中で回る型（サガ）は chain が見つからないまま laps×tries で広がるので、先に安い inner_loop を1回だけ試す
+        inner = inner_loop(eng, origin_key, player=player, max_nodes=max(2 * max_nodes, 3000))
+        if inner is not None:
+            return inner
     hist = chain(eng, origin_key, player=player, laps_max=laps_max, max_nodes=max_nodes, tries=tries)
     if not hist:
         inner = inner_loop(eng, origin_key, player=player, max_nodes=max(2 * max_nodes, 3000))
@@ -444,8 +465,8 @@ def check_inner_certificate(eng, origin_key: str, keys: list, *, player: int = 0
     e, end = r
     n, _p = repeat_count(keys)
     d1 = counts(e, player)["deck"]
-    ok = end != "result" and superset(core(e, player), c0) and kinds(e, "graveyard", player) >= g0 and n >= min_repeat and d0 - d1 >= n
-    return {"ok": ok, "laps": n if ok else 0, "decks": [d0, d1], "deltas": [-((d0 - d1) // n)] * n if ok else []}
+    ok = end != "result" and restores_minimum(c0, g0, e, player) and n >= min_repeat and (d0 - d1 > 0 or _net_changed(eng, e, player))
+    return {"ok": ok, "laps": n if ok else 0, "decks": [d0, d1], "deltas": [-(max(d0 - d1, 0) // n)] * n if ok else []}
 
 
 def check_certificate(eng, origin_key: str, moves: list, *, player: int = 0, inner: bool = False, required_only: bool = False) -> dict:

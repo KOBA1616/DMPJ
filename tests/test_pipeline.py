@@ -19,6 +19,21 @@ def test_pipeline_auto_origin(tmp_path, monkeypatch):
     assert rep["minimal"] is not None
 
 
+def test_pipeline_saga_inner_loop(tmp_path, monkeypatch):
+    """サガ（1手の中で墓地⇔場を回る inner ループ）の最小入口が、周の目録や縮約を回さず証明書まで届く。"""
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("dmsim.cards.decks.REPO", tmp_path)
+    rules = load_rules(only_approved=False)
+    saga, iz, tk = "dm22ex2-021", "dm22ex1-025", "dmrp03-036"
+    cand = dict(id="t_saga", name="サガ", core=[{"id": saga}, {"id": iz}, {"id": tk}], graveyard=[saga, iz, tk], hand=[saga], mana=4)
+    rep = P.run_candidate(rules, cand, submit=False, root=tmp_path, path=tmp_path / "reg")
+    assert rep["stage"] == "certified" and rep["origin"] == "play:dm22ex2-021"
+    assert rep["certificate"]["inner"] and rep["certificate"]["laps"] >= 3
+    assert "cycle" not in rep   # 周の目録は回していない
+    assert rep["minimal"]   # 縮約は証明書の再生で試み、通らなければ渡した盤面を M とする（探索のやり直しはしない）
+
+
 def test_pipeline_rejects_hand_spending_laps(tmp_path, monkeypatch):
     """手札の札を1枚ずつ出すだけの周（山札は減らないが手札が毎周減る）は回帰として登録しない（drill_lock で出た偽陽性）。"""
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
