@@ -41946,3 +41946,317 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第488弾の対象型（dmex16-007 無限皇 ジャッキー）。infinite_spell_cost_for_opponent のドリフトは T1336 と同形（mod {cost: 9999}）。攻撃時誘発は partial 構築済みの形。'
+- id: T1338
+  name: 制服槍 ブータン
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 2
+  power: 8000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: |-
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+    このクリーチャーが出た時、自分のクリーチャーを２体破壊する。その後、相手は自身のクリーチャーを１体選び、破壊する。
+    自分の他の、名前に《制服》とあるエグザイル・クリーチャーを出すことはできない。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 2
+      to: graveyard
+      reason: destroy
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: graveyard
+      reason: destroy
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第489弾の対象型（dm22ex2-036 制服槍 ブータン）。exile_category_restriction は新規語彙ではなくドリフト: 「自分の他の、名前に《X》とあるエグザイル・クリーチャーを出すことはできない」は第266弾・第481弾の確立形（常在型5件〔hand / graveyard / mana / deck / shield〕、filter {name_has: X, types: [exile_creature]}、mod {deny: [enter_bz]}、チーム・エグザイルの無視は if の否定）。判別役: T1340（《制服》名エグザイル）/ T739（別名エグザイル）/ T001（非エグザイル）。'
+- id: T1339
+  name: 翔帆轟音 グローバ・ライズ
+  types:
+  - creature
+  - exile_creature
+  - evolution
+  civs:
+  - nature
+  cost: 7
+  power: 15000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  evolve_from:
+    race_has: アウトレイジ
+    types:
+    - creature
+  text: 進化-自分のアウトレイジ１体の上に置く。このクリーチャーをバトルゾーンに出した時、自分の山札の上から４枚をタップしてマナゾーンに置いてもよい。バトルゾーンにある自分の他のクリーチャーすべてのパワーは+3000される。T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）自分の他の、名前に《翔帆轟音》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 4
+          count: all
+        to: mana
+        reason: charge
+        tapped: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      other: true
+    mod:
+      power: 3000
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第489弾の対象型（dmr11-s03 翔帆轟音 グローバ・ライズ）。exile_category_restriction のドリフトは T1338 と同形（name_has: 翔帆轟音）。山札上４枚のタップしてマナは move {to: mana, reason: charge, tapped: true} の確立形。'
+- id: T1340
+  name: 制服の試験兵
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1

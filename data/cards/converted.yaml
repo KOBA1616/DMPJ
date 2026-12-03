@@ -480443,3 +480443,307 @@ cards:
     review: pending
     aliases:
     - dmr10-v02
+- id: dm22ex2-036
+  name: 制服槍 ブータン
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - darkness
+  cost: 2
+  power: 8000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、自分のクリーチャーを２体破壊する。その後、相手は自身のクリーチャーを１体選び、破壊する。
+
+    自分の他の、名前に《制服》とあるエグザイル・クリーチャーを出すことはできない。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 2
+      to: graveyard
+      reason: destroy
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: graveyard
+      reason: destroy
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 制服
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dm22ex2-036
+    review: pending
+    aliases:
+    - dm22ex2-12a
+    - dm22ex2-12b
+- id: dmr11-s03
+  name: 翔帆轟音 グローバ・ライズ
+  types:
+  - creature
+  - exile_creature
+  - evolution
+  civs:
+  - nature
+  cost: 7
+  power: 15000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  evolve_from:
+    race_has: アウトレイジ
+    types:
+    - creature
+  text: 進化-自分のアウトレイジ１体の上に置く。このクリーチャーをバトルゾーンに出した時、自分の山札の上から４枚をタップしてマナゾーンに置いてもよい。バトルゾーンにある自分の他のクリーチャーすべてのパワーは+3000される。T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）自分の他の、名前に《翔帆轟音》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 4
+          count: all
+        to: mana
+        reason: charge
+        tapped: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      other: true
+    mod:
+      power: 3000
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 翔帆轟音
+        types:
+        - exile_creature
+    if:
+      not:
+        exists:
+          zone:
+          - hand
+          - bz
+          owner: you
+          filter:
+            name_has: チーム・エグザイル
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmr11-s03
+    review: pending
