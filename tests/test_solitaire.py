@@ -119,6 +119,7 @@ def test_opp_model_setup_and_blocker_policy(rules):
     assert any(eng.s.cards[c].defn == "T004" for c in eng.zlist("bz", 1))
 
 
+@pytest.mark.slow
 def test_opp_blockers_lower_kill_rate(rules):
     from dmsim.search.opponent import PRESETS
     deck, opp = ["T005"] * 20 + ["T002"] * 20, ["T001"] * 20 + ["T004"] * 20

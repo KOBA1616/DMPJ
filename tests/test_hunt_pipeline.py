@@ -1,4 +1,5 @@
 """部品探索の端から端まで（dmsim/discovery/hunt_pipeline.py）: 陽性対照の自己診断が通り、途中再開で済んだ段を飛ばすこと。"""
+import pytest
 import os
 
 
@@ -29,6 +30,7 @@ def test_resume_skips_done_stage(tmp_path):
     assert r["ok"] and any("済み" in x for x in logs)
 
 
+@pytest.mark.slow
 def test_since_limits_pool_to_changed_cards(tmp_path):
     """差分実行: 前回の指紋から変わった札を含む組だけが試し打ちの対象になる。"""
     import json

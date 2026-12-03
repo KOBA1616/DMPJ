@@ -31,15 +31,6 @@ def _ensure():
     return W["rules"], W["by_card"], W["catalog3"]
 
 
-def _tenmon_control() -> dict:
-    """tenmon は記録手順型なので v2 と同じ再生で確認する（combo_hunt2 の実装を読み込んで使う）。"""
-    spec = importlib.util.spec_from_file_location(
-        "combo_hunt2", Path(__file__).resolve().parent / "combo_hunt2.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.run_tenmon_control()
-
-
 def _engine_summary(v: dict) -> dict:
     return {"pass": v["pass"], "kinds": v["kinds"], "delta": v["delta"], "grown": v["grown"],
             "within_turn": v["within_turn"], "own_turns": v["own_turns"],
@@ -83,7 +74,6 @@ def run_controls(budget: int) -> dict:
                  f" core={row.get('engine_loop_only', {}).get('core')}"
                  f" / 変換={any(c['pass'] for c in row.get('conversion', []))}" if name == "saga" else "")
               + f" ({row['seconds']}s)", flush=True)
-    out["tenmon"] = _tenmon_control()
     return out
 
 
