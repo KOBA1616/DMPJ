@@ -43999,3 +43999,63 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第503弾の対象型（dmex13-003 不可思議 ビダダ魔ン）。反復公開は op reveal_until の確立形、唱えた呪文は持ち主の墓地に置かれる（play_free の既定の解決先。reveal_until_spells_free_cast のドリフト）。'
+- id: T1367
+  name: 熱血龍 ドロドロ・ゲキカレーカラ・カレパン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - カレーパン
+  mana: 1
+  text: ドラゴンだけが、このクリーチャーを攻撃できる。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          not_race_has: ドラゴン
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第504弾の対象型（dmx26-051 熱血龍 ドロドロ・ゲキカレーカラ・カレパン）。「ドラゴンだけが攻撃できる」は deny
+      be_attacked の other に not_race_has: ドラゴン（第81弾の確立形）を当てる（attacker_restriction
+      のドリフト）。'
+- id: T1368
+  name: 電脳聖霊グラリス
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - エンジェル・コマンド
+  - ゲル・フィッシュ
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。自分のクリーチャーは、同じ文明のクリーチャーから攻撃されない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+            civs_of: self
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第504弾の対象型（promoy3-002 電脳聖霊グラリス）。「同じ文明のクリーチャーから攻撃されない」は deny be_attacked
+      の other の civs に {civs_of: self}（第288弾。other フィルタは対象側を基準に前評価される＝第126弾）を当てる（attacker_restriction
+      のドリフト）。'

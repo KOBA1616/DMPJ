@@ -8978,3 +8978,26 @@ gap 名 reveal_until_spells_free_cast と partial の注記「反復公開と、
 ### ラウンド538への申し送り（次候補）
 
 - 未精査 pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「出す」は play_free（召喚したことになる）ではなく move reason: put（第502弾。submit の reason 警告で検出）、(2) text は rejects 行ではなく公式行（by_product）と照合すること、(3) converted.yaml を編集する時は一意な文脈でアンカーすること（第502弾で別カードの同型箇所を誤って触れ、git diff で検出・復旧）。見送り確定候補群（tamaseed_from_mana〔新規エンジン機構が要る〕、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第504弾: attacker_restriction（攻撃できるクリーチャーを種族・文明で制限する、pure 2件全件）— ドリフト（deny be_attacked の other フィルタ: not_race_has / {civs_of: self}）
+
+gap 名 attacker_restriction と partial の注記「攻撃者を制限する語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- ドロドロの「ドラゴンだけが、このクリーチャーを攻撃できる」は static {affects: self, mod: {deny: [{action: be_attacked, other: {not_race_has: ドラゴン}}]}}。deny の other は攻撃側に当てるフィルタで、not_race_has は第81弾の確立形（「ドラゴンではない」）。
+- グラリスの「自分のクリーチャーは、同じ文明のクリーチャーから攻撃されない」は static {affects: {owner: you, filter: {types: [creature]}}, mod: {deny: [{action: be_attacked, other: {civs: {civs_of: self}}}]}}。other フィルタの式は対象側（攻撃されるクリーチャー）を基準に前評価される（第126弾）ため、civs_of: self は「そのクリーチャーと同じ文明」を返す（civs_of は第288弾）。
+
+対象は pure 2件全件: dmx26-051 熱血龍 ドロドロ・ゲキカレーカラ・カレパン（火 / コスト5 / パワー5000 / ガイアール・コマンド・ドラゴン, カレーパン、proto T1367 型、alias dmr15-047 は独立した rejects 行なし）/ promoy3-002 電脳聖霊グラリス（光/水 / コスト4 / パワー4000 / エンジェル・コマンド, ゲル・フィッシュ、proto T1368 型、alias promoy3-036 は独立した rejects 行なし）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。text は公式行（by_product）に一致（partial の切り詰め文は使わない）。
+
+本弾で個別に評価して見送った候補: battle_substitute_grant（グレンモルト単体は battle_substitute＋must_attack_creature で書ける見込みだが、ラドン・ベップバーンの末尾条項「相手は自身のターン中、マナゾーンのカードをタップして召喚しなければ、クリーチャーをバトルゾーンに出せない」は召喚／出すの区別を enter_bz の可否で見る現行基盤では表せず、ファミリーとしては崩れる）、graveyard_lock（「墓地を離れない」は no_leave〔バトルゾーン専用〕では表せず新規エンジン機構が要る）、broken_shields_no_s_trigger（ブレイクしたシールドの S・トリガー抑制はエンジンのブレイク処理側の機構が要る）、trigger_when_tapped_by_mugen_climb（ムゲンクライムでタップしたことを区別する印が tap イベントに無い）。
+
+センサス（rejects 1,767件）: pure 1,621件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot504.py（parse 照合2〔proto／生 parse〕＋不正形2〔other の未知フィルタキー／deny の未知 action〕＋実挙動2〔ドロドロ型: ドラゴンでない T001 は攻撃できず、ドラゴンの T277 は攻撃できる、グラリス型: 光の味方は光から攻撃されず火・水からは攻撃される／グラリス自身（光/水）は光・水から攻撃されず火からは攻撃される。いずれも permits で検証〕）= 5 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,533 / 1,767）。次の番号: パイロット505 / ラウンド539 / プロト T1369。
+
+### 再変換ラウンド538: attacker_restriction（第504弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmx26-051 熱血龍 ドロドロ・ゲキカレーカラ・カレパン / promoy3-002 電脳聖霊グラリス。提出形は tests/test_vocab_pilot504.py の FORM 群（全面構築。partial の切り詰め text は公式行に置き換え）。回答は ~/workspace/DMPJ-work/answers/round538.yaml に保存し、reopen〔attacker_restriction〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 両件とも1、重複なし）。alias 畳み込み0件（ドロドロの alias dmr15-047・グラリスの alias promoy3-036 はいずれも独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,533 → 10,535**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,767 → 1,765**（HEAD 比で除去された行は対象2行のみ・追加／変更なし）、canonical 重なり0・漏れ0。**attacker_restriction は完全解消**。センサス（rejects 1,765件）: pure 1,619件 / multi 128件 / 空 gaps 18件。テスト: 第504弾 cards 7 passed＋第503弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 22 passed、proto 形は第504弾本体 5 passed を含む第504弾本体＋第503弾本体＋test_vocab_cross＋test_rust_schema_sync で 17 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット505 / ラウンド539 / プロト T1369。次の PR 閾値（converted 10,561件）まで残り26件。
+
+### ラウンド539への申し送り（次候補）
+
+- evolve_from_self_cost_reduce（pure 2件: ハトメラル／コッコ・超魂・ルピア）を精査する。mod evo_reduce（第234弾）は確立済みだが、ハトメラルの「水のクリーチャー」にだけ効く形には evo_reduce への filter 追加（defs/schema/エンジンの小拡張）が要る。コッコの「バトルさせる」は partial の battle_substitute（単体 op では印のみで実バトルが起きない）ではなく force_battle {a: {ref: self}, b: …} の確立形で書くこと。本バッチで評価して見送った候補: battle_substitute_grant（ラドンの召喚限定条項が現行基盤で表せない）、graveyard_lock（墓地ゾーンの離脱ロックは新規機構）、broken_shields_no_s_trigger（ブレイク処理側の抑制機構が要る）、trigger_when_tapped_by_mugen_climb（tap の理由を区別する印が無い）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

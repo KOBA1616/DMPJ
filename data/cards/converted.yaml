@@ -482364,3 +482364,61 @@ cards:
   source:
     official: dmex13-003
     review: pending
+- id: dmx26-051
+  name: 熱血龍 ドロドロ・ゲキカレーカラ・カレパン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - カレーパン
+  mana: 1
+  text: ドラゴンだけが、このクリーチャーを攻撃できる。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          not_race_has: ドラゴン
+  source:
+    official: dmx26-051
+    review: pending
+    aliases:
+    - dmr15-047
+- id: promoy3-002
+  name: 電脳聖霊グラリス
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - エンジェル・コマンド
+  - ゲル・フィッシュ
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。自分のクリーチャーは、同じ文明のクリーチャーから攻撃されない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+            civs_of: self
+  source:
+    official: promoy3-002
+    review: pending
+    aliases:
+    - promoy3-036
