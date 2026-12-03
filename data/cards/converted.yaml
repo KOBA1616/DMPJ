@@ -481620,3 +481620,78 @@ cards:
     review: pending
     aliases:
     - dmrp15-km2
+- id: promoy24-113
+  name: 愛の終淵 ジャシン帝
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - アビスロイヤル
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、カードを４枚、自分の墓地から好きな順序で山札の下に置いてもよい。そうしたら、名前に《ジャシン》とあるクリーチャーを１体、自分の墓地から出す。このターン、そのクリーチャーは相手プレイヤーを攻撃でき、このターンの終わりに山札の下に置かれる。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: you
+          count: 4
+        as: ret
+      - op: move
+        select:
+          ref: ret
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+        as: ret
+      - op: if
+        cond:
+          exists:
+            ref: ret
+        then:
+        - op: play_free
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+              name_has: ジャシン
+            count: 1
+          as: summoned
+        - op: modify
+          select:
+            ref: summoned
+          mod:
+            player_rush: true
+          duration: end_of_turn
+        - op: delayed_trigger
+          when:
+            event: turn_end
+          effect:
+          - op: move
+            select:
+              ref: summoned
+            to: deck
+            reason: put
+            position: bottom
+  source:
+    official: promoy24-113
+    review: pending

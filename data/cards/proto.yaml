@@ -43151,3 +43151,195 @@ cards:
     official: proto
     review: pending
     notes: '語彙パイロット第496弾の対象型（dmex19-m6 メテヲシャワァ・ヲヲロラシアタァ、alias dmrp15-km2）。during_attack_restriction は新規語彙ではなくドリフト: 「攻撃中、相手は出せない」は攻撃誘発の modify {mod: {deny: [enter_bz]}, duration: during_attack}（dmex13-064 の呪文版と同形）。コスト上限「自分の手札の枚数以下」は filter の cost_le に手札枚数の count 式を渡す確立形（登録済み dm23ex2-055 のマナ枚数版と同形）。ビビッドローは第30弾の面宣言 vividraw、出た時のドロー3枚とスピードアタッカー／T・ブレイカー／ブロックされない（unblockable）は partial 構築済み。'
+- id: T1353
+  name: メラベンチャー・ザ・ジョニー
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 7
+  power: 10000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: '{GS} G・ストライク
+
+    進化：ジョーカーズ・クリーチャー１体の上に置く。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、ジョーカーズ・クリーチャーを２体まで自分の手札から出し、それらに「スピードアタッカー」を与える。このターンの終わりに、それらを好きな順序で山札の下に置き、こうして下に置いたクリーチャー１体につき、カードを１枚引く。
+
+    このクリーチャーが攻撃する時、自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カードが合計７つ以上なら、相手の「ブロッカー」を持つクリーチャーをすべて破壊する。'
+  keywords:
+  - g_strike
+  - double_breaker
+  evolve_from:
+    race_has: ジョーカーズ
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ジョーカーズ
+        count: 2
+        up_to: true
+      as: summoned
+    - op: modify
+      select:
+        ref: summoned
+      mod:
+        grant:
+        - speed_attacker
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: summoned
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+        as: returned
+      - op: draw
+        count:
+          count:
+            ref: returned
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+      - '>='
+      - 7
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          keyword: blocker
+        count: all
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第497弾の対象型（メラベンチャー・ザ・ジョニー。canon は dm26ex4-cho012、rejects 行は alias の dm25ex2-008）。delayed_return は新規語彙ではなくドリフト: 「出したクリーチャーをターンの終わりに山札の下へ」は play_free {as: summoned} ＋ delayed_trigger {when: {event: turn_end}, effect: [move {ref: summoned, to: deck, position: bottom, order: choose, as: returned}, draw {count: {count: {ref: returned}}}]}（ニンジャ・ストライクの登録形＋第313弾 dm23ex3-t01 の遅延帰還と同形で、戻した枚数ぶんのドローを move の as 再束縛で数える）。スピードアタッカー付与は modify {grant: [speed_attacker]}、攻撃時の合計条件は第121弾の sum（bz＋マナの race_has count）、ブロッカー全破壊は destroy {filter: {keyword: blocker}, count: all}。partial の civs 空・types の evolution 欠落は公式行（火・進化クリーチャー）に合わせて補完。'
+- id: T1354
+  name: 愛の終淵 ジャシン帝
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - アビスロイヤル
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、カードを４枚、自分の墓地から好きな順序で山札の下に置いてもよい。そうしたら、名前に《ジャシン》とあるクリーチャーを１体、自分の墓地から出す。このターン、そのクリーチャーは相手プレイヤーを攻撃でき、このターンの終わりに山札の下に置かれる。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: you
+          count: 4
+        as: ret
+      - op: move
+        select:
+          ref: ret
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+        as: ret
+      - op: if
+        cond:
+          exists:
+            ref: ret
+        then:
+        - op: play_free
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+              name_has: ジャシン
+            count: 1
+          as: summoned
+        - op: modify
+          select:
+            ref: summoned
+          mod:
+            player_rush: true
+          duration: end_of_turn
+        - op: delayed_trigger
+          when:
+            event: turn_end
+          effect:
+          - op: move
+            select:
+              ref: summoned
+            to: deck
+            reason: put
+            position: bottom
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第497弾の対象型（promoy24-113 愛の終淵 ジャシン帝）。delayed_return はドリフト: 「ターンの終わりに山札の下に置かれる」は play_free {as: summoned} ＋ delayed_trigger {when: {event: turn_end}, effect: [move {ref: summoned, to: deck, position: bottom}]}（ニンジャ・ストライクの登録形と同形）。「そうしたら」は may [choose {count: 4, as: ret} → move {ref: ret, order: choose}] の後段を if {exists: {ref: ret}} で受ける確立形。「このターン、相手プレイヤーを攻撃できる」は第261弾の mod player_rush: true（modify で付与）。判別役: T1355（《ジャシン》名の素体）。'
+- id: T1355
+  name: 試験用ジャシン獣
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第497弾の判別役（名前に《ジャシン》とある素体。T1354 型の墓地からの召喚先）。'

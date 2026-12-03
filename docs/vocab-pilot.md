@@ -8821,3 +8821,25 @@ gap 名 during_attack_restriction と partial の注記「攻撃中の間だけ�
 ### ラウンド531への申し送り（次候補）
 
 - pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ。本バッチで完遂したのは power_set（第495弾: power_set: 0 の確立形＋ord 初回攻撃＋power_ge 閾値 no_leave。∑龍2版は alias 関係で新規登録1＋畳み込み1）と during_attack_restriction（第496弾: 攻撃誘発 modify deny enter_bz ＋ during_attack）。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第497弾: delayed_return（ターンの終わりに出したクリーチャーを山札の下に置く、pure 2件全件）— ドリフト（play_free の as 束縛＋delayed_trigger の turn_end 遅延帰還）
+
+gap 名 delayed_return と partial の注記「遅延帰還を表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「出したクリーチャーをこのターンの終わりに山札の下に置く」は play_free {as: summoned} ＋ delayed_trigger {when: {event: turn_end}, effect: [move {ref: summoned, to: deck, position: bottom}]}（ニンジャ・ストライクの登録形。手札に戻す形は第313弾 dm23ex3-t01）。ジョニーの「好きな順序で」は move の order: choose、「下に置いたクリーチャー１体につき１枚引く」は move の as 再束縛（as: returned）＋ draw {count: {count: {ref: returned}}}（束の大きさの count は dm22ex1-021 の登録形）。
+- ジョニーの「それらにスピードアタッカーを与える」は modify {select: {ref: summoned}, mod: {grant: [speed_attacker]}, duration: end_of_turn}。攻撃時の「ジョーカーズとマナゾーンにあるジョーカーズ・カードが合計７つ以上」は第121弾の sum（bz とマナの race_has: ジョーカーズ count の和）の cmp、「ブロッカーを持つクリーチャーをすべて破壊」は destroy {filter: {keyword: blocker}, count: all}。
+- ジャシン帝の「そうしたら」は may の本体の中で受ける: may [choose {zone: graveyard, count: 4, as: ret} → move {ref: ret, to: deck, position: bottom, order: choose, as: ret} → if {exists: {ref: ret}} then [play_free {filter: {name_has: ジャシン}, as: summoned}, modify {player_rush}, delayed_trigger …]]（dm36-032 の choose→if と同形）。**move の as 再束縛が必須**: 素の move の後では ret の参照が世代交代で失効し、後段の if が空振りする（実挙動プローブで検出）。「このターン、そのクリーチャーは相手プレイヤーを攻撃できる」は第261弾の mod player_rush: true（modify で付与。allow: [attack_player] だけでは召喚酔いのプレイヤー攻撃バイパスにならない）。
+
+対象は pure 2件全件: メラベンチャー・ザ・ジョニー（canon は **dm26ex4-cho012**。rejects 行は alias の dm25ex2-008 で、もう1つの alias dm25ex2-chog06 は独立行なし。火 / コスト7 / パワー10000 / ジョーカーズ、proto T1353 型。partial の civs 空・types の evolution 欠落は公式行に合わせて補完）/ promoy24-113 愛の終淵 ジャシン帝（水/闇/火 / コスト8 / パワー8000 / アビスロイヤル、proto T1354 型、alias 無し）。判別役として T1355（《ジャシン》名の素体）を proto に新設。**選定段階の照合ミス（ラウンド531で判明）**: canon の dm26ex4-cho012 自体は converted.yaml のソート済みセクションに**登録済みだった**（提出形と等価な別形: filter は races の完全一致、出す処理は move reason: put、ドロー数は draw {count: {var: bottomed}}）。選定時に照合したのは rejects 行の id と partial 記載の alias だけで、canon_id の結果そのものを converted と照合していなかった。教訓: 対象 id の canon_id が行 id と異なる場合は、canon 側も必ず converted / real 群と照合すること。promoy24-113 と alias 2件は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml のいずれにも未登録（実測）。
+
+センサス（rejects 1,781件）: pure 1,635件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot497.py（parse 照合2〔proto／生 parse。destroy マクロの move 正規化を照合側で展開〕＋不正形2〔modify の duration 未知値／player_rush の文字列〕＋実挙動5〔ジョニー型: 出た時に手札のジョーカーズ2体が出てスピードアタッカーを得て、ターン終わりに山札の下へ戻り2枚引く／合計7で攻撃すると相手ブロッカーだけ破壊／合計6では破壊なし、ジャシン帝型: 後攻ターンで墓地4枚を戻すと《ジャシン》名 T1355 が出て出たターンにプレイヤー攻撃可（ジャシン帝自身は不可）でターン終わりに山札の下へ／4枚戻しを辞退すると何も出ない〕）= 8 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,521 / 1,781）。次の番号: パイロット498 / ラウンド532 / プロト T1356。
+
+### 再変換ラウンド531: delayed_return（第497弾）— 結果（新規登録1件＋stale クリーンアップ1件、ファミリー完全解消）
+
+新規登録1件: promoy24-113 愛の終淵 ジャシン帝。提出形は tests/test_vocab_pilot497.py の FORM 群（全面構築）。回答は ~/workspace/DMPJ-work/answers/round531.yaml に保存。submit は promoy24-113 が合格し、dm26ex4-cho012 は「変換済みなので飛ばす」と返した（canon が登録済みの別形だったため）。そのため alias 行 dm25ex2-008 の rejects 行は stale クリーンアップとして reopen で除去した。登録形 == 提出形を source 以外の全フィールドで照合済み（ジャシン帝 abilities 1件、重複なし。登録済み cho012 は提出形と等価な別形で、source.aliases に dm25ex2-008 / dm25ex2-chog06 を保持）。alias 畳み込み0件・差し戻し0件。照合: converted **10,521 → 10,522**（`^-` 行数で実測、新規 id は promoy24-113 のみ）/ rejects **1,781 → 1,779**（登録前 − 対象2行〔dm25ex2-008・promoy24-113〕と順序込みで完全一致）、canonical 重なり0・漏れ0。**delayed_return は完全解消**。センサス（rejects 1,779件）: pure 1,633件 / multi 128件 / 空 gaps 18件。テスト: 第497弾 cards 7 passed＋round531 cards 2 passed＋test_data_audit 8 passed ＝ cards 側 17 passed、proto 形は第497弾本体 8 passed を含む第497弾本体＋第496弾本体＋test_vocab_cross＋test_rust_schema_sync で 22 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット498 / ラウンド532 / プロト T1356。
+
+### ラウンド532への申し送り（次候補）
+
+- 候補は stack_creatures_each_player（put_under の先例あり、pure 2件）、tamaseed_from_mana（要検証、pure 2件）の残りと、未精査 pure 2件家族からの個別精査。見送り確定候補群（第494弾の申し送り分: untap_restriction、fortress_type / continuous_untap_lock、第488弾記録の placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
