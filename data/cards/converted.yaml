@@ -107537,6 +107537,7 @@ cards:
   - op: bounce
     select:
       zone: bz
+      owner: any
       filter:
         types:
         - creature
@@ -107545,11 +107546,13 @@ cards:
   - op: bounce
     select:
       zone: bz
+      owner: any
       filter:
         types:
         - creature
         name:
-          ref: first
+          name_of:
+            ref: first
       count: all
   source:
     official: dmr09-055
