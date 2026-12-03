@@ -7,6 +7,8 @@ from __future__ import annotations
 from collections import Counter
 from itertools import combinations
 
+from ..engine import fingerprint
+
 END_KINDS = ("attack", "main", "charge")
 
 
@@ -51,27 +53,49 @@ def _subsets(options: list, k: int, cap: int) -> list[list[int]]:
 
 
 def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 60,
-                    max_subsets: int = 12, max_dev: int | None = None):
+                    max_subsets: int = 12, max_dev: int | None = None, strategy: str = "tt"):
+    """起点から枝を全列挙する。strategy: "tt"（既定: 深さ優先＋置換表。同じ局面は1度だけ展開し、重複は予算に数えない）/
+    "dfs"（置換表なしの旧い深さ優先）/ "bf"（最良優先）/ "lds"（既定の答えからの外れを段階的に増やす）。戻りは (moves, nodes)。"""
+    if strategy == "bf":
+        return enumerate_moves_bf(eng, origin_key, player=player, max_nodes=max_nodes, max_depth=max_depth, max_subsets=max_subsets)
+    if strategy == "lds":
+        return enumerate_moves_lds(eng, origin_key, player=player, max_nodes=max_nodes, max_subsets=max_subsets)
+    if strategy not in ("tt", "dfs"):
+        raise ValueError(f"unknown strategy: {strategy}")
+    return _enumerate_dfs(eng, origin_key, player=player, max_nodes=max_nodes, max_depth=max_depth, max_subsets=max_subsets,
+                          max_dev=max_dev, dedup=(strategy == "tt"))
+
+
+def _enumerate_dfs(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 60,
+                   max_subsets: int = 12, max_dev: int | None = None, dedup: bool = False):
     """eng は player の attack 選択で待機中。origin_key の攻撃から始めて枝を全列挙する。
     戻り値: (moves, nodes)。move = {keys, core, counts, eng, end, again}。
     max_dev を渡すと、各選択の最初の候補（既定の答え）から外れる回数が max_dev 以下の枝だけを辿る（外れの少ない順に広げる探索の1段）。
     again は終わりの局面で同じ起点をもう一度選べること（回帰の必要条件。攻撃ならタップ・攻撃可否、呪文なら手札に残っているかを見る）。"""
-    moves, nodes = [], [0]
+    moves, nodes, seen = [], [0], set()
+    steps = [0]     # 重複を含む総ステップ。重複は予算（nodes）に数えないが、総量は max_nodes の4倍で打ち切る
     start = eng.clone()
     d0 = start.advance()
     keys0 = [o["key"] for o in d0["options"]]
     start.answer([keys0.index(origin_key)])
 
     def rec(e, keys, depth, dev=0):
-        if nodes[0] >= max_nodes:
+        if nodes[0] >= max_nodes or steps[0] >= 4 * max_nodes:
             return
-        nodes[0] += 1
+        steps[0] += 1
         d = e.advance()
         if d is None or e.s.result:
+            nodes[0] += 1
             moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
             return
         if d["player"] != player:
             e.answer([0]); rec(e, keys, depth + 1, dev); return
+        if dedup:
+            k = state_key(e, player)
+            if k in seen:
+                return
+            seen.add(k)
+        nodes[0] += 1
         if d["kind"] in END_KINDS or depth >= max_depth:
             again = origin_key in [o["key"] for o in d["options"]]   # 起点は攻撃でもメインの行動（呪文を唱える等）でもよい
             moves.append({"keys": keys, "end": d["kind"], "again": again, "eng": e,
@@ -100,16 +124,9 @@ def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3
     return moves, nodes[0]
 
 
-def state_key(eng, player: int = 0) -> tuple:
-    """同じ局面かの判定キー。骨格（engine.loop.abstract）に、骨格が枚数だけにする各ゾーンの札の種類の多重集合と
-    直前の選択（解決の途中の局面を区別する）を足したもの。札の名前や効果の名前は書かない。"""
-    from ..engine.loop import abstract
-    h, ctr = abstract(eng, "in_turn")
-    s = eng.s
-    zs = tuple(tuple(sorted(s.cards[c].defn for c in eng.zlist(z, p))) for p in (0, 1)
-               for z in ("deck", "graveyard", "hand", "mana", "shield"))
-    last = tuple(tuple(x.get("keys", ())) for x in eng.log[-1:])
-    return (h, tuple(sorted(ctr.items())), zs, last)
+def state_key(eng, player: int = 0, reduce: bool = True) -> tuple:
+    """同じ局面かの判定キー（置換表用）。実体は dmsim.engine.fingerprint（探索・到達・ループ検出で共通）。"""
+    return fingerprint(eng, player, "state", reduce=reduce)
 
 
 def enumerate_moves_tt(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 80,
