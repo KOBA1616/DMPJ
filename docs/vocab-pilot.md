@@ -9026,3 +9026,26 @@ gap 名 evolve_from_self_cost_reduce と partial の注記「進化元である�
 ### ラウンド540への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ（第504弾・第505弾と同じく、対象2件全件で1ラウンド）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、第494弾の申し送り分、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb ほか）には手を付けず、範囲外の大規模系（gr_summon / aura / hyperdimensional_zone / dragheart / psychic_filter / hyperdimensional_summon / out_of_game / duelist_link / outside_game / pandora_shift 等）にも手を付けない。本バッチの教訓: (1) first_time は能力レベル（when の外）に置くこと。Checker.when は未知キーを黙って通すため、FORM は card.schema.json でも検証すること（第505弾でテストを追加済み）、(2) text は rejects 行ではなく公式行（by_product）と照合すること、(3) converted.yaml を編集する時は一意な文脈でアンカーすること（第502弾で別カードの同型箇所を誤って触れ、git diff で検出・復旧）。
+
+## 第506弾: face_down_shield（裏向きにして、新しいシールドとして持ち主のシールドゾーンに置く、pure 2件全件）— ドリフト（move {to: shield, reason: charge}＋replace {when: move to graveyard}）
+
+gap 名 face_down_shield と partial の注記「裏向きシールド化を表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- グリングル・バインドルの「相手のアンタップしているクリーチャーを１体選び、裏向きにして、新しいシールドとして持ち主のシールドゾーンに置く」は move {select: {zone: bz, owner: opp, filter: {types: [creature], tapped: false}, count: 1}, to: shield, reason: charge}。bz→shield の移動は dm23bd7-043 魂と記憶の盾（「シールド化する」＝reason: charge）／dmc68-009 ホワイト・ヘヴン（「裏向きにして持ち主のシールドに加える」）の確立形で、裏向きはシールドの既定。「アンタップしている」は filter {tapped: false}。
+- 蒸解の「自分の他のクリーチャーが破壊される時、…墓地に置くかわりに裏向きにして、新しいシールドとして自分のシールドゾーンに置く」は dmr06-020 献身の守護者ヤーラ・セ・ナイスの replace {when: {event: move, to: graveyard, subject: {zone: bz, owner: you, other: true, filter: {types: [creature]}}}, instead: [move {select: {ref: subject}, to: shield, reason: charge}]} と同型で、条件「バトルゾーンにある自分のクリーチャーの数が相手より多ければ」は if {cmp: [{count: {zone: bz, owner: you, filter: {types: [creature]}}}, ">", {count: {zone: bz, owner: opp, filter: {types: [creature]}}}]} を足したもの。第189弾時点で「バトルゾーンからシールドゾーンへの着地整備（U66）が未確認」と残置されたが、その後 bz→shield の move は上記先例で確立した。
+
+対象は pure 2件全件: dmrp05-035 グリングル・バインドル（光 / コスト6 呪文、proto T1371 型、alias 無し）/ dmrp06-013 久遠の戦い 蒸解（光 / コスト6 / パワー6000 / メタリカ、proto T1372 型、alias 無し）。対象とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測。canon は両件とも自身と一致することも確認済み）。text は公式行（by_product）に一致（rejects 行のグリングル名の文字化けは公式行で補正）。
+
+本弾で個別に評価して見送った候補: cast_opponent_spell（dm26ex2-005 / dmex12-s06。相手の山札を公開して呪文を唱える部分は第503弾ビダダ魔ン／dm24-s03 バキュームの play_free 先例で書けるが、「相手は残りを好きな順序で山札の下に置く」の順序決定者が相手である点が move の order（解決者が決める）では表せず、deck_bottom_order_owner と同根で崩れる）、reveal_hand（dmrp10-080 隠密ピーピングは choose {chooser: random, reveal: true} で書ける見込みだが、dmex12-dr6 の「相手は、手札を表向きにしてプレイする」は常在型の公開状態そのもので、第363弾等の評価どおり別機構。ファミリーとしては均一に解けないため本弾では見送り）。
+
+センサス（rejects 1,763件）: pure 1,617件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot506.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形2〔move の未知引数／cmp の未知演算子〕＋実挙動3〔グリングル型: アンタップしている T001 だけが候補になり持ち主のシールドが1枚増える／タップした T002 は候補に出ない、蒸解型: 自分2体＞相手1体で破壊がシールド化に置換される／自分2体＝相手2体の対照では通常どおり墓地に置かれる〕）= 7 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,537 / 1,763）。次の番号: パイロット507 / ラウンド541 / プロト T1373。
+
+### 再変換ラウンド540: face_down_shield（第506弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmrp05-035 グリングル・バインドル / dmrp06-013 久遠の戦い 蒸解。提出形は tests/test_vocab_pilot506.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round540.yaml に保存し、reopen〔face_down_shield〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（グリングル spell 1 op / 蒸解 abilities 1件、重複なし）。alias 畳み込み0件（両件とも alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,537 → 10,539**（`^-` 行数で実測、新規 id は対象2件のみ。git diff は末尾への追加1ハンクのみ）/ rejects **1,763 → 1,761**（除去された行は対象2行のみ・追加／変更なし）、canonical 重なり0・漏れ0。**face_down_shield は完全解消**。センサス（rejects 1,761件）: pure 1,615件 / multi 128件 / 空 gaps 18件。テスト: 第506弾 cards 8 passed＋第505弾 cards 9 passed＋test_data_audit 8 passed ＝ cards 側 25 passed、proto 形は第506弾本体 7 passed を含む第506弾本体＋第505弾本体＋test_vocab_cross＋test_rust_schema_sync で 22 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット507 / ラウンド541 / プロト T1373。次の PR 閾値（converted 10,561件）まで残り22件。
+
+### ラウンド541への申し送り（次候補）
+
+- compare_card_cost_to_count（pure 2件: dm23bd4-005 バルガリスク／dm22ex2-015 トリノ・アトム）を精査する。filter の cost_le に count 式を渡す形は dm23ex2-055 深淵なる大地の先例（「コスト上限は filter の cost_le にマナ枚数の count 式を渡した」）で確立済み。バルガリスクはニンジャ・ストライク宣言が partial で構築済みで、残るは CIP の「公開→コスト比較→出す／タップしてマナへ」の分岐。トリノ・アトムはターン開始誘発＋「使わなければマナへ」の後段（play_free を辞退した公開カードが山札に残ることを exists {ref, zone: deck} で見る形）と、相手ターン終わりの手札全捨て（turn_end 誘発＋if {is_turn: opp}）まで含む複合。本バッチで評価して見送った候補: cast_opponent_spell（相手が残りの順序を決める点が deck_bottom_order_owner と同根）、reveal_hand（dmex12-dr6 の常在型の公開状態は別機構で、ファミリーが均一に解けない）。見送り確定候補群（tamaseed_from_mana、conditional_require_attack、g_link_five_god_chain、d_d_d_alt_cost、dual_zone_cost_reduction、dynamic_power_reference、break_pre_event の残り dmex06-003、battle_substitute_grant、graveyard_lock、broken_shields_no_s_trigger、trigger_when_tapped_by_mugen_climb、第494弾の申し送り分ほか）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

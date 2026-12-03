@@ -44154,3 +44154,92 @@ cards:
     notes: '語彙パイロット第505弾の対象型（dm25ex3-049 コッコ・超魂・ルピア）。「このクリーチャーから進化するクリーチャーのコストを2少なくする」は
       mod evo_reduce（第234弾）の無条件形。「バトルさせる」は force_battle {a: {ref: self}, b: …} の確立形（partial
       の battle_substitute は単体 op では印のみで実バトルが起きないため置き換えた）。超魂Xの付与分は choukon: true。'
+- id: T1371
+  name: グリングル・バインドル
+  types:
+  - spell
+  civs:
+  - light
+  cost: 6
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    相手のアンタップしているクリーチャーを１体選び、裏向きにして、新しいシールドとして持ち主のシールドゾーンに置く。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        tapped: false
+      count: 1
+    to: shield
+    reason: charge
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第506弾の対象型（dmrp05-035 グリングル・バインドル）。「裏向きにして、新しいシールドとして持ち主のシールドゾーンに置く」は
+      move {to: shield, reason: charge} の確立形（dm23bd7-043 魂と記憶の盾／dmr06-020 ヤーラ・セ・ナイスと同型。裏向きはシールドの既定）。「アンタップしている」は
+      filter {tapped: false}。'
+- id: T1372
+  name: 久遠の戦い 蒸解
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 6000
+  races:
+  - メタリカ
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分の他のクリーチャーが破壊される時、バトルゾーンにある自分のクリーチャーの数が相手より多ければ、墓地に置くかわりに裏向きにして、新しいシールドとして自分のシールドゾーンに置く。'
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: graveyard
+      subject:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+      - '>'
+      - count:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+    instead:
+    - op: move
+      select:
+        ref: subject
+      to: shield
+      reason: charge
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第506弾の対象型（dmrp06-013 久遠の戦い 蒸解）。破壊置換は dmr06-020 ヤーラ・セ・ナイスの replace {when:
+      move to graveyard, instead: [move {ref: subject, to: shield, reason: charge}]} と同型で、条件「自分のクリーチャーの数が相手より多い」は
+      if {cmp: [{count bz you}, >, {count bz opp}]} を足したもの（face_down_shield のドリフト）。'

@@ -482513,3 +482513,86 @@ cards:
     review: pending
     aliases:
     - dm25rp1-041
+- id: dmrp05-035
+  name: グリングル・バインドル
+  types:
+  - spell
+  civs:
+  - light
+  cost: 6
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    相手のアンタップしているクリーチャーを１体選び、裏向きにして、新しいシールドとして持ち主のシールドゾーンに置く。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        tapped: false
+      count: 1
+    to: shield
+    reason: charge
+  source:
+    official: dmrp05-035
+    review: pending
+- id: dmrp06-013
+  name: 久遠の戦い 蒸解
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 6000
+  races:
+  - メタリカ
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分の他のクリーチャーが破壊される時、バトルゾーンにある自分のクリーチャーの数が相手より多ければ、墓地に置くかわりに裏向きにして、新しいシールドとして自分のシールドゾーンに置く。'
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: graveyard
+      subject:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+      - '>'
+      - count:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+    instead:
+    - op: move
+      select:
+        ref: subject
+      to: shield
+      reason: charge
+  source:
+    official: dmrp06-013
+    review: pending
