@@ -485136,6 +485136,60 @@ cards:
     official: dm26ex2-034
     review: pending
 
+- id: dm22bd2-003
+  name: エヴォ・ルピア
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - ファイアー・バード
+  mana: 1
+  text: このクリーチャーが出た時、カードを１枚引く。その後、このクリーチャーから進化できるコスト５以下のクリーチャーを１体、自分の手札からこの上に置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+            evolves_from: self
+          count: 1
+        as: p
+      - op: move
+        select:
+          ref: p
+          count: all
+        to: bz
+        reason: put
+        stack_evo: true
+        evo_source:
+          ref: self
+  source:
+    official: dm22bd2-003
+    review: pending
+    aliases:
+    - dm22ex1-cho18
+    - dmbd15-008
+    - dmrp19-a17
+    - dmrp19-b17
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
