@@ -476766,3 +476766,78 @@ cards:
     このクリーチャーが離れる時、かわりに自分の手札を２枚捨ててもよい。
 
     自分の墓地にあるクリーチャーの召喚コストを２少なくする。ただしコストは０以下にならない。'
+- id: dm26rp3-tr004
+  name: 水上第九院 シャコガイル
+  types:
+  - creature
+  civs:
+  - water
+  cost: 9
+  mana: 1
+  text: 'T・ブレイカー
+
+    このクリーチャーが出た時、自分の墓地を山札に加えてシャッフルする。
+
+    相手のターンのはじめに、カードを５枚引き、自分の手札を３枚捨てる。
+
+    自分の山札の最後の１枚を引いたことによって自分がゲームに負ける時、かわりに勝つ。'
+  power: 13000
+  races:
+  - ムートピア
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: draw
+      player: you
+      count: 5
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 3
+        up_to: true
+  - kind: replace
+    when:
+      event: draw
+      player: you
+    if:
+      cmp:
+      - count:
+          zone: deck
+          owner: you
+      - ==
+      - 1
+    instead:
+    - op: win
+      player: you
+  source:
+    official: dm26rp3-tr004
+    review: pending
+    notes: 第468弾のドリフト形で登録。3条項とも real.yaml 登録済み dmrp03-s03（alias 刷）の確立形と同一（墓地全戻し＋シャッフル／相手ターン開始時5ドロー3捨て／山札最後の1枚のドロー置換で勝利）。
+    aliases:
+    - dm23ex2-cho002
+    - dm23rp1-tr4
+    - dm26sd1-p002f
+    - dmex06-018
+    - dmrp03-s03
+    - dmrp18-a17
+    - dmrp18-b17

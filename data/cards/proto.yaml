@@ -20017,3 +20017,34 @@ cards:
       official: proto
       review: pending
       notes: "語彙パイロット第467弾の対象型（dm26ex2-019 ワダエビノミコト）。opponent_creature_entry_limit_two_per_turn はドリフト（T1288 の notes 参照）: 制限条項は第452弾の確立形 static {enter_limit: {count: 2}}、ジャストダイバーは定型変換の確立形、G・ストライクは定型所有キーワード g_strike（rule_convert.split 実測）。両行とも partial の無い未試行 raw 行で全面構築。判別役: T001（自然素体）/ T1288（制限の発生源側対照）。"
+
+  - id: T1290
+    name: 水上第九院 シャコガイル
+    types: [creature]
+    civs: [water]
+    cost: 9
+    power: 13000
+    races: [ムートピア]
+    mana: 1
+    text: "T・ブレイカー\nこのクリーチャーが出た時、自分の墓地を山札に加えてシャッフルする。\n相手のターンのはじめに、カードを５枚引き、自分の手札を３枚捨てる。\n自分の山札の最後の１枚を引いたことによって自分がゲームに負ける時、かわりに勝つ。"
+    keywords: [triple_breaker]
+    abilities:
+      - kind: trigger
+        when: {event: move, to: bz, subject: self}
+        effect:
+          - {op: move, select: {zone: graveyard, owner: you, count: all}, to: deck, reason: put}
+          - {op: shuffle}
+      - kind: trigger
+        when: {event: turn_start, player: opp}
+        effect:
+          - {op: draw, player: you, count: 5}
+          - {op: discard, select: {zone: hand, owner: you, count: 3, up_to: true}}
+      - kind: replace
+        when: {event: draw, player: you}
+        if: {cmp: [{count: {zone: deck, owner: you}}, "==", 1]}
+        instead:
+          - {op: win, player: you}
+    source:
+      official: proto
+      review: pending
+      notes: "語彙パイロット第468弾の対象型（dm26rp3-tr004 水上第九院 シャコガイル、alias 行 dm26sd1-p002f も同型）。deck_out_win はドリフト: 山札最後の1枚のドロー置換は real.yaml 登録済み dmrp03-s03（本カードの alias 刷）の確立形 replace {when: {event: draw, player: you}, if: {cmp: [{count: {zone: deck, owner: you}}, '==', 1]}, instead: [{op: win, player: you}]} そのまま。出た時の墓地全戻し＋シャッフルと相手ターン開始時の5ドロー3捨ても同登録形と同一。partial の注記「勝利に置き換える語彙が無い」は dmrp03-s03 の手変換で確立済みの形を見落とした古い記録。判別役: T001（自然素体）。"
