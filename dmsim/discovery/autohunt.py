@@ -20,12 +20,29 @@ from . import logwatch as LW
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
-DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000}
+DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
+            "policy": "mix", "search_ratio": 0.5, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    return {**DEFAULTS, **raw, **{k: v for k, v in over.items() if v is not None}}
+    cfg = {**DEFAULTS, **raw, **{k: v for k, v in over.items() if v is not None}}
+    if cfg["seed"] == "date":   # 毎日違う対局にする（同じ日・同じ設定なら再現できる）
+        cfg["seed"] = int(time.strftime("%Y%m%d"))
+    if cfg["decks"] == "auto":  # data/decks の 40枚デッキを全部（追加すれば自動で入る）
+        cfg["decks"] = discover_decks()
+    return cfg
+
+
+def discover_decks(root: Path = REPO) -> list[str]:
+    out = []
+    for p in sorted([*(root / "data/decks").glob("*.yaml"), *(root / "data/decks/auto").glob("*.yaml")]):
+        try:
+            load_deck(str(p))
+            out.append(str(p.relative_to(root)))
+        except Exception:
+            continue   # 40枚のデッキ形式でないもの（基盤選びの設定など）は除く
+    return out
 
 
 def load_deck(ref: str, root: Path = REPO) -> list[str]:
@@ -51,14 +68,32 @@ def _head() -> str:
         return ""
 
 
-def play_one(rules, deck, opp, seed: int, *, seen: set, path=registry.PATH, tail: int = 3, max_decisions: int = 20000, run=None) -> dict:
+def pick_policy(cfg: dict, seed: int) -> str:
+    """この局の方策。random=完全ランダム / search=公平探索（play_api）/ mix=局ごとに search_ratio の確率で search。"""
+    if cfg["policy"] != "mix":
+        return cfg["policy"]
+    return "search" if random.Random(seed * 31 + 7).random() < cfg["search_ratio"] else "random"
+
+
+def play_game_watched(rules, deck, opp, seed: int, policy: str, w: LW.GameWatcher, cfg: dict) -> dict | None:
+    """方策を閉じ込める1か所（差し替え口）。戻り: 終局の result。"""
     from ..engine.core import Engine
     eng = Engine.new_game(rules, [deck, opp], seed, 0)
-    rng = random.Random(seed)
+    if policy == "random":
+        rng = random.Random(seed)
+        return LW.play_watched(rules, eng, [random_policy(rng)] * 2, w, cfg["max_decisions"])
+    from .. import play_api as PA
+    pc = PA.PlayConfig(seed=seed, max_turn=cfg["max_turn"], budget=cfg["budget"], n_det=cfg["n_det"])
+    end = PA.play_turns(eng, pc, PA.InfoLevel.FAIR, on_turn=lambda e, ot, n: w.observe(e) or False)
+    return end.s.result
+
+
+def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry.PATH, run=None) -> dict:
+    policy = pick_policy(cfg, seed)
     w = LW.GameWatcher()
-    res = LW.play_watched(rules, eng, [random_policy(rng)] * 2, w, max_decisions)
-    out = LW.watch_game(rules, w, res, run=run, tail=tail, path=path, seen=seen)
-    return {"seed": seed, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
+    res = play_game_watched(rules, deck, opp, seed, policy, w, cfg)
+    out = LW.watch_game(rules, w, res, run=run, tail=cfg["tail"], path=path, seen=seen)
+    return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
             "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
             "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
 
@@ -74,7 +109,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
                 break
             seed = cfg["seed"] * 100003 + i
             try:
-                g = play_one(rules, deck, deck, seed, seen=seen, path=path, tail=cfg["tail"], max_decisions=cfg["max_decisions"], run=run)
+                g = play_one(rules, deck, deck, seed, seen=seen, cfg=cfg, path=path, run=run)
             except Exception as ex:   # 1局の失敗で全体を止めない（記録して続ける）
                 g = {"seed": seed, "error": f"{type(ex).__name__}: {ex}"}
             g["deck"] = ref

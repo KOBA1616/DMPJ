@@ -13,7 +13,7 @@ def _deck(rules, tmp_path):
 
 def test_run_hunt_records(rules, tmp_path):
     calls = []
-    cfg = {**AH.DEFAULTS, "decks": [_deck(rules, tmp_path)], "games_per_deck": 2, "seconds": 600}
+    cfg = {**AH.DEFAULTS, "decks": [_deck(rules, tmp_path)], "games_per_deck": 2, "seconds": 600, "policy": "random"}
     s = AH.run_hunt(rules, cfg, out_dir=tmp_path, path=tmp_path / "none.yaml",
                     run=lambda r, c, **k: calls.append(c["id"]) or {"id": c["id"], "stage": "none"}, log=lambda *_: None)
     assert s["games"] == 2 and s["errors"] == 0
@@ -28,3 +28,21 @@ def test_budget_stops(rules, tmp_path):
     s = AH.run_hunt(rules, cfg, out_dir=tmp_path, path=tmp_path / "none.yaml", run=lambda *a, **k: {"stage": "none"}, log=lambda *_: None,
                     clock=lambda: next(t))
     assert s["games"] < 5
+
+
+def test_policies_and_date_seed(rules, tmp_path):
+    cfg = {**AH.DEFAULTS, "policy": "mix", "search_ratio": 0.5}
+    assert {AH.pick_policy(cfg, s) for s in range(40)} == {"random", "search"}
+    assert AH.pick_policy({**cfg, "policy": "random"}, 1) == "random"
+    f = tmp_path / "c.yaml"
+    f.write_text("decks: auto\nseed: date\n", encoding="utf-8")
+    c = AH.load_config(f)
+    assert isinstance(c["seed"], int) and c["seed"] > 20260000 and isinstance(c["decks"], list)
+
+
+def test_search_policy_game(rules, tmp_path):
+    ids = [k for k in rules.cards if k.startswith("dm01-")][:8]
+    deck = (ids * 5)[:40]
+    cfg = {**AH.DEFAULTS, "policy": "search", "max_turn": 2, "budget": 30, "n_det": 2}
+    g = AH.play_one(rules, deck, deck, 1, seen=set(), cfg=cfg, path=tmp_path / "n.yaml", run=lambda *a, **k: {"stage": "none"})
+    assert g["policy"] == "search"
