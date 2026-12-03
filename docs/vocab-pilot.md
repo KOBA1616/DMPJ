@@ -9461,3 +9461,31 @@ parse（T1404/T1405）／ JSON スキーマ照合 ／ 不正形2件（sac_reduce
 ### 再変換ラウンド559: grant_sasageru（第525弾）— 結果（新規登録2件・家族解消）
 
 新規登録2件: dm26rp3-051 邪鬼 コオニ-4、dm23bd1-se010 星魂接続 パーフェクト・ワールド。提出形は tests/test_vocab_pilot525_cards.py の FORM_KOONI / FORM_PERFECT（どちらも partial の骨格＋不足能力の追加）。回答は ~/workspace/DMPJ-work/answers/round559.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（コオニは alias なし、パーフェクトの alias dm22ex2-011 は submit 時に自動付与され独立 rejects 行なし）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,567 → 10,569**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,732 → 1,730**（除去された行は対象2件のみ）。**grant_sasageru は解消**。センサス（rejects 1,730件）: pure 1,584件 / multi 128件 / 空 gaps 18件。テスト: 第525弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第525弾本体 11 passed＋関連回帰（第201弾・第292弾・第475弾＝25 passed。混在させない別 invocation）。エンジン変更なし（付与は affects 経由の mod 集約で充足）。次の番号: パイロット526 / ラウンド560 / プロト T1406。次の PR 閾値（converted 10,613件）まで残り44件。
+
+## 第526弾 source_restriction（効果の発生源による選択制限）
+
+対象家族: source_restriction（pure 2件）。dm39-022 滅炎の精霊イロハス（光・コスト4、partial あり）と dm36-s08 ディープ・パープルドラゴン（火・コスト7、partial あり）。どちらも「（文明・種別）の効果によって、相手が選ぶ時、このクリーチャーを選ぶことはできない」が未対応で残っていた。
+
+### 設計（新規語彙なし・既存部品の組み合わせ）
+
+- 発生源で範囲を絞る「選ばれない」は第164弾の確立形: deny `{action: be_chosen, other: <発生源フィルタ>}`。other は選択の発生源（解決中のカード＝env の self）に対して照合される（selectors.py の permits 呼び出し。第164弾の先例は {types: [spell], multicolor: false} 等）。
+  - イロハス: other `{types: [spell], civs: [fire]}`（火の呪文だけを拒む。火のクリーチャーの能力では選べる）。「火のクリーチャーに攻撃されない」は同じ other の仕組みで `{action: be_attacked, other: {civs: [fire]}}`（第538弾 attacker_restriction と同型）。
+  - パープル: other `{types: [spell, creature], civs: [water]}`（水の呪文または水のクリーチャーの能力）。
+- パープルのバウンス誘発: when `{event: move, from: bz, to: hand, subject: {owner: you, filter: {types: [creature]}}}`（subject は自分自身の退場も含む）。山札の上1枚は choose `{from_top: 1, look: true, count: 1}` で束縛し、may＋move `{ref: t, filter: {civs: [fire], types: [creature]}, count: all, to: bz, reason: put}` で出す（choose＋look の骨格は dm23bd4-025 バルガライザーの先例。当初 play_free で組んだが、submit の reason 警告——「出す」は召喚ではない——と第536弾の教訓に従い、proto・提出形とも move reason: put に統一した。出さなければ山札の上に残る）。
+
+### プロト（T1406–T1407）
+
+- T1406 イロハス型（dm39-022 の写し、光・コスト4）: S・トリガー＋発生源制限2件。
+- T1407 パープル型（dm36-s08 の写し、火・コスト7）: W・ブレイカー＋発生源制限＋バウンス誘発。
+
+### テスト（tests/test_vocab_pilot526.py、8件）
+
+parse（T1406/T1407）／ JSON スキーマ照合 ／ 不正形2件（other の未知キー・未知の deny アクションで DefError）／ 実挙動5件: イロハス型（permits で火からは攻撃されず水からは攻撃される／火の呪文 T006 の対象から外れ、水の呪文 T453 では破壊される）／ パープル型（水のバウンス T140 の対象から外れ、闇の破壊 T056 では破壊される／バウンス誘発で山札の上の火の T277 が出る／上が火でない場合は何も出ない）。**教訓: 判別テストで「山札の上に残る」ことを見る時は、ターン開始ドローでトップが手札へ移ることに注意し、場の構成で判別すること。**
+
+### 再変換ラウンド560: source_restriction（第526弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm39-022 滅炎の精霊イロハス、dm36-s08 ディープ・パープルドラゴン。提出形は tests/test_vocab_pilot526_cards.py の FORM_IROHAS / FORM_PURPLE（どちらも partial の骨格＋不足能力の追加）。回答は ~/workspace/DMPJ-work/answers/round560.yaml に保存し、submit は直列1回で合格。dm36-s08 に reason 警告1件（play_free は召喚扱い、「出す」なら move reason: put）が出たため、第536弾の教訓に従い proto・提出形・登録形の3箇所を move reason: put に統一し直した（回答ファイルも同形に更新）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（両カードとも alias なし）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,569 → 10,571**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,730 → 1,728**（除去された行は対象2件のみ）。**source_restriction は解消**。センサス（rejects 1,728件）: pure 1,582件 / multi 128件 / 空 gaps 18件。テスト: 第526弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第526弾本体 8 passed＋関連回帰（第164弾・第504弾＝13 passed。混在させない別 invocation）。エンジン変更なし（第164弾の基盤のみで充足）。次の番号: パイロット527 / ラウンド561 / プロト T1408。次の PR 閾値（converted 10,613件）まで残り42件。
+
+### ラウンド561への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「（発生源）によって選ばれない」は第164弾の deny {action: be_chosen, other: <発生源フィルタ>} が確立形で、other は解決中のカードに対して照合される。攻撃されない側も {action: be_attacked, other: ...} で同型（第525・526弾）。(2) 「出す」は play_free でなく move reason: put——submit の reason 警告は原文の動詞で判断し、「出す／置く」なら警告が正しい（第536弾・第526弾）。バルガライザー等の旧登録に play_free の同型文面があっても、新規は put に統一する。(3) ササゲールの付与は affects 経由の mod {sac_reduce} で表せる（第525弾）。(4) 多色カードの支払いは1文明につき別々のマナ1枚が要るため、軽減後コスト ≥ 文明数でないと払えない（第525弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。

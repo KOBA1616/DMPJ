@@ -46295,3 +46295,90 @@ cards:
     mod:
       sac_reduce: 2
   text: "EXライフ（このクリーチャーを出す時、自分の山札の上から１枚目をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）\nW・ブレイカー\nカードが自分のシールドゾーンから墓地に置かれた時、それが自分のマナゾーンの枚数以下のコストを持つディスタスまたはディスペクターなら、出す。そうでなければ、手札に加える。\n自分の他のクリーチャーすべてに「ササゲール２」を与える。"
+- id: T1406
+  name: イロハス型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 2500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+          - fire
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          civs:
+          - fire
+  text: "S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）\nこのクリーチャーは、火のクリーチャーに攻撃されない。\n火の呪文の効果によって、相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。"
+- id: T1407
+  name: パープル型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          - creature
+          civs:
+          - water
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: t
+          filter:
+            civs:
+            - fire
+            types:
+            - creature
+          count: all
+        to: bz
+        reason: put
+  text: "W・ブレイカー（このクリーチャーはシールドを２つブレイクする）\n水の呪文または水のクリーチャーの能力によって、相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。\nこのクリーチャーまたは自分の他のクリーチャーがバトルゾーンから自分の手札に戻された時、自分の山札の上から１枚目を表向きにする。それが火のクリーチャーであれば、バトルゾーンに出してもよい。"

@@ -484645,6 +484645,108 @@ cards:
     aliases:
     - dm22ex2-011
 
+- id: dm39-022
+  name: 滅炎の精霊イロハス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 2500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  text: 'S・トリガー(このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい)
+
+    このクリーチャーは、火のクリーチャーに攻撃されない。
+
+    火の呪文の効果によって、相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+          - fire
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          civs:
+          - fire
+  keywords:
+  - s_trigger
+  source:
+    official: dm39-022
+    review: pending
+- id: dm36-s08
+  name: ディープ・パープルドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: 'W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    水の呪文または水のクリーチャーの能力によって、相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。
+
+    このクリーチャーまたは自分の他のクリーチャーがバトルゾーンから自分の手札に戻された時、自分の山札の上から１枚目を表向きにする。それが火のクリーチャーであれば、バトルゾーンに出してもよい。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          - creature
+          civs:
+          - water
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: t
+          filter:
+            civs:
+            - fire
+            types:
+            - creature
+          count: all
+        to: bz
+        reason: put
+  keywords:
+  - double_breaker
+  source:
+    official: dm36-s08
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
