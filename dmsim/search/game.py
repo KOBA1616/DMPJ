@@ -129,7 +129,7 @@ def play_game(rules, deck: list[str], opp_deck: list[str], seed: int, *, first_p
               max_turn: int = 4, budget: int = 200, weights: Weights | None = None,
               lock_rounds: int = 2, start: Engine | None = None, opp=None, value_fn=None,
               lock_judge: LockJudge | None = None, pattern_loops: bool = True,
-              deck_floor: int | None = None, time_limit: float | None = None) -> tuple[GameResult, Engine]:
+              deck_floor: int | None = None, time_limit: float | None = None, on_turn=None) -> tuple[GameResult, Engine]:
     """自分 = プレイヤー0。自分の max_turn ターン目が終わるまで回す。各ターンの後に判定役 lock_judge（既定 dmsim.eval.lockcheck.lock_probe）でロックを確かめる。
     start（dmsim.scenario.build で作った局面など）を渡すとそこから始める（deck / opp_deck / seed は使わない）。"""
     me = 0
@@ -151,6 +151,8 @@ def play_game(rules, deck: list[str], opp_deck: list[str], seed: int, *, first_p
         eng, st = search.run(eng)
         res.nodes += st.nodes
         record_turn_loops(res, before, eng, at, st.chosen, st.loops, ot, me, pattern_loops)
+        if on_turn is not None:      # 観測用（局面は変えない）。経路の到達の記録など
+            on_turn(eng, ot)
         return eng, check_lock(res, eng, ot, me, judge, lock_rounds)
 
     cur = [eng]
