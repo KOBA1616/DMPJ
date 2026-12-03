@@ -41,3 +41,21 @@ def test_enumerate_tt_default_covers_dfs_cores(monkeypatch):
     assert any(m.get("again") for m in tt)
     C.enumerate_moves(e, k, max_nodes=200, strategy="bf")
     C.enumerate_moves(e, k, max_nodes=100, strategy="lds")
+
+
+def test_restores_and_net_changed_match_old_definitions(monkeypatch):
+    """閉路・成立の判定を指紋の上に1本化しても、旧い定義（compose.superset と kinds）と答えが同じ。"""
+    from dmsim.engine import net_changed, restores
+    from dmsim.search import compose as C
+    e = _jashin(monkeypatch)
+    c0, g0 = C.core(e), C.kinds(e, "graveyard")
+    mv, _ = C.enumerate_moves(e, f"attack:{S}:player", max_nodes=300)
+    assert mv
+    n_true = 0
+    for m in mv:
+        old = C.superset(C.core(m["eng"]), c0) and C.kinds(m["eng"], "graveyard") >= g0
+        new = restores((c0, g0), fingerprint(m["eng"], 0, "min"))
+        assert old == new == C.restores_minimum(c0, g0, m["eng"])
+        n_true += new
+        assert net_changed(e, m["eng"], 0) == C._net_changed(e, m["eng"], 0)
+    assert 0 < n_true < len(mv) or n_true == len(mv)   # 少なくとも1つは成立側を通る
