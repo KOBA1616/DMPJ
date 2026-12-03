@@ -42635,3 +42635,114 @@ cards:
   races:
   - テスト
   mana: 1
+- id: T1345
+  name: 音速 ソニックブーム
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - ソニック・コマンド
+  - 侵略者
+  mana: 1
+  text: スピードアタッカーW・ブレイカーこのクリーチャーがバトルゾーンに出た時、相手のシールドを２つ選ぶ。このクリーチャーは、それ以外の相手のシールドをすべてブレイクする。
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 2
+      as: keep
+    - op: break
+      player: opp
+      count:
+        count:
+          zone: shield
+          owner: opp
+          exclude:
+            ref: keep
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第492弾の対象型（dmr19-s07 音速 ソニックブーム）。break_all_except は新規語彙ではなくドリフト:
+      「相手のシールドを２つ選ぶ」は choose {zone: shield, owner: opp, count: 2, as: keep}（第485弾のシールド選択の確立形）、「それ以外のシールドをすべてブレイクする」は第482弾の
+      selector exclude {ref: keep} で残数を数える break {player: opp, count: {count: {zone:
+      shield, owner: opp, exclude: {ref: keep}}}}。ブレイクの選択はブレイクする側が行うため、残す2つを選ぶ操作と結果の分割は一致する。'
+- id: T1346
+  name: アイアン・マンハッタン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 8000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'Ｊ・Ｏ・Ｅ ２ (このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりに、これを自分の山札の下に置く。下に置いたら、カードを１枚引く)
+
+    スピードアタッカー　W・ブレイカー
+
+    このクリーチャーが出た時、相手のシールドを２つ選ぶ。このクリーチャーは、相手のそれ以外のシールドをすべてブレイクする。その後、自分の手札を１枚捨ててもよい。そうしたら、次のターン、相手は２体以上クリーチャーを出せない。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: deck_bottom_draw
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 2
+      as: keep
+    - op: break
+      player: opp
+      count:
+        count:
+          zone: shield
+          owner: opp
+          exclude:
+            ref: keep
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        to: graveyard
+        reason: discard
+      - op: enter_limit
+        player: opp
+        count: 1
+        until: opp_next_turn
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第492弾の対象型（dm24ex3-rp3tr4 アイアン・マンハッタン）。break_all_except は T1345
+      と同形。後段「手札を１枚捨ててもよい。そうしたら、次のターン、相手は２体以上クリーチャーを出せない」は may [discard, enter_limit
+      {player: opp, count: 1, until: opp_next_turn}]（第453弾の保留形）。Ｊ・Ｏ・Ｅ ２は partial の
+      opt_reduce 確立形。'

@@ -8729,3 +8729,25 @@ gap 名 ultra_dorongo と partial の注記「ウルトラ・ドロン・ゴー�
 ### ラウンド526への申し送り（次候補）
 
 - pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ。本弾の選定で個別精査した候補: fortress_type（pure 2件、同名カードの別刷り2件。フォートレスという種別印は converted / proto のどこにも無く、対象カードへの印付けの移行範囲が確定しないため見送り）、continuous_untap_lock（pure 2件。選んだクリーチャーへの継続的なアンタップ禁止は、発生源が場にある間だけ効く対象固定の modify が未確立で、D2フィールド側は Dスイッチも同居するため見送り）。第488弾で見送り記録済みの placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第492弾: break_all_except（選んだ2つ以外のシールドをすべてブレイクする、pure 2件全件）— ドリフト（choose＋exclude＋break の確立形）
+
+gap 名 break_all_except と partial の注記「選択以外全ブレイクを表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「相手のシールドを２つ選ぶ」は choose {select: {zone: shield, owner: opp, count: 2}, as: keep}（シールド選択の確立形。候補が2つ未満なら選べる範囲で選ぶ）。
+- 「それ以外のシールドをすべてブレイクする」は、第482弾の selector の exclude {ref: keep} で残りのシールドを数える break {player: opp, count: {count: {zone: shield, owner: opp, exclude: {ref: keep}}}}。ブレイクするシールドの選択はブレイクする側が行うので、残す2つを選ぶ操作と結果の分割は一致する。
+- マンハッタンの後段「自分の手札を１枚捨ててもよい。そうしたら、次のターン、相手は２体以上クリーチャーを出せない」は may [move {to: graveyard, reason: discard}（discard の正規化形）, enter_limit {player: opp, count: 1, until: opp_next_turn}]（第453弾の保留形）。Ｊ・Ｏ・Ｅ ２は partial の opt_reduce 確立形。
+
+対象は pure 2件全件: dmr19-s07 音速 ソニックブーム（火 / コスト8 / パワー8000 / ソニック・コマンド・侵略者、proto T1345 型、alias 無し）/ dm24ex3-rp3tr4 アイアン・マンハッタン（火 / コスト9 / パワー8000 / ジョーカーズ、proto T1346 型、alias dm24rp3-tr04 / dmex19-s12 / dmrp05-s08 / promoy17-054 は独立行なし）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+センサス（rejects 1,791件）: pure 1,645件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot492.py（parse 照合2〔proto／生 parse〕＋不正形2〔choose 選択の未知ゾーン／break の count セレクタの未知キー〕＋実挙動2〔ソニックブーム型: 相手のシールド5つのうち選んだ2つ以外がすべてブレイクされ手札に加わる／マンハッタン型: シールドが2つだけ残り、手札を1枚捨てると出場制限の保留が積まれる〕）= 5 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,513 / 1,791）。次の番号: パイロット493 / ラウンド527 / プロト T1347。
+
+### 再変換ラウンド526: break_all_except（第492弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmr19-s07 音速 ソニックブーム / dm24ex3-rp3tr4 アイアン・マンハッタン。提出形は tests/test_vocab_pilot492.py の FORM 群（2件とも全面構築。マンハッタンの Ｊ・Ｏ・Ｅ 静的型は partial の骨格を採用）。reopen〔break_all_except〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round526.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: ソニックブーム 1 / マンハッタン 2、重複なし）。alias 畳み込み0件（マンハッタンの dm24rp3-tr04 / dmex19-s12 / dmrp05-s08 / promoy17-054 はいずれも独立した rejects 行が無く、source.aliases に自動付与された分のみ。ソニックブームは alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,513 → 10,515**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,791 → 1,789**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**break_all_except は完全解消**。テスト: 第492弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔ソニックブームの残し2つ以外全ブレイク／マンハッタンの全ブレイク＋出場制限の保留〕）、round526 cards を新設1件（登録カード実挙動: 相手のシールドが2つしかない時はブレイクが起きない）。回帰: cards 側は第492弾 cards＋round526 cards＋test_data_audit で 16 passed、proto 形は第492弾本体＋第491弾本体＋第482弾本体＋test_vocab_cross＋test_rust_schema_sync で 27 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット493 / ラウンド527 / プロト T1347。
+
+### ラウンド527への申し送り（次候補）
+
+- pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ。第491弾の選定で見送り記録済みの fortress_type / continuous_untap_lock、第488弾で見送り記録済みの placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger と、過去の見送り確定候補・範囲外の大規模系には手を付けない。

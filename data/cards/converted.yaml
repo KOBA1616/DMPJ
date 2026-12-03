@@ -481100,3 +481100,111 @@ cards:
   source:
     official: dmr12-s03
     review: pending
+- id: dmr19-s07
+  name: 音速 ソニックブーム
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - ソニック・コマンド
+  - 侵略者
+  mana: 1
+  text: スピードアタッカーW・ブレイカーこのクリーチャーがバトルゾーンに出た時、相手のシールドを２つ選ぶ。このクリーチャーは、それ以外の相手のシールドをすべてブレイクする。
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 2
+      as: keep
+    - op: break
+      player: opp
+      count:
+        count:
+          zone: shield
+          owner: opp
+          exclude:
+            ref: keep
+  source:
+    official: dmr19-s07
+    review: pending
+- id: dm24ex3-rp3tr4
+  name: アイアン・マンハッタン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 8000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'Ｊ・Ｏ・Ｅ ２ (このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりに、これを自分の山札の下に置く。下に置いたら、カードを１枚引く)
+
+    スピードアタッカー　W・ブレイカー
+
+    このクリーチャーが出た時、相手のシールドを２つ選ぶ。このクリーチャーは、相手のそれ以外のシールドをすべてブレイクする。その後、自分の手札を１枚捨ててもよい。そうしたら、次のターン、相手は２体以上クリーチャーを出せない。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: deck_bottom_draw
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 2
+      as: keep
+    - op: break
+      player: opp
+      count:
+        count:
+          zone: shield
+          owner: opp
+          exclude:
+            ref: keep
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        to: graveyard
+        reason: discard
+      - op: enter_limit
+        player: opp
+        count: 1
+        until: opp_next_turn
+  source:
+    official: dm24ex3-rp3tr4
+    review: pending
+    aliases:
+    - dm24rp3-tr04
+    - dmex19-s12
+    - dmrp05-s08
+    - promoy17-054
