@@ -482998,3 +482998,131 @@ cards:
   source:
     official: dm30-025
     review: pending
+- id: dmex15-b040
+  name: 大集結！アクア・ブラザーズ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - リキッド・ピープル
+  - ハンター
+  mana: 1
+  text: '自分のターンに自分の手札が７枚以上あれば、各ターンに一度、自分のリキッド・ピープルを１体、コストを支払わずに召喚してもよい。
+
+    自分のターンの終わりに、バトルゾーンにある自分のタップしているリキッド・ピープル１体につき、カードを１枚引く。'
+  abilities:
+  - affects:
+      filter:
+        races:
+        - リキッド・ピープル
+        types:
+        - creature
+      owner: you
+      zone: hand
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - count:
+            owner: you
+            zone: hand
+        - '>='
+        - 7
+    kind: static
+    mod:
+      allow:
+      - action: summon
+        free: true
+        once: true
+  - effect:
+    - count:
+        count:
+          filter:
+            races:
+            - リキッド・ピープル
+            tapped: true
+          owner: you
+          zone: bz
+      op: draw
+    if:
+      is_turn: you
+    kind: trigger
+    when:
+      event: turn_end
+  source:
+    official: dmex15-b040
+    review: pending
+    aliases:
+    - dmx25-001
+- id: dm26ex3-023
+  name: 砕慄接続 グレイトフル・ベン
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - nature
+  cost: 8
+  power: 13000
+  races:
+  - ディスペクター
+  - キング・コマンド・ドラゴン
+  - ガイア・コマンド
+  mana: 1
+  text: 'EXライフ（このクリーチャーを出す時、自分の山札の上から１枚をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、自分の墓地にあるカードをすべて、タップしてマナゾーンに置いてもよい。
+
+    各ターンに１度、クリーチャーを自分のマナゾーンから召喚してもよい。それがディスタス・クリーチャーならコストを支払わずに召喚する。'
+  keywords:
+  - ex_life
+  - blocker
+  - triple_breaker
+  abilities:
+  - effect:
+    - body:
+      - op: move
+        reason: put
+        select:
+          count: all
+          owner: you
+          zone: graveyard
+        tapped: true
+        to: mana
+      op: may
+    kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+  - affects:
+      filter:
+        types:
+        - creature
+      owner: you
+      zone: mana
+    kind: static
+    mod:
+      allow:
+      - action: summon_from_mana
+        free:
+          race_has: ディスタス
+        once: true
+  source:
+    official: dm26ex3-023
+    review: pending
+    aliases:
+    - dm22rp1-sp3
+    - dm23bd1-be004
+    - dm23bd1-se005
+    - dm25rp1-td02
+    - dmart09-003
+    - dmex19-s20
+    - dmrp18-s09

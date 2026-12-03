@@ -9130,3 +9130,22 @@ pure 2件家族 repeat_ability（dm26ex4-036 切札縫合 零災 / dm26ex4-sec01
 ### ラウンド544への申し送り（追補）
 
 - 次候補は引き続き未精査の pure 2件家族から個別精査して選ぶ。repeat_ability は上記のエンジン課題が解けるまで触らないこと。
+
+## 第510弾: once_per_turn_free_summon_permission（各ターンに一度の無料召喚の許可、pure 2件全件）— allow 項目への free の追加（defs/schema/エンジン）
+
+partial の注記は2件とも「無料化を許可に伝える語彙が無い」こと: dmex15-b040 は「手札が7枚以上あれば、各ターンに一度、自分のリキッド・ピープルをコストを支払わずに召喚してもよい」という手札への許可そのものが無く、dm26ex3-023 は第50弾の allow {action: summon_from_mana, once: true} まで変換済みで「それがディスタスならコストを支払わずに」の無料化だけが残っていた。許可（mod の allow）側に「その許可で使う時はコストを支払わない」を伝える手段が無かったため:
+
+- allow / deny 項目に free を追加: defs.py の検証（true は無条件、辞書はフィルタ＝そのカードが合えば無料。不正な型・未知フィルタキーは DefError）、schema.py の perm に free（真偽値または filter）を追加して card.schema.json を再生成。
+- turn.py: _allow_free（free の判定。辞書は filter_match）＋ _mana_summon_grant が grant に free を載せ、マナ召喚の選択肢へ free を伝える（ディスタス形）。手札からの無料召喚は _hand_summon_grant を新設（allow {action: summon, free} だけを見る。通常の召喚は素の権利なので free の無い項目は対象外）し、G・ゼロと同じ :free 選択肢を出す（キー重複は弾く）。once の消費は召喚完了時の summon_once:{src} の既存経路で、対象ゾーンに hand を追加した。chars は allow 項目をそのまま運ぶため変更なし（once 項目には発生源がベイクされる既存の仕組みをそのまま使う）。Rust はマナ召喚／手札無料召喚の許可を扱わない（Python フォールバック）ため変更なし。
+- アクア・ブラザーズの条件「自分のターンに手札7枚以上」は常在型の if {all: [{is_turn: you}, {cmp: [{count: {zone: hand, owner: you}}, ">=", 7]}]} で表す（chars が発生源側の env で if を評価する）。ターン終了時ドローは partial の確立形（タップしているリキッド・ピープルの count 式で draw）。
+- ベンの「ディスタスなら無料」は free のフィルタ形 {race_has: ディスタス}。出た時の「墓地のカードすべてをタップしてマナゾーンに」は partial の確立形（may＋move count: all）。
+
+対象は pure 2件全件: dmex15-b040 大集結！アクア・ブラザーズ（水 / コスト3 / パワー1000、proto T1379 型、alias dmx25-001 は独立 rejects 行なし）/ dm26ex3-023 砕慄接続 グレイトフル・ベン（光・闇・自然 / コスト8 / パワー13000、proto T1380 型、alias 7件はいずれも独立 rejects 行なし）。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。text は rejects の公式行に一致。
+
+センサス（rejects 1,755件）: pure 1,609件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot510.py（parse 照合2〔proto／生 parse〕＋JSONスキーマ照合1＋不正形1〔free の文字列値／未知フィルタキー／未知キー〕＋実挙動5〔ベン型: ディスタスは無料で召喚できマナをタップしない・非ディスタスには free が付かない、許可は各ターン1度で使用後はマナ召喚の選択肢自体が出ない／アクア型: 手札7枚以上で無料召喚、手札6枚では出ない、使用後は手札7枚以上でも :free が出ず通常召喚は残る〕）= 9 passed。関連回帰（第37弾・第50弾・第226弾・第334弾・第509弾＋test_rust_schema_sync＋test_file_schemas）= 29 passed, 1 skipped。エンジン変更: defs.py（allow/deny の free 検証）＋ schema.py（perm の free）＋ card.schema.json 再生成＋ turn.py（_allow_free / _mana_summon_grant の free 伝播 / _hand_summon_grant 新設 / once 消費ゾーンに hand 追加）。converted/rejects は不変（10,545 / 1,755）。次の番号: パイロット511 / ラウンド545 / プロト T1381（ラウンド544の結果は下記）。
+
+### 再変換ラウンド544: once_per_turn_free_summon_permission（第510弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dmex15-b040 大集結！アクア・ブラザーズ / dm26ex3-023 砕慄接続 グレイトフル・ベン。提出形は tests/test_vocab_pilot510.py の FORM 群（全面構築。partial の骨格・公式 text との一致をバッチ構築時に assert）。回答は ~/workspace/DMPJ-work/answers/round544.yaml に保存し、reopen〔once_per_turn_free_summon_permission〕の出力は対象2件ちょうど＝巻き込みなし、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（両件とも abilities 2件で重複なし）。alias 畳み込み0件（dmx25-001 と ベンの alias 7件はいずれも独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,545 → 10,547**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,755 → 1,753**（除去された行は対象2行のみ、git diff で確認）、canonical 重なり0・漏れ0。**once_per_turn_free_summon_permission は完全解消**。センサス（rejects 1,753件）: pure 1,607件 / multi 128件 / 空 gaps 18件。テスト: 第510弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 15 passed、proto 側は第510弾本体 9 passed＋関連回帰（第37弾・第50弾・第226弾・第334弾・第509弾本体＋test_vocab_cross 相当の test_rust_schema_sync＋test_file_schemas）29 passed, 1 skipped（混在させない別 invocation）。エンジン/defs/schema の変更あり（上記第510弾のとおり。Rust は変更なし＝対象外）。次の番号: パイロット511 / ラウンド545 / プロト T1381。次の PR 閾値（converted 10,561件）まで残り14件。

@@ -873,8 +873,12 @@ class Checker:
                     if "only" in e and not (isinstance(e["only"], dict) and set(e["only"]) == {"var"}
                                             and isinstance(e["only"]["var"], str)):
                         raise DefError(f"{where}: allow/deny entry 'only' must be {{var: <name>}} (第275弾: 特定のカードだけへの許可・禁止。継続的効果の生成時にベイクされる)")
-                    if set(e) - {"action", "other", "once", "max_per_turn", "count", "only"}:
-                        raise DefError(f"{where}: allow/deny entry has unknown keys {sorted(set(e) - {'action', 'other', 'once', 'max_per_turn', 'count', 'only'})}")
+                    if "free" in e and not isinstance(e["free"], bool):
+                        if not isinstance(e["free"], dict):
+                            raise DefError(f"{where}: allow/deny entry 'free' must be a boolean or a filter")
+                        self.filter(e["free"], where)   # 第510弾: 許可で使う時にコストを支払わない。true は無条件、辞書は「そのカードがフィルタに合えば無料」のフィルタ
+                    if set(e) - {"action", "other", "once", "max_per_turn", "count", "only", "free"}:
+                        raise DefError(f"{where}: allow/deny entry has unknown keys {sorted(set(e) - {'action', 'other', 'once', 'max_per_turn', 'count', 'only', 'free'})}")
         if "cost" in m:   # 支払うコストの増減: 整数、または {amount: N, count: <selector>}（1体につきN。amount が負なら軽減）
             cm = m["cost"]
             if isinstance(cm, dict):

@@ -3382,6 +3382,16 @@
           "type": "integer",
           "minimum": 1
          },
+         "free": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "$ref": "#/$defs/filter"
+           }
+          ]
+         },
          "count": {
           "enum": [
            "attack",
@@ -3508,6 +3518,16 @@
          "max_per_turn": {
           "type": "integer",
           "minimum": 1
+         },
+         "free": {
+          "anyOf": [
+           {
+            "type": "boolean"
+           },
+           {
+            "$ref": "#/$defs/filter"
+           }
+          ]
          },
          "count": {
           "enum": [

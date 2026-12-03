@@ -126,6 +126,19 @@ class TurnMixin:
                             opt["face"] = fi
                         out.append(opt)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                # 第510弾: 常在の許可による手札からの無料召喚（allow {action: summon, free}）。
+                # G・ゼロ（free_if）と同じ :free キーを使うので、重複はキーで弾く
+                if f.is_creature() and self.permits(cid, "summon"):
+                    grant = self._hand_summon_grant(cid)
+                    if grant is None:
+                        continue
+                    fk = f"{o['key']}:free" if fi is None else f"{o['key']}:{fi}:free"
+                    if all(x["key"] != fk for x in out):
+                        opt = {"key": fk, "cid": cid, "name": f.name, "free": True, **grant}
+                        if fi is not None:
+                            opt["face"] = fi
+                        out.append(opt)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
                 if f.neo and f.evolve_from and self._evo_sources(cid, p, fi):   # NEO進化: 重ねて出す選択肢
                     opt = {"key": f"{o['key']}:neo" if fi is None else f"{o['key']}:{fi}:neo", "cid": cid,
                            "name": f.name, "neo": True}
@@ -322,6 +335,8 @@ class TurnMixin:
                            "cid": cid, "name": f.name, "rush": True}
                     if grant.get("once_src") is not None:
                         opt["once_src"] = grant["once_src"]
+                    if grant.get("free"):
+                        opt["free"] = True   # 第510弾: 許可側の条件で無料になる召喚（ディスタス等）
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
@@ -502,20 +517,54 @@ class TurnMixin:
         self.s.untap_caps = keep
         return caps
 
+    def _allow_free(self, e, cid) -> bool:
+        """allow 項目の free 指定（第510弾）: true なら無条件に無料、辞書なら
+        そのカードがフィルタに合う時だけ無料。"""
+        fv = e.get("free")
+        if fv is True:
+            return True
+        if isinstance(fv, dict):
+            return self.filter_match(cid, fv)
+        return False
+
     def _mana_summon_grant(self, cid) -> dict | None:
         """マナゾーンから召喚する許可の状態（第50弾。第37弾の墓地版と同じ方式）。
         無制限なら {}、回数制限つき（ターン1回・未使用）なら {"once_src": 発生源}、
-        許可が無い／使い切っていれば None。"""
+        許可が無い／使い切っていれば None。無料になる場合は "free": True も付く（第510弾）。"""
         limited = None
+        free = False
         for e in self.chars_ro(cid)["allow"]:
             if isinstance(e, str):
                 if e == "summon_from_mana":
                     return {}
             elif e.get("action") == "summon_from_mana":
                 if not e.get("once"):
-                    return {}
+                    return {"free": True} if self._allow_free(e, cid) else {}
                 if not self.s.turn_counters.get(f"summon_once:{e.get('src')}"):
                     limited = e.get("src")
+                    free = free or self._allow_free(e, cid)
+        if limited is None:
+            return None
+        g = {"once_src": limited}
+        if free:
+            g["free"] = True
+        return g
+
+    def _hand_summon_grant(self, cid) -> dict | None:
+        """手札からコストを支払わずに召喚する許可の状態（第510弾）。
+        allow の {action: summon, free: ...} 項目だけを見る（通常の召喚は素の権利なので、
+        free の付いていない項目は対象外）。無制限なら {}、回数制限つき（ターン1回・未使用）
+        なら {"once_src": 発生源}、許可が無い／使い切っていれば None。"""
+        limited = None
+        for e in self.chars_ro(cid)["allow"]:
+            if isinstance(e, str) or e.get("action") != "summon" or "free" not in e:
+                continue
+            if not self._allow_free(e, cid):
+                continue
+            if not e.get("once"):
+                return {}
+            if not self.s.turn_counters.get(f"summon_once:{e.get('src')}"):
+                limited = e.get("src")
         return {"once_src": limited} if limited is not None else None
 
     def _climb_ready(self, cid, p, fi, mc) -> bool:
@@ -2015,7 +2064,7 @@ def h_play(eng, t):
                    {"op": "draw", "count": 1}]
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"}, "effect": end}],
                                  {"you": p, "self": ref, "vars": {}}))
-    if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する）
+    if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck", "hand"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する。第510弾: 手札からの無料召喚も消費する）
         s.turn_counters[f"summon_once:{t['once_src']}"] = True
     if t.get("rush") and from_zone == "graveyard" and d.is_creature() and ("abyss_rush" in d.keywords or t.get("abyss")):   # アビスラッシュの付随処理（素の墓地召喚には付けない）
         s.turn_counters[f"rush:{cid}"] = s.turn      # このターン、召喚酔いでもプレイヤーを攻撃できる

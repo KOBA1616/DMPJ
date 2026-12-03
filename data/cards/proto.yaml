@@ -44663,3 +44663,123 @@ cards:
     notes: '語彙パイロット第509弾の対象型（dm30-025 フォース・リローデッド）。filter sforce は本弾で追加。戻した後の「出してもよい」は
       move {to: bz, reason: put} を may で包む形（第502弾の教訓: 「出す」は play_free ではなく move reason:
       put）。'
+- id: T1379
+  name: 大集結！アクア・ブラザーズ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - リキッド・ピープル
+  - ハンター
+  mana: 1
+  text: '自分のターンに自分の手札が７枚以上あれば、各ターンに一度、自分のリキッド・ピープルを１体、コストを支払わずに召喚してもよい。
+
+    自分のターンの終わりに、バトルゾーンにある自分のタップしているリキッド・ピープル１体につき、カードを１枚引く。'
+  abilities:
+  - affects:
+      filter:
+        races:
+        - リキッド・ピープル
+        types:
+        - creature
+      owner: you
+      zone: hand
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - count:
+            owner: you
+            zone: hand
+        - '>='
+        - 7
+    kind: static
+    mod:
+      allow:
+      - action: summon
+        free: true
+        once: true
+  - effect:
+    - count:
+        count:
+          filter:
+            races:
+            - リキッド・ピープル
+            tapped: true
+          owner: you
+          zone: bz
+      op: draw
+    if:
+      is_turn: you
+    kind: trigger
+    when:
+      event: turn_end
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第510弾の対象型（dmex15-b040 大集結！アクア・ブラザーズ）。手札からの無料召喚の許可は本弾で追加した allow の free（true=無条件）＋ once で表す。許可の条件（自分のターン・手札7枚以上）は常在型の if で見る（chars が発生源側で評価する）。ターン終了時ドローは partial の確立形（タップしているリキッド・ピープルの count 式）。
+- id: T1380
+  name: 砕慄接続 グレイトフル・ベン
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - nature
+  cost: 8
+  power: 13000
+  races:
+  - ディスペクター
+  - キング・コマンド・ドラゴン
+  - ガイア・コマンド
+  mana: 1
+  text: 'EXライフ（このクリーチャーを出す時、自分の山札の上から１枚をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、自分の墓地にあるカードをすべて、タップしてマナゾーンに置いてもよい。
+
+    各ターンに１度、クリーチャーを自分のマナゾーンから召喚してもよい。それがディスタス・クリーチャーならコストを支払わずに召喚する。'
+  keywords:
+  - ex_life
+  - blocker
+  - triple_breaker
+  abilities:
+  - effect:
+    - body:
+      - op: move
+        reason: put
+        select:
+          count: all
+          owner: you
+          zone: graveyard
+        tapped: true
+        to: mana
+      op: may
+    kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+  - affects:
+      filter:
+        types:
+        - creature
+      owner: you
+      zone: mana
+    kind: static
+    mod:
+      allow:
+      - action: summon_from_mana
+        free:
+          race_has: ディスタス
+        once: true
+  source:
+    official: proto
+    review: pending
+    notes: '語彙パイロット第510弾の対象型（dm26ex3-023 砕慄接続 グレイトフル・ベン）。マナゾーンからの召喚許可（第50弾の allow once）に、本弾で追加した free のフィルタ形（race_has: ディスタス）を足し、「ディスタスならコストを支払わずに」を表す。出た時の墓地一括マナ置きは partial の確立形。'

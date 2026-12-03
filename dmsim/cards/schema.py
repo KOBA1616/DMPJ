@@ -43,6 +43,7 @@ def _build() -> dict:
     perm = {"anyOf": [{"enum": sorted(actions)},
                       {"type": "object", "properties": {"action": {"enum": sorted(actions)}, "other": ref("filter"), "only": VAR_REF, "once": {"type": "boolean"},
                                                        "max_per_turn": {"type": "integer", "minimum": 1},
+                                                       "free": {"anyOf": [{"type": "boolean"}, ref("filter")]},
                                                        "count": {"enum": sorted(TURN_COUNT_KINDS)}},
                        "required": ["action"], "additionalProperties": False}]}
     face_props = {
