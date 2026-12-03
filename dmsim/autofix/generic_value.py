@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..autofix import valuelearn as VL
+from . import valuelearn as VL
 from ..engine.view import result_of
 
 NAMES = ["my_shield", "opp_shield", "my_board", "opp_board", "my_hand", "my_mana", "my_deck", "opp_deck", "my_breaks", "loop"]

@@ -43,3 +43,13 @@ def test_confidence_rises_when_opp_resources_gone(rules):
 def test_trigger_density_from_keywords(rules):
     ids = [i for i, d in rules.cards.items() if "s_trigger" in d.keywords][:1]
     assert ids and blend.trigger_density(rules, ids + ["T001"]) == 0.5
+
+
+def test_milestone_progress_uses_schedule(rules):
+    from conftest import setup
+    eng = setup(rules, {"bz": ["T001"]})
+    ms = [{"turn": 1, "all": [{"zone": "bz", "match": {"name": "T001"}, "n": 1}]},
+          {"turn": 3, "all": [{"zone": "bz", "match": {"name": "T001"}, "n": 2}]}]
+    assert blend.milestone_progress(eng, 0, ms, 1) == 1.0
+    assert blend.milestone_progress(eng, 0, ms, 3) == 0.0   # 第3ターンの目標(2体)は未達
+    assert blend.milestone_progress(eng, 0, [], 1) == 0.0

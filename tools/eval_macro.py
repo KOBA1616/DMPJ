@@ -19,7 +19,7 @@ def run(rules, d, o, seed, macro, budget, n_det, max_turn, order=False):
     eng = Engine.new_game(rules, [deck(d), deck(o)], seed, 0)
     vf = PA.macro_value_fn(deck(d)) if macro else None
     if macro == "learned":   # 大局観 + 学習した汎用 V（順位づけの加点）
-        from dmsim.plan import learned as L
+        from dmsim.autofix import generic_value as L
         m = L.load()
         vf = L.with_model(vf, m, 1.0, vf.routes) if m else vf
     from dmsim.search import turn as T

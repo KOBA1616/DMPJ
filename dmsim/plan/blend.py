@@ -81,8 +81,27 @@ def plan_weights(p: dict) -> dict:
     return {"loop": wl, "control": wc, "deckout": wd}
 
 
+def milestone_progress(eng, me: int, milestones: list, my_turn: int) -> float:
+    """中間目標(逆算の計画 discovery.backplan の Plan.milestones())との差: 今の自分のターンまでに揃っているべき部品のうち、
+    実際に揃っている割合(0..1)。先のターンの目標が先に揃っていれば加点(上限1)。目標が無ければ 0。
+    milestones: [{"turn": n, "all": [述語…]}]（述語は route_goal.count の形）。層の向きのため計画そのものは import しない。"""
+    if not milestones:
+        return 0.0
+    due = [m for m in milestones if m["turn"] <= my_turn] or milestones[:1]
+    cur = due[-1]
+    preds = cur["all"]
+    if not preds:
+        return 1.0
+    got = sum(1 for p in preds if route_goal.holds(eng, p, me))
+    nxt = next((m for m in milestones if m["turn"] > cur["turn"]), None)
+    bonus = 0.0
+    if nxt and nxt["all"]:
+        bonus = 0.25 * sum(1 for p in nxt["all"] if route_goal.holds(eng, p, me)) / len(nxt["all"])
+    return min(1.0, got / len(preds) + bonus)
+
+
 def make_value_fn(deck, *, portfolio=None, weights: Weights | None = None, scale: float = SCALE, routes=None,
-                  opp_deck=None, rules=None, certain: bool = True):
+                  opp_deck=None, rules=None, certain: bool = True, milestones=None, milestone_w: float = 1.0):
     """葉の評価 f(eng, me)。routes を渡すか、portfolio（既定は登録簿）からデッキで組める経路を選ぶ。"""
     w = weights or Weights()
     if routes is None:
@@ -101,6 +120,9 @@ def make_value_fn(deck, *, portfolio=None, weights: Weights | None = None, scale
         wt = plan_weights(p)
         c = confidence(eng, me, p, routes, opp_trig) if certain else {"loop": 1.0, "control": 1.0, "deckout": 1.0}
         add = wt["loop"] * p["loop"] * c["loop"] + wt["control"] * p["control"] * c["control"] + wt["deckout"] * p["deckout"] * c["deckout"]
+        if milestones:
+            from ..engine.view import turn_of
+            add += milestone_w * milestone_progress(eng, me, milestones, (turn_of(eng) + 1) // 2)
         return v + scale * add
     value.routes = routes
     return value
