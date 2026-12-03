@@ -46187,3 +46187,111 @@ cards:
           - enter_bz
         duration: until_next_own_turn_start
         dynamic: true
+- id: T1404
+  name: コオニ型
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - デモニオ
+  - ディスタス
+  - 鬼札王国
+  mana: 1
+  keywords:
+  - slayer
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: break
+  - kind: static
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: shield
+            owner: you
+        - count:
+            zone: shield
+            owner: opp
+      - <=
+      - 6
+    affects: self
+    mod:
+      sac_reduce: 4
+  text: "スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）\n自分のターンの終わりに、自分のシールドを１つ手札に加える。その「S・トリガー」は使えない。\n鬼タイム：自分と相手のシールドが合計６つ以下なら、このクリーチャーに「ササゲール４」を与える。（自分のディスペクター・クリーチャーの召喚コストを４少なくしてもよい。そうしたら、このエレメントを破壊する。ただしコストは０以下にならない）"
+- id: T1405
+  name: パーフェクト型
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - nature
+  cost: 7
+  power: 11000
+  races:
+  - ディスペクター
+  - ワールド・コマンド・ドラゴン
+  - ディスタス
+  mana: 1
+  keywords:
+  - ex_life
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: shield
+      to: graveyard
+      subject:
+        owner: you
+    effect:
+    - op: if
+      cond:
+        exists:
+          ref: event.subject
+          filter:
+            any_of:
+            - races:
+              - ディスペクター
+            - races:
+              - ディスタス
+            cost_le:
+              count:
+                zone: mana
+                owner: you
+      then:
+      - op: move
+        select:
+          ref: event.subject
+        to: bz
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: event.subject
+        to: hand
+        reason: return
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+      other: true
+    mod:
+      sac_reduce: 2
+  text: "EXライフ（このクリーチャーを出す時、自分の山札の上から１枚目をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）\nW・ブレイカー\nカードが自分のシールドゾーンから墓地に置かれた時、それが自分のマナゾーンの枚数以下のコストを持つディスタスまたはディスペクターなら、出す。そうでなければ、手札に加える。\n自分の他のクリーチャーすべてに「ササゲール２」を与える。"

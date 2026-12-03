@@ -9436,3 +9436,28 @@ parse（T1402/T1403）／ JSON スキーマ照合 ／ 不正形2件（未知の 
 ### ラウンド559への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「同じ名前の〜」制限はフィルタ `{name: {name_of: {ref: t}}}`＋dynamic modify で表せる。出す禁止は4ゾーン（hand/deck/graveyard/mana）への `{deny: [summon, enter_bz]}`、攻撃・ブロック禁止は bz への `{deny: [attack_player, attack_creature, block]}`（第524弾）。(2) move の後に元の変数で exists／civ_count 等を見ると移動で gen が進んで静かに偽になる。move の `as:` で再束縛するのが確立形（第519弾・第524弾）。(3) 制限で選択肢が pass だけになる決定は提示自体が省略される——観測は「提示されないこと」自体か対照役で（第523弾・第524弾）。(4) 多色カードのマナ支払いは文明を別々の単色マナで賄う配置が確実（多色カード自体をマナに置く形は支払い判定を通らなかった。第524弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
+
+## 第525弾 grant_sasageru（ササゲールの付与）
+
+対象家族: grant_sasageru（pure 2件）。dm26rp3-051 邪鬼 コオニ-4（闇/火・コスト2、partial あり）と dm23bd1-se010 星魂接続 パーフェクト・ワールド（光/闇/自然・コスト7、partial あり）。どちらも「ササゲールNを与える」が未対応で残っていた。
+
+### 設計（新規語彙なし・既存部品の組み合わせ）
+
+- ササゲール本体は第201弾で確立済み: mod `{sac_reduce: N}` を持つ自分の場のカードが、ディスペクター召喚時の生贄プールになる（turn.py の _sac_pool / _sac_applicable。int 形はディスペクター専用）。「与える」は付与先を affects にした static で同じ mod を載せればよい——chars の集約（core.py）は affects 経由で届いた mod の sac_reduce も合計するため、付与されたクリーチャーが生贄プールに入る。
+  - コオニ型: 鬼タイムは両プレイヤーのシールド合計 ≤6 の常在 if（dmrp13-s03 型の `{cmp: [{sum: [{count: shield you}, {count: shield opp}]}, "<=", 6]}`）＋ affects: self ＋ `{sac_reduce: 4}`。
+  - パーフェクト型: affects `{owner: you, filter: {types: [creature]}, other: true}` ＋ `{sac_reduce: 2}`（「自分の他の」は selector の other: true。dm23bd5-032 ヒドラサマルのブロッカー付与と同型）。
+- パーフェクトの誘発（シールド→墓地）: when `{event: move, from: shield, to: graveyard, subject: {owner: you}}`、対象は `{ref: event.subject}`。条件は `exists {ref: event.subject, filter}` で、種族は any_of の races 形（第201弾 T507 と同型）、コスト上限は cost_le に `{count: {zone: mana, owner: you}}`（dm23ex2-055 の先例）。出すは move reason: put（第536弾の教訓どおり「出す」は put）、手札へは move reason: return。分岐は op: if の cond/then/else。
+- コオニのターン終わりのシールド手札化は partial の形（move reason: break）をそのまま採用（dm24ex3-tf43 ハナコの先例。「S・トリガー」は使えない）。
+
+### プロト（T1404–T1405）
+
+- T1404 コオニ型（dm26rp3-051 の写し、闇/火・コスト2）: slayer＋ターン終わり誘発＋鬼タイム常在。
+- T1405 パーフェクト型（dm23bd1-se010 の写し、光/闇/自然・コスト7）: EXライフ＋W・ブレイカー＋シールド→墓地誘発＋ササゲール付与常在。
+
+### テスト（tests/test_vocab_pilot525.py、11件）
+
+parse（T1404/T1405）／ JSON スキーマ照合 ／ 不正形2件（sac_reduce の未知 dict 形・exists フィルタの未知キーで DefError）／ 実挙動7件: コオニ型（シールド合計6で T1014〔水/火/自然・コスト8のディスペクター〕をマナ4＋生贄で召喚でき、生贄は墓地へ／シールド合計8では召喚不可／ターン終わりにシールドが1つ手札へ）／ パーフェクト型（T001 が生贄プールに入り T1014 をマナ6＋2軽減で召喚／判別2件: 本体がいなければ T001 は生贄にならない、本体自身は other: true で生贄にならない／ T177 のブレイク置換でシールド→墓地を作り、ディスタス T1308〔コスト3 ≤ マナ3〕は場に出る／ディスペクター T1033〔コスト10 > マナ3〕は手札へ／ディスタスでない T004 は手札へ）。**教訓: 多色カードの支払いは「1文明につき別々のマナ1枚」で満たす実装（turn.py _mana_choices の 112.2a）のため、軽減後のコストが文明数未満だと支払えない。召喚先は文明数 ≤ 軽減後コストの札で検証すること**（4文明の T397 は sac 4 でコスト3になっても払えなかった）。
+
+### 再変換ラウンド559: grant_sasageru（第525弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm26rp3-051 邪鬼 コオニ-4、dm23bd1-se010 星魂接続 パーフェクト・ワールド。提出形は tests/test_vocab_pilot525_cards.py の FORM_KOONI / FORM_PERFECT（どちらも partial の骨格＋不足能力の追加）。回答は ~/workspace/DMPJ-work/answers/round559.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（コオニは alias なし、パーフェクトの alias dm22ex2-011 は submit 時に自動付与され独立 rejects 行なし）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,567 → 10,569**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,732 → 1,730**（除去された行は対象2件のみ）。**grant_sasageru は解消**。センサス（rejects 1,730件）: pure 1,584件 / multi 128件 / 空 gaps 18件。テスト: 第525弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第525弾本体 11 passed＋関連回帰（第201弾・第292弾・第475弾＝25 passed。混在させない別 invocation）。エンジン変更なし（付与は affects 経由の mod 集約で充足）。次の番号: パイロット526 / ラウンド560 / プロト T1406。次の PR 閾値（converted 10,613件）まで残り44件。
