@@ -573,7 +573,11 @@ class Checker:
                 if not isinstance(v, str):
                     raise DefError(f"{where}: declared needs a name")
                 return
-            if k in ("var", "cost_of", "power_of", "name_of", "races_of", "civs_of", "race"):   # name_of は従来 filter 経由で未検証だった分（T169）。他と同じく受理する。civs_of は第288弾
+            if k in ("var", "cost_of", "power_of", "name_of", "races_of", "race"):   # name_of は従来 filter 経由で未検証だった分（T169）。他と同じく受理する
+                return
+            if k == "civs_of":   # 参照カードの文明（第288弾）。値は "self" / 変数名 / {ref: 名前} / セレクタ（第537弾: 「バトルゾーンにある自分のクリーチャー全体の文明」のような集合の和集合）
+                if isinstance(v, dict) and set(v) != {"ref"}:
+                    return self.selector(v, where)
                 return
             if k == "link_count":   # リンクしているカードの枚数（値は self 固定で無視される）
                 return

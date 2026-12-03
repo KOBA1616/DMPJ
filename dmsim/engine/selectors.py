@@ -259,7 +259,10 @@ class SelectorMixin:
             if "races_of" in x:   # 変数に束縛したカードの種族（「種族をひとつ選ぶ」の代わりに、場のカード1体を選んでその種族とする）。"self" / "crossed"（このギアをクロスしているクリーチャー。第170弾）も可
                 return sorted({r for c in self._expr_refs(x["races_of"], env) for r in self._chars_val(c[0], "races")})
             if "civs_of" in x:   # 参照カードの文明（「そのカードと同じ文明の〜」フィルタ用、races_of の対。第288弾）。複数なら和集合
-                return sorted({cv for c in self._expr_refs(x["civs_of"], env) for cv in self._chars_val(c[0], "civs")})
+                v = x["civs_of"]
+                if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（第537弾）: ゾーン内のカード群の文明の和集合（「自分のクリーチャーと同じ文明」）
+                    return sorted({cv for c in self.candidates(v, env) for cv in self._chars_val(c, "civs")})
+                return sorted({cv for c in self._expr_refs(v, env) for cv in self._chars_val(c[0], "civs")})
             if "sum" in x:
                 return sum(self.eval_expr(v, env) for v in x["sum"])
             if "mul" in x:

@@ -2990,7 +2990,23 @@
        "type": "string"
       },
       "civs_of": {
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "ref": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        },
+        {
+         "$ref": "#/$defs/selector"
+        }
+       ]
       },
       "race": {
        "type": "string"

@@ -47436,3 +47436,70 @@ cards:
         look: 6
         count: 2
   text: "アビスラッシュ（このクリーチャーを自分の墓地から召喚してもよい。そうしたら、このターン、このクリーチャーはプレイヤーを攻撃でき、このターンの終わりに山札の下に置かれる）\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーが出た時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを －∞ する。（パワー０以下のクリーチャーは破壊される）\nこのクリーチャーが攻撃する時、アビス・W・メクレイド５してもよい。（自分の山札の上から６枚を見る。その中から指定の種族で指定のコスト以下のクリーチャーを２体まで、コストを支払わずに召喚してもよい。残りを好きな順序で山札の下に置く）"
+- id: T1428
+  name: ブルファリオン型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - アーク・セラフィム
+  - グレートメカオー
+  - グランド・デビル
+  mana: 1
+  tap_entry: true
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+            civs_of: self
+      - action: be_blocked
+        other:
+          civs:
+            civs_of: self
+  text: "マナゾーンに置く時、このカードはタップして置く。\nこのクリーチャーは、このクリーチャーと同じ文明を持つクリーチャーに攻撃またはブロックされない。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+- id: T1429
+  name: カメレオス型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - グランド・デビル
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+            civs_of:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+      - action: be_blocked
+        other:
+          civs:
+            civs_of:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+  text: "このクリーチャーは、バトルゾーンにある自分のクリーチャーと同じ文明を持つクリーチャーから、攻撃またはブロックされない。"

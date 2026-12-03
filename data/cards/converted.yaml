@@ -485879,6 +485879,84 @@ cards:
     - dm23rp2x-or2
     - dm26sd1-m003sec
 
+- id: dm25-031
+  name: 霊王機ブルファリオン
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - アーク・セラフィム
+  - グレートメカオー
+  - グランド・デビル
+  mana: 1
+  tap_entry: true
+  keywords:
+  - double_breaker
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーは、このクリーチャーと同じ文明を持つクリーチャーに攻撃またはブロックされない。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+            civs_of: self
+      - action: be_blocked
+        other:
+          civs:
+            civs_of: self
+  source:
+    official: dm25-031
+    review: pending
+- id: dm25-041
+  name: 封魔カメレオス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - グランド・デビル
+  mana: 1
+  text: このクリーチャーは、バトルゾーンにある自分のクリーチャーと同じ文明を持つクリーチャーから、攻撃またはブロックされない。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          civs:
+            civs_of:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+      - action: be_blocked
+        other:
+          civs:
+            civs_of:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+  source:
+    official: dm25-041
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
