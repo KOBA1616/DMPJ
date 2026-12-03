@@ -46981,3 +46981,52 @@ cards:
   - スノーフェアリー
   mana: 1
   text: 試験用のスノーフェアリー。
+- id: T1419
+  name: ジャッジCREWニー型
+  types:
+  - creature
+  civs: []
+  cost: 3
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  abilities:
+  - kind: static
+    no_lose:
+      non_attack_only: true
+  - kind: static
+    no_lose:
+      non_attack_only: true
+      player: opp
+  text: "すべてのプレイヤーは、クリーチャーで攻撃する以外の方法でゲームに勝たず、負けない。"
+- id: T1420
+  name: フルメタル・レモン型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 3
+  power: 1000
+  races:
+  - グレートメカオー
+  - ワイルド・ベジーズ
+  mana: 1
+  tap_entry: true
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+      reason: direct_attack
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 10
+      to: graveyard
+      reason: put
+  text: "マナゾーンに置く時、このカードはタップして置く。\n相手のクリーチャーの攻撃によって、相手がゲームに勝つ時、かわりに自分の山札の上から10枚を墓地に置いてもよい。そうした場合、相手はゲームに勝たない。"

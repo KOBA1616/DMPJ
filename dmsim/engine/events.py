@@ -793,7 +793,8 @@ class EventMixin:
     def _lose_immune(self, loser: int, reason: str) -> bool:
         """第188弾: 敗北の防止。loser が reason による敗北を防がれているか。
         (1) op no_lose の継続的効果（once なら防いだ時に消費する）。(2) バトルゾーンの
-        常在型能力 no_lose（if があれば評価する。deck_out_only は山札切れだけ）。
+        常在型能力 no_lose（if があれば評価する。deck_out_only は山札切れだけ、
+        non_attack_only は direct_attack 以外だけを防ぐ。第533弾）。
         「相手はゲームに勝てない」は「自分はゲームに負けない」と同じことなので、勝敗の
         両側はこの1つの判定で足りる。第521弾: 常在型 no_lose の {player: opp} は
         持ち主ではなく相手を守る（スペルビア型）ため、走査は両プレイヤーの場を見る。"""
@@ -804,6 +805,8 @@ class EventMixin:
             if not nl or nl["player"] != loser:
                 continue
             if nl["deck_out_only"] and reason != "deck_out":
+                continue
+            if nl.get("non_attack_only") and reason == "direct_attack":   # 第533弾: 攻撃による敗北だけは防がない
                 continue
             if nl["once"]:
                 consumed.append(ce)
@@ -824,6 +827,8 @@ class EventMixin:
                     if protected != loser:
                         continue
                     if isinstance(nl, dict) and nl.get("deck_out_only") and reason != "deck_out":
+                        continue
+                    if isinstance(nl, dict) and nl.get("non_attack_only") and reason == "direct_attack":   # 第533弾
                         continue
                     if "if" in ab:
                         env = {"you": ctrl, "self": s.ref(c), "vars": {}}

@@ -9620,3 +9620,25 @@ parse（シンパシー static・付与 static の gain 置換形）／ シン�
 
 - 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
 - 教訓: (1) gain で与える能力の中では op マクロ（destroy 等）が展開されない——instead 等は move の形で書く（第532弾。第240弾 T650 の先例）。(2) 種族フィルタは部分一致の race_has と完全一致の races で意味が違う（スノーフェアリー風のような派生種族を巻き込むか否か。第532弾）。(3) 登録形の能力順序は partial の既存能力が先頭に来ることがある——FORM は登録形に合わせる（第532弾）。
+
+## 第533弾 lose_protection（敗北の防止と置換）
+
+対象家族: lose_protection（pure 2件）。dm24ex3-tf01 ジャッジCREWニー（ゼロ・コスト3・パワー3000、ジョーカーズ。partial あり）／ dm25-003 剛勇王機フルメタル・レモン（光/水/自然・コスト3・パワー1000、グレートメカオー/ワイルド・ベジーズ。partial あり）。両件とも再変換ラウンド274（第238弾）で「静的な敗北防止の対象外（勝敗の無効化／勝利の置換）」として残されていた。
+
+### 設計
+
+- ジャッジCREWニー「すべてのプレイヤーは、クリーチャーで攻撃する以外の方法でゲームに勝たず、負けない」: 第188弾の常在型 no_lose は全面防止か deck_out_only（山札切れだけ）しか無く、「攻撃による敗北だけは防がない」形が無かった。本弾で no_lose の辞書に {non_attack_only: bool} を追加する（defs.py の検証＋events.py の Engine._lose_immune の両経路（常在型・op 継続効果）＋ops.py の op no_lose の同名引数と base/opvocab.py の宣言を同期。card.schema.json は no_lose が自由形のため変更なし）。両プレイヤーを守る形は static 2つ（自陣用 {non_attack_only: true} と相手用 {non_attack_only: true, player: opp}）。敗北 reason は direct_attack / deck_out / state / effect の4種で、non_attack_only は direct_attack 以外すべてを防ぐため、特殊勝利（state）・効果敗北・山札切れがすべて止まり、攻撃敗北だけが通る。「勝たない」は2人戦では「相手が負けない」と同値（第188弾・第521弾の一元化どおり。常在勝利も _lose_immune(state) で止まることを対照テストで確認）。
+- フルメタル・レモン「相手のクリーチャーの攻撃によって、相手がゲームに勝つ時、かわりに自分の山札の上から10枚を墓地に置いてもよい。そうした場合、相手はゲームに勝たない」: kind: replace {optional: true, when: {event: lose, reason: direct_attack}, instead: [move {select: {zone: deck, owner: you, from_top: 10}, to: graveyard, reason: put}]} の既存語彙（第188弾の敗北置換）で組める。エンジン変更なし。「マナゾーンに置く時、このカードはタップして置く」は面項目 tap_entry: true（既存）。partial の text は後半が欠けていたため、提出形の text は by_product の公式行どおり全文にした（教訓: partial の text が退化・欠落していることがある）。
+
+### プロト（T1419–T1420）
+
+- T1419 ジャッジCREWニー型（dm24ex3-tf01 の写し）: no_lose static 2つ。
+- T1420 フルメタル・レモン型（dm25-003 の写し）: tap_entry＋敗北置換。
+
+### テスト（tests/test_vocab_pilot533.py、12件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（non_attack_only の非 bool・未知キー・trigger への no_lose）／ 実挙動: T1419 は相手・自分両方の山札切れ敗北を防ぎ、常在勝利（T457）も止めるが、ダイレクトアタックの敗北は防がない（対照: 無ければ山札切れで負ける）。T1420 はダイレクトアタック敗北を山札10枚の墓地置きで置換でき（墓地+10・敗北なし）、断れば敗北が確定し、山札切れ敗北は reason 不一致で置換が出ない。
+
+### 再変換ラウンド567: lose_protection（第533弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm24ex3-tf01 ジャッジCREWニー / dm25-003 剛勇王機フルメタル・レモン。提出形は tests/test_vocab_pilot533_cards.py の FORM_CREW / FORM_LEMON。回答は ~/workspace/DMPJ-work/answers/round567.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 2件（dm24rp3-t01 / dmex08-098）は CREWニーへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数 CREWニー2・レモン1、重複なし）。照合: converted **10,580 → 10,582**（`^-` 行数で実測）/ rejects **1,718 → 1,716**（除去された行は対象2件のみ）。**lose_protection は解消**。センサス（rejects 1,716件）: pure 1,570件 / multi 128件 / 空 gaps 18件。テスト: 第533弾本体 12 passed、cards 側は第533弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed、proto 側の関連回帰は第521弾＋rust_schema_sync＋file_schemas 16 passed, 1 skipped、第188弾＋第533弾本体 25 passed（混在させない別 invocation）。次の番号: パイロット534 / ラウンド568 / プロト T1421。次の PR 閾値（converted 10,613件）まで残り31件。

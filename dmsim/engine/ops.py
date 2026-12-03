@@ -566,11 +566,12 @@ def op_pay_or_lose(eng, t, op, env):
     return None
 
 
-@op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?")
+@op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?", non_attack_only="bool?")
 def op_no_lose(eng, t, op, env):
     """敗北の防止（第188弾）: player は duration の間ゲームに負けない（＝相手はゲームに勝てない）。
     once: 一度だけ（敗北を防いだら消費する。「このターン中に一度、自分がゲームに負ける時、かわりに負けない」）。
     deck_out_only: 山札切れによる敗北だけを防ぐ（「自分の山札にカードがなくても、自分はゲームに負けない」）。
+    non_attack_only: クリーチャーの攻撃による敗北（direct_attack）だけは防がない（第533弾）。
     継続的効果として s.continuous に載せ、duration の期限切れ（end_of_turn / until_next_own_turn_start /
     permanent）は既存の仕組みに任せる。mod は空で affected は空集合（特性には影響しない）。"""
     s = eng.s
@@ -582,7 +583,8 @@ def op_no_lose(eng, t, op, env):
                              "controller": env["you"], "src": env["self"][0] if env.get("self") else None,
                              "affected": [],
                              "no_lose": {"player": p, "once": bool(op.get("once", False)),
-                                         "deck_out_only": bool(op.get("deck_out_only", False))}})
+                                         "deck_out_only": bool(op.get("deck_out_only", False)),
+                                         "non_attack_only": bool(op.get("non_attack_only", False))}})
     return None
 
 
