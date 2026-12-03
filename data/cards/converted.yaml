@@ -485548,6 +485548,171 @@ cards:
     - dm23rp2x-s02
     - dm23rp2x-s02x
 
+- id: dm26sd1-p001
+  name: 天風のゲイル・ヴェスパー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  mana: 1
+  text: 'W・シンパシー：自分のパワー12000以上のクリーチャー（このカードの実行コストを、自分のパワー12000以上のクリーチャー１体につき２少なくする。ただしコストは０以下にならない）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    自分の手札にあるクリーチャーすべてに「W・シンパシー：自分のパワー12000以上のクリーチャー」を与える。'
+  power: 12000
+  races:
+  - グランセクト
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -2
+        count: &id329
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            power_ge: 12000
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      cost:
+        amount: -2
+        count: *id329
+  source:
+    official: dm26sd1-p001
+    review: pending
+    aliases:
+    - dm26sd1-p001star
+    - dmrp03-s09
+    - dmrp22-tr5
+- id: dm26rp3-006
+  name: 煌風逆夢 サヴェスヴァーク
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 9
+  mana: 1
+  text: 'W・シンパシー：自分のシールドゾーンにある表向きのカード（このカードの実行コストを、自分のシールドゾーンにある表向きのカード１枚につき２少なくする。ただしコストは１以下にならない）
+
+    EXライフ　マッハファイター　T・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の山札の上から２枚を表向きにする。その中から１枚を表向きでシールド化し、もう１枚をマナゾーンに置く。
+
+    カードが表向きで自分のシールドゾーンに置かれた時、カードを１枚引いてもよい。
+
+    自分の手札にあるクリーチャーすべてに「W・シンパシー：自分のシールドゾーンにある表向きのカード」を与える。'
+  power: 12000
+  races:
+  - ディスペクター
+  - マスター・ドラゴン
+  - メタリカ
+  - グランセクト
+  keywords:
+  - ex_life
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -2
+        count: &id330
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: a
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: shield
+      reason: put
+      face_up: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      subject:
+        owner: you
+      to: shield
+      face_up: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      cost:
+        amount: -2
+        count: *id330
+      cost_min: 1
+  source:
+    official: dm26rp3-006
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

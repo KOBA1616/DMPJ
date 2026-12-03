@@ -47140,3 +47140,168 @@ cards:
       reason: put
       position: bottom
       order: choose
+- id: T1423
+  name: ゲイル・ヴェスパー型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  power: 12000
+  races:
+  - グランセクト
+  mana: 1
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -2
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            power_ge: 12000
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      cost:
+        amount: -2
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            power_ge: 12000
+  text: "W・シンパシー：自分のパワー12000以上のクリーチャー（このカードの実行コストを、自分のパワー12000以上のクリーチャー１体につき２少なくする。ただしコストは０以下にならない）\nT・ブレイカー（このクリーチャーはシールドを３つブレイクする）\n自分の手札にあるクリーチャーすべてに「W・シンパシー：自分のパワー12000以上のクリーチャー」を与える。"
+- id: T1424
+  name: サヴェスヴァーク型
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 9
+  power: 12000
+  races:
+  - ディスペクター
+  - マスター・ドラゴン
+  - メタリカ
+  - グランセクト
+  mana: 1
+  keywords:
+  - ex_life
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -2
+        count:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: a
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: shield
+      reason: put
+      face_up: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      subject:
+        owner: you
+      to: shield
+      face_up: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      cost:
+        amount: -2
+        count:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      cost_min: 1
+  text: "W・シンパシー：自分のシールドゾーンにある表向きのカード（このカードの実行コストを、自分のシールドゾーンにある表向きのカード１枚につき２少なくする。ただしコストは１以下にならない）\nEXライフ　マッハファイター　T・ブレイカー\nこのクリーチャーが攻撃する時、自分の山札の上から２枚を表向きにする。その中から１枚を表向きでシールド化し、もう１枚をマナゾーンに置く。\nカードが表向きで自分のシールドゾーンに置かれた時、カードを１枚引いてもよい。\n自分の手札にあるクリーチャーすべてに「W・シンパシー：自分のシールドゾーンにある表向きのカード」を与える。"
+- id: T1425
+  name: 試験用大兵
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 12000
+  races:
+  - テスト
+  mana: 1
+  text: パワー12000の試験用クリーチャー（第535弾の数え用）。

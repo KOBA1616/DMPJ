@@ -9671,3 +9671,29 @@ parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（
 
 - 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
 - 教訓: (1) chars に新しいキーを足す時は、値が文字列になりうるなら chars() のコピーループ（_MUTABLE_CHARS の .copy()）が落ちないか確認する（第534弾）。(2) op の引数を追加したら card.schema.json の再生成も同じセットに含める——第533弾の non_attack_only は生成物への反映が漏れていた（第534弾で解消）。
+
+## 第535弾 w_sympathy（W・シンパシー）
+
+対象家族: w_sympathy（pure 2件）。dm26sd1-p001 天風のゲイル・ヴェスパー（自然・コスト10・パワー12000、グランセクト。partial あり、alias 3件）／ dm26rp3-006 煌風逆夢 サヴェスヴァーク（光/自然・コスト9・パワー12000、ディスペクター/マスター・ドラゴン/メタリカ/グランセクト。partial あり）。両件とも「W・シンパシー：〜」を持ち、「自分の手札にあるクリーチャーすべてに『W・シンパシー：〜』を与える」常在型を併せ持つ。
+
+### 設計
+
+- W・シンパシー本体は通常シンパシーと同じ mod cost {amount, count} の形（第532弾ザノウハウの先例: static {affects: self, zone: hand, mod: {cost: {amount: -N, count: セレクタ}}})。**エンジン変更なし**。新規の組み合わせは次の3点で、いずれも既存基盤の実測で確認した。
+  - 付与形: affects {zone: hand, owner: you, filter: {types: [creature]}} の static から同じ cost mod を与える。chars 集約は affects 経由の mod の cost も合算する（core の pay_cost 集約。第565弾の opt_reduce 付与と同じ受け口）。発生源が手札にある間は _aff_sources（bz/シールドの発生源のみ）に入らないため、自己シンパシー（zone: hand の affects: self）と二重に効くことはない。発生源が場に出れば自身は手札にいないので、付与が自分に重なることもない。
+  - 数え方: ゲイルは count {zone: bz, owner: you, filter: {types: [creature], power_ge: 12000}}（「自分のパワー12000以上のクリーチャー」。付与の数えには発生源自身も入る）。サヴェスヴァークは count {bundle_of: {zone: shield, owner: you}, filter: {face_up: true}}（「自分のシールドゾーンにある表向きのカード」。覆われた表向きカードも数える＝第148弾 bundle_of の読み（2026-11-08 のユーザー決定）。素の zone: shield セレクタは束のトップしか返さないため不可）。
+  - 下限: サヴェスヴァークの「コストは1以下にならない」は mod の cost_min: 1（pay_cost = max(cost_min, 合計)）。ゲイルの下限0は既定。
+- サヴェスヴァークの残りはすべて確立形: EXライフ・マッハファイター・T・ブレイカーは partial のキーワード／誘発そのまま。攻撃誘発「山札の上から2枚を表向きにする。その中から1枚を表向きでシールド化し、もう1枚をマナゾーンに置く」は choose {select: {zone: deck, owner: you, from_top: 2, look: true, count: all}, as: pile} → choose {select: {ref: pile, count: 1}, as: a} → move {select: {ref: a, count: all}, to: shield, reason: put, face_up: true} → move {select: {ref: pile, count: all}, to: mana, reason: put}（choose＋look は第565弾ドンドドの先例、表向きシールド化は dm26rp2-022 の move face_up 先例）。「カードが表向きで自分のシールドゾーンに置かれた時、カードを1枚引いてもよい」は trigger {when: {event: move, subject: {owner: you}, to: shield, face_up: true}, effect: [may draw]}（when の face_up 照合は T052 の先例。subject {owner: you} は dmrp14-087 の先例）。
+
+### プロト（T1423–T1425）
+
+- T1423 ゲイル・ヴェスパー型（dm26sd1-p001 の写し）: 自己シンパシー static＋付与 static。
+- T1424 サヴェスヴァーク型（dm26rp3-006 の写し）: 自己シンパシー static（cost_min 1）＋マッハファイター誘発＋攻撃誘発＋表向きシールド到着ドロー誘発＋付与 static。
+- T1425 試験用大兵（パワー12000の素クリーチャー。ゲイルの数え用）。
+
+### テスト（tests/test_vocab_pilot535.py、11件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（amount の文字列・cost_min の文字列・未知ゾーンの bundle_of）／ chars: T1423 は場のパワー12000以上 2体で pay_cost 10→6、1体で8、0体で10。T1423 が場にいる間は手札の T1425 が 5→3（発生源自身も数える）、場に T1425 がもう1体で 5→1、付与者がいなければ5のまま ／ T1424 は表向きシールド 0枚で9、2枚で5、5枚で下限1。覆われた表向きカード（束の下）も数えて 9→7。T1424 が場＋表向き2枚で手札の T1425 が 5→1（下限つき）、表向きでなければ5 ／ 実挙動: T1424 が攻撃すると上2枚から選んだ T004 が表向きでシールド化され（face_up=true を確認）、残りの T005 がマナへ行き、表向き到着のドロー誘発が解決する（引く＝手札1枚／引かない＝手札0枚の両分岐）。
+
+### 再変換ラウンド569: w_sympathy（第535弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm26sd1-p001 天風のゲイル・ヴェスパー / dm26rp3-006 煌風逆夢 サヴェスヴァーク。提出形は tests/test_vocab_pilot535_cards.py の FORM_GAIL / FORM_VARK。回答は ~/workspace/DMPJ-work/answers/round569.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 3件（dm26sd1-p001star / dmrp03-s09 / dmrp22-tr5）はゲイルへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形の照合: ゲイルは提出形と一致（能力数2）。サヴェスヴァークは partial の既存能力（マッハファイター誘発）が先頭に来る pipeline の並びで能力数5、重複なし。text は解析値では単一 \n 区切り（提出形＝rejects 原文どおり）。照合: converted **10,584 → 10,586**（`^-` 行数で実測）/ rejects **1,714 → 1,712**（除去された行は対象2件のみ）。**w_sympathy は解消**。センサス（rejects 1,712件）: pure 1,566件 / multi 128件 / 空 gaps 18件。テスト: 第535弾本体 11 passed、cards 側は第535弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed、proto 側の関連回帰は第532・531・528・534弾＋test_vocab_bundles＋rust_schema_sync＋file_schemas 50 passed, 1 skipped（混在させない別 invocation）。エンジン変更なし。次の番号: パイロット536 / ラウンド570 / プロト T1426。次の PR 閾値（converted 10,613件）まで残り27件。
