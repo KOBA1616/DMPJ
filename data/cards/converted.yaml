@@ -483312,3 +483312,99 @@ cards:
   source:
     official: dmx11-027
     review: pending
+- id: dm23sd1-004
+  name: 翔竜提督ザークピッチ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - ファイアー・バード
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: pile
+            filter:
+              not_race_has: ドラゴン
+        - ==
+        - 0
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          grant:
+          - speed_attacker
+        duration: end_of_turn
+    - op: move
+      select:
+        ref: pile
+        filter:
+          races:
+          - アーマード・ドラゴン
+          - ファイアー・バード
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      order: choose
+      position: bottom
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      to: graveyard
+      reason: discard
+      subject: self
+    if:
+      is_turn: opp
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: bz
+      reason: summon
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中からアーマード・ドラゴンとファイアー・バードをすべて手札に加え、残りを好きな順序で山札の下に置く。表向きにしたカードがすべてドラゴンなら、このターン、このクリーチャーに「スピードアタッカー」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない）
+
+    相手のターン中に、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに出しても良い。'
+  source:
+    official: dm23sd1-004
+    review: pending
+    aliases:
+    - dmc34-004
+    - dmc45-023
+    - dmc62-011
+    - dmc65-002
+    - dmx09-003
+    - sp-025

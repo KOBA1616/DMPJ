@@ -44971,3 +44971,89 @@ cards:
     notes: '語彙パイロット第512弾の対象型（dmx11-027 結納の堕天 ノシーレ）。墓地にいる間の誘発は zone: graveyard（グールジェネレイドの先例）。条件の「闇のコマンドがシールドゾーンから墓地に置かれていた」は本弾の
       turn_count kind: shield_to_graveyard に filter {civs: [darkness], race_has: コマンド}
       を付けて表す。'
+- id: T1384
+  name: 翔竜提督ザークピッチ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - ファイアー・バード
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: pile
+            filter:
+              not_race_has: ドラゴン
+        - ==
+        - 0
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          grant:
+          - speed_attacker
+        duration: end_of_turn
+    - op: move
+      select:
+        ref: pile
+        filter:
+          races:
+          - アーマード・ドラゴン
+          - ファイアー・バード
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      order: choose
+      position: bottom
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      to: graveyard
+      reason: discard
+      subject: self
+    if:
+      is_turn: opp
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: bz
+      reason: summon
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中からアーマード・ドラゴンとファイアー・バードをすべて手札に加え、残りを好きな順序で山札の下に置く。表向きにしたカードがすべてドラゴンなら、このターン、このクリーチャーに「スピードアタッカー」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない）
+
+    相手のターン中に、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに出しても良い。'
