@@ -8554,3 +8554,25 @@ gap 名 exclude_ref は古い記録で、部品はすべて確立済み: selecto
 ### ラウンド517への申し送り（次候補）
 
 - pure 3件の残り家族: all_civs_treatment / attack_chance / cancel_attack / copy_abilities / cost_matching_selection / doron_go（解消済み） / effect_negation / exclude_ref（解消済み） / historic_field / ignore_abilities / majibomber / negate_cannot_attack / negate_effects / opponent_choice_branch / opponent_random_choice / opponent_reveal_choice / wd_field ほか。第483弾はこの中から単一の確立形に落ちる家族を精査して選ぶ。negate_cannot_attack 系（negate_cannot_attack / negate_effects / effect_negation）は deny を取り消す機構が無く見送り継続、cost_matching_selection は集合の反復処理が要り見送り継続、cancel_attack は3件とも構造が相異なり見送り継続（いずれも第481弾の精査記録参照）。
+
+## 第483弾: opponent_random_choice（自分の手札を相手に見ないで選ばせる、pure 3件全件）— ドリフトで解消（追加語彙・エンジン変更なし）
+
+gap 名 opponent_random_choice と partial の注記「相手による手札の選択を表す語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「自分の手札を1枚、相手に見ないで選ばせ」は select {zone: hand, owner: you, chooser: opp, count: 1}。登録済み dm23rp3-065《レッツ・烈・ノルッピ》が「自分の手札を１枚、相手に見ないで選ばせ、捨てる」を discard の select {zone: hand, owner: you, chooser: opp, count: 1} で登録済み（手札は相手に見えていないので選択は非公開のまま行われる。本弾の実挙動でも相手プレイヤーへの choose_cards として提示されることを確認）。なお discard op は parse で move {to: graveyard, reason: discard} に正規化される。
+- モヒートの分岐は choose {chooser: opp, as: shown} → if {exists: {ref: shown, zone: hand, filter: {types: [creature], not_types: [evolution]}}} → may [自分のクリーチャーを手札へ戻す → move {ref: shown} をバトルゾーンへ] の確立形。「そうした場合」の接続は may の body に両 op を入れる形で表す（戻すかどうかが任意で、戻したら出すのは必須）。
+- イッキウチの条件付き S・トリガーは static {zone: shield, affects: self, if: {exists: {zone: bz, owner: you, filter: {races: [ヒューマノイド]}}}, mod: {grant: [s_trigger]}}（登録済み dmx11-020《プリズン・スパーク》の先例どおり）。「そのカードよりコストが小さい」は filter の cost_le に式 {sum: [{cost_of: {ref: shown}}, -1]}（第478弾の cost_of の先例）。候補が1体だけの必須選択はエンジンが自動解決する（選択画面は出ない）ことも実挙動で確認。
+
+対象は pure 3件全件: dmr01-004 ブルー・モヒート（proto T1322 型、alias 無し）/ dmr05-031 瞬速チョッパヤ・ドラゴン（proto T1323 型、alias 無し。partial 骨格＋keywords 完備でターン終了時誘発を補完。戻った本体もその後の捨て札の対象に含まれる）/ dmr05-063 鬼奥義イッキウチ（proto T1324 型、alias 無し）。対象 id は real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。エンジン/defs/schema の変更なし。
+
+センサス（rejects 1,810件）: pure 1,664件（941家族）/ multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot483.py（parse 照合2〔proto／生 parse〕＋不正形2＋実挙動5〔モヒートの入れ替え／呪文を見せた場合は入れ替えなし／チョッパヤの手札回帰と捨て札／イッキウチのコスト範囲破壊（見せたコスト10→コスト7を破壊・コスト10は対象外、見せたコスト3→コスト2のみ対象）／イッキウチの S・トリガー（ヒューマノイドがある時だけ declare_strigger が提示され唱えられる）〕）。
+
+### 再変換ラウンド517: opponent_random_choice（第483弾）— 結果（新規登録3件、ファミリー完全解消）
+
+新規登録3件: dmr01-004 ブルー・モヒート / dmr05-031 瞬速チョッパヤ・ドラゴン / dmr05-063 鬼奥義イッキウチ。提出形は tests/test_vocab_pilot483.py の FORM 群（3件とも全面構築。チョッパヤは partial 骨格＋keywords を土台にターン終了時誘発を補完）。reopen〔opponent_random_choice〕の出力は対象3件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round517.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: モヒート 1 / チョッパヤ 1 / イッキウチ 1＋spell 2、重複なし）。alias 畳み込み0件（3件とも alias 無し）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,494 → 10,497**（`^-` 行数で実測、新規 id は対象3件のみ）/ rejects **1,810 → 1,807**。**opponent_random_choice は完全解消**。テスト: 第483弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔モヒートの入れ替え／イッキウチのコスト範囲破壊〕）、round517 cards を新設2件（登録カード実挙動: チョッパヤの手札回帰と捨て札／イッキウチの S・トリガー）。回帰: cards 側は第483弾 cards＋round517 cards＋test_data_audit で 17 passed（登録形のみの invocation）、proto 形は第483弾本体8＋test_vocab_cross＋test_rust_schema_sync で 15 passed（同一 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット484 / ラウンド518 / プロト T1325。
+
+### ラウンド518への申し送り（次候補）
+
+- pure 3件の残り家族: attack_chance / copy_abilities / historic_field / ignore_abilities / majibomber / opponent_reveal_choice / wd_field ほか（all_civs_treatment / cancel_attack / cost_matching_selection / negate_cannot_attack / negate_effects / effect_negation は第481弾の精査で見送り記録済み。doron_go / exclude_ref / opponent_random_choice は解消済み）。第484弾はこの中から単一の確立形に落ちる家族を精査して選ぶ。
