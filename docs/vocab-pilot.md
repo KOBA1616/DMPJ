@@ -8770,3 +8770,26 @@ gap 名 first_turn_attack_trigger と partial の注記「出たターンの攻�
 ### 再変換ラウンド527: first_turn_attack_trigger（第493弾）— 結果（新規登録1件＋alias 畳み込み1件、ファミリー完全解消）
 
 新規登録1件: dm26rp3-s010 祝え！冥帝王 ダイジュ・ディダノス。提出形は tests/test_vocab_pilot493.py の FORM 群（全面構築）。reopen〔first_turn_attack_trigger〕の出力は対象2件ちょうど（dm26rp3-s010 / dm26rp3-sec011）＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round527.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 3、重複なし）。alias 畳み込み1件（dm26rp3-sec011 は dm26rp3-s010 の alias で独立した rejects 行があったため、submit で rejects から除去されたことを差分で確認済み）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,515 → 10,516**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,789 → 1,787**（対象2行の除去）、canonical 重なり0・漏れ0。**first_turn_attack_trigger は完全解消**。テスト: 第493弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔出たターンの全捨て／攻撃先制限〕）、round527 cards を新設1件（登録カード実挙動: 出たターンでない攻撃では全捨てが発火しない）。回帰: cards 側は第493弾 cards＋round527 cards＋test_data_audit で 16 passed、proto 形は第493弾本体＋第492弾本体＋test_vocab_cross＋test_rust_schema_sync で 18 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット494 / ラウンド528 / プロト T1348。
+
+## 第494弾: face_down_mana（裏向きのマナゾーンのカード、pure 2件全件）— ドリフト（move の face_down: true＋裏向きマナの count）
+
+gap 名 face_down_mana と partial の注記「裏向きでマナに置く処理／裏向きのカードを数える語彙が無い」は古い記録で、部品はすべて確立済みだった:
+
+- 「自分の手札を１枚裏向きにしてマナゾーンに置いてもよい」は may [move {select: {zone: hand, owner: you, count: 1}, to: mana, reason: put, face_down: true}]（第128弾。dm23ex3-048 奔々のシダン オシャマンベの山札からの形と同形）。
+- ニャハンの離れた時の回収「種族にオラクル、アンノウン、またはゼニスを持つカード」は filter の any_of [{race_has: オラクル}, {race_has: アンノウン}, {race_has: ゼニス}]、move {to: hand, reason: return}。
+- バアルの G・ゼロ「自分のマナゾーンに裏向きのカードが５枚以上」は free_if {cmp: [{count: {zone: mana, owner: you, filter: {face_down: true}}}, >=, 5]}（裏向きマナの count は第128弾・第145弾で確立）。
+- 「出たターンに相手プレイヤーを攻撃できる」は static {affects: {ref: self}, mod: {allow: [attack_player]}}（dm26sd1-n009 の先例）。墓地回収の「ゼニス・カードまたは無色カード」は filter の any_of [{race_has: ゼニス}, {colorless: true}]。
+
+対象は pure 2件全件: dm26ex2-pr009 策士のシダン ニャハン（ゼロ / コスト2 / パワー2222、proto T1348 型、alias dm24bd6-008 / dm26ex2-pr009cho / promoy24-086 は独立行なし）/ dm26rp1-sp001 「奇妙」の頂天 クリス=バアル（ゼロ / コスト10 / パワー17371、proto T1349 型、alias dm24sp2-002 / dm24sp2-td02 は独立行なし）。対象・alias とも real.yaml / real_akashic.yaml / real_vocab.yaml / real_zone.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+センサス（rejects 1,787件）: pure 1,641件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot494.py（parse 照合2〔proto／生 parse〕＋不正形2〔move 選択の未知ゾーン／any_of フィルタの未知キー〕＋実挙動4〔ニャハン型: 出た時に手札1枚が裏向きマナになる／破壊されて離れた時にマナの同型（オラクル）を手札に戻し対象外は残る、バアル型: 裏向きマナ5枚で play:…:free が出て無タップで召喚でき4枚では出ない／出た時に墓地のゼニスを回収し対象外は残り、出たターンでも attack_player 可〕）= 7 passed。エンジン/defs/schema の変更なし。converted/rejects は不変（10,516 / 1,787）。次の番号: パイロット495 / ラウンド529 / プロト T1350。
+
+### 再変換ラウンド528: face_down_mana（第494弾）— 結果（新規登録2件、ファミリー完全解消）
+
+新規登録2件: dm26ex2-pr009 策士のシダン ニャハン / dm26rp1-sp001 「奇妙」の頂天 クリス=バアル。提出形は tests/test_vocab_pilot494.py の FORM 群（2件とも全面構築）。reopen〔face_down_mana〕の出力は対象2件ちょうど＝巻き込みなし。回答は ~/workspace/DMPJ-work/answers/round528.yaml に保存し、submit は直列1回で全件合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数: 各2、重複なし）。alias 畳み込み0件（ニャハンの dm24bd6-008 / dm26ex2-pr009cho / promoy24-086、バアルの dm24sp2-002 / dm24sp2-td02 はいずれも独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,516 → 10,518**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,787 → 1,785**（登録前 − 対象2行と順序込みで完全一致）、canonical 重なり0・漏れ0。**face_down_mana は完全解消**。テスト: 第494弾 cards 7 passed（disposition＋identity＋未登録照合＋提出形 parse と proto 一致＋公式行照合＋登録カード実挙動2〔ニャハンの裏向きマナ置き／バアルの無料召喚〕）、round528 cards を新設1件（登録カード実挙動: ニャハンの離れた時の回収）。回帰: cards 側は第494弾 cards＋round528 cards＋test_data_audit で 16 passed、proto 形は第494弾本体＋第493弾本体＋test_vocab_cross＋test_rust_schema_sync で 20 passed（混在させない別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット495 / ラウンド529 / プロト T1350。
+
+### ラウンド529への申し送り（次候補）
+
+- pure 2件の未精査家族から単一の確立形に落ちるものを個別精査して選ぶ。本バッチの選定で個別精査した候補: untap_restriction（pure 2件。dm10-033 型の deny untap_at_start はターン開始時のアンタップ専用で、スケルハンターの「ターンのはじめ以外、アンタップしない」＝効果によるアンタップ全般の禁止と、スタバックのマナゾーン呪文のアンタップ禁止〔ゾーンがマナで対象が呪文〕は裏付けが弱く見送り）。第492弾・第491弾・第488弾で見送り記録済みの fortress_type / continuous_untap_lock、placeholder_name / battle_conditional_power / no_untap_next_without_tap / victory_trait / civilization_protection、forced_break / civ_blocker / attack_limit_once_per_turn / conditional_s_trigger、negate 系、joe / conditional_resummon / spell_replay / cost_sum_of_revealed / dynamic_name_reference_filter / cip_trigger_double と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
