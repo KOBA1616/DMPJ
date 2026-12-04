@@ -10730,3 +10730,36 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド606: turn_history_entry（第572弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmc55-061 ホップステップ・バッタン。提出形は tests/test_vocab_pilot572_cards.py の FORM（partial の骨格に turn_end 誘発を加えて構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round606.yaml に保存し、reopen〔turn_history_entry〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm20-034 / dmc41-009 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,630 → 10,631** / rejects **1,669 → 1,668**。**turn_history_entry は解消**。テスト: proto 側 第572弾 4 passed、cards 側は第572弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが何も出さないターンの終わりに破壊されること、出したターンは残り次のターンに破壊されることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット573 / ラウンド607 / プロト T1492。次の PR 閾値（converted 10,663件）まで残り32件。
+
+## 第573弾: destroyed_this_turn_condition（そのターン自分のクリーチャーが破壊されていれば、手札から無料で唱える）— turn_count destroyed＋手札ゾーン誘発で解消
+
+対象家族: destroyed_this_turn_condition（pure 1件）。
+
+- dm26ex2-mc012 《「ちくしょおおおおおおっー!!」》: 「相手のターンの終わりに、そのターン自分のクリーチャーが破壊されていて、自分のマナゾーンに闇と火文明があれば、この呪文をコストを支払わずに唱えてもよい。」（rejects は id / gaps / text のみの短縮行。公式全文は data/cards/raw/by_product/26ex2.jsonl で確認）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「そのターン自分のクリーチャーが破壊されていて」は履歴式 turn_count {kind: destroyed, owner: you} >= 1（第556弾で kind: destroyed の数えが確立。記録は bz から墓地へ reason: destroy で離れた数）。
+- 手札からの無料詠唱は手札ゾーン誘発（zone: hand。第515弾の確立形）＋ when {event: turn_end, player: opp} ＋ may [play_free {select: {ref: self}}]。
+- 「自分のマナゾーンに闇と火文明があれば」は exists {zone: mana, owner: you, filter: {civs: [darkness]}} と exists {zone: mana, owner: you, filter: {civs: [fire]}} の2つを all で結ぶ（第515弾の確立形）。
+- 呪文本体: 「相手のクリーチャーを1体選び、破壊する」= op destroy {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}}。「自分の手札をすべて捨ててもよい。そうしたら、カードを3枚引く」= may の中に choose {select: {zone: hand, owner: you, count: all}, as: d} → move {select: {ref: d, count: all}, to: graveyard, reason: discard}（第553弾の全手札 discard の確立形）＋ draw {count: 3}。
+- 選定時に dm26ex2-mc012 と同名カードを converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なし・同名別刷りなしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1492 ちくしょお型（闇／火・コスト6呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot573.py、4件）:
+
+- parse＋骨格照合（T1492）。
+- 相手ターンに自分の T001 が T142 とのバトルで破壊され、闇＋火マナがある: 相手ターン終わりに提示され、唱えると T142 が破壊され、手札をすべて捨てて3枚引く（自分の墓地＝バトルの T001＋捨てた2枚＋呪文自身、相手の墓地＝T142）。
+- 対照: 相手が攻撃してこなければ（破壊なし）提示されず、呪文は手札に残る。
+- 対照: 破壊されても火マナが無ければ提示されず、呪文は手札に残る。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド607: destroyed_this_turn_condition（第573弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26ex2-mc012 「ちくしょおおおおおおっー!!」。提出形は tests/test_vocab_pilot573_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round607.yaml に保存。reopen〔destroyed_this_turn_condition〕は短縮行のため0件を返したが、submit 時に rejects 行は除去された（差分で確認）。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件＋spell で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,631 → 10,632** / rejects **1,668 → 1,667**。**destroyed_this_turn_condition は解消**。テスト: proto 側 第573弾 4 passed、cards 側は第573弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが相手ターン終わりに提示され、相手の巨獣を破壊し手札全捨て＋3ドローまで解決すること、破壊が無ければ提示されないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット574 / ラウンド608 / プロト T1493。次の PR 閾値（converted 10,663件）まで残り31件。
+
+申し送り: シナリオは自分のターン1の charge 決定から始まる（攻撃フェイズからではない）。「自分の次の charge まで進める」型のドライバは、先頭の charge を終端と誤認すると何も進まないまま通ってしまう（対照テストが空転する）。終端は自分の charge の2回目（＝次の自分のターン開始）に取ること。

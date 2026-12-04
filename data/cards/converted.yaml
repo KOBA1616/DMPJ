@@ -488651,3 +488651,80 @@ cards:
     aliases:
     - dm20-034
     - dmc41-009
+- id: dm26ex2-mc012
+  name: 「ちくしょおおおおおおっー!!」
+  types:
+  - spell
+  civs:
+  - darkness
+  - fire
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: opp
+    if:
+      all:
+      - cmp:
+        - turn_count:
+            kind: destroyed
+            owner: you
+        - '>='
+        - 1
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - darkness
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+  - op: may
+    body:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        count: all
+      as: d
+    - op: move
+      select:
+        ref: d
+        count: all
+      to: graveyard
+      reason: discard
+    - op: draw
+      count: 3
+  text: '相手のターンの終わりに、そのターン自分のクリーチャーが破壊されていて、自分のマナゾーンに闇と火文明があれば、この呪文をコストを支払わずに唱えてもよい。
+
+    相手のクリーチャーを１体選び、破壊する。
+
+    自分の手札をすべて捨ててもよい。そうしたら、カードを３枚引く。'
+  source:
+    official: dm26ex2-mc012
+    review: pending
+    aliases:
+    - dmex15-b020
