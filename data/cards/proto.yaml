@@ -53942,3 +53942,51 @@ cards:
             - ヘドリアン
       cost_min: 1
   source: {official: pilot645, review: synthetic}
+- id: T1571
+  name: T1571 キリュー型
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  - nature
+  cost: 5
+  power: 1000
+  races:
+  - ロスト・クルセイダー
+  mana: 1
+  text: "このクリーチャーがバトルゾーンに出た時、そのターン、自分のクリーチャーすべてに「スピードアタッカー」と「スレイヤー」を与える。そのターン中、それらのクリーチャーが破壊される時、墓地に置くかわりに自分のマナゾーンに置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        grant:
+        - speed_attacker
+        - slayer
+        gain:
+        - kind: replace
+          when:
+            event: move
+            to: graveyard
+            reason: destroy
+            subject: self
+          instead:
+          - op: move
+            select:
+              ref: self
+            to: mana
+            reason: put
+      duration: end_of_turn
+  source: {official: pilot646, review: synthetic}

@@ -13224,3 +13224,49 @@ dm26ex4-052《クサビエノキノヌシ》（trigger_when_battle_won、pure
 で書けるにもかかわらず見送り。force_attack_target の語彙が整う
 まで再開しないこと。なお partial にはマッハファイターの誘発形が
 構築済みで、keywords には powered_breaker が登録済み。
+
+### 語彙パイロット第646弾: destroy_replaces_to_mana
+
+対象: dmex08-021《鎧亜の咆哮キリュー・ジルヴェス》（闇/火/自然・
+コスト5・パワー1000・ロスト・クルセイダー）。partial は置換条項
+のみの骨格。by_product で同名別刷り5件を確認（dm25-035／
+dmbd01-014／dmc61-059／dmx08-024／dmx22b-108。いずれもコスト5・
+パワー1000・同種族・同文明）。別刷りの text には「マナゾーンに
+置く時、このカードはタップして置く。」の1行があるが、正準の
+dmex08-021 の公式全文には無いため登録形には含めない（多色
+1,471件中 tap_entry: true は4件のみで、多色の標準扱いではな
+い）。converted・rejects・real*・proto のいずれにも未登録。
+- 新規語彙なし。dm22-023 フラッシュ・アーマーと同型の modify
+  （select: 全自クリーチャー、mod: {grant: [speed_attacker,
+  slayer], gain: [置換能力]}、duration: end_of_turn）。置換は
+  kind: replace（when: move to: graveyard reason: destroy
+  subject: self、instead: move {ref: self} to: mana reason:
+  put。dm10-035 の確立形）。modify の mod は grant と gain を
+  併せ持てる（defs.py の mod 検証は両方を独立に見る）。
+- 置換の発生源は _replacement の走査対象（bz トップ）にある付与
+  先クリーチャー自身で、gained replace は abilities() が CE
+  から負の添字で返す（第240弾）。duration: end_of_turn の CE
+  はターン終了で消えるため、付与はそのターンのみ。
+- T1571 キリュー型。試験用カードは T001（自然・コスト2・パ
+  ワー2000・能力なし）と T143（火・コスト5・パワー14000・能力
+  なし、相手のバトル相手役）。攻撃対象にするにはタップしている
+  必要があるため、T143 は setup 後に tapped を立てる（第640弾
+  の確立形）。マナは T053（闇）×2＋T143（火）×2＋T002（自然）
+  ×1＝5枚で、コスト5・3文明の支払いは1通りしかないため
+  pay_mana 決定自体が出ない（ask の仕様）。
+- 実挙動: T001・T1571 が speed_attacker＋slayer を得る（出た
+  ターンの攻撃が可能）。T001 がタップされた T143 を攻撃して負
+  けると墓地へ行かずマナへ行き、スレイヤーで T143 が墓地へ行く
+  （combat.py の slay。敗者の置換とは別窓で解決する）。
+- テストの教訓: 付与は出たターンのみ（duration: end_of_turn）
+  なので、破壊の観測は T1571 が出たターン1のうちに行うこと。
+  相手ターン（ターン2）のバトルでは既に切れており、置換もスレ
+  イヤーも発火しない（初回テストはこの罠で失敗した）。bz は共
+  有ゾーンのため _in_zone／_defns の bz 判定は owner で絞ること
+  （第640弾と同型）。
+テスト: tests/test_vocab_pilot646.py 6 passed。
+次の番号: パイロット647 / ラウンド681 / プロト T1572。
+
+### 再変換ラウンド680（第646弾）: destroy_replaces_to_mana 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dmex08-021 鎧亜の咆哮キリュー・ジルヴェス（alias 5件を source.aliases に畳み込み: dm25-035／dmbd01-014／dmc61-059／dmx08-024／dmx22b-108。by_product で同名・同コスト／パワー／種族／文明を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot646_cards.py の FORM_CARD（T1571 の効果を実カード名に置き換えたもの。text は dmex08-021 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round680.yaml に保存し、reopen〔destroy_replaces_to_mana〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,704 → 10,705**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,592 → 1,591**（除去された行は対象1件のみ）。**destroy_replaces_to_mana は完全解消**。テスト: 第646弾本体 6 passed / cards 側は第646弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット647 / ラウンド681 / プロト T1572。次の PR 閾値（converted 10,713件）まで残り8件。
