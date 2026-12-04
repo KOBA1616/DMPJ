@@ -5,7 +5,7 @@
 (2) 同じ種別の別カードに入れ替えても成立するか（名前固有か、クリーチャー一般でよいか）を確かめる。
 統計ではなくエンジン上の再生で確かめるので、結果は決定的に再現できる。
 
-  python -m dmsim.discovery.shrink --setup tests/saga_loop_first_setup.yaml
+  python -m dmsim.eval.shrink --setup tests/saga_loop_first_setup.yaml
 """
 from __future__ import annotations
 

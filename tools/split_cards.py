@@ -3,7 +3,7 @@
     python tools/split_cards.py data/cards/converted.yaml            # → data/cards/converted/<弾>.yaml（元ファイルは残す）
     python tools/split_cards.py data/cards/converted.yaml --remove   # 分けた後に元ファイルを消す
 
-分けたファイルは dmsim.cardfiles.card_files() が読むので、load_rules・開発者モード・承認ツールはそのまま動く。
+分けたファイルは dmsim.cards.cardfiles.card_files() が読むので、load_rules・開発者モード・承認ツールはそのまま動く。
 元ファイルと分割後の両方に同じ ID があると重複エラーになるため、通常は --remove か、元を別の場所へ移す。
 """
 from __future__ import annotations

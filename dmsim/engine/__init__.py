@@ -14,7 +14,7 @@ scenario.py    局面の組み立て / verify.py・effectcheck.py 効果の検�
 fingerprint.py 局面の指紋(粒度つき)・閉路の比較 / loop.py        ループ・ロック検出 / zone_graph.py ゾーン移動グラフ / rustcore.py Rust コアとの橋渡し
 play.py        1局の最小進行・既定方策・記録と再生
 
-import してよいのは dmsim.base（S0）と dmsim.cards（S1）だけ。旧名 dmsim.state などは同じモジュールを指す別名として残してある。
+import してよいのは dmsim.base（S0）と dmsim.cards（S1）だけ。
 """
 from . import ops  # noqa: F401  op を登録する
 from .core import Engine, IllegalAnswer

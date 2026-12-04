@@ -1,5 +1,5 @@
 """「ゾーンに入った時」以外の誘発（唱える時・攻撃時・ターン開始・破壊時）で回るループの検出。
-静的なゾーン変換グラフ（dmsim.zone_graph）が候補を出し、動的な検出（dmsim.loop / loop_first / solitaire）が
+静的なゾーン変換グラフ（dmsim.engine.zone_graph）が候補を出し、動的な検出（dmsim.engine.loop / loop_first / solitaire）が
 同じ差分を再生で確かめる。架空カードは tests/trigger_loop_cards.yaml（X 始まり）。"""
 from pathlib import Path
 

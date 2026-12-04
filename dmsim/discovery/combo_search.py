@@ -1,15 +1,15 @@
 """狙った構成の探索: 部品カードを固定し、残りの枠を候補プールから埋めて、1人回しのキル率で並べる。
 
-  python -m dmsim.combo_search --fix dm22ex2-021:4 --fix dmrp03-s03:2 --slots 2 --copies 3 \\
+  python -m dmsim.discovery.combo_search --fix dm22ex2-021:4 --fix dmrp03-s03:2 --slots 2 --copies 3 \\
       --turns 4 --games 20 --workers 4 --top 10
 
 - 固定部品 (--fix ID:枚数) は常にデッキに入る。残りは候補プール（既定: 実カード全部。--pool で絞る）から
   --slots 種類を選び、1種類あたり --copies 枚入れ、足りない分は --filler で埋めて --deck-size 枚にする。
 - 組み合わせが --max-decks を超えたら seed 付きで無作為に間引く（再現できる）。
 - 1段目は少ない局数で全候補を測り、上位 --finalists だけを --finalist-games 局で測り直す（偶然の高得点を除く）。
-- 山札からの引きに頼らず「配置を固定して足りない1〜2枚を探す」なら --setup（dmsim.scenario の spec を書いた YAML）と
+- 山札からの引きに頼らず「配置を固定して足りない1〜2枚を探す」なら --setup（dmsim.engine.scenario の spec を書いた YAML）と
   --fill-zone hand を使う。固定した配置に候補を足し、その局面から --turns ターン目までのキル率を測る。
-  例: python -m dmsim.combo_search --setup tests/saga_setup.yaml --fill-zone hand --slots 1 --turns 1
+  例: python -m dmsim.discovery.combo_search --setup tests/saga_setup.yaml --fill-zone hand --slots 1 --turns 1
 - 順位づけはキル率（--turns ターン目まで）、同率ならキルの平均ターンの早い方。
 """
 from __future__ import annotations
@@ -153,7 +153,7 @@ def main(argv=None):
     ap.add_argument("--pool", help="候補プール（カードIDをカンマ区切り）。省略時は実カード全部")
     ap.add_argument("--from-cycles", type=int, default=0, metavar="N",
                     help="ゾーン変換グラフのループ候補の上位 N 組を固定部品にして、それぞれ残りを探索する（--fix は使わない）")
-    ap.add_argument("--setup", help="配置を固定する spec（YAML。dmsim.scenario の形）。指定すると山札探索ではなく配置探索になる")
+    ap.add_argument("--setup", help="配置を固定する spec（YAML。dmsim.engine.scenario の形）。指定すると山札探索ではなく配置探索になる")
     ap.add_argument("--fill-zone", default="hand", help="--setup で候補を足すゾーン")
     ap.add_argument("--slots", type=int, default=2, help="候補から選ぶカードの種類数")
     ap.add_argument("--copies", type=int, default=3, help="選んだ1種類あたりの枚数")

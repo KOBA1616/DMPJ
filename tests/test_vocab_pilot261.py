@@ -40,7 +40,7 @@ def test_use_entry_abilities_draw():
 
 def test_cast_limit_one_per_turn():
     # 相手の場に T703 がいると、呪文は1ターンに1回まで（build はメインが繰り返し聞かれる）
-    from dmsim.scenario import build
+    from dmsim.engine.scenario import build
     e = build(load_rules(), {"p0": {"hand": ["T705", "T705"], "mana": ["T010"] * 3, "deck": ["T001"] * 10},
                              "p1": {"bz": ["T703"], "deck": ["T001"] * 10},
                              "filler": "T001", "seed": 1, "deck_size": 14})

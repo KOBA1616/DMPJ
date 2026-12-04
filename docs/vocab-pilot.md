@@ -12,7 +12,7 @@ rejects 6,965件（gap 1,191種類）のうち、小さな実装で解けるも�
 | `op force_battle` | force_battle | 78 | `a`（攻撃側）／`b` の2体を共通の `_battle` でバトルさせる。`b` 省略時は `a` の先頭2体。対象は `choose` で変数に入れてから `ref` で指す |
 
 合計 121件が対象。スキーマ（`data/schema/card.schema.json`）は
-`python -m dmsim.schema > data/schema/card.schema.json` の再生成で自動追随する（変換時の語彙表にもそのまま載る）。
+`python -m dmsim.cards.schema > data/schema/card.schema.json` の再生成で自動追随する（変換時の語彙表にもそのまま載る）。
 
 注意（force_battle）: バトル相手の置換（`battle_substitute`）は攻撃時のフローでのみ判定しており、
 効果によるバトルでは未判定。実カードの置換持ちが絡むケースは今後の課題。
@@ -1666,7 +1666,7 @@ G・G・G の条件は手札数の count 式 {cmp: [{count: {zone: hand, owner: 
 - 「可能ならクリーチャーを攻撃する」（対象は任意のクリーチャー）: 新 mod `must_attack_creature: true | {first_only: true}`（defs は must_be_attacked と同じ検証）。攻撃側の特性として集約し（`chars` に `must_attack_creature` / `must_attack_creature_first`、ダイナモの伝播も対応）、`combat._attack_options` で攻撃できるクリーチャーがいればプレイヤーへの攻撃選択肢を落とす。特定の誘引（must_be_attacked）があればそちらが優先する。`first_only` は第160弾と同じく攻撃側クリーチャー単位の初回攻撃だけ（dm26sd1-m001 の「各ターン、相手のクリーチャーがはじめて攻撃するなら」と同じ読み。dm25ex4-s05 型は発生源の常在型 `{kind: static, affects: {zone: bz, owner: opp, filter: {types: [creature]}}, mod: {must_attack_creature: {first_only: true}}}` で相手クリーチャーに付与する）。検討した別案（自分のクリーチャー全員への must_be_attacked {first_only} の集団付与）は挙動は等価だが、読みが「このクリーチャーを攻撃しなければならない」に寄るため、攻撃側の制限として素直に読める新 mod を採用した。
 - proto T357（標準・モルゲン型）/ T358（タップのみ・s01型）/ T359（フィルタコスト・s02型）/ T360（条件つき・dmrp07-061型）/ T361（誘引・dmx17-s03型）/ T362（タップ誘引・dmx22a-005型）/ T363（初回強制・dm25ex4-s05型）/ T364（常時強制・対照用）。tests/test_vocab_pilot171.py 18件（parse、不正形の拒否、自己・他タップ・2回連続のリダイレクトとバトル結果、アンタップされていない時の不出現、include_cost の有無、フィルタコスト、条件の真偽、誘引・タップ誘引、初回強制の初回限定・攻撃後解除・クリーチャー単位、常時形との対照、「可能なら」不成立時のプレイヤー攻撃）。
 - 判別: 各テストは肯定・否定の対照実験で組んである（リダイレクトは untap 時の不出現、T358 は対象の有無、T360 は条件の真偽、T363 は初回後・他クリーチャー先行・常時形との対照で判別）。回帰は pilot51・159〜161・164〜170＋cards（88件）、mechanics（16件）、attacked／cross／unblocked／file_schemas（13件＋1 skip）が全通過。
-- schema.py の cost に `untap` を追加し `python -m dmsim.schema > data/schema/card.schema.json` を再生成（差分は must_attack_creature・untap・redirect の3点のみ）。
+- schema.py の cost に `untap` を追加し `python -m dmsim.cards.schema > data/schema/card.schema.json` を再生成（差分は must_attack_creature・untap・redirect の3点のみ）。
 
 ## 第172弾: recycle（リサイクル）— 墓地からの代替コスト唱え＋解決後は山札の一番下（2026-11-11）
 リサイクルは「この呪文を墓地からコストNを支払って唱えてもよい。そうして唱えた後、墓地に置くかわりに自分の山札の一番下に置く」。新形は「リサイクル [ll04]」のように文明2文字＋数字2桁で書く（[ll04]＝光マナ2枚を含むコスト6。以下 [ww04]＝水2枚、[dd04]＝闇2枚、[ff04]＝火2枚、[nn04]＝自然2枚）。
@@ -1779,7 +1779,7 @@ Jトルネードは定義語（「自分の他のジョーカーズ（・クリ�
 「〜を実行できない」「〜を出せない」は常在型の範囲付与（affects）＋mod deny のイディオムで表す。核は既存語彙で、回数制限だけ新しい deny 辞書形を追加した。
 - 基本形（常在型）: `{kind: static, affects: {zone: hand, owner: opp/any, filter: {...}}, mod: {deny: [summon, cast]}}`。`_can_play_face` が permits(summon/cast) を見るため、手札からの実行が選択肢に出ない。filter の式値は `_subject_match` が解決時に計算する（既存の前評価）。「自分の手札の枚数以下のコスト」は `cost_le: {count: {zone: hand, owner: opp}}`（owner: opp は発生源コントローラーから見た相手＝制限を受ける側の手札）。「自分のターン中、〜」は static の `if: {is_turn: you}`（`_static_cond` 既存）。S・トリガー使用禁止は affects {zone: shield}＋`deny: [s_trigger]`（宣言時の `_permits_face` が見る）。
 - 期間つき（「次の相手のターン中」）: CIP 誘発から `{op: modify, dynamic: true, duration: until_next_own_turn_start, select: {zone: hand, owner: opp, filter: {...}}, mod: {deny: [...]}}`。自分のターンに解決すれば自分の次のターン開始まで残り、間の相手ターン全体を覆う（既存の duration）。
-- 回数制限（新語彙）: deny 辞書形 `{action: summon, max_per_turn: 1, count: enter}`。`permits()` の hit() が、そのターンに `hist:<count>:<controller>` が `max_per_turn` 以上なら禁止する。`count` 省略時は action 名を履歴 kind とする（summon→hist:summon、cast→hist:cast）。「クリーチャーを１体までしか出せない」は「出す」＝バトルゾーンへの出現全般なので `count: enter` を明記する（hist:enter は召喚・効果を問わず bz 入りを数える）。select zone: any と組にすれば手札以外からの出現も同じカウンタで数える。defs 検証: max_per_turn は 1 以上の int、count は TURN_COUNT_KINDS。schema.py の perm 辞書形にも max_per_turn / count を追加し schema 再生成（`python3 -m dmsim.schema > data/schema/card.schema.json`）。defs の allow/deny 辞書形に未知キー拒否も追加（既存キーは action/other/once のみだったため安全）。
+- 回数制限（新語彙）: deny 辞書形 `{action: summon, max_per_turn: 1, count: enter}`。`permits()` の hit() が、そのターンに `hist:<count>:<controller>` が `max_per_turn` 以上なら禁止する。`count` 省略時は action 名を履歴 kind とする（summon→hist:summon、cast→hist:cast）。「クリーチャーを１体までしか出せない」は「出す」＝バトルゾーンへの出現全般なので `count: enter` を明記する（hist:enter は召喚・効果を問わず bz 入りを数える）。select zone: any と組にすれば手札以外からの出現も同じカウンタで数える。defs 検証: max_per_turn は 1 以上の int、count は TURN_COUNT_KINDS。schema.py の perm 辞書形にも max_per_turn / count を追加し schema 再生成（`python3 -m dmsim.cards.schema > data/schema/card.schema.json`）。defs の allow/deny 辞書形に未知キー拒否も追加（既存キーは action/other/once のみだったため安全）。
 - proto T418（dm25ex3-rp2tr3/dmpcd01-t01型・光以外は誰も実行できない）/ T419（dm25bd2-006型・相手は自分の手札の枚数以下のコストを実行できない＋相手の実行時に2ドロー）/ T420（dm26ex2-001型・CIPで相手パワー5000以下を全バウンス＋次の相手のターン中そのパワーを出せない）/ T421（dm26rp1-std004型・CIPで次の相手のターン中クリーチャーを1体までしか出せない）/ T422（dm26ex4-035型・自分のターン中、相手は多色ではないクリーチャーを出せない）/ T423（dmex08-128のS・トリガー禁止節だけ）。tests/test_vocab_pilot182.py 9件（parse、不正な max_per_turn の拒否、光以外不可、手札枚数 cap の境界＋実行時2ドロー、バウンス＋次ターン制限の期限切れ、1体制限＋期限切れ、自ターン限定、S・トリガー禁止と対照）＋tests/test_vocab_pilot182_cards.py 1件（rejects の7件の partial に実行制限節を足すだけで parse が通る）。
 - 判別確認: permits() の max_per_turn 分岐を無効化すると T421 試験が失敗（復元後10件全通過）。回帰は file_schemas＋mechanics＋rules＋engine 68件＋pilot160/161/164/166/178/179/180/181 70件が全通過。
 - 対象外・見込み: dmex12-s05 の超次元/超GRからの出現禁止は範囲外（hyperdimensional_zone/gr_summon）で差し戻し見込み。dm26ex2-036 の「手札または山札以外から実行できない／出ない」は発生源ゾーン条件の語彙が無く、新ギャップ play_restriction_origin_zone で差し戻し見込み。dmrp18-a12 の「召喚以外の方法で出せない」は enter_bz の deny が召喚経路も塞ぐため、新ギャップ play_restriction_non_summon_entry で差し戻し見込み。dmex08-128 は「シールドをブレイクできない」（breaks は max 合成で 0 にできない）と「4枚より多くデッキに入れられる」（デッキ構築ルールはエンジン外）の2節が書けず、新ギャップ play_restriction_break_and_deck で差し戻し見込み（S・トリガー禁止節は解けているので partial に残す）。
@@ -2984,7 +2984,7 @@ s_trigger_x の6件すべてを新規登録、差し戻しなし。新規6件（
 
 ability_copy の2件を処理: 新規1件（dm26sd1-a005 魔誕の斬将オルゲイト）＋ stale 除去1件（dm26sd1-n001）。a005 はハイパーエナジー（キーワードのみ）＋ブロッカー＋ジャストダイバー（dm22rp1-056 型の deny be_chosen/be_attacked until_next_own_turn_start）＋出た時の may バウンス＋相手ターンの相手 CIP のコピー（trigger イベント＋may＋use_triggered_ability。T749 型）。dm26sd1-n001 は原文コーパス外の ID のため raw 行が無く、ラウンド295で dm26ex4-cho005 として登録済み（aliases に n001 を含む）。reopen ability_copy で外れた2行のうち n001 は submit 対象外とし、cho005 の aliases に収まっていることを build_round305.py で照合して stale 除去とした（漏れではない）。converted 10,108 / rejects 2,227、重複0・漏れ0。ability_copy ギャップは残り0件でファミリー解消。tests/test_vocab_pilot270_cards.py（4件）＋tests/test_vocab_pilot270.py（8件）が通る。data audit 8件も通過。
 
-- **テストの罠**: カード適用テストは conftest を import しないこと（DMSIM_SKIP_CONVERTED=1 が復活して登録形カードが読めなくなる）。第267–269弾の型どおり `os.environ.pop("DMSIM_SKIP_CONVERTED", None)` を dmsim import より前に置き、`_conv_cache`＋`dmsim.scenario.build` で直接組む。プロトテストとは別プロセスで実行する。
+- **テストの罠**: カード適用テストは conftest を import しないこと（DMSIM_SKIP_CONVERTED=1 が復活して登録形カードが読めなくなる）。第267–269弾の型どおり `os.environ.pop("DMSIM_SKIP_CONVERTED", None)` を dmsim import より前に置き、`_conv_cache`＋`dmsim.engine.scenario.build` で直接組む。プロトテストとは別プロセスで実行する。
 
 ### ラウンド306（第271弾）
 

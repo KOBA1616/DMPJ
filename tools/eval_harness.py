@@ -21,7 +21,7 @@ def main(argv=None):
     ap.add_argument("--budget-mults", type=float, nargs="+", default=[1.0])
     ap.add_argument("--turns", type=int, default=4)
     ap.add_argument("--levels", nargs="+", default=["fair", "cheat"], choices=["fair", "cheat"])
-    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.opponent.PRESETS)。複数で比較")
+    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.search.opponent.PRESETS)。複数で比較")
     ap.add_argument("--opp-deck", help="相手のデッキYAML。省略時は T001×40（bz/blockers/strigger を効かせるには実デッキを指定）")
     ap.add_argument("--out")
     a = ap.parse_args(argv)

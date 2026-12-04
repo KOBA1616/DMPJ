@@ -1,4 +1,4 @@
-"""dmsim.canonical: 同名カードは最新の版を採用し、古い ID は別名として控える。"""
+"""dmsim.cards.canonical: 同名カードは最新の版を採用し、古い ID は別名として控える。"""
 from dmsim.cards import canonical as c
 
 
