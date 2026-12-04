@@ -6,6 +6,7 @@
 - データは版つきで追記（data/autofix/value_data/<combo>.jsonl、直近 MAX_ROWS 行）。日を重ねるほど増える。"""
 from __future__ import annotations
 
+from dmsim.base.jsonl import read_jsonl, write_jsonl
 import json
 from pathlib import Path
 
@@ -99,12 +100,11 @@ def append_rows(path: str, rows: list[list[float]], names: list[str]) -> list[li
     p = Path(path)
     old: list[list[float]] = []
     if p.exists():
-        head, *body = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+        head, *body = read_jsonl(p)
         if head.get("names") == names:
             old = body
     allrows = (old + rows)[-MAX_ROWS:]
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text("\n".join([json.dumps({"version": VERSION, "names": names}, ensure_ascii=False)] + [json.dumps(r) for r in allrows]) + "\n", encoding="utf-8")
+    write_jsonl(p, [{"version": VERSION, "names": names}] + allrows)
     return allrows
 
 

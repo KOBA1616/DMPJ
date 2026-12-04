@@ -83,9 +83,8 @@ def save_games(path, rows: list[dict], *, entry: str, deck_name: str = "") -> in
 
 
 def load_games(path) -> list[dict]:
-    import json
-    from pathlib import Path
-    return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    from dmsim.base.jsonl import read_jsonl
+    return read_jsonl(path)
 
 
 def replay_game(rules, game: dict, *, strict: bool = True) -> Engine:
