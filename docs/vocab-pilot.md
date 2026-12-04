@@ -10542,3 +10542,12 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド600: arithmetic_count（第566弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmex17-087 イビルアイ・アドバンテージ。提出形は tests/test_vocab_pilot566_cards.py の FORM（partial の骨格＋公式全文で全面構築）。回答は ~/workspace/DMPJ-work/answers/round600.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 2 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,624 → 10,625** / rejects **1,675 → 1,674**。**arithmetic_count は解消**。テスト: proto 側 第566弾 4 passed、cards 側は第566弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードでシールド5枚→1枚ハンデス、2枚→4枚ハンデスを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット567 / ラウンド601 / プロト T1484。次の PR 閾値（converted 10,663件）まで残り38件。
+
+## 候補精査メモ: from_hand_trigger（dmrp01-044 凶鬼33号 ブスート）— 見送り継続（障害は選択者のみと特定）
+
+過去の精査（第469弾系の記録）で「破壊を跨ぐと ref の gen が進んで name_of が引けなくなる」＋「持ち主動的の選択者が要る」の2点で対象外とされていた家族を再精査した。
+
+- 誘発条件「自分の手札からバトルゾーンに出た時」自体は when {event: move, from: hand, to: bz, subject: self} で書ける（from: mana の先例と同系）。
+- **新知見**: 破壊側の障害は回避可能だった。destroy op を跨ぐと束縛した ref は世代が進んで alive でなくなり、exists {ref: victim, zone: graveyard} のゲートが常に false になる（実測）。代わりに破壊を move {select: {ref: victim}, to: graveyard, reason: destroy, as: dead} と書いて移動後の参照を取り直せば、exists {ref: dead, zone: graveyard} のゲートも、後段の select {zone: graveyard, owner_of: dead, filter: {name: {name_of: {ref: dead}}}} も実挙動で機能することを確認した（実験 proto は検証後に除去）。
+- **残る障害**: 後段「そのクリーチャーの持ち主は、それと同じ名前のクリーチャーを1体、自身の墓地から出す」の選択主体が持ち主である点。select の chooser は you / opp / random / {var} のみで owner_of 対応がなく、move に player 引数もない。modal の player: {owner_of: ...} は持ち主指定ができるが、modal は2モード以上が必須（defs で検証）で単一処理のラッパーには流用できない。候補が1枚だけなら決定自体が出ず等価になるが、同名が墓地に2枚以上ある場合は選択者が原文と異なるため、原文厳密一致の原則により登録しない。
+- 結論: **見送りを継続**。解消には chooser / move への owner_of 対応（エンジン変更）が要る。次にこの機構が入った時点で、上記の move＋as 取り直しの形で再挑戦できる。
