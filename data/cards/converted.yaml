@@ -492615,3 +492615,105 @@ cards:
     notes: 'distinct_race_selection はセレクタ distinct_races: true（第633弾。新規語彙。distinct_costs／distinct_names
       と同じ積み上げ分岐）で変換。呪文面の公式全文は by_product（23bd6.jsonl）で確認。alias 3件はいずれも by_product
       で同名 faces を確認済み'
+- id: dmex17-031
+  faces:
+  - name: 魔光帝フェルナンドVII世
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 11
+    power: 11000
+    races:
+    - デーモン・コマンド
+    - ナイト
+    abilities:
+    - kind: static
+      affects: self
+      zone: hand
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - spell
+        cost_min: 1
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          power:
+            amount: -1000
+            count:
+              zone: graveyard
+              owner: opp
+              filter:
+                types:
+                - spell
+        duration: end_of_turn
+    keywords:
+    - double_breaker
+  - name: 魔弾デュアル・ザンジバル
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    races:
+    - ナイト
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: -2000
+      duration: end_of_turn
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: modify
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          mod:
+            power: -2000
+          duration: end_of_turn
+  mana: 1
+  text: 'フェルナンドVII世: このクリーチャーの召喚コストを、自分の墓地にある呪文１枚につき１少なくしてもよい。ただし、コストは０以下にはならない。このクリーチャーが攻撃する時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーは、自分の墓地にある呪文１枚につき
+    －1000される。W・ブレイカー / デュアル・ザンジバル: 相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを－2000する。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）'
+  source:
+    official: dmex17-031
+    review: pending
+    notes: 'cost_may_per_count は static cost mod {amount: -1, count: 墓地の呪文}＋cost_min:
+      1（第346弾・dm21-020 の確立形。同面の旧刷り dmc68-002 と同型）。攻撃誘発の modify 内の count は対象基準のため owner:
+      opp と書く（第634弾。dmc68-002 の owner: you 形は実測で効かない欠陥）。呪文面は partial のまま（ナイト・マジックは
+      dm28-016 型の if＋may）'

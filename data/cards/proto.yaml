@@ -53231,3 +53231,57 @@ cards:
     reason: put
     order: choose
   source: {official: pilot633, review: synthetic}
+
+- id: T1559
+  name: フェルナンド型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 11
+  power: 11000
+  races:
+  - デーモン・コマンド
+  - ナイト
+  mana: 1
+  keywords:
+  - double_breaker
+  text: "このクリーチャーの召喚コストを、自分の墓地にある呪文１枚につき１少なくしてもよい。ただし、コストは０以下にはならない。\nこのクリーチャーが攻撃する時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーは、自分の墓地にある呪文１枚につき －1000される。\nW・ブレイカー"
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power:
+          amount: -1000
+          count:
+            zone: graveyard
+            owner: opp
+            filter:
+              types:
+              - spell
+      duration: end_of_turn
+  source: {official: pilot634, review: synthetic}
