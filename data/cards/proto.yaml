@@ -50146,3 +50146,30 @@ cards:
       count: 1
   text: "S・トリガー\n相手のクリーチャーを１体タップする。"
   source: {official: pilot576, review: synthetic}
+- id: T1497
+  name: T1497 ボーン・スライム型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 1
+  power: 1000
+  races:
+  - リビング・デッド
+  mana: 1
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+      target: player
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+  text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーが相手プレイヤーを攻撃する時、攻撃の後、破壊する。"
+  source: {official: pilot577, review: synthetic}

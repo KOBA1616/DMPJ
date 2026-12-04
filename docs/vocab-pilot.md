@@ -10857,3 +10857,27 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド610: untap_trigger（第576弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmr02-s01 聖霊王ガガ・ラスト・ミステリカ。提出形は tests/test_vocab_pilot576_cards.py の FORM（公式データから全面構築）。回答は ~/workspace/DMPJ-work/answers/round610.yaml に保存。reopen〔untap_trigger〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,634 → 10,635** / rejects **1,665 → 1,664**。**untap_trigger は解消**。テスト: proto 側 第576弾 4 passed、cards 側は第576弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードが攻撃でタップ→次のターンのはじめのアンタップで誘発し、18枚ドロー＋S・トリガー呪文の無料詠唱＋S・トリガー付きクリーチャーの無料召喚を確認。エンジン/defs/schema の変更なし。次の番号: パイロット577 / ラウンド611 / プロト T1497。次の PR 閾値（converted 10,663件）まで残り28件。
+
+## 第577弾: destroy_self_after_attacking_player（相手プレイヤーを攻撃したあと墓地に置かれる、pure 1件）— 正本登録済みの stale（新規語彙なし）
+
+対象家族: destroy_self_after_attacking_player（pure 1件）。
+
+- dm02-046 《ねじれる者ボーン・スライム》: 「このクリーチャーは相手プレイヤーを攻撃したあと、持ち主の墓地に置かれる。」（ブロッカー付き）
+
+精査の結論: 対象は新規登録ではなく stale。canon_id(dm02-046) = **dmsd16-013** で、正本は converted に登録済み、その source.aliases に dm02-046（ほか dmc27-046 / dmc42-072 / dmx22b-139）を含む（実測）。ラウンド421の注記が言及する「dm02-046 型 stale」の実物で、rejects 行だけが残っていた。能力の形は正本の登録形そのもの: trigger {when: {event: attack_end, subject: self, target: player}, effect: [move {ref: self} to graveyard reason: put]}（第319弾の形A。「破壊する」と「持ち主の墓地に置かれる」は同じ帰結）。submit の skip 判定は converted のエントリ id との完全一致のみで alias カバーは検出しないため、本件は submit せず reopen で行を除去するのが正しい経路（ラウンド531の alias 行 stale 処理と同じ）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1497 ボーン・スライム型（闇・コスト1・パワー1000）: 正本 dmsd16-013 と同形。
+
+テスト（tests/test_vocab_pilot577.py、3件）:
+
+- parse＋骨格照合（T1497）。
+- 実挙動: プレイヤーを攻撃すると攻撃の後に墓地に置かれる。
+- 対照: クリーチャー（T667、パワー500）を攻撃してバトルに勝った場合は置かれない（target: player の限定）。
+
+結果: **3 passed**。
+
+### 再変換ラウンド611: destroy_self_after_attacking_player（第577弾）— 結果（stale クリーンアップ1件・家族解消）
+
+stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライム。新規登録は行わない（対象は正本 dmsd16-013 の同名別刷りで、正本が登録済み・source.aliases に dm02-046 を含むことを実測。submit は alias カバーを検出しないため submit せず、reopen〔destroy_self_after_attacking_player〕で rejects 行を除去。出力は対象1件ちょうど＝巻き込みなし）。alias 畳み込み0件・差し戻し0件・新規登録0件。照合: converted **10,635 → 10,635**（不変）/ rejects **1,664 → 1,663**。**destroy_self_after_attacking_player は解消**（家族の唯一の行が正本カバー済みだった）。センサス（rejects 1,663件）: pure 1,517件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第577弾 3 passed、cards 側は第577弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards では正本の登録形・dm02-046 のカバレッジ（canon_id・aliases・独立エントリと rejects 行の不在）・実カードの挙動（プレイヤー攻撃後に墓地へ）を固定。エンジン/defs/schema の変更なし。次の番号: パイロット578 / ラウンド612 / プロト T1498。次の PR 閾値（converted 10,663件）まで残り28件。
