@@ -11092,6 +11092,6 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 
 結果: **6 passed**。
 
-### 再変換ラウンド618: own_creature_highest_power_condition（第584弾）— 結果
+### 再変換ラウンド618: own_creature_highest_power_condition（第584弾）— 結果（新規登録1件・家族解消）
 
-（ラウンド実施後に追記）
+新規登録1件: dm23ex3-049 聖域の終斗 ベルセルク。提出形は tests/test_vocab_pilot584_cards.py の FORM（partial の骨格＋turn_end 誘発1件。text は submit の merge で partial の原文が正として残り、登録形では改行が単一 \n に正規化された）。回答は ~/workspace/DMPJ-work/answers/round618.yaml に保存し、reopen〔own_creature_highest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,641 → 10,642**（`^-` 行数で実測）/ rejects **1,657 → 1,656**（除去された行は対象1行のみ）。**own_creature_highest_power_condition は解消**。センサス（rejects 1,656件）: pure 1,510件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第584弾 6 passed、cards 側は第584弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。関連回帰（第582・583・574弾 proto）19 passed。エンジン/defs/schema の変更なし。次の番号: パイロット585 / ラウンド619 / プロト T1505。次の PR 閾値（converted 10,663件）まで残り21件。申し送り: 手札が空のターンでは pass のみの決定が提示されず最初の決定がターン終わりの諮問になる（テストの停止条件は charge の回数でなく諮問の解決で取る）。flip_down の選択候補には既に裏向きのカードも出るため、複数回裏向き化するテストでは表向きのカードを選ぶこと。

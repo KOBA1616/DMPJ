@@ -489361,3 +489361,83 @@ cards:
   source:
     official: dm26rp1-021
     review: pending
+- id: dm23ex3-049
+  name: 聖域の終斗 ベルセルク
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 8000
+  races:
+  - オラクル・セレス
+  - ガイア・コマンド
+  mana: 1
+  text: 'ガードマン（このクリーチャーをタップして、相手クリーチャーの攻撃先を、自分の他のクリーチャーからこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分のマナゾーンに裏向きのカードが２枚以上なければ、このクリーチャーは攻撃できない。
+
+    各ターンの終わりに、すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ、自分のマナゾーンのカードを１枚、裏向きにしてもよい。（マナゾーンにある裏向きのカードは、マナの数字が１の無色カードとして扱う。その持ち主はそれをいつでも見てもよい）'
+  keywords:
+  - guardman
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      not:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              face_down: true
+        - '>='
+        - 2
+    mod:
+      deny:
+      - attack_creature
+      - attack_player
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      all:
+      - cmp:
+        - &id332
+          max_power:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - max_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      - cmp:
+        - count:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_ge: *id332
+        - ==
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  source:
+    official: dm23ex3-049
+    review: pending
