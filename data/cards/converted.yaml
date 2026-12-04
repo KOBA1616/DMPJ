@@ -488312,3 +488312,72 @@ cards:
     aliases:
     - dm24rp2-025
     - promoy23-032
+- id: dm27-013
+  name: 機械提督デリンダー
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 2
+  power: 3000
+  mana: 1
+  races:
+  - グレートメカオー
+  - キカイヒーロー
+  keywords:
+  - blocker
+  - cannot_attack_player
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    ブロッカー
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    O・ドライブ-闇x１と火x１と自然x１(このクリーチャーを召喚する時、自分のマナゾーンでさらに闇１枚と火１枚と自然１枚をタップしてもよい。そうした場合、次の能力を得る)
+
+    このクリーチャーをバトルゾーンに出した時、相手の手札のほうが自分より多い場合、同じ枚数になるようにカードを引いてもよい。'
+  o_drive:
+    civs:
+      darkness: 1
+      fire: 1
+      nature: 1
+  source:
+    official: dm27-013
+    review: pending
+    notes: O・ドライブで得る能力は odrive 印の出た時誘発で、条件は op if の cmp、「同じ枚数になるまで引いてもよい」は差分式ドロー＋op
+      may で表現した（第568弾）
+    aliases:
+    - dm27-013cc
+  abilities:
+  - kind: trigger
+    odrive: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: hand
+            owner: opp
+        - '>'
+        - count:
+            zone: hand
+            owner: you
+      then:
+      - op: may
+        body:
+        - op: draw
+          count:
+            sum:
+            - count:
+                zone: hand
+                owner: opp
+            - mul:
+              - -1
+              - count:
+                  zone: hand
+                  owner: you

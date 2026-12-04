@@ -49586,3 +49586,58 @@ cards:
   mana: 1
   text: ''
   source: {official: pilot567, review: synthetic}
+- id: T1486
+  name: T1486 デリンダー型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 2
+  power: 3000
+  races:
+  - グレートメカオー
+  - キカイヒーロー
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  o_drive:
+    civs:
+      darkness: 1
+      fire: 1
+      nature: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。\nブロッカー\nこのクリーチャーは、相手プレイヤーを攻撃できない。\nO・ドライブ-闇x１と火x１と自然x１(このクリーチャーを召喚する時、自分のマナゾーンでさらに闇１枚と火１枚と自然１枚をタップしてもよい。そうした場合、次の能力を得る)\nこのクリーチャーをバトルゾーンに出した時、相手の手札のほうが自分より多い場合、同じ枚数になるようにカードを引いてもよい。"
+  abilities:
+  - kind: trigger
+    odrive: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: hand
+            owner: opp
+        - '>'
+        - count:
+            zone: hand
+            owner: you
+      then:
+      - op: may
+        body:
+        - op: draw
+          count:
+            sum:
+            - count:
+                zone: hand
+                owner: opp
+            - mul:
+              - -1
+              - count:
+                  zone: hand
+                  owner: you
+  source: {official: pilot568, review: synthetic}

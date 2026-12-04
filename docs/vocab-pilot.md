@@ -10582,3 +10582,33 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド601: summon_from_mana_once（第567弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm24ex3-037 ルナコバルト アサギ。提出形は tests/test_vocab_pilot567_cards.py の FORM（partial の骨格に常在型の許可を追加して全面構築）。回答は ~/workspace/DMPJ-work/answers/round601.yaml に保存し、reopen〔summon_from_mana_once〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm24rp2-025 / promoy23-032 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,625 → 10,626** / rejects **1,674 → 1,673**。**summon_from_mana_once は解消**。テスト: proto 側 第567弾 5 passed＋関連回帰（第510弾）9 passed ＝ 14 passed、cards 側は第567弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの出た時（2枚見て1枚マナ・1枚手札）と、マナゾーンの実カード超化獣（dm24rp2-049 森翠月 ダイダイ）の召喚を確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット568 / ラウンド602 / プロト T1486。次の PR 閾値（converted 10,663件）まで残り37件。
+
+## 第568弾: draw_until_hand_equal（相手と同じ枚数になるまで引いてもよい、pure 1件）— 差分式ドロー＋odrive 印の確立形によるドリフト解消
+
+対象家族: draw_until_hand_equal（pure 1件）。
+
+- dm27-013 《機械提督デリンダー》: クリーチャー（光/水・コスト2・パワー3000・グレートメカオー/キカイヒーロー）。ブロッカー＋相手プレイヤーを攻撃できない＋O・ドライブ-闇x1と火x1と自然x1で得る能力「このクリーチャーをバトルゾーンに出した時、相手の手札のほうが自分より多い場合、同じ枚数になるようにカードを引いてもよい」（partial は o_drive 宣言・キーワードまで構築済みで、未解決は得る能力のみ。partial の注記は「差分を表す式が無いため条項ごと unsupported」）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。partial の注記の障害は第559・598弾で解消済みだった:
+
+- 「同じ枚数になるように引く」は差分式 {sum: [{count: {zone: hand, owner: opp}}, {mul: [-1, {count: {zone: hand, owner: you}}]}]} のドロー（第598弾バラモンの登録形）。バラモンとの差は「引いてもよい」の任意性だけで、op if の then に op may を挟む。
+- 条件「相手の手札のほうが自分より多い場合」は op if の cmp（第598弾と同形）。
+- 得る能力は odrive: true 印の出た時誘発（第47弾の確立形）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1486 デリンダー型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot568.py、5件）:
+
+- parse＋骨格照合（T1486）。
+- O・ドライブを払い、相手の手札4枚 > 自分0枚なら、may を受けて4枚引いて同数になる。
+- O・ドライブを払っても may を断れば引かない。
+- O・ドライブを払わなければ能力自体が無く引かない。
+- 相手の手札が自分以下なら引かない（may の諮問自体が出ない）。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド602: draw_until_hand_equal（第568弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm27-013 機械提督デリンダー。提出形は tests/test_vocab_pilot568_cards.py の FORM（partial の骨格に odrive 誘発を追加して全面構築）。回答は ~/workspace/DMPJ-work/answers/round602.yaml に保存し、reopen〔draw_until_hand_equal〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm27-013cc は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,626 → 10,627** / rejects **1,673 → 1,672**。**draw_until_hand_equal は解消**。テスト: proto 側 第568弾 5 passed＋関連回帰（第47弾・第564弾）9 passed ＝ 14 passed、cards 側は第568弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードで O・ドライブを払って相手の手札4枚に合わせて4枚引くこと、払わなければ引かないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット569 / ラウンド603 / プロト T1487。次の PR 閾値（converted 10,663件）まで残り36件。
