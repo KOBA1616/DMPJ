@@ -492998,3 +492998,43 @@ cards:
     aliases:
     - dmpcd02-b01
     - dmrp22-tr7
+- id: dm24-104
+  name: 脈動の化身
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 4000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  text: このクリーチャーが水または闇のクリーチャーを攻撃する時、このターン、このクリーチャーのパワーは+3000され、ターンの終わりにアンタップされる。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      target:
+        owner: opp
+        filter:
+          civs:
+          - water
+          - darkness
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 3000
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: untap
+        select:
+          ref: self
+  source:
+    official: dm24-104
+    review: pending

@@ -12947,3 +12947,16 @@ tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
 
 新規登録1件: dm24ex4-013 聖鎧亜キング・アルカディアスP'S（alias 2件 dmpcd02-b01 / dmrp22-tr7 を畳み込み。by_product で同名の別刷りを確認済みで、converted・rejects・real*・proto のいずれにも未登録。26-s003 は同名の非P'S版で別カードのため alias にしない）。提出形は tests/test_vocab_pilot637_cards.py の FORM_013（T1562 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round671.yaml に保存し、reopen〔ability_history_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,695 → 10,696**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,601 → 1,600**（除去された行は対象1件のみ）。**ability_history_condition は完全解消**。センサス（rejects 1,600件）: pure 1,454件 / multi 128件 / 空 gaps 18件。テスト: 第637弾本体 3 passed、cards 側は第637弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット638 / ラウンド672 / プロト T1563。次の PR 閾値（converted 10,713件）まで残り17件。
 - 注意: 回答ファイルで aliases を最上位に書くと submit が最上位のまま登録し、test_data_audit（最上位の欄は監査の BASIC_FIELDS／_STRUCT_FIELDS に入っていること）が `aliases` で落ちる。aliases は source 内に書くのが確立形（第635・636弾の回答参照）。本弾では登録後に converted.yaml から最上位の aliases を除去し、回答ファイルと cards テストの FORM も source 内 aliases 形に修正して復旧した。
+
+## 第638弾: attack_target_condition（「このクリーチャーが水または闇のクリーチャーを攻撃する時」、pure 1件）— 新規語彙なし（確立形の組み合わせ）
+
+対象: dm24-104《脈動の化身》（自然・コスト5・パワー4000・ミステリー・トーテム）。partial は abilities を持たない。by_product（24.jsonl）で同名の別刷りは無く、alias なし。
+- 攻撃誘発そのものは確立形（dm12-046。when {event: attack, subject: self}）。攻撃イベントのレコードは {"ev": "attack", "subject": 攻撃者, "target": 攻撃先, "controller": 攻撃者}（combat.py）。when の target には _match_when の target 分岐が適用され、辞書形は _ref_match→_subject_match で owner＋filter を照合する（events.py）。target が "player" の時は辞書形とは一致しないため、プレイヤーへの攻撃では誘発しない。
+- 文明の照合は filter {civs: [water, darkness]}（set の積による OR 判定。selectors.py）。多色（光/水など）も水を含むため一致する。
+- パワー＋3000 は modify {power: 3000} duration: end_of_turn の確立形。「ターンの終わりにアンタップされる」は op: delayed_trigger {when: {event: turn_end}, effect: [op: untap {select: {ref: self}}]}。delayed_trigger の既定は once＋end_of_turn（ops.py）。
+- T1563 脈動の化身型。試験用カードは T1023（闇/火・コスト4・パワー4000・能力なし＝闇の攻撃先役。T1563 の素パワー 4000 と同値のため、+3000 が無いと相討ち、あれば勝つ）、T1139（自然・コスト5・パワー6000・能力なし＝非対象の攻撃先役。対照は T1563 が 4000 で負けて破壊されることで取る）。攻撃先にするには相手クリーチャーがタップしている必要があるため、相手ターン1・2で相手クリーチャーにプレイヤーを攻撃させてタップさせる（setup にタップ配置は無い）。
+- 実挙動: 自ターン2の T1023 への攻撃では誘発してパワー 7000 になり T1023 を破壊して生き残り、ターン終了時に delayed_trigger でアンタップされる（相手ターン2の最初の決定時点でアンタップ済みを確認。通常のアンタップは自ターン開始時のため、相手ターン内の決定で止めるのが筋）。自ターン3の T1139 への攻撃では誘発せず 4000 対 6000 で T1563 が破壊される。
+
+### 再変換ラウンド672（第638弾）: attack_target_condition 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24-104 脈動の化身（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot638_cards.py の FORM_104（T1563 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round672.yaml に保存し、reopen〔attack_target_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,696 → 10,697**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,600 → 1,599**（除去された行は対象1件のみ）。**attack_target_condition は完全解消**。センサス（rejects 1,599件）: pure 1,453件 / multi 128件 / 空 gaps 18件。テスト: 第638弾本体 3 passed、cards 側は第638弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット639 / ラウンド673 / プロト T1564。次の PR 閾値（converted 10,713件）まで残り16件。

@@ -53533,3 +53533,42 @@ cards:
       to: graveyard
       reason: put
   source: {official: pilot637, review: synthetic}
+
+- id: T1563
+  name: 脈動の化身型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 4000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  text: "このクリーチャーが水または闇のクリーチャーを攻撃する時、このターン、このクリーチャーのパワーは+3000され、ターンの終わりにアンタップされる。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      target:
+        owner: opp
+        filter:
+          civs:
+          - water
+          - darkness
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 3000
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: untap
+        select:
+          ref: self
+  source: {official: pilot638, review: synthetic}
