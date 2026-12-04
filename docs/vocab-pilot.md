@@ -10669,3 +10669,32 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド604: each_player_mana_put（第570弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm24bd5-040 Disミン。提出形は tests/test_vocab_pilot570_cards.py の FORM（partial の骨格に CIP 誘発を全面構築）。回答は ~/workspace/DMPJ-work/answers/round604.yaml に保存し、reopen〔each_player_mana_put〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm23bd5-008 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,628 → 10,629** / rejects **1,671 → 1,670**。**each_player_mana_put は解消**。テスト: proto 側 第570弾 5 passed、cards 側は第570弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードで両者が置くと自分2枚・相手1枚がタップしてマナに置かれること、相手が断ると追加分が出ないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット571 / ラウンド605 / プロト T1489。次の PR 閾値（converted 10,663件）まで残り34件。
+
+## 第571弾: smallest_cost_all_destroy（タマシードから進化していれば、相手は自身のコストが一番小さいクリーチャーとタマシードをすべて破壊する、pure 1件）— under_of exists＋extremal min_cost の確立形によるドリフト解消
+
+対象家族: smallest_cost_all_destroy（pure 1件）。
+
+- dmrp21-005 《センメツ邪鬼 ＜ソルフェニ.鬼＞》: スター進化クリーチャー（火・コスト4・パワー6000・フェニックス/鬼レクスターズ）。W・ブレイカー＋出た時「タマシードから進化していれば、相手は自身のコストが一番小さい、クリーチャーとタマシードをすべて破壊する」＋攻撃時／離脱時の手札交換（partial は手札交換の2誘発まで構築済みで、未解決は CIP の条件と破壊のみ）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）:
+
+- 「タマシードから進化していれば」は op if の cond {exists: {under_of: self, filter: {types: [tamaseed]}}}（dm25sd2-007・dm23ex2-099 の登録先例）。
+- 「コストが一番小さい〜をすべて破壊する」は destroy {select: {zone: bz, owner: opp, filter: {types: [creature, tamaseed]}, extremal: min_cost, count: all}}。extremal（第508弾）は候補を端値のものだけに絞り同点はすべて残すため、最小コストのクリーチャーとタマシードがまとめて対象になる。原文は相手が自身のを破壊するが、対象は全数で選択が入らないため owner: opp の destroy で等価。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1489 ソルフェニ型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot571.py、5件）:
+
+- parse＋骨格照合（T1489）。
+- タマシード（T1055）から進化: 相手の最小コスト2のクリーチャー T001 とタマシード T811 が破壊され、コスト3の T633・コスト7の T142 は残る。
+- 対照: クリーチャー（T941）から進化では何も破壊されない。
+- 攻撃時: 手札を1枚捨てて2枚引く（手札 2→3）。
+- 離脱時: 相手の T142 に攻撃させてタップさせ、返しに攻撃してバトルに負けると、攻撃時分と合わせて手札交換が2回働く。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド605: smallest_cost_all_destroy（第571弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp21-005 センメツ邪鬼 ＜ソルフェニ.鬼＞。提出形は tests/test_vocab_pilot571_cards.py の FORM（partial の骨格＝手札交換の2誘発に CIP 誘発を加えて全面構築）。回答は ~/workspace/DMPJ-work/answers/round605.yaml に保存し、reopen〔smallest_cost_all_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（dmrp21-10a は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,629 → 10,630** / rejects **1,670 → 1,669**。**smallest_cost_all_destroy は解消**。テスト: proto 側 第571弾 5 passed、cards 側は第571弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードをタマシード（T1055）から進化させると相手の最小コストのクリーチャーとタマシードが破壊されること、クリーチャー（T941）から進化では破壊されないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット572 / ラウンド606 / プロト T1490。次の PR 閾値（converted 10,663件）まで残り33件。
