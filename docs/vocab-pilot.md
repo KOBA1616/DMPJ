@@ -12467,3 +12467,52 @@ converted 10,682→10,683 / rejects 1,614→1,613。
 tests/test_vocab_pilot624_cards.py 5 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット625 / ラウンド659 / プロト T1550。
+
+## 第625弾: free_cast_trigger（自分の火のクリーチャーの2回目以降の攻撃で手札から無料で唱える、pure 1件）— 新規語彙なし
+
+対象は pure 1件すべて: dmrp12-055《轟怒プレスユー》（火 / コスト2呪文）。
+公式文（by_product rp12.jsonl）に一致。「自分の火のクリーチャーが攻撃する時、
+それがそのターンはじめての攻撃でなければ、この呪文をコストを支払わずに唱えてもよい。
+相手のパワー4000以下のクリーチャーを１体破壊する。」
+partial は text が「攻撃する時、唱えてもよい」の退化値で、unsupported は
+free_cast_trigger 1件だけ。alias なし（canon_id(dmrp12-055) = dmrp12-055、
+aliases_for = []）。real.yaml / real_vocab.yaml / real_zone.yaml /
+real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+確立形（新規語彙なし、すべて既存部品）:
+- 手札ゾーン誘発は zone: hand（第515弾。楽楽楽の play_free 型が先例）。
+- 攻撃誘発の subject フィルタは {owner: you, filter: {types: [creature],
+  civs: [fire]}}（第515弾 C・T・7 型と同型）。
+- 「そのターンはじめての攻撃でなければ」は if {cmp: [{turn_count: {kind: attack}},
+  ">", 1]}。turn_count {kind: attack} は現在の攻撃を含んで数える（第589弾の確立。
+  apply_batch が _record_history を _collect_triggers より先に呼ぶため、
+  誘発の if 評価時点で当該攻撃は数え済み）。1回目の攻撃では 1、2回目以降は 2 以上。
+- 無料で唱えるのは may [play_free {select: {ref: self, count: 1}}]（第515弾）。
+- 本体の破壊は op: destroy＋power_le: 4000（dm22-051 デコピン・クラッシュの
+  登録先例と同文）。
+- T1550 プレスユー型: dmrp12-055 と同形。踏み台は T005（火・スピードアタッカー）
+  と T001（パワー2000の破壊対象）、T142（火でない攻撃役。対照用）。
+
+テスト: tests/test_vocab_pilot625.py 6 passed（parse 照合＋JSONスキーマ照合＋
+実挙動4: 2回目の攻撃で誘発し無料で唱えて破壊／1回目の攻撃では誘発なし／
+2回目が火でなければ誘発なし／may を断れば唱えない）。
+次の番号: パイロット626 / ラウンド660 / プロト T1551（ラウンド659の結果は下記）。
+
+### 再変換ラウンド659（第625弾）: free_cast_trigger 1件
+
+新規登録1件:
+- dmrp12-055《轟怒プレスユー》: 手札ゾーン誘発 zone: hand＋attack 誘発の
+  火フィルタ（第515弾型）＋if {turn_count {kind: attack} > 1}＋
+  may [play_free {ref: self}]。本体は destroy＋power_le: 4000
+  （dm22-051 と同文）。partial の text は退化値だったため公式全文で補完。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は free_cast_trigger で dmrp12-055 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,683→10,684 / rejects 1,613→1,612。
+センサス（rejects 1,612件）: pure 1,466件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot625.py 6 passed /
+tests/test_vocab_pilot625_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット626 / ラウンド660 / プロト T1551。

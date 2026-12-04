@@ -52843,3 +52843,43 @@ cards:
           count: 1
   keywords: [cannot_attack_player]
   source: {official: pilot624, review: synthetic}
+- id: T1550
+  name: T1550 プレスユー型
+  types: [spell]
+  civs: [fire]
+  cost: 2
+  mana: 1
+  text: "自分の火のクリーチャーが攻撃する時、それがそのターンはじめての攻撃でなければ、この呪文をコストを支払わずに唱えてもよい。\n相手のパワー4000以下のクリーチャーを１体破壊する。"
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+          civs: [fire]
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+      - ">"
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+        power_le: 4000
+      count: 1
+  source: {official: pilot625, review: synthetic}

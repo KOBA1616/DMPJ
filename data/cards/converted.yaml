@@ -492087,3 +492087,55 @@ cards:
     review: pending
     notes: '第624弾で再変換。新規語彙なし。ターン頭ドローは when turn_draw（第219弾）、引いたプレイヤーは player: you
       / opp で分ける（event.player の参照は無い）。手札→マナは op: mana_put（dm24ex2-082 と同形）。'
+- id: dmrp12-055
+  name: 轟怒プレスユー
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: '自分の火のクリーチャーが攻撃する時、それがそのターンはじめての攻撃でなければ、この呪文をコストを支払わずに唱えてもよい。
+
+    相手のパワー4000以下のクリーチャーを１体破壊する。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+      - '>'
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        power_le: 4000
+      count: 1
+  source:
+    official: dmrp12-055
+    review: pending
+    notes: '手札ゾーン誘発 zone: hand＋attack 誘発の火フィルタ（第515弾型）。「そのターンはじめての攻撃でなければ」は turn_count
+      {kind: attack} > 1（現在の攻撃を含む数え。第589弾）。無料で唱えるのは may [play_free {ref: self}]。本体の破壊は
+      dm22-051 と同文'
