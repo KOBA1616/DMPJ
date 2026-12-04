@@ -18,3 +18,15 @@ def test_plan_finds_free_put_chain_for_jashin(rules):
     assert p.turn is not None and p.turn <= 5
     assert any(o["kind"] == "chain" for o in p.chosen.values())   # 踏み倒しの鎖が選ばれる
     assert p.milestones()[-1]["turn"] == p.turn
+
+
+def test_jashin_plan_reaches_in_4_turns_with_spell_and_graveyard_rush(rules):
+    """呪文でアビスベルを3Tに出し、4Tに墓地から軽減コストで3体(アビスラッシュ)、攻撃時の踏み倒しで残りが4Tに揃う(到達上限測定スレッドのエンジン手順と同じ)。"""
+    import json
+    d = json.load(open("data/loops/entry/jashin_abyss.json", encoding="utf-8"))
+    deck = sorted({x["match"]["name"] for x in d["minimal"]} | {"dm26sd1-m004", "dm25ex3-044", "dm25sd1-010"})
+    if any(c not in rules.cards for c in deck):
+        import pytest
+        pytest.skip("変換済みカードがテスト環境(DMSIM_SKIP_CONVERTED)に無い")
+    p = B.plan(rules, B.Goal.from_minimal(d["minimal"]), deck)
+    assert p.turn == 4
