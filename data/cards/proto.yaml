@@ -48893,3 +48893,46 @@ cards:
     - op: extra_turn
   text: "EXライフ／スピードアタッカー／ジャストダイバー／T・ブレイカー。このクリーチャーが攻撃する時、自分の山札の上から５枚を見て、その中から２枚まで手札に加える。残りを好きな順序で山札の下に置く。その後、パワー6000以下のクリーチャーをすべて破壊してもよい。自分のターンの終わりに、このターン、クリーチャーが４体以上破壊されていれば、このターンの後に自分のターンを追加する。"
   source: {official: pilot556, review: synthetic}
+- id: T1467
+  name: T1467 ヘルマー公型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - サイバー・ウイルス
+  - ナイト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - spell
+          count: any
+        reveal: true
+        as: shown
+      - op: may
+        body:
+        - op: draw
+          count:
+            var: shown
+      - op: opp_may
+        body:
+        - op: draw
+          count:
+            var: shown
+  text: "このクリーチャーをバトルゾーンに出した時、自分の手札から好きな枚数の呪文を見せてもよい。見せた呪文１枚につきカードを１枚、各プレイヤーは引いてもよい。"
+  source: {official: pilot557, review: synthetic}

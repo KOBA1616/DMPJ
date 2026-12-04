@@ -484382,7 +484382,6 @@ cards:
     aliases:
     - dm23rp1-2s
     - dm23rp1-or2
-
 - id: dmex15-b024
   name: 「殺した人間の名くらい、おぼえているよ!!」
   types:
@@ -484520,7 +484519,6 @@ cards:
   source:
     official: dmrp21-032
     review: pending
-
 - id: dm26rp3-051
   name: 邪鬼 コオニ-4
   types:
@@ -484647,7 +484645,6 @@ cards:
     review: pending
     aliases:
     - dm22ex2-011
-
 - id: dm39-022
   name: 滅炎の精霊イロハス
   types:
@@ -484749,7 +484746,6 @@ cards:
   source:
     official: dm36-s08
     review: pending
-
 - id: dm26ex3-041
   name: DG-パルテノン ～龍の創り出される地～
   types:
@@ -484757,7 +484753,11 @@ cards:
   civs: []
   cost: 2
   mana: 1
-  text: "このDGフィールドが出た時、カードを１枚引く。\nプレイヤーは、各ターン、クリーチャーを３体までしか出せない。\nプレイヤーは、各ターン、呪文を３回までしか唱えられない。"
+  text: 'このDGフィールドが出た時、カードを１枚引く。
+
+    プレイヤーは、各ターン、クリーチャーを３体までしか出せない。
+
+    プレイヤーは、各ターン、呪文を３回までしか唱えられない。'
   abilities:
   - kind: trigger
     when:
@@ -484791,7 +484791,7 @@ cards:
   - zero
   cost: 6
   mana: 1
-  text: "自分のターンの終わりに、自分の山札の上から１枚目を表向きにし、手札に加える。その後、そのカードよりコストが小さいクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。出さなければ、自分のシールドを１つ墓地に置く。"
+  text: 自分のターンの終わりに、自分の山札の上から１枚目を表向きにし、手札に加える。その後、そのカードよりコストが小さいクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。出さなければ、自分のシールドを１つ墓地に置く。
   abilities:
   - kind: trigger
     when:
@@ -484848,7 +484848,6 @@ cards:
   source:
     official: dmrp02-002
     review: pending
-
 - id: dm22bd2-004
   name: その子供、可憐につき
   types:
@@ -484962,7 +484961,6 @@ cards:
     aliases:
     - dmbd03-003
     - promoy16-053
-
 - id: dm25ex3-005
   name: ウルの天宝
   types:
@@ -485138,7 +485136,6 @@ cards:
   source:
     official: dm26ex2-034
     review: pending
-
 - id: dm22bd2-003
   name: エヴォ・ルピア
   types:
@@ -485192,7 +485189,6 @@ cards:
     - dmbd15-008
     - dmrp19-a17
     - dmrp19-b17
-
 - id: dm25ex2-009
   name: ドンドド・ドラ息子
   types:
@@ -485263,7 +485259,6 @@ cards:
     aliases:
     - dmex02-036
     - dmex08-084
-
 - id: dm24ex4-020
   name: 守護地龍 ザノウハウ
   types:
@@ -485365,7 +485360,6 @@ cards:
     aliases:
     - dm24ex4-chosec007
     - dm24ex4-sec007
-
 - id: dm24ex3-tf01
   name: ジャッジCREWニー
   types:
@@ -485426,7 +485420,6 @@ cards:
   source:
     official: dm25-003
     review: pending
-
 - id: dmr16s-s02
   name: 龍素記号 Sb リュウイーソウ(DMR16真 S2/S2)
   types:
@@ -485550,7 +485543,6 @@ cards:
     - dm23rp2x-04b
     - dm23rp2x-s02
     - dm23rp2x-s02x
-
 - id: dm26sd1-p001
   name: 天風のゲイル・ヴェスパー
   types:
@@ -485715,7 +485707,6 @@ cards:
   source:
     official: dm26rp3-006
     review: pending
-
 - id: dm26sd1-l001
   name: 「勝利」の頂カイザー「刃鬼」
   types:
@@ -485881,7 +485872,6 @@ cards:
     - dm23rp2x-or02
     - dm23rp2x-or2
     - dm26sd1-m003sec
-
 - id: dm25-031
   name: 霊王機ブルファリオン
   types:
@@ -485959,7 +485949,6 @@ cards:
   source:
     official: dm25-041
     review: pending
-
 - id: dm23ex1-008
   name: 反逆龍 5000typeR / 無法頂上会談
   mana: 1
@@ -486238,7 +486227,6 @@ cards:
     review: pending
     aliases:
     - dm25ex2-chog11
-
 - id: dm23bd5-013
   name: 龍装の調べ 初不 / ホーリー・スパーク
   mana: 1
@@ -486370,7 +486358,6 @@ cards:
     review: pending
     aliases:
     - dm23rp4-040
-
 - id: dmrp04m-048
   name: 蓄積された魔力の渦
   types:
@@ -486408,7 +486395,6 @@ cards:
   source:
     official: dmrp04m-048
     review: pending
-
 - id: dm23bd4-016
   name: リュウセイ・天下五剣カイザー
   types:
@@ -486462,7 +486448,6 @@ cards:
     aliases:
     - dmbd09-004
     - dmex09-s03
-
 - id: dm22rp2x-030
   name: 星姫械 デネビア
   types:
@@ -486513,7 +486498,6 @@ cards:
     review: pending
     aliases:
     - dm22rp2-030
-
 - id: dmrp06-007
   name: 龍装車 マグマジゴク/地獄スクラッパー
   faces:
@@ -486589,7 +486573,6 @@ cards:
   source:
     official: dmrp06-007
     review: pending
-
 - id: dm25-028
   name: 幻獣妖精ユキゴン
   types:
@@ -486622,7 +486605,6 @@ cards:
   source:
     official: dm25-028
     review: pending
-
 - id: dmsd20-007
   name: オヴ・シディア ＜サザン.Star＞
   types:
@@ -486730,7 +486712,6 @@ cards:
     review: pending
     notes: '第545弾。partial の unsupported（相手の手札プレイ制限）は公式全文に無い誤記録だった。実条項は B・A・D 変種の任意軽減で、式
       min の二値化と opt_reduce.then: attack_destroy（いずれも第545弾で追加）で表現。'
-
 - id: dmr01-025
   name: 催眠鎌カマン・カマーン
   types:
@@ -486787,7 +486768,6 @@ cards:
     notes: 第546弾。conditional_require_attack は対象指定の遅延付与として確立形（観測型 trigger＋choose＋modify
       の require attack、duration は until_next_opp_turn_end）で表現。ハンティングはキーワード hunting
       の確立形。
-
 - id: dm26ex4-cho018
   name: 戦国接続 ギャラクテスト・シデンシーザー
   types:
@@ -486899,7 +486879,6 @@ cards:
     aliases:
     - dm26ex3-sec003
     - dm26ex3-sec003cho
-
 - id: dm26rp3-s003
   name: Dr.富士山ッピング(DM26RP3 S3/S11)
   types:
@@ -487025,7 +487004,6 @@ cards:
       once_per_turn＋use_cip。'
     aliases:
     - dm26rp3-sec004
-
 - id: dm37-019
   name: 海王聖霊ウナ・アラーナ
   types:
@@ -487053,7 +487031,6 @@ cards:
     review: pending
     notes: '第549弾。double_freeze は freeze の2体版キーワードとして keywords.yaml に新設（choose の count:
       2, up_to: true）。tap_entry は partial に無かった分を原文どおり追加。'
-
 - id: dmr09-v01
   name: 神人類 ヨミ
   types:
@@ -487108,7 +487085,6 @@ cards:
       の move/reason: break 形でなく第146弾の event: break 統一形に差し替えた（move 形はブレイク諮問が拾わない）。'
     aliases:
     - dmart13-001
-
 - id: dm37-045
   name: ヤミノドーベル
   types:
@@ -487173,7 +487149,6 @@ cards:
     notes: '第551弾。leave_trigger は when {event: move, from: bz} の既存処理（bz 内移動は除外）で表し、相手クリーチャーは
       subject {owner: opp}、自分のターンは if {is_turn: you}。効果は第548弾の choose look＋filter/count:
       any の確立形で残りの行き先を墓地にした。'
-
 - id: dm23ex2-038
   name: 魔神頂上 ”密愛流”9th / 「パーフェクト！パーフェクト!!」
   faces:
@@ -487289,7 +487264,6 @@ cards:
   source:
     official: dm23ex2-038
     review: pending
-
 - id: dm12-010
   name: ギガブランド
   types:
@@ -487328,7 +487302,6 @@ cards:
   source:
     official: dm12-010
     review: pending
-
 - id: dm25rp3-020
   name: 黒魔誕ダーク・ジオス
   types:
@@ -487396,7 +487369,6 @@ cards:
   source:
     official: dm25rp3-020
     review: pending
-
 - id: dm25ex3-014
   name: 轟速 ジャッカー
   types:
@@ -487460,7 +487432,6 @@ cards:
     review: pending
     aliases:
     - dm25rp3-017
-
 - id: dm26rp2-std008
   name: 禁断竜王 Vol-Val-8
   types:
@@ -487570,7 +487541,6 @@ cards:
     - dmex19-m16
     - dmrp19-b02
     - dmrp19-km2
-
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
@@ -487694,3 +487664,51 @@ cards:
   text: 'クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。
 
     自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。'
+- id: dm29-010
+  name: 氷牙バブル・ヘルマー公
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - サイバー・ウイルス
+  - ナイト
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、自分の手札から好きな枚数の呪文を見せてもよい。見せた呪文１枚につきカードを１枚、各プレイヤーは引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - spell
+          count: any
+        reveal: true
+        as: shown
+      - op: may
+        body:
+        - op: draw
+          count:
+            var: shown
+      - op: opp_may
+        body:
+        - op: draw
+          count:
+            var: shown
+  source:
+    official: dm29-010
+    review: pending
+    notes: '第557弾。reveal_count_draw は choose {zone: hand, filter: {types: [spell]},
+      count: any, reveal: true} の as 束縛＋式 {var: shown} のドローで表した（dm05-032 の確立形）。「各プレイヤーは引いてもよい」は自分の
+      may と相手の opp_may（第29弾）を並べた。partial は能力ゼロ・text 後半のみだったため公式全文で補った。'
