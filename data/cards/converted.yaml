@@ -492840,3 +492840,109 @@ cards:
       0 になるので、解決時の op: if で ==2 → +8000／==1 → +4000 の2分岐で表す。reveal_until {filter:
       {}, count: 2} で上2枚を表向きにし、move {to: deck, position: top, order: choose} で好きな順序で山札の上に戻す。partial
       の text は最終句を欠く退化値のため公式全文で補った。'
+- id: dm26ex3-071
+  name: 帝哲人＜声出していけヨ！＞
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  hyper: true
+  text: 'マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    自分のドラゴンがバトルする時、このターン、そのクリーチャーのパワーを２倍にする。
+
+    Zラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）'
+  keywords:
+  - z_rush
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 3000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_start
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: modify
+      select:
+        ref: subject
+      mod:
+        double_power: true
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: modify
+      select:
+        ref: event.opponent
+      mod:
+        double_power: true
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - double_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    if:
+      hyper: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top:
+            cost_of: event.opponent
+        to: mana
+        reason: put
+  source:
+    official: dm26ex3-071
+    review: pending
+    aliases:
+    - dm26ex3-sec019
+    - dm26ex3-sec019cho
+    notes: '第636弾。ハイパーカードは faces にせず partial の top-level 形＋{hyper: true} 条件で表す（第559弾の
+      dm24ex3-rp1s03 の確立形。text は面1の文言のみ）。ハイパー面の battle_win 句は when {event: battle_win,
+      subject: self}＋if {hyper: true}＋may [move {from_top: {cost_of: event.opponent}}
+      to: mana] で表す。partial の「自分のドラゴンがバトルする時」は死んだ event: battle 形だったため、battle_start
+      の2誘発（subject／opponent に {owner: you, filter: {race_has: ドラゴン}}、select は {ref:
+      subject}／{ref: event.opponent}）に書き換えた。マッハファイターは partial の形のまま（move→bz の誘発で allow
+      attack_creature を付与。出たターンのクリーチャー攻撃は combat.py 第445弾の特例が担う）。'

@@ -53398,3 +53398,94 @@ cards:
       order: choose
       reason: put
   source: {official: pilot635, review: synthetic}
+
+- id: T1561
+  name: 帝哲人型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  hyper: true
+  text: "マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）\n自分のドラゴンがバトルする時、このターン、そのクリーチャーのパワーを２倍にする。\nZラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）"
+  keywords:
+  - z_rush
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 3000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_start
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: modify
+      select:
+        ref: subject
+      mod:
+        double_power: true
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: modify
+      select:
+        ref: event.opponent
+      mod:
+        double_power: true
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - double_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    if:
+      hyper: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top:
+            cost_of: event.opponent
+        to: mana
+        reason: put
+  source: {official: pilot636, review: synthetic}
