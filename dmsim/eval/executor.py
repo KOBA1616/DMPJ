@@ -139,12 +139,14 @@ def record_win_moves(rules, ls, cert: dict, seed: int, *, max_turn: int = 4, bud
 
 
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
-            fallback: bool = False) -> dict:
-    """1局の手順実行。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
+            fallback: bool = False, start=None) -> dict:
+    """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.game import fair_game
     e, deck, opp = build_start(rules, ls, seed, opp_level)
+    if start is not None:   # 通常開幕から M に着いた局面（reach_bound.replay_game など）をそのまま使う。入口から作り直さない
+        e = start.clone()
     opp_pol = opp.policy if opp is not None else charge_only_policy
-    if opp is not None:
+    if opp is not None and start is None:
         opp.setup(e)
     out = {"seed": seed, "m": True, "loop_laps": 0, "win": False, "procedural": False, "fallback": False, "win_turn": None, "cause": None, "miss": None}
     e0 = _to_origin(e.clone(), cert["origin"])
