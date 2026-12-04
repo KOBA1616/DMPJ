@@ -12186,3 +12186,38 @@ converted 10,676→10,677 / rejects 1,622→1,621。
 センサス（rejects 1,621件）: pure 1,475件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot619.py 5 passed / tests/test_vocab_pilot619_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット620 / ラウンド654 / プロト T1545。
+
+## 第620弾 abilities_cannot_be_used（pure 1件）
+
+対象: dm11-015《タリスマン・リザード》1件（火・クリーチャー・コスト4・パワー3000・メルト・ウォリアー）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / proto の全体と id・canon_id で照合済み）。partial はベースデータのみで能力は未構築だったため、公式全文どおりに構築した。
+
+### 新規語彙: deny のアクション use_ability（エンジン変更あり）
+
+- gap の実体「能力を使うことはできない」は、partial の source.notes どおり「deny のアクションに能力使用が無い」ことが不足だった。data/rules/permissions.yaml に `use_ability: {default: true, rule: unverified}` を追加し、schema.py の perm 列挙（actions 由来）に自動で載る。card.schema.json を `python -m dmsim.cards.schema` で再生成（差分は use_ability 3か所＋既存コードにあった tap_by 1か所の遅れ反映）。
+- エンジン: dmsim/engine/core.py の abilities() 末尾で、kind が trigger / activate / declare / silent / partner の能力だけを `permits(cid, "use_ability")` で絞る。常在型・置換効果・state は「使う」ものではないので対象外（置換効果は総合ルール上も常在型能力）。得た能力（mod.gain・ダイナモ・超魂X）も同じ列で絞る。permits は chars_ro（キャッシュあり）経由で、常在型の収集は kind="static" なので再帰しない（d_switch のゲートと同じ構造）。場を離れたカードの誘発（lki 経路）は abilities() を通らないため対象外（場のクリーチャーだけが「クリーチャー」である読みどおり）。
+- 「自分自身のクリーチャー」は両プレイヤー分の和集合なので、常在型は {affects: {zone: bz, owner: any, filter: {types: [creature]}}, mod: {deny: [use_ability]}} がそのまま対応する。タリスマン自身も deny を受けるが、常在型は絞らないので自分の常在型が自分の deny で消える自己矛盾は起きない（抑制が働くテスト自体が証明する）。
+- Rust の _OK_DENY には use_ability を足していないため、この常在型を持つカードは Rust の単純静態にはならず Python 経路で扱われる（既定のフォールバック）。
+
+### プロト（T1545 タリスマン型）
+
+実カードと同形。踏み台として T009（出た時ミル1の誘発）と T110（タップして1ドローの起動型）を再利用した。T009 を出すには水マナが要る（マナ札に T009 を置く）。
+
+検証（tests/test_vocab_pilot620.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- 誘発の抑制（自分側）: タリスマンがいる間、T009 を出しても相手の山札は削れない（相手の charge 決定までに相手は1枚ドローするので 19。対照はミル＋ドローで 18）。deny が T009 の chars に届いていることと、タリスマン自身の常在型が残っていることも直接確認した。
+- 誘発の抑制（相手側）: 相手のタリスマンがいる間も自分の T009 はミルしない（owner: any の両面）。
+- 対照: タリスマンがいなければ T009 はミルする。
+- 起動型の抑制: タリスマンがいる間、攻撃決定に activate:T110:0 は出ない。攻撃自体はできる（attack:T110:player は出る。deny は能力の使用だけ）。
+- 対照: タリスマンがいなければ activate:T110:0 は出る。
+
+### 再変換ラウンド654（第620弾）: abilities_cannot_be_used 1件
+
+新規登録1件:
+- dm11-015《タリスマン・リザード》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は abilities_cannot_be_used で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,677→10,678 / rejects 1,621→1,620。
+センサス（rejects 1,620件）: pure 1,474件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot620.py 6 passed / tests/test_vocab_pilot620_cards.py＋test_data_audit.py 11 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed・1 skipped。
+次の番号: パイロット621 / ラウンド655 / プロト T1546。

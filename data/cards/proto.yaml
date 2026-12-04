@@ -52681,3 +52681,22 @@ cards:
   mana: 1
   text: "踏み台（ダークロードのバニラ）。"
   source: {official: pilot619, review: synthetic}
+- id: T1545
+  name: T1545 タリスマン型
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 3000
+  races: [メルト・ウォリアー]
+  mana: 1
+  text: "誰も、自分自身のクリーチャーの能力を使うことはできない。"
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+    mod:
+      deny: [use_ability]
+  source: {official: pilot620, review: synthetic}

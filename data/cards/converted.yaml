@@ -491751,3 +491751,30 @@ cards:
     aliases:
     - dmc38-009
     - sp-005
+- id: dm11-015
+  name: タリスマン・リザード
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - メルト・ウォリアー
+  mana: 1
+  text: 誰も、自分自身のクリーチャーの能力を使うことはできない。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - use_ability
+  source:
+    official: dm11-015
+    review: pending
+    notes: 第620弾。deny の use_ability（第620弾で新設したアクション）で「能力を使うことはできない」を表した。常在型・置換効果は「使う」ものではないので対象外。

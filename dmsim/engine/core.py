@@ -403,6 +403,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                         k += 1
                         out.append((-k, ab))
         if out and self.s.cards[cid].zone == "bz":
+            # 第620弾: deny: [use_ability] の間、そのクリーチャーの「使う」能力（誘発・起動・宣言・
+            # サイレント・[P]）は出ない。常在型・置換効果・state は「使う」ものではないので残す。
+            # permits は chars_ro（キャッシュあり）経由で、常在型の収集は kind="static" なので再帰しない
+            # （d_switch のゲートと同じ構造）。得た能力（負の添字）も同じ列で絞る。
+            if any(ab["kind"] in ("trigger", "activate", "declare", "silent", "partner")
+                   for _, ab in out) and not self.permits(cid, "use_ability"):
+                out = [(i, ab) for i, ab in out
+                       if ab["kind"] not in ("trigger", "activate", "declare", "silent", "partner")]
             ign = self._ignored().get(cid)
             if ign:
                 out = [(i, ab) for i, ab in out if not ({"all", ab["kind"]} & ign)]

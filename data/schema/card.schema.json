@@ -3390,7 +3390,8 @@
          "summon_from_deck_top",
          "summon_from_graveyard",
          "summon_from_mana",
-         "untap_at_start"
+         "untap_at_start",
+         "use_ability"
         ]
        },
        {
@@ -3424,7 +3425,8 @@
            "summon_from_deck_top",
            "summon_from_graveyard",
            "summon_from_mana",
-           "untap_at_start"
+           "untap_at_start",
+           "use_ability"
           ]
          },
          "other": {
@@ -3483,6 +3485,7 @@
            "shield_to_graveyard",
            "summon",
            "tap",
+           "tap_by",
            "untap",
            "untap_creature"
           ]
@@ -3528,7 +3531,8 @@
          "summon_from_deck_top",
          "summon_from_graveyard",
          "summon_from_mana",
-         "untap_at_start"
+         "untap_at_start",
+         "use_ability"
         ]
        },
        {
@@ -3562,7 +3566,8 @@
            "summon_from_deck_top",
            "summon_from_graveyard",
            "summon_from_mana",
-           "untap_at_start"
+           "untap_at_start",
+           "use_ability"
           ]
          },
          "other": {
@@ -3621,6 +3626,7 @@
            "shield_to_graveyard",
            "summon",
            "tap",
+           "tap_by",
            "untap",
            "untap_creature"
           ]
