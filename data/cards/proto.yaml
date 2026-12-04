@@ -52747,3 +52747,60 @@ cards:
         count: 1
   keywords: [speed_attacker, double_breaker]
   source: {official: pilot621, review: synthetic}
+- id: T1547
+  name: T1547 闘気型
+  types: [creature]
+  civs: [nature]
+  cost: 4
+  power: 3000
+  races: [ビーストフォーク]
+  mana: 1
+  text: "このクリーチャーがクリーチャーを攻撃する時、そのターンの終わりまで、このクリーチャーのパワーは+3000される。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      target: creature
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 3000
+      duration: end_of_turn
+  source: {official: pilot622, review: synthetic}
+- id: T1548
+  name: T1548 ヒドラ型
+  types: [creature]
+  civs: [darkness]
+  cost: 6
+  power: 6000
+  races: [ダークロード]
+  mana: 1
+  text: "W・ブレイカー\n自分のクリーチャーが出た時、そのクリーチャーと同じ種族を持つクリーチャーを１体、自分の墓地から手札に戻してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          count: 1
+          filter:
+            types: [creature]
+            races:
+              races_of: event.subject
+        to: hand
+        reason: return
+  keywords: [double_breaker]
+  source: {official: pilot623, review: synthetic}

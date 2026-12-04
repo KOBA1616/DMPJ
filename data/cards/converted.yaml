@@ -491942,3 +491942,33 @@ cards:
     - dmc61-s04
     - dmx19-s36
     - dmx21-010
+- id: dm11-052
+  name: 闘気の棘
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 3000
+  races:
+  - ビーストフォーク
+  mana: 1
+  text: このクリーチャーがクリーチャーを攻撃する時、そのターンの終わりまで、このクリーチャーのパワーは+3000される。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      target: creature
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 3000
+      duration: end_of_turn
+  source:
+    official: dm11-052
+    review: pending
+    notes: '第622弾で再変換。新規語彙なし。攻撃先がクリーチャーであることの照合は when の target: creature（dm20-028
+      エンドブリンガー・ドラグーンが登録先例）。partial の注記「攻撃イベントの対象を when でも cond でも照合できない」は古い判定。'

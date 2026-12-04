@@ -12285,3 +12285,51 @@ converted 10,678→10,680 / rejects 1,620→1,616（内訳: 登録による除�
 あわせて 31-sec001（vortex_evolution）の stale 行を reopen で除去（dm26ex1-028 の alias として登録済みのため。進化Vの語彙も第67弾で確立済み）。
 テスト: tests/test_vocab_pilot621.py 6 passed / tests/test_vocab_pilot621_cards.py 4 passed / test_data_audit.py 8 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed。
 次の番号: パイロット622 / ラウンド656 / プロト T1547。
+
+## 第622弾 trigger_when_attacking_creature（pure 1件）
+
+対象: dm11-052《闘気の棘》1件（自然・クリーチャー・コスト4・パワー3000・ビーストフォーク）。「このクリーチャーがクリーチャーを攻撃する時、そのターンの終わりまで、このクリーチャーのパワーは+3000される。」
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- 攻撃先がクリーチャーであることの照合は when の target: creature
+  （events.py _match_when。「player」か「creature」）。
+  登録先例は dm20-028 エンドブリンガー・ドラグーン
+  （when: {event: attack, subject: self, target: creature}）。
+- 効果は trigger → modify {power: 3000, duration: end_of_turn}
+  （dmc42-086 の出た時誘発→modify と同形）。
+- partial の注記「攻撃イベントの対象を when でも cond でも
+  照合できない」は古い判定。target: creature は when で
+  照合できる。
+
+### プロト（T1547 闘気型）
+
+dm11-052 と同形。踏み台として T001（パワー2000のバニラ。
+シールド役）、T980（パワー5000。攻撃対象役＝+3000が無ければ
+勝てない相手。攻撃対象にするためタップしておく。
+アンタップ状態のクリーチャーは攻撃対象にならない）。
+
+検証（tests/test_vocab_pilot622.py、3 passed）:
+- parse＋スケルトン照合（提出形）。
+- クリーチャー攻撃で +3000: パワー5000の T980 に勝ち、
+  ターン終了時にはパワー 3000 に戻る。
+- 対照: プレイヤーを攻撃する時は誘発せず、シールド選択時点で
+  パワー 3000 のまま。
+
+### 再変換ラウンド656（第622弾）: trigger_when_attacking_creature 1件
+
+新規登録1件:
+- dm11-052《闘気の棘》: 攻撃誘発 {event: attack, subject: self,
+  target: creature} → modify {power: 3000, duration: end_of_turn}。
+  partial の注記「攻撃イベントの対象を when でも cond でも
+  照合できない」は古い判定で、target: creature は when で
+  照合できる（dm20-028 が登録先例）。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は trigger_when_attacking_creature で dm11-052 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+converted 10,680→10,681 / rejects 1,616→1,615。
+テスト: tests/test_vocab_pilot622.py 3 passed /
+tests/test_vocab_pilot622_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット623 / ラウンド657 / プロト T1548。
