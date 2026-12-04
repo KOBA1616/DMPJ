@@ -49141,3 +49141,68 @@ cards:
     - darkness
   text: 進化：自分の闇のクリーチャー１体の上に置く。
   source: {official: pilot560, review: synthetic}
+- id: T1474
+  name: T1474 テキサス型
+  types:
+  - spell
+  civs:
+  - zero
+  cost: 5
+  races:
+  - ジョーカーズ
+  mana: 1
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        not_types:
+        - evolution
+      count: 1
+    to: deck
+    reason: put
+    position: top
+    face_up: true
+    as: moved
+  - op: if
+    cond:
+      cmp:
+      - var: moved
+      - '>'
+      - 0
+    then:
+    - op: move
+      select:
+        ref: moved
+      to: bz
+      reason: put
+    - op: break
+      player: opp
+      count: 1
+  text: 自分の進化ではないクリーチャーを１体、表向きのまま山札の上に置く。その後、それを山札の上からバトルゾーンに戻す。そのクリーチャーは、相手のシールドを１つブレイクする。
+  source: {official: pilot561, review: synthetic}
+- id: T1475
+  name: T1475 CIP役
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - テスト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  text: このクリーチャーをバトルゾーンに出した時、カードを１枚引く。
+  source: {official: pilot561, review: synthetic}

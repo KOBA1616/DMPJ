@@ -10354,3 +10354,38 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド594: reveal_count_effect（第560弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm32-025 死神獣ヤミノゼキア。回答は ~/workspace/DMPJ-work/answers/round594.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は1つで重複なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,618 → 10,619** / rejects **1,681 → 1,680**。**reveal_count_effect は解消**。テスト: proto 側 第560弾 4 passed、cards 側は第560弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードを召喚して進化2枚を見せ、同じ相手を2回選ぶとパワー 6000→2000 になることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット561 / ラウンド595 / プロト T1474。次の PR 閾値（converted 10,663件）まで残り44件。
+
+## 第561弾: deck_top_return（山札の上への退避と即時復帰＋ブレイク）
+
+対象家族: deck_top_return（pure 1件）。
+
+- dmrp02-029 《テキサス・ストーム》: 呪文「自分の進化ではないクリーチャーを１体、表向きのまま山札の上に置く。その後、それを山札の上からバトルゾーンに戻す。そのクリーチャーは、相手のシールドを１つブレイクする。」（partial は text が「山札の上に置いて戻す」に退化し、能力ゼロで unsupported。公式全文で補った）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「進化ではないクリーチャー１体」は move の select {zone: bz, owner: you, filter: {types: [creature], not_types: [evolution]}, count: 1}（not_types の確立形）。
+- 「表向きのまま山札の上に置く」は move {to: deck, position: top, face_up: true, reason: put}（position: top と face_up フラグは既存）。持ち主の山札に置くのが move の既定。
+- 「その後、それを山札の上からバトルゾーンに戻す」は as: moved で束縛した参照への move {select: {ref: moved}, to: bz, reason: put}。復帰したクリーチャーは新規参入として扱われ、CIP が再誘発し召喚酔いもする（ルールどおりで、テストで観察）。
+- 「そのクリーチャーは相手のシールドを１つブレイクする」は op break {player: opp, count: 1} の確立形（効果ブレイクの先例どおり、ブレイク主体の指定は持たない）。
+- 対象が１体も選べなかった場合（自分の非進化クリーチャーがいない）に復帰とブレイクが空転しないよう、後続2 op は op if {cond: {cmp: [{var: moved}, >, 0]}} の then に入れる（dmex07-044 の手札0枚時ガードと同型）。
+- 支払いの注意: ゼロ文明のコストはゼロ文明のマナが1枚要る（エンジンの支払い判定は need = カードの civs で、zero も文明として数える。実ルールどおり）。テストのマナは対象カード自身で揃える。
+- 選定時に dmrp02-029 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（同名別刷り・canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1474 テキサス型（ゼロ・コスト5呪文、ジョーカーズ）: 実カードと同形。
+- T1475 CIP役（自然・コスト2・パワー1000、CIP で1枚引く）: 退避→復帰で CIP が再誘発することの観察用。
+
+テスト（tests/test_vocab_pilot561.py、3件）:
+
+- parse＋骨格照合（T1474）。
+- 非進化2体＋進化1体の盤面で唱えると、退避候補は非進化2体だけ。T1475 を選ぶと復帰時の CIP で1枚引き（手札0→1、山札−1）、相手シールド 5→4（割れた盾は相手の手札へ）。復帰した T1475 は召喚酔いで攻撃候補に出ない。
+- 対照: 進化しかいなければ退避の選択自体が出ず、復帰もブレイクも起きない。
+
+結果: **3 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: 選択候補が1枚だけの時は選択の決定自体が提示されない（既知の確立挙動）。候補集合そのものをテストで観察したい場合は、同カテゴリの踏み台をもう1枚置いて候補を2件以上にすること。また効果ブレイクのシールド選択は choose_cards でなく choose_shields という決定種別で来る。
+
+### 再変換ラウンド595: deck_top_return（第561弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp02-029 テキサス・ストーム。回答は ~/workspace/DMPJ-work/answers/round595.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、spell は2 op で重複なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,619 → 10,620** / rejects **1,680 → 1,679**。**deck_top_return は解消**。テスト: proto 側 第561弾 3 passed、cards 側は第561弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードで T1475 を退避→復帰させ CIP の再誘発とシールドブレイクを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット562 / ラウンド596 / プロト T1476。次の PR 閾値（converted 10,663件）まで残り43件。

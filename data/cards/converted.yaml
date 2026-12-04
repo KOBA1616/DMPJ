@@ -487899,3 +487899,48 @@ cards:
   source:
     official: dm32-025
     review: pending
+- id: dmrp02-029
+  name: テキサス・ストーム
+  types:
+  - spell
+  civs:
+  - zero
+  cost: 5
+  mana: 1
+  races:
+  - ジョーカーズ
+  text: 自分の進化ではないクリーチャーを１体、表向きのまま山札の上に置く。その後、それを山札の上からバトルゾーンに戻す。そのクリーチャーは、相手のシールドを１つブレイクする。
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        not_types:
+        - evolution
+      count: 1
+    to: deck
+    reason: put
+    position: top
+    face_up: true
+    as: moved
+  - op: if
+    cond:
+      cmp:
+      - var: moved
+      - '>'
+      - 0
+    then:
+    - op: move
+      select:
+        ref: moved
+      to: bz
+      reason: put
+    - op: break
+      player: opp
+      count: 1
+  source:
+    official: dmrp02-029
+    review: pending
