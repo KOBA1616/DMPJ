@@ -10763,3 +10763,36 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 新規登録1件: dm26ex2-mc012 「ちくしょおおおおおおっー!!」。提出形は tests/test_vocab_pilot573_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round607.yaml に保存。reopen〔destroyed_this_turn_condition〕は短縮行のため0件を返したが、submit 時に rejects 行は除去された（差分で確認）。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件＋spell で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,631 → 10,632** / rejects **1,668 → 1,667**。**destroyed_this_turn_condition は解消**。テスト: proto 側 第573弾 4 passed、cards 側は第573弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが相手ターン終わりに提示され、相手の巨獣を破壊し手札全捨て＋3ドローまで解決すること、破壊が無ければ提示されないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット574 / ラウンド608 / プロト T1493。次の PR 閾値（converted 10,663件）まで残り31件。
 
 申し送り: シナリオは自分のターン1の charge 決定から始まる（攻撃フェイズからではない）。「自分の次の charge まで進める」型のドライバは、先頭の charge を終端と誤認すると何も進まないまま通ってしまう（対照テストが空転する）。終端は自分の charge の2回目（＝次の自分のターン開始）に取ること。
+
+## 第574弾: turn_history_discard（各ターンの終わりに、このターン相手が手札を捨てていればマナを裏向きに、pure 1件）— ドリフト（turn_count discard＋flip_down の確立形）
+
+対象家族: turn_history_discard（pure 1件）。
+
+- dm23ex3-040 《終斗なる牙 パラノーマル》: 「各ターンの終わりに、このターン、相手が自身の手札を捨てていれば、自分のマナゾーンのカードを１枚、裏向きにしてもよい。」公式全文は data/cards/raw/by_product/23ex3.jsonl で確認し、partial の text と一致。
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。本家族は過去に「第3条項のマナ裏向き化（face_down 系）が未確立」として見送られたが、第494弾で face_down 系が確立したため見送り理由は消えている。
+
+- 「このターン、相手が自身の手札を捨てていれば」は履歴式 turn_count {kind: discard, owner: opp} >= 1（kind: discard は convert_cards.py の履歴 kind 列挙にあり、登録先例でも使われている確立形。turn_history_* の語彙は作らない）。
+- 「各ターンの終わりに」は when {event: turn_end}（player を付けない形が登録先例にある）。
+- 「自分のマナゾーンのカードを１枚、裏向きにしてもよい」は may [flip_down {select: {zone: mana, owner: you, count: 1}}]（dm23ex3-055 の登録形と同形。既にマナにあるカードを裏向きにするのは flip_down op）。
+- 出た時の「相手の手札を１枚見ないで選び、捨てさせる」は discard {select: {zone: hand, owner: opp, count: 1, chooser: random}}（第566弾の確立形）。partial には chooser 無しと random 付きの重複した CIP 誘発が2件あったため、提出形で random 付き1件に整理した。
+- 選定時に dm23ex3-040 と同名カードを converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なし・同名別刷りなしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1493 パラノーマル型（闇・コスト3・パワー2000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot574.py、4件）:
+
+- parse＋骨格照合（T1493）。
+- 出した時のランダムハンデスで相手がこのターン手札を捨てたため、ターン終わりに自分のマナを１枚裏向きにできる（相手の墓地1枚・マナの裏向き1枚）。
+- 対照: may を断れば裏向きにならない。
+- 対照: 場に出た状態で始まり、相手がこのターン手札を捨てていなければ、ターン終わりに諮問自体が出ず裏向きにならない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド608: turn_history_discard（第574弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23ex3-040 終斗なる牙 パラノーマル。提出形は tests/test_vocab_pilot574_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round608.yaml に保存。reopen〔turn_history_discard〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし。partial の重複 CIP は提出形で1件に整理）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,632 → 10,633** / rejects **1,667 → 1,666**。**turn_history_discard は解消**。テスト: proto 側 第574弾 4 passed、cards 側は第574弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの出した時のハンデス→ターン終わりの裏向き化と、相手が捨てていなければ裏向き化しないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット575 / ラウンド609 / プロト T1494。次の PR 閾値（converted 10,663件）まで残り30件。
+
+申し送り: 同バッチで再精査した2件は見送り継続。shield_added_condition（dmrp03-048）は「そのターン、シールドが２つ以上手札に加えられていたら」の数えが既存の履歴 kind では正確に表せない（shield_left は行き先を問わず数え、broken は S・トリガーで唱えた場合と一致しない）ため、近似になる。after_battle_trigger の残り dmrp09-074 は第466弾の「勝者参照が要る」を再確認した（battle_end は場を離れた参加者の誘発を拾わない設計で、event.winner 参照も無い）。

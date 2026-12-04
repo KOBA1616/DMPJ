@@ -488728,3 +488728,56 @@ cards:
     review: pending
     aliases:
     - dmex15-b020
+- id: dm23ex3-040
+  name: 終斗なる牙 パラノーマル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - オラクル・セレス
+  - ヒューマノイド
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。
+
+    各ターンの終わりに、このターン、相手が自身の手札を捨てていれば、自分のマナゾーンのカードを１枚、裏向きにしてもよい。（マナゾーンにある裏向きのカードは、マナの数字が１の無色カードとして扱う。その持ち主はそれをいつでも見てもよい）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: discard
+          owner: opp
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  source:
+    official: dm23ex3-040
+    review: pending

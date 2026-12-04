@@ -49968,3 +49968,50 @@ cards:
       count: 3
   text: "相手のターンの終わりに、そのターン自分のクリーチャーが破壊されていて、自分のマナゾーンに闇と火文明があれば、この呪文をコストを支払わずに唱えてもよい。\n相手のクリーチャーを１体選び、破壊する。\n自分の手札をすべて捨ててもよい。そうしたら、カードを３枚引く。"
   source: {official: pilot573, review: synthetic}
+- id: T1493
+  name: T1493 パラノーマル型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - オラクル・セレス
+  - ヒューマノイド
+  mana: 1
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: discard
+          owner: opp
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。\n各ターンの終わりに、このターン、相手が自身の手札を捨てていれば、自分のマナゾーンのカードを１枚、裏向きにしてもよい。（マナゾーンにある裏向きのカードは、マナの数字が１の無色カードとして扱う。その持ち主はそれをいつでも見てもよい）"
+  source: {official: pilot574, review: synthetic}
