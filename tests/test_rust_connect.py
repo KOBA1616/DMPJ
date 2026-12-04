@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(not rustcore.available(), reason="dmcore が無�
 @pytest.fixture(scope="module")
 def env():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval.measure import load_deck
     from dmsim.search.opponent import resistance
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)   # 確認前の変換結果も含めた全カード（エンジンの一致検査と同じ）

@@ -5,7 +5,7 @@ import argparse, json, sys, time
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import reach_bound as RB
 
 def _one(a):

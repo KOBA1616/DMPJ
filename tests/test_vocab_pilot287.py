@@ -35,7 +35,8 @@ Python フォールバックになる。敗北置換はもともと Rust の gam
 import pytest
 from conftest import setup
 
-from dmsim.cards.defs import load_rules, load_tables, parse_card
+from dmsim.cards.defs import load_tables, parse_card
+from dmsim.base.workspace import load_rules
 from dmsim.engine.scenario import build
 
 TABLES = load_tables()

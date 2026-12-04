@@ -26,7 +26,8 @@ import os
 os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
-from dmsim.cards.defs import load_rules, load_tables, parse_card  # noqa: E402
+from dmsim.cards.defs import load_tables, parse_card
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario  # noqa: E402
 from tests._conv_cache import proto_card  # noqa: E402
 

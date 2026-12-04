@@ -27,7 +27,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dmsim.base.registry import load_candidates, load_candidates_doc  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import zone_graph as Z  # noqa: E402
 from dmsim.eval import attack as A  # noqa: E402
 from dmsim.eval import speed_bound as S  # noqa: E402

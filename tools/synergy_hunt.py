@@ -34,7 +34,7 @@ def main(argv=None) -> int:
         import yaml
 
         from dmsim.base.store import REPO
-        from dmsim.cards.defs import load_rules
+        from dmsim.base.workspace import load_rules
         rules = load_rules()
         st = SH._strong_from_yaml(load_candidates_doc(), a.strong)
         pk = SH.pick(rules, strong=st, limit=a.limit)

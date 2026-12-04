@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.ai.encode import Vocab  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.ai.selfplay import collect_games  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 
 

@@ -12,7 +12,7 @@ from dmsim.eval import ruler_control as rc
 @pytest.fixture(scope="module")
 def rules():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)   # オルゼキアは converted.yaml 側
     try:
         return load_rules()

@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+from dmsim.base.jsonl import iter_jsonl
 import argparse
 import json
 import re
@@ -59,10 +60,7 @@ def collect(rejects: list[Path], cards: list[Path]) -> dict:
     for f in rejects:
         if not f.exists():
             continue
-        for line in f.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            r = json.loads(line)
+        for r in iter_jsonl(f):
             for part in r.get("error", "").split("\n"):
                 part = part.strip()
                 if part:

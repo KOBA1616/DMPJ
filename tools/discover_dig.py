@@ -5,7 +5,7 @@ import random
 import sys
 
 from dmsim.engine import scenario as sc
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.play_api import InfoLevel, PlayConfig, search_turn
 from dmsim.engine.view import active_of, defn_of, result_of, turn_of, zone_of  # noqa: E402
 

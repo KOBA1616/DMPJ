@@ -39,7 +39,7 @@ def _drive(e, choose_all=True, may_yes=True, stop=None, limit=600, cross=False):
 
 
 def test_g_breaker_breaks_all_both_sides():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"bz": ["T683"]}, {"bz": ["T001"]})
     sh1 = len(e.zlist("shield", 1))
     sh0 = len(e.zlist("shield", 0))
@@ -50,7 +50,7 @@ def test_g_breaker_breaks_all_both_sides():
 
 
 def test_g_breaker_single_break_choice():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"bz": ["T683"]}, {"bz": ["T001"]})
     sh1 = len(e.zlist("shield", 1))
     sh0 = len(e.zlist("shield", 0))
@@ -60,7 +60,7 @@ def test_g_breaker_single_break_choice():
 
 
 def test_gear_grants_g_breaker():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"bz": ["T002"], "hand": ["T684"], "mana": ["T008"] * 10},
               {"bz": ["T001"]})
     host = _cid(e, "T002", 0)

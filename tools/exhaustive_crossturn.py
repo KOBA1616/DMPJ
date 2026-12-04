@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 import os  # noqa: E402
 import pickle  # noqa: E402
 from dmsim.engine import state as _state_mod  # noqa: E402

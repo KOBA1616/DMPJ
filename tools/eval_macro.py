@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import yaml  # noqa: E402
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.search.api import priority  # noqa: E402
 from dmsim.search.api import reach_target  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402

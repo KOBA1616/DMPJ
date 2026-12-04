@@ -1,7 +1,7 @@
 """追加カード（タイフーン2種・イザナギ・ブルース・サガ）を配置から探索させ、ループと勝ちが出るか見る。
 実行: PYTHONPATH=. python tools/loopcheck_cards.py"""
 import sys; sys.path.insert(0,'tests')
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import scenario as sc
 from dmsim.play_api import play_cheat as play_game
 r=load_rules()

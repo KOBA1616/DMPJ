@@ -12,7 +12,8 @@ first_per_turn?, cost?} を追加する。誘発の収集時（_collect_triggers
 import pytest
 from tests.conftest import setup
 
-from dmsim.cards.defs import DefError, load_rules, load_tables, parse_card
+from dmsim.cards.defs import DefError, load_tables, parse_card
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 

@@ -1,6 +1,6 @@
 """既知ループの再発見率の指標（dmsim/eval/known_loops.py）。"""
 import pytest
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import known_loops as K
 
 

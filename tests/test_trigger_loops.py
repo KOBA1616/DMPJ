@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from conftest import find_option, setup
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.cards.defs import card_yaml_files  # noqa: E402
 from dmsim.engine.loop import LoopDetector, abstract, draw_keys, verify
 from dmsim.search.loop_first import discover_loops

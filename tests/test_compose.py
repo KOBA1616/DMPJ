@@ -2,7 +2,7 @@
 import pytest
 
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import loop_entry as LE
 
 

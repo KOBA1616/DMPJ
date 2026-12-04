@@ -20,7 +20,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from ..base.workspace import load_rules  # noqa: E402
 from dmsim.discovery.candidates import candidate_pairs, card_io  # noqa: E402
 from dmsim.engine import zone_graph as Z  # noqa: E402
 from dmsim.eval import speed_bound as S  # noqa: E402

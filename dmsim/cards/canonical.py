@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+from dmsim.base.jsonl import iter_jsonl
 import json
 import re
 import unicodedata
@@ -65,8 +66,7 @@ def canonical_index() -> dict[str, dict]:
     for f in sorted((DATA / "raw" / "by_product").glob("*.jsonl")):
         prod = f.stem
         r = rank.get(prod, len(rank))
-        for line in f.read_text(encoding="utf-8").splitlines():
-            d = json.loads(line)
+        for d in iter_jsonl(f):
             n = d.get("name")
             if not n:
                 continue

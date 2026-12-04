@@ -1,6 +1,6 @@
 """候補→最小盤面→証明書→submit→登録 の共通の入口。部品Aを例に、札の決め打ち無しで流れることを見る。"""
 import pytest
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.discovery import pipeline as P
 
 CORE = [{"id": i} for i in ("dm25sd1-001", "dm20-013", "dm26ex1-018", "dm25sd1-003", "dm26ex2-pr004", "dm25rp4-066")]

@@ -1,6 +1,6 @@
 """第260弾: mana_all_civs（支払い時だけマナを全文明として扱う）。"""
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _drive(e, limit=120):

@@ -5,7 +5,7 @@ M の部品: 場(bz) ジャシン帝・マグナム・ジャビビルブラッ�
 import argparse, json, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import Engine
 from dmsim.search.api import reach_target
 

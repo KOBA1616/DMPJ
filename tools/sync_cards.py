@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+from dmsim.base.jsonl import iter_jsonl
 import argparse
 import json
 import sys
@@ -31,7 +32,7 @@ def sync_product(led: dict, value: str, interval: float, deadline: float | None)
     p = led["products"][value]
     OUT.mkdir(parents=True, exist_ok=True)
     f = OUT / f"{value}.jsonl"
-    have = {json.loads(x)["official_id"] for x in f.read_text(encoding="utf-8").splitlines() if x.strip()} if f.exists() else set()
+    have = {x["official_id"] for x in iter_jsonl(f)}
     last = [0.0]
     fails = 0
     with f.open("a", encoding="utf-8") as out:

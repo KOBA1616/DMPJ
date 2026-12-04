@@ -38,7 +38,7 @@ def knight():
     from dmsim.autofix import Knobs, Rule, harness_measure
     from dmsim.autofix.batch import default_board, default_need
     from dmsim.autofix.tune import _score
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval.progress import ProgressSpec
     from dmsim.search.leaf_parts import load_specs
     from dmsim.eval.measure import load_deck

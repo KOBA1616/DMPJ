@@ -3,7 +3,7 @@
 デッキは basebuild_saga（中核固定・基盤を貪欲選択）。変形は残り2枚（サガ以外）を4枚ずつ、基盤の最後の2種（各4枚）と入れ替える。
 入口は登録簿のサガの入口（新しい定義）。相手は段階1、通常開幕、6ターンまで。"""
 import json, sys, time, statistics, yaml
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import loop_entry as L
 from dmsim.eval.api import measure_assembly
 OUT = sys.argv[3] if len(sys.argv) > 3 else "runs/saga_variants.json"   # 途中結果（続きから回す）

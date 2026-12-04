@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.eval import fair_runner  # noqa: E402
 from dmsim.search.api import PRESETS  # noqa: E402
 from dmsim.eval.harness import EvalConfig, hidden_info_cost, run_eval  # noqa: E402

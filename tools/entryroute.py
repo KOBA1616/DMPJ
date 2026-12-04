@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.base.registry import load_candidates  # noqa: E402
 from dmsim.discovery import basebuild as B, entryroute as R  # noqa: E402
 

@@ -238,7 +238,7 @@ def _full_cards():
 
 @pytest.fixture(scope="module")
 def rules():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     return load_rules()
 
 

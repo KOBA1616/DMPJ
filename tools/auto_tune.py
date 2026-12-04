@@ -21,7 +21,7 @@ from dmsim.autofix import partdiscovery as PD  # noqa: E402
 from dmsim.autofix import partsgenome as PG  # noqa: E402
 from dmsim.autofix import valuelearn as VL  # noqa: E402
 from dmsim.autofix.tune import _score, evolve, tune  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.eval.progress import ProgressSpec  # noqa: E402
 from dmsim.search.api import load_specs  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402

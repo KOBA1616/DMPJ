@@ -6,7 +6,7 @@
 import sys
 
 from dmsim.engine import scenario as sc
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.view import card_zone_of, defn_of, result_of, zone_of  # noqa: E402
 
 SAGA, SHAKO, DRAG, IWA = "dm22ex2-021", "dmrp03-s03", "dm22ex1-007", "dmrp03-036"
