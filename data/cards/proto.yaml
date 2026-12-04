@@ -52362,3 +52362,83 @@ cards:
     order: choose
     reason: return
   source: {official: pilot613, review: synthetic}
+- id: T1534
+  name: T1534 ルピア型
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 3000
+  races: [ファイアー・バード]
+  mana: 1
+  text: "名前に《NEX》とある自分のクリーチャーがバトルする時、このクリーチャーを破壊してもよい。そうした場合、そのクリーチャーをアンタップし、バトルに勝たせる。"
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_start
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+          name_has: NEX
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: untap
+          select:
+            ref: event.subject
+        - op: modify
+          select:
+            ref: event.subject
+          mod:
+            win_all_battles: true
+          duration: during_attack
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent:
+        owner: you
+        filter:
+          types: [creature]
+          name_has: NEX
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: untap
+          select:
+            ref: event.opponent
+        - op: modify
+          select:
+            ref: event.opponent
+          mod:
+            win_all_battles: true
+          duration: during_attack
+  source: {official: pilot614, review: synthetic}
+- id: T1535
+  name: T1535 ボルシャック・NEX型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 3000
+  races: [アーマード・ドラゴン]
+  mana: 1
+  keywords: [blocker]
+  text: "ブロッカー（このクリーチャーは、相手の攻撃クリーチャーをブロックしてもよい）踏み台。"
+  source: {official: pilot614, review: synthetic}

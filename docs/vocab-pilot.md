@@ -11988,3 +11988,38 @@ converted 10,670→10,671 / rejects 1,628→1,627。
 センサス（rejects 1,627件）: pure 1,481件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot613.py 4 passed / tests/test_vocab_pilot613_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット614 / ラウンド648 / プロト T1534。
+
+## 第614弾 battle_win_grant（pure 1件）
+
+対象: dmc67-016《トッパ・ルピア》1件（火・クリーチャー・コスト4・パワー3000・ファイアー・バード）。「名前に《NEX》とある自分のクリーチャーがバトルする時、このクリーチャーを破壊してもよい。そうした場合、そのクリーチャーをアンタップし、バトルに勝たせる」。同名別刷り dm33-049 / dm33-049hc は converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合し未登録（rejects に独自行なし。登録エントリの source.aliases は validate が自動付与）。partial の text は gap 条項だけの退化値だったため公式全文で補った。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「バトルする時」は battle_start の両面誘発（第75弾）: 攻撃側は trigger {when: {event: battle_start, subject: {owner: you, filter: {types: [creature], name_has: NEX}}}、守備側（ブロック側）は when の opponent キーに同型の辞書を書く。バトル相手は攻撃側では ref: event.subject ではなく攻撃側の自分のクリーチャーが event.subject、守備側では event.opponent が自分のクリーチャー。
+- 「名前に《NEX》とある」は filter の name_has: NEX（部分一致。第611弾の name_has: 漢 と同形）。
+- 「破壊してもよい。そうした場合」は may の body に destroy {select: {ref: self}, as: d} ＋ if {exists: {ref: d}} → [untap, modify] を置く形（destroy の as 束縛＋exists 分岐は第612弾の登録形イディオム）。
+- 「バトルに勝たせる」は modify {select: <そのクリーチャー>, mod: {win_all_battles: true}, duration: during_attack}。win_all_battles は第600弾の登録済み mod。duration は during_attack（攻撃の終わり＝510.2 で失効）にするのが原義どおり: end_of_turn だとアンタップされたクリーチャーが同じターンの別のバトルまで勝ってしまう。during_attack の modify は battle_start の窓（攻撃タスク内）で付与すれば、その攻撃中のバトルに効く。
+
+### プロト（T1534 ルピア型 / T1535 ボルシャック・NEX型）
+
+T1534 は実カードと同形。T1535 は名前に NEX を含む踏み台バニラ（ブロッカー付き。ブロックには blocker キーワードが要るため、相手役にもブロッカー持ちが要る: 相手役は T1085 試験用強ブロッカー・パワー6000）。
+
+検証（tests/test_vocab_pilot614.py、6 passed）:
+- parse＋スケルトン照合（T1534 の提出形、T1535 の parse）。
+- 攻撃側: 自分の NEX（パワー3000）がプレイヤー攻撃→相手の強ブロッカー（パワー6000）がブロック→ may を受け入れるとルピアは墓地へ、NEX はアンタップされて場に残り、ブロッカーは破壊される（シールド無傷）。
+- 攻撃側の対照: may を拒否すると NEX は通常どおりパワー負けで破壊され、ルピアは場に残る。
+- 守備側: 相手の強ブロッカーがプレイヤー攻撃→自分の NEX がブロック→ may を受け入れると攻撃クリーチャーは破壊され、NEX とシールドは無事。
+- 守備側の対照: ルピアがいなければブロックした NEX はパワー負けで破壊される（may 自体が出ない）。
+- 範囲の対照: NEX でない自分のクリーチャー（T001）のバトルでは誘発しない（may が提示されない）。
+
+### 再変換ラウンド648（第614弾）: battle_win_grant 1件
+
+新規登録1件:
+- dmc67-016《トッパ・ルピア》: 上記の形。能力は提出形＝登録形で照合済み（text は公式全文で補完）。
+
+alias畳み込み0件（aliases 2件は rejects に独自行が無く、登録エントリへ自動付与された分のみ）。
+reopen は battle_win_grant で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,671→10,672 / rejects 1,627→1,626。
+センサス（rejects 1,626件）: pure 1,480件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot614.py 6 passed / tests/test_vocab_pilot614_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット615 / ラウンド649 / プロト T1536。

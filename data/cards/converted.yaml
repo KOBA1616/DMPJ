@@ -491390,3 +491390,85 @@ cards:
     review: pending
     notes: '第613弾で再変換。partial の text は gap 条項だけの退化値だったため公式全文で補った。「枚数より1大きいコスト」は cost_le/cost_ge
       の同値対に {sum: [{count: mana}, 1]} の式フィルタ（第603弾の山札上3枚処理と同形）で表現'
+- id: dmc67-016
+  name: トッパ・ルピア
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - ファイアー・バード
+  mana: 1
+  text: 名前に《NEX》とある自分のクリーチャーがバトルする時、このクリーチャーを破壊してもよい。そうした場合、そのクリーチャーをアンタップし、バトルに勝たせる。
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_start
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: NEX
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: untap
+          select:
+            ref: event.subject
+        - op: modify
+          select:
+            ref: event.subject
+          mod:
+            win_all_battles: true
+          duration: during_attack
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent:
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: NEX
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: untap
+          select:
+            ref: event.opponent
+        - op: modify
+          select:
+            ref: event.opponent
+          mod:
+            win_all_battles: true
+          duration: during_attack
+  source:
+    official: dmc67-016
+    review: pending
+    notes: '第614弾で再変換。partial の text は gap 条項だけの退化値だったため公式全文で補った。「バトルする時」は battle_start
+      の両面誘発（第75弾）、「バトルに勝たせる」は modify {win_all_battles: true, duration: during_attack}（win_all_battles
+      は第600弾の登録済み mod、during_attack は攻撃の終わりで失効するためこのバトル限り）で表現'
+    aliases:
+    - dm33-049
+    - dm33-049hc
