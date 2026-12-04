@@ -9988,3 +9988,24 @@ T1447 は実カードと同形（EXライフ・W・ブレイカーのキーワ�
 ### dual_zone_cost_reduction（pure 2）— 本バッチでは見送り（精査記録）
 
 dm24ex2-001 切札勝舞&ボルメテウス と dm25ex2-003 王道の弾丸 ジョリー・ザ・ジョニー。コスト軽減の中核は、cost mod が {amount, count} の単一ゾーン仕様のため、ゾーンごとに率が違う前者は2つの static への分割、2ゾーン合算の後者は bz 分とマナ分の2 static 分割が前提になる（合算の意味論の検証が要る）。さらに両件とも付随条項が重い: 前者は「自分のシールドゾーンから手札に加えるドラゴンすべてに『S・トリガー』を与える」（常在型の allow 付与がシールド側の chars に届くかの検証が要る）と攻撃時のシールド化＋自シールドブレイク、後者は canonical が同名の dm24bd2-001 側にあり（dm25ex2-003 は canonical_rows から外れるため alias 畳み込みの流れになる）、「出たターン、相手プレイヤーを攻撃できる」と CIP の文明選択＋文明指定の呪文キャスト deny が同居する。単一パイロットで安全に完遂できる範囲を超えるため本バッチでは見送り、次回以降に分割して扱う。
+
+## 第548弾: end_of_turn_bounce_total_cost_play_self（手札ゾーンのターン終了時誘発＋合計コスト条件）— 既存語彙の組み合わせで解消
+
+rejects の pure 2件（dm26rp3-s003 / dm26rp3-sec004 《Dr.富士山ッピング》、同名別刷りで canonical は dm26rp3-s003）は、ターン終了時に手札から誘発する能力が gap とされていたが、4能力すべて既存語彙で表現でき、新規語彙・エンジン変更なし:
+
+- ターン終了時（手札）: ability に zone: hand ＋ when {event: turn_end, player: you}（dm26ex4-004 等の確立形）。合計コスト7以上の事前判定は op if の cond に total_cost 式（selector の合計コスト。pilot38 の total_cost_ge 機構と同系）を使い、到達可能性が無い場合は may の諮問自体を出さない。バウンスは move {select: {zone: bz, owner: you, filter: {types: [creature], race_has: ジョーカーズ}, total_cost_ge: 7}, to: hand, reason: return}、自身の登場は move {select: {ref: self}, to: bz, reason: put}（原文「出す」は召喚ではないため reason: put。ラウンド536・560 の教訓どおり）。
+- ジャストダイバー: partial の既存形（move→bz self 誘発で modify self deny [be_chosen, be_attacked] until_next_own_turn_start）をそのまま採用。
+- CIP「山札の上から3枚を表向きにし、ジョーカーズを好きな枚数手札へ、残りを下へ」: choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile} → move {select: {ref: pile, filter: {race_has: ジョーカーズ}, count: any}, to: hand, reason: draw} → move {select: {ref: pile, count: all}, to: deck, reason: put, position: bottom}（dm22rp2x-034 竪琴魚の確立形）。
+- 「各ターンに1度、自分の他のジョーカーズが離れた時、それの CIP を使ってもよい」: ability に once_per_turn: true ＋ when {event: move, from: bz, subject: {owner: you, other: true, filter: {race_has: ジョーカーズ}}} ＋ op use_cip {select: {ref: event.subject}, optional: true}（use_cip の docstring が本カードを用途として明記。原文は「ジョーカーズ」とだけ言うため types: [creature] は付けない＝第547弾以前のケントナーク節の教訓どおり）。
+
+### 設計（proto T1451 = 富士山ッピング型 / T1452 = ジョーカーズCIP役 / T1453 = ジョーカーズ通常役）
+
+T1451 は実カードと同形（4能力込み）。T1452（コスト4・CIPドロー）はバウンス素材兼 use_cip の対象、T1453（コスト3）は合計7（4＋3）の素材役。
+
+### テスト（tests/test_vocab_pilot548.py、5件）
+
+parse＋スケルトン照合（T1451–T1453）。実挙動: (1) 手札の T1451 がターン終わりに合計7の2体を手札に戻して自身が出る（may の諮問は1度だけ。合計到達後の残り選択は強制として自動解決される）、(2) 合計7未満では may 自体が出ず何も起きない、(3) 通常召喚の CIP で山札の上3枚からジョーカーズ2枚を手札に加え残りが山札の一番下に行く、(4) 他のジョーカーズがブロックで破壊され離れた時に use_cip の諮問が出て、その CIP（1ドロー）が使える。
+
+### 再変換ラウンド582: end_of_turn_bounce_total_cost_play_self（第548弾）— 結果（新規登録1件・alias畳み込み1件・家族解消）
+
+新規登録1件: dm26rp3-s003 Dr.富士山ッピング。回答は ~/workspace/DMPJ-work/answers/round582.yaml に保存。reopen で家族2件を rejects から外してから submit（直列1回で合格・警告なし）。登録形は partial 既存能力（ジャストダイバー）が先頭に来る順序で、text は公式全文（全角数字・全角スペース形）に正規化された。alias: dm26rp3-sec004 が自動付与され、その rejects 行は reopen で外れた分が alias 畳み込み1件として解消（独立した登録は作らない）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,604 → 10,605** / rejects **1,694 → 1,692**。**end_of_turn_bounce_total_cost_play_self は解消**。テスト: proto 側 第548弾 5 passed、cards 側は第548弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードの富士山ッピングが手札から proto 素材役2体（合計コスト7）を手札に戻して自身が出ることを確認。本弾はエンジン変更なし。次の番号: パイロット549 / ラウンド583 / プロト T1454。次の PR 閾値（converted 10,613件）まで残り8件。

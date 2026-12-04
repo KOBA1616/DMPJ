@@ -486900,6 +486900,132 @@ cards:
     - dm26ex3-sec003
     - dm26ex3-sec003cho
 
+- id: dm26rp3-s003
+  name: Dr.富士山ッピング(DM26RP3 S3/S11)
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 6000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - total_cost:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: ジョーカーズ
+        - '>='
+        - 7
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: ジョーカーズ
+            total_cost_ge: 7
+          to: hand
+          reason: return
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: ジョーカーズ
+        count: any
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+  - kind: trigger
+    once_per_turn: true
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          race_has: ジョーカーズ
+    effect:
+    - op: use_cip
+      select:
+        ref: event.subject
+      optional: true
+  text: '自分のターンの終わりに、このクリーチャーが自分の手札にあれば、自分のジョーカーズ・クリーチャーをコストの合計が７以上になるように好きな数手札に戻してもよい。そうしたら、このクリーチャーを出す。
+
+    ブロッカー　ジャストダイバー　W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中からジョーカーズ・カードを好きな枚数手札に加え、残りを好きな順序で山札の下に置く。
+
+    各ターンに１度、自分の他のジョーカーズが離れた時、それの出た時にトリガーする能力を１つ使ってもよい。'
+  source:
+    official: dm26rp3-s003
+    review: pending
+    notes: '第548弾。end_of_turn_bounce_total_cost_play_self は zone: hand の turn_end
+      誘発＋total_cost 式の事前判定＋total_cost_ge 選択の組み合わせで表現。「出す」は召喚ではないため move reason: put。離脱時能力は
+      once_per_turn＋use_cip。'
+    aliases:
+    - dm26rp3-sec004
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
