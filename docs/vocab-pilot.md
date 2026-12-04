@@ -10698,3 +10698,35 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド605: smallest_cost_all_destroy（第571弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmrp21-005 センメツ邪鬼 ＜ソルフェニ.鬼＞。提出形は tests/test_vocab_pilot571_cards.py の FORM（partial の骨格＝手札交換の2誘発に CIP 誘発を加えて全面構築）。回答は ~/workspace/DMPJ-work/answers/round605.yaml に保存し、reopen〔smallest_cost_all_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（dmrp21-10a は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,629 → 10,630** / rejects **1,670 → 1,669**。**smallest_cost_all_destroy は解消**。テスト: proto 側 第571弾 5 passed、cards 側は第571弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードをタマシード（T1055）から進化させると相手の最小コストのクリーチャーとタマシードが破壊されること、クリーチャー（T941）から進化では破壊されないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット572 / ラウンド606 / プロト T1490。次の PR 閾値（converted 10,663件）まで残り33件。
+
+## 第572弾: turn_history_entry（そのターン中に出していなければ、ターンの終わりに破壊）— entered の filter 数えで解消
+
+対象家族: turn_history_entry（pure 1件）。
+
+- dmc55-061 《ホップステップ・バッタン》: 「自分のターン中に自分のドリームメイトかビークル・ビーをバトルゾーンに出していなければ、そのターンの終わりに、このクリーチャーを破壊する。」（partial の注記は「ターンの履歴を判定する語彙が無い」）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「出していなければ」は履歴式 entered の filter 数え（第515弾で filter 追加済み、第552弾の確立形）。種族ごとに cmp [{entered: {owner: you, filter: {race_has: ドリームメイト}}}, "==", 0] と cmp [{entered: {owner: you, filter: {race_has: ビークル・ビー}}}, "==", 0] を all で結ぶ。entered の記録は理由を問わず bz へ出たクリーチャー全般が対象で、自身（ビークル・ビー）を出したターンも数えに含まれる＝原文「出していれば」と一致する。
+- 「そのターンの終わりに」は trigger の when {event: turn_end, player: you}（第555弾の確立形）。破壊は op destroy {select: {ref: self, count: 1}}。
+- 選定時に dmc55-061 と alias 2件（dm20-034 / dmc41-009）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1490 バッタン型（自然・コスト4・パワー7000・ビークル・ビー・W・ブレイカー）: 実カードと同形。
+- T1491 ドリームメイト役（自然・コスト2）: 数えの対象（ドリームメイト側）の素材役。
+
+テスト（tests/test_vocab_pilot572.py、4件）:
+
+- parse＋骨格照合（T1490・T1491）。
+- 場に出たまま何も出さないターン: 終わりに自身が破壊される。
+- 出したターン（自身がビークル・ビー）は残り、次のターンに何も出さなければ破壊される。
+- ドリームメイト（T1491）だけを出したターンも残り（ドリームメイト側の数えが効く）、その次のターンに何も出さなければ破壊される。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: テストの leg 切り替えで「相手の charge 決定」を終端に使う場合、leg 先頭に残っている未回答の相手 charge は前 leg の終端そのものなので、最初の1回は消費してから終端判定すること（消費しないと leg が即座に終わり、ターンが進んだように見える）。
+
+### 再変換ラウンド606: turn_history_entry（第572弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmc55-061 ホップステップ・バッタン。提出形は tests/test_vocab_pilot572_cards.py の FORM（partial の骨格に turn_end 誘発を加えて構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round606.yaml に保存し、reopen〔turn_history_entry〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm20-034 / dmc41-009 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,630 → 10,631** / rejects **1,669 → 1,668**。**turn_history_entry は解消**。テスト: proto 側 第572弾 4 passed、cards 側は第572弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが何も出さないターンの終わりに破壊されること、出したターンは残り次のターンに破壊されることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット573 / ラウンド607 / プロト T1492。次の PR 閾値（converted 10,663件）まで残り32件。

@@ -49845,3 +49845,57 @@ cards:
     - op: draw
       count: 2
   source: {official: pilot571, review: synthetic}
+- id: T1490
+  name: T1490 バッタン型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 7000
+  races:
+  - ビークル・ビー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: "自分のターン中に自分のドリームメイトかビークル・ビーをバトルゾーンに出していなければ、そのターンの終わりに、このクリーチャーを破壊する。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              race_has: ドリームメイト
+        - ==
+        - 0
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              race_has: ビークル・ビー
+        - ==
+        - 0
+    effect:
+    - op: destroy
+      select:
+        ref: self
+        count: 1
+  source: {official: pilot572, review: synthetic}
+- id: T1491
+  name: T1491 ドリームメイト役
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ドリームメイト
+  mana: 1
+  text: ''
+  source: {official: pilot572, review: synthetic}

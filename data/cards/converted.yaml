@@ -488603,3 +488603,51 @@ cards:
     review: pending
     aliases:
     - dmrp21-10a
+- id: dmc55-061
+  name: ホップステップ・バッタン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 7000
+  races:
+  - ビークル・ビー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '自分のターン中に自分のドリームメイトかビークル・ビーをバトルゾーンに出していなければ、そのターンの終わりに、このクリーチャーを破壊する。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              race_has: ドリームメイト
+        - ==
+        - 0
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              race_has: ビークル・ビー
+        - ==
+        - 0
+    effect:
+    - op: destroy
+      select:
+        ref: self
+        count: 1
+  source:
+    official: dmc55-061
+    review: pending
+    aliases:
+    - dm20-034
+    - dmc41-009
