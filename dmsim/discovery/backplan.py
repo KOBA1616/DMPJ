@@ -132,9 +132,17 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
     steps, spent = [], 0
     fill_left, ace_ready = fillers, (0 if fillers else 1)
     roots = {}
+    providers = {o["root"] for o in picks if o["trig"] in ("hand", "gycast")}   # 部品として手札・墓地から出る札
+    rush: set = set()   # アビスラッシュで墓地から出した札は、出したターンに攻撃できる
     for o in picks:
-        if o["trig"] not in ("spell", "gycast"):
-            roots.setdefault(o["root"], o)
+        if o["trig"] in ("spell", "gycast"):
+            continue
+        if o["trig"] in ("enter", "attack") and o["root"] in providers:
+            continue   # 誘発の持ち主が別の方法で部品として出るなら、手札から別に払わない
+        roots.setdefault(o["root"], o)
+
+    def field_turn(r):
+        return cast_turn.get(r, present_at.get(r))
 
     def put(o, at):
         for card, delay in o["effects"]:
@@ -158,16 +166,16 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
             elif tr == "hand" and r in cast_turn:
                 done[i] = True; put(o, cast_turn[r])
             elif tr == "gycast" and present_at.get(o["needs"], 99) <= t and o["cost"] <= mana:
-                mana -= o["cost"]; spent += o["cost"]; cast.append(o["root"] + ":gy"); done[i] = True; put(o, t)
+                mana -= o["cost"]; spent += o["cost"]; cast.append(o["root"] + ":gy"); done[i] = True; put(o, t); rush.add(o["root"])
             elif tr == "spell" and o["cost"] <= mana:
                 mana -= o["cost"]; spent += o["cost"]; cast.append(r); done[i] = True; put(o, t)
-            elif tr == "enter" and r in cast_turn:
+            elif tr == "enter" and field_turn(r) is not None:
                 done[i] = True
-                if (r, cast_turn[r]) not in used:
-                    used.add((r, cast_turn[r])); put(o, cast_turn[r])
+                if (r, field_turn(r)) not in used:
+                    used.add((r, field_turn(r))); put(o, field_turn(r))
                 else:
                     return None, steps, spent   # 出た時の誘発は1回だけ。2枚目の部品は出せない
-            elif tr == "attack" and r in cast_turn and t > cast_turn[r] and not fill_left and (not o.get("ace") or t > ace_ready) and (r, t) not in used:
+            elif tr == "attack" and field_turn(r) is not None and (t > field_turn(r) or r in rush) and not fill_left and (not o.get("ace") or t > ace_ready) and (r, t) not in used:
                 used.add((r, t)); done[i] = True; put(o, t)
         steps.append({"turn": t, "cast": cast, "mana": t - mana, "have": {c for c, a in present_at.items() if a <= t}})
         if all(present_at.get(p.card, 99) <= t for p in parts):
