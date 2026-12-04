@@ -11438,3 +11438,38 @@ converted 10,653→10,654 / rejects 1,645→1,644。
 センサス（rejects 1,644件）: pure 1,498件・837家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot596.py 4 passed / tests/test_vocab_pilot596_cards.py 3 passed（別 invocation）。
 次の番号: パイロット597 / ラウンド631 / プロト T1517。次の PR まで新規あと9件（converted 10,663 で作成）。
+
+## 第597弾: distinct_civ_count（自分のマナゾーンにある文明ひとつにつき〜、pure 1件）
+
+対象: dmx19-s45《邪帝類強欲目 カリグラーティ》（自然/コスト9/パワー14000/ジュラシック・コマンド・ドラゴン/T・ブレイカー。partial の text は「文明ひとつにつき」の断片に退化し、能力は未構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: 本カードは過去に「3条項の複合」として見送られたが、文明数そのものが数えられないという判断ではなかった。3条項とも確立済みの部品で表せる:
+- 「自分のマナゾーンにある文明ひとつにつき1枚、カードを引いてもよい」は `may [draw {count: {civ_count: {zone: mana, owner: you}}}]`。civ_count は文明の種類数を数える式（第79弾。多色は各文明を数える）。draw の count に式を渡す形は var/sum の先例がある。
+- 「文明ひとつにつき、このクリーチャーのパワーは+2000される」は `static {affects: self, mod: {power: {amount: 2000, count: {civ_count: {zone: mana, owner: you}}}}}`（dm23bd5-029《遊戯の超人》と同形）。
+- 「自分のマナゾーンにすべての文明があれば、このクリーチャーは「ワールド・ブレイカー」を得る」は文明ごとの `count {filter: {civs: [X]}} >= 1` を `all` で結ぶ if＋`mod: {grant: [world_breaker]}`（dmex06-043《一面 エニク＝アーク》と同形。civ_count >= 5 でなく文明別に数えるのは同先例に従う）。
+- 検証で判明: T・ブレイカーとワールド・ブレイカーを併せ持つと、攻撃のブレイク時に 509.2c の choose_breaker（使うブレイカー能力の選択）が発生する。テストドライバは breaks:99 を選ぶこと（自動で先頭＝3を選ぶと全ブレイクにならない）。
+
+プロト:
+- T1517 カリグラーティ型: dmx19-s45 と同形。
+
+テスト（tests/test_vocab_pilot597.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 文明4種のマナから召喚→CIP で4枚ドロー＋パワー22000／文明5種→パワー24000＋ワールド・ブレイカーで全ブレイク（choose_breaker で breaks:99 を選択）／対照（文明4種では T・ブレイカーの3枚のみブレイク）。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot597_cards.py。
+
+### 再変換ラウンド631（第597弾）: distinct_civ_count 1件
+
+新規登録1件:
+- dmx19-s45《邪帝類強欲目 カリグラーティ》: 上記の形。提出形＝登録形（変換なし）。text は partial の退化値（「文明ひとつにつき」のみ）を公式全文で補い、T・ブレイカーの keywords も補った。
+
+reopen は distinct_civ_count で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,654→10,655 / rejects 1,644→1,643。
+センサス（rejects 1,643件）: pure 1,497件・836家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot597.py 4 passed / tests/test_vocab_pilot597_cards.py 3 passed（別 invocation）。
+次の番号: パイロット598 / ラウンド632 / プロト T1518。次の PR まで新規あと8件（converted 10,663 で作成）。
+
+## 精査記録（第596・597弾の選定時に見送った家族）
+
+- name_exists_condition（dmr20-016《天才のビッグアンサー》、pure 1件）: 公式データ（by_product）自体に「自分の???かジ・アンサー」という欠落があり、「???」という名のカードはデータ内に存在しない。名前条件の一方の分岐がデータから検証不能なため、推測で実装しない。データ側の欠落が解消されるまで見送り。
+- trigger_when_played_free（dm25ex4-t01《全員集合！アクア・三兄弟 / 超次元ジェイシーエイ・ホール》、pure 1件）: クリーチャー面は when {unpaid: true}＋may バウンス＋if {is_turn: opp} で表せるが、呪文面（超次元ジェイシーエイ・ホール）が超次元ゾーンからサイキック・クリーチャーを出す内容を含み、範囲外（hyperdimensional 系）のため対象外。
+- turn_history_noncreature_played_count（dm25rp4-029）/ summon_condition_cast_history（dm25rp3-034）: 「クリーチャーではないカードを実行した数」を数える単一の history kind がない（cast は呪文のみ、enter は filter 不可）ため、現行語彙では正確に表せない。

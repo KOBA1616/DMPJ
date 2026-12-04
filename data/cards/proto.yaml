@@ -51414,3 +51414,93 @@ cards:
   mana: 1
   text: "T1516 アカシック・A型: 相手のターン中、相手のクリーチャーがマナゾーンのカードをタップせずに出た時、そのクリーチャーを破壊する。 ／ 「アサルト！やっちまいな！」型: S・トリガー / 各相手のクリーチャーを、相手１人につきパワーの合計が9000以下になるよう、それぞれ２体まで選び、破壊する。"
   source: {official: pilot596, review: synthetic}
+- id: T1517
+  name: T1517 カリグラーティ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  power: 14000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          civ_count:
+            zone: mana
+            owner: you
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 2000
+        count:
+          civ_count:
+            zone: mana
+            owner: you
+  - kind: static
+    affects: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - light
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - water
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - darkness
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - fire
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - nature
+        - '>='
+        - 1
+    mod:
+      grant:
+      - world_breaker
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、自分のマナゾーンにある文明ひとつにつき１枚、カードを引いてもよい。自分のマナゾーンにある文明ひとつにつき、このクリーチャーのパワーは+2000される。T・ブレイカー自分のマナゾーンにすべての文明があれば、このクリーチャーは「ワールド・ブレイカー」を得る。（「ワールド・ブレイカー」を得たクリーチャーは相手のシールドをすべてブレイクする）
+  source: {official: pilot597, review: synthetic}

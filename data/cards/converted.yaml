@@ -490271,3 +490271,99 @@ cards:
     notes: '相手のターン中にマナをタップせず出た相手クリーチャーの破壊は when の unpaid: true＋if {is_turn: opp}（第345・353弾。unpaid
       は効果で出された場合も立つ＝第257弾）。呪文面の合計パワー制限つき2体までの破壊は destroy の select の total_power_le（dm25ex3-042
       の total_cost_le と同型）。「相手1人につき」は2人対戦では相手1人分に退化する（第627弾の先例）'
+- id: dmx19-s45
+  name: 邪帝類強欲目 カリグラーティ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  power: 14000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: このクリーチャーをバトルゾーンに出した時、自分のマナゾーンにある文明ひとつにつき１枚、カードを引いてもよい。自分のマナゾーンにある文明ひとつにつき、このクリーチャーのパワーは+2000される。T・ブレイカー自分のマナゾーンにすべての文明があれば、このクリーチャーは「ワールド・ブレイカー」を得る。（「ワールド・ブレイカー」を得たクリーチャーは相手のシールドをすべてブレイクする）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          civ_count:
+            zone: mana
+            owner: you
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 2000
+        count:
+          civ_count:
+            zone: mana
+            owner: you
+  - kind: static
+    affects: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - light
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - water
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - darkness
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - fire
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - nature
+        - '>='
+        - 1
+    mod:
+      grant:
+      - world_breaker
+  source:
+    official: dmx19-s45
+    review: pending
+    notes: '文明ひとつにつきドローは may [draw {count: civ_count}]、パワー+2000/文明は static の power
+      {amount, count: civ_count}（dm23bd5-029 と同形）、全文明でワールド・ブレイカーは文明ごとの count>=1 を
+      all で結ぶ if＋grant（dmex06-043 と同形）。partial の text は「文明ひとつにつき」の断片に退化していたため公式全文で補い、T・ブレイカーの
+      keywords も補った'
