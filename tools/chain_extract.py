@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 

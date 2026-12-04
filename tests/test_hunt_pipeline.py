@@ -4,7 +4,7 @@ import os
 
 
 def _rules():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()

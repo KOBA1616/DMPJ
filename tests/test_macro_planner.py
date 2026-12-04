@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 from dmsim.eval.vfeatures import Plan, v_priority
 from dmsim.plan.macro import MacroPlanner, load_stage_file, stage_fraction

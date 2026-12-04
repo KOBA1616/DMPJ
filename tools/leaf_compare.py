@@ -28,7 +28,7 @@ from dmsim.ai.demo import state_value  # noqa: E402
 from dmsim.ai.encode import Vocab, encode_state  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.ai.selfplay import train_iters  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.play import random_policy  # noqa: E402

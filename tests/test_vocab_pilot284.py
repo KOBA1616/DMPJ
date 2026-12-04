@@ -66,7 +66,8 @@ GameState フィールドは無い（印は既存の turn_counters。state.rs �
 """
 import pytest
 
-from dmsim.cards.defs import DefError, load_rules, load_tables, parse_card
+from dmsim.cards.defs import DefError, load_tables, parse_card
+from dmsim.base.workspace import load_rules
 from dmsim.engine.rustcore import _simple_replace
 from dmsim.engine.scenario import build
 from tests.conftest import setup

@@ -7,7 +7,7 @@ import pytest
 
 dmcore = pytest.importorskip("dmcore")
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import rustcore  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 

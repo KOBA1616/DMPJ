@@ -89,7 +89,7 @@ def built():
     # 対照カードには converted.yaml 由来のものが含まれるため、conftest の
     # DMSIM_SKIP_CONVERTED を読み込みの間だけ外す（test_ai.py と同じ作法）
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     saved = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         rules = load_rules()

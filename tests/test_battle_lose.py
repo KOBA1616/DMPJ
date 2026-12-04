@@ -5,7 +5,8 @@ import pytest
 from conftest import setup
 from test_vocab_pilot122 import do_battle
 
-from dmsim.cards.defs import card_yaml_files, load_rules
+from dmsim.cards.defs import card_yaml_files
+from dmsim.base.workspace import load_rules
 
 
 @pytest.fixture(scope="session")

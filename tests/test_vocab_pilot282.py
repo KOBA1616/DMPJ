@@ -234,7 +234,7 @@ def _choose_defn(defn):
 # ---------- parse / validation ----------
 
 def test_pilot282_protos_parse():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     rules = load_rules()
     t798 = rules.cards["T798"]
     assert [ab for ab in t798.abilities if ab["kind"] == "trigger"] == [EXPECTED_798]

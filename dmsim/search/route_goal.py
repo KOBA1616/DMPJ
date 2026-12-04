@@ -43,7 +43,7 @@ def drawout_on() -> bool:
 
 def _with_drawout(preds: tuple[dict, ...]) -> tuple[dict, ...]:
     """場に出す述語の札がドロー置換の勝ち手段なら {drawout: その札} を足す。札の形は効果データから読む（名前は見ない）。"""
-    from dmsim.cards.defs import load_rules
+    from ..base.workspace import load_rules
     from dmsim.search.access import draw_win
     rules = load_rules()
     add = [{"drawout": p["match"]["name"]} for p in preds

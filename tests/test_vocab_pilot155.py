@@ -27,7 +27,8 @@ import pytest
 import yaml
 from conftest import setup
 
-from dmsim.cards.defs import card_yaml_files, load_rules, parse_card, load_tables
+from dmsim.cards.defs import card_yaml_files, parse_card, load_tables
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 

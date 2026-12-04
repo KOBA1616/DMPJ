@@ -39,7 +39,7 @@ import numpy as np  # noqa: E402
 
 from dmsim.ai.encode import Vocab, encode_options, encode_state  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 from dmsim.search.api import TurnSearch, charge_only_policy, greedy_policy  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402

@@ -34,7 +34,8 @@ raw_cost で数える（コスト増減・水晶ソウル・ブーストは適�
 import pytest
 from conftest import setup
 
-from dmsim.cards.defs import load_rules, load_tables, parse_card
+from dmsim.cards.defs import load_tables, parse_card
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 IDS = ("T557", "T558")

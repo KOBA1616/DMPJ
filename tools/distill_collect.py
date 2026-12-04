@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dmsim.ai.demo import greedy_policy  # noqa: E402
 from dmsim.ai.encode import Vocab, encode_options, encode_state  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.play import random_policy  # noqa: E402
 from dmsim.search.api import Weights, evaluate  # noqa: E402

@@ -15,7 +15,7 @@ DOOM, SAGA, IWASHIN, SHAKO, IZANAGI = "dm22ex1-007", "dm22ex2-021", "dmrp03-036"
 @pytest.fixture(scope="module")
 def rules():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()

@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import yaml  # noqa: E402
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import rustcore  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.play import random_policy, run  # noqa: E402

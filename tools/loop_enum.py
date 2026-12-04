@@ -17,7 +17,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dmsim.base.registry import load_known_combos  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery.cyclesetup import setup_from_cycle  # noqa: E402
 from dmsim.engine.scenario import build  # noqa: E402
 from dmsim.play_api import play_cheat as play_game  # noqa: E402

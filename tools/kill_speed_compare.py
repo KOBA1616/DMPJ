@@ -4,7 +4,7 @@ import argparse, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.cards.decks import load_deck
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval.scorecard import scorecard
 
 ap = argparse.ArgumentParser()

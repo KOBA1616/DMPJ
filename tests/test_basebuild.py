@@ -8,7 +8,7 @@ from dmsim.discovery import basebuild as B
 
 @pytest.fixture(scope="module")
 def full_rules():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         rules = load_rules()

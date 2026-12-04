@@ -13,7 +13,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.base.registry import load_known_combos  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery.cyclesetup import FILLER, setup_from_cycle  # noqa: E402
 from dmsim.search.api import reach_rate  # noqa: E402
 from dmsim.engine.zone_graph import Cycle, bundles_of  # noqa: E402

@@ -1,5 +1,5 @@
 """段2の自動選択: 蓄積（ゾーンの増減）から勝ち手段を索引で引く。札名は決め打ちしない。"""
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.discovery import stage2 as S2
 
 

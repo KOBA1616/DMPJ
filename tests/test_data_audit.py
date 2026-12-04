@@ -38,7 +38,7 @@ def test_audit_counts_structural_fields_and_twin_faces(monkeypatch):
     """converted.yaml（テストでは既定で除外）も含めて、効果が空の札が無い。G・ゼロ等の構造化特性は効果ありと数える。"""
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
     from dmsim.cards.dataaudit import audit_rules
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     r = load_rules()
     found = audit_rules(r)
     assert not found.get("text_but_no_effect"), found.get("text_but_no_effect")
@@ -64,7 +64,7 @@ def test_no_duplicate_abilities_in_converted_data(monkeypatch):
     monkeypatch.setattr(defs, "REPAIRED", {})       # 他のテストが記録した読み込み時の修復を持ち込まない
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
     from dmsim.cards.dataaudit import audit_rules
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     assert not audit_rules(load_rules()).get("duplicate_ability")
 
 

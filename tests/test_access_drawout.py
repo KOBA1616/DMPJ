@@ -1,4 +1,4 @@
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import scenario
 from dmsim.search import access as A
 

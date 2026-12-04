@@ -56,7 +56,7 @@ def main(argv=None):
     ap.add_argument("--by", type=int, default=4, help="揃ったターンの上限（これ以内に揃った局を分類）")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
-    from dmsim import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval import assemble as A
     from dmsim.eval import loop_entry as L
     rules = load_rules()

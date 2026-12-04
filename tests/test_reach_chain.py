@@ -1,4 +1,4 @@
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 from dmsim.search.reachsearch import reach_chain
 

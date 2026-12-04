@@ -14,7 +14,8 @@
 import pytest
 from tests.conftest import setup
 
-from dmsim.cards.defs import DefError, load_rules, load_tables, parse_card
+from dmsim.cards.defs import DefError, load_tables, parse_card
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 

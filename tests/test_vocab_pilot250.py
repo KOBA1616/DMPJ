@@ -49,7 +49,7 @@ def _drive(e, summons, link_targets, limit=400):
 
 
 def test_m_links_to_named_c(rules=None):
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"hand": ["T675"], "mana": ["T034"] * 5 + ["T030"] * 5, "bz": ["T677"]},
               {"bz": ["T001"]}, filler="T002")
     seen = _drive(e, ["T675"], {"T675": "T677"})
@@ -59,7 +59,7 @@ def test_m_links_to_named_c(rules=None):
 
 
 def test_m_no_link_to_wrong_name_center():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"hand": ["T675"], "mana": ["T034"] * 5 + ["T030"] * 5, "bz": ["T678"]},
               {"bz": ["T001"]}, filler="T002")
     seen = _drive(e, ["T675"], {"T675": "T678"})
@@ -68,7 +68,7 @@ def test_m_no_link_to_wrong_name_center():
 
 
 def test_r_tri_link_joins_pair():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"hand": ["T675", "T676"], "mana": ["T034"] * 7 + ["T008"] * 7, "bz": ["T677"]},
               {"bz": ["T001"]}, filler="T002")
     seen = _drive(e, ["T675", "T676"], {"T675": "T677", "T676": "T675"}, limit=900)
@@ -80,7 +80,7 @@ def test_r_tri_link_joins_pair():
 
 
 def test_omg_links_to_sideless_named_god():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"hand": ["T679"], "mana": ["T034"] * 5 + ["T030"] * 5, "bz": ["T676"]},
               {"bz": ["T001"]}, filler="T002")
     seen = _drive(e, ["T679"], {"T679": "T676"})
@@ -90,7 +90,7 @@ def test_omg_links_to_sideless_named_god():
 
 
 def test_omg_links_to_any_center_god():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"hand": ["T679"], "mana": ["T034"] * 5 + ["T030"] * 5, "bz": ["T678"]},
               {"bz": ["T001"]}, filler="T002")
     seen = _drive(e, ["T679"], {"T679": "T678"})
@@ -100,7 +100,7 @@ def test_omg_links_to_any_center_god():
 
 
 def test_omg_no_link_to_left_god():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     e = setup(load_rules(), {"hand": ["T679"], "mana": ["T034"] * 5 + ["T030"] * 5, "bz": ["T675"]},
               {"bz": ["T001"]}, filler="T002")
     seen = _drive(e, ["T679"], {"T679": "T675"})

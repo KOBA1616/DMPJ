@@ -6,7 +6,7 @@ import pytest
 
 @pytest.fixture(scope="module")
 def env():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.discovery import triples as X
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
