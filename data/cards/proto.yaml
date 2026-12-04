@@ -53285,3 +53285,116 @@ cards:
               - spell
       duration: end_of_turn
   source: {official: pilot634, review: synthetic}
+
+- id: T1560
+  name: レインバレル型
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - サイバー・ウイルス
+  - ミステリー・トーテム
+  mana: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。\nこのクリーチャーがバトルする時、自分の山札の上から２枚を表向きにする。そのターン、このクリーチャーのパワーは、表向きにしたカードの中の多色カード１枚につき、+4000される。その後、表向きにしたカードを好きな順序で自分の山札の上に戻す。"
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_start
+      subject: self
+    effect:
+    - op: reveal_until
+      filter: {}
+      count: 2
+      as: seen
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 2
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 8000
+        duration: end_of_turn
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 1
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 4000
+        duration: end_of_turn
+    - op: move
+      select:
+        ref: seen
+      to: deck
+      position: top
+      order: choose
+      reason: put
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent: self
+    effect:
+    - op: reveal_until
+      filter: {}
+      count: 2
+      as: seen
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 2
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 8000
+        duration: end_of_turn
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 1
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 4000
+        duration: end_of_turn
+    - op: move
+      select:
+        ref: seen
+      to: deck
+      position: top
+      order: choose
+      reason: put
+  source: {official: pilot635, review: synthetic}

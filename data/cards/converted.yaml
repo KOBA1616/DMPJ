@@ -492717,3 +492717,126 @@ cards:
       1（第346弾・dm21-020 の確立形。同面の旧刷り dmc68-002 と同型）。攻撃誘発の modify 内の count は対象基準のため owner:
       opp と書く（第634弾。dmc68-002 の owner: you 形は実測で効かない欠陥）。呪文面は partial のまま（ナイト・マジックは
       dm28-016 型の if＋may）'
+- id: dm24-037
+  name: 猛菌霊樹レインバレル
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - サイバー・ウイルス
+  - ミステリー・トーテム
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーがバトルする時、自分の山札の上から２枚を表向きにする。そのターン、このクリーチャーのパワーは、表向きにしたカードの中の多色カード１枚につき、+4000される。その後、表向きにしたカードを好きな順序で自分の山札の上に戻す。'
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_start
+      subject: self
+    effect:
+    - op: reveal_until
+      filter: {}
+      count: 2
+      as: seen
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 2
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 8000
+        duration: end_of_turn
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 1
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 4000
+        duration: end_of_turn
+    - op: move
+      select:
+        ref: seen
+      to: deck
+      position: top
+      order: choose
+      reason: put
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent: self
+    effect:
+    - op: reveal_until
+      filter: {}
+      count: 2
+      as: seen
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 2
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 8000
+        duration: end_of_turn
+    - op: if
+      cond:
+        cmp:
+        - count:
+            ref: seen
+            filter:
+              multicolor: true
+        - ==
+        - 1
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          power: 4000
+        duration: end_of_turn
+    - op: move
+      select:
+        ref: seen
+      to: deck
+      position: top
+      order: choose
+      reason: put
+  source:
+    official: dm24-037
+    review: pending
+    aliases:
+    - dm24-037cc
+    notes: '第635弾。「バトルする時」は event: battle（不発）の代わりに battle_start の2誘発（subject: self＝攻撃側／opponent:
+      self＝防御側。第648弾の確立形）。多色枚数によるパワー上昇は CE の mod 内 count: {ref: var} では vars が無いため
+      0 になるので、解決時の op: if で ==2 → +8000／==1 → +4000 の2分岐で表す。reveal_until {filter:
+      {}, count: 2} で上2枚を表向きにし、move {to: deck, position: top, order: choose} で好きな順序で山札の上に戻す。partial
+      の text は最終句を欠く退化値のため公式全文で補った。'
