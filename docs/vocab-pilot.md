@@ -12832,3 +12832,38 @@ tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット632 / ラウンド666 / プロト T1557。
 
+
+### 精査メモ（第631弾・第632弾選定時、2026-12-05）
+
+パイロット631の次候補として pure 1件の家族を精査し、以下を
+見送った（いずれも第二要素が未確立の語彙／エンジン変更を要する）。
+- dm26ex4-052 trigger_when_battle_won: マナ枚数比例パワーと
+  「５枚までマナに置く」に加え、相手初攻撃の強制攻撃先
+  （force_attack_target、見送り確定）が残る。
+- dm26sd1-g004 first_battle_win: 「はじめてのバトルに勝つ」
+  置換と「はじめて出る相手クリーチャーはタップして出る」の
+  2要素とも未確立。
+- dmc66-022 cost_eq_card_cost: partial の text が断片のみ
+  （「墓地に置かれた相手のクリーチャーとコストが同じ」）。
+  実カードは城で fortress_type（見送り確定）寄りのため対象外。
+- dmsd20-011 attack_triggered_turn_end_effect: 進化＋タマシード
+  のコスト軽減 static が別途未確立で、攻撃誘発のターン終了時
+  効果と合わせると2要素になる。
+- dm25ex2-cho019 trigger_when_chosen: 「選ばれた時」誘発に
+  加え「バトル中パワー+4000」が battle_conditional_power
+  （見送り確定）を含む。
+- dm24-037 trigger_when_battling: 「バトルする時」の公開2枚
+  と多色枚数比例パワーが未確立。
+- dm24ex4-013 ability_history_condition: 「この能力によって
+  墓地に置かれていなければ」の能力履歴条件が未確立。
+- dm25ex2-020 cost_per_type_count: マナのカードタイプ数比例
+  のコスト軽減＋公開7枚の異タイプ選択＋相手実行時誘発の3要素。
+- dm37-s03 attack_history / dm11-009 untap_by_tapping_mana /
+  dm24ex2-005 same_cost_summon_lock / dm24ex2-040
+  first_cast_spell_trigger / dmex17-031 cost_may_per_count:
+  いずれも複数要素または knight_magic・G・ゼロ等の未確立要素
+  を含むため見送り。
+- dm23bd6-026 distinct_race_selection: partial の text が
+  「ワールド・ブレイカー」の1行のみで公式全文の確認が必要。
+  異種族の複数選択の制約自体も未検証のため保留。
+
