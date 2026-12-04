@@ -10151,3 +10151,65 @@ parse＋スケルトン照合（T1458–T1460）。実挙動: (1) 火のクリ�
 新規登録1件: dm25rp3-020 黒魔誕ダーク・ジオス。回答は ~/workspace/DMPJ-work/answers/round588.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,610 → 10,611** / rejects **1,687 → 1,686**。**turn_attack_count は解消**。テスト: proto 側 第554弾 4 passed、cards 側は第554弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第553・552弾＋rust_schema_sync＋file_schemas）10 passed・1 skipped。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット555 / ラウンド589 / プロト T1465。次の PR 閾値（converted 10,613件）まで残り2件。
 
 申し送り: 条件の結合子は `all` / `any`（`and` は defs の cond 検証で unknown cond になる）。turn_count {kind: attack} は現在の攻撃を含んで数える（攻撃イベント記録後に誘発条件を評価するため）—「そのターンN度目の攻撃」は == N で書ける。
+
+## 第555弾: attack_count_this_turn_condition（そのターンにクリーチャーが攻撃した回数の条件）
+
+対象家族: attack_count_this_turn_condition（pure 1件）。
+
+- dm25ex3-014 《轟速 ジャッカー》: 「自分のターンの終わりに、このターン、クリーチャーが２回以上攻撃していれば、このクリーチャーを自分の墓地からタップして出してもよい。」（partial の残り＝出た時の mill と超魂X のスレイヤー付与は変換済み。ただし partial は mill 誘発が重複して2つ入っているため、提出形では1つに整理する）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 墓地ゾーンで機能する誘発は kind: trigger ＋ zone: graveyard（zone: mana の第554弾・zone: hand の第548弾と同基盤）。
+- 「自分のターンの終わりに」は when {event: turn_end, player: you}（第548弾の確立形）。
+- 「このターン、クリーチャーが２回以上攻撃していれば」は履歴式 turn_count {kind: attack, owner: you} >= 2（第554弾で確立。自分のターン中は自分のクリーチャーしか攻撃しないため owner: you で原文と一致する。ターン終了時点ではそのターンの攻撃はすべて記録済み）。
+- 「タップして出す」は may ＋ move {select: {ref: self}, to: bz, reason: put, tapped: true}（move の tapped フラグは既存。第578弾の untapped と対）。
+- 選定時に dm25ex3-014 と alias dm25rp3-017 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1465 ジャッカー型（闇・コスト2・パワー1000・ヒューマノイド／フュージョナー、スレイヤー）: 出た時 mill＋墓地の turn_end 誘発＋超魂X スレイヤー付与。
+
+テスト（tests/test_vocab_pilot555.py、4件）:
+
+- parse＋骨格照合（T1465）。
+- 2回攻撃するとターン終わりに may が1度だけ提示され、了承すると墓地からタップして出る（出た時の mill で山札の上1枚が墓地へ）。
+- 対照: 1回しか攻撃していないと提示されず、墓地に残る。
+- 対照: 2回攻撃しても may を断れば墓地に残る。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+## 第556弾: turn_destroyed_count（そのターンに破壊されたクリーチャー数の条件）
+
+対象家族: turn_destroyed_count（pure 1件）。
+
+- dm26rp2-std008 《禁断竜王 Vol-Val-8》: 「自分のターンの終わりに、このターン、クリーチャーが４体以上破壊されていれば、このターンの後に自分のターンを追加する。」（追加ターンを伴うため要注意とされていた家族。partial の残り＝EXライフ／スピードアタッカーはキーワード変換済み）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「クリーチャーが４体以上破壊されていれば」は履歴式 turn_count {kind: destroyed, owner: any} >= 4。destroyed の記録は bz から墓地へ reason: destroy で離れた数（下にあったカードは除く）を両プレイヤー分で数え、登録先例（dmrp09-044 の owner: any 等）でも「破壊されたクリーチャー数」の読みで使われている。
+- 「このターンの後に自分のターンを追加する」は op extra_turn（dm26ex4-037 等の登録先例あり）。
+- 攻撃誘発「自分の山札の上から５枚を見て、その中から２枚まで手札に加える。残りを好きな順序で山札の下に置く」は choose {from_top: 5, look: true, count: all} as pile → move {ref: pile, count: 2, up_to: true} to: hand reason: draw → move {ref: pile, count: all} to: deck reason: put（dm23bd1-006／dm24bd4-008 の確立形）。
+- 「その後、パワー6000以下のクリーチャーをすべて破壊してもよい」は may ＋ destroy {select: {zone: bz, owner: any, filter: {types: [creature], power_le: 6000}, count: all}}（dm23rp4x-045 の確立形）。
+- ジャストダイバーは出た時の modify {deny: [be_chosen, be_attacked]} duration: until_next_own_turn_start（登録先例の確立形）。T・ブレイカーは triple_breaker キーワード。
+- 選定時に dm26rp2-std008 と alias 11件（dm22rp2-sp1 ほか）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1466 Vol-Val-8型（水／火／自然・コスト9・パワー54321、EXライフ／スピードアタッカー／ triple_breaker）: ジャストダイバー誘発＋攻撃誘発（上5枚→2枚手札＋残り下＋任意の全体破壊）＋ turn_end の追加ターン誘発。
+
+テスト（tests/test_vocab_pilot556.py、5件）:
+
+- parse＋骨格照合（T1466）。
+- 攻撃時: 上5枚から2枚を手札に加え（手札+2・山札-2）、may で自他のパワー6000以下をすべて破壊する（T007 の身代わり置換は decline して破壊を通す）。
+- 対照: may を断れば小型クリーチャーは破壊されない。
+- 自他の小型を計4体破壊したターン終わりには追加ターンが入り、次に現れる charge は自分のものになる（シナリオは自分のターン1の攻撃フェイズから始まるため、最初の charge のプレイヤーが次のターンを示す）。
+- 対照: 3体だけでは追加ターンは入らず、最初の charge は相手のものになる。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: シナリオ（scenario.build）は先攻ターン1の攻撃フェイズから始まり、最初の charge 決定は通常は相手のものになる。追加ターンの有無は「最初に現れる charge のプレイヤー」で判定できる。手札・山札の枚数照合は、ターン開始時のドローより前（＝最初の charge 決定時点）で行うこと。
+
+### 再変換ラウンド589: attack_count_this_turn_condition（第555弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm25ex3-014 轟速 ジャッカー。回答は ~/workspace/DMPJ-work/answers/round589.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は3つで重複なし（partial の重複していた mill 誘発は提出形で1つに整理済み）。alias dm25rp3-017 は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,611 → 10,612** / rejects **1,686 → 1,685**。**attack_count_this_turn_condition は解消**。テスト: proto 側 第555弾 4 passed、cards 側は第555弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、墓地にある実カードが2回攻撃したターンの終わりに提示され、タップして場に出ること（出た時の mill も解決）を確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット556 / ラウンド590 / プロト T1466。次の PR 閾値（converted 10,613件）まで残り1件。

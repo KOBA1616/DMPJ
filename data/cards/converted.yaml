@@ -487397,6 +487397,70 @@ cards:
     official: dm25rp3-020
     review: pending
 
+- id: dm25ex3-014
+  name: 轟速 ジャッカー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - ヒューマノイド
+  - フュージョナー
+  mana: 1
+  keywords:
+  - slayer
+  text: 'このクリーチャーが出た時、自分の山札の上から１枚を墓地に置く。
+
+    自分のターンの終わりに、このターン、クリーチャーが２回以上攻撃していれば、このクリーチャーを自分の墓地からタップして出してもよい。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: mill
+      owner: you
+      count: 1
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        tapped: true
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - slayer
+    choukon: true
+  source:
+    official: dm25ex3-014
+    review: pending
+    aliases:
+    - dm25rp3-017
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
