@@ -50821,3 +50821,41 @@ cards:
           count: 1
   text: "このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、そのクリーチャーとパワーが同じ相手のクリーチャーを１体破壊する。\n自分が呪文を唱えた時、相手の手札を見てその中から自分が唱えた呪文とコストが同じ呪文を１枚選んでもよい。相手はそれを捨てる。"
   source: {official: pilot586, review: synthetic}
+- id: T1507
+  name: T1507 鳥速火炎弾型
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 1
+    to: graveyard
+    reason: put
+    as: milled
+  - op: if
+    cond:
+      cmp:
+      - cost_of: target
+      - '<'
+      - cost_of: milled
+    then:
+    - op: destroy
+      select:
+        ref: target
+  text: "バトルゾーンにある相手のクリーチャーを１体選ぶ。その後、自分の山札の上から１枚目を墓地に置く。選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ、そのクリーチャーを破壊する。"
+  source: {official: pilot587, review: synthetic}

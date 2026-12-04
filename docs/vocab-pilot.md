@@ -11154,3 +11154,31 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド620: same_power_destroy（第586弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm29-013 邪眼皇弟アウグストIII世。提出形は tests/test_vocab_pilot586_cards.py の FORM（partial の骨格に誘発2件を構築。partial の text は断片のみのため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round620.yaml に保存し、reopen〔same_power_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm29-013hc は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,643 → 10,644**（`^-` 行数で実測）/ rejects **1,655 → 1,654**（除去された行は対象1行のみ）。**same_power_destroy は解消**。センサス（rejects 1,654件）: pure 1,508件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第586弾 6 passed、cards 側は第586弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット587 / ラウンド621 / プロト T1507。次の PR 閾値（converted 10,663件）まで残り19件。
+
+## 第587弾: cost_comparison_with_milled_card（選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ破壊する、pure 1件）— choose/move の as 束縛＋cost_of の cmp（新規語彙なし）
+
+対象家族: cost_comparison_with_milled_card（pure 1件）。
+
+- dm17-032 《鳥速火炎弾》: 「バトルゾーンにある相手のクリーチャーを１体選ぶ。その後、自分の山札の上から１枚目を墓地に置く。選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ、そのクリーチャーを破壊する」。公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 対象は choose {zone: bz, owner: opp, filter: {types: [creature]}, count: 1} as target で束縛する。
+- 「自分の山札の上から１枚目を墓地に置く」は move {select: {zone: deck, owner: you, from_top: 1}, to: graveyard, reason: put} as milled（move の as で移動したカードを束縛する dmrp02-029 の確立形）。
+- 比較は op if の cond {cmp: [{cost_of: target}, '<', {cost_of: milled}]} → then [destroy {ref: target}]（dm24ex3-030 の「move as putc＋cost_of の cmp」と同型）。原文は「その後」であり「そうしたら」ではないため、ミルは無条件に行い、破壊だけを条件にする。
+- 選定時に dm17-032 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1507 鳥速火炎弾型（火・コスト4・呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot587.py、4件）:
+
+- parse＋骨格照合（T1507）。
+- 実挙動: 山札を filler で一色にしてミルするカードのコストを固定する。ミルした T142（コスト7）より対象 T068（コスト3）が小さい → 破壊される（ミル自体は常に行われ、自分の墓地に T142 が入る）。対照: 対象 T142（コスト7）＝ミルと同コストでは「より小さい」にならず残る。ミルした T001（コスト2）より対象 T068（コスト3）が大きい場合も残る。
+
+結果: **4 passed**。
+
+### 再変換ラウンド621: cost_comparison_with_milled_card（第587弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm17-032 鳥速火炎弾。提出形は tests/test_vocab_pilot587_cards.py の FORM（partial の骨格に spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round621.yaml に保存し、reopen〔cost_comparison_with_milled_card〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,644 → 10,645**（`^-` 行数で実測）/ rejects **1,654 → 1,653**（除去された行は対象1行のみ）。**cost_comparison_with_milled_card は解消**。センサス（rejects 1,653件）: pure 1,507件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第587弾 4 passed、cards 側は第587弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット588 / ラウンド622 / プロト T1508。次の PR 閾値（converted 10,663件）まで残り18件。

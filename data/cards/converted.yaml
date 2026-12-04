@@ -489613,3 +489613,43 @@ cards:
     review: pending
     aliases:
     - dm29-013hc
+- id: dm17-032
+  name: 鳥速火炎弾
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: バトルゾーンにある相手のクリーチャーを１体選ぶ。その後、自分の山札の上から１枚目を墓地に置く。選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ、そのクリーチャーを破壊する。
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 1
+    to: graveyard
+    reason: put
+    as: milled
+  - op: if
+    cond:
+      cmp:
+      - cost_of: target
+      - <
+      - cost_of: milled
+    then:
+    - op: destroy
+      select:
+        ref: target
+  source:
+    official: dm17-032
+    review: pending
