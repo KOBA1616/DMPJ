@@ -489184,3 +489184,82 @@ cards:
     review: pending
     aliases:
     - promoy17-099
+- id: dmr08-018
+  name: ビッグ・パン・ダディ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ドリームメイト
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '自分のターンのはじめに、バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、自分の山札の上から２枚を見て、そのうちの１枚を自分の手札に加え、もう１枚をマナゾーンに置いてもよい。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - max_power:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - max_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      - cmp:
+        - count:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_ge:
+                max_power:
+                  zone: bz
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+        - ==
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          look: true
+          count: all
+        as: a
+      - op: move
+        select:
+          ref: a
+          count: 1
+        to: hand
+        reason: draw
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: mana
+        reason: put
+  source:
+    official: dmr08-018
+    review: pending

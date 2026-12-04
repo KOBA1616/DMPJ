@@ -50420,3 +50420,79 @@ cards:
         reason: draw
   text: "相手のターンの終わりに、そのターン相手がクリーチャーを３体以上召喚していれば、このクリーチャーを手札からバトルゾーンに出してもよい。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーがバトルゾーンに出た時または攻撃する時、自分の山札の上から１枚目を表向きにする。それがジョーカーズ・クリーチャーなら、バトルゾーンに出す。それ以外なら、手札に加える。"
   source: {official: pilot581, review: synthetic}
+
+- id: T1502
+  name: T1502 パンダディ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ドリームメイト
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - max_power:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - max_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      - cmp:
+        - count:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_ge:
+                max_power:
+                  zone: bz
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+        - '=='
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          look: true
+          count: all
+        as: a
+      - op: move
+        select:
+          ref: a
+          count: 1
+        to: hand
+        reason: draw
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: mana
+        reason: put
+  text: "自分のターンのはじめに、バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、自分の山札の上から２枚を見て、そのうちの１枚を自分の手札に加え、もう１枚をマナゾーンに置いてもよい。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
+  source: {official: pilot582, review: synthetic}

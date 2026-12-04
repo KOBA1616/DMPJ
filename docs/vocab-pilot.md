@@ -11005,3 +11005,33 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド615: hand_summon_condition（第581弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmrp02-s01 バレット・ザ・シルバー。提出形は tests/test_vocab_pilot581_cards.py の FORM（partial の骨格＋手札ゾーン誘発1件＋出た時／攻撃時誘発2件＋keyword double_breaker。partial の text は断片のため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round615.yaml に保存し、reopen〔hand_summon_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（promoy17-099 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,638 → 10,639**（`^-` 行数で実測）/ rejects **1,660 → 1,659**（除去された行は対象1行のみ）。**hand_summon_condition は解消**。センサス（rejects 1,659件）: pure 1,513件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第581弾 5 passed、cards 側は第581弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット582 / ラウンド616 / プロト T1502。次の PR 閾値（converted 10,663件）まで残り24件。
+
+## 第582弾: largest_power_condition（バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、pure 1件）— max_power 式＋同点排除の count（新規語彙なし）
+
+対象家族: largest_power_condition（pure 1件）。
+
+- dmr08-018 《ビッグ・パン・ダディ》: 「自分のターンのはじめに、バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、自分の山札の上から２枚を見て、そのうちの１枚を自分の手札に加え、もう１枚をマナゾーンに置いてもよい」。公式全文は rejects 行の text／partial で確認。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「自分のターンのはじめに」は trigger {when: {event: turn_start}, if: {is_turn: you}} の確立形（turn_start に subject: self は付けない）。
+- 条件「他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがいる」は2つの cmp の all で表す: (1) max_power {zone: bz, owner: you, filter: {types: [creature]}} > max_power {zone: bz, owner: opp, ...}（第219弾の max_power 式。対象が無ければ0）。(2) count {zone: bz, owner: any, filter: {types: [creature], power_ge: {max_power: 自分の最大}}} == 1。(1)だけでは自分のクリーチャー同士の同点を落とせないため、自分の最大パワー以上のクリーチャーが場に1体だけであることを (2) で担保する。フィルタの power_ge は FILTER_EXPR_KEYS で式値を取れ、解決時に畳み込まれる。
+- 「上から２枚を見て１枚を手札、もう１枚をマナ」は choose {zone: deck, from_top: 2, look: true, count: all} → as 束縛 → move {ref, count: 1} to hand (reason: draw) → move {ref, count: all} to mana (reason: put) の確立形（dm24ex3-037 ルナコバルト アサギの登録形は手札／マナが逆の順）。全体が任意なので op may で包む。
+- W・ブレイカーは keyword double_breaker。
+- 選定時に dmr08-018 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（alias なし）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1502 パンダディ型（自然・コスト7・パワー7000・ドリームメイト）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot582.py、4件）:
+
+- parse＋骨格照合（T1502）。
+- 実挙動: 自分の T1502（7000）＋T001、相手は T068（5000）の局面で、ターンのはじめに提示され、山札の上2枚が手札1・マナ1に分かれる（先攻1ターン目はドローがないため手札の増加は効果分のみ、山札は効果の2枚だけ減ることで照合）。
+- 対照2件: T1502 が2体（同点）では自分の2ターン目のはじめでも提示されない。相手に T142（13000）がいても提示されない。
+
+結果: **4 passed**。
+
+### 再変換ラウンド616: largest_power_condition（第582弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmr08-018 ビッグ・パン・ダディ。提出形は tests/test_vocab_pilot582_cards.py の FORM（partial の骨格＋turn_start 誘発1件＋keyword double_breaker。text は submit の merge で partial の原文〔W・ブレイカーの注記は半角括弧・「２枚」〕が正として残ったため、登録形の text はそちらに合わせた）。回答は ~/workspace/DMPJ-work/answers/round616.yaml に保存し、reopen〔largest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールド（text を除く）で照合済み（abilities 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,639 → 10,640**（`^-` 行数で実測）/ rejects **1,659 → 1,658**（除去された行は対象1行のみ）。**largest_power_condition は解消**。センサス（rejects 1,658件）: pure 1,512件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第582弾 4 passed、cards 側は第582弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット583 / ラウンド617 / プロト T1503。次の PR 閾値（converted 10,663件）まで残り23件。
