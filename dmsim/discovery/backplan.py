@@ -230,3 +230,17 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
         notes.append("条件(時間に入れていない): 鎖が墓地から出す札は、先に墓地にあること")
     notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
     return Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen)
+
+
+def plan_hooks(plan: Plan):
+    """計画の手順を優先する口: (want, keep)。want(eng, me) = 今のターンまでの計画が唱える/出す札のうち、まだ場に無いものの定義ID（search.turn.ROUTE_WANT に差す。
+    メインフェイズの手の並びで先頭にするだけで、候補は消さない）。keep = 計画に要る札（search.turn.KEEP_HAND 用: マナに置く並びを後回しにする）。"""
+    by_turn = [(s["turn"], [c.split(":")[0] for c in s["cast"]]) for s in plan.steps]
+    keep = set(plan.need_in_hand)
+
+    def want(eng, me: int) -> set:
+        my_turn = (eng.s.turn + 1) // 2
+        due = {c for t, cs in by_turn if t <= my_turn for c in cs}
+        on_field = {eng.s.cards[c].defn for c in eng.s.zones["bz"][me]}
+        return due - on_field
+    return want, (lambda eng, p: keep)
