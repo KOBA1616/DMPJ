@@ -11594,3 +11594,34 @@ converted 10,658→10,659 / rejects 1,640→1,639。
 センサス（rejects 1,639件）: pure 1,493件・832家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot601.py 5 passed / tests/test_vocab_pilot601_cards.py＋test_data_audit.py 12 passed（別 invocation。cards 側の破壊置換テストは初回1件失敗→原因は実挙動でなくテスト側の前提で、単一候補・必須の置換は諮問が出ず自動適用されるため、諮問フラグでなくゾーン状態で照合するよう修正して 4 passed）。
 次の番号: パイロット602 / ラウンド636 / プロト T1522。次の PR まで新規あと4件（converted 10,663 で作成）。
+
+## 第602弾: genius_sympathy（天才シンパシー＋召喚時CIPの全バウンス＆6体以上で勝利、pure 1件）
+
+対象: dm26ex2-mc003《伝説の正体 ギュウジン丸》（水/コスト71/パワー71000/ジ・アンサー、ワールド・ブレイカー。aliases: dmex15-a008 / dmr20-l02 / dmrp10-g01）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「文明フィルタつきシンパシー（1体につき10軽減）」と「召喚時CIPの相手全バウンス＋戻した枚数での勝利条件」で、部品はすべて確立済み:
+- 天才シンパシーは通常のシンパシーと同じ static（zone: hand）の cost 形（dm21-020・dmex09-003 の確立形）で、count の filter に `{types: [creature], civs: [water]}`、amount: -10、cost_min: 0（原文「０以下にならない」）。
+- 「召喚によって出た時」は `when {event: move, to: bz, reason: summon, subject: self}`（第584弾の確立形。原文に「召喚によって」とあるため reason: summon を付ける）。
+- 「相手は自身のクリーチャーをすべて山札に加えてシャッフルする」は `move {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, to: deck, reason: return, as: returned}`＋`shuffle {player: opp}`。すべて戻すため選択の余地はなく、戻した枚数は move の as 束縛を `{var: returned}` で数える（第570弾の var 照合と同じ作法）。
+- 「６体以上加えたら、自分はゲームに勝つ」は `op if {cond: {cmp: [{var: returned}, ">=", 6]}, then: [op win]}`（op if の条件キーは cond、win は第569弾の確立形）。
+- 検証で判明: 水文明のコストは水マナが1枚要るため、シンパシーの提示確認ではマナに水を混ぜること（pay_cost が軽減されていても文明マナが無いと play が提示されない）。相手の山札枚数の照合は相手ターン開始ドローの前に止めるため、CIP 解決後の自分の attack 決定で停止すること。
+
+プロト:
+- T1522 ギュウジン丸型: dm26ex2-mc003 と同形（コストだけ 71→25 に縮小し、水クリーチャー2体で5・3体で0になる形で検証）。
+
+テスト（tests/test_vocab_pilot602.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 水クリーチャー2体で 25-20=5 になりマナ5枚（水1枚含む）で召喚できる／水でないクリーチャーでは軽減されない／召喚時CIPで相手の6体を山札に戻すと勝利する／5体では勝たず相手の場が空になり山札が5枚増える。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot602_cards.py。
+
+### 再変換ラウンド636（第602弾）: genius_sympathy 1件
+
+新規登録1件:
+- dm26ex2-mc003《伝説の正体 ギュウジン丸》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（aliases 3件 dmex15-a008 / dmr20-l02 / dmrp10-g01 は partial の source.aliases が登録形に引き継がれた。同名別刷りで個別の rejects 行は無い）。
+reopen は genius_sympathy で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,659→10,660 / rejects 1,639→1,638。
+センサス（rejects 1,638件）: pure 1,492件・831家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot602.py 5 passed / tests/test_vocab_pilot602_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット603 / ラウンド637 / プロト T1523。次の PR まで新規あと3件（converted 10,663 で作成）。

@@ -490623,3 +490623,72 @@ cards:
     aliases:
     - dm16-s01
     - dmx19-s12
+- id: dm26ex2-mc003
+  name: 伝説の正体 ギュウジン丸
+  types:
+  - creature
+  civs:
+  - water
+  cost: 71
+  power: 71000
+  races:
+  - ジ・アンサー
+  mana: 1
+  keywords:
+  - world_breaker
+  text: '天才シンパシー：自分の水のクリーチャー（このカードの実行コストを、自分の水のクリーチャー１体につき10少なくする。ただしコストは０以下にならない）
+
+    ワールド・ブレイカー
+
+    このクリーチャーが召喚によって出た時、相手は自身のクリーチャーをすべて山札に加えてシャッフルする。こうして相手が６体以上山札に加えたら、自分はゲームに勝つ。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -10
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - water
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      reason: summon
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      to: deck
+      reason: return
+      as: returned
+    - op: shuffle
+      player: opp
+    - op: if
+      cond:
+        cmp:
+        - var: returned
+        - '>='
+        - 6
+      then:
+      - op: win
+  source:
+    official: dm26ex2-mc003
+    review: pending
+    aliases:
+    - dmex15-a008
+    - dmr20-l02
+    - dmrp10-g01
