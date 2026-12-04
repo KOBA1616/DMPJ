@@ -53090,3 +53090,30 @@ cards:
           ref: chosen
     once: false
   source: {official: pilot630, review: synthetic}
+
+- id: T1556
+  name: T1556 フォルテイン型
+  types: [creature]
+  civs: [light]
+  cost: 7
+  power: 5000
+  races: [エンジェル・コマンド]
+  mana: 1
+  text: "このクリーチャーは、パワーが6000以上の時、「W・ブレイカー」を得る。パワーが12000以上の時、「W・ブレイカー」のかわりに「T・ブレイカー」を得る。"
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      all:
+      - power_ge: 6000
+      - not:
+          power_ge: 12000
+    mod:
+      breaks: 2
+  - kind: static
+    affects: self
+    if:
+      power_ge: 12000
+    mod:
+      breaks: 3
+  source: {official: pilot631, review: synthetic}

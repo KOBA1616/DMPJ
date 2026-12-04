@@ -12782,3 +12782,53 @@ tests/test_vocab_pilot630_cards.py 3 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット631 / ラウンド665 / プロト T1556。
 
+
+### 語彙パイロット第631弾: power_threshold_keyword_gain
+
+対象: dm24-011《彩空の精霊フォルテイン》（pure 1件）。
+「パワーが6000以上の時「W・ブレイカー」を得る。パワーが
+12000以上の時「W・ブレイカー」のかわりに「T・ブレイカー」を
+得る」。新規語彙なし。既存部品の組み合わせで解消する。
+- 閾値は常在型の条件原子 {power_ge: N}（第3段・共通基盤。
+  印刷パワー＋他の常在修整で見る。評価中の常在型自身の
+  修整は数に入らない）。登録先例: dm29-015 / dmr12-029
+  の static {if: {power_ge: 6000}, mod: {breaks: 2}}。
+- W・ブレイカーは mod: {breaks: 2}、T・ブレイカーは
+  mod: {breaks: 3}（dmrp22-066 の T・ブレイカー付与と同形）。
+- 「かわりに」は 6000 帯の static を
+  if: {all: [{power_ge: 6000}, {not: {power_ge: 12000}}]}
+  で書き、12000 帯と同時に有効にならないようにする。
+  breaks は max 集約だが break_opts には両方が載るため、
+  同時有効だと choose_breaker で 2 を選べてしまう。
+- 挙動テストの観測上の注意: choose_breaker は選択肢が
+  一意なら決定が出ない（ask の仕様）。全帯で出ないことが
+  「有効な breaks 値が1つだけ」の証明になる。12000 帯で
+  W・ブレイカーの static が同時に有効なら選択肢が
+  [breaks:2, breaks:3] になって決定が出る。
+- 複数ブレイクの choose_shields は1回の決定で min 枚まとめて
+  選ぶ（min=2 なら [0, 1]）。[0] だけだと IllegalAnswer。
+- 踏み台は T231 全体強化試験獣（自分のクリーチャー全員
+  +3000）。T1556（印刷 5000）は 8000 で W 帯、14000 で
+  T 帯になる。
+テスト: tests/test_vocab_pilot631.py 6 passed。
+次の番号: パイロット632 / ラウンド666 / プロト T1557。
+
+
+### 再変換ラウンド665（第631弾）: power_threshold_keyword_gain 1件
+
+新規登録1件:
+- dm24-011《彩空の精霊フォルテイン》: 印刷パワー 5000 の
+  クリーチャーに static 2件。6000 帯は if: {all:
+  [{power_ge: 6000}, {not: {power_ge: 12000}}]}＋mod:
+  {breaks: 2}、12000 帯は if: {power_ge: 12000}＋mod:
+  {breaks: 3}。text は partial の2文。alias なし。
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は power_threshold_keyword_gain で dm24-011 のみ
+（巻き込みなし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,689→10,690 / rejects 1,607→1,606。
+テスト: tests/test_vocab_pilot631.py 6 passed /
+tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット632 / ラウンド666 / プロト T1557。
+
