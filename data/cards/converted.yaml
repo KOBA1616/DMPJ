@@ -487054,6 +487054,61 @@ cards:
     notes: '第549弾。double_freeze は freeze の2体版キーワードとして keywords.yaml に新設（choose の count:
       2, up_to: true）。tap_entry は partial に無かった分を原文どおり追加。'
 
+- id: dmr09-v01
+  name: 神人類 ヨミ
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 8
+  power: 12000
+  races:
+  - ゴッド・ノヴァ
+  - オラクル
+  mana: 1
+  keywords:
+  - triple_breaker
+  - center_g_link
+  text: 'このクリーチャーを召喚してバトルゾーンに出した時、カードを３枚まで引いてもよい。
+
+    T・ブレイカー
+
+    中央G・リンク（このクリーチャーまたは自分の他のゴッドをバトルゾーンに出す時、自分の好きな数のゴッドからカードを１枚ずつリンクを外してもよい。その後、このクリーチャーを、「右G・リンク」または「左G・リンク」を持つゴッドにリンクしてもよい）
+
+    このクリーチャーがカード３枚でリンクしていれば、自分のシールドはブレイクされない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      reason: summon
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - kind: replace
+    when:
+      event: break
+      player: you
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 3
+    instead: []
+  source:
+    official: dmr09-v01
+    review: pending
+    notes: '第550弾。draw_up_to は repeat＋may＋draw の確立形（第532弾ザノウハウと同型）。シールド保護は partial
+      の move/reason: break 形でなく第146弾の event: break 統一形に差し替えた（move 形はブレイク諮問が拾わない）。'
+    aliases:
+    - dmart13-001
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

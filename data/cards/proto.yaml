@@ -48435,3 +48435,45 @@ cards:
   tap_entry: true
   text: "マナゾーンに置く時、このカードはタップして置く。\nダブル・フリーズ（このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、バトルゾーンにある相手のクリーチャーを２体まで選び、タップしてもよい。そのクリーチャーは、次の相手のターンのはじめにアンタップされない）\nW・ブレイカー"
   source: {official: pilot549, review: synthetic}
+- id: T1455
+  name: T1455 神人類型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 8
+  power: 12000
+  races:
+  - ゴッド・ノヴァ
+  - オラクル
+  mana: 1
+  keywords:
+  - triple_breaker
+  - center_g_link
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      reason: summon
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - kind: replace
+    when:
+      event: break
+      player: you
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 3
+    instead: []
+  text: "このクリーチャーを召喚してバトルゾーンに出した時、カードを３枚まで引いてもよい。\nT・ブレイカー\n中央G・リンク（このクリーチャーまたは自分の他のゴッドをバトルゾーンに出す時、自分の好きな数のゴッドからカードを１枚ずつリンクを外してもよい。その後、このクリーチャーを、「右G・リンク」または「左G・リンク」を持つゴッドにリンクしてもよい）\nこのクリーチャーがカード３枚でリンクしていれば、自分のシールドはブレイクされない。"
+  source: {official: pilot550, review: synthetic}

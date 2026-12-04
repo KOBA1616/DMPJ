@@ -10027,3 +10027,24 @@ parse＋スケルトン照合。実挙動: (1) ブロックされなかった攻
 ### 再変換ラウンド583: double_freeze（第549弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm37-019 海王聖霊ウナ・アラーナ。回答は ~/workspace/DMPJ-work/answers/round583.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形の keywords は原文順に [double_freeze, double_breaker] へ正規化され、tap_entry: true は partial に無かった分を原文どおり補った。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,605 → 10,606** / rejects **1,692 → 1,691**。**double_freeze は解消**。テスト: proto 側 第549弾 3 passed（＋既存 freeze の第3弾も同時実行し合格）、cards 側は第549弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、キーワード追加の回帰として test_file_schemas／test_rust_schema_sync／test_tools ＝ 31 passed・1 skipped（いずれも別 invocation）。cards 実挙動では、実カードのウナ・アラーナのブロックされなかった攻撃で相手の proto 役2体がタップされることを確認。本弾は keywords.yaml へのキーワードパターン追加＋card.schema.json 再生成のみで、エンジン本体の変更なし。次の番号: パイロット550 / ラウンド584 / プロト T1455。次の PR 閾値（converted 10,613件）まで残り7件。
+
+## 第550弾: draw_up_to（「カードをN枚まで引いてもよい」）— 既存語彙の組み合わせで解消
+
+rejects の pure 1件（dmr09-v01 《神人類 ヨミ》）は「カードを３枚まで引いてもよい」の draw 数式（upto）が無いとして gap になっていたが、新規語彙は不要だった:
+
+- 「N枚まで引く」: op repeat {times: N} の body に op may＋op draw {count: 1} を入れる確立形（第532弾ザノウハウ dm24ex4-020 の登録形が同型）。1枚ずつ諮問が出るため途中で止める選択もそのまま表せる。
+- 召喚CIP: when {event: move, to: bz, reason: summon, subject: self}（dm37-011 の確立形。原文が「召喚してバトルゾーンに出した時」のため reason: summon を付ける）。
+- シールド保護「このクリーチャーがカード３枚でリンクしていれば、自分のシールドはブレイクされない」: 第146弾の統一形 kind: replace＋when {event: break, player: you}＋if {cmp: [{link_count: self}, ">=", 3]}＋instead: []。partial に残っていた when {event: move, from: shield, reason: break, subject: {owner: you}} の形は、ブレイクの置換諮問（events._break_candidates）が event: break しか拾わないため不発になる。partial の形は採用せず第146弾形に差し替えた。
+- 置換候補が単独・必須の場合、ask は選択肢が一意として決定を出さず自動適用する（「候補1枚の選択では決定が出ない」の教訓どおり）。実挙動の検証は諮問の有無ではなくシールドの実体（cid）が残るかで判定する。
+
+### 設計（proto T1455 = 神人類型）
+
+T1455 は実カードと同形（コスト8・ゼロ・パワー12000・ゴッド・ノヴァ/オラクル・T・ブレイカー・中央G・リンク）。リンク相手は既存 proto の T203（左）/ T205（右）を使う。なおゼロ文明のカードの支払いにはゼロ文明のマナが1枚要る（112.2a の文明照合）ため、テストのマナには T1455 自身を含める。
+
+### テスト（tests/test_vocab_pilot550.py、5件）
+
+parse＋スケルトン照合。実挙動: (1) 召喚時の may ドロー諮問が3回出て、yes/yes/no で2枚だけ引ける、(2) 3回とも yes で3枚引ける、(3) T203＋T205 と3枚リンクした状態で相手の W・ブレイカーに攻撃されてもシールドが1枚も手札に来ず全て残る、(4) リンクしていない状態では通常どおり2枚ブレイクされて手札に来る。
+
+### 再変換ラウンド584: draw_up_to（第550弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmr09-v01 神人類 ヨミ。回答は ~/workspace/DMPJ-work/answers/round584.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。alias: dmart13-001 が source.aliases に自動付与（独立 rejects 行は無く、alias畳み込みとしては数えない）。登録形の text は段落区切りが単一の改行に正規化された（cards の FORM は登録形で照合）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,606 → 10,607** / rejects **1,691 → 1,690**。**draw_up_to は解消**。テスト: proto 側 第550弾 5 passed、cards 側は第550弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。cards 実挙動では、実カードのヨミを T203/T205 と3枚リンクした状態で相手の W・ブレイカーに攻撃されてもシールドが全て残ることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット551 / ラウンド585 / プロト T1456。次の PR 閾値（converted 10,613件）まで残り6件。
