@@ -489441,3 +489441,104 @@ cards:
   source:
     official: dm23ex3-049
     review: pending
+- id: dm26sd1-q003
+  name: 五番龍 レイクポーチャー ParZero
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 8000
+  races:
+  - ジャイアント・ドラゴン
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、自分の山札の上から６枚を見る。その中から２枚を手札に加え、残りを好きな順序で山札の下に置く。その後、自分の手札を１枚表向きにしてもよい。そうしたら、その表向きにしたカードと同じコストの相手のクリーチャーを１体選び、持ち主の手札に戻す。'
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 6
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: 2
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        reveal: true
+        as: shown
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            cost_le:
+              cost_of: shown
+            cost_ge:
+              cost_of: shown
+          count: 1
+        as: tgt
+      - op: move
+        select:
+          ref: tgt
+        to: hand
+        reason: return
+  source:
+    official: dm26sd1-q003
+    review: pending
+    aliases:
+    - dm23rp3-02a
+    - dm23rp3-04b
+    - dm23rp3-s02
+    - dm24ex2-cho013
+    - dm24rp4-sp2
+    - dm25sp1-002

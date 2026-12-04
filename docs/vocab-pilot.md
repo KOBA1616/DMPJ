@@ -11095,3 +11095,33 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド618: own_creature_highest_power_condition（第584弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm23ex3-049 聖域の終斗 ベルセルク。提出形は tests/test_vocab_pilot584_cards.py の FORM（partial の骨格＋turn_end 誘発1件。text は submit の merge で partial の原文が正として残り、登録形では改行が単一 \n に正規化された）。回答は ~/workspace/DMPJ-work/answers/round618.yaml に保存し、reopen〔own_creature_highest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,641 → 10,642**（`^-` 行数で実測）/ rejects **1,657 → 1,656**（除去された行は対象1行のみ）。**own_creature_highest_power_condition は解消**。センサス（rejects 1,656件）: pure 1,510件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第584弾 6 passed、cards 側は第584弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。関連回帰（第582・583・574弾 proto）19 passed。エンジン/defs/schema の変更なし。次の番号: パイロット585 / ラウンド619 / プロト T1505。次の PR 閾値（converted 10,663件）まで残り21件。申し送り: 手札が空のターンでは pass のみの決定が提示されず最初の決定がターン終わりの諮問になる（テストの停止条件は charge の回数でなく諮問の解決で取る）。flip_down の選択候補には既に裏向きのカードも出るため、複数回裏向き化するテストでは表向きのカードを選ぶこと。
+
+## 第585弾: same_cost_bounce（表向きにしたカードと同じコストの相手のクリーチャーを手札に戻す、pure 1件）— cost_le/cost_ge の同値対＋{cost_of} 式（新規語彙なし）
+
+対象家族: same_cost_bounce（pure 1件）。
+
+- dm26sd1-q003 《五番龍 レイクポーチャー ParZero》: 「このクリーチャーが出た時、自分の山札の上から６枚を見る。その中から２枚を手札に加え、残りを好きな順序で山札の下に置く。その後、自分の手札を１枚表向きにしてもよい。そうしたら、その表向きにしたカードと同じコストの相手のクリーチャーを１体選び、持ち主の手札に戻す」。公式全文は rejects 行の text で確認（partial の text も全文一致）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「上から６枚を見る→２枚を手札→残りを好きな順序で山札の下」は choose {zone: deck, owner: you, from_top: 6, look: true, count: all} as pile → move {ref: pile, count: 2} to hand（reason: draw）→ move {ref: pile, count: all} to deck（reason: put, position: bottom, order: choose）の確立形（第548弾の竪琴魚形＋dm23rp1-071 の order: choose）。
+- 「自分の手札を１枚表向きにしてもよい。そうしたら」は may [choose {zone: hand, owner: you, count: 1, reveal: true} as shown → …]（第557弾の reveal choose。reveal は op 側のキー）。
+- 「その表向きにしたカードと同じコスト」はフィルタの cost_le / cost_ge（FILTER_EXPR_KEYS で式値を取る）に {cost_of: shown} を同値で対に書く。同値フィルタの先例は第569弾の power_le {sum: [{power_of}, -1]}（小さい側のみ）で、本弾は le/ge の対で等号を作る形。
+- ジャストダイバーは partial 構築済みの modify deny（be_chosen / be_attacked、until_next_own_turn_start）。ブロッカー／W・ブレイカーは keywords の blocker / double_breaker（partial 記載済み）。
+- 選定時に dm26sd1-q003 と alias 6件（dm23rp3-02a / dm23rp3-04b / dm23rp3-s02 / dm24ex2-cho013 / dm24rp4-sp2 / dm25sp1-002）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1505 レイクポーチャー型（水・コスト5・パワー8000・ジャイアント・ドラゴン）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot585.py、4件）:
+
+- parse＋骨格照合（T1505）。
+- 実挙動: 召喚して CIP を処理し、コスト3の T068 を公開すると同じコスト3の相手の T068 だけが手札に戻り、コスト7の T142 は残る。手札は公開役＋引いた2枚、山札は20−2＝18（残り4枚は山札の下）。
+- 対照2件: コスト2の T001 を公開すると相手に同コストのクリーチャーがおらず何も戻らない／may を断れば公開もバウンスも起きない（引きだけは起きる）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド619: same_cost_bounce（第585弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26sd1-q003 五番龍 レイクポーチャー ParZero。提出形は tests/test_vocab_pilot585_cards.py の FORM（partial の骨格＋CIP 誘発1件追加。text は partial の原文がそのまま残った）。回答は ~/workspace/DMPJ-work/answers/round619.yaml に保存し、reopen〔same_cost_bounce〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（alias 6件は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,642 → 10,643**（`^-` 行数で実測）/ rejects **1,656 → 1,655**（除去された行は対象1行のみ）。**same_cost_bounce は解消**。センサス（rejects 1,655件）: pure 1,509件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第585弾 4 passed、cards 側は第585弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット586 / ラウンド620 / プロト T1506。次の PR 閾値（converted 10,663件）まで残り20件。
