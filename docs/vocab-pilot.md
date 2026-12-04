@@ -12637,3 +12637,88 @@ converted 10,686→10,687 / rejects 1,610→1,609。
 tests/test_vocab_pilot628_cards.py 3 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット629 / ラウンド663 / プロト T1554。
+
+### 語彙パイロット第629弾: battle_win_shield_break_and_shield_charge
+
+対象: dm24ex3-rp1006《炎怒神官 アンゲロス》（pure 1件）。
+gap ラベル誤記録の疑いは否定された。partial のハイパー面 text
+に battle_win 条項が明記されており、partial は当該誘発だけを
+欠いた正しい未登録形だった。canon_id は対象自身で alias は
+dm24ex3-rp1sec09 / dm24rp1-006 / dm24rp1-sec09（いずれも
+未登録・by_product の faces は公式値と一致）。
+新規語彙なし。既存部品の組み合わせで解消する。
+- バトル勝利の第三者観測は when {event: battle_win,
+  subject: {owner: you, filter: {types: [creature]}}}
+  （dmd15-007 の登録先例と同型）。
+- ブレイクは op: break {player: opp, count: 1}
+  （dmr11-047 等の登録先例と同型）。
+- シールド化は move {select: {zone: deck, owner: you,
+  from_top: 1}, to: shield, reason: charge}
+  （多数の登録先例と同型）。
+- ハイパー面限定は if: {hyper: true}（partial 構築済みの
+  turn_end 誘発と同型）。
+- ブレイクの breaker 帰属は _breaker(env) により誘発源
+  （アンゲロス自身）になる。勝者が別クリーチャーの場合も
+  ブレイク枚数は1枚で変わらないが、帰属は近似である。
+  第三者 battle_win＋break の登録先例 dmd15-007 と同じ
+  許容を取る。
+- テストの教訓: 停止点が相手ターン2の charge 決定だと
+  相手手札はブレイク分＋ターン2開始のドロー分の2枚に
+  なる。ターン1は先攻ドロー無しのため自手札は0枚のまま。
+  （第660弾の「停止時点でターン開始ドロー済み」と同型）
+テスト: tests/test_vocab_pilot629.py 5 passed。
+【訂正・第629弾の教訓】初回提出は by_product の faces[0]/faces[1]
+をそのまま faces 形で登録したが、2つの欠陥があったため
+未コミットのうちに除去して partial の top-level 形で再提出した。
+(1) faces 形では fdef が面定義を返すため fdef.hyper が偽になり、
+ハイパー解放の main 選択肢が出ない（実測で確認。ハイパー能力が
+全て死ぬ）。hyper: true の登録済み42件中41件は top-level 形で、
+faces 形は本件のみだった（第559弾 dm24ex3-rp1s03 が先例。
+同弾 notes にも「ハイパー面のパワー差分は {hyper: true} 条件の
+power 修整、ハイパー時だけの能力・キーワードは {hyper: true}
+条件で表現」と明記）。ハイパーカードは faces にせず、partial の
+top-level 能力＋{hyper: true} 条件で表すこと。
+(2) 回答ファイルの text をシングルクォートで '\n' と書いたため、
+YAML がエスケープを処理せず登録 text にリテラルの \n が入った
+（登録済み全体で当該カードのみの異常。実改行を持つのは5,621件）。
+text の改行はダブルクォートの \n か複数行スカラーで書くこと。
+再提出形: partial の top-level 能力4件（power static / CIP /
+grant static / turn_end）に battle_win 誘発を末尾追加したもの。
+text は partial の3行（base 面文）。6行の合成全文（ハイパーモード
+行つき）は by_product の top-level text ではなく faces[1] 由来の
+再構成だったため不採用。submit は登録済み ID を飛ばすため、
+修正は converted.yaml 末尾エントリの切り詰め除去（第391弾の
+重複除去と同型の外科的修正）＋再提出で行った。
+- choose_cards の選択肢 key は 'bz:T001:0' 形（素の defn ではない）。
+  特定カードを選ぶ時は部分一致で探すこと。
+- 攻撃役をハイパー解放のタップ役に選ぶと攻撃できない。タップ役は
+  踏み台クリーチャーにすること。
+- 停止条件は e.s.turn >= 2 を含めて決定化すること。ターン1内の
+  main/attack 決定への回答直後に停止すると相手手札はブレイク分の
+  1枚、ターン2の charge 決定で止めるとブレイク分＋ドロー分の2枚
+  になる。
+次の番号: パイロット630 / ラウンド664 / プロト T1555。
+
+### 再変換ラウンド663（第629弾）: battle_win_shield_break_and_shield_charge 1件
+
+新規登録1件:
+- dm24ex3-rp1006《炎怒神官 アンゲロス》: partial の top-level 形
+  （能力4件）に battle_win 誘発を末尾追加。when {event: battle_win,
+  subject: {owner: you, filter: {types: [creature]}}}＋if
+  {hyper: true}＋[break {player: opp, count: 1}、move {select:
+  {zone: deck, owner: you, from_top: 1}, to: shield, reason: charge}]。
+  text は partial の3行（実改行）。source.aliases 3件は submit が
+  canon 照合で自動追加（dm24ex3-rp1sec09 / dm24rp1-006 /
+  dm24rp1-sec09）。
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は battle_win_shield_break_and_shield_charge で
+dm24ex3-rp1006 のみ（巻き込みなし）。
+初回 submit は faces 形で登録されたが上記の欠陥2件のため
+未コミットのうちに除去し、修正形で再提出して登録（submit 2回目）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,687→10,688 / rejects 1,609→1,608。
+センサス（rejects 1,608件）: pure 1,462件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot629.py 5 passed /
+tests/test_vocab_pilot629_cards.py 4 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット630 / ラウンド664 / プロト T1555。

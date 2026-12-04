@@ -52993,3 +52993,49 @@ cards:
       reason: put
   keywords: [double_breaker]
   source: {official: pilot628, review: synthetic}
+- id: T1554
+  name: T1554 アンゲロス型
+  types: [creature]
+  civs: [light, fire]
+  cost: 5
+  power: 5500
+  races: [アーマード・ガーゴイル, 超化獣]
+  mana: 1
+  text: "スピードアタッカー\nこのクリーチャーが出た時、相手のクリーチャーをすべてタップする。\nハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）\n自分のクリーチャーがバトルに勝った時、そのクリーチャーは相手のシールドを１つブレイクする。その後、自分の山札の上から１枚目をシールド化する。"
+  hyper: true
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        count: all
+        filter:
+          types: [creature]
+  - kind: trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+    if:
+      hyper: true
+    effect:
+    - op: break
+      player: opp
+      count: 1
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: charge
+  keywords: [speed_attacker]
+  source: {official: pilot629, review: synthetic}

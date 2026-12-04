@@ -492278,3 +492278,95 @@ cards:
   source:
     official: dmr15-005
     review: pending
+- id: dm24ex3-rp1006
+  name: 炎怒神官 アンゲロス
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 5
+  power: 5500
+  races:
+  - アーマード・ガーゴイル
+  - 超化獣
+  mana: 1
+  keywords:
+  - speed_attacker
+  hyper: true
+  text: 'スピードアタッカー
+
+    このクリーチャーが出た時、相手のクリーチャーをすべてタップする。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 5500
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - double_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      hyper: true
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+  - kind: trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      hyper: true
+    effect:
+    - op: break
+      player: opp
+      count: 1
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: charge
+  source:
+    official: dm24ex3-rp1006
+    review: pending
+    aliases:
+    - dm24ex3-rp1sec09
+    - dm24rp1-006
+    - dm24rp1-sec09
