@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.pop("DMSIM_SKIP_CONVERTED", None)
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import substitute as S  # noqa: E402
 
 a = dict(x.split("=", 1) for x in sys.argv[1:])

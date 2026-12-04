@@ -46,7 +46,7 @@ def scorecard(rules, combo_id: str, seeds, *, deck=None, entry: str | None = Non
     """登録簿の組 combo_id の成績表。entry を渡せば登録簿の入口の代わりにその入口（新入口 saga など）で測る。
     deck 省略時は入口局面のデッキ。route 省略時は登録簿の route_stages（名前のもの）。測り方の引数は measure_deck と同じ。"""
     from . import loop_entry as L
-    row = next((r for r in registry.load(path)["entries"] if r["id"] == combo_id), None)
+    row = registry.get(combo_id, path)
     if row is None:
         raise KeyError(f"登録簿にない: {combo_id}")
     name = entry or registry.entry_name(row)
@@ -69,7 +69,7 @@ def new_combos(path=registry.PATH) -> dict:
     中核の札の集合で比べ、同じ・含む・含まれるものを同じ族にまとめる（重なりだけは別物）。
     族のうち既知（split=tuning/holdout）を含まないものが新規。段1は検証を通って登録済みであること（entries にいる）が条件。
     返り値: {"count": 新規の族の数, "families": [[id…]…], "known": [既知と同じ族になった discovered の id]}"""
-    rows = [r for r in registry.load(path)["entries"] if r.get("core") and any(c.get("id") for c in r["core"])]
+    rows = [r for r in registry.entries(path) if r.get("core") and any(c.get("id") for c in r["core"])]
     core = {r["id"]: {c["id"] for c in r["core"] if c.get("id")} for r in rows}
     split = {r["id"]: r["split"] for r in rows}
     parent = {i: i for i in core}

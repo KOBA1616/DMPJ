@@ -77,9 +77,9 @@ def add_parts(deck: DeckProposal, rng: random.Random, pool: list[str], n: int = 
 
 @proposer("add_prep")
 def add_prep(deck: DeckProposal, rng: random.Random, pool: list[str] | None = None, n: int = 5, max_cost: int = 4, protect: set | None = None, **_) -> list[Change]:
-    """墓地への仕込み手段（tools/suggest_prep の静的列挙）を1枚足し、仕込みでない札を1枚抜く。
+    """墓地への仕込み手段（deckplan/prep_scan の静的列挙）を1枚足し、仕込みでない札を1枚抜く。
     pool を渡せばその名前に限る。採否は evaluate.decide だけが行う。"""
-    from tools.suggest_prep import scan
+    from .prep_scan import scan
     have = {e.name for e in deck.entries}
     cands = [r["name"] for r in scan()
              if r["name"] not in have and (not pool or r["name"] in pool)

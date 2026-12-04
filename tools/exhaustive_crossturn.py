@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 import os  # noqa: E402
 import pickle  # noqa: E402
 from dmsim.engine import state as _state_mod  # noqa: E402
@@ -45,10 +45,10 @@ if os.environ.get("DMSIM_COW") != "0":
     _state_mod.COW = True
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.engine.loop import abstract, verify  # noqa: E402
-from dmsim.search import turn  # noqa: E402
-from dmsim.search.turn import Detectors, TurnSearch, _is_burn, _is_engine  # noqa: E402
+from dmsim.search.api import turn  # noqa: E402
+from dmsim.search.api import Detectors, TurnSearch, is_burn_loop as _is_burn, is_engine_loop as _is_engine  # noqa: E402
 from dmsim.plan.macro import MacroPlanner, load_stage_file, stage_fraction  # noqa: E402
-from dmsim.search.leaf_eval import WIN, Weights, evaluate  # noqa: E402
+from dmsim.search.api import WIN, Weights, evaluate  # noqa: E402
 from exhaustive_proto import STAGES, _make_stage_search, cfg_suffix, stage_candidates  # noqa: E402
 from order_fn import ruler_key  # noqa: E402
 

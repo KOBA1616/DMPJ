@@ -11,12 +11,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 import known_combos  # noqa: E402
 
 
 # known_combos 側の収録IDとエンジン登録IDが違う同一カード（同じ効果の別収録）。combos.yaml は触らずここで読み替える
-from dmsim.search.leaf_parts import ID_ALIAS as ALIAS  # noqa: E402  # 部品表の導出と共通
+from dmsim.search.api import ID_ALIAS as ALIAS  # noqa: E402  # 部品表の導出と共通
 
 
 def copies(cd, role, cap=4):

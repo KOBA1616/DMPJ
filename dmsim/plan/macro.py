@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from ..search.reachsearch import board_met, fraction
+from ..search.api import board_met, fraction
 
 BASE_BUDGET = 150          # reach_target の幅の基準
 PLAN_VERSION = 1

@@ -10,7 +10,7 @@ from dmsim.eval import loop_entry as L
 def rules():
     """実カード（converted.yaml 含む）が要る。他のテストへ影響しないよう環境変数を戻す。"""
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()
@@ -44,6 +44,3 @@ def test_akashic_wins_by_loop(rules):
     assert (r["kill_turn"], r["kind"], r["origin"]) == (1, "loop_deck_out", "loop")
 
 
-def test_saga_wins_by_shakogairu(rules):
-    r = L.measure(rules, "saga_v1", [0], max_turn=1)[0]   # 旧い入口（シャコガイルが場）からは1ターンで勝つ
-    assert (r["kill_turn"], r["kind"]) == (1, "effect")

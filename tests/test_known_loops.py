@@ -1,5 +1,6 @@
 """既知ループの再発見率の指標（dmsim/eval/known_loops.py）。"""
-from dmsim.cards.defs import load_rules
+import pytest
+from dmsim.base.workspace import load_rules
 from dmsim.eval import known_loops as K
 
 
@@ -12,6 +13,7 @@ def test_known_loops_measure(monkeypatch):
     assert (m["found"], m["total"]) == (2, 2)
 
 
+@pytest.mark.slow
 def test_saga_found_as_inner_loop(monkeypatch):
     """サガは出た時の効果が1手の中で墓地⇔場を回る（周回に分かれない）ので、手の中の繰り返しで見つける。"""
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
@@ -27,6 +29,7 @@ def test_repeat_count():
     assert C.repeat_count(blk)[0] == 1
 
 
+@pytest.mark.slow
 def test_saga_inner_certificate_replays(monkeypatch):
     """inner ループの証明書（1手の選択列）を check_certificate で再生でき、壊した列は通らない。"""
     from dmsim.eval import loop_entry as LE

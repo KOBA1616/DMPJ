@@ -17,9 +17,10 @@ from pathlib import Path
 from ..base import registry
 from ..base.loopspec import LoopSpec
 from ..eval import loop_entry as LE
-from ..search import compose as C
-from ..search.origins import auto_origins, origin_key
+from ..search.api import compose as C
+from ..search.api import auto_origins, origin_key
 from . import certify as Z
+from .candidate import CandidateSpec
 from . import minboard as MB
 from . import submit as S
 from .stage2 import win_cores
@@ -72,16 +73,17 @@ def _at_origin(eng, k: str):
     return e0 if d is not None else None
 
 
-def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True, seed: int = 1, path=registry.PATH,
+def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, submit: bool = True, seed: int = 1, path=registry.PATH,
                   root: Path = REPO, find: dict | None = None, workers: int = 1, **submit_kw) -> dict:
     """候補 dict を最初から最後まで流す。戻り: {stage, origin, certificate, minimal, evidence, row, tests}。"""
+    cand = CandidateSpec.coerce(cand)   # 知らないキーは ValueError（dict もそのまま渡せる）
     find = {**FIND, **(find or {})}
-    cid, name, core = cand["id"], cand.get("name", cand["id"]), cand["core"]
+    cid, name, core = cand["id"], cand.get("name", cand["id"]), list(cand["core"])
     board = {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
     mana = cand.get("mana", 5)
     fold = cand.get("fold_gy")   # 指定した時だけ畳む（実績のある方式は、周の目録で求めたMの「必要部品＋枚数 n」）。墓地の穴埋めの区別を粗くして探索を速くする: "count"（枚数だけ）/ "type" / "effect"（効果の種類）。畳んだ盤面が新しい入口になり、証明書はその盤面で検証される
     if fold and board["graveyard"]:
-        from dmsim.search import resolution as R
+        from dmsim.search.api import resolution as R
         board["graveyard"] = R.canonical_graveyard(board["graveyard"], {k for k, v in Counter(board["graveyard"]).items() if v == 1}, fold,
                                                    lambda k: tuple(rules.cards[k].types), lambda k: R.effect_signature(rules.cards[k]))
     entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)
@@ -141,7 +143,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
         e0 = _at_origin(e1, k)
         r = C.find_loop(e0, k, **find) if e0 is not None else {"kind": "none"}
         if r["kind"] not in MB.LOOP_KINDS and cand.get("cycle") and e0 is not None:
-            from dmsim.search import lapplan as LP
+            from dmsim.search.api import lapplan as LP
             c = LP.discover_cycle(e0, k, max_nodes=find["max_nodes"], required=frozenset())
             if c["kind"] == "infinite":
                 r = {"kind": "infinite", "laps": c["moves"], "deltas": c["deltas"], "decks": c["decks"], "est_laps": None}
@@ -188,7 +190,7 @@ def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True
 def explain_stuck(rules, start_eng, end_eng, player: int = 0) -> dict:
     """閉路が閉じなかった時の説明: 起点と周の後の局面を成分で比べ、ずれた成分と、それを戻せる札の候補（追加部品）を返す。"""
     from dmsim.discovery import repair
-    from dmsim.search import cycles as CY
+    from dmsim.search.api import cycles as CY
     a, b = CY.components(start_eng, player), CY.components(end_eng, player)
     d = CY.diagnose(a, b)
     return {"differs": sorted(d["differs"]), "order_only": d["order_only"], "opp_deck": d["opp_deck"],
@@ -198,7 +200,7 @@ def explain_stuck(rules, start_eng, end_eng, player: int = 0) -> dict:
 def _cycle_loop(rules, e0, k, cand: dict, rep: dict) -> dict:
     """周の目録（search.cycles.catalog_cycle）でサイクルを導いて回し、find_loop と同じ形の結果にする。
     閉じれば kind=infinite（勝って終われば finite＋won）。閉じなければ explain_stuck の診断を rep["stuck"] に残す。"""
-    from dmsim.search import cycles as CY
+    from dmsim.search.api import cycles as CY
     c = CY.catalog_cycle(e0, k, budgets=tuple(cand.get("cycle_budgets", (30000, 90000))), rounds=cand.get("cycle_rounds", 2))
     rep["cycle"] = {"plan": c["plan"], "classify": c["classify"], "M": c.get("M"), "laps": len(c["laps"]), "result": c.get("result")}
     if not c["ok"]:

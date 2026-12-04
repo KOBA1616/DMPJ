@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..search import loop_first as lf
+from ..search.api import loop_first as lf
 from ..engine import scenario as sc
 from ..base.loopspec import LoopSpec, Pred, Route
 
@@ -268,7 +268,7 @@ def to_loopspec(rules, name: str, shrunk: Shrunk, delta: dict, alts: dict | None
 def main(argv=None):
     import yaml
 
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser()
     ap.add_argument("--setup", required=True)
     ap.add_argument("--budget", type=int, default=1500)

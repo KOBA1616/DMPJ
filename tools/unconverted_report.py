@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+from dmsim.base.jsonl import read_jsonl
 import argparse
 import ast
 import collections
@@ -60,11 +61,8 @@ def run() -> dict:
             conv.add(c["id"])
     rj = {}
     p = stats.RAW / "rejects.jsonl"
-    if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                r = json.loads(line)
-                rj[r["id"]] = r
+    for r in read_jsonl(p):
+        rj[r["id"]] = r
     conv_names = {name_key(v["name"]) for k, v in tg.items() if k in conv}
     by_name: dict[str, list[str]] = collections.defaultdict(list)
     for k, v in tg.items():

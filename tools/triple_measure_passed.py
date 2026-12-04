@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import triples as X  # noqa: E402
 from dmsim.discovery import basebuild as B  # noqa: E402
 from dmsim.eval import speed_bound as S  # noqa: E402

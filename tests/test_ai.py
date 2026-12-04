@@ -5,7 +5,7 @@ import pytest
 from dmsim.ai.encode import GLOB, OPT_NUM, TOK_NUM, Vocab, encode_options, encode_state
 from dmsim.ai.model import Model
 from dmsim.ai.selfplay import collect_games, evaluate
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 from tools.bench_2p import load_deck
 

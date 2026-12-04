@@ -1,4 +1,5 @@
 """ループ発見（1段目）と勝ち筋探索（2段目）の分離。周回数を変えてストックした局面から勝ちを探す。"""
+import pytest
 from pathlib import Path
 
 import yaml
@@ -7,6 +8,7 @@ from dmsim.search import loop_first as lf
 from dmsim.engine import scenario as sc
 
 
+@pytest.mark.slow
 def test_two_stage_finds_saga_loop_then_a_win_after_n_cycles(rules, monkeypatch):
     # 2段目でループを回さずに勝つ（案 E で2段目の探索が自分でループを回す）と cycles=0 になるので、ここでは切って見る
     import dmsim.search.turn as T

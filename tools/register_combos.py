@@ -3,6 +3,7 @@ data/plans/combo_sequence.jsonl に書く。plan_id で重複除去し、再実�
 使い方: python tools/register_combos.py"""
 from __future__ import annotations
 
+from dmsim.base.jsonl import read_jsonl
 import json
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ from dmsim.plan import dump_jsonl, register_verified  # noqa: E402
 def main():
     recs = []
     for f in sorted((ROOT / "data" / "combohunt").glob("*.jsonl")):
-        recs += [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+        recs += read_jsonl(f)
     plans = register_verified(recs)
     out = ROOT / "data" / "plans" / "combo_sequence.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)

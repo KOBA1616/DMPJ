@@ -16,7 +16,8 @@ import convert_cards as cc  # noqa: E402
 import rule_convert  # noqa: E402
 from dmsim.cards import cardstore  # noqa: E402
 from dmsim.cards.dataaudit import audit_rules  # noqa: E402
-from dmsim.cards.defs import DATA, DefError, load_rules, load_tables  # noqa: E402
+from dmsim.cards.defs import DATA, DefError, load_tables
+from dmsim.base.workspace import load_rules  # noqa: E402
 
 
 def main(argv=None) -> int:

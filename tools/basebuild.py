@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dmsim.cards.decks import load_deck  # noqa: E402
 
 from dmsim.base.registry import load_candidates, load_known_combos  # noqa: E402
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import basebuild as B  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         else:
             from dmsim.eval import loop_entry as L
             from dmsim.eval.api import measure_assembly
-            from dmsim.search import macro
+            from dmsim.search.api import macro
             cur = L.deck_of(L.load(entry))
             new = load_deck("data/decks/" + f"basebuild_{name}.yaml")
             seeds = range(1, a.games + 1)

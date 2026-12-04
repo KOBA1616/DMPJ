@@ -20,7 +20,7 @@ import random
 import time
 from collections import Counter, defaultdict
 
-from dmsim.cards.defs import load_rules
+from ..base.workspace import load_rules
 from dmsim.discovery import loop_cond as C
 from dmsim.discovery import loop_screen as LS
 from dmsim.engine import scenario

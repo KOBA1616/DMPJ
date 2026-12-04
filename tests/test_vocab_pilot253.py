@@ -3,7 +3,7 @@
 判定は相手プレイヤーの墓地ではなく「自分の墓地に捨てられたカードがあるか」で見る
 （ドローで手札枚数が動くため）。"""
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _drive(e, stop, limit=400):

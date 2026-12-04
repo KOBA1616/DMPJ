@@ -10,7 +10,7 @@ import os
 
 os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.scenario import build
 
 rules = load_rules()

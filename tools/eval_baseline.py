@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.eval import fair_runner  # noqa: E402
-from dmsim.search.opponent import PRESETS  # noqa: E402
+from dmsim.search.api import PRESETS  # noqa: E402
 from dmsim.eval.harness import EvalConfig, hidden_info_cost, run_eval  # noqa: E402
 from dmsim.engine.play import default_decks  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
@@ -48,7 +48,7 @@ def main(argv=None):
     prog = ProgressSpec(board=board, cards=cards) if (cards or board) else None
     from dmsim.eval.infolevel import InfoLevel
     vfn = None
-    from dmsim.search.leaf_parts import load_specs, make_value_fn, parts_id_for_decks
+    from dmsim.search.api import load_specs, make_value_fn, parts_id_for_decks
     pid = parts_id_for_decks(a.deck, a.parts) if prog else (None if a.parts in ("auto", "none") else a.parts)
     if pid:
         vfn = make_value_fn(load_specs()[pid])

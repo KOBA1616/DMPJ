@@ -37,8 +37,7 @@ class Goal:
     def from_registry(cls, combo_id: str, path=None) -> "Goal":
         from ..base import registry
         from ..eval import loop_entry as L
-        rows = registry.load(path) if path else registry.load()
-        row = next((r for r in rows["entries"] if r["id"] == combo_id), None)
+        row = registry.get(combo_id, path) if path else registry.get(combo_id)
         if row is None:
             raise KeyError(f"登録簿にない: {combo_id}")
         return cls.from_minimal(L.load(registry.entry_name(row))["minimal"], f"registry:{combo_id}")

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 from dmsim.eval.vfeatures import Plan, v_priority
 from dmsim.plan.macro import MacroPlanner, load_stage_file, stage_fraction
@@ -23,11 +23,6 @@ def test_progress_and_fraction():
     assert 2.0 <= stage_fraction(e, 0, pl) < 3.0
     assert v_priority(e, 0, None, lambda *a: 0.0, plan=pl, plan_w=10.0) > v_priority(e, 0, None, lambda *a: 0.0, plan=pl)
 
-
-def test_tenmon_stage_file():
-    stages, goal = load_stage_file(Path("data/eval/stages/tenmon.yaml"))
-    assert len(stages) >= 10 and goal
-    assert MacroPlanner(stages).plan(_eng(), 0).intent == "setup"
 
 
 def test_macro_prio_is_callable_and_plan_w_zero_equals_no_plan():

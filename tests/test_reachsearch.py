@@ -30,7 +30,7 @@ def test_any_wildcard_counts_zone_size(rules):
 
 
 def test_shield_under_counts_bundle():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.engine.core import Engine
     from dmsim.search.reachsearch import _have
     e = Engine.new_game(load_rules(), [["T001"] * 40, ["T001"] * 40], 1, first_player=0)

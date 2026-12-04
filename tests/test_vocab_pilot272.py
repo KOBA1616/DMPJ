@@ -24,7 +24,8 @@ power_set の modify も _simple_effect が弾くため、この能力を持つ�
 import pytest
 from tests.conftest import setup
 
-from dmsim.cards.defs import DefError, load_rules, load_tables, parse_card
+from dmsim.cards.defs import DefError, load_tables, parse_card
+from dmsim.base.workspace import load_rules
 from dmsim.engine.rustcore import _OK_KW, _simple_effect
 
 TABLES = load_tables()

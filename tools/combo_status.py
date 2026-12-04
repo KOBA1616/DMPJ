@@ -25,7 +25,7 @@ def main(argv=None) -> int:
     if a.mode == "new":
         print(json.dumps(SC.new_combos(), ensure_ascii=False, indent=1))
         return 0
-    from dmsim import load_rules
+    from dmsim.base.workspace import load_rules
     rules = load_rules()
     seeds = range(1, a.seeds + 1)
     if a.mode == "score":

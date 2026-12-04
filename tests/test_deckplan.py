@@ -54,7 +54,7 @@ def test_improve_loop_with_fake_scorer(tmp_path):
 
 def test_auto_improve_adopts_and_protects(tmp_path, monkeypatch):
     from dmsim.deckplan import auto as A
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     rules = load_rules()
     ids = list(rules.cards)[:10]
     deck = [i for i in ids[1:] for _ in range(4)] + [ids[0]] + [ids[1]] * 0 + [ids[2]] * 0 + [ids[3]] * 0
@@ -91,7 +91,7 @@ def test_scorer_workers_merge(monkeypatch):
 
 def test_two_stage_screens_then_adopts(tmp_path, monkeypatch):
     from dmsim.deckplan import auto as A
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     rules = load_rules()
     ids = list(rules.cards)
     core = ids[0]
@@ -123,7 +123,7 @@ def test_cut_unused_and_trim_parts():
 
 def test_two_stage_resumes_fine_from_pending(tmp_path, monkeypatch):
     from dmsim.deckplan import auto as A
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     rules = load_rules()
     ids = list(rules.cards)
     core = ids[0]

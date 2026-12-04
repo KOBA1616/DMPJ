@@ -18,7 +18,7 @@ from .engine import Engine
 from dmsim.engine.loop import LoopCertificate, fast_forward
 from dmsim.engine.play import replay
 from .eval.lockcheck import lock_probe
-from .search.turn import Detectors
+from .search.api import Detectors
 
 ZONES = ("hand", "bz", "mana", "shield", "deck", "graveyard")
 
@@ -139,8 +139,8 @@ def _snapshot_one(eng: Engine, cid: int):
 
 
 def _kind(cert: LoopCertificate, me: int) -> str:
-    from .search.turn import is_burn_loop as _is_burn
-    from .search.turn import is_engine_loop as _is_engine
+    from .search.api import is_burn_loop as _is_burn
+    from .search.api import is_engine_loop as _is_engine
     return "burn" if _is_burn(cert, me) else "engine" if _is_engine(cert, me) else "kill" if cert.win_by else "loop"
 
 
@@ -201,7 +201,7 @@ def main(argv=None):
     import argparse
     from pathlib import Path
 
-    from .cards.defs import load_rules
+    from .base.workspace import load_rules
     ap = argparse.ArgumentParser(description="対戦記録の手順・ループ・勝ち筋を要約する（画面は dmsim.devserver の「再生」タブ）")
     ap.add_argument("record")
     a = ap.parse_args(argv)

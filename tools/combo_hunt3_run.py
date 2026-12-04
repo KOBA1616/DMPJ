@@ -35,13 +35,13 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import hunt2, hunt3  # noqa: E402
 
 KNOWN_CORE = {
     "dm22ex2-021",                                    # 絶望神サガ（サガループの最小コア）
     "dm23ex2-009", "dm23bd7-035", "dm24ex1-038", "dmrp12-s01",   # アカシック最小コア4種
-    # 天門ループ spec（data/loops/tenmon_initial.json）の board に現れる実カード
+    # 旧・天門ループの実カード（除外IDとして残す。test_propose3 が数を見る）
     "dm01-080", "dm02-024", "dm06-085", "dm16-007", "dm23bd7-022", "dm23ex2-cho018",
     "dm31-025", "dmd24-024", "dmx11-082", "dmx12b-031", "dmx19-s06", "dmx24-017",
 }

@@ -38,4 +38,4 @@ def run_targets(targets: list[dict], combos: dict, make_measure, rule: Rule = Ru
     return out
 
 
-from ..search.leaf_parts import default_board, default_need  # noqa: E402,F401  旧名の再公開（実体は search.leaf_parts）
+from ..search.api import default_board, default_need  # noqa: E402,F401  旧名の再公開（実体は search.leaf_parts）

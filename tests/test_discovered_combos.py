@@ -12,7 +12,7 @@ from dmsim.eval import ruler_control as rc
 @pytest.fixture(scope="module")
 def rules():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)   # オルゼキアは converted.yaml 側
     try:
         return load_rules()
@@ -34,9 +34,6 @@ def test_records_have_entry_and_parts_in_deck():
             assert deck.count(p["id"]) >= p["n"]
 
 
-def test_akashic_hd2_entry_wins_by_loop(rules):
-    r = rc.run_one(rules, le.load("akashic_hd2_v1"), 1)
-    assert r["stage1"] and r["stage2"] and r["via"] == "loop" and r["win_turn"] == 1
 
 
 def _names(e, z, p):

@@ -51,7 +51,7 @@ def marks(log, me: int = 0) -> dict:
 
 
 def _lost_turn(e):
-    from ..search.turn import own_turn
+    from ..search.api import own_turn
     r = e.s.result if e is not None else None
     return own_turn(e, 0, r["turn"]) if r and r.get("turn") is not None else None
 

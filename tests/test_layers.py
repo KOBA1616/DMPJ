@@ -328,3 +328,37 @@ def test_no_deep_engine_imports_from_outside():
                 if m.startswith("dmsim.engine.") and m not in pub and m.split(".")[2] in {"core", "state", "events", "ops", "selectors", "turn", "combat", "interpreter", "registry"}:
                     bad.append((mod, m))
     assert not bad, f"engine 内部の直接 import: {bad}"
+
+
+# 旧名の互換モジュール（search の内部モジュールを別名で再公開するだけ）は例外
+SEARCH_LEGACY = {"dmsim.solitaire", "dmsim.loop_first", "dmsim.opponent", "dmsim.discovery.reachsearch", "dmsim.discovery.bestfirst",
+                 "dmsim.play", "dmsim.state"}
+
+
+def test_search_internals_only_via_api():
+    """search の外からは dmsim.search.api（と dmsim.search の公開名）だけを import する。内部モジュール直接 import は増やさない。"""
+    bad = []
+    for p, mod, pkg in _modules():
+        if mod.startswith("dmsim.search") or mod in SEARCH_LEGACY:
+            continue
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            for t in _targets(n, pkg):
+                if t.startswith("dmsim.search.") and not t.startswith("dmsim.search.api"):
+                    bad.append((mod, t))
+    # tools は _modules に入らないので別に見る
+    for p in sorted((ROOT.parent / "tools").glob("*.py")):
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            for t in _targets(n, "tools"):
+                if t.startswith("dmsim.search.") and not t.startswith("dmsim.search.api"):
+                    bad.append((p.name, t))
+    allowed_private = {"_fits", "_is_burn", "_is_engine", "_origin"}   # 暫定: 公開名に直すまで残す
+    bad = [b for b in bad if b[1].rsplit(".", 1)[-1] not in allowed_private]
+    assert not bad, f"search 内部の直接 import（dmsim.search.api を使う）: {bad}"
+
+
+def test_dmsim_does_not_import_tools():
+    """dmsim（ライブラリ）は tools（CLI・使い捨て）を import しない。共通の処理は dmsim 側に置き、tools は薄い入口にする。"""
+    bad = [mod for p, mod, pkg in _modules()
+           for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
+           for t in _targets(n, pkg) if t == "tools" or t.startswith("tools.")]
+    assert not bad, f"dmsim が tools を import: {sorted(set(bad))}"

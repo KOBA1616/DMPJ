@@ -13,11 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
-import dmsim.search.turn as turn  # noqa: E402
-import dmsim.search.game as game  # noqa: E402
-from dmsim.search.turn import TurnSearch  # noqa: E402
+from dmsim.search.api import turn as turn  # noqa: E402
+from dmsim.search.api import game as game  # noqa: E402
+from dmsim.search.api import TurnSearch  # noqa: E402
 from exhaustive_proto import exhaustive_candidates, DRAG  # noqa: E402
 
 DIAG_ABORT = 400_000

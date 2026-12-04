@@ -62,11 +62,11 @@ def main(argv=None):
     ap.add_argument("--out")
     ap.add_argument("--opp-level", type=int, default=0, help="相手の抵抗の段階（1=S・トリガー入りの相手）")
     a = ap.parse_args(argv)
-    from dmsim import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval import loop_entry as L
     from dmsim.eval.api import measure_assembly
     from dmsim.discovery import basebuild as B
-    from dmsim.search import macro
+    from dmsim.search.api import macro
     from basebuild import core_of
     rules = load_rules()
     ls = L.load(a.entry)
@@ -78,7 +78,7 @@ def main(argv=None):
         deck = B.base_deck(core, B.fillers(rules, core))
     if a.macro:
         macro.enable(a.macro == "on")
-    from dmsim.search.route_goal import drawout_on
+    from dmsim.search.api import drawout_on
     opts = {"partial": True, "away": a.away, "keep_hand": a.keep, "ratchet": drawout_on()} if a.route else None
     rows = []
     why = None

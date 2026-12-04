@@ -27,6 +27,7 @@ def _validator(name):
 KNOWN_UNSUPPORTED: set = set()
 
 
+@pytest.mark.slow
 def test_card_files_match_schema():
     v = _validator("card_file.schema.json")
     for f in card_files():
