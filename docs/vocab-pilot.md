@@ -10944,3 +10944,33 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド613: entered_turn_attack（第579弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmbd11-d05 バーバーパパ。提出形は tests/test_vocab_pilot579_cards.py の FORM（partial の骨格＋player_rush の self 形 static の追加。partial の abilities 2件〔J・O・E／攻撃時バトル〕と keywords [double_breaker] はそのまま）。回答は ~/workspace/DMPJ-work/answers/round613.yaml に保存し、reopen〔entered_turn_attack〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（dmbd03-013 / dmrp03-047 / promoy16-029 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,636 → 10,637**（`^-` 行数で実測）/ rejects **1,662 → 1,661**（除去された行は対象1行のみ）。**entered_turn_attack は解消**。センサス（rejects 1,661件）: pure 1,515件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第579弾 5 passed、cards 側は第579弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。関連回帰（第261弾・第531弾本体）も別 invocation で実行済み。エンジン/defs/schema の変更なし。次の番号: パイロット580 / ラウンド614 / プロト T1500。次の PR 閾値（converted 10,663件）まで残り26件。
+
+## 第580弾: graveyard_summon_permission（バトルゾーンに自分のフィールドがあれば、自分の墓地から召喚してもよい、pure 1件）— 自己許可 static＋exists 条件（新規語彙なし）
+
+対象家族: graveyard_summon_permission（pure 1件）。
+
+- promoy15-078 《終断デルタ ドルハカバ》: 「バトルゾーンに自分のフィールドがあれば、このクリーチャーを自分の墓地から召喚してもよい」。公式全文は rejects 行の text で確認（partial の text は条項の断片）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 墓地からの自己召喚許可は static {zone: graveyard, affects: self, mod: {allow: [summon_from_graveyard]}}（dm26sd1-y005 《神羅ケンジ・キングダム》の登録形）。
+- 条件「バトルゾーンに自分のフィールドがあれば」は同じ static の if {exists: {zone: bz, owner: you, filter: {types: [field]}}}（exists の selector 形は登録先例あり。types: [field] は D2フィールド／ドラゴニック・フィールドの併記型で両方を指す）。
+- スピードアタッカーは keyword speed_attacker。
+- 「マナゾーンに置く時、このカードはタップして置く」は多色カードのルール（405.1。エンジン core が civs 2つ以上のカードをマナに置く時にタップさせる）で、変換済みカード（dm10-037 / dm10-041 / dm10-064 等）では一貫して text のみで表すため能力は足さない。
+- 選定時に promoy15-078 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity 実測で canon_id は対象自身、aliases_for は空（同名別刷りなし）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1500 ドルハカバ型（闇／火・コスト5・パワー3000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot580.py、3件）:
+
+- parse＋骨格照合（T1500）。
+- 実挙動: 自分の D2フィールド（T193）がある局面で、墓地の T1500 に play:T1500:rush が提示され、5マナ（闇3＋火2）を払って召喚でき、出たターンにプレイヤー攻撃が提示される（スピードアタッカー）。
+- 対照: フィールドがなければ墓地召喚は提示されず、T1500 は墓地に残る。
+
+結果: **3 passed**。
+
+### 再変換ラウンド614: graveyard_summon_permission（第580弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: promoy15-078 終断デルタ ドルハカバ。提出形は tests/test_vocab_pilot580_cards.py の FORM（partial の骨格＋static 1件＋keyword speed_attacker。partial の text は断片のため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round614.yaml に保存し、reopen〔graveyard_summon_permission〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,637 → 10,638**（`^-` 行数で実測）/ rejects **1,661 → 1,660**（除去された行は対象1行のみ）。**graveyard_summon_permission は解消**。センサス（rejects 1,660件）: pure 1,514件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第580弾 3 passed、cards 側は第580弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット581 / ラウンド615 / プロト T1501。次の PR 閾値（converted 10,663件）まで残り25件。

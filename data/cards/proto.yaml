@@ -50285,3 +50285,35 @@ cards:
           count: 1
   text: "Ｊ・Ｏ・Ｅ ２ (このクリーチャーを、コストを２少なくして召喚してもよい。そうしたら、このターンの終わりに、これを自分の山札の一番下に置く。下に置いたら、カードを１枚引く)\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーは、バトルゾーンに出たターン、相手プレイヤーを攻撃できる。\nこのクリーチャーが攻撃する時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。"
   source: {official: pilot579, review: synthetic}
+
+- id: T1500
+  name: T1500 ドルハカバ型
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 5
+  power: 3000
+  races:
+  - ソニックコマンド
+  - イニシャルズX
+  mana: 1
+  keywords:
+  - speed_attacker
+  abilities:
+  - kind: static
+    zone: graveyard
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - field
+    mod:
+      allow:
+      - summon_from_graveyard
+  text: "マナゾーンに置く時、このカードはタップして置く。スピードアタッカー（このクリーチャーは召喚酔いしない）バトルゾーンに自分のフィールドがあれば、このクリーチャーを自分の墓地から召喚してもよい。"
+  source: {official: pilot580, review: synthetic}
