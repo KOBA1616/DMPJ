@@ -52545,3 +52545,44 @@ cards:
       to: mana
       reason: put
   source: {official: pilot616, review: synthetic}
+- id: T1538
+  name: T1538 ムスタング型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 6000
+  races: [アウトレイジ]
+  mana: 1
+  keywords: [double_breaker]
+  text: "W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）自分の他のクリーチャーがどこからでも自分の墓地に置かれた時、相手の「ブロッカー」を持つクリーチャーまたは相手のパワー5000以下のクリーチャーを１体、破壊する。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject:
+        owner: you
+        other: true
+        filter:
+          types: [creature]
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+        filter:
+          any_of:
+          - keyword: blocker
+          - power_le: 5000
+  source: {official: pilot617, review: synthetic}
+- id: T1539
+  name: T1539 強バニラ型
+  types: [creature]
+  civs: [fire]
+  cost: 7
+  power: 7000
+  races: [テスト]
+  mana: 1
+  text: "踏み台（パワー7000のバニラ。ブロッカーを持たず、パワー5000超）。"
+  source: {official: pilot617, review: synthetic}

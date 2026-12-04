@@ -12089,3 +12089,36 @@ converted 10,673→10,674 / rejects 1,625→1,624。
 センサス（rejects 1,624件）: pure 1,478件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot616.py 7 passed / tests/test_vocab_pilot616_cards.py＋test_data_audit.py 13 passed（別 invocation）。
 次の番号: パイロット617 / ラウンド651 / プロト T1538。
+
+## 第617弾 or_filter（pure 1件）
+
+対象: dmr08-sec02《誇り高き破壊者 ムスタング》1件（火・クリーチャー・コスト6・パワー6000・アウトレイジ）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial はベースデータのみで能力は未構築だったため、公式全文どおりに構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- gap の実体「相手の『ブロッカー』を持つクリーチャーまたは相手のパワー5000以下のクリーチャー」は、フィルタの OR を表す既存の any_of（defs の FILTER_KEYS にあり、selectors.filter_match が実装済み）で足りた。destroy の select filter に {any_of: [{keyword: blocker}, {power_le: 5000}]} と書く。keyword フィルタ・power_le（式フィルタ）も既存。
+- 誘発「自分の他のクリーチャーがどこからでも自分の墓地に置かれた時」は第三者観測形の move 誘発 {event: move, to: graveyard, subject: {owner: you, other: true, filter: {types: [creature]}}}。from を書かないのが「どこからでも」に対応し、other: true で自身の移動を数えない。
+
+### プロト（T1538 ムスタング型）
+
+実カードと同形。踏み台として T1539 強バニラ型（パワー7000・非ブロッカー）を追加した。
+
+検証（tests/test_vocab_pilot617.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- キーワード分岐: 自分の T001 が T1085（ブロッカー・6000）にブロックされて破壊されると誘発し、パワー6000でもブロッカーであれば破壊できる。
+- パワー分岐と除外: パワー7000の非ブロッカー（T1539）は対象にならず、パワー2000の非ブロッカーだけが選べて破壊される。
+- 候補なし: 相手が T1539 だけなら誘発しても何も破壊されない。
+- 自己除外: ムスタング自身が墓地に置かれても誘発しない。
+- どこからでも: 手札から捨てられた場合（相手の T686）も誘発する。
+
+### 再変換ラウンド651（第617弾）: or_filter 1件
+
+新規登録1件:
+- dmr08-sec02《誇り高き破壊者 ムスタング》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は or_filter で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,674→10,675 / rejects 1,624→1,623。
+センサス（rejects 1,623件）: pure 1,477件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot617.py 6 passed / tests/test_vocab_pilot617_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット618 / ラウンド652 / プロト T1540。

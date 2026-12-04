@@ -491611,3 +491611,45 @@ cards:
       static grant [unblockable]、「相手の呪文の効果または相手のクリーチャーの能力によって捨てられる時」は zone: hand の任意置換＋cause
       {by: opp, kind: [spell, ability]}（第290弾）で表現。「マナゾーンに置く時タップして置く」は多色の一般ルール（405.1）で
       text のみ'
+- id: dmr08-sec02
+  name: 誇り高き破壊者 ムスタング
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）自分の他のクリーチャーがどこからでも自分の墓地に置かれた時、相手の「ブロッカー」を持つクリーチャーまたは相手のパワー5000以下のクリーチャーを１体、破壊する。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject:
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+        filter:
+          any_of:
+          - keyword: blocker
+          - power_le: 5000
+  source:
+    official: dmr08-sec02
+    review: pending
+    notes: '第617弾で再変換。新規語彙なし。フィルタの OR は既存の any_of（defs FILTER_KEYS・selectors.filter_match
+      実装済み）で表現し、destroy の select filter に {any_of: [{keyword: blocker}, {power_le:
+      5000}]} と書いた。誘発は第三者観測形の move 誘発 {event: move, to: graveyard, subject: {owner:
+      you, other: true, filter: {types: [creature]}}}（from を書かないのが「どこからでも」に対応）。'
