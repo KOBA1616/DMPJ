@@ -49711,3 +49711,60 @@ cards:
             - -1
         count: all
   source: {official: pilot569, review: synthetic}
+- id: T1488
+  name: T1488 Disミン型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 2000
+  races:
+  - スノーフェアリー
+  - ディスタス
+  mana: 1
+  text: "このクリーチャーが出た時、各プレイヤーは自身の山札の上から１枚目を、それぞれのマナゾーンにタップして置いてもよい。その後、こうしてマナゾーンにカードを置いた相手１人につき、自分の山札の上から１枚目をタップしてマナゾーンに置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: mana
+        reason: put
+        tapped: true
+    - op: opp_may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: mana
+        reason: put
+        tapped: true
+        as: opp_put
+    - op: if
+      cond:
+        cmp:
+        - var: opp_put
+        - '>'
+        - 0
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: mana
+        reason: put
+        tapped: true
+  source: {official: pilot570, review: synthetic}

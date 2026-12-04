@@ -10639,3 +10639,33 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド603: tap_all_weaker_than_chosen（第569弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm22ex1-059 偽りの名 iFormula X / クリスティナ・フォール。提出形は tests/test_vocab_pilot569_cards.py の FORM（partial の骨格はクリーチャー面のみだったため、公式 faces の値でツインパクト全体を構築）。回答は ~/workspace/DMPJ-work/answers/round603.yaml に保存し、reopen〔tap_all_weaker_than_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（faces 2面で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,627 → 10,628** / rejects **1,672 → 1,671**。**tap_all_weaker_than_chosen は解消**。テスト: proto 側 第569弾 5 passed、cards 側は第569弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カード呪文面で自分のパワー6000をタップし相手のパワー2000だけがタップすること、攻撃してタップした状態＋手札10枚でターン終了時に勝つことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット570 / ラウンド604 / プロト T1488。次の PR 閾値（converted 10,663件）まで残り35件。
+
+## 第570弾: each_player_mana_put（各プレイヤーが山札の上をマナに置いてもよく、置いた相手の数だけ自分も置く、pure 1件）— may＋opp_may＋var 照合の確立形によるドリフト解消
+
+対象家族: each_player_mana_put（pure 1件）。
+
+- dm24bd5-040 《Disミン》: 自然・コスト4・パワー2000・スノーフェアリー/ディスタス。出た時「各プレイヤーは自身の山札の上から1枚目を、それぞれのマナゾーンにタップして置いてもよい。その後、こうしてマナゾーンにカードを置いた相手1人につき、自分の山札の上から1枚目をタップしてマナゾーンに置く」（partial は骨格のみで、各プレイヤーの選択と人数に応じた処理を表す語彙が無いとして unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）:
+
+- 「各プレイヤーは〜置いてもよい」は自分の may と相手の opp_may（第29弾）を並べ、中身は move {select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put, tapped: true}（opp_may 内の you は相手を指す）。
+- 「置いた相手1人につき」は opp_may 内の move に as: opp_put を付け、後段で op if {cmp: [{var: opp_put}, ">", 0]} の then で自分の追加の置きを行う。env の vars は opp_may の子 env（dict(env) の浅いコピー）と共有されるため束縛が後段で読める。2人戦では相手は1人なので人数は 0/1 に縮退し、cmp で足りる。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1488 Disミン型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot570.py、5件）:
+
+- parse＋骨格照合（T1488）。
+- 両者が置く: 自分は自分の分＋相手の分の2枚（タップして置く）、相手は1枚。
+- 相手が置かない: 自分は自分の分1枚だけ。
+- 自分が置かず相手が置く: 追加分で自分も1枚置く。
+- 両者が置かない: 何も起きない。
+- 観測上の注意: CIP 解決後に決定が無いと相手ターン開始（アンタップ＋ドロー）まで進んでしまうため、自分の場の踏み台（T001）の攻撃決定で止めてタップ状態と山札枚数を照合した。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド604: each_player_mana_put（第570弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24bd5-040 Disミン。提出形は tests/test_vocab_pilot570_cards.py の FORM（partial の骨格に CIP 誘発を全面構築）。回答は ~/workspace/DMPJ-work/answers/round604.yaml に保存し、reopen〔each_player_mana_put〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm23bd5-008 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,628 → 10,629** / rejects **1,671 → 1,670**。**each_player_mana_put は解消**。テスト: proto 側 第570弾 5 passed、cards 側は第570弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードで両者が置くと自分2枚・相手1枚がタップしてマナに置かれること、相手が断ると追加分が出ないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット571 / ラウンド605 / プロト T1489。次の PR 閾値（converted 10,663件）まで残り34件。
