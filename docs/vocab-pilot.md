@@ -11533,3 +11533,34 @@ converted 10,656→10,657 / rejects 1,642→1,641。
 センサス（rejects 1,641件）: pure 1,495件・834家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot599.py 3 passed / tests/test_vocab_pilot599_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット600 / ラウンド634 / プロト T1520。次の PR まで新規あと6件（converted 10,663 で作成）。
+
+## 第600弾: next_summon_cost_reduction（「このターン中、次に自分のクリーチャーを召喚する時、その召喚コストを１少なくしてもよい」を含むツインパクト、pure 1件）
+
+対象: dmrp09-011《奇石 スタジェム/マッハ・ナックル》（ツインパクト。partial の faces は x/y のスタブで両面とも未構築のため、公式 faces データから両面を構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap は呪文面の1条項だけが対象で、部品はすべて確立済み:
+- 呪文面《マッハ・ナックル》（自然/コスト1）: 次回召喚コスト軽減は dmex14-060 の確立形 `may [modify {select: {zone: hand, owner: you, filter: {types: [creature]}}, mod: {cost_may: {amount: 1, min: 0, once: true}}, duration: end_of_turn, dynamic: true}]`（第91弾）。マッハファイター付与は `delayed_trigger {when: {event: move, reason: summon, subject: {owner: you}, to: bz}, effect: [modify {select: {ref: subject}, mod: {allow: [{action: attack_creature, other: {tapped: false}}]}, duration: end_of_turn}]}`（同カード・第50弾と同形）。
+- クリーチャー面《奇石 スタジェム》（光/コスト7/パワー6500/メタリカ/W・ブレイカー）: シンパシーは dm21-020 の確立形 `static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {types: [creature]}}}, cost_min: 0}}`（下限は原文どおり0。dm21-020 は下限1の別原文）。
+- 攻撃時能力「自分の他のクリーチャーを2体タップしてもよい。そうしたら、このターン、このクリーチャーはすべてのバトルに勝つ」: 候補が2体未満では発動自体ができないため、`if {cond: {cmp: [{count: <候補 selector>}, ">=", 2]}}` で全体をガードしてから `may [choose {select: <候補>, count: 2, as: t} → tap {select: {ref: t, count: all}} → if {exists: {ref: t}} then [modify {select: {ref: self}, mod: {win_all_battles: true}, duration: end_of_turn}]]`。候補 selector は `{zone: bz, owner: you, filter: {types: [creature], tapped: false}, other: true}`（other は select 階層に置く）。win_all_battles は dmr09-050 の mod。choose の count: 2 は候補不足時に min(2, 候補数) へ丸まる（selectors.select）ため、ガードなしでは1体タップでも付与が起きてしまう。
+- ツインパクトの登録構造は dmex15-b031 の形（top に id/name/faces/mana/text/source、face ごとに name/types/civs/cost/power/races/keywords/abilities|spell。face に text は付けない）。
+
+プロト:
+- T1520 スタジェム型/マッハ・ナックル型: dmrp09-011 と同形。
+
+テスト（tests/test_vocab_pilot600.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: シンパシー（クリーチャー2体でコスト7→5、マナ5枚で召喚できる／クリーチャー0体では選択肢自体が出ない）、攻撃誘発（2体タップでパワー13000に勝つ／断れば負ける／他のクリーチャー1体だけでは may 自体が出ず負ける）、呪文面（軽減を受ければ残りマナ1枚でコスト2を召喚でき、出たターンにアンタップのクリーチャーを攻撃できる／断れば召喚できない）。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot600_cards.py。
+
+### 再変換ラウンド634（第600弾）: next_summon_cost_reduction 1件
+
+新規登録1件:
+- dmrp09-011《奇石 スタジェム/マッハ・ナックル》: 上記の形。提出形＝登録形（変換なし。partial の x/y スタブ faces の混入なしを登録形で全項目確認済み）。
+
+reopen は next_summon_cost_reduction で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,657→10,658 / rejects 1,641→1,640。
+センサス（rejects 1,640件）: pure 1,494件・833家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot600.py 8 passed / tests/test_vocab_pilot600_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット601 / ラウンド635 / プロト T1521。次の PR まで新規あと5件（converted 10,663 で作成）。
+
+なお cost_reduction_with_opponent_shield（dmbd15-005《聖霊龍騎サンブレード・NEX》）は本バッチで精査したが見送り: 軽減の対価「相手はシールドを1つ加えてもよい」は、opt_reduce.then が固定列挙（destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy、いずれもターン終了時の自己対象の帰結）で相手の任意行動を表せず、`do` の燃料機構も召喚したプレイヤー本人のみが担うため、既存語彙では表せない。opt_reduce のエンジン拡張が要る家族として記録する。

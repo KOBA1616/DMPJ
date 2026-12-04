@@ -490449,3 +490449,125 @@ cards:
     name: ファイナル・アンサー
     official: dm33-015
     review: pending
+- id: dmrp09-011
+  name: 奇石 スタジェム/マッハ・ナックル
+  faces:
+  - name: 奇石 スタジェム
+    types:
+    - creature
+    civs:
+    - light
+    cost: 7
+    power: 6500
+    races:
+    - メタリカ
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      zone: hand
+      affects: self
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        cost_min: 0
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: if
+        cond:
+          cmp:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+                tapped: false
+              other: true
+          - '>='
+          - 2
+        then:
+        - op: may
+          body:
+          - op: choose
+            select:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+                tapped: false
+              other: true
+              count: 2
+            as: t
+          - op: tap
+            select:
+              ref: t
+              count: all
+          - op: if
+            cond:
+              exists:
+                ref: t
+            then:
+            - op: modify
+              select:
+                ref: self
+              mod:
+                win_all_battles: true
+              duration: end_of_turn
+  - name: マッハ・ナックル
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 1
+    spell:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+        mod:
+          cost_may:
+            amount: 1
+            min: 0
+            once: true
+        duration: end_of_turn
+        dynamic: true
+    - op: delayed_trigger
+      when:
+        event: move
+        reason: summon
+        subject:
+          owner: you
+        to: bz
+      effect:
+      - op: modify
+        select:
+          ref: subject
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+  mana: 1
+  text: '奇石 スタジェム: シンパシー：クリーチャー（このクリーチャーを召喚する時支払うコストは、バトルゾーンにある自分のクリーチャー１体につき１少なくなる。ただしコストは０以下にならない）
+    / W・ブレイカー（このクリーチャーはシールドを２つブレイクする） / このクリーチャーが攻撃する時、自分の他のクリーチャーを２体、タップしてもよい。そうしたら、このターン、このクリーチャーはすべてのバトルに勝つ。
+    ／ マッハ・ナックル: このターン中、次に自分のクリーチャーを召喚する時、その召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。このターン、そのクリーチャーに「マッハファイター」を与える。（「マッハファイター」を持つクリーチャーは、バトルゾーンに出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）'
+  source:
+    official: dmrp09-011
+    review: pending
