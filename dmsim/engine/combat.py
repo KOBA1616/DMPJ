@@ -293,7 +293,8 @@ class CombatMixin:
         # 「バトルに負けた時」: パワーで負けた側（破壊されない場合も負けは負け。相打ちは両方）。相手は event.opponent。
         # 破壊の移動より前に置き、負けて破壊されるクリーチャー自身の能力も誘発する（場にいる間に起きた出来事として拾う）
         lose_evs = [{"ev": "battle_lose", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller} for r in losers_by_power]
-        evs = [{"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": True} for r in losers]
+        evs = [{"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": True,
+                "opponent": y if r == x else x} for r in losers]
         # 第626弾: 勝者が攻撃側かどうかを attacking に載せる（x が攻撃側）。
         # when: {event: battle_win, attacking: true} で「攻撃してバトルに勝った時」を絞れる。
         evs += [{"ev": "battle_win", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller, "attacking": r == x} for r in winners]

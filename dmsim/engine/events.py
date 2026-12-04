@@ -198,6 +198,8 @@ class EventMixin:
                 rec["stacked"] = True
             if ev.get("battle"):   # バトルで負けて破壊された（第332弾。収集レコードと対）
                 rec["battle"] = True
+            if ev.get("opponent"):   # バトルの相手（第639弾。バトル敗北の置換で「そのバトルをしているクリーチャー」を参照するため。収集レコードと対）
+                rec["opponent"] = ev["opponent"]
             if ev.get("no_trigger"):   # この移動で出たカード自身の出た時能力は誘発しない（第213弾）
                 rec["no_trigger"] = True
             if ev.get("alt"):        # 代替コストで実行された（「そうしたら」の照合用）
@@ -561,6 +563,8 @@ class EventMixin:
                 out[0]["position"] = ev["position"]
             if ev.get("battle"):   # バトルで負けて破壊された（「バトル中に破壊された時」の照合用。第332弾。_record_for と対）
                 out[0]["battle"] = True
+            if ev.get("opponent"):   # バトルの相手（第639弾。_record_for と対）
+                out[0]["opponent"] = ev["opponent"]
             if ev.get("stack_on"):   # 進化として重ねて出た（「進化して出た時」の照合用。第150弾で収集レコードへの伝播を追加。シールドの束は shield_stack キーで別）
                 out[0]["stacked"] = True
             if ev.get("no_trigger"):   # この移動で出たカード自身の出た時能力は誘発しない（第213弾）

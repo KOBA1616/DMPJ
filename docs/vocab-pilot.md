@@ -12960,3 +12960,19 @@ tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
 ### 再変換ラウンド672（第638弾）: attack_target_condition 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm24-104 脈動の化身（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot638_cards.py の FORM_104（T1563 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round672.yaml に保存し、reopen〔attack_target_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,696 → 10,697**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,600 → 1,599**（除去された行は対象1件のみ）。**attack_target_condition は完全解消**。センサス（rejects 1,599件）: pure 1,453件 / multi 128件 / 空 gaps 18件。テスト: 第638弾本体 3 passed、cards 側は第638弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット639 / ラウンド673 / プロト T1564。次の PR 閾値（converted 10,713件）まで残り16件。
+
+## 第639弾: battle_lose_replacement（「このクリーチャーがバトルに負ける時、このクリーチャーを墓地に置くかわりに、そのバトルをしているクリーチャーを２体とも持ち主のマナゾーンに置く」、pure 1件）— エンジン変更あり（バトル敗北の移動レコードへの opponent 追加）
+
+対象: dm13-034《剛勇傀儡ガシガシ》（闇/自然・コスト3・パワー2000・デスパペット／ワイルド・ベジーズ）。partial は abilities を持たない。by_product（13.jsonl）で同名の別刷りは無く、alias なし。partial 自身の注記も「バトル相手（バトル中のもう1体）を参照する置換が無い」としている。
+- 「バトルで負けて破壊される移動」は when {event: move, to: graveyard, reason: destroy, battle: true} で照合できる（第332弾。_match_when の battle 分岐。バトルで破壊された時の誘発の確立形）。
+- バトル相手の参照はエンジン変更で新設した（本弾と同セット）: バトルの敗者移動レコードに "opponent" を載せ（combat.py _battle の evs 構築時、battle_lose レコードと同じ `y if r == x else x`）、_record_for と収集レコードの両方に伝播させる（events.py。第332弾の battle と同じ「〜と対」の形）。置換の instead では select {ref: event.opponent} で勝者（バトルのもう1体）を動かす（battle_lose 誘発の確立形では event.opponent が勝者を指す。第668弾）。defs/schema の変更は不要（when の battle／opponent、select の event.opponent は既存の検証済みキー）。
+- 置換は必須（text に「してもよい」が無い）なので choose_replacement の諮問は出ず自動適用される。
+- 「マナゾーンに置く時、このカードはタップして置く」は tap_entry: true の確立形（第293弾）。
+- T1564 ガシガシ型。試験用カードは T1139（自然・コスト5・パワー6000・能力なし＝1体目のバトル相手役）、T1023（闇/火・コスト4・パワー4000・能力なし＝2体目のバトル相手役）。攻撃先にするには相手クリーチャーがタップしている必要があるため、相手ターン1・2・3で相手クリーチャーにプレイヤーを攻撃させてタップさせる（setup にタップ配置は無い）。
+- 実挙動: 自ターン2の T1139 への攻撃では負けて置換され、T1564 は自分のマナ、T1139 は相手のマナへ行く（墓地には行かない）。自ターン3に出し直した T1564 の自ターン4の T1023 への攻撃でも同じく置換される（置換はターンに一度ではない）。
+- 既知の制限: 相打ち（両方負ける）の場合、相手の破壊移動は別のイベントのため本置換では抑止できず、相手は墓地へ行く。片方が負ける通常のバトルでは正しく動く。
+- 回帰: test_battle_lose／test_rule_break_replace／test_public_events 12 passed、第635弾 6 passed＋第636弾 7 passed。
+
+### 再変換ラウンド673（第639弾）: battle_lose_replacement 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm13-034 剛勇傀儡ガシガシ（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot639_cards.py の FORM_034（T1564 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round673.yaml に保存し、reopen〔battle_lose_replacement〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,697 → 10,698**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,599 → 1,598**（除去された行は対象1件のみ）。**battle_lose_replacement は完全解消**。センサス（rejects 1,598件）: pure 1,452件 / multi 128件 / 空 gaps 18件。テスト: 第639弾本体 3 passed、cards 側は第639弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、回帰として test_battle_lose／test_rule_break_replace／test_public_events 12 passed＋第635弾 6 passed＋第636弾 7 passed。エンジン変更: dmsim/engine/combat.py（バトル敗北の移動レコードに opponent を追加）＋dmsim/engine/events.py（_record_for と収集レコードへ opponent を伝播）。defs/schema/card.schema.json の変更なし。次の番号: パイロット640 / ラウンド674 / プロト T1565。次の PR 閾値（converted 10,713件）まで残り15件。

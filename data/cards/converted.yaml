@@ -493038,3 +493038,43 @@ cards:
   source:
     official: dm24-104
     review: pending
+- id: dm13-034
+  name: 剛勇傀儡ガシガシ
+  types:
+  - creature
+  civs:
+  - darkness
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - デスパペット
+  - ワイルド・ベジーズ
+  mana: 1
+  tap_entry: true
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーがバトルに負ける時、このクリーチャーを墓地に置くかわりに、そのバトルをしているクリーチャーを２体とも持ち主のマナゾーンに置く。'
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: event.opponent
+      to: mana
+      reason: put
+  source:
+    official: dm13-034
+    review: pending
