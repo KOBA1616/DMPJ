@@ -134,7 +134,7 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
     fill_left, ace_ready = fillers, (0 if fillers else 1)
     roots = {}
     for o in picks:
-        if o["trig"] != "spell":
+        if o["trig"] not in ("spell", "gycast"):
             roots.setdefault(o["root"], o)
 
     def put(o, at):
