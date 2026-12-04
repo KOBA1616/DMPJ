@@ -10451,3 +10451,33 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド597: sasageru（第563弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmex18-054 Disマスター /「己の弱さが敗北させるのだよ！」。提出形は tests/test_vocab_pilot563_cards.py の FORM（公式データ行の面情報で全面構築）。回答は ~/workspace/DMPJ-work/answers/round597.yaml に保存し、reopen〔sasageru〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面 spell 2 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身、aliases_for は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,621 → 10,622** / rejects **1,678 → 1,677**。**sasageru は解消**。テスト: proto 側 第563弾 3 passed、cards 側は第563弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カード Disマスターを生贄にディスペクター（proto T1479、コスト3）を水マナ2枚で召喚し、ラスト・バーストで呪文面を唱えて相手のシールドを見て1枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット564 / ラウンド598 / プロト T1480。次の PR 閾値（converted 10,663件）まで残り41件。
+
+## 第564弾: draw_until_equal（相手と同じ枚数になるまで引く、pure 1件）— 差分式ドローの基準側 count 化（ドリフト解消）
+
+対象家族: draw_until_equal（pure 1件）。
+
+- dm24bd6-005 《シダン教皇 バラモン / 「我が言葉のみを信じるのだ！」》（ツインパクト）: クリーチャー面はブロッカー＋「出た時、相手の手札が自分のより多ければ、同じ枚数になるまでカードを引く」、呪文面は S・トリガー＋「相手のマナゾーンにあるカードが自分のより多ければ、自分の山札の上から２枚を裏向きのままマナゾーンに置く」（partial はクリーチャー面の骨格のみで、呪文面は公式データ行の面情報で補った）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「同じ枚数になるまで引く」は第559弾の差分式ドローの基準側を固定値5から相手の手札数に替えた形: draw count {sum: [{count: {zone: hand, owner: opp}}, {mul: [-1, {count: {zone: hand, owner: you}}]}]}。条件「相手のほうが多ければ」は op if {cond: {cmp: [相手の手札数, >, 自分の手札数]}, then: [...]}。
+- 呪文面は op if（マナ数の cmp）＋ move {select: {zone: deck, owner: you, from_top: 2}, to: mana, reason: put, face_down: true} で、dm24sp2-009 の同文面の登録形そのまま。
+- 選定時に dm24bd6-005 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id は対象自身、aliases_for は空）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1480 バラモン型（ツインパクト、光・コスト6・パワー5500／呪文面コスト4）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot564.py、5件）:
+
+- parse＋骨格照合（T1480）。
+- CIP: 相手の手札4枚 > 自分0枚（召喚後）で、ちょうど4枚引いて同数になる（測定時点の相手の手札は相手のターン開始ドロー込みで5枚）。
+- 対照: 自分の手札が多い時は引かない。
+- 呪文面: 相手のマナ6枚 > 自分4枚で、山札の上2枚が裏向きのままマナゾーンに置かれる。
+- 対照: 相手のマナが少ない時は置かない。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド598: draw_until_equal（第564弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24bd6-005 シダン教皇 バラモン / 「我が言葉のみを信じるのだ！」。提出形は tests/test_vocab_pilot564_cards.py の FORM（partial の骨格＋公式データ行の面情報で呪文面を補った全面構築）。回答は ~/workspace/DMPJ-work/answers/round598.yaml に保存し、reopen〔draw_until_equal〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面 spell 1 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身、aliases_for は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,622 → 10,623** / rejects **1,677 → 1,676**。**draw_until_equal は解消**。テスト: proto 側 第564弾 5 passed、cards 側は第564弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）、関連回帰（第559弾・第563弾・第201弾の proto 本体）10 passed（別 invocation）。cards 実挙動では、実カード バラモンの CIP で相手の手札4枚に合わせてちょうど4枚引くこと、呪文面で山札の上2枚が裏向きのままマナゾーンに置かれることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット565 / ラウンド599 / プロト T1481。次の PR 閾値（converted 10,663件）まで残り40件。

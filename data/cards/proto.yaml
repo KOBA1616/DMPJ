@@ -49334,3 +49334,78 @@ cards:
   mana: 1
   text: ''
   source: {official: pilot563, review: synthetic}
+- id: T1480
+  name: T1480 バラモン型
+  text: "シダン教皇 バラモン： ブロッカー\nこのクリーチャーが出た時、相手の手札が自分のより多ければ、同じ枚数になるまでカードを引く。／「我が言葉のみを信じるのだ！」： S・トリガー\n相手のマナゾーンにあるカードが自分のより多ければ、自分の山札の上から２枚を裏向きのままマナゾーンに置く。"
+  faces:
+  - name: シダン教皇 バラモン
+    types:
+    - creature
+    civs:
+    - light
+    cost: 6
+    power: 5500
+    races:
+    - オラクル・セレス
+    mana: 1
+    keywords:
+    - blocker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: if
+        cond:
+          cmp:
+          - count:
+              zone: hand
+              owner: opp
+          - '>'
+          - count:
+              zone: hand
+              owner: you
+        then:
+        - op: draw
+          count:
+            sum:
+            - count:
+                zone: hand
+                owner: opp
+            - mul:
+              - -1
+              - count:
+                  zone: hand
+                  owner: you
+  - name: 「我が言葉のみを信じるのだ！」
+    types:
+    - spell
+    civs:
+    - light
+    cost: 4
+    mana: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: mana
+            owner: opp
+        - '>'
+        - count:
+            zone: mana
+            owner: you
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+        to: mana
+        reason: put
+        face_down: true
+  source: {official: pilot564, review: synthetic}
