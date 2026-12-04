@@ -52804,3 +52804,42 @@ cards:
         reason: return
   keywords: [double_breaker]
   source: {official: pilot623, review: synthetic}
+- id: T1549
+  name: T1549 ミルメル型
+  types: [creature]
+  civs: [nature]
+  cost: 1
+  power: 1000
+  races: [スノーフェアリー]
+  mana: 1
+  text: "プレイヤーがターンのはじめにカードを引いた時、そのプレイヤーは自分自身の手札を１枚、持ち主のマナゾーンに置いてもよい。\nこのクリーチャーは、相手プレイヤーを攻撃できない。"
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: you
+      turn_draw: true
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: hand
+          owner: you
+          count: 1
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+      turn_draw: true
+    effect:
+    - op: may
+      player: opp
+      body:
+      - op: mana_put
+        select:
+          zone: hand
+          owner: opp
+          count: 1
+  keywords: [cannot_attack_player]
+  source: {official: pilot624, review: synthetic}

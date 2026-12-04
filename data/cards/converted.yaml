@@ -492038,3 +492038,52 @@ cards:
     review: pending
     notes: '第623弾で再変換。新規語彙なし。同じ種族の照合は races フィルタの {races_of: event.subject}（第619弾
       dmex17-cho03 と同形）。呪文面のシールド化は move to: shield（dm23rp3-028・dm23rp4x-053 と同形）。'
+- id: dm14-039
+  name: 愛恋妖精ミルメル
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 1
+  power: 1000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: 'プレイヤーがターンのはじめにカードを引いた時、そのプレイヤーは自分自身の手札を１枚、持ち主のマナゾーンに置いてもよい。
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: you
+      turn_draw: true
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: hand
+          owner: you
+          count: 1
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+      turn_draw: true
+    effect:
+    - op: may
+      player: opp
+      body:
+      - op: mana_put
+        select:
+          zone: hand
+          owner: opp
+          count: 1
+  keywords:
+  - cannot_attack_player
+  source:
+    official: dm14-039
+    review: pending
+    notes: '第624弾で再変換。新規語彙なし。ターン頭ドローは when turn_draw（第219弾）、引いたプレイヤーは player: you
+      / opp で分ける（event.player の参照は無い）。手札→マナは op: mana_put（dm24ex2-082 と同形）。'

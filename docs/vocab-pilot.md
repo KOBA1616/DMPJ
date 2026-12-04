@@ -12400,3 +12400,70 @@ converted 10,681→10,682 / rejects 1,615→1,614。
 tests/test_vocab_pilot623_cards.py 4 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット624 / ラウンド658 / プロト T1549。
+
+## 第624弾 turn_draw_trigger（pure 1件）
+
+対象: dm14-039《愛恋妖精ミルメル》1件
+（自然・コスト1・パワー1000・スノーフェアリー。
+「プレイヤーがターンのはじめにカードを引いた時、そのプレイヤーは
+自分自身の手札を１枚、持ち主のマナゾーンに置いてもよい。
+このクリーチャーは、相手プレイヤーを攻撃できない。」）。
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- ターンのはじめのドローは when {event: draw, turn_draw: true}
+  （第219弾）。引いたプレイヤーは when の player: you / opp
+  で分ける（events.py _match_when の player 照合。第219弾は
+  player: you のみ使用）。「そのプレイヤー」を直接参照する
+  event.player は無いため、誘発を2つに分ける。
+- 手札→マナは op: mana_put（dm24ex2-082 の登録先例）。
+- 相手側の誘発は may {player: opp, body: [mana_put
+  {select: {zone: hand, owner: opp, count: 1}}]}。
+- 「相手プレイヤーを攻撃できない」は keywords
+  [cannot_attack_player]（static deny [attack_player]）。
+- partial の注記「ターンのはじめのドローを他のドローと区別する
+  照合が無い」は古い判定。第219弾で turn_draw が入った。
+
+### プロト（T1549 ミルメル型）
+
+dm14-039 と同形。踏み台として T001（手札のチャージ役）、
+T002（山札フィラー。ドローで引いて mana_put の対象になる）。
+may の確認は yes_no 決定で来る。候補が1枚だけの時は
+選択決定が出ず自動で決まる。
+
+検証（tests/test_vocab_pilot624.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 自分のターンのドローで may が聞かれ、受けると引いた
+  カードがマナに置かれる（ターン3）。
+- 相手のターンのドローでも may が聞かれ、相手が受けると
+  相手の手札が相手のマナに置かれる（ターン2）。
+- 対照: may を断ればマナに置かれない。
+- 対照: 相手プレイヤーへの攻撃選択肢が出ない。
+
+テストの教訓: (1) シナリオの初期手札は指定した分だけで、
+相手の初期手札は0枚。チャージ決定はターン開始時に手札が
+無ければ提示されない。(2) 第219弾型の _drive は1ターン分
+多く進む（turns=N でもターン N+1 のドロー誘発まで聞かれる）。
+ターン境界の状態照合ではこの余分な1ターンを考慮すること。
+(3) 攻撃対象が無いと攻撃フェイズ自体が飛ばされるため、
+攻撃不能の観測には相手のクリーチャーをタップして置くこと。
+
+### 再変換ラウンド658（第624弾）: turn_draw_trigger 1件
+
+新規登録1件:
+- dm14-039《愛恋妖精ミルメル》: ターン頭ドロー誘発を
+  player: you / opp の2誘発に分け、may [mana_put] で
+  手札→マナ。keywords [cannot_attack_player] は partial
+  に既存（static deny [attack_player]）。
+  partial の注記「ターンのはじめのドローを他のドローと区別する
+  照合が無い」は古い判定（第219弾で turn_draw が入った）。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は turn_draw_trigger で dm14-039 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+converted 10,682→10,683 / rejects 1,614→1,613。
+センサス（rejects 1,613件）: pure 1,467件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot624.py 5 passed /
+tests/test_vocab_pilot624_cards.py 5 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット625 / ラウンド659 / プロト T1550。
