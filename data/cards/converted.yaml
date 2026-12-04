@@ -489991,3 +489991,40 @@ cards:
       の filter の cost_le に {sum: [{cost_of: d}, -1]} を使った（第592弾）'
     aliases:
     - dm24rp2-022
+- id: dm23bd7-007
+  name: 記憶の霧消
+  types:
+  - spell
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    マナゾーンのカードが自分のより多い相手１人につき１枚、自分の山札の上から１枚目をタップしてマナゾーンに置く。'
+  spell:
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: mana
+          owner: opp
+      - '>'
+      - count:
+          zone: mana
+          owner: you
+    then:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: mana
+      reason: put
+      tapped: true
+  source:
+    official: dm23bd7-007
+    review: pending
+    notes: '「相手１人につき」は2人戦では相手のマナが自分より多いかの0/1に縮退するため、cmp の両辺に count 式を置く op: if で表した（第593弾）'

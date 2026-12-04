@@ -11324,3 +11324,31 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド626: cost_comparison_with_variable（第592弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm24ex3-029 ケンスケのツールボックス。提出形は tests/test_vocab_pilot592_cards.py の FORM（partial の骨格＋CIP とアンタップ誘発の2能力を構築。partial の text はアンタップ誘発の文のみだったため公式全文で補った）。回答は ~/workspace/DMPJ-work/answers/round626.yaml に保存し、reopen〔cost_comparison_with_variable〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（dm24rp2-022 は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,649 → 10,650**（`^-` 行数で実測）/ rejects **1,649 → 1,648**（除去された行は対象1行のみ）。**cost_comparison_with_variable は解消**。センサス（rejects 1,648件）: pure 1,502件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第592弾 5 passed、cards 側は第592弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット593 / ラウンド627 / プロト T1513。次の PR 閾値（converted 10,663件）まで残り13件。
+
+## 第593弾: compare_mana_count_with_opponents（マナゾーンのカードが自分のより多い相手１人につき１枚、自分の山札の上から１枚目をタップしてマナゾーンに置く、pure 1件）— cmp の両辺に count 式＋move from_top → mana tapped（新規語彙なし）
+
+対象家族: compare_mana_count_with_opponents（pure 1件）。
+
+- dm23bd7-007 《記憶の霧消》: 「S・トリガー。マナゾーンのカードが自分のより多い相手１人につき１枚、自分の山札の上から１枚目をタップしてマナゾーンに置く。」公式全文は rejects 行の text で確認（partial の text は公式全文と一致。partial には spell 本体が無く、効果１件を構築する）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「相手１人につき」は２人戦では「相手のマナが自分より多いか」の０/１に縮退する（第570弾 Disミンの「こうしてマナゾーンにカードを置いた相手１人につき」と同じ縮退の扱い。エンジンは２人戦専用）。条件は op: if {cond: {cmp: [{count: {zone: mana, owner: opp}}, '>', {count: {zone: mana, owner: you}}]}}（cmp に count 式を書く形は登録先例あり、本弾は両辺とも式にした形）。
+- 「自分の山札の上から１枚目をタップしてマナゾーンに置く」は move {select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put, tapped: true}（第570弾の登録形）。
+- S・トリガーは keywords の s_trigger（partial 記載どおり）。
+- 選定時に dm23bd7-007 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。同名別刷りなし（identity で aliases は空）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1513 霧消型（光・コスト3・呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot593.py、4件）:
+
+- parse＋骨格照合（T1513）。
+- 実挙動: 相手のマナ４枚＞自分の３枚なら山札の上から１枚がタップしてマナゾーンに置かれる（マナ３→４・山札20→19・置かれたカードはタップ状態）。対照: 相手のマナが同じ３枚／少ない２枚なら置かない（「より多い」場合だけ）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド627: compare_mana_count_with_opponents（第593弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23bd7-007 記憶の霧消。提出形は tests/test_vocab_pilot593_cards.py の FORM（partial の骨格＋spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round627.yaml に保存し、reopen〔compare_mana_count_with_opponents〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,650 → 10,651**（`^-` 行数で実測）/ rejects **1,648 → 1,647**（除去された行は対象1行のみ）。**compare_mana_count_with_opponents は解消**。センサス（rejects 1,647件）: pure 1,501件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第593弾 4 passed、cards 側は第593弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット594 / ラウンド628 / プロト T1514。次の PR 閾値（converted 10,663件）まで残り12件。
