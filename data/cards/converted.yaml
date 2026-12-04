@@ -493282,3 +493282,79 @@ cards:
       true}}}。「攻撃者よりコストが小さい」は filter {cost_le: {sum: [{cost_of: {ref: event.subject}},
       -1]}}。マナから出すのは may [move to bz reason: put]。alias 3件はいずれも by_product で同名を確認済み。text
       は partial の base 面文（第629弾の top-level 形にならい faces[1] の再構成文は不採用）'
+- id: dm22ex1-070
+  name: 緑神龍ディルガベジーダ / 偶発と弾幕の要塞
+  mana: 1
+  text: '緑神龍ディルガベジーダ: Q・ブレイカー（このクリーチャーはシールドを４つブレイクする）
+
+    このクリーチャーが破壊される時、墓地に置くかわりに山札に加えてシャッフルする。 ／ 偶発と弾幕の要塞: 自分の山札の上から、クリーチャーが出るまでカードを表向きにする。そのクリーチャーよりパワーが小さいクリーチャーをすべて破壊する。表向きにしたカードをすべて墓地に置く。'
+  faces:
+  - name: 緑神龍ディルガベジーダ
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 9
+    power: 23000
+    races:
+    - アース・ドラゴン
+    keywords:
+    - quad_breaker
+    abilities:
+    - kind: replace
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject: self
+      instead:
+      - op: move
+        select:
+          ref: event.subject
+          count: 1
+        to: deck
+        reason: put
+      - op: shuffle
+  - name: 偶発と弾幕の要塞
+    types:
+    - spell
+    civs:
+    - water
+    - fire
+    cost: 5
+    spell:
+    - op: reveal_until
+      filter:
+        types:
+        - creature
+      as: hit
+      rest_as: rest
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: hit
+            - -1
+        count: all
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: graveyard
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    official: dm22ex1-070
+    review: pending

@@ -13089,3 +13089,55 @@ dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1 は by_product
 ### 再変換ラウンド676（第642弾）: attacker_cost_reference_put 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm24ex3-rp1dm1 蒼き王道 ドギラゴン超（alias 3件を source.aliases に畳み込み: dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1。いずれも by_product で同名を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot642_cards.py の FORM_DM1（T1567 の効果を実カード名に置き換えたもの。text は partial の base 面文で公式全文）。回答は ~/workspace/DMPJ-work/answers/round676.yaml に保存し、reopen〔attacker_cost_reference_put〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力5件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,700 → 10,701**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,596 → 1,595**（除去された行は対象1件のみ）。**attacker_cost_reference_put は完全解消**。センサス（rejects 1,595件）: pure 1,449件 / multi 128件 / 空 gaps 18件。テスト: 第642弾本体 7 passed / cards 側は第642弾 cards 5 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット643 / ラウンド677 / プロト T1568。次の PR 閾値（converted 10,713件）まで残り12件。
+
+### 語彙パイロット第643弾: reveal_until_creature_power_compare
+
+対象: dm22ex1-070《緑神龍ディルガベジーダ / 偶発と弾幕の要塞》
+（pure 1件、ツインパクト）。クリーチャー面は自然・コスト9・
+パワー23000・アース・ドラゴン、呪文面は水/火・コスト5。partial
+の text は呪文面文のみで、types/civs/cost/power はクリーチャー
+面の値のため、partial を鵜呑みにせず by_product の faces で公式
+値を確認して組み立てること。
+新規語彙なし。既存部品の組み合わせで解消する。
+- ツインパクトは faces 形（第633弾の dm23bd6-026 と同型）。
+  top-level text は「面名: 面文 ／ 面名: 面文」の合成形（面文内
+  の改行は \n のまま残す。dm25ex1-036 等と同型）。top-level
+  name は partial の合成名をそのまま載せる。
+- クリーチャー面: keywords [quad_breaker]（Q・ブレイカー＝
+  static breaks: 4）。「破壊される時、墓地に置くかわりに山札に
+  加えてシャッフルする」は kind: replace（when {event: move,
+  from: bz, to: graveyard, reason: destroy, subject: self}、
+  instead [move {select: {ref: event.subject}, count: 1, to:
+  deck, reason: put}、shuffle]。dm33-018／dm35-031 の置換＋
+  シャッフル先例と同型。「山札に加える」は reason: put
+  （dm23bd6-012 と同型）。必須置換のため optional は付けない）。
+  なお同名クリーチャー面のみの単独カード dmc64-011（alias
+  dm29-s05）は別登録済みで、置換形が旧式（when に from／
+  reason なし、move reason: return、shuffle {player: you}）
+  だが、既存登録の欠陥疑いとして扱い独断で直さない。dm29-s05／
+  dmc64-011 はこのツインパクトの alias ではない（単独面の
+  再録であり別カード）。
+- 呪文面: reveal_until {filter: {types: [creature]}, as: hit,
+  rest_as: rest}（第503弾と同型。公開したカードは山札に残る
+  ため行き先は後続の op が決める）＋destroy {select: {zone: bz,
+  owner: any, filter: {types: [creature], power_le: {sum:
+  [{power_of: {ref: hit}}, -1]}}, count: all}}（第640弾の
+  power_of 式フィルタと同型）＋move {ref: hit／rest, count: all,
+  to: graveyard, reason: put}（第503弾と同型）。
+- テストの教訓: select の owner 既定は you なので、「すべて」
+  で両プレイヤーを対象にする時は owner: any を付け忘れないこと
+  （付け忘れると自分の場だけが対象になり、相手のクリーチャーが
+  破壊されずにテストが落ちる）。山札の指定順序は逆順でトップに
+  なる（scenario.build が指定カードを1枚ずつ山札の上へ移すため）。
+  トップを [T003, T142] にするには deck を ["T001"]*13 +
+  ["T142", "T003"] と書く。ツインパクトの面選択は
+  play:<id>:0（クリーチャー面）／play:<id>:1（呪文面）。
+  Q・ブレイカーの choose_shields は min 枚まとめて選ぶ（第631弾
+  の教訓と同型）。置換の発火役はスレイヤーの T1076（攻撃して
+  バトルさせると相手＝T1568 が破壊される）。
+テスト: tests/test_vocab_pilot643.py 7 passed。
+次の番号: パイロット644 / ラウンド678 / プロト T1569。
+
+### 再変換ラウンド677（第643弾）: reveal_until_creature_power_compare 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm22ex1-070 緑神龍ディルガベジーダ / 偶発と弾幕の要塞（alias 0件。dm29-s05／dmc64-011 はクリーチャー面のみの単独カードとして別登録済みのため畳み込まない。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot643_cards.py の FORM_CARD（T1568 の効果を実カード名に置き換えたもの。text は by_product の両面の公式全文から合成）。回答は ~/workspace/DMPJ-work/answers/round677.yaml に保存し、reopen〔reveal_until_creature_power_compare〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,701 → 10,702**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,595 → 1,594**（除去された行は対象1件のみ）。**reveal_until_creature_power_compare は完全解消**。テスト: 第643弾本体 7 passed / cards 側は第643弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット644 / ラウンド678 / プロト T1569。次の PR 閾値（converted 10,713件）まで残り11件。

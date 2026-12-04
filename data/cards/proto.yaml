@@ -53781,3 +53781,75 @@ cards:
         to: bz
         reason: put
   source: {official: pilot642, review: synthetic}
+- id: T1568
+  name: T1568 ディルガベジーダ型
+  mana: 1
+  text: "緑神龍ディルガベジーダ: Q・ブレイカー（このクリーチャーはシールドを４つブレイクする）\nこのクリーチャーが破壊される時、墓地に置くかわりに山札に加えてシャッフルする。 ／ 偶発と弾幕の要塞: 自分の山札の上から、クリーチャーが出るまでカードを表向きにする。そのクリーチャーよりパワーが小さいクリーチャーをすべて破壊する。表向きにしたカードをすべて墓地に置く。"
+  faces:
+  - name: T1568 緑神龍型
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 9
+    power: 23000
+    races:
+    - アース・ドラゴン
+    keywords:
+    - quad_breaker
+    abilities:
+    - kind: replace
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject: self
+      instead:
+      - op: move
+        select:
+          ref: event.subject
+          count: 1
+        to: deck
+        reason: put
+      - op: shuffle
+  - name: T1568 弾幕要塞型
+    types:
+    - spell
+    civs:
+    - water
+    - fire
+    cost: 5
+    spell:
+    - op: reveal_until
+      filter:
+        types:
+        - creature
+      as: hit
+      rest_as: rest
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: hit
+            - -1
+        count: all
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: graveyard
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: graveyard
+      reason: put
+  source: {official: pilot643, review: synthetic}
