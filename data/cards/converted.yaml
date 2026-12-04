@@ -491653,3 +491653,50 @@ cards:
       実装済み）で表現し、destroy の select filter に {any_of: [{keyword: blocker}, {power_le:
       5000}]} と書いた。誘発は第三者観測形の move 誘発 {event: move, to: graveyard, subject: {owner:
       you, other: true, filter: {types: [creature]}}}（from を書かないのが「どこからでも」に対応）。'
+- id: dm23ex3-t08
+  name: 天頂開戦ゼニス
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 11
+  mana: 1
+  text: '自分の、アンノウンとゼニス両方を種族に持つクリーチャー１体につき、この呪文を唱えるコストを最大２少なくする。ただし、コストは０以下にはならない。
+
+    アンノウン以外のクリーチャーをすべて破壊する。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        per: true
+        do:
+          select:
+            zone: bz
+            owner: you
+            filter:
+              races_all:
+              - アンノウン
+              - ゼニス
+  spell:
+  - op: destroy
+    select:
+      count: all
+      filter:
+        not_race_has: アンノウン
+        types:
+        - creature
+      owner: any
+      zone: bz
+  source:
+    official: dm23ex3-t08
+    review: pending
+    notes: '第618弾で再変換。新規語彙なし。「アンノウンとゼニス両方を種族に持つ」は既存フィルタ races_all で表現。「1体につき最大2少なくする（下限0）」は
+      dmc57-013 の opt_reduce {amount, per: true, do: {select}} と同型で、下限は floor の既定0のため省略（dmc57-013
+      は下限1で floor: 1 を明記）。「アンノウン以外のクリーチャーをすべて破壊する」も同カードの destroy {count: all, filter:
+      {not_race_has, types: [creature]}, owner: any} 形。rejects 行は reason 無しの旧形式のため
+      reopen は効かず、submit の登録時に自動で外れる。'
+    aliases:
+    - dmx08-008

@@ -52586,3 +52586,54 @@ cards:
   mana: 1
   text: "踏み台（パワー7000のバニラ。ブロッカーを持たず、パワー5000超）。"
   source: {official: pilot617, review: synthetic}
+- id: T1540
+  name: T1540 ゼニス型
+  types: [spell]
+  civs: [darkness]
+  cost: 11
+  mana: 1
+  text: "自分の、アンノウンとゼニス両方を種族に持つクリーチャー１体につき、この呪文を唱えるコストを最大２少なくする。ただし、コストは０以下にはならない。\nアンノウン以外のクリーチャーをすべて破壊する。"
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        per: true
+        do:
+          select:
+            zone: bz
+            owner: you
+            filter:
+              races_all: [アンノウン, ゼニス]
+  spell:
+  - op: destroy
+    select:
+      count: all
+      filter:
+        not_race_has: アンノウン
+        types: [creature]
+      owner: any
+      zone: bz
+  source: {official: pilot618, review: synthetic}
+- id: T1541
+  name: T1541 アンノウン・ゼニス型
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 5000
+  races: [アンノウン, ゼニス]
+  mana: 1
+  text: "踏み台（アンノウンとゼニス両方を種族に持つクリーチャー）。"
+  source: {official: pilot618, review: synthetic}
+- id: T1542
+  name: T1542 アンノウン型
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  races: [アンノウン]
+  mana: 1
+  text: "踏み台（アンノウンだけを種族に持つクリーチャー）。"
+  source: {official: pilot618, review: synthetic}

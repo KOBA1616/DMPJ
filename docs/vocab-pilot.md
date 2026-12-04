@@ -12122,3 +12122,35 @@ converted 10,674→10,675 / rejects 1,624→1,623。
 センサス（rejects 1,623件）: pure 1,477件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot617.py 6 passed / tests/test_vocab_pilot617_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット618 / ラウンド652 / プロト T1540。
+
+## 第618弾 races_all_filter（pure 1件）
+
+対象: dm23ex3-t08《天頂開戦ゼニス》1件（闇・呪文・コスト11）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み。dmx08-008 は同名だが文面が異なる別カードで、本対象の alias ではない）。rejects 行は partial 無しの旧形式のため、公式データ（by_product）から全条項を構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「自分の、アンノウンとゼニス両方を種族に持つクリーチャー」は既存フィルタ races_all（defs FILTER_KEYS・selectors.filter_match 実装済み）で足りた。
+- 「1体につき、この呪文を唱えるコストを最大2少なくする。ただし、コストは0以下にはならない」は、dmc57-013《バイオレンス・ヘヴン》の登録形と同型の opt_reduce {amount: 2, per: true, do: {select: {zone: bz, owner: you, filter: {races_all: [アンノウン, ゼニス]}}}}。dmc57-013 は下限1のため floor: 1 を明記しているが、本カードの下限0は floor の既定値どおりで省略した。do.select の選択件数（0〜候補数）が「最大」に対応する。
+- 「アンノウン以外のクリーチャーをすべて破壊する」は同じく dmc57-013 の destroy 形 {select: {count: all, filter: {not_race_has: アンノウン, types: [creature]}, owner: any, zone: bz}}。
+
+### プロト（T1540 ゼニス型）
+
+実カードと同形。踏み台として T1541（アンノウン＋ゼニス）と T1542（アンノウンのみ）を追加した。
+
+検証（tests/test_vocab_pilot618.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- 軽減＋全体破壊: アンノウン＋ゼニスが2体いれば4軽減されマナ7で唱えられる。破壊はアンノウン以外すべて（自分の T001 と相手の T001・T1085 が落ち、アンノウン＋ゼニス2体とアンノウンのみ1体が残る）。
+- 対照: 軽減対象がいなければコストは11のままで、マナ7では唱える選択肢が出ない。
+- 通常コスト: 軽減を使わなければマナ11で唱えられ、破壊だけが解決される。
+
+### 再変換ラウンド652（第618弾）: races_all_filter 1件
+
+新規登録1件:
+- dm23ex3-t08《天頂開戦ゼニス》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件。
+reopen は races_all_filter で0件（rejects 行が reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,675→10,676 / rejects 1,623→1,622。
+センサス（rejects 1,622件）: pure 1,476件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot618.py 4 passed / tests/test_vocab_pilot618_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット619 / ラウンド653 / プロト T1543。
