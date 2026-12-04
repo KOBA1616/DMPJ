@@ -52637,3 +52637,47 @@ cards:
   mana: 1
   text: "踏み台（アンノウンだけを種族に持つクリーチャー）。"
   source: {official: pilot618, review: synthetic}
+- id: T1543
+  name: T1543 ヒドラ型
+  types: [creature]
+  civs: [darkness]
+  cost: 6
+  power: 6000
+  races: [ダークロード]
+  mana: 1
+  keywords: [double_breaker]
+  text: "W・ブレイカー\n自分のクリーチャーが出た時、そのクリーチャーと同じ種族を１つでも持つクリーチャーを１体、自分の墓地から手札に戻してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          count: 1
+          filter:
+            types: [creature]
+            races:
+              races_of: event.subject
+        to: hand
+        reason: return
+  source: {official: pilot619, review: synthetic}
+- id: T1544
+  name: T1544 ダークロード型
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  races: [ダークロード]
+  mana: 1
+  text: "踏み台（ダークロードのバニラ）。"
+  source: {official: pilot619, review: synthetic}

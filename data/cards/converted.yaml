@@ -491700,3 +491700,54 @@ cards:
       reopen は効かず、submit の登録時に自動で外れる。'
     aliases:
     - dmx08-008
+- id: dmex17-cho03
+  name: 凶星王ダーク・ヒドラ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 6000
+  races:
+  - ダークロード
+  mana: 1
+  text: 'W・ブレイカー
+
+    自分のクリーチャーが出た時、そのクリーチャーと同じ種族を１つでも持つクリーチャーを１体、自分の墓地から手札に戻してもよい。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          count: 1
+          filter:
+            types:
+            - creature
+            races:
+              races_of: event.subject
+        to: hand
+        reason: return
+  source:
+    official: dmex17-cho03
+    review: pending
+    notes: '第619弾で再変換。新規語彙なし。「同じ種族を1つでも持つ」はフィルタ races の積集合 semantics（selectors.filter_match）そのもので、races
+      は式フィルタ（FILTER_EXPR_KEYS）のため値に {races_of: event.subject} と書ける（第607弾の subject
+      フィルタ {races_of: self}、第606弾の effect 側フィルタ {cost_of: event.subject} と同系）。誘発は第三者観測形の
+      move 誘発で、自身の登場でも誘発するため other は付けない。'
+    aliases:
+    - dmc38-009
+    - sp-005

@@ -12154,3 +12154,35 @@ converted 10,675→10,676 / rejects 1,623→1,622。
 センサス（rejects 1,622件）: pure 1,476件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot618.py 4 passed / tests/test_vocab_pilot618_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット619 / ラウンド653 / プロト T1543。
+
+## 第619弾 same_race_filter（pure 1件）
+
+対象: dmex17-cho03《凶星王ダーク・ヒドラ》1件（闇・クリーチャー・コスト6・パワー6000・ダークロード）。同名別刷りは partial の source.aliases（dmc38-009 / sp-005）が登録形に引き継がれた（独自行なし。converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial はベースデータのみで能力は未構築だったため、公式全文どおりに構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- gap の実体「そのクリーチャーと同じ種族を1つでも持つ」は、フィルタ races の積集合 semantics（selectors.filter_match: set(f["races"]) & set(ch["races"])）そのもの。races は式フィルタ（FILTER_EXPR_KEYS）のため値に式が書け、出たクリーチャーの種族集合は {races_of: event.subject} で取る（第607弾は subject フィルタで {races_of: self} を使用。effect 側の select フィルタで event.subject の式を使う形は第606弾の {cost_of: event.subject} と同系）。
+- 誘発は第三者観測形の move 誘発 {event: move, to: bz, subject: {owner: you, filter: {types: [creature]}}}。自身の登場でも誘発するため other は付けない。
+- 効果は may [move {select: {zone: graveyard, owner: you, count: 1, filter: {types: [creature], races: {races_of: event.subject}}}, to: hand, reason: return}]。
+
+### プロト（T1543 ヒドラ型）
+
+実カードと同形。踏み台として T1544（ダークロードのバニラ）を追加した。
+
+検証（tests/test_vocab_pilot619.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 種族共有の回収: ダークロード（T1544）が出ると、墓地のダークロード2体が候補になり（種族テストの T001 は候補にならない）、選んだ1体が手札に戻る。may の確認は yes_no 決定で来る。
+- 対照: may を断れば何も戻らない。種族を共有するクリーチャーが墓地にいなければ何も戻らない。
+- 自身の登場でも誘発する（候補1枚のため選択決定は出ず自動で決まる）。
+
+### 再変換ラウンド653（第619弾）: same_race_filter 1件
+
+新規登録1件:
+- dmex17-cho03《凶星王ダーク・ヒドラ》: 上記の形。能力は提出形＝登録形で照合済み（source.aliases 2件は登録形に引き継ぎ）。
+
+alias畳み込み0件（独自行なし）。
+reopen は same_race_filter で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,676→10,677 / rejects 1,622→1,621。
+センサス（rejects 1,621件）: pure 1,475件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot619.py 5 passed / tests/test_vocab_pilot619_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット620 / ラウンド654 / プロト T1545。
