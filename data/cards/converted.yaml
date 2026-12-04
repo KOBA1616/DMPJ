@@ -491332,3 +491332,61 @@ cards:
     review: pending
     notes: '第612弾で再変換。ムゲンクライムは面の宣言で変換（partial 既存）。「それができなければ」は destroy の as 束縛＋if
       {not: {exists: {ref: d}}} の分岐（dm24sd1-007 の discard 版イディオム）で表現'
+- id: dmex08-135
+  name: お届け！スタートデッキ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: 自分の山札の上から３枚を見る。その中から、自分のマナゾーンにあるカードの枚数よりコストが１大きいカードを１枚選び、相手に見せてから自分の手札に加えてもよい。残りを好きな順序で山札の一番下に置く。
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: choose
+    select:
+      ref: pile
+      filter:
+        cost_le:
+          sum:
+          - count:
+              zone: mana
+              owner: you
+          - 1
+        cost_ge:
+          sum:
+          - count:
+              zone: mana
+              owner: you
+          - 1
+      count: 1
+      up_to: true
+    as: pick
+    reveal: true
+  - op: move
+    select:
+      ref: pick
+    to: hand
+    reason: return
+  - op: move
+    select:
+      ref: pile
+      count: all
+      exclude:
+        ref: pick
+    to: deck
+    position: bottom
+    order: choose
+    reason: return
+  source:
+    official: dmex08-135
+    review: pending
+    notes: '第613弾で再変換。partial の text は gap 条項だけの退化値だったため公式全文で補った。「枚数より1大きいコスト」は cost_le/cost_ge
+      の同値対に {sum: [{count: mana}, 1]} の式フィルタ（第603弾の山札上3枚処理と同形）で表現'

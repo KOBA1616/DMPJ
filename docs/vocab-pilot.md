@@ -11955,3 +11955,36 @@ converted 10,669→10,670 / rejects 1,629→1,628。
 センサス（rejects 1,628件）: pure 1,482件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot612.py 3 passed / tests/test_vocab_pilot612_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット613 / ラウンド647 / プロト T1533。
+
+## 第613弾 cost_eq_count（pure 1件）
+
+対象: dmex08-135《お届け！スタートデッキ》1件（水・呪文・コスト1）。「自分の山札の上から3枚を見る。その中から、自分のマナゾーンにあるカードの枚数よりコストが1大きいカードを1枚選び、相手に見せてから自分の手札に加えてもよい。残りを好きな順序で山札の一番下に置く」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial の text は gap 条項だけの退化値だったため公式全文で補った。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 山札の上3枚を見るのは choose {zone: deck, owner: you, from_top: 3, look: true, count: all, as: pile}（第603弾 dmr04-007 の登録形）。
+- 「枚数より1大きいコスト」は同値フィルタの対 cost_le / cost_ge に式 {sum: [{count: {zone: mana, owner: you}}, 1]} を書く形（FILTER_EXPR_KEYS で cost_le / cost_ge は式を値に取れる。第608弾の cost_of 式フィルタと同系）。partial の「枚数に連動するコスト指定を表す語彙が無い」は式フィルタで足りた。
+- 「選んでもよい」は choose {ref: pile, filter: ..., count: 1, up_to: true, as: pick, reveal: true}（reveal が「相手に見せてから」）。
+- 残りは move {select: {ref: pile, count: all, exclude: {ref: pick}}, to: deck, position: bottom, order: choose, reason: return}（第603弾は position: top の同形。pick が空でも exclude は壊れない）。
+
+### プロト（T1533 スタートデッキ型）
+
+実カードと同形（呪文は spell: に op 列を書く）。
+
+検証（tests/test_vocab_pilot613.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- マナ3枚→対象コスト4: 上3枚（scenario の deck 指定は逆順に積まれるため、実際は上からタンタン漢／T001／T1263）のうちコスト4の実カード dmex08-130 を手札に加え、残り2枚は山札の下へ（山札の先頭はフィラーのまま）。
+- 対照2件: 選ばなければ3枚とも下へ／対象コストのカードが無ければ何も加わらず3枚とも下へ。
+- 申し送り: 攻撃役がいない局面で呪文を唱えた後の停止は相手の charge 決定で取る（自分の attack 決定は出ず、そのまま進めるとデッキアウトで対戦が終わる）。
+
+### 再変換ラウンド647（第613弾）: cost_eq_count 1件
+
+新規登録1件:
+- dmex08-135《お届け！スタートデッキ》: 上記の形。能力は提出形＝登録形で照合済み（text は公式全文で補完）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は cost_eq_count で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,670→10,671 / rejects 1,628→1,627。
+センサス（rejects 1,627件）: pure 1,481件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot613.py 4 passed / tests/test_vocab_pilot613_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット614 / ラウンド648 / プロト T1534。

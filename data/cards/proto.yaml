@@ -52310,3 +52310,55 @@ cards:
         owner: opp
         count: 5
   source: {official: pilot612, review: synthetic}
+- id: T1533
+  name: T1533 スタートデッキ型
+  types: [spell]
+  civs: [water]
+  cost: 1
+  mana: 1
+  text: "自分の山札の上から３枚を見る。その中から、自分のマナゾーンにあるカードの枚数よりコストが１大きいカードを１枚選び、相手に見せてから自分の手札に加えてもよい。残りを好きな順序で山札の一番下に置く。"
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: choose
+    select:
+      ref: pile
+      filter:
+        cost_le:
+          sum:
+          - count:
+              zone: mana
+              owner: you
+          - 1
+        cost_ge:
+          sum:
+          - count:
+              zone: mana
+              owner: you
+          - 1
+      count: 1
+      up_to: true
+    as: pick
+    reveal: true
+  - op: move
+    select:
+      ref: pick
+    to: hand
+    reason: return
+  - op: move
+    select:
+      ref: pile
+      count: all
+      exclude:
+        ref: pick
+    to: deck
+    position: bottom
+    order: choose
+    reason: return
+  source: {official: pilot613, review: synthetic}
