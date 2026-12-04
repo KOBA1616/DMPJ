@@ -13045,3 +13045,47 @@ alias dmrp18-027 は by_product（rp18.jsonl）で同名・同文を確認済み
 ### 再変換ラウンド675（第641弾）: trigger_power_comparison_with_subject 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm14-038 クイック・アボガド（alias なし。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot641_cards.py の FORM_038（T1566 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round675.yaml に保存し、reopen〔trigger_power_comparison_with_subject〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,699 → 10,700**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,597 → 1,596**（除去された行は対象1件のみ）。**trigger_power_comparison_with_subject は完全解消**。センサス（rejects 1,596件）: pure 1,450件 / multi 128件 / 空 gaps 18件。テスト: 第641弾本体 8 passed / cards 側は第641弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット642 / ラウンド676 / プロト T1567。次の PR 閾値（converted 10,713件）まで残り13件。
+
+### 語彙パイロット第642弾: attacker_cost_reference_put
+
+対象: dm24ex3-rp1dm1《蒼き王道 ドギラゴン超》（pure 1件）。
+火/自然・コスト6・パワー6000・メガ・コマンド・ドラゴン／超化獣。
+ハイパー面の能力「自分の多色クリーチャーが攻撃する時、その
+多色クリーチャーよりコストが小さいクリーチャーを１体、自分の
+マナゾーンから出してもよい」が未登録（partial は base 面の
+W・ブレイカー／出た時マナ置き／ハイパー時 power +7000・
+T・ブレイカー・全員スピードアタッカーまで構築済み）。alias
+dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1 は by_product
+で同名を確認する。
+新規語彙なし。既存部品の組み合わせで解消する。
+- ハイパー面限定は trigger に if: {hyper: true}（第629弾の
+  battle_win 誘発と同型）。
+- 自分の多色クリーチャーの攻撃は when {event: attack,
+  subject: {owner: you, filter: {multicolor: true, types:
+  [creature]}}}（第611弾の attack 観測形と同型。multicolor
+  は filter キー）。
+- 「その多色クリーチャーよりコストが小さい」は move の
+  select の filter {cost_le: {sum: [{cost_of: {ref:
+  event.subject}}, -1]}}（第640弾の power_of 式フィルタの
+  cost 版。FILTER_EXPR_KEYS は cost_le の値に式を取れる。
+  trigger の effect では env に event が入る）。
+- 「マナゾーンから出してもよい」は may [move {select:
+  {zone: mana, owner: you, ...}, to: bz, reason: put}]
+  （第611弾の「マナゾーンから出してもよい」と同型。
+  原文に召喚が無いため put）。
+- テストの教訓: ハイパー解放のコストは「自分の他の
+  クリーチャー１体をタップ」なので、攻撃役をタップ役に
+  してはならない。タップ役の別クリーチャー（T002）を
+  踏み台に加え、choose_cards では T002 を部分一致で選ぶ
+  こと。なお choose_cards は選択肢が一意なら決定が出ない
+  ため、タップ役が1体だけの時は自動でタップされる。
+  また is_hyper の確認は解放の選択直後ではなく、解放
+  タスクが回った後の決定時点で見ること（選択直後はまだ
+  False）。ハイパーは次の自分のターンのはじめまで続く
+  ため、ターン3の main では再び解放の選択肢が出る。
+テスト: tests/test_vocab_pilot642.py 7 passed。
+次の番号: パイロット643 / ラウンド677 / プロト T1568。
+
+### 再変換ラウンド676（第642弾）: attacker_cost_reference_put 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex3-rp1dm1 蒼き王道 ドギラゴン超（alias 3件を source.aliases に畳み込み: dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1。いずれも by_product で同名を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot642_cards.py の FORM_DM1（T1567 の効果を実カード名に置き換えたもの。text は partial の base 面文で公式全文）。回答は ~/workspace/DMPJ-work/answers/round676.yaml に保存し、reopen〔attacker_cost_reference_put〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力5件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,700 → 10,701**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,596 → 1,595**（除去された行は対象1件のみ）。**attacker_cost_reference_put は完全解消**。センサス（rejects 1,595件）: pure 1,449件 / multi 128件 / 空 gaps 18件。テスト: 第642弾本体 7 passed / cards 側は第642弾 cards 5 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット643 / ラウンド677 / プロト T1568。次の PR 閾値（converted 10,713件）まで残り12件。

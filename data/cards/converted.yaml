@@ -493177,3 +493177,108 @@ cards:
     notes: 'trigger_power_comparison_with_subject は既存部品の組み合わせで変換（第641弾）。「より大きい他のクリーチャーが出た時」は
       when {event: move, to: bz, subject: {other: true, filter: {power_ge: {sum: [{power_of:
       {ref: self}}, 1]}}}}。マナへ置くのは move reason: put'
+- id: dm24ex3-rp1dm1
+  name: 蒼き王道 ドギラゴン超
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - メガ・コマンド・ドラゴン
+  - 超化獣
+  mana: 1
+  keywords:
+  - double_breaker
+  hyper: true
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 7000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+        filter:
+          types:
+          - creature
+      to: mana
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - triple_breaker
+    if:
+      hyper: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - speed_attacker
+    if:
+      hyper: true
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm24ex3-rp1dm1
+    review: pending
+    aliases:
+    - dm24ex3-rp1dmsec1
+    - dm24rp1-dm1
+    - dm24rp1-secdm1
+    notes: 'attacker_cost_reference_put は既存部品の組み合わせで変換（第642弾）。ハイパー面の攻撃誘発は trigger
+      if {hyper: true}＋when {event: attack, subject: {owner: you, filter: {multicolor:
+      true}}}。「攻撃者よりコストが小さい」は filter {cost_le: {sum: [{cost_of: {ref: event.subject}},
+      -1]}}。マナから出すのは may [move to bz reason: put]。alias 3件はいずれも by_product で同名を確認済み。text
+      は partial の base 面文（第629弾の top-level 形にならい faces[1] の再構成文は不採用）'

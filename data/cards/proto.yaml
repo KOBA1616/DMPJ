@@ -53691,3 +53691,93 @@ cards:
       to: mana
       reason: put
   source: {official: pilot641, review: synthetic}
+- id: T1567
+  name: T1567 ドギラゴン超型
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - メガ・コマンド・ドラゴン
+  - 超化獣
+  mana: 1
+  keywords:
+  - double_breaker
+  hyper: true
+  text: "W・ブレイカー\nこのクリーチャーが出た時、相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。\nハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）"
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 7000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+        filter:
+          types:
+          - creature
+      to: mana
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - triple_breaker
+    if:
+      hyper: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - speed_attacker
+    if:
+      hyper: true
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  source: {official: pilot642, review: synthetic}
