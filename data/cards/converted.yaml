@@ -491778,3 +491778,167 @@ cards:
     official: dm11-015
     review: pending
     notes: 第620弾。deny の use_ability（第620弾で新設したアクション）で「能力を使うことはできない」を表した。常在型・置換効果は「使う」ものではないので対象外。
+- id: dmbd16-001
+  faces:
+  - name: ボルシャック・大和・ドラゴン
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 6
+    power: 6000
+    races:
+    - アーマード・ドラゴン
+    - サムライ
+    keywords:
+    - speed_attacker
+    - double_breaker
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        power_when:
+          amount: 1000
+          when: attacking
+          count:
+            zone: graveyard
+            owner: you
+            filter:
+              civs:
+              - fire
+    - kind: replace
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject:
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 6000
+        cause:
+          by: you
+          kind: ability
+          name_has: ボルメテウス・武者・ドラゴン
+      instead:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 12000
+          count: 1
+  - name: 大和ザンゲキ剣
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 4
+    keywords:
+    - s_trigger
+    spell:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ドラゴン
+      then:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 12000
+          count: 1
+      else:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 4000
+          count: 1
+  mana: 1
+  text: 'ボルシャック・大和・ドラゴン: スピードアタッカー / Ｗ・ブレイカー / 攻撃中、このクリーチャーのパワーを、自分の墓地にある火のカード１枚につき+1000する。
+    / 《ボルメテウス・武者・ドラゴン》の能力によって、相手のパワー6000以下のクリーチャーを破壊する時、かわりに相手のパワー12000以下のクリーチャーを１体破壊する。
+    ／ 大和ザンゲキ剣: S・トリガー / 相手のパワー4000以下のクリーチャーを１体破壊する。バトルゾーンに自分のドラゴンがあれば、かわりに相手のパワー12000以下のクリーチャーを１体破壊する。'
+  source:
+    official: dmbd16-001
+    review: pending
+    notes: ルールのみで変換（モデル不使用）（ツインパクト）
+- id: dmx22b-074
+  name: ボルシャック・大和・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: スピードアタッカーＷ・ブレイカー攻撃中、自分の墓地にある火のカード１枚につきこのクリーチャーのパワーを+1000する。《ボルメテウス・武者・ドラゴン》の能力によって、相手のパワー6000以下のクリーチャーを１体破壊する時、かわりに相手のパワー12000以下のクリーチャーを１体破壊する。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 1000
+        when: attacking
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            civs:
+            - fire
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 6000
+      cause:
+        by: you
+        kind: ability
+        name_has: ボルメテウス・武者・ドラゴン
+    instead:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 12000
+        count: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  source:
+    official: dmx22b-074
+    review: pending
+    notes: ルールのみで変換（モデル不使用）
+    aliases:
+    - 26-s002
+    - dm26-s02
+    - dmc45-019
+    - dmc55-022
+    - dmc61-s04
+    - dmx19-s36
+    - dmx21-010

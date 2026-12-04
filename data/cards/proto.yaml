@@ -52700,3 +52700,50 @@ cards:
     mod:
       deny: [use_ability]
   source: {official: pilot620, review: synthetic}
+- id: T1546
+  name: T1546 大和型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 6000
+  races: [アーマード・ドラゴン]
+  mana: 1
+  text: "スピードアタッカー（このクリーチャーは召喚酔いしない）\n攻撃中、このクリーチャーのパワーは、自分の墓地にある火のカード１枚につき+1000される。\nＷ・ブレイカー\n《ボルメテウス・武者・ドラゴン》の能力によって、相手のパワー6000以下のクリーチャーを１体破壊する時、かわりに相手のパワー12000以下のクリーチャーを１体破壊する。"
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 1000
+        when: attacking
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            civs: [fire]
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: opp
+        filter:
+          types: [creature]
+          power_le: 6000
+      cause:
+        by: you
+        kind: ability
+        name_has: ボルメテウス・武者・ドラゴン
+    instead:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          power_le: 12000
+        count: 1
+  keywords: [speed_attacker, double_breaker]
+  source: {official: pilot621, review: synthetic}

@@ -12221,3 +12221,66 @@ converted 10,677→10,678 / rejects 1,621→1,620。
 センサス（rejects 1,620件）: pure 1,474件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot620.py 6 passed / tests/test_vocab_pilot620_cards.py＋test_data_audit.py 11 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed・1 skipped。
 次の番号: パイロット621 / ラウンド655 / プロト T1546。
+
+## 第621弾 replace_named_source_destroy_power_limit（pure 2件）
+
+対象: 26-s002《ボルシャック・大和・ドラゴン》とツインパクト dmbd16-001《ボルシャック・大和・ドラゴン / 大和ザンゲキ剣》の2件。ただし 26-s002 は非正準の旧刷りで、正準は dmx22b-074（canon_id が dmx22b-074。dmx22b-074 の rejects には aliases として 26-s002 / dm26-s02 / dmc45-019 / dmc55-022 / dmc61-s04 / dmx19-s36 / dmx21-010 が列挙されている）。26-s002 は submit の正準チェックで登録できず、alias として畳み込む。正準 dmx22b-074 は gap 名こそ effect_replacement（旧名、1件のみ）だが欠けている語彙は同じ置換条項なので、本ラウンドで合わせて登録する。dmbd16-001 は別名キー（ツインパクト名）のため正準そのもの。
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- 置換は kind: replace（when.cause で発生源を指定する第246弾の形）。
+  when: {event: move, from: bz, to: graveyard, reason: destroy,
+         subject: {owner: opp, filter: {types: [creature],
+         power_le: 6000}},
+         cause: {by: you, kind: ability,
+                 name_has: ボルメテウス・武者・ドラゴン}}
+  instead: [destroy {zone: bz, owner: opp,
+             filter: {types: [creature], power_le: 12000}, count: 1}]
+  「相手の」は置換元の破壊対象が相手のクリーチャーであることで、
+  cause.by: you はその破壊が自分の能力によること。相手の
+  ボルメテウスが自分のクリーチャーを破壊する場合は「相手の
+  クリーチャー」ではないので置換しない（原文の読みどおり）。
+  instead の破壊の cause は置換能力自身（大和）になるので、
+  自分自身に再帰しない。
+- 「攻撃中、墓地の火1枚につき+1000」は power_when（第246弾の
+  dm23ex1-020「開眼」と同形。when: attacking はバトルをしていない
+  攻撃中も含む。core.py _power_when / combat.py:212）。
+- ツインパクト dmbd16-001 の呪文面「大和ザンゲキ剣」は op: if＋
+  cond exists（バトルゾーンに自分のドラゴン）で 12000/4000 を
+  切り替える既存形（「名誉ある勝利を！」と同形）。S・トリガーは
+  面の keywords。クリーチャー面の種族はアーマード・ドラゴン／
+  サムライの2種。
+
+### プロト（T1546 大和型）
+
+26-s002 と同形。踏み台として dmex01-026《ボルメテウス・武者・ドラゴン》（実カード。
+攻撃時誘発でシールド1枚を墓地に置いたら相手のパワー6000以下を
+1体破壊）、T1005（試験用ボルメテウス・剣誠・ドラゴン。攻撃時
+誘発で相手のパワー6000以下を1体破壊。名前は「ボルメテウス・
+武者・ドラゴン」を含まないので置換の対照になる）、T001
+（パワー2000＝置換元の破壊対象）、T1225（パワー9000＝6000の
+対象外・12000の対象内）、T914（火のバニラ＝墓地の火カウント用）。
+
+検証（tests/test_vocab_pilot621.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- 置換の発動: ボルメテウスの破壊は置換され、パワー9000の
+  T1225 がかわりに破壊される。元の対象 T001 は残る。
+- 対照: 大和がいなければボルメテウスの破壊はそのまま T001 に落ちる。
+- 対照: 名前に《ボルメテウス・武者・ドラゴン》を含まない T1005 の
+  破壊では置換しない。
+- power_when: 攻撃中、墓地の火2枚でパワー 6000+2000=8000。
+- 対照: 墓地に火が無ければパワー 6000 のまま。
+
+### 再変換ラウンド655（第621弾）: replace_named_source_destroy_power_limit 2件＋正準1件
+
+新規登録2件:
+- dmbd16-001《ボルシャック・大和・ドラゴン / 大和ザンゲキ剣》: ツインパクト。クリーチャー面は 26-s002 と同形（種族はサムライ追加）。呪文面「大和ザンゲキ剣」は op: if＋cond exists（自分のドラゴン）で 12000/4000 を切り替える既存形。
+- dmx22b-074《ボルシャック・大和・ドラゴン》: 正準版。26-s002 と同文・同効果。
+
+alias畳み込み1件: 26-s002 は非正準の旧刷り（正準 dmx22b-074）のため別途登録せず、dmx22b-074 の source.aliases（7件）に畳み込んだ。submit は正準チェックで 26-s002 を弾いた（取得済みの原文に無いID）。26-s002 の rejects 除去は reopen による。dmbd16-001 は reason: vocab が無いため reopen の対象外で、手動で rejects から外した。
+
+reopen は replace_named_source_destroy_power_limit で 26-s002 のみ、effect_replacement で dmx22b-074 のみ（巻き込みなし）。submit は2回で成功（警告なし）。差し戻し0件・stale 1件（26-s002 の alias 畳み込み）。
+converted 10,678→10,680 / rejects 1,620→1,617。
+センサス（rejects 1,617件）: pure 1,471件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot621.py 6 passed / tests/test_vocab_pilot621_cards.py 4 passed / test_data_audit.py 8 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed。
+次の番号: パイロット622 / ラウンド656 / プロト T1547。
