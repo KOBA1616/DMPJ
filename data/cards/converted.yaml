@@ -491204,3 +491204,78 @@ cards:
   source:
     official: dmx15-s01
     review: pending
+- id: dmrp07-026
+  name: The ガッツリ漢
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 9000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'シンパシー：《漢》と名前にあるクリーチャー（このクリーチャーを召喚する時支払うコストは、バトルゾーンにある自分の《漢》と名前にあるクリーチャー１体につき１少なくなる。ただしコストは０以下にならない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分の他の、《漢》と名前にあるクリーチャーはすべて、パワーを+4000され、シールドをさらに１つブレイクする。
+
+    自分の《漢》と名前にあるクリーチャーが攻撃する時、《漢》と名前にあるクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            name_has: 漢
+      cost_min: 0
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+        name_has: 漢
+      other: true
+    mod:
+      power: 4000
+      breaks_add: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: 漢
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            name_has: 漢
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmrp07-026
+    review: pending
+    notes: '第611弾で再変換。攻撃誘発は第三者観測形 {event: attack, subject: {owner: you, filter: {name_has:
+      漢}}}、シンパシーは name_has フィルタの cost count、他の《漢》への付与は affects other: true の power/breaks_add
+      で表現'

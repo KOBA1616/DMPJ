@@ -52219,3 +52219,59 @@ cards:
           civs: [nature]
         count: 1
   source: {official: pilot610, review: synthetic}
+- id: T1531
+  name: T1531 ガッツリ漢型
+  types: [creature]
+  civs: [nature]
+  cost: 7
+  power: 9000
+  races: [ジョーカーズ]
+  mana: 1
+  keywords: [double_breaker]
+  text: "シンパシー：《漢》と名前にあるクリーチャー（このクリーチャーを召喚する時支払うコストは、バトルゾーンにある自分の《漢》と名前にあるクリーチャー１体につき１少なくなる。ただしコストは０以下にならない）W・ブレイカー（このクリーチャーはシールドを２つブレイクする）自分の他の、《漢》と名前にあるクリーチャーはすべて、パワーを+4000され、シールドをさらに１つブレイクする。自分の《漢》と名前にあるクリーチャーが攻撃する時、《漢》と名前にあるクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。"
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types: [creature]
+            name_has: 漢
+      cost_min: 0
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types: [creature]
+        name_has: 漢
+      other: true
+    mod:
+      power: 4000
+      breaks_add: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+          name_has: 漢
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types: [creature]
+            name_has: 漢
+          count: 1
+        to: bz
+        reason: put
+  source: {official: pilot611, review: synthetic}

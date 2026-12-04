@@ -11889,3 +11889,38 @@ converted 10,667→10,668 / rejects 1,631→1,630。
 センサス（rejects 1,630件）: pure 1,484件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot610.py 3 passed / tests/test_vocab_pilot610_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット611 / ラウンド645 / プロト T1531。
+
+## 第611弾 attack_event_trigger（pure 1件）
+
+対象: dmrp07-026《The ガッツリ漢》1件（自然・コスト7・パワー9000、種族 ジョーカーズ）。「シンパシー：《漢》と名前にあるクリーチャー」「自分の他の《漢》はすべてパワー+4000され、シールドをさらに1つブレイク」「自分の《漢》が攻撃する時、《漢》を1体、自分のマナゾーンから出してもよい」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 他者の攻撃イベントの観測は第三者観測形 `when {event: attack, subject: {owner: you, filter: {types: [creature], name_has: 漢}}}`（dm30-041／dm24rp1-066 先例、第319弾形A）。partial の「他者の攻撃イベントを表す語彙が無い」は古い判定で、subject フィルタ形で足りた。名前の部分一致はフィルタキー `name_has`。
+- シンパシーは第605弾の race_has フィルタ形と同じ static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {name_has: 漢}}}, cost_min: 0}}。
+- 「自分の他の《漢》すべて」は static {affects: {owner: you, filter: {name_has: 漢}, other: true}, mod: {power: 4000, breaks_add: 1}}（dm22ex2-061 の「他のコマンド」＝ other: true 先例）。
+- マナゾーンから出すのは may [move {select: {zone: mana, owner: you, filter: {name_has: 漢}, count: 1}, to: bz, reason: put}]（dm05-005 先例。原文に召喚が無いため put）。
+
+### プロト（T1531 ガッツリ漢型）
+
+実カードと同形。名前に《漢》を含む必要があるためプロト名は「T1531 ガッツリ漢型」（name_has はカード名への部分一致で、型名だけでは自己が照合対象にならない）。
+
+検証（tests/test_vocab_pilot611.py、8 passed）:
+- parse＋スケルトン照合（提出形）。
+- シンパシー: 踏み台の実カード dmex08-130《The タンタン漢》2体で 7-2=5 になりマナ5枚で召喚できる。対照: 《漢》でない T001 では軽減されずマナ6枚でも召喚が提示されない。
+- 他の《漢》は breaks_add でシールドを2つブレイク（5→3）。対照: 自分自身は付与を受けず W・ブレイカーの2つのまま（5→3）。
+- 攻撃誘発: 自分の《漢》の攻撃時にマナゾーンの《漢》を1体出せる（候補1枚のため選択決定は出ず自動決定）。
+- パワー+4000 の観測はバトルで取る: 先に相手の T1263（7000）を攻撃させてタップさせ、タンタン漢（5000）で攻撃すると +4000 で勝つ。対照（T1531 なし）では負ける。バトル後の停止は相手の charge 決定で取る（対照側は攻撃役が残らず attack 決定自体が出ないため）。
+- 申し送り: 実カードを踏み台にするプロトテストでは `tests.conftest` の再 import で DMSIM_SKIP_CONVERTED が戻るため、rules は `full_rules()`（tests._conv_cache）で取る（import 時の pop では足りない。第598弾は conftest を import せず scenario.build を直接使って回避していた）。
+
+### 再変換ラウンド645（第611弾）: attack_event_trigger 1件
+
+新規登録1件:
+- dmrp07-026《The ガッツリ漢》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は attack_event_trigger で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,668→10,669 / rejects 1,630→1,629。
+センサス（rejects 1,629件）: pure 1,483件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot611.py 8 passed / tests/test_vocab_pilot611_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット612 / ラウンド646 / プロト T1532。
