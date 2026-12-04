@@ -13213,3 +13213,14 @@ dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1 は by_product
 ### 再変換ラウンド679（第645弾）: cost_reduction_per_shared_race 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm22ex2-056 闇鍋男（alias 0件。by_product に同名は本人のみ。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot645_cards.py の FORM_CARD（T1570 の効果を実カード名に置き換えたもの。text は dm22ex2-056 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round679.yaml に保存し、reopen〔cost_reduction_per_shared_race〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,703 → 10,704**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,593 → 1,592**（除去された行は対象1件のみ）。**cost_reduction_per_shared_race は完全解消**。テスト: 第645弾本体 9 passed / cards 側は第645弾 cards 6 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット646 / ラウンド680 / プロト T1571。次の PR 閾値（converted 10,713件）まで残り9件。
+
+### 精査メモ（第645弾・2026-12-05）: dm26ex4-052 見送り
+
+dm26ex4-052《クサビエノキノヌシ》（trigger_when_battle_won、pure
+1件）は最終文「各ターン、相手のクリーチャーがはじめて攻撃する
+なら、可能ならこのクリーチャーを攻撃する」が force_attack_target
+（第631弾精査メモで見送り済み）に当たるため、バトル勝利誘発・
+マナ枚数パワー・パワード・ブレイカー・マッハファイターが既存部品
+で書けるにもかかわらず見送り。force_attack_target の語彙が整う
+まで再開しないこと。なお partial にはマッハファイターの誘発形が
+構築済みで、keywords には powered_breaker が登録済み。
