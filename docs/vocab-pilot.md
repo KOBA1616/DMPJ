@@ -11750,3 +11750,41 @@ converted 10,663→10,664 / rejects 1,635→1,634。
 センサス（rejects 1,634件）: pure 1,488件・827家族（最大は範囲外の gr_summon 147件。在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot606.py 6 passed / tests/test_vocab_pilot606_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット607 / ラウンド641 / プロト T1527。
+
+## 第607弾 same_race_condition（pure 1件）
+
+対象: dm25-018《龍神 タウロス》1件（水/火・コスト6・パワー5000、種族 ゴッド/リキッド・ピープル/ティラノ・ドレイク）。「このクリーチャーと同じ種族を持つ自分の他のクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、そのターン、そのクリーチャーはシールドをさらに1枚ブレイクする」。同名別刷り・再録なし（変換済み4ファイル・proto とも照合済み）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「相手プレイヤーを攻撃してブロックされなかった時」= 第229弾の attack_unblocked イディオム: `when {event: attack_unblocked, subject: {...}, target: player}`（バイオ・K 群の登録形）。
+- 「このクリーチャーと同じ種族を持つ」= subject の filter に `races: {races_of: self}`。式フィルタは _subject_match が照合時に eval_expr で評価する（FILTER_EXPR_KEYS に races が含まれる）。第170弾 dm16-026 が affects / trigger の両方で `races: {races_of: crossed}` を使用した先例あり。本弾は参照が self の形。
+- 「自分の他の」= subject の `other: true`（_subject_match が env の self と同一 cid を除外）。
+- 「シールドをさらに1枚ブレイクする」= `modify {select: {ref: event.subject}, mod: {breaks_add: 1}, duration: end_of_turn}`。第229弾 dm23-028 が同じ attack_unblocked の時点で double_breaker を付与する形（同時点・同 select）で、breaks_add は数値加算なので既にブレイカーを持つ攻撃クリーチャーにも正しく +1 される。
+
+### プロト（T1527 タウロス型）
+
+partial 既存分（G・リンク right_g_link、「リンクしている時パワーアタッカー+4000」の静的 = link_count >= 2 の power_when attacking）はそのまま引き継ぎ、誘発を1件追加。多色の「マナゾーンに置く時タップして置く」はルール処理（第599弾）で text のみ。partial の text は「G・リンク」の断片だったため公式全文（4行）に差し替えた。
+
+検証（tests/test_vocab_pilot607.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- ゴッドの T531（種族共有・バニラ）が攻撃 → シールド 5→3（1+1ブレイク）。
+- T1527 単体での自身の攻撃 → 5→4（other: true で自己除外）。なお T1527 を2体並べると互いに「他のクリーチャー」となり誘発するのが正しい挙動（テスト初期版で2体配置にして失敗し切り分けた）。
+- 種族を共有しない T001 の攻撃 → 5→4（ボーナスなし）。
+
+提出時の能力順序は partial 既存の静的が先頭（静的→誘発の順で提出）。
+
+### 再変換ラウンド641（第607弾）: same_race_condition 1件
+
+新規登録1件:
+- dm25-018《闘神タウロス》: 上記の形。能力は提出形＝登録形で照合済み。
+
+名前の訂正: rejects / partial 側の名前は「龍神 タウロス」だったが、公式データ（by_product）が「闘神タウロス」で、submit の表示もそちらだったため、登録名を公式の「闘神タウロス」に訂正した（converted.yaml の当該行のみを直接修正し、cards テストの FORM で固定）。partial 側のカード名は公式と食い違うことがある、という一般教訓。
+なお登録 text は提出 text と同一（段落区切りは単一の改行。YAML の見た目上の空行は引用スカラーの折り畳み表示で、解析値は \n 区切り）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は same_race_condition で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,664→10,665 / rejects 1,634→1,633。
+センサス（rejects 1,633件）: pure 1,487件・826家族（最大は範囲外の gr_summon 147件。在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot607.py 4 passed / tests/test_vocab_pilot607_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット608 / ラウンド642 / プロト T1528。

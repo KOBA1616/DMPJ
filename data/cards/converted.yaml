@@ -490962,3 +490962,58 @@ cards:
   source:
     official: dmr05-039
     review: pending
+- id: dm25-018
+  name: 闘神タウロス
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ゴッド
+  - リキッド・ピープル
+  - ティラノ・ドレイク
+  mana: 1
+  keywords:
+  - right_g_link
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーと同じ種族を持つ自分の他のクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、そのターン、そのクリーチャーはシールドをさらに１枚ブレイクする。
+
+    G・リンク《封神ゴート》の右横。
+
+    このクリーチャーは、リンクしている時「パワーアタッカー+4000」を得る。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      power_when:
+        amount: 4000
+        when: attacking
+  - kind: trigger
+    when:
+      event: attack_unblocked
+      subject:
+        owner: you
+        other: true
+        filter:
+          races:
+            races_of: self
+      target: player
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        breaks_add: 1
+      duration: end_of_turn
+  source:
+    official: dm25-018
+    review: pending
