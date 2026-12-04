@@ -49641,3 +49641,73 @@ cards:
                   zone: hand
                   owner: you
   source: {official: pilot568, review: synthetic}
+- id: T1487
+  name: T1487 iFormula型
+  text: "偽りの名 iFormula X： W・ブレイカー（このクリーチャーはシールドを２つブレイクする）\n自分のターンの終わりに、このクリーチャーがタップしていて、自分の手札が10枚以上あれば、自分はゲームに勝つ。／クリスティナ・フォール： 自分のクリーチャーを１体、タップする。その後、それよりパワーが小さい相手のクリーチャーをすべてタップする。"
+  faces:
+  - name: 偽りの名 iFormula X
+    types:
+    - creature
+    civs:
+    - water
+    cost: 7
+    power: 6000
+    races:
+    - グレートメカオー
+    - アンノウン
+    mana: 1
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: turn_end
+        player: you
+      if:
+        all:
+        - exists:
+            ref: self
+            filter:
+              tapped: true
+        - cmp:
+          - count:
+              zone: hand
+              owner: you
+          - '>='
+          - 10
+      effect:
+      - op: win
+  - name: クリスティナ・フォール
+    types:
+    - spell
+    civs:
+    - light
+    cost: 1
+    mana: 1
+    spell:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: chosen
+    - op: tap
+      select:
+        ref: chosen
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: chosen
+            - -1
+        count: all
+  source: {official: pilot569, review: synthetic}

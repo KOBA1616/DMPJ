@@ -10612,3 +10612,30 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド602: draw_until_hand_equal（第568弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm27-013 機械提督デリンダー。提出形は tests/test_vocab_pilot568_cards.py の FORM（partial の骨格に odrive 誘発を追加して全面構築）。回答は ~/workspace/DMPJ-work/answers/round602.yaml に保存し、reopen〔draw_until_hand_equal〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm27-013cc は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,626 → 10,627** / rejects **1,673 → 1,672**。**draw_until_hand_equal は解消**。テスト: proto 側 第568弾 5 passed＋関連回帰（第47弾・第564弾）9 passed ＝ 14 passed、cards 側は第568弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードで O・ドライブを払って相手の手札4枚に合わせて4枚引くこと、払わなければ引かないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット569 / ラウンド603 / プロト T1487。次の PR 閾値（converted 10,663件）まで残り36件。
+## 第569弾: tap_all_weaker_than_chosen（タップした自分のクリーチャーよりパワーが小さい相手をすべてタップ、pure 1件）— power_of 参照フィルタの確立形によるドリフト解消
+
+対象家族: tap_all_weaker_than_chosen（pure 1件）。
+
+- dm22ex1-059 《偽りの名 iFormula X / クリスティナ・フォール》: ツインパクト。クリーチャー面（水・コスト7・パワー6000・グレートメカオー/アンノウン）＝W・ブレイカー＋「自分のターンの終わりに、このクリーチャーがタップしていて、自分の手札が10枚以上あれば、自分はゲームに勝つ」。呪文面（光・コスト1）＝「自分のクリーチャーを1体、タップする。その後、それよりパワーが小さい相手のクリーチャーをすべてタップする」（partial はクリーチャー面の骨格のみで、呪文面の動的パワー参照が書けないとしてツインパクトごと unsupported。クリーチャー面の勝利条件も未構築だった）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）:
+
+- 呪文面は choose で対象を変数に束縛し（tap op には as が無い＝第184629行 notes の確立手順）、tap {ref: chosen} の後、filter の power_le: {sum: [{power_of: {ref: chosen}}, -1]} ＋ count: all で「それよりパワーが小さいすべて」を表す。dm25bd1-014《インビンシブル・サンバースト》の破壊版（出したクリーチャーよりパワーが小さい相手をすべて破壊）が登録先例で、power_of は複数参照で最大値を返す（core.py のフォートE 解説）。
+- 勝利条件は trigger {when: {event: turn_end, player: you}, if: {all: [exists {ref: self, filter: {tapped: true}}, cmp [{count: {zone: hand, owner: you}}, ">=", 10]]}, effect: [op: win]}。exists＋tapped フィルタは dmrp12-046 の登録先例、turn_end＋player: you は第589弾ジャッカーと同形。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1487 iFormula型: 実カードと同形（ツインパクト）。
+
+テスト（tests/test_vocab_pilot569.py、5件）:
+
+- parse＋骨格照合（T1487）。
+- 呪文面: 自分のパワー6000（T1251）を選んでタップすると、相手のパワー2000（T001）だけがタップし、同パワー6000・大パワー7000（T1250）はタップしない。選ばなかった自分の T001 も無事。
+- クリーチャー面: 攻撃してタップした状態＋手札10枚で、自分のターンの終わりに勝つ（winner 0 / reason effect）。
+- 対照: 手札9枚ではタップしていても勝たない。手札10枚でもタップしていなければ勝たない。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド603: tap_all_weaker_than_chosen（第569弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22ex1-059 偽りの名 iFormula X / クリスティナ・フォール。提出形は tests/test_vocab_pilot569_cards.py の FORM（partial の骨格はクリーチャー面のみだったため、公式 faces の値でツインパクト全体を構築）。回答は ~/workspace/DMPJ-work/answers/round603.yaml に保存し、reopen〔tap_all_weaker_than_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（faces 2面で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,627 → 10,628** / rejects **1,672 → 1,671**。**tap_all_weaker_than_chosen は解消**。テスト: proto 側 第569弾 5 passed、cards 側は第569弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カード呪文面で自分のパワー6000をタップし相手のパワー2000だけがタップすること、攻撃してタップした状態＋手札10枚でターン終了時に勝つことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット570 / ラウンド604 / プロト T1488。次の PR 閾値（converted 10,663件）まで残り35件。
