@@ -11125,3 +11125,32 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド619: same_cost_bounce（第585弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm26sd1-q003 五番龍 レイクポーチャー ParZero。提出形は tests/test_vocab_pilot585_cards.py の FORM（partial の骨格＋CIP 誘発1件追加。text は partial の原文がそのまま残った）。回答は ~/workspace/DMPJ-work/answers/round619.yaml に保存し、reopen〔same_cost_bounce〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（alias 6件は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,642 → 10,643**（`^-` 行数で実測）/ rejects **1,656 → 1,655**（除去された行は対象1行のみ）。**same_cost_bounce は解消**。センサス（rejects 1,655件）: pure 1,509件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第585弾 4 passed、cards 側は第585弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット586 / ラウンド620 / プロト T1506。次の PR 閾値（converted 10,663件）まで残り20件。
+
+## 第586弾: same_power_destroy（出したクリーチャーと同じパワーの相手のクリーチャーを破壊する／唱えた呪文と同じコストの呪文を捨てさせる、pure 1件）— power_le/power_ge・cost_le/cost_ge の同値対＋event.subject 式（新規語彙なし）
+
+対象家族: same_power_destroy（pure 1件）。
+
+- dm29-013 《邪眼皇弟アウグストIII世》: 「このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、そのクリーチャーとパワーが同じ相手のクリーチャーを１体破壊する。／自分が呪文を唱えた時、相手の手札を見てその中から自分が唱えた呪文とコストが同じ呪文を１枚選んでもよい。相手はそれを捨てる」。公式全文は rejects 行の text で確認（partial の text は第1条項の断片のみのため公式全文で補う）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「そのクリーチャーとパワーが同じ」は第585弾の同値対のパワー版: 出たクリーチャーを choose {ref: event.subject} as ent で束縛し、destroy のフィルタに power_le / power_ge {power_of: ent} を対に書く。誘発は when {event: move, to: bz, subject: {owner: you, filter: {types: [creature]}}}（自分・自分の他の両方を含む原文どおり）。
+- 「自分が唱えた呪文とコストが同じ呪文」は cast 誘発（dm22-036 の subject {owner: you, filter: {types: [spell]}}）＋ may [discard {zone: hand, owner: opp, look: true, filter: {types: [spell], cost_le / cost_ge {cost_of: event.subject}}}]（dm22-012 の may＋discard look 形に同値フィルタ）。
+- **申し送り: cast 誘発では choose {ref: event.subject} の変数束縛が効かない**（実測: 束縛した変数を cost_of で引くと候補が空になり捨てさせが不発。解決時点で呪文が場を離れているため）。式の中で {cost_of: event.subject} と直接参照する形（_expr_refs の event.<キー> 参照）では正しく動く。move 誘発側の choose 束縛は従来どおり有効。
+- 選定時に dm29-013 と alias dm29-013hc を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1506 アウグスト型（闇・コスト6・パワー5000・ダークロード/ナイト）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot586.py、6件）:
+
+- parse＋骨格照合（T1506）。
+- 実挙動（出場破壊）: T1506（5000）が出ると同じ5000の相手の T068 だけが破壊される（2000・13000 は残る）。自分の他の T001（2000）が出た時も誘発し、相手の T001（2000）が破壊される。対照: 同じパワーがいなければ何も破壊されない。
+- 実挙動（唱えた呪文）: コスト3の T006 を唱えると相手の手札から同じコスト3の T006 だけが捨てられ、コスト2の T003 は残る。対照: may を断れば手札は減らない。
+
+結果: **6 passed**。
+
+### 再変換ラウンド620: same_power_destroy（第586弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm29-013 邪眼皇弟アウグストIII世。提出形は tests/test_vocab_pilot586_cards.py の FORM（partial の骨格に誘発2件を構築。partial の text は断片のみのため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round620.yaml に保存し、reopen〔same_power_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm29-013hc は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,643 → 10,644**（`^-` 行数で実測）/ rejects **1,655 → 1,654**（除去された行は対象1行のみ）。**same_power_destroy は解消**。センサス（rejects 1,654件）: pure 1,508件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第586弾 6 passed、cards 側は第586弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット587 / ラウンド621 / プロト T1507。次の PR 閾値（converted 10,663件）まで残り19件。

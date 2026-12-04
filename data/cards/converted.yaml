@@ -489542,3 +489542,74 @@ cards:
     - dm24ex2-cho013
     - dm24rp4-sp2
     - dm25sp1-002
+- id: dm29-013
+  name: 邪眼皇弟アウグストIII世
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 5000
+  races:
+  - ダークロード
+  - ナイト
+  mana: 1
+  text: 'このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、そのクリーチャーとパワーが同じ相手のクリーチャーを１体破壊する。
+
+    自分が呪文を唱えた時、相手の手札を見てその中から自分が唱えた呪文とコストが同じ呪文を１枚選んでもよい。相手はそれを捨てる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: ent
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            power_of: ent
+          power_ge:
+            power_of: ent
+        count: 1
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: opp
+          look: true
+          filter:
+            types:
+            - spell
+            cost_le:
+              cost_of: event.subject
+            cost_ge:
+              cost_of: event.subject
+          count: 1
+  source:
+    official: dm29-013
+    review: pending
+    aliases:
+    - dm29-013hc

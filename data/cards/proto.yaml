@@ -50756,3 +50756,68 @@ cards:
         reason: return
   text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーが出た時、自分の山札の上から６枚を見る。その中から２枚を手札に加え、残りを好きな順序で山札の下に置く。その後、自分の手札を１枚表向きにしてもよい。そうしたら、その表向きにしたカードと同じコストの相手のクリーチャーを１体選び、持ち主の手札に戻す。"
   source: {official: pilot585, review: synthetic}
+- id: T1506
+  name: T1506 アウグスト型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 5000
+  races:
+  - ダークロード
+  - ナイト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: ent
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            power_of: ent
+          power_ge:
+            power_of: ent
+        count: 1
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: opp
+          look: true
+          filter:
+            types:
+            - spell
+            cost_le:
+              cost_of: event.subject
+            cost_ge:
+              cost_of: event.subject
+          count: 1
+  text: "このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、そのクリーチャーとパワーが同じ相手のクリーチャーを１体破壊する。\n自分が呪文を唱えた時、相手の手札を見てその中から自分が唱えた呪文とコストが同じ呪文を１枚選んでもよい。相手はそれを捨てる。"
+  source: {official: pilot586, review: synthetic}
