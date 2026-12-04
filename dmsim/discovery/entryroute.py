@@ -88,7 +88,10 @@ def _trigger(a) -> str:
 def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
     """1枚の標的 card について、raw（札1枚の生データ）がもつ経路の部品。"""
     out = []
-    for a in raw.get("abilities", []) or []:
+    abil = list(raw.get("abilities", []) or [])
+    if raw.get("spell"):   # 呪文の効果は abilities ではなく spell: に入っている（邪侵入・愛・爆・発など）。唱えた時の効果として同じ形で読む
+        abil.append({"kind": "spell", "effect": raw["spell"]})
+    for a in abil:
         if not isinstance(a, dict):
             continue
         if a.get("kind") == "static":
@@ -104,11 +107,11 @@ def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
             if op == "move" and d.get("to") == "bz":
                 z = _sel_ok(d.get("select"), card, ZONES_SRC)
                 if z:
-                    out.append({"kind": "put", "via": z, "trigger": _trigger(a)})
+                    out.append({"kind": "put", "via": z, "trigger": _trigger(a), "how": "move"})   # 場へ移す（プレイではない）
             elif op == "play_free":
                 z = _sel_ok(d.get("select"), card, ("hand", "graveyard", "mana", "deck", "shield"))
                 if z:
-                    out.append({"kind": "put", "via": z, "trigger": _trigger(a)})
+                    out.append({"kind": "put", "via": z, "trigger": _trigger(a), "how": "play"})   # コストを払わずプレイ（手札以外からのプレイも含む）
             elif op == "move" and d.get("to") == "graveyard" and d.get("reason") != "discard_cost":
                 z = _sel_ok(d.get("select"), card, ("deck", "hand", "mana"))
                 if z:
