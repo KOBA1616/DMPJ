@@ -11825,3 +11825,36 @@ reopen は cast_event_trigger で対象1件のみ（巻き込みなし）。subm
 converted 10,665→10,666 / rejects 1,633→1,632。
 テスト: tests/test_vocab_pilot608.py 6 passed / tests/test_vocab_pilot608_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット609 / ラウンド643 / プロト T1529。
+
+## 第609弾 shield_force（pure 1件）
+
+対象: dmex16-080《密林の総督ハックル・キリンソーヤ》1件（自然・進化クリーチャー・コスト3・パワー5000、種族 ドリームメイト）。「マナ進化：自然のクリーチャー1体」「シールド・フォースで得る能力: 自分のクリーチャーは、それよりパワーの小さいクリーチャーにブロックされない」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。rejects 行は partial を持たない旧形式（{id, gaps, text} のみ）のため、面の値は by_product の公式値で構築した。公式 text の「次の l 能力」「l 自分の…」の「l」は箇条書き記号の混入で、登録先例（dm28-026 等）どおり落とした。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- マナ進化 = `evolve_from {civs: [nature], types: [creature]}` ＋ `evolve_zone: mana`（第95弾）。
+- シールド・フォース = 出す時の `trigger {when: {event: move, subject: self, to: bz}, effect: [sforce_link]}` と、得る能力への `sforce: true` 印（第166弾）。得る能力が常在型でもゲートされることは第166弾の設計（core.abilities のゲート）どおりで、本弾は常在型の全体付与に初めて適用した。
+- 得る能力 = dmrp22-023 の登録形そのまま: `static {sforce: true, affects: {zone: bz, owner: you, filter: {types: [creature]}}, mod: {deny: [{action: be_blocked, other: {power_le: {sum: [{power_of: {ref: self}}, -1]}}}]}}`。ref: self は affects の対象（攻撃クリーチャー）ごとに評価される。
+
+### プロト（T1529 キリンソーヤ型）
+
+実カードと同形。
+
+検証（tests/test_vocab_pilot609.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 紐付けあり: パワー5000の攻撃に対し、パワー4000のブロッカーはブロック決定自体が提示されず、攻撃が通ってシールドが割れる（「ブロックされない」の観測はブロック決定の不在＋シールド減少で取る）。
+- 対照: 紐付けなしではブロック決定が提示される。紐付けがあってもパワー6000のブロッカー（攻撃役以上）はブロックできる。
+- 紐付いたシールドがシールドゾーンを離れると、小さいブロッカーでもブロックできるようになる。
+- 実測の申し送り: マナ進化の召喚フローは choose_evo_source（進化元）→ choose_cards（紐付け、min 0）。コスト支払いのマナは進化元とは別に要る（コスト3なら進化元＋3枚。進化元込み3枚では play が打ち切られ main に戻る）。
+
+### 再変換ラウンド643（第609弾）: shield_force 1件
+
+新規登録1件:
+- dmex16-080《密林の総督ハックル・キリンソーヤ》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は reason を持たない旧形式行には効かない（reopen の対象は reason: vocab の行のみ。全 rejects 中 108件が reason 無し）。本件は submit が登録時に rejects 行を自動で外した（agent_convert.py の登録時 pop）。差し戻し0件・stale 0件。
+converted 10,666→10,667 / rejects 1,632→1,631。
+センサス（rejects 1,631件）: pure 1,485件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot609.py 5 passed / tests/test_vocab_pilot609_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット610 / ラウンド644 / プロト T1530。

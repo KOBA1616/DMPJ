@@ -52122,3 +52122,41 @@ cards:
         to: bz
         reason: put
   source: {official: pilot608, review: synthetic}
+- id: T1529
+  name: T1529 キリンソーヤ型
+  types: [creature, evolution]
+  civs: [nature]
+  cost: 3
+  power: 5000
+  races: [ドリームメイト]
+  mana: 1
+  evolve_from:
+    civs: [nature]
+    types: [creature]
+  evolve_zone: mana
+  text: "マナ進化：自然のクリーチャーを１体自分のマナゾーンから選び、このクリーチャーをその上に重ねつつ出す。\nシールド・フォース（このクリーチャーを出す時、自分のシールドを１つ選んでもよい。そのシールドがシールドゾーンにある間、このクリーチャーは次の能力を得る）\n自分のクリーチャーは、それよりパワーの小さいクリーチャーにブロックされない。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: sforce_link
+  - kind: static
+    sforce: true
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types: [creature]
+    mod:
+      deny:
+      - action: be_blocked
+        other:
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+  source: {official: pilot609, review: synthetic}
