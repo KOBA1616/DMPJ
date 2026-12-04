@@ -51256,3 +51256,109 @@ cards:
       - - *id1514b
   text: "次のうちいずれかひとつを選ぶ。\nバトルゾーンにある自分のクリーチャーを２体まで選ぶ。このターン、そのクリーチャーはブロックされない。\nこのターンの終わりに、バトルゾーンにある自分のクリーチャーを２体まで選んでアンタップする。\n爆進ダブル(バトルゾーンに自分の進化クリーチャーがあれば、この効果を両方とも選んでもよい)"
   source: {official: pilot594, review: synthetic}
+- id: T1515
+  name: T1515 亜堕無型
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 4
+  power: 5000
+  races:
+  - アダムユニット
+  - デモニオ
+  - 鬼レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - water
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      reason: summon
+      subject: self
+    effect:
+    - op: choose_number
+      as: n
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - spell
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - cast
+      duration: until_next_own_turn_start
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: hand
+        reason: return
+        as: bounced
+      - op: if
+        cond:
+          exists:
+            ref: bounced
+        then:
+        - op: may
+          body:
+          - op: choose
+            select:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - tamaseed
+                tapped: false
+              count: 1
+            as: base
+          - op: move
+            select:
+              ref: bounced
+            to: bz
+            reason: put
+            stack_evo: true
+            evo_source:
+              ref: base
+  text: "スター進化：レクスターズまたは水のクリーチャー１体の上に置く。\nブロッカー\nこのクリーチャーが召喚によって出た時、数字を１つ言う。次の自分のターンのはじめまで、相手はその数字と同じコストを持つ呪文を唱えられず、同じコストを持つ相手のクリーチャーは攻撃もブロックもできない。\nこのクリーチャーの攻撃の終わりに、このクリーチャーを手札に戻してもよい。そうしたら、このクリーチャーを自分のアンタップしているタマシード１枚の上に置いてもよい。"
+  source: {official: pilot595, review: synthetic}

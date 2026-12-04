@@ -11380,3 +11380,32 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド628: bakushin_double（第594弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm32-016 爆進レーザー・ネット。提出形は tests/test_vocab_pilot594_cards.py の FORM（partial の骨格＋spell を構築。partial の text は「爆進ダブル」の１行に退化していたため公式全文で補った）。回答は ~/workspace/DMPJ-work/answers/round628.yaml に保存し、reopen〔bakushin_double〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,651 → 10,652**（`^-` 行数で実測）/ rejects **1,647 → 1,646**（除去された行は対象1行のみ）。**bakushin_double は解消**。センサス（rejects 1,646件）: pure 1,500件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第594弾 4 passed、cards 側は第594弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット595 / ラウンド629 / プロト T1515。次の PR 閾値（converted 10,663件）まで残り11件。
+
+## 第595弾: attack_end_trigger（このクリーチャーの攻撃の終わりに、このクリーチャーを手札に戻してもよい。そうしたら、このクリーチャーを自分のアンタップしているタマシード１枚の上に置いてもよい、pure 1件）— attack_end 誘発＋may バウンス＋stack_evo 重ね置き（新規語彙なし）
+
+対象家族: attack_end_trigger（pure 1件）。
+
+- dmrp21-002 《神ナル機カイ「亜堕無」》: スター進化・ブロッカー。CIP の数字の条項は解けた形で partial に構築済み（ラウンド246の差し戻しで残った形）で、未構築は攻撃の終わりの自己退場＋タマシードへの重ね置きだけ。partial の text は公式全文と一致（補完なし）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「攻撃の終わりに」は trigger {when: {event: attack_end, subject: self}}（dmsd16-013 ボーン・スライムの登録形。あちらは「プレイヤーを攻撃した時」のため target: player が付くが、本カードは対象の限定が無いため付けない）。
+- 「手札に戻してもよい」は may [move {select: {ref: self}, to: hand, reason: return, as: bounced}]（戻すは reason: return）。
+- 「そうしたら」は op: if {cond: {exists: {ref: bounced}}} のゲート（第592弾と同じ exists {ref} 分岐）。
+- 「アンタップしているタマシード１枚の上に置いてもよい」は may [choose {select: {zone: bz, owner: you, filter: {types: [tamaseed], tapped: false}, count: 1}, as: base} → move {select: {ref: bounced}, to: bz, reason: put, stack_evo: true, evo_source: {ref: base}}]（第563・564弾の stack_evo 確立形）。動かす側は ref: self ではなくバウンスで束縛した bounced を使う: 手札への移動で ref の世代が進み、self のままでは後段の move が引けなくなる（初版で実証。第580弾の「破壊を跨ぐ ref は as で取り直す」と同じ世代の話で、ゾーン移動一般に及ぶ）。
+- 選定時に dmrp21-002 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（canon は対象自身、alias は dmrp21-9a）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1515 亜堕無型（水・コスト4・スター進化）: 実カードと同形（CIP の数字の条項を含む）。
+
+テスト（tests/test_vocab_pilot595.py、5件）:
+
+- parse＋骨格照合（T1515）。
+- 実挙動: 攻撃の終わりに戻してアンタップしているタマシード（T721）の上に置くと、T1515 は T721 を下敷きにして場に戻る（下敷き候補が１枚だけの時は選択の決定自体が出ず自動で決まる）。対照: 戻すことを断れば場に残り重ね置きの諮問は出ない／戻すが重ね置きを断れば手札に残る／タマシードが無ければ戻したまま手札に残る。
+
+結果: **5 passed**。
+
+### 再変換ラウンド629: attack_end_trigger（第595弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp21-002 神ナル機カイ「亜堕無」。提出形は tests/test_vocab_pilot595_cards.py の FORM（partial の骨格〔CIP の数字の条項は構築済み〕に攻撃の終わりの誘発1件を追加。partial の text は公式全文と一致、補完なし）。回答は ~/workspace/DMPJ-work/answers/round629.yaml に保存し、reopen〔attack_end_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（dmrp21-9a は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,652 → 10,653**（`^-` 行数で実測）/ rejects **1,646 → 1,645**（除去された行は対象1行のみ）。**attack_end_trigger は解消**。センサス（rejects 1,645件）: pure 1,499件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第595弾 5 passed、cards 側は第595弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）、関連回帰（第594・595・563・564弾 proto）17 passed。エンジン/defs/schema の変更なし。次の番号: パイロット596 / ラウンド630 / プロト T1516。次の PR 閾値（converted 10,663件）まで残り10件。

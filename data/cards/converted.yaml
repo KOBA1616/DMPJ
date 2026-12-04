@@ -490092,3 +490092,121 @@ cards:
     review: pending
     notes: 爆進ダブルは if（自分の進化クリーチャーがあれば両方、なければ modal で1つ）の型（dm25ex3-tf08 の先例）。「ブロックされない」は
       modify の grant [unblockable]、「ターンの終わりに選んでアンタップ」は delayed_trigger 内の untap で表した（第594弾）
+- id: dmrp21-002
+  name: 神ナル機カイ「亜堕無」
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 4
+  power: 5000
+  races:
+  - アダムユニット
+  - デモニオ
+  - 鬼レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - water
+  text: 'スター進化：レクスターズまたは水のクリーチャー１体の上に置く。
+
+    ブロッカー
+
+    このクリーチャーが召喚によって出た時、数字を１つ言う。次の自分のターンのはじめまで、相手はその数字と同じコストを持つ呪文を唱えられず、同じコストを持つ相手のクリーチャーは攻撃もブロックもできない。
+
+    このクリーチャーの攻撃の終わりに、このクリーチャーを手札に戻してもよい。そうしたら、このクリーチャーを自分のアンタップしているタマシード１枚の上に置いてもよい。'
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      reason: summon
+      subject: self
+    effect:
+    - op: choose_number
+      as: n
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - spell
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - cast
+      duration: until_next_own_turn_start
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: hand
+        reason: return
+        as: bounced
+      - op: if
+        cond:
+          exists:
+            ref: bounced
+        then:
+        - op: may
+          body:
+          - op: choose
+            select:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - tamaseed
+                tapped: false
+              count: 1
+            as: base
+          - op: move
+            select:
+              ref: bounced
+            to: bz
+            reason: put
+            stack_evo: true
+            evo_source:
+              ref: base
+  source:
+    official: dmrp21-002
+    review: pending
+    notes: '攻撃の終わりの自己退場は attack_end 誘発＋may move reason: return、重ね置きは choose で下敷きを束縛して
+      move stack_evo（動かす側は移動で世代が進むため ref: bounced を使う。第595弾）'
+    aliases:
+    - dmrp21-9a
