@@ -11409,3 +11409,32 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド629: attack_end_trigger（第595弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmrp21-002 神ナル機カイ「亜堕無」。提出形は tests/test_vocab_pilot595_cards.py の FORM（partial の骨格〔CIP の数字の条項は構築済み〕に攻撃の終わりの誘発1件を追加。partial の text は公式全文と一致、補完なし）。回答は ~/workspace/DMPJ-work/answers/round629.yaml に保存し、reopen〔attack_end_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（dmrp21-9a は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,652 → 10,653**（`^-` 行数で実測）/ rejects **1,646 → 1,645**（除去された行は対象1行のみ）。**attack_end_trigger は解消**。センサス（rejects 1,645件）: pure 1,499件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第595弾 5 passed、cards 側は第595弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）、関連回帰（第594・595・563・564弾 proto）17 passed。エンジン/defs/schema の変更なし。次の番号: パイロット596 / ラウンド630 / プロト T1516。次の PR 閾値（converted 10,663件）まで残り10件。
+
+## 第596弾: trigger_when_entered_without_tapping_mana（相手のターン中、相手のクリーチャーがマナゾーンのカードをタップせずに出た時、そのクリーチャーを破壊する、pure 1件）
+
+対象: dm23bd6-005《アカシック・A / 「アサルト！やっちまいな！」》（ツインパクト。partial はクリーチャー面の素体だけで能力未構築、呪文面は欠落）。
+
+精査の結論（新規語彙なし。エンジン変更なし）:
+- 「マナゾーンのカードをタップせずに出た」は when の `unpaid: true` で判定できる（第345弾で新設、第353弾で相手ターン中＋ subject filter の形が確立。代表登録 dm26ex2-022 は「コストを支払わずに出た時」を同じ unpaid で判定）。unpaid はコストを支払わずに出た場合と、効果で出された（reason が summon でない）場合の両方に立つ（第257弾の設計）。原文は「マナゾーンのカードをタップせずに」だが、支払わずに出る経路はこの2通りで尽きるため同値。
+- 「相手のターン中」は誘発の `if: {is_turn: opp}`（第353弾 T1060 と同形）。
+- 破壊対象は移動したクリーチャー自身なので `destroy {select: {ref: event.subject}}`（dm26ex2-022 と同形）。subject には原文どおり `filter: {types: [creature]}` を付ける（第353弾の形）。
+- ツインパクト呪文面「S・トリガー／各相手のクリーチャーを、相手1人につきパワーの合計が9000以下になるよう、それぞれ2体まで選び、破壊する」は `destroy` の select に `count: 2, up_to: true, total_power_le: 9000`（dm25ex3-042 の total_cost_le 版と同型。「相手1人につき」は2人対戦では相手1人分に退化＝第627弾の先例）。partial に呪文面が無いため公式データ（by_product の faces）で補った。faces の公式値: クリーチャー面 火/コスト4/パワー3000/アーマード・ワイバーン＋ヒューマノイド、呪文面 火/コスト7/S・トリガー。
+
+プロト:
+- T1516 アカシック・A型: dm23bd6-005 と同形（ツインパクト）。
+
+テスト（tests/test_vocab_pilot596.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合（登録形との完全一致、source 除く）。
+- 実挙動（ラクリマ・クロウラー dm22rp1-002 が相手ターン終わりに無償で出る局面＝第353弾の検証系譜）: 無償で出たラクリマは破壊され相手の墓地に置かれる／対照（相手がコストを支払って召喚した T001 は破壊されない）／呪文面（パワー5000を先に選ぶと残り予算4000になり2体目の5000は候補に出ず3000だけが選べる。選んだ2体が破壊され残りの5000は場に残る）。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot596_cards.py。
+
+### 再変換ラウンド630（第596弾）: trigger_when_entered_without_tapping_mana 1件
+
+新規登録1件:
+- dm23bd6-005《アカシック・A / 「アサルト！やっちまいな！」》: 上記の形。提出形＝登録形（変換なし）。text は faces の公式文を「<面名>： <本文>／<面名>： <本文>」で連結した形で登録された。
+
+reopen は trigger_when_entered_without_tapping_mana で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,653→10,654 / rejects 1,645→1,644。
+センサス（rejects 1,644件）: pure 1,498件・837家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot596.py 4 passed / tests/test_vocab_pilot596_cards.py 3 passed（別 invocation）。
+次の番号: パイロット597 / ラウンド631 / プロト T1517。次の PR まで新規あと9件（converted 10,663 で作成）。

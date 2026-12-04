@@ -490210,3 +490210,64 @@ cards:
       move stack_evo（動かす側は移動で世代が進むため ref: bounced を使う。第595弾）'
     aliases:
     - dmrp21-9a
+- id: dm23bd6-005
+  name: アカシック・A / 「アサルト！やっちまいな！」
+  faces:
+  - name: アカシック・A
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 4
+    power: 3000
+    races:
+    - アーマード・ワイバーン
+    - ヒューマノイド
+    mana: 1
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: opp
+          filter:
+            types:
+            - creature
+        unpaid: true
+      if:
+        is_turn: opp
+      effect:
+      - op: destroy
+        select:
+          ref: event.subject
+  - name: 「アサルト！やっちまいな！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 7
+    mana: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+        total_power_le: 9000
+  text: 'アカシック・A： 相手のターン中、相手のクリーチャーがマナゾーンのカードをタップせずに出た時、そのクリーチャーを破壊する。／「アサルト！やっちまいな！」：
+    S・トリガー
+
+    各相手のクリーチャーを、相手１人につきパワーの合計が9000以下になるよう、それぞれ２体まで選び、破壊する。'
+  source:
+    official: dm23bd6-005
+    review: pending
+    notes: '相手のターン中にマナをタップせず出た相手クリーチャーの破壊は when の unpaid: true＋if {is_turn: opp}（第345・353弾。unpaid
+      は効果で出された場合も立つ＝第257弾）。呪文面の合計パワー制限つき2体までの破壊は destroy の select の total_power_le（dm25ex3-042
+      の total_cost_le と同型）。「相手1人につき」は2人対戦では相手1人分に退化する（第627弾の先例）'

@@ -51362,3 +51362,55 @@ cards:
               ref: base
   text: "スター進化：レクスターズまたは水のクリーチャー１体の上に置く。\nブロッカー\nこのクリーチャーが召喚によって出た時、数字を１つ言う。次の自分のターンのはじめまで、相手はその数字と同じコストを持つ呪文を唱えられず、同じコストを持つ相手のクリーチャーは攻撃もブロックもできない。\nこのクリーチャーの攻撃の終わりに、このクリーチャーを手札に戻してもよい。そうしたら、このクリーチャーを自分のアンタップしているタマシード１枚の上に置いてもよい。"
   source: {official: pilot595, review: synthetic}
+- id: T1516
+  name: T1516 アカシック・A型 /「アサルト！やっちまいな！」型
+  faces:
+  - name: T1516 アカシック・A型
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 4
+    power: 3000
+    races:
+    - アーマード・ワイバーン
+    - ヒューマノイド
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: opp
+          filter:
+            types:
+            - creature
+        unpaid: true
+      if:
+        is_turn: opp
+      effect:
+      - op: destroy
+        select:
+          ref: event.subject
+  - name: 「アサルト！やっちまいな！」型
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 7
+    keywords:
+    - s_trigger
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+        total_power_le: 9000
+  mana: 1
+  text: "T1516 アカシック・A型: 相手のターン中、相手のクリーチャーがマナゾーンのカードをタップせずに出た時、そのクリーチャーを破壊する。 ／ 「アサルト！やっちまいな！」型: S・トリガー / 各相手のクリーチャーを、相手１人につきパワーの合計が9000以下になるよう、それぞれ２体まで選び、破壊する。"
+  source: {official: pilot596, review: synthetic}
