@@ -490860,3 +490860,62 @@ cards:
     - dm24rp4-s11
     - dm24rp4-sec12
     - dm26sd1-u001star
+- id: dmr15-s04
+  name: 熱血龍 三代目DソウルB
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 12
+  power: 13000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: トリプル・シンパシー：火のドラゴン（このクリーチャーを召喚する時支払うコストは、バトルゾーンにある自分の火のドラゴン１体につき３少なくなる。ただしコストは１より少なくならない）このクリーチャーまたは自分の他のドラゴンをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選んでもよい。選んだクリーチャーとそのドラゴンをバトルさせる。T・ブレイカー
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -3
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - fire
+            race_has: ドラゴン
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: foe
+      - op: force_battle
+        a:
+          ref: event.subject
+        b:
+          ref: foe
+  source:
+    official: dmr15-s04
+    review: pending

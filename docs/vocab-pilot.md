@@ -11689,3 +11689,33 @@ converted 10,661→10,662 / rejects 1,637→1,636。
 センサス（rejects 1,636件）: pure 1,490件・829家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot604.py 5 passed / tests/test_vocab_pilot604_cards.py＋test_data_audit.py 12 passed（別 invocation。初回は aliases 断言のみ失敗し実態に合わせて修正後に全通過）。
 次の番号: パイロット605 / ラウンド639 / プロト T1525。次の PR まで新規あと1件（converted 10,663 で作成）。
+
+## 第605弾: triple_sympathy（文明＋種族フィルタのシンパシーと、出たドラゴンと相手クリーチャーをバトルさせる誘発、pure 1件）
+
+対象: dmr15-s04《熱血龍 三代目DソウルB》（火/コスト12/パワー13000/ガイアール・コマンド・ドラゴン、T・ブレイカー。同名別刷りなし）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「1体につき3軽減・下限1・火のドラゴン数」というシンパシーの変種と、出たドラゴンのバトル誘発で、部品はすべて確立済み:
+- トリプル・シンパシーは通常のシンパシーと同じ static（zone: hand）の cost 形で、count の filter に `{types: [creature], civs: [fire], race_has: ドラゴン}`、amount: -3、cost_min: 1（原文「１より少なくならない」）。race_has は部分一致（第591弾の申し送り）。
+- 「このクリーチャーまたは自分の他のドラゴンをバトルゾーンに出した時」は `when {event: move, to: bz, subject: {owner: you, filter: {race_has: ドラゴン}}}`（subject フィルタつき誘発は登録形に多数の先例あり。自分自身が出た時も subject に一致して誘発する）。
+- 「相手のクリーチャーを１体選んでもよい。選んだクリーチャーとそのドラゴンをバトルさせる」は `may [choose {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, as: foe} → force_battle {a: {ref: event.subject}, b: {ref: foe}}]`。
+- 検証で判明: シナリオのターン1には main が無く main はターン2から来る。コスト支払いには対象文明のマナが1枚要る（第602弾と同じ。第605弾では T001（自然）だけのマナでは火マナ不足で提示されなかった）。
+
+プロト:
+- T1525 三代目DソウルB型: dmr15-s04 と同形。
+
+テスト（tests/test_vocab_pilot605.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 火のドラゴン2体で 12-6=6 になり召喚でき、自分が出た時にも誘発して選んだ相手クリーチャーとバトルして破壊する／自然のドラゴンでは軽減されずマナ6枚では召喚が提示されない／場にいる状態で他のドラゴンを出すと誘発し、ドラゴンでないカードを出しても誘発しない。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot605_cards.py。
+
+### 再変換ラウンド639（第605弾）: triple_sympathy 1件
+
+新規登録1件:
+- dmr15-s04《熱血龍 三代目DソウルB》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は triple_sympathy で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,662→10,663 / rejects 1,636→1,635。**converted 10,663 で次の PR 作成閾値（watermark 10,613＋50）に到達**。
+センサス（rejects 1,635件）: pure 1,489件・828家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot605.py 4 passed / tests/test_vocab_pilot605_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット606 / ラウンド640 / プロト T1526。
