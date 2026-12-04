@@ -488006,3 +488006,55 @@ cards:
     review: pending
     aliases:
     - dmx16-008
+- id: dmex18-054
+  name: Disマスター /「己の弱さが敗北させるのだよ！」
+  faces:
+  - name: Disマスター
+    types:
+    - creature
+    civs:
+    - water
+    cost: 2
+    power: 1000
+    races:
+    - リキッド・ピープル
+    - ディスタス
+    mana: 1
+    keywords:
+    - last_burst
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        sac_reduce: 1
+  - name: 「己の弱さが敗北させるのだよ！」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    mana: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: opp
+          look: true
+          count: 1
+        as: s
+    - op: draw
+      count: 1
+  text: 'Disマスター： ササゲール１（ディスペクターを召喚する時、コストを１少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）
+
+    ラスト・バースト（このクリーチャーが破壊された時、このカードの呪文側をコストを支払わずに唱えてもよい）／「己の弱さが敗北させるのだよ！」： S・トリガー
+
+    相手のシールドを１つ見てもよい。
+
+    カードを１枚引く。'
+  source:
+    official: dmex18-054
+    review: pending

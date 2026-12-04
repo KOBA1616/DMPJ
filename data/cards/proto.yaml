@@ -49277,3 +49277,60 @@ cards:
   mana: 1
   text: ''
   source: {official: pilot562, review: synthetic}
+- id: T1478
+  name: T1478 Disマスター型
+  text: "Disマスター： ササゲール１（ディスペクターを召喚する時、コストを１少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）\nラスト・バースト（このクリーチャーが破壊された時、このカードの呪文側をコストを支払わずに唱えてもよい）／「己の弱さが敗北させるのだよ！」： S・トリガー\n相手のシールドを１つ見てもよい。\nカードを１枚引く。"
+  faces:
+  - name: Disマスター
+    types:
+    - creature
+    civs:
+    - water
+    cost: 2
+    power: 1000
+    races:
+    - リキッド・ピープル
+    - ディスタス
+    mana: 1
+    keywords:
+    - last_burst
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        sac_reduce: 1
+  - name: 「己の弱さが敗北させるのだよ！」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    mana: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: opp
+          look: true
+          count: 1
+        as: s
+    - op: draw
+      count: 1
+  source: {official: pilot563, review: synthetic}
+- id: T1479
+  name: T1479 ディスペクター役
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - ディスペクター
+  mana: 1
+  text: ''
+  source: {official: pilot563, review: synthetic}

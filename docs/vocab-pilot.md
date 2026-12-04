@@ -10421,3 +10421,33 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド596: last_shield_trigger（第562弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmx26-v01 聖霊龍王 バラディオス。回答は ~/workspace/DMPJ-work/answers/round596.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は2つで重複なし。alias dmx16-008 は source.aliases に自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,620 → 10,621** / rejects **1,679 → 1,678**。**last_shield_trigger は解消**。テスト: proto 側 第562弾 4 passed、cards 側は第562弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの最終シールド誘発と進化時の CIP の両方で相手全員のタップ＋フリーズを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット563 / ラウンド597 / プロト T1478。次の PR 閾値（converted 10,663件）まで残り42件。
+
+## 第563弾: sasageru（ササゲール本体、pure 1件）— 第201弾イディオムのドリフト解消
+
+対象家族: sasageru（pure 1件）。
+
+- dmex18-054 《Disマスター /「己の弱さが敗北させるのだよ！」》（ツインパクト）: クリーチャー面はササゲール１＋ラスト・バースト、呪文面は S・トリガー＋「相手のシールドを１つ見てもよい。カードを１枚引く。」（partial は faces が placeholder の stub に退化していたため、公式データ行の面情報で全面構築した）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- ササゲール本体は第201弾で確認済みのイディオム static {affects: self, mod: {sac_reduce: 1}}（int 形はディスペクター召喚専用で、コストの下限0はエンジンの _sac_reduced が担う）。gap は split がこの static を組まなかっただけ。
+- ラスト・バーストは keywords.yaml の last_burst キーワードそのもの。
+- 呪文面の「相手のシールドを１つ見てもよい」は may で包んだ choose {select: {zone: shield, owner: opp, look: true, count: 1}}（dm26-045／dm26-047 の「シールドを見る処理は choose（look）」の先例に may を足した形）。ドローは無条件に続く。
+- 選定時に dmex18-054 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id は対象自身、aliases_for は空）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1478 Disマスター型（ツインパクト、水・コスト2・パワー1000）: 実カードと同形。
+- T1479 ディスペクター役（水・コスト3、種族にディスペクターを含む）: 生贄召喚の召喚先。
+
+テスト（tests/test_vocab_pilot563.py、3件）:
+
+- parse＋骨格照合（T1478／T1479）。
+- T1478 を生贄に T1479（コスト3）を水マナ2枚で召喚でき、破壊された T1478 のラスト・バーストで呪文面を唱えて相手のシールドを見て1枚引く（シールドは動かない）。
+- 対照: 生贄が居なければコスト3は水マナ2枚では召喚できない。
+
+結果: **3 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド597: sasageru（第563弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex18-054 Disマスター /「己の弱さが敗北させるのだよ！」。提出形は tests/test_vocab_pilot563_cards.py の FORM（公式データ行の面情報で全面構築）。回答は ~/workspace/DMPJ-work/answers/round597.yaml に保存し、reopen〔sasageru〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面 spell 2 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身、aliases_for は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,621 → 10,622** / rejects **1,678 → 1,677**。**sasageru は解消**。テスト: proto 側 第563弾 3 passed、cards 側は第563弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カード Disマスターを生贄にディスペクター（proto T1479、コスト3）を水マナ2枚で召喚し、ラスト・バーストで呪文面を唱えて相手のシールドを見て1枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット564 / ラウンド598 / プロト T1480。次の PR 閾値（converted 10,663件）まで残り41件。
