@@ -11564,3 +11564,33 @@ converted 10,657→10,658 / rejects 1,641→1,640。
 次の番号: パイロット601 / ラウンド635 / プロト T1521。次の PR まで新規あと5件（converted 10,663 で作成）。
 
 なお cost_reduction_with_opponent_shield（dmbd15-005《聖霊龍騎サンブレード・NEX》）は本バッチで精査したが見送り: 軽減の対価「相手はシールドを1つ加えてもよい」は、opt_reduce.then が固定列挙（destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy、いずれもターン終了時の自己対象の帰結）で相手の任意行動を表せず、`do` の燃料機構も召喚したプレイヤー本人のみが担うため、既存語彙では表せない。opt_reduce のエンジン拡張が要る家族として記録する。
+
+## 第601弾: civ_all_present（バトルゾーンに5文明すべてのカードが揃っていることを条件にする、pure 1件）
+
+対象: dmex08-252《五連の精霊オファニス》（光/コスト5/パワー5000/エンジェル・コマンド。partial は text が「５文明すべてのカードが揃っていれば」の断片で能力未構築のため、公式全文で補った。aliases: dm16-s01 / dmx19-s12）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「文明の種類数を数える条件」で、部品はすべて確立済み:
+- 条件は civ_count 式（第79弾・第597弾）で `{cmp: [{civ_count: {zone: bz, owner: any}}, "==", 5]}`。バトルゾーンは共有ゾーンで原文もどちらのカードか限定しないため owner: any で両者を横断する。
+- G・ゼロは top-level の `free_if`（dm23ex1-075 の確立形。free_if は cond を取り cmp も書ける）。
+- 破壊置換は `kind: replace`＋`when {event: move, from: bz, to: graveyard, reason: destroy, subject: {owner: you, filter: {types: [creature]}}}`＋ability の `if`（置換の諮問でも if が評価される。シャコガイルの先例が events.py に明記）＋`instead: [move {select: {ref: event.subject}, to: hand, reason: return}]`（破壊→手札の置換は reason: return が確立形）。原文に「よい」が無いため optional は付けない（必須置換）。
+- 検証で判明: 出せるカードが手札に無いと main 決定自体が省略される（対照テストでは出せる踏み台とマナを用意して main を出す）。T1507 は「ミルしたカードよりコストが小さい対象を破壊」で素の破壊呪文ではないため、破壊の検証はバトル（攻撃でタップ→相手の大型で攻撃）で行った。犠牲役はターン開始ドロー（フィラー）と混ざらない defn にすること。
+
+プロト:
+- T1521 オファニス型: dmex08-252 と同形。
+
+テスト（tests/test_vocab_pilot601.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 5文明（相手の場も数える）でマナなし無料召喚できる／4文明では無料の選択肢が出ない／5文明で破壊が手札への置換になる／4文明では通常どおり墓地に置かれる。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot601_cards.py。
+
+### 再変換ラウンド635（第601弾）: civ_all_present 1件
+
+新規登録1件:
+- dmex08-252《五連の精霊オファニス》: 上記の形。提出形＝登録形（変換なし）。
+
+alias畳み込み2件: dm16-s01 / dmx19-s12（partial の source.aliases が登録形に引き継がれた。同名別刷りで個別の rejects 行は無い）。
+reopen は civ_all_present で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,658→10,659 / rejects 1,640→1,639。
+センサス（rejects 1,639件）: pure 1,493件・832家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot601.py 5 passed / tests/test_vocab_pilot601_cards.py＋test_data_audit.py 12 passed（別 invocation。cards 側の破壊置換テストは初回1件失敗→原因は実挙動でなくテスト側の前提で、単一候補・必須の置換は諮問が出ず自動適用されるため、諮問フラグでなくゾーン状態で照合するよう修正して 4 passed）。
+次の番号: パイロット602 / ラウンド636 / プロト T1522。次の PR まで新規あと4件（converted 10,663 で作成）。

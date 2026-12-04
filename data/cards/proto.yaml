@@ -51695,3 +51695,48 @@ cards:
   mana: 1
   text: "T1520 スタジェム型: シンパシー：クリーチャー（このクリーチャーを召喚する時支払うコストは、バトルゾーンにある自分のクリーチャー１体につき１少なくなる。ただしコストは０以下にならない）W・ブレイカー（このクリーチャーはシールドを２つブレイクする）このクリーチャーが攻撃する時、自分の他のクリーチャーを２体、タップしてもよい。そうしたら、このターン、このクリーチャーはすべてのバトルに勝つ。／マッハ・ナックル型: このターン中、次に自分のクリーチャーを召喚する時、その召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。このターン、そのクリーチャーに「マッハファイター」を与える。（「マッハファイター」を持つクリーチャーは、バトルゾーンに出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）"
   source: {official: pilot600, review: synthetic}
+- id: T1521
+  name: T1521 オファニス型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 5000
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  free_if:
+    cmp:
+    - civ_count:
+        zone: bz
+        owner: any
+    - "=="
+    - 5
+  text: G・ゼロ：バトルゾーンに５文明すべてのカードが揃っていれば、このクリーチャーをコストを支払わずに召喚してもよい。自分のクリーチャーが破壊される時、バトルゾーンに５文明すべてのカードが揃っていれば、そのクリーチャーを墓地に置くかわりに自分の手札に戻す。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - civ_count:
+          zone: bz
+          owner: any
+      - "=="
+      - 5
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hand
+      reason: return
+  source: {official: pilot601, review: synthetic}

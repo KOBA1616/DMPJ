@@ -490571,3 +490571,55 @@ cards:
   source:
     official: dmrp09-011
     review: pending
+- id: dmex08-252
+  name: 五連の精霊オファニス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 5000
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  free_if:
+    cmp:
+    - civ_count:
+        zone: bz
+        owner: any
+    - ==
+    - 5
+  text: 'G・ゼロ：バトルゾーンに５文明すべてのカードが揃っていれば、このクリーチャーをコストを支払わずに召喚してもよい。
+
+    自分のクリーチャーが破壊される時、バトルゾーンに５文明すべてのカードが揃っていれば、そのクリーチャーを墓地に置くかわりに自分の手札に戻す。'
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - civ_count:
+          zone: bz
+          owner: any
+      - ==
+      - 5
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hand
+      reason: return
+  source:
+    official: dmex08-252
+    review: pending
+    aliases:
+    - dm16-s01
+    - dmx19-s12
