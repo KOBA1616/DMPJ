@@ -492946,3 +492946,55 @@ cards:
       の2誘発（subject／opponent に {owner: you, filter: {race_has: ドラゴン}}、select は {ref:
       subject}／{ref: event.opponent}）に書き換えた。マッハファイターは partial の形のまま（move→bz の誘発で allow
       attack_creature を付与。出たターンのクリーチャー攻撃は combat.py 第445弾の特例が担う）。'
+- id: dm24ex4-013
+  name: 聖鎧亜キング・アルカディアスP'S
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - エンジェル・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  evolve_from:
+    multicolor: true
+  text: '進化：多色クリーチャー１体の上に置く。
+
+    Ｗ・ブレイカー
+
+    相手の、多色ではないクリーチャーが出る時、このターン中に相手のクリーチャーが１体も《聖鎧亜キング・アルカディアスP''S》の能力によって墓地に置かれていなければ、かわりにそのクリーチャーを墓地に置く。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          multicolor: false
+    if:
+      not:
+        self_marked: arcadia_put
+    instead:
+    - op: mark
+      name: arcadia_put
+      of_self: true
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  source:
+    official: dm24ex4-013
+    review: pending
+    aliases:
+    - dmpcd02-b01
+    - dmrp22-tr7

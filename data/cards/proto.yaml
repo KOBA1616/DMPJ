@@ -53489,3 +53489,47 @@ cards:
         to: mana
         reason: put
   source: {official: pilot636, review: synthetic}
+
+- id: T1562
+  name: アルカディアスP'S型
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - エンジェル・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  evolve_from:
+    multicolor: true
+  text: "進化：多色クリーチャー１体の上に置く。\nＷ・ブレイカー\n相手の、多色ではないクリーチャーが出る時、このターン中に相手のクリーチャーが１体も《聖鎧亜キング・アルカディアスP'S》の能力によって墓地に置かれていなければ、かわりにそのクリーチャーを墓地に置く。"
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          multicolor: false
+    if:
+      not:
+        self_marked: arcadia_put
+    instead:
+    - op: mark
+      name: arcadia_put
+      of_self: true
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  source: {official: pilot637, review: synthetic}
