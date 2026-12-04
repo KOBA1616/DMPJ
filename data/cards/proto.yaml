@@ -48629,3 +48629,66 @@ cards:
   mana: 1
   text: ''
   source: {official: pilot552, review: synthetic}
+- id: T1461
+  name: T1461 ギガブランド型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 3000
+  races:
+  - キマイラ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - drew:
+          owner: opp
+      - '>='
+      - 2
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: d
+    - op: move
+      select:
+        ref: d
+        count: all
+      to: graveyard
+      reason: discard
+  text: "相手プレイヤーは、カードを２枚以上引いたターンの終わりに、自分自身の手札をすべて捨てる。"
+  source: {official: pilot553, review: synthetic}
+- id: T1462
+  name: 試験用ドロー呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  spell:
+  - op: draw
+    count: 2
+  text: "カードを２枚引く。"
+  source: {official: pilot553, review: synthetic}
+- id: T1463
+  name: 試験用相手ドロー呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  spell:
+  - op: draw
+    player: opp
+    count: 2
+  text: "相手はカードを２枚引く。"
+  source: {official: pilot553, review: synthetic}

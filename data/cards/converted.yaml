@@ -487290,6 +487290,45 @@ cards:
     official: dm23ex2-038
     review: pending
 
+- id: dm12-010
+  name: ギガブランド
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 3000
+  races:
+  - キマイラ
+  mana: 1
+  text: 相手プレイヤーは、カードを２枚以上引いたターンの終わりに、自分自身の手札をすべて捨てる。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - drew:
+          owner: opp
+      - '>='
+      - 2
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: d
+    - op: move
+      select:
+        ref: d
+        count: all
+      to: graveyard
+      reason: discard
+  source:
+    official: dm12-010
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

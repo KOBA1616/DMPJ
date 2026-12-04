@@ -10084,3 +10084,36 @@ parse＋スケルトン照合（T1458–T1460）。実挙動: (1) 火のクリ�
 ### 再変換ラウンド586: entered_count_with_filter（第552弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm23ex2-038 魔神頂上 ”密愛流”9th / 「パーフェクト！パーフェクト!!」。回答は ~/workspace/DMPJ-work/answers/round586.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（text は段落区切りが単一改行に正規化された。cards の FORM は登録形で照合）。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,608 → 10,609** / rejects **1,689 → 1,688**。**entered_count_with_filter は解消**。テスト: proto 側 第552弾 3 passed、cards 側は第552弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第515・549・550・551弾＋rust_schema_sync＋file_schemas）24 passed・1 skipped。cards 実挙動では、実カードが火のクリーチャー（proto 役）を5体出したターンにはじめて攻撃し、先に攻撃した T005 と自身がアンタップすることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット553 / ラウンド587 / プロト T1461。次の PR 閾値（converted 10,613件）まで残り4件。
+
+## 第553弾: count_cards_drawn_this_turn（このターンに引いた枚数の条件）
+
+対象家族: count_cards_drawn_this_turn（pure 1件）。
+
+- dm12-010 《ギガブランド》: 「相手プレイヤーは、カードを２枚以上引いたターンの終わりに、自分自身の手札をすべて捨てる。」（公式全文を data/cards/raw/by_product/12.jsonl で確認。partial の能力は空で、本文のみが手掛かり）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「カードを２枚以上引いたターン」= 履歴式 `drew: {owner: opp}`（第142弾。カード単位で数える＝「２枚以上引いた」と一致）。「そのターンの終わりに」= 誘発 when {event: turn_end}（どちらのターンでも発火し、条件はそのターンの相手の引き枚数で判定する）。established な turn_end 誘発＋ if 形で足りる。
+- 「自分自身の手札をすべて捨てる」= choose {select: {zone: hand, owner: opp, count: all}, as: d} → move {select: {ref: d, count: all}, to: graveyard, reason: discard}（dm23bd7-046 《「この城塞から水色の扉が開かれる」》の確立形と同一）。
+- 選定時に dm12-010 と同名カードを converted / real / real_vocab / real_zone / proto の全体で照合し、登録なし・同名別刷りなしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1461 ギガブランド型（闇・コスト6・パワー3000・キマイラ）: turn_end 誘発＋ drew 条件＋全手札 discard。
+- T1462 試験用ドロー呪文（水・コスト3）: {op: draw, count: 2}（自分が引く側の検証用）。
+- T1463 試験用相手ドロー呪文（水・コスト3）: {op: draw, player: opp, count: 2}（相手に引かせる側の検証用。draw op の player キーは既存）。
+
+テスト（tests/test_vocab_pilot553.py、4件）:
+
+- parse＋骨格照合（T1461〜T1463）。
+- 相手ターン: 相手がターン引き1＋T1462 で2枚（計3枚）引くと、そのターンの終わりに相手の手札がすべて墓地へ（手札0・墓地6＝捨てた5＋唱えた呪文1）。
+- 対照: 相手がターン引き1枚だけなら捨てない（手札3・墓地0）。
+- 自分のターン: 自分が T1463 で相手に2枚引かせると、自分のターンの終わりに相手は手札をすべて捨てる（墓地4＝初期2＋引かされた2）。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド587: count_cards_drawn_this_turn（第553弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm12-010 ギガブランド。回答は ~/workspace/DMPJ-work/answers/round587.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,609 → 10,610** / rejects **1,688 → 1,687**。**count_cards_drawn_this_turn は解消**。テスト: proto 側 第553弾 4 passed、cards 側は第553弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第552・515弾＋rust_schema_sync＋file_schemas）15 passed・1 skipped。cards 実挙動では、実カードが場にある状態で相手が自分のターンにターン引き＋ドロー呪文で計3枚引くと、そのターンの終わりに相手の手札がすべて墓地へ送られることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット554 / ラウンド588 / プロト T1464。次の PR 閾値（converted 10,613件）まで残り3件。
+
+申し送り: submit の回答形式は dict 形ではなく **cards: のリスト形（完全なカードエントリ）**。dict 形で渡すと「cards: のリストになっていない」で弾かれる（reopen は先に通るため、形式ミス時は rejects だけ減った状態になる点に注意）。
