@@ -52944,3 +52944,52 @@ cards:
       duration: during_attack
     once: false
   source: {official: pilot627, review: synthetic}
+- id: T1553
+  name: T1553 ブロントヴェノム型
+  types: [creature]
+  civs: [nature]
+  cost: 8
+  power: 7000
+  races: [ジュラシック・コマンド・ドラゴン]
+  mana: 1
+  text: "このクリーチャーまたは自分の他の自然のドラゴンが破壊された時、そのクリーチャーよりコストが小さいクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。このクリーチャーが、このクリーチャーよりパワーの大きいクリーチャーとのバトルに負けた時、相手クリーチャーを持ち主のマナゾーンに置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+          civs: [nature]
+          race_has: ドラゴン
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types: [creature]
+            cost_le:
+              sum:
+              - cost_of: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: battle_lose
+      subject: self
+    effect:
+    - op: move
+      select:
+        ref: event.opponent
+      to: mana
+      reason: put
+  keywords: [double_breaker]
+  source: {official: pilot628, review: synthetic}

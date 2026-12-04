@@ -12577,3 +12577,63 @@ converted 10,685→10,686 / rejects 1,611→1,610。
 tests/test_vocab_pilot627_cards.py 3 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット628 / ラウンド662 / プロト T1553。
+
+## 第628弾: battle_lose（自分の自然ドラゴン破壊時のマナ出し＋バトル敗北時の相手マナ送り、pure 1件）— 新規語彙なし
+
+対象は pure 1件: dmr15-005《連鎖類転生目 ブロントヴェノム》（自然 /
+コスト8 / パワー7000 / ジュラシック・コマンド・ドラゴン）。
+partial の text は公式全文そのもの。alias なし
+（canon_id(dmr15-005) = dmr15-005、aliases_for = []）。
+real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml /
+proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+確立形（新規語彙なし、すべて既存部品）:
+- 破壊誘発は when {event: move, to: graveyard, reason: destroy,
+  subject: {owner: you, filter: {types: [creature],
+  civs: [nature], race_has: ドラゴン}}}（dm36-017
+  レジェンダリー・アンフビュースの「このクリーチャーまたは自分の
+  他の〜が破壊された時」型。reason: destroy は第22189行の
+  ディープ・マリーン先例と同型）。self は自然の
+  ジュラシック・コマンド・ドラゴンなので、self 破壊も他の自然
+  ドラゴン破壊も同じ誘発で拾う。離れた側の誘発は lki 経由で
+  収集される（events.py _collect_triggers）。
+- 「そのクリーチャーよりコストが小さい」は cost_le に
+  {sum: [{cost_of: event.subject}, -1]}（第642弾の厳密な小なり）。
+  マナからの出しは move {to: bz, reason: put}
+  （dmex13-037 の登録先例と同型）。
+- バトル敗北誘発は when {event: battle_lose, subject: self}＋
+  move {ref: event.opponent, to: mana, reason: put}
+  （dmr13-108《矢毒の面 イロケロ》と同文・同形。登録先例は
+  「よりパワーの大きい」との比較を書かない）。
+- T1553 ブロントヴェノム型: dmr15-005 と同形。強い攻撃役は
+  T142（自然・13000）。
+
+テスト: tests/test_vocab_pilot628.py 5 passed（parse 照合＋JSONスキーマ照合＋
+無効形＋実挙動2: 他の自然ドラゴン破壊でマナから出す／自ら負けて
+相手をマナへ送り may を断ればマナは動かない）。
+次の番号: パイロット629 / ラウンド663 / プロト T1554（ラウンド662の結果は下記）。
+
+### 再変換ラウンド662（第628弾）: battle_lose 1件
+
+新規登録1件:
+- dmr15-005《連鎖類転生目 ブロントヴェノム》: 破壊誘発は when
+  {event: move, to: graveyard, reason: destroy, subject: {owner: you,
+  filter: {types: [creature], civs: [nature], race_has: ドラゴン}}}
+  ＋may [move {select: {zone: mana, owner: you, filter: {types:
+  [creature], cost_le: {sum: [{cost_of: event.subject}, -1]}},
+  count: 1}, to: bz, reason: put}]（dm36-017 の自他破壊型＋
+  第642弾の厳密な小なり）。バトル敗北誘発は when
+  {event: battle_lose, subject: self}＋move {ref: event.opponent,
+  to: mana, reason: put}（dmr13-108 と同文・同形）。
+  partial の text は公式全文そのものだった。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は battle_lose で dmr15-005 のみ（巻き込みなし）。
+submit は1回で成功（警告なし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,686→10,687 / rejects 1,610→1,609。
+センサス（rejects 1,609件）: pure 1,463件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot628.py 5 passed /
+tests/test_vocab_pilot628_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット629 / ラウンド663 / プロト T1554。

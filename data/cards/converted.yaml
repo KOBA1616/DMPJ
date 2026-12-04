@@ -492220,3 +492220,61 @@ cards:
     notes: 'attack_trigger_grant は delayed_trigger（duration 既定 end_of_turn、once: false）で表す。dmrp04m-017
       の登録先例。power: 10000 は end_of_turn、battle_indestructible は during_attack。partial
       の text は「攻撃する時」だけの退化値のため rejects 行の公式全文で補完'
+- id: dmr15-005
+  name: 連鎖類転生目 ブロントヴェノム
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 7000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  text: W・ブレイカーこのクリーチャーまたは自分の他の自然のドラゴンが破壊された時、そのクリーチャーよりコストが小さいクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。このクリーチャーが、このクリーチャーよりパワーの大きいクリーチャーとのバトルに負けた時、相手クリーチャーを持ち主のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - nature
+          race_has: ドラゴン
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: battle_lose
+      subject: self
+    effect:
+    - op: move
+      select:
+        ref: event.opponent
+      to: mana
+      reason: put
+  keywords:
+  - double_breaker
+  source:
+    official: dmr15-005
+    review: pending
