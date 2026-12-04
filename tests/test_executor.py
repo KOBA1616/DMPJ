@@ -1,0 +1,28 @@
+"""手順実行器（dmsim/eval/executor.py）の軽い単体テスト。対局を回す測定は重いので、手順の読み方だけ確かめる。"""
+from dmsim.eval import executor as X
+
+
+def test_core_key_and_noise():
+    core = {"dm23ex2-009"}
+    assert X._core_key(["play:dm23ex2-009:1"], core) and not X._core_key(["charge:dm01-090"], core)
+    assert X._noise("charge", ["charge:dm01-090"], core) and not X._noise("main", ["pass"], core)
+    assert not X._noise("attack", ["attack:dm01-090"], core)
+
+
+def test_tail_cycle_detects_repeated_lap():
+    lap = [["main", ["play:a"]], ["choose_mode", ["mode:1"]]]
+    assert X.tail_cycle([["charge", ["c"]]] + lap * 3) == lap
+    assert X.tail_cycle([["charge", ["c"]]] + lap) is None   # 1周だけは周と見なさない
+
+
+def test_pick_matches_by_role():
+    core, ids = {"c1"}, {"c1", "f1", "f2", "f3"}
+    assert X.pick(["hand:f1:0"], ["hand:f2:0", "hand:c1:0"], core, ids) == [0]          # 穴埋めどうしは役割が同じ
+    assert X.pick(["hand:c1:0"], ["hand:f2:0", "hand:c1:0"], core, ids) == [1]          # 中核の札は同じ札だけ
+    assert X.pick(["hand:c1:0"], ["hand:f2:0"], core, ids) is None
+    assert X.pick(["mana:f1,f2"], ["mana:f2,f3", "pass"], core, ids) == [0]
+
+
+def test_execute_accepts_start_engine():
+    import inspect
+    assert "start" in inspect.signature(X.execute).parameters   # 通常開幕から M に着いた局面を渡せる

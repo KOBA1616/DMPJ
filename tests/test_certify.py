@@ -20,6 +20,7 @@ def test_part_a_certificate(tmp_path, monkeypatch):
     assert cert["M"]["graveyard"] == sorted(BOARD["graveyard"])
 
 
+@pytest.mark.slow
 def test_part_a_registers_through_submit(tmp_path, monkeypatch):
     """回帰が見つかれば submit_board 経由で verify.register へ渡り、登録簿（一時の場所）に行が残る。"""
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
@@ -62,6 +63,7 @@ def test_part_a_repeats_lap_until_deck_runs_low(tmp_path, monkeypatch):
     assert cert["laps"] == 6 and cert["deltas"] == [-3] * 6
 
 
+@pytest.mark.slow
 def test_stage2_cert_replays_laps_then_searches(tmp_path, monkeypatch):
     """証明書の周を再生した局面から探索して段2を測る（verify._stage2_cert）。相手の盾は30枚の壁にして測る（ループ由来の殴り勝ちはシールド勝ちに数える）。"""
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)

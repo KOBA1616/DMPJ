@@ -126,6 +126,19 @@ class TurnMixin:
                             opt["face"] = fi
                         out.append(opt)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                # 第510弾: 常在の許可による手札からの無料召喚（allow {action: summon, free}）。
+                # G・ゼロ（free_if）と同じ :free キーを使うので、重複はキーで弾く
+                if f.is_creature() and self.permits(cid, "summon"):
+                    grant = self._hand_summon_grant(cid)
+                    if grant is None:
+                        continue
+                    fk = f"{o['key']}:free" if fi is None else f"{o['key']}:{fi}:free"
+                    if all(x["key"] != fk for x in out):
+                        opt = {"key": fk, "cid": cid, "name": f.name, "free": True, **grant}
+                        if fi is not None:
+                            opt["face"] = fi
+                        out.append(opt)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
                 if f.neo and f.evolve_from and self._evo_sources(cid, p, fi):   # NEO進化: 重ねて出す選択肢
                     opt = {"key": f"{o['key']}:neo" if fi is None else f"{o['key']}:{fi}:neo", "cid": cid,
                            "name": f.name, "neo": True}
@@ -275,6 +288,22 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
+        seen_cm = set()   # 自分のマナゾーンから通常コストで唱える（第470弾）: 自身の mana_cast
+        for cid in self.zlist("mana", p):
+            dn = self.s.cards[cid].defn
+            if dn in seen_cm:
+                continue
+            d = self.cdef(cid)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                if "spell" not in f.types or not f.mana_cast or not self.permits(cid, "cast"):
+                    continue
+                if self._mana_choices(cid, p, fi, limit=1):
+                    seen_cm.add(dn)
+                    opt = {"key": f"play:{dn}:mcast" if fi is None else f"play:{dn}:{fi}:mcast",
+                           "cid": cid, "name": f.name, "mana_cast": True}
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
         seen_n = set()   # 輪廻∞（第267弾）: バトルゾーンにある自分のツインパクト・クリーチャーの呪文側を、置いたまま通常コストで唱える
         for cid in self.bz_tops(p):
             dn = self.s.cards[cid].defn
@@ -306,6 +335,8 @@ class TurnMixin:
                            "cid": cid, "name": f.name, "rush": True}
                     if grant.get("once_src") is not None:
                         opt["once_src"] = grant["once_src"]
+                    if grant.get("free"):
+                        opt["free"] = True   # 第510弾: 許可側の条件で無料になる召喚（ディスタス等）
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
@@ -486,20 +517,54 @@ class TurnMixin:
         self.s.untap_caps = keep
         return caps
 
+    def _allow_free(self, e, cid) -> bool:
+        """allow 項目の free 指定（第510弾）: true なら無条件に無料、辞書なら
+        そのカードがフィルタに合う時だけ無料。"""
+        fv = e.get("free")
+        if fv is True:
+            return True
+        if isinstance(fv, dict):
+            return self.filter_match(cid, fv)
+        return False
+
     def _mana_summon_grant(self, cid) -> dict | None:
         """マナゾーンから召喚する許可の状態（第50弾。第37弾の墓地版と同じ方式）。
         無制限なら {}、回数制限つき（ターン1回・未使用）なら {"once_src": 発生源}、
-        許可が無い／使い切っていれば None。"""
+        許可が無い／使い切っていれば None。無料になる場合は "free": True も付く（第510弾）。"""
         limited = None
+        free = False
         for e in self.chars_ro(cid)["allow"]:
             if isinstance(e, str):
                 if e == "summon_from_mana":
                     return {}
             elif e.get("action") == "summon_from_mana":
                 if not e.get("once"):
-                    return {}
+                    return {"free": True} if self._allow_free(e, cid) else {}
                 if not self.s.turn_counters.get(f"summon_once:{e.get('src')}"):
                     limited = e.get("src")
+                    free = free or self._allow_free(e, cid)
+        if limited is None:
+            return None
+        g = {"once_src": limited}
+        if free:
+            g["free"] = True
+        return g
+
+    def _hand_summon_grant(self, cid) -> dict | None:
+        """手札からコストを支払わずに召喚する許可の状態（第510弾）。
+        allow の {action: summon, free: ...} 項目だけを見る（通常の召喚は素の権利なので、
+        free の付いていない項目は対象外）。無制限なら {}、回数制限つき（ターン1回・未使用）
+        なら {"once_src": 発生源}、許可が無い／使い切っていれば None。"""
+        limited = None
+        for e in self.chars_ro(cid)["allow"]:
+            if isinstance(e, str) or e.get("action") != "summon" or "free" not in e:
+                continue
+            if not self._allow_free(e, cid):
+                continue
+            if not e.get("once"):
+                return {}
+            if not self.s.turn_counters.get(f"summon_once:{e.get('src')}"):
+                limited = e.get("src")
         return {"once_src": limited} if limited is not None else None
 
     def _climb_ready(self, cid, p, fi, mc) -> bool:
@@ -645,23 +710,30 @@ class TurnMixin:
         base = d.cost if cost is None else cost
         o = self.chars_ro(cid, face)["opt_reduce"]
         if o:
-            n = 1
-            if o.get("do") and o.get("per"):   # 支払い時の行動1件につき軽減: 選べる最大数で見積もる
-                env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid)}
-                do = o["do"]
-                if "selects" in do:   # 第189弾: 複数の選択肢の合計で見積もる
-                    n = sum(min(e.get("max", 99), len([c for c in self.candidates(e["select"], env) if c != cid]))
-                            for e in do["selects"])
-                else:
-                    n = min(do.get("max", 99), len([c for c in self.candidates(do["select"], env) if c != cid]))
-            base = max(o.get("floor", 0), base - o["amount"] * n)
+            if isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
+                env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid), "vars": {}}
+                base = max(o.get("floor", 0), base - self.eval_expr(o["amount"], env))
+            else:
+                n = 1
+                if o.get("do") and o.get("per"):   # 支払い時の行動1件につき軽減: 選べる最大数で見積もる
+                    env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid)}
+                    do = o["do"]
+                    if "selects" in do:   # 第189弾: 複数の選択肢の合計で見積もる
+                        n = sum(min(e.get("max", 99), len([c for c in self.candidates(e["select"], env) if c != cid]))
+                                for e in do["selects"])
+                    else:
+                        n = min(do.get("max", 99), len([c for c in self.candidates(do["select"], env) if c != cid]))
+                base = max(o.get("floor", 0), base - o["amount"] * n)
         cm = self._cost_may_avail(cid, face)
         if cm:
             base = max(max(e.get("min", 0) for e in cm), base - sum(e["amount"] for e in cm))
         return base if (o or cm) else cost
 
-    def _opt_amount(self, o, fuel) -> int:
-        """実際に得る軽減量: per なら支払い時の行動の件数 × amount。"""
+    def _opt_amount(self, o, fuel, env=None) -> int:
+        """実際に得る軽減量: per なら支払い時の行動の件数 × amount。
+        amount が式（第518弾）の場合は式の値そのもの。"""
+        if isinstance(o["amount"], dict):
+            return self.eval_expr(o["amount"], env or {})
         return o["amount"] * (len(fuel) if o.get("per") else 1)
 
     @read_only
@@ -739,6 +811,20 @@ class TurnMixin:
         red = sum(reds)
         if red:
             out = max(max(mins) if mins else 0, out - red)
+            applied = True
+        # 第505弾: 条件つきの付与（evo_gated）。進化する側のカードが filter に合う時だけ、その進化元の分を軽減する
+        gated = []
+        for c in srcs:
+            for amount, gf, gmin in self.chars_ro(c).get("evo_gated", []):
+                if self.filter_match(cid, gf, env={"you": p, "self": self.s.ref(cid), "vars": {}}):
+                    gated.append((amount, gmin))
+        if gated:
+            amounts = sorted((a for a, _ in gated), reverse=True)
+            if chosen is None:
+                n = (min(len(srcs), d.evolve_max) if d.evolve_max else len(srcs)) if d.evolve_any else max(1, d.evolve_count)
+                amounts = amounts[:n]
+            gmin = max(g for _, g in gated)
+            out = max(gmin, out - sum(amounts))
             applied = True
         return out if applied else cost
 
@@ -1215,6 +1301,8 @@ def st_main(eng, t):                                    # 504
             task["cost_civs"] = fd.recycle.get("civs", fd.civs)
         if o.get("grave_cast"):   # 墓地から通常コストで唱える（第226弾）: コストは通常どおり計算する
             task["grave_cast"] = True
+        if o.get("mana_cast"):   # 自分のマナゾーンから通常コストで唱える（第470弾）: コストは通常どおり計算する
+            task["mana_cast"] = True
         if o.get("rinne"):   # 輪廻∞（第267弾）: 呪文側をバトルゾーンに置いたまま唱える
             task["rinne"] = True
         if o.get("bakutan"):   # マナ爆誕（第191弾）: マナゾーンから固定コストで召喚する（支払い規約は recycle と同じ）
@@ -1731,7 +1819,7 @@ def h_play(eng, t):
         cost = eng._evo_base_reduced(cid, face, d, cost, p, chosen=[r[0] for r in t.get("evo", [])])   # 第234弾: 進化元依存の軽減
         if t.get("reduced"):
             o = ch0["opt_reduce"]
-            cost = max(o.get("floor", 0), (d.cost if cost is None else cost) - eng._opt_amount(o, t.get("fuel", [])))
+            cost = max(o.get("floor", 0), (d.cost if cost is None else cost) - eng._opt_amount(o, t.get("fuel", []), {"you": p, "self": s.ref(cid), "vars": {}}))
         if t.get("cost_may_total"):
             cost = max(t.get("cost_may_min", 0), (d.cost if cost is None else cost) - t["cost_may_total"])
         if t.get("cost_override") is not None:   # 代替コスト（キリフダッシュ等）は他の軽減より優先して総額を置き換える
@@ -1930,6 +2018,9 @@ def h_play(eng, t):
             t["resolve_position"] = "bottom"
             if t.get("once_src") is not None:   # 許可の回数制限（ターン1回）を使い切る
                 s.turn_counters[f"cast_once:{t['once_src']}"] = True
+        if t.get("mana_cast") and d.mana_cast_bottom:   # マナゾーンから唱えた呪文（第470弾）: 唱えた後は墓地に置くかわりに山札の一番下へ（面の宣言がある時だけ）
+            t["resolve_to"] = "deck"
+            t["resolve_position"] = "bottom"
         env = {"you": p, "self": ref, "vars": {}}
         if t.get("launcher"):
             env["vars"]["launcher"] = [list(r) for r in t["launcher"]]   # ランチャーEでタップしたクリーチャー（第233弾）
@@ -1974,13 +2065,19 @@ def h_play(eng, t):
                                                                         "filter": {"types": ["creature"]}, "count": 1},
                                                "to": "graveyard", "reason": "destroy"}]}],
                                  {"you": p, "self": ref, "vars": {}}))
+        elif then == "destroy_own":   # 第518弾: 減らして実行したら、このターンの終わりに自分のクリーチャーを1体選んで破壊する（マスターB・A・D。entry_destroy のターン終わり版）
+            eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"},
+                                   "effect": [{"op": "move", "select": {"zone": "bz", "owner": "you",
+                                                                        "filter": {"types": ["creature"]}, "count": 1},
+                                               "to": "graveyard", "reason": "destroy"}]}],
+                                 {"you": p, "self": ref, "vars": {}}))
         else:
             end = [{"op": "move", "select": {"ref": "self_entered"}, "to": "graveyard", "reason": "destroy"}] if then == "destroy" else \
                   [{"op": "move", "select": {"ref": "self_entered"}, "to": "deck", "reason": "put", "position": "bottom"},
                    {"op": "draw", "count": 1}]
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"}, "effect": end}],
                                  {"you": p, "self": ref, "vars": {}}))
-    if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する）
+    if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck", "hand"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する。第510弾: 手札からの無料召喚も消費する）
         s.turn_counters[f"summon_once:{t['once_src']}"] = True
     if t.get("rush") and from_zone == "graveyard" and d.is_creature() and ("abyss_rush" in d.keywords or t.get("abyss")):   # アビスラッシュの付随処理（素の墓地召喚には付けない）
         s.turn_counters[f"rush:{cid}"] = s.turn      # このターン、召喚酔いでもプレイヤーを攻撃できる

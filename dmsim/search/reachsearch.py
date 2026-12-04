@@ -57,19 +57,24 @@ def _quiet(d, settled: bool) -> bool:
 
 def reach_target(eng: Engine, target: dict, me: int = 0, width: int = 300, max_depth: int = 80, max_turn: int = 6,
                  w: Weights | None = None, opp_policy=None, prio=None, settled: bool = False,
-                 reserve: int = 0, reserve_target: dict | None = None) -> ReachResult:
-    """reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の段 reserve_target の充足率が高い局面」に予約する（点数に足さず、枝刈りで残す）。"""
+                 reserve: int = 0, reserve_target: dict | None = None, goal=None) -> ReachResult:
+    """goal: 札の定義IDの枚数では書けない目標（型・文明での数え方）用の口。goal.met(eng)->bool と goal.fraction(eng)->float を持つ物を渡すと target の代わりに使う（target は {} でよい）。
+reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の段 reserve_target の充足率が高い局面」に予約する（点数に足さず、枝刈りで残す）。"""
     w = w or Weights()
     prio = prio or priority
     ts = _Settler(me, opp_policy or charge_only_policy, max_turn)
     layer = [eng.clone()]
     seen: set = set()
     nodes, best = 0, 0.0
+    if goal is not None:
+        board_met_, fraction_ = (lambda e, m, t: goal.met(e)), (lambda e, m, t: goal.fraction(e))
+    else:
+        board_met_, fraction_ = board_met, fraction
     for _ in range(max_depth):
         nxt = []
         for cur in layer:
             d = ts._settle(cur)
-            if board_met(cur, me, target) and _quiet(d, settled):
+            if board_met_(cur, me, target) and _quiet(d, settled):
                 return ReachResult(True, nodes, cur, turn_of(cur), 1.0)
             if result_of(cur) is not None or d is None:
                 continue
@@ -86,11 +91,11 @@ def reach_target(eng: Engine, target: dict, me: int = 0, width: int = 300, max_d
                 child = cur.clone()
                 child.answer(ch)
                 cd = ts._settle(child)
-                if board_met(child, me, target) and _quiet(cd, settled):
+                if board_met_(child, me, target) and _quiet(cd, settled):
                     return ReachResult(True, nodes, child, turn_of(child), 1.0)
                 if result_of(child) is not None:
                     continue
-                fr = fraction(child, me, target)
+                fr = fraction_(child, me, target)
                 best = max(best, fr)
                 nxt.append((prio(child, me, w) + GOAL_W * fr, nodes, child))
         if not nxt:

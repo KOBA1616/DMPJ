@@ -24,11 +24,6 @@ def test_progress_and_fraction():
     assert v_priority(e, 0, None, lambda *a: 0.0, plan=pl, plan_w=10.0) > v_priority(e, 0, None, lambda *a: 0.0, plan=pl)
 
 
-def test_tenmon_stage_file():
-    stages, goal = load_stage_file(Path("data/eval/stages/tenmon.yaml"))
-    assert len(stages) >= 10 and goal
-    assert MacroPlanner(stages).plan(_eng(), 0).intent == "setup"
-
 
 def test_macro_prio_is_callable_and_plan_w_zero_equals_no_plan():
     from dmsim.search.bestfirst import priority

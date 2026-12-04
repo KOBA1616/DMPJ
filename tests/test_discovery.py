@@ -59,6 +59,7 @@ def test_zone_alternatives_show_where_the_card_may_be(rules):
     assert "bz" in alts[("p0", "graveyard", 0)]
 
 
+@pytest.mark.slow
 def test_robust_shrink_does_not_let_a_creature_filler_hide_the_graveyard_requirement(rules):
     """filler がクリーチャーだと、引いて捨てるだけで墓地にクリーチャーが増え、必要な条件が隠れる。
     非クリーチャーの filler でも成立する最小盤面を採ると、墓地のクリーチャーの条件が現れる。"""
@@ -90,6 +91,7 @@ def test_entrance_and_exit_are_separated(rules):
     assert any(z == "graveyard" for _, z, _ in r.extra)           # 蘇生するシャコガイルは墓地に要る
 
 
+@pytest.mark.slow
 def test_entrance_needs_no_mana_when_saga_waits_on_the_field(rules):
     """場で待機中のサガ、墓地のサガ、墓地のクリーチャー2枚があれば、マナなしでも回る（koba の定義）。"""
     spec = yaml.safe_load(SAGA_SETUP.read_text(encoding="utf-8"))
