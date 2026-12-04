@@ -51545,3 +51545,35 @@ cards:
   mana: 1
   text: T・ブレイカー（このクリーチャーはシールドを３つブレイクする）このクリーチャーがバトルゾーンに出た時、自分の山札またはマナゾーンから《ドドンブブ》を合計２体まで選び、バトルゾーンに出す。その後、山札をシャッフルする。
   source: {official: pilot598, review: synthetic}
+- id: T1519
+  name: T1519 ファイナル・アンサー型
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 3
+  mana: 1
+  text: 相手の手札を見て、その中から１枚選ぶ。相手はそのカードを捨ててもよい。もしそのカードを捨てない場合、残りの手札をすべて捨てさせる。
+  spell:
+  - op: choose
+    select:
+      zone: hand
+      owner: opp
+      look: true
+      count: 1
+    as: chosen
+  - op: may
+    player: opp
+    body:
+    - op: discard
+      select:
+        ref: chosen
+    else:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: all
+        exclude:
+          ref: chosen
+  source: {official: pilot599, review: synthetic}

@@ -490413,3 +490413,39 @@ cards:
     notes: '指定名の召喚は filter {name: ドドンブブ}＋zone 配列 [deck, mana] の choose（第547弾の複数ゾーン選択）＋look:
       true（dm22ex2-058 の山札選択と同形）。「合計2体まで」は count: 2＋up_to、「出す」は move reason: put、締めは
       op: shuffle'
+- id: dm33-015
+  name: ファイナル・アンサー
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 3
+  mana: 1
+  text: 相手の手札を見て、その中から１枚選ぶ。相手はそのカードを捨ててもよい。もしそのカードを捨てない場合、残りの手札をすべて捨てさせる。
+  spell:
+  - op: choose
+    select:
+      zone: hand
+      owner: opp
+      look: true
+      count: 1
+    as: chosen
+  - op: may
+    player: opp
+    body:
+    - op: discard
+      select:
+        ref: chosen
+    else:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: all
+        exclude:
+          ref: chosen
+  source:
+    set: dm33
+    name: ファイナル・アンサー
+    official: dm33-015
+    review: pending

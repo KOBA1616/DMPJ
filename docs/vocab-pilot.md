@@ -11504,3 +11504,32 @@ converted 10,655→10,656 / rejects 1,643→1,642。
 センサス（rejects 1,642件）: pure 1,496件・835家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot598.py 4 passed / tests/test_vocab_pilot598_cards.py 3 passed（別 invocation）。
 次の番号: パイロット599 / ラウンド633 / プロト T1519。次の PR まで新規あと7件（converted 10,663 で作成）。
+
+## 第599弾: opponent_choice_discard（相手の手札を見て1枚選び、相手がそのカードを捨てるかどうかを選び、捨てない場合は残りの手札をすべて捨てさせる、pure 1件）
+
+対象: dm33-015《ファイナル・アンサー》（闇/コスト3呪文。partial は「相手の手札を見て、その中から1枚選ぶ。相手は」を文頭に残した断片で能力未構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「相手の手札の公開選択＋相手の may＋else 分岐」の組み合わせで、部品はすべて確立済み:
+- 相手の手札を見て選ぶのは `choose {select: {zone: hand, owner: opp, look: true, count: 1}, as: chosen}`（dm24-053 のハンデスと同形）。
+- 「相手はそのカードを捨ててもよい。もしそのカードを捨てない場合」は第96弾の `may {player: opp, body, else}`（op_may の player 引数で相手に諮問し、no の時は else を実行する）。
+- 「残りの手札をすべて捨てさせる」は discard（move reason: discard のマクロ）に `select: {zone: hand, owner: opp, count: all, exclude: {ref: chosen}}`（exclude は zone 経路の候補に効く。第482弾の selector exclude、除外部は {ref: 変数} でよい）。
+- 検証で判明: クリーチャーが場にいないと唱えた後の攻撃フェイズ決定自体が出ず、相手のターン開始ドローが先に混ざる。手札枚数の照合は、場に踏み台クリーチャーを置いて自分の攻撃決定で止めて行うこと。
+
+プロト:
+- T1519 ファイナル・アンサー型: dm33-015 と同形。
+
+テスト（tests/test_vocab_pilot599.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 相手が選ばれたカードを捨てる→その1枚だけが墓地に落ち残りは手札に残る／相手が捨てない→残りの手札がすべて墓地に落ち選ばれたカードは手札に残る。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot599_cards.py。
+
+### 再変換ラウンド633（第599弾）: opponent_choice_discard 1件
+
+新規登録1件:
+- dm33-015《ファイナル・アンサー》: 上記の形。提出形＝登録形（変換なし）。
+
+reopen は opponent_choice_discard で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,656→10,657 / rejects 1,642→1,641。
+センサス（rejects 1,641件）: pure 1,495件・834家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot599.py 3 passed / tests/test_vocab_pilot599_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット600 / ラウンド634 / プロト T1520。次の PR まで新規あと6件（converted 10,663 で作成）。
