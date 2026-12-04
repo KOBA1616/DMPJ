@@ -490692,3 +490692,64 @@ cards:
     - dmex15-a008
     - dmr20-l02
     - dmrp10-g01
+- id: dmr04-007
+  name: ミセス・アクア
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - リキッド・ピープル
+  - ハンター
+  mana: 1
+  text: このクリーチャーが攻撃する時、自分の山札の上から３枚を見る。それがすべて同じコストであれば、すべてのプレイヤーに見せてから自分の手札に加えてもよい。同じコストでなければ、好きな順序で山札の上に戻す。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        cmp:
+        - distinct_cost_count:
+            ref: pile
+        - ==
+        - 1
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            ref: pile
+            count: all
+          as: shown
+          reveal: true
+        - op: move
+          select:
+            ref: shown
+            count: all
+          to: hand
+          reason: return
+      else:
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        position: top
+        order: choose
+        reason: return
+  source:
+    official: dmr04-007
+    review: pending

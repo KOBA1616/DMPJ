@@ -11625,3 +11625,35 @@ converted 10,659→10,660 / rejects 1,639→1,638。
 センサス（rejects 1,638件）: pure 1,492件・831家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot602.py 5 passed / tests/test_vocab_pilot602_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット603 / ラウンド637 / プロト T1523。次の PR まで新規あと3件（converted 10,663 で作成）。
+
+## 第603弾: same_cost_condition（見た3枚がすべて同じコストかどうかで分岐する、pure 1件）
+
+対象: dmr04-007《ミセス・アクア》（水/コスト3/パワー3000/リキッド・ピープル/ハンター。同名別刷りなし）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「束縛した3枚のコスト種類数が1かどうか」の条件で、部品はすべて確立済み:
+- 「すべて同じコスト」は distinct_cost_count 式（第145弾）で `{cmp: [{distinct_cost_count: {ref: pile}}, "==", 1]}`。束縛した束への ref 指定は第587〜589弾の cost_of 式と同じ作法。
+- 「自分の山札の上から３枚を見る」は `choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile}`。
+- 「すべてのプレイヤーに見せてから自分の手札に加えてもよい」は may の body で `choose {select: {ref: pile, count: all}, as: shown, reveal: true}`（reveal は choose op の引数で、束縛したカードを全プレイヤーに公開する。select のキーではない）→ `move {select: {ref: shown, count: all}, to: hand, reason: return}`。
+- 「同じコストでなければ、好きな順序で山札の上に戻す」は `move {select: {ref: pile, count: all}, to: deck, position: top, order: choose, reason: return}`（order: choose は異なる defn が2種以上の時だけ順序の諮問 order_cards が出る）。
+- may を拒否した場合は pile が移動せず山札の上に残る（look の束は移動しなければ元の位置に戻るエンジンの作法で検証済み）。
+- 検証で判明: scenario の deck 指定は実際の山札に逆順に積まれる（指定リストの末尾が一番上）。攻撃誘発の may の諮問は kind: yes_no で来る。
+
+プロト:
+- T1523 ミセス・アクア型: dmr04-007 と同形。
+
+テスト（tests/test_vocab_pilot603.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 上3枚がすべて同じコストなら見せて手札に加える諮問が出て yes で3枚が手札に加わる／may 拒否では手札に加わらず3枚は山札の上に残る／コストがすべて異なれば順序の諮問が出て3枚は山札の上に戻る。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot603_cards.py。
+
+### 再変換ラウンド637（第603弾）: same_cost_condition 1件
+
+新規登録1件:
+- dmr04-007《ミセス・アクア》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は same_cost_condition で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,660→10,661 / rejects 1,638→1,637。
+センサス（rejects 1,637件）: pure 1,491件・830家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot603.py 4 passed / tests/test_vocab_pilot603_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット604 / ラウンド638 / プロト T1524。次の PR まで新規あと2件（converted 10,663 で作成）。
