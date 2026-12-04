@@ -10974,3 +10974,34 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド614: graveyard_summon_permission（第580弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: promoy15-078 終断デルタ ドルハカバ。提出形は tests/test_vocab_pilot580_cards.py の FORM（partial の骨格＋static 1件＋keyword speed_attacker。partial の text は断片のため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round614.yaml に保存し、reopen〔graveyard_summon_permission〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,637 → 10,638**（`^-` 行数で実測）/ rejects **1,661 → 1,660**（除去された行は対象1行のみ）。**graveyard_summon_permission は解消**。センサス（rejects 1,660件）: pure 1,514件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第580弾 3 passed、cards 側は第580弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット581 / ラウンド615 / プロト T1501。次の PR 閾値（converted 10,663件）まで残り25件。
+
+## 第581弾: hand_summon_condition（相手のターンの終わりに、そのターン相手がクリーチャーを３体以上召喚していれば、手札から出してもよい、pure 1件）— 手札ゾーン誘発＋turn_count summon（新規語彙なし）
+
+対象家族: hand_summon_condition（pure 1件）。
+
+- dmrp02-s01 《バレット・ザ・シルバー》: 「相手のターンの終わりに、そのターン相手がクリーチャーを３体以上召喚していれば、このクリーチャーを手札からバトルゾーンに出してもよい」。公式全文は rejects 行の text で確認（partial の text は条項の断片「３体以上召喚していれば」のみ）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 手札ゾーン誘発＋ when {event: turn_end, player: opp} ＋ may [play_free {ref: self}] は第573弾（dm26ex2-mc012）の確立形。
+- 条件「そのターン相手がクリーチャーを３体以上召喚していれば」は履歴式 turn_count {kind: summon, owner: opp} >= 3。kind: summon は reason: summon の出場だけを数える既存の履歴カウンタで、「召喚していれば」の原文と一致する（効果で出した分は数えない）。
+- 出た時／攻撃する時の「自分の山札の上から１枚目を表向きにする。それがジョーカーズ・クリーチャーなら、バトルゾーンに出す。それ以外なら、手札に加える」は choose {zone: deck, from_top: 1, look: true, count: 1} → as 束縛 → op if {exists {ref: t, filter: {types: [creature], race_has: ジョーカーズ}}} の確立形（dm22rp2x-071 ポッピン・マメスレーの登録形。出た時）。出す側は play_free {ref: t, count: all}（dm23bd4-031 紅神龍バルガゲイザーの登録形。攻撃する時）、手札側は move {ref: t, to: hand, reason: draw}。公開は任意でないため may は重ねない。誘発は「出た時または攻撃する時」で2つの trigger に同じ effect を書く。
+- W・ブレイカーは keyword double_breaker。
+- 選定時に dmrp02-s01 と alias promoy17-099 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1501 バレット型（ゼロ・コスト8・パワー8000・ジョーカーズ）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot581.py、5件）:
+
+- parse＋骨格照合（T1501）。
+- 実挙動: 相手が T001 を3体召喚したターン、その終わりに may が提示され、受けると T1501 が手札から出て、CIP で山札の上のジョーカーズ（T068）も出る。
+- 対照2件: 相手の召喚が2体なら提示されず手札に残る。3体召喚されても may を断れば手札に残る。
+- 実挙動: 通常召喚（ゼロマナ T423＋他7マナ）でも CIP が働き、山札の上がジョーカーズでなければ手札に加える。次の自分のターンに攻撃すると攻撃時誘発でもう1枚手札に加える。
+
+結果: **5 passed**。
+
+### 再変換ラウンド615: hand_summon_condition（第581弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp02-s01 バレット・ザ・シルバー。提出形は tests/test_vocab_pilot581_cards.py の FORM（partial の骨格＋手札ゾーン誘発1件＋出た時／攻撃時誘発2件＋keyword double_breaker。partial の text は断片のため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round615.yaml に保存し、reopen〔hand_summon_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（promoy17-099 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,638 → 10,639**（`^-` 行数で実測）/ rejects **1,660 → 1,659**（除去された行は対象1行のみ）。**hand_summon_condition は解消**。センサス（rejects 1,659件）: pure 1,513件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第581弾 5 passed、cards 側は第581弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット582 / ラウンド616 / プロト T1502。次の PR 閾値（converted 10,663件）まで残り24件。

@@ -50317,3 +50317,106 @@ cards:
       - summon_from_graveyard
   text: "マナゾーンに置く時、このカードはタップして置く。スピードアタッカー（このクリーチャーは召喚酔いしない）バトルゾーンに自分のフィールドがあれば、このクリーチャーを自分の墓地から召喚してもよい。"
   source: {official: pilot580, review: synthetic}
+
+- id: T1501
+  name: T1501 バレット型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 8
+  power: 8000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: opp
+    if:
+      cmp:
+      - turn_count:
+          kind: summon
+          owner: opp
+      - '>='
+      - 3
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: if
+      cond:
+        exists:
+          ref: t
+          filter:
+            types:
+            - creature
+            race_has: ジョーカーズ
+      then:
+      - op: play_free
+        select:
+          ref: t
+          count: all
+      else:
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: hand
+        reason: draw
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: if
+      cond:
+        exists:
+          ref: t
+          filter:
+            types:
+            - creature
+            race_has: ジョーカーズ
+      then:
+      - op: play_free
+        select:
+          ref: t
+          count: all
+      else:
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: hand
+        reason: draw
+  text: "相手のターンの終わりに、そのターン相手がクリーチャーを３体以上召喚していれば、このクリーチャーを手札からバトルゾーンに出してもよい。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\nこのクリーチャーがバトルゾーンに出た時または攻撃する時、自分の山札の上から１枚目を表向きにする。それがジョーカーズ・クリーチャーなら、バトルゾーンに出す。それ以外なら、手札に加える。"
+  source: {official: pilot581, review: synthetic}
