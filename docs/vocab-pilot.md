@@ -10826,3 +10826,34 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド609: tap_event_count（第575弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmex09-003 伝説の決闘者。提出形は tests/test_vocab_pilot575_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round609.yaml に保存。reopen〔tap_event_count〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dmex03-017 / promoy16-069 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,633 → 10,634** / rejects **1,666 → 1,665**。**tap_event_count は解消**。テスト: proto 側 第575弾 5 passed、cards 側は第575弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが攻撃の1・2度目のタップでアンタップし3度目では残ること、シンパシーで12マナ召喚できることを確認。本弾はエンジン変更あり（上記 tap_by 基盤。defs/schema の変更は defs.py のみで card.schema.json の再生成なし）。次の番号: パイロット576 / ラウンド610 / プロト T1495。次の PR 閾値（converted 10,663件）まで残り29件。
+
+## 第576弾: untap_trigger（アンタップされた時、山札を下2枚残してすべて引き、S・トリガー付きを好きな数だけ無料で使う、pure 1件）— 既存語彙の組み合わせ（新規語彙なし）
+
+対象家族: untap_trigger（pure 1件）。
+
+- dmr02-s01 《聖霊王ガガ・ラスト・ミステリカ》: 「このクリーチャーがアンタップされた時、自分の山札を一番下の２枚を残してすべて引く。その後、「S・トリガー」付き呪文を好きな枚数コストを支払わずに唱え、「S・トリガー」付きクリーチャーを好きな数コストを支払わずに召喚してもよい。」公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「アンタップされた時」は when {event: untap, subject: self}（登録済み dm24ex3-070 の先例。アンタップは状態が実際に変わったものだけがレコードになるため、タップしていないターン開始では発火しない）。
+- 「一番下の２枚を残してすべて引く」は draw の count に差分式 {sum: [{count: {zone: deck, owner: you}}, {mul: [-1, 2]}]}（第559・564弾の差分式と同型。山札が2枚以下では count が 0 以下になり引かない＝残す2枚を引くことはない）。
+- 「好きな枚数唱える／好きな数召喚してもよい」は呪文・クリーチャーそれぞれ choose {zone: hand, owner: you, filter: {types: [spell／creature], keyword: s_trigger}, count: any} で束縛し play_free {ref, count: all}（dm22ex1-068 の choose＋play_free 形。count: any は 0 枚選択を含むため may は重ねない。候補が無い場合は決定自体が出ず、play_free は空のまま解決する）。
+- 選定時に dmr02-s01 と canon（canon_id = dmr02-s01 自身）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1495 ガガ型（光・進化・コスト9・パワー13000）: 実カードと同形。
+- T1496 盾呪役（光・コスト3・S・トリガー呪文）: 無料詠唱の判別役。効果は相手クリーチャー1体タップ（ドロー効果だと残り山札2枚と合わせてターン開始ドローで山札切れ判定に触れるため、山札に触れない効果にした）。
+
+テスト（tests/test_vocab_pilot576.py、4件）:
+
+- parse＋骨格照合（T1495、T1496 の parse）。
+- 実挙動: ターン1に攻撃してタップ → ターン2のはじめにアンタップして誘発。山札20枚から下2枚を残して18枚引き、T1496 を無料で唱えて相手クリーチャーをタップし、T207 を無料で召喚。ターン開始ドロー後の charge 時点で手札19・山札1。
+- 対照: 攻撃せずタップしなければ誘発せず、手札はターン開始ドローの +1 のみ。
+- choose で 0 枚選べばドローだけが起き、呪文もクリーチャーも手札に残る。
+
+結果: **4 passed**。
+
+### 再変換ラウンド610: untap_trigger（第576弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmr02-s01 聖霊王ガガ・ラスト・ミステリカ。提出形は tests/test_vocab_pilot576_cards.py の FORM（公式データから全面構築）。回答は ~/workspace/DMPJ-work/answers/round610.yaml に保存。reopen〔untap_trigger〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,634 → 10,635** / rejects **1,665 → 1,664**。**untap_trigger は解消**。テスト: proto 側 第576弾 4 passed、cards 側は第576弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードが攻撃でタップ→次のターンのはじめのアンタップで誘発し、18枚ドロー＋S・トリガー呪文の無料詠唱＋S・トリガー付きクリーチャーの無料召喚を確認。エンジン/defs/schema の変更なし。次の番号: パイロット577 / ラウンド611 / プロト T1497。次の PR 閾値（converted 10,663件）まで残り28件。
