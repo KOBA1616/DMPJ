@@ -491472,3 +491472,67 @@ cards:
     aliases:
     - dm33-049
     - dm33-049hc
+- id: dmrp11-040
+  name: トアミ入道
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  neo: true
+  evolve_from:
+    races:
+    - ジョーカーズ
+  text: 'NEO進化：自分のジョーカーズ１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    このクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、次のターン、相手は１度しかクリーチャーで攻撃できない。（Jトルネード：自分の他のジョーカーズを１体、手札に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - ジョーカーズ
+          exclude:
+            ref: self
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: you
+            filter:
+              races:
+              - ジョーカーズ
+            exclude:
+              ref: self
+            count: 1
+          to: hand
+          reason: put
+          as: jtornado
+        - op: if
+          cond:
+            exists:
+              ref: jtornado
+          then:
+          - op: action_limit
+            player: opp
+            attack: 1
+            until: opp_next_turn
+  source:
+    official: dmrp11-040
+    review: pending
+    notes: '第615弾で再変換。Jトルネード節は partial 構築済みで、成功分岐に {op: action_limit, player: opp,
+      attack: 1, until: opp_next_turn}（第254弾の op。dm24rp3-061 の「次の相手のターン中、相手は一度しかクリーチャーで攻撃できない」と同義）を足したもの'

@@ -12023,3 +12023,36 @@ converted 10,671→10,672 / rejects 1,627→1,626。
 センサス（rejects 1,626件）: pure 1,480件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot614.py 6 passed / tests/test_vocab_pilot614_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット615 / ラウンド649 / プロト T1536。
+
+## 第615弾 attack_count_limit_next_turn（pure 1件）
+
+対象: dmrp11-040《トアミ入道》1件（水・NEOクリーチャー・コスト3・パワー2000・ジョーカーズ）。「このクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、次のターン、相手は１度しかクリーチャーで攻撃できない」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。Jトルネード節（攻撃誘発の if exists → may [move {to: hand, reason: put, as: jtornado}]）は partial 構築済みで、未解決は成功分岐の制限節だけ。
+
+### 新規語彙なし（既存 op の action_limit で完結）
+
+- 「次のターン、相手は1度しかクリーチャーで攻撃できない」は {op: action_limit, player: opp, attack: 1, until: opp_next_turn}（第254弾の op）。呪文 dm24rp3-061《♪2×2-4×5+17=1》のテキスト「次の相手のターン中、相手は一度しかクリーチャーで攻撃できない」と同義で登録形もこの op そのもの。誘発内での使用先例は dmrp22-014《チェンジの海幻》（CIP 誘発）。
+- 追加分は may の body 内、move の直後の成功分岐 if {exists: {ref: jtornado}} → [action_limit] の1節だけ（「そうしたら」の接続は第612弾の exists 分岐イディオム）。
+- 過去の見送り記録（センサス時の評価）は「相手プレイヤー全体への modify の当て方（dynamic modify で新規参入を覆えるか）が未検証」という modify 経由の検討だった。action_limit はプレイヤー単位の保留（s.action_limits）として第254弾で実装済みで、攻撃選択肢の生成時に atk_decl カウンタと照合されるため、新規参入も含めて覆える。本弾で前提が解消したため着手した。
+
+### プロト（T1536 トアミ型）
+
+実カードと同形（partial の構築済み節＋成功分岐）。
+
+検証（tests/test_vocab_pilot615.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- Jトルネード成功: 次の相手ターンの攻撃宣言は1回まで（相手の攻撃役2体でも2回目の攻撃選択肢が出ない）、その次の相手ターンでは制限が切れて2回攻撃できる。戻したジョーカーズ（T1531）は手札にある。
+- 対照: Jトルネードを拒否すると制限は付かず、次の相手ターンは2回攻撃できる（ジョーカーズは場に残る）。
+- 対照: 他のジョーカーズがいなければ may 自体が提示されず、制限も付かない。
+- 申し送り: 相手ターンの数えは charge 決定（player 1）の出現回数で取ること。相手の攻撃役にブレイカー持ち（T005）を使うとシールドが尽きて対戦が先に終わるため、攻撃回数の検証にはブレイカーなしの攻撃役（T001）を使うこと。
+
+### 再変換ラウンド649（第615弾）: attack_count_limit_next_turn 1件
+
+新規登録1件:
+- dmrp11-040《トアミ入道》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は attack_count_limit_next_turn で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,672→10,673 / rejects 1,626→1,625。
+センサス（rejects 1,625件）: pure 1,479件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot615.py 4 passed / tests/test_vocab_pilot615_cards.py＋test_data_audit.py 11 passed（別 invocation）。回帰: 第254弾＋第336弾 本体 10 passed。
+次の番号: パイロット616 / ラウンド650 / プロト T1537。

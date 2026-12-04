@@ -52442,3 +52442,55 @@ cards:
   keywords: [blocker]
   text: "ブロッカー（このクリーチャーは、相手の攻撃クリーチャーをブロックしてもよい）踏み台。"
   source: {official: pilot614, review: synthetic}
+- id: T1536
+  name: T1536 トアミ型
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 2000
+  races: [ジョーカーズ]
+  mana: 1
+  neo: true
+  evolve_from:
+    races: [ジョーカーズ]
+  text: "NEO進化：自分のジョーカーズ１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）\nこのクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、次のターン、相手は１度しかクリーチャーで攻撃できない。（Jトルネード：自分の他のジョーカーズを１体、手札に戻す）"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            races: [ジョーカーズ]
+          exclude:
+            ref: self
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: you
+            filter:
+              races: [ジョーカーズ]
+            exclude:
+              ref: self
+            count: 1
+          to: hand
+          reason: put
+          as: jtornado
+        - op: if
+          cond:
+            exists:
+              ref: jtornado
+          then:
+          - op: action_limit
+            player: opp
+            attack: 1
+            until: opp_next_turn
+  source: {official: pilot615, review: synthetic}
