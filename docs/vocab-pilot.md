@@ -10252,3 +10252,37 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド591: reveal_count_draw（第557弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm29-010 氷牙バブル・ヘルマー公。回答は ~/workspace/DMPJ-work/answers/round591.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は1つで重複なし。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,615 → 10,616** / rejects **1,684 → 1,683**。**reveal_count_draw は解消**。テスト: proto 側 第557弾 4 passed、cards 側は第557弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードが手札の呪文2枚を見せて自他ともに2枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット558 / ラウンド592 / プロト T1468。次の PR 閾値（converted 10,663件）まで残り47件。
+
+## 第558弾: discard_equal_to_drawn_count（引いた枚数と同じ数を相手が選んで捨てる）
+
+対象家族: discard_equal_to_drawn_count（pure 1件）。
+
+- dm24-021 《外道神カイカイ》: 「このクリーチャーがリンクしていて、自分がカードを引いた時、引いた枚数と同じ数の手札を相手は選んで捨てる。」（partial は G・リンクと相手詠唱時ドローまで登録済みで、この条項だけ unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「自分がカードを引いた時」は誘発 when {event: draw, player: you}（dmr22-008 マルヴァーツの「相手がカードを引いた時」when {event: draw, player: opp} と対の確立形）。
+- ドローは1枚ずつイベント化される（op draw は1枚ごとに ev_task を積む）ため、引いた枚数ぶん誘発が積まれ、各解決で相手が1枚捨てれば合計が「引いた枚数と同じ数」に一致する。ターン開始のドローでも同様に誘発する（原文どおり）。
+- 「リンクしていて」は if {cmp: [link_count: self, >=, 2]}（第550弾・dmc58-001 の確立形。リンクしていなければ link_count は1）。
+- 「相手は選んで捨てる」は discard {select: {zone: hand, owner: opp, chooser: opp, count: 1}}（keyword_patterns の opp_self_discard と同形）。相手の手札が無い時は選択が空で何も起きない。
+- 選定時に dm24-021 と alias dm24-021cc を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1468 カイカイ型（闇・コスト5・パワー4000、右G・リンク）: 実カードと同形（相手詠唱時ドロー誘発＋リンク時ドロー誘発）。
+- T1469 キキ型（闇・コスト4、左G・リンク、能力なし）: リンク相手役。
+- T1470 試験用ドロー呪文（闇・コスト2）: カードを2枚引く。
+
+テスト（tests/test_vocab_pilot558.py、3件）:
+
+- parse＋骨格照合（T1468／T1469／T1470）。
+- リンク中にドロー呪文で2枚引くと、相手の捨て札決定が2回あり、相手の手札が4→2・墓地に2枚行く。
+- 対照: リンクしていなければ、引いても相手は捨てない。
+
+結果: **3 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: ゴッド召喚時の pay_mana はタップするマナの組み合わせが選択肢になる。後続の支払い（文明指定あり）まで見越す場合は、支払い回数で分岐して「必要な文明のマナを残す組み合わせ」を選ぶこと（テスト内 _run の payments 分岐）。
+
+### 再変換ラウンド592: discard_equal_to_drawn_count（第558弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24-021 外道神カイカイ。回答は ~/workspace/DMPJ-work/answers/round592.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は2つで重複なし。alias dm24-021cc は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,616 → 10,617** / rejects **1,683 → 1,682**。**discard_equal_to_drawn_count は解消**。テスト: proto 側 第558弾 3 passed、cards 側は第558弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第550・557弾 proto）9 passed。cards 実挙動では、実カードが T1469 キキ型とリンクした状態でドロー呪文により2枚引くと、相手が2枚選んで捨てることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット559 / ラウンド593 / プロト T1471。次の PR 閾値（converted 10,663件）まで残り46件。

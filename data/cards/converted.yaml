@@ -487712,3 +487712,55 @@ cards:
     notes: '第557弾。reveal_count_draw は choose {zone: hand, filter: {types: [spell]},
       count: any, reveal: true} の as 束縛＋式 {var: shown} のドローで表した（dm05-032 の確立形）。「各プレイヤーは引いてもよい」は自分の
       may と相手の opp_may（第29弾）を並べた。partial は能力ゼロ・text 後半のみだったため公式全文で補った。'
+- id: dm24-021
+  name: 外道神カイカイ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 4000
+  races:
+  - ゴッド
+  mana: 1
+  keywords:
+  - right_g_link
+  text: '相手が呪文を唱えた時、カードを１枚引いてもよい。
+
+    G・リンク《邪道神キキ》の右横(バトルゾーンに自分の指定ゴッドがあれば、このカードをリンクしてもよい。リンクしたゴッドは、各ゴッドの特性(パワーや能力)を持つ１体のクリーチャーとなる。バトルゾーンを離れる時は、どちらか１枚を選ぶ)
+
+    このクリーチャーがリンクしていて、自分がカードを引いた時、引いた枚数と同じ数の手札を相手は選んで捨てる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: draw
+      player: you
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 1
+  source:
+    official: dm24-021
+    review: pending
+    aliases:
+    - dm24-021cc
+    notes: '第558弾。discard_equal_to_drawn_count は when {event: draw, player: you} の誘発で表した（ドローは1枚ずつイベント化されるため、引いた枚数ぶん誘発が積まれ、各解決で相手が1枚選んで捨てれば合計が一致する。dmr22-008
+      の player: opp と対の形）。「リンクしていて」は link_count>=2 の if（第550弾の確立形）、捨て札は chooser: opp
+      の discard（opp_self_discard と同形）。'
