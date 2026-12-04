@@ -11035,3 +11035,63 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド616: largest_power_condition（第582弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmr08-018 ビッグ・パン・ダディ。提出形は tests/test_vocab_pilot582_cards.py の FORM（partial の骨格＋turn_start 誘発1件＋keyword double_breaker。text は submit の merge で partial の原文〔W・ブレイカーの注記は半角括弧・「２枚」〕が正として残ったため、登録形の text はそちらに合わせた）。回答は ~/workspace/DMPJ-work/answers/round616.yaml に保存し、reopen〔largest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールド（text を除く）で照合済み（abilities 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,639 → 10,640**（`^-` 行数で実測）/ rejects **1,659 → 1,658**（除去された行は対象1行のみ）。**largest_power_condition は解消**。センサス（rejects 1,658件）: pure 1,512件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第582弾 4 passed、cards 側は第582弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット583 / ラウンド617 / プロト T1503。次の PR 閾値（converted 10,663件）まで残り23件。
+
+## 第583弾: highest_power_condition（自分のターンの終わりに、自分のクリーチャーのパワーが一番大きければ、pure 1件）— 第582弾の max_power 条件＋hyper＋turn_end 誘発（新規語彙なし）
+
+対象家族: highest_power_condition（pure 1件）。
+
+- dm26rp1-021 《武神のF オルメガス》: ハイパー面の「自分のターンの終わりに、自分のクリーチャーのパワーが一番大きければ、カードを２枚引く」。公式全文は rejects 行の faces で確認。partial にはハイパー静的3件（power +8000／T・ブレイカー付与／ブロック制限）と出場時 modify が構築済みで、不足はこの誘発のみ。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「自分のクリーチャーのパワーが一番大きければ」は第582弾の確立形そのもの: (1) max_power {zone: bz, owner: you} > max_power {zone: bz, owner: opp}、(2) count {zone: bz, owner: any, filter: {power_ge: {max_power: 自分の最大}}} == 1（同点排除）。
+- ハイパー面限定は条件 {hyper: true} を all で結ぶ（第559弾の確立形）。解放はキーワード z_rush（partial 記載済み。シールドが離れた時点で場の Zラッシュ持ち全員の hyper 旗が立つ＝events.py の常在処理で、def の hyper フィールドは要らない）。
+- 「自分のターンの終わりに」は trigger {when: {event: turn_end, player: you}}（第573・607弾の player 指定の確立形）。効果は op draw {count: 2}（任意でないため may は重ねない）。
+- 選定時に dm26rp1-021 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（alias なし・canon_id は対象自身）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1503 オルメガス型（自然・コスト4・パワー4000・ゴッド/超化獣）: 実カードと同形（partial の骨格＋本弾の誘発）。
+
+テスト（tests/test_vocab_pilot583.py、5件）:
+
+- parse＋骨格照合（T1503）。
+- 実挙動: 自分の T1503＋T001、相手 T068（5000）の局面で、T1503 が相手プレイヤーを攻撃してシールドをブレイク → Zラッシュでハイパー解放（12000）→ 自分のターンの終わりに2枚引く。
+- 対照3件: 攻撃しない（ハイパー未解放。4000で最大でも引かない）／T1503 が2体（ブレイクで両方解放され 12000 同点 → 引かない）／相手に T142（13000）がいる（解放しても最大でない → 引かない）。
+
+
+結果: **5 passed**。
+
+### 再変換ラウンド617: highest_power_condition（第583弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26rp1-021 武神のF オルメガス。提出形は tests/test_vocab_pilot583_cards.py の FORM（partial の骨格＋turn_end 誘発1件。text は submit の merge で partial の原文が正として残り、登録形では改行が単一 \n に正規化された）。回答は ~/workspace/DMPJ-work/answers/round617.yaml に保存し、reopen〔highest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 5件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,640 → 10,641**（`^-` 行数で実測）/ rejects **1,658 → 1,657**（除去された行は対象1行のみ）。**highest_power_condition は解消**。センサス（rejects 1,657件）: pure 1,511件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第583弾 5 passed、cards 側は第583弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。付記: proto T1503 の text に独立行「T・ブレイカー」を置くと data_audit の kw_line_missing（proto も監査対象）に触れたため注記つきの1行に直した（実カードの登録形 text は partial 原文で独立行なし）。エンジン/defs/schema の変更なし。次の番号: パイロット584 / ラウンド618 / プロト T1504。次の PR 閾値（converted 10,663件）まで残り22件。
+
+## 第584弾: own_creature_highest_power_condition（各ターンの終わりに、すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ、pure 1件）— 第582弾の max_power 条件＋flip_down（新規語彙なし）
+
+対象家族: own_creature_highest_power_condition（pure 1件）。
+
+- dm23ex3-049 《聖域の終斗 ベルセルク》: 「各ターンの終わりに、すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ、自分のマナゾーンのカードを１枚、裏向きにしてもよい」。公式全文は rejects 行の text／partial で確認。partial には攻撃制限の静的（裏向きマナ2枚未満では攻撃できない）が構築済みで、不足はこの誘発のみ。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ」は第582弾の確立形（max_power の大小比較＋同点排除の count == 1）。
+- 「各ターンの終わりに」は when {event: turn_end}（player を付けない形。第574弾 dm23ex3-040 の登録形）。
+- 「マナゾーンのカードを１枚、裏向きにしてもよい」は may [flip_down {select: {zone: mana, owner: you, count: 1}}]（第574弾の登録形と同形）。
+- 選定時に dm23ex3-049 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（alias なし・canon_id は対象自身）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1504 ベルセルク型（自然・コスト3・パワー8000・オラクル・セレス/ガイア・コマンド）: 実カードと同形（partial の骨格＋本弾の誘発）。
+
+テスト（tests/test_vocab_pilot584.py、6件）:
+
+- parse＋骨格照合（T1504）。
+- 実挙動: 自分の T1504（8000）、相手 T068（5000）の局面で、自分のターンの終わりに諮問され、yes でマナ1枚が裏向きになる。相手のターンの終わりにも諮問される（各ターン）。
+- 対照3件: may を断れば裏向きにならない／T1504 が2体（8000 同点）では諮問自体が出ない／相手に T142（13000）がいても諮問は出ない。
+
+
+結果: **6 passed**。
+
+### 再変換ラウンド618: own_creature_highest_power_condition（第584弾）— 結果
+
+（ラウンド実施後に追記）

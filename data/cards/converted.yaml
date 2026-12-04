@@ -489263,3 +489263,101 @@ cards:
   source:
     official: dmr08-018
     review: pending
+- id: dm26rp1-021
+  name: 武神のF オルメガス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  text: 'マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    このクリーチャーは、このクリーチャーよりパワーが小さいクリーチャーにブロックされない。
+
+    Zラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）'
+  power: 4000
+  races:
+  - ゴッド
+  - 超化獣
+  keywords:
+  - z_rush
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 8000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - triple_breaker
+    if:
+      hyper: true
+  - kind: static
+    affects: self
+    if:
+      hyper: true
+    mod:
+      deny:
+      - action: be_blocked
+        other:
+          power_le:
+            sum:
+            - power_of: self
+            - -1
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - hyper: true
+      - cmp:
+        - &id331
+          max_power:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - max_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      - cmp:
+        - count:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_ge: *id331
+        - ==
+        - 1
+    effect:
+    - op: draw
+      count: 2
+  source:
+    official: dm26rp1-021
+    review: pending

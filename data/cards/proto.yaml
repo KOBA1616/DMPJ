@@ -50496,3 +50496,177 @@ cards:
         reason: put
   text: "自分のターンのはじめに、バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、自分の山札の上から２枚を見て、そのうちの１枚を自分の手札に加え、もう１枚をマナゾーンに置いてもよい。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
   source: {official: pilot582, review: synthetic}
+- id: T1503
+  name: T1503 オルメガス型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ゴッド
+  - 超化獣
+  mana: 1
+  keywords:
+  - z_rush
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 8000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - triple_breaker
+    if:
+      hyper: true
+  - kind: static
+    affects: self
+    if:
+      hyper: true
+    mod:
+      deny:
+      - action: be_blocked
+        other:
+          power_le:
+            sum:
+            - power_of: self
+            - -1
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - hyper: true
+      - cmp:
+        - max_power:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - max_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      - cmp:
+        - count:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_ge:
+                max_power:
+                  zone: bz
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+        - ==
+        - 1
+    effect:
+    - op: draw
+      count: 2
+  text: "マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）\nこのクリーチャーは、このクリーチャーよりパワーが小さいクリーチャーにブロックされない。\nZラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）\nT・ブレイカー（このクリーチャーはシールドを３つブレイクする）\n自分のターンの終わりに、自分のクリーチャーのパワーが一番大きければ、カードを２枚引く。"
+  source: {official: pilot583, review: synthetic}
+- id: T1504
+  name: T1504 ベルセルク型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 8000
+  races:
+  - オラクル・セレス
+  - ガイア・コマンド
+  mana: 1
+  keywords:
+  - guardman
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      not:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              face_down: true
+        - '>='
+        - 2
+    mod:
+      deny:
+      - attack_creature
+      - attack_player
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      all:
+      - cmp:
+        - max_power:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - max_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      - cmp:
+        - count:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_ge:
+                max_power:
+                  zone: bz
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+        - ==
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  text: "ガードマン（このクリーチャーをタップして、相手クリーチャーの攻撃先を、自分の他のクリーチャーからこのクリーチャーに変更してもよい）\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）\n自分のマナゾーンに裏向きのカードが２枚以上なければ、このクリーチャーは攻撃できない。\n各ターンの終わりに、すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ、自分のマナゾーンのカードを１枚、裏向きにしてもよい。（マナゾーンにある裏向きのカードは、マナの数字が１の無色カードとして扱う。その持ち主はそれをいつでも見てもよい）"
+  source: {official: pilot584, review: synthetic}
