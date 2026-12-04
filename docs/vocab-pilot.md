@@ -11858,3 +11858,34 @@ converted 10,666→10,667 / rejects 1,632→1,631。
 センサス（rejects 1,631件）: pure 1,485件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot609.py 5 passed / tests/test_vocab_pilot609_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット610 / ラウンド644 / プロト T1530。
+
+## 第610弾 eternal_omega（pure 1件）
+
+対象: dmx15-s01《聖忌祭 レイヴ・ディアボロス》1件（ゼロ・進化クリーチャー・コスト10・パワー23000、種族 オラクリオン/ワールド・コマンド）。「進化：自分のオラクリオン1体」「攻撃する時、相手の各文明のクリーチャーを1体ずつ破壊する」「Q・ブレイカー」「エターナル・Ω」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。
+
+### 新規語彙なし（gap ラベルは stale）
+
+- エターナル・Ωは既存キーワード `eternal_omega`（keywords.yaml。バトルゾーンを離れる時、かわりに手札に戻す強制置換。登録先例あり）。partial の「表す語彙が無い」は誤りで、keywords に2件（quad_breaker / eternal_omega）を書くだけで足りた。登録形の keywords 順序は submit の正規化で [eternal_omega, quad_breaker]。
+- 進化は partial 既存の `evolve_from {races: [オラクリオン]}` を引き継ぎ。
+- 「各文明1体ずつ破壊」は dmex01-042 の登録形: attack 誘発に civs フィルタ（light / water / darkness / fire / nature）の destroy を5つ並べる。
+
+### プロト（T1530 ディアボロス型）
+
+実カードと同形。
+
+検証（tests/test_vocab_pilot610.py、3 passed）:
+- parse＋スケルトン照合（提出形）。
+- 攻撃誘発で各文明1体ずつ破壊（光は2体いても1体だけ。候補1枚の破壊選択は決定が出ず自動決定）、Q・ブレイカーでシールド 5→1。
+- 破壊呪文 T710 で破壊される時、エターナル・Ωで墓地でなく手札に戻る。なお破壊対象が単一候補のため選択決定は出ず、離脱後は攻撃役がいないため攻撃決定も出ない（停止は相手の charge 決定で取った）。
+
+### 再変換ラウンド644（第610弾）: eternal_omega 1件
+
+新規登録1件:
+- dmx15-s01《聖忌祭 レイヴ・ディアボロス》: 上記の形。能力は提出形＝登録形で照合済み（keywords の順序のみ submit が正規化）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は eternal_omega で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,667→10,668 / rejects 1,631→1,630。
+センサス（rejects 1,630件）: pure 1,484件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot610.py 3 passed / tests/test_vocab_pilot610_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット611 / ラウンド645 / プロト T1531。

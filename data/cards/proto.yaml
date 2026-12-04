@@ -52160,3 +52160,62 @@ cards:
                 ref: self
             - -1
   source: {official: pilot609, review: synthetic}
+- id: T1530
+  name: T1530 ディアボロス型
+  types: [creature, evolution]
+  civs: [zero]
+  cost: 10
+  power: 23000
+  races: [オラクリオン, ワールド・コマンド]
+  mana: 1
+  evolve_from:
+    races: [オラクリオン]
+  keywords: [quad_breaker, eternal_omega]
+  text: "進化-自分のオラクリオン１体の上に置く。このクリーチャーが攻撃する時、相手の光のクリーチャー、水のクリーチャー、闇のクリーチャー、火のクリーチャー、自然のクリーチャーを１体ずつ破壊する。Q・ブレイカー（このクリーチャーはシールドを４枚ブレイクする）エターナル・Ω（このクリーチャーがバトルゾーンを離れる時、かわりに手札に戻す）"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          civs: [light]
+        count: 1
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          civs: [water]
+        count: 1
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          civs: [darkness]
+        count: 1
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          civs: [fire]
+        count: 1
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          civs: [nature]
+        count: 1
+  source: {official: pilot610, review: synthetic}
