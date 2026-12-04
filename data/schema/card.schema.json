@@ -4539,6 +4539,9 @@
     "battle": {
      "type": "boolean"
     },
+    "attacking": {
+     "type": "boolean"
+    },
     "vivid": {},
     "emblem": {
      "type": "boolean"

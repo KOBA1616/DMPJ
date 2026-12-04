@@ -2415,7 +2415,8 @@ impl Engine {
         for r in [x, y] {
             if !by_power.contains(&r) {
                 let c = self.s.cards[r[0].as_i64().unwrap() as usize].controller;
-                evs.push(json!({"ev": "battle_win", "subject": r, "opponent": if r == x { y } else { x }, "controller": c}));
+                // 第626弾（Python combat.py と同じ）: 勝者が攻撃側かどうかを attacking に載せる
+                evs.push(json!({"ev": "battle_win", "subject": r, "opponent": if r == x { y } else { x }, "controller": c, "attacking": r == x}));
             }
         }
         // 「バトルに負けた時」（Python #463）: 破壊の移動より前に拾い、同じ窓の終わりに解決する

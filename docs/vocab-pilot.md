@@ -12516,3 +12516,42 @@ converted 10,683→10,684 / rejects 1,613→1,612。
 tests/test_vocab_pilot625_cards.py 3 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット626 / ラウンド660 / プロト T1551。
+
+### 再変換ラウンド660（第626弾）: battle_win_while_attacking 1件
+
+エンジン変更（パイロットと同セット）:
+- combat.py _battle: battle_win レコードに "attacking": r == x を追加
+  （x が攻撃側。battle_lose には付けない）。
+- events.py _match_when: when の attacking: bool を rec["attacking"]
+  と照合（battle / blocked と同型）。
+- defs.py Checker.when: attacking は bool のみ。
+- schema.py の when に attacking: boolean を追加し、
+  card.schema.json を再生成（差分3行）。
+- Rust はレコード発行のみ同期（rust/dmcore/src/engine.rs の
+  battle_win 生成に "attacking": r == x を追加。ビルドなし）。
+  Rust の when_match は blocked / battle / turn_draw 等の真偽フラグを
+  従来から照合しないため attacking も同じ扱い。Python が正系。
+
+新規登録1件:
+- dmx06-s01《ガイアール・アバレ・カイザー》: when {event: battle_win,
+  subject: {owner: you, filter: {races: [ハンター]}}, attacking: true}＋
+  untap {select: {ref: self}}（第614弾型）＋move {select: {zone: shield,
+  owner: opp, count: 1}, to: hand, reason: return}（dmex13-073 の登録先例）。
+  partial の text は公式全文そのものだった。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+submit は1回で成功（警告なし。answers の notes の `{...}` は plain scalar
+を壊すため引用符付きに書き直してから提出）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,684→10,685 / rejects 1,612→1,611。
+センサス（rejects 1,611件）: pure 1,465件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot626.py 5 passed /
+tests/test_vocab_pilot626_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。回帰: test_engine / test_engine_api /
+test_engine_view / test_battle_lose / test_file_schemas /
+test_rust_schema_sync 全通過。
+テスト上の教訓2点: (1) 攻撃対象になるのはタップしたクリーチャーだけ
+（この流れでは main 決定が出ないため、相手ターンの charge 決定で
+タップを仕込む）。(2) 停止時点でターン開始ドロー／アンタップが済んで
+いることがあるため、手札・タップ状態の期待値はそれを見込むこと。
+次の番号: パイロット627 / ラウンド661 / プロト T1552。

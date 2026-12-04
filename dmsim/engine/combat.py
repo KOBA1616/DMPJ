@@ -294,7 +294,9 @@ class CombatMixin:
         # 破壊の移動より前に置き、負けて破壊されるクリーチャー自身の能力も誘発する（場にいる間に起きた出来事として拾う）
         lose_evs = [{"ev": "battle_lose", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller} for r in losers_by_power]
         evs = [{"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": True} for r in losers]
-        evs += [{"ev": "battle_win", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller} for r in winners]
+        # 第626弾: 勝者が攻撃側かどうかを attacking に載せる（x が攻撃側）。
+        # when: {event: battle_win, attacking: true} で「攻撃してバトルに勝った時」を絞れる。
+        evs += [{"ev": "battle_win", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller, "attacking": r == x} for r in winners]
         # 負けの誘発は破壊の前（場にいる間）に拾い、解決は同じ窓の終わり＝破壊の後（603.3: 誘発は次に解決できる時まで待機）
         out = self._window(*([self.ev_task(lose_evs)] if lose_evs else []), self.ev_task(evs))
         if slay:   # 701.13d バトルの後に誘発する「スレイヤー」

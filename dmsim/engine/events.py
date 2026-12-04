@@ -1116,6 +1116,8 @@ class EventMixin:
             return False
         if "battle" in when and bool(rec.get("battle")) != when["battle"]:   # バトルで負けて破壊された移動か（combat の敗者 move レコードのみが持つ。「バトル中に破壊された時」用。第332弾）
             return False
+        if "attacking" in when and bool(rec.get("attacking")) != when["attacking"]:   # 勝者が攻撃側か（battle_win レコードのみが持つ。「攻撃してバトルに勝った時」用。第626弾）
+            return False
         if "turn_draw" in when and bool(rec.get("turn_draw")) != when["turn_draw"]:   # ターンのはじめのドローそのものか（draw レコードのみが持つ。第219弾）
             return False
         if "face_up" in when and bool(rec.get("face_up")) != when["face_up"]:   # 表向きで置かれたか（ギャラクシールド）

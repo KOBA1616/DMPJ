@@ -52883,3 +52883,34 @@ cards:
         power_le: 4000
       count: 1
   source: {official: pilot625, review: synthetic}
+- id: T1551
+  name: T1551 カイザー型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 7000
+  races: [レッド・コマンド・ドラゴン, ハンター]
+  mana: 1
+  text: "自分のハンターが攻撃してバトルに勝った時、このクリーチャーをアンタップし、相手のシールドをひとつ選ぶ。相手はそのシールドを自身の手札に加える。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          races: [ハンター]
+      attacking: true
+    effect:
+    - op: untap
+      select:
+        ref: self
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      to: hand
+      reason: return
+  keywords: [double_breaker]
+  source: {official: pilot626, review: synthetic}

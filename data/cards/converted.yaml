@@ -492139,3 +492139,47 @@ cards:
     notes: '手札ゾーン誘発 zone: hand＋attack 誘発の火フィルタ（第515弾型）。「そのターンはじめての攻撃でなければ」は turn_count
       {kind: attack} > 1（現在の攻撃を含む数え。第589弾）。無料で唱えるのは may [play_free {ref: self}]。本体の破壊は
       dm22-051 と同文'
+- id: dmx06-s01
+  name: ガイアール・アバレ・カイザー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ハンター
+  mana: 1
+  text: '自分のハンターが攻撃してバトルに勝った時、このクリーチャーをアンタップし、相手のシールドをひとつ選ぶ。相手はそのシールドを自身の手札に加える。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          races:
+          - ハンター
+      attacking: true
+    effect:
+    - op: untap
+      select:
+        ref: self
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      to: hand
+      reason: return
+  keywords:
+  - double_breaker
+  source:
+    official: dmx06-s01
+    review: pending
+    notes: 'battle_win に attacking フラグを新設（第626弾）。勝者が攻撃側の時のみ誘発。untap は select ref:
+      self（第614弾型）、シールド→手札は move select zone: shield owner: opp count: 1 to: hand
+      reason: return（dmex13-073 の登録先例）'
