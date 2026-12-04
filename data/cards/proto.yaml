@@ -50173,3 +50173,65 @@ cards:
       reason: put
   text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーが相手プレイヤーを攻撃する時、攻撃の後、破壊する。"
   source: {official: pilot577, review: synthetic}
+- id: T1498
+  name: T1498 デストルツィオーネ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 10
+  power: 17000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: draw
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - ==
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: self
+        as: shown
+        reveal: true
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: h
+    - op: move
+      select:
+        ref: h
+        count: all
+      to: graveyard
+      reason: discard
+  text: "このカードを引いた時、このカード以外に自分の手札が１枚もなければ、表向きにしてもよい。そうしたら、相手のクリーチャーを１体破壊する。\nこのクリーチャーが出た時、相手は自身の手札をすべて捨てる。\nT・ブレイカー"
+  source: {official: pilot578, review: synthetic}

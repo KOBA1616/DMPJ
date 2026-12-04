@@ -10881,3 +10881,34 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド611: destroy_self_after_attacking_player（第577弾）— 結果（stale クリーンアップ1件・家族解消）
 
 stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライム。新規登録は行わない（対象は正本 dmsd16-013 の同名別刷りで、正本が登録済み・source.aliases に dm02-046 を含むことを実測。submit は alias カバーを検出しないため submit せず、reopen〔destroy_self_after_attacking_player〕で rejects 行を除去。出力は対象1件ちょうど＝巻き込みなし）。alias 畳み込み0件・差し戻し0件・新規登録0件。照合: converted **10,635 → 10,635**（不変）/ rejects **1,664 → 1,663**。**destroy_self_after_attacking_player は解消**（家族の唯一の行が正本カバー済みだった）。センサス（rejects 1,663件）: pure 1,517件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第577弾 3 passed、cards 側は第577弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards では正本の登録形・dm02-046 のカバレッジ（canon_id・aliases・独立エントリと rejects 行の不在）・実カードの挙動（プレイヤー攻撃後に墓地へ）を固定。エンジン/defs/schema の変更なし。次の番号: パイロット578 / ラウンド612 / プロト T1498。次の PR 閾値（converted 10,663件）まで残り28件。
+
+## 第578弾: trigger_when_drawn（引いた時、手札がこのカードだけなら表向きにして相手クリーチャーを破壊、pure 1件）— 既存語彙の組み合わせ（新規語彙なし）
+
+対象家族: trigger_when_drawn（pure 1件）。
+
+- dm22rp2x-tr4 《知識の破壊者デストルツィオーネ》: 「このカードを引いた時、このカード以外に自分の手札が１枚もなければ、表向きにしてもよい。そうしたら、相手のクリーチャーを１体破壊する。」＋ CIP「相手は自身の手札をすべて捨てる」。公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 引いたカード自身の誘発は zone: hand の trigger {when: {event: draw, subject: self}}。draw の実行レコードは引いたカードを subject に持つ（events の drec 生成）ため、subject: self で本カードのドローだけに一致する。手札ゾーン誘発は第573弾の確立形。
+- 「このカード以外に手札が１枚もない」は解決時の if {cmp: [{count: {zone: hand, owner: you}}, ==, 1]}（引いたカード自身を含む数え。複数枚ドローの場合は各ドローが1枚ずつレコード化され、その時点の手札で判定される）。
+- 「表向きにしてもよい。そうしたら〜破壊する」は may の中に choose {select: {ref: self}, reveal: true}（choose の reveal は束縛したカードを全プレイヤーに公開する。バンドC1 U39）と destroy を入れる形。公開自体は公開集合への記録のみで、効果の本体は破壊。
+- CIP は choose {zone: hand, owner: opp, count: all} → move reason: discard（dm23rp4x-tr01 の確立形）。
+- 選定時に dm22rp2x-tr4 と alias（dm22rp2-tr4 / dmx19-s22 / promoy12-047）・canon（canon_id = dm22rp2x-tr4 自身）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1498 デストルツィオーネ型（闇・コスト10・パワー17000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot578.py、4件）:
+
+- parse＋骨格照合（T1498）。
+- 実挙動（引いた時）: 山札をすべて T1498（filler）にし、手札0枚からターン2のドローで引くと誘発し、相手のクリーチャーを破壊する。相手は手札1枚持ちで自分のドロー誘発は出ない配置。
+- 対照: 手札に他のカードがある状態で引くと、手札が2枚になるため誘発しない。
+- 実挙動（CIP）: 召喚すると相手は手札をすべて捨てる（相手の手札に残るのは相手のターン開始ドローの1枚だけ）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド612: trigger_when_drawn（第578弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22rp2x-tr4 知識の破壊者デストルツィオーネ。提出形は tests/test_vocab_pilot578_cards.py の FORM（公式データから全面構築）。回答は ~/workspace/DMPJ-work/answers/round612.yaml に保存。reopen〔trigger_when_drawn〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm22rp2-tr4 / dmx19-s22 / promoy12-047 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,635 → 10,636** / rejects **1,663 → 1,662**。**trigger_when_drawn は解消**。センサス（rejects 1,662件）: pure 1,516件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第578弾 4 passed、cards 側は第578弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードを山札一色（filler）にして手札0枚から引いた時の誘発（相手クリーチャー破壊）と CIP の全手札ハンデスを確認。エンジン/defs/schema の変更なし。次の番号: パイロット579 / ラウンド613 / プロト T1499。次の PR 閾値（converted 10,663件）まで残り27件。

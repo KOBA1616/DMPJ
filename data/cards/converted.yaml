@@ -488908,3 +488908,75 @@ cards:
   source:
     official: dmr02-s01
     review: pending
+- id: dm22rp2x-tr4
+  name: 知識の破壊者デストルツィオーネ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 10
+  power: 17000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'このカードを引いた時、このカード以外に自分の手札が１枚もなければ、表向きにしてもよい。そうしたら、相手のクリーチャーを１体破壊する。
+
+    このクリーチャーが出た時、相手は自身の手札をすべて捨てる。
+
+    T・ブレイカー'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: draw
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - ==
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: self
+        as: shown
+        reveal: true
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: h
+    - op: move
+      select:
+        ref: h
+        count: all
+      to: graveyard
+      reason: discard
+  source:
+    official: dm22rp2x-tr4
+    review: pending
+    aliases:
+    - dm22rp2-tr4
+    - dmx19-s22
+    - promoy12-047
