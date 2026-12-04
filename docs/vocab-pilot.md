@@ -11237,3 +11237,32 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド623: cost_less_than_destroyed（第589弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm24ex1-031 凰翔竜機マーチ・ルピア。提出形は tests/test_vocab_pilot589_cards.py の FORM（partial の骨格＋破壊誘発1件を追加。partial の text は公式全文と一致し、登録形の text は提出形の単一改行のまま）。回答は ~/workspace/DMPJ-work/answers/round623.yaml に保存し、reopen〔cost_less_than_destroyed〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,646 → 10,647**（`^-` 行数で実測）/ rejects **1,652 → 1,651**（除去された行は対象1行のみ）。**cost_less_than_destroyed は解消**。センサス（rejects 1,651件）: pure 1,505件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第589弾 5 passed、cards 側は第589弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット590 / ラウンド624 / プロト T1510。次の PR 閾値（converted 10,663件）まで残り16件。
+
+## 第590弾: filter_by_chosen_card_cost（手札を1枚表向きにし、そのカードのコスト以下の相手のクリーチャーをすべてタップする。見せたカードがゼニス・クリーチャーなら次の相手のターンのはじめにアンタップしない、pure 1件）— cost_le に {cost_of: shown} の式＋op if の else（新規語彙なし）
+
+対象家族: filter_by_chosen_card_cost（pure 1件）。
+
+- dm23ex3-t04 《創世と終焉のゼニスパーク》: 「カードを１枚引く。その後、自分の手札を１枚表向きにする。そのカードのコスト以下の相手のクリーチャーをすべてタップする。見せたカードがゼニス・クリーチャーなら、タップしたクリーチャーは次の相手のターンのはじめにアンタップしない」。公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。S・トリガーは partial 構築済み（keywords [s_trigger]）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「自分の手札を１枚表向きにする」は choose {zone: hand, owner: you, count: 1, reveal: true} as shown（第585弾の確立形。本カードは「てもよい」が無いため may で包まない）。
+- 「そのカードのコスト以下」は tap の select フィルタに cost_le {cost_of: shown}（第585・586・588・589弾で確立した式値フィルタ）。
+- 「見せたカードがゼニス・クリーチャーなら」は op if {cond: {exists: {ref: shown, filter: {types: [creature], race_has: ゼニス}}}, then: [tap {no_untap_next: true}], else: [tap]}。op if は else を持つ（ops.py の @op("if")。バルガザルムス dm23bd4-036 の登録先例）。「次の相手のターンのはじめにアンタップしない」は tap の no_untap_next: true（第596弾バラディオスの確立形）。
+- 選定時に dm23ex3-t04 と alias dmbd06-015 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は [dmbd06-015]（partial の source.aliases 由来）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1510 ゼニスパーク型（光・コスト6・呪文・S・トリガー）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot590.py、4件）:
+
+- parse＋骨格照合（T1510）。
+- 実挙動: ゼニス（T787・コスト3）を公開するとコスト2の T001 だけがタップし、相手ターン開始でもアンタップしない（フリーズ）。対照: 非ゼニス（T068・コスト3）では T001 はタップするが相手ターン開始でアンタップする。境界: コスト5（T112）を公開すると T001 と T112 がタップしコスト7の T142 はタップしない。ドロー1枚と公開カードの手札残留、呪文の墓地行きも確認。
+- 申し送り: 相手の charge 決定は相手ターン開始のアンタップ処理の後に来るため、タップ直後の状態照合は自分の攻撃決定（場の踏み台で発生させる）で止めて行う。アンタップ可否の照合は相手の charge 決定で取る（フリーズ旗はアンタップ処理で消費され False に戻る）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド624: filter_by_chosen_card_cost（第590弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23ex3-t04 創世と終焉のゼニスパーク。提出形は tests/test_vocab_pilot590_cards.py の FORM（partial の骨格＋spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round624.yaml に保存し、reopen〔filter_by_chosen_card_cost〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（dmbd06-015 は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,647 → 10,648**（`^-` 行数で実測）/ rejects **1,651 → 1,650**（除去された行は対象1行のみ）。**filter_by_chosen_card_cost は解消**。センサス（rejects 1,650件）: pure 1,504件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第590弾 4 passed、cards 側は第590弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット591 / ラウンド625 / プロト T1511。次の PR 閾値（converted 10,663件）まで残り15件。

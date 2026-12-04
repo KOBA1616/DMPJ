@@ -489811,3 +489811,62 @@ cards:
   source:
     official: dm24ex1-031
     review: pending
+- id: dm23ex3-t04
+  name: 創世と終焉のゼニスパーク
+  types:
+  - spell
+  civs:
+  - light
+  cost: 6
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    カードを１枚引く。その後、自分の手札を１枚表向きにする。そのカードのコスト以下の相手のクリーチャーをすべてタップする。見せたカードがゼニス・クリーチャーなら、タップしたクリーチャーは次の相手のターンのはじめにアンタップしない。'
+  spell:
+  - op: draw
+    count: 1
+  - op: choose
+    select:
+      zone: hand
+      owner: you
+      count: 1
+    reveal: true
+    as: shown
+  - op: if
+    cond:
+      exists:
+        ref: shown
+        filter:
+          types:
+          - creature
+          race_has: ゼニス
+    then:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            cost_of: shown
+        count: all
+      no_untap_next: true
+    else:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            cost_of: shown
+        count: all
+  source:
+    official: dm23ex3-t04
+    review: pending
+    aliases:
+    - dmbd06-015
