@@ -487944,3 +487944,65 @@ cards:
   source:
     official: dmrp02-029
     review: pending
+- id: dmx26-v01
+  name: 聖霊龍王 バラディオス
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 8
+  mana: 1
+  power: 12000
+  races:
+  - エンジェル・コマンド・ドラゴン
+  keywords:
+  - blocker
+  - triple_breaker
+  evolve_from:
+    civs:
+    - light
+    race_has: コマンド
+  text: 進化：自分の光のコマンド１体の上に置く。 ブロッカーT・ブレイカーこのクリーチャーがバトルゾーンに出た時、または自分のシールドの最後の１枚がブレイクされた時、バトルゾーンにある相手のクリーチャーをすべてタップする。次の相手のターンのはじめに、そのクリーチャーはアンタップされない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      no_untap_next: true
+  - kind: trigger
+    when:
+      event: break
+      player: you
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: you
+      - ==
+      - 0
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      no_untap_next: true
+  source:
+    official: dmx26-v01
+    review: pending
+    aliases:
+    - dmx16-008

@@ -10389,3 +10389,35 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド595: deck_top_return（第561弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmrp02-029 テキサス・ストーム。回答は ~/workspace/DMPJ-work/answers/round595.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、spell は2 op で重複なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,619 → 10,620** / rejects **1,680 → 1,679**。**deck_top_return は解消**。テスト: proto 側 第561弾 3 passed、cards 側は第561弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードで T1475 を退避→復帰させ CIP の再誘発とシールドブレイクを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット562 / ラウンド596 / プロト T1476。次の PR 閾値（converted 10,663件）まで残り43件。
+
+## 第562弾: last_shield_trigger（自分の最後のシールドがブレイクされた時の誘発）
+
+対象家族: last_shield_trigger（pure 1件）。
+
+- dmx26-v01 《聖霊龍王 バラディオス》: 進化（光のコマンド）・ブロッカー・T・ブレイカー＋「このクリーチャーがバトルゾーンに出た時、または自分のシールドの最後の１枚がブレイクされた時、バトルゾーンにある相手のクリーチャーをすべてタップする。次の相手のターンのはじめに、そのクリーチャーはアンタップされない。」（partial は text が条項断片に退化し能力ゼロ。evolve_from は {races: [エンジェル・コマンド]} と原文より狭かったため公式全文で補正した）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「最後の１枚がブレイクされた時」は trigger {when: {event: break, player: you}, if: {cmp: [{count: {zone: shield, owner: you}}, ==, 0]}}。break 誘発自体は確立形で、ブレイクされた盾が手札へ移った後に誘発の条件照合が走るため、残り0の照合が「最後の１枚」を正確に拾う（2枚同時ブレイクでも、0になったブレイクでのみ誘発する）。対照テスト（盾2枚→1枚のブレイクでは誘発しない）で確認。
+- 効果は op tap {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, no_untap_next: true}（tap の no_untap_next は第539弾フリーズと同機構で、複数対象にも効く）。CIP と最終シールドで同じ効果を2つの trigger に並べる。
+- 進化元「自分の光のコマンド１体」は evolve_from {civs: [light], race_has: コマンド}（dmr19-s08 の race_has: コマンドの確立形に文明制限を足したもの）。partial の races: [エンジェル・コマンド] は原文の「コマンド」一般より狭いため採らない。
+- キーワードは blocker / triple_breaker を補完（partial は未記載）。
+- 選定時に dmx26-v01 と alias dmx16-008 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1476 バラディオス型（光・進化・コスト8・パワー12000、ブロッカー＋T・ブレイカー）: 実カードと同形。
+- T1477 進化元役（光・エンジェル・コマンド・コスト3）。
+
+テスト（tests/test_vocab_pilot562.py、4件）:
+
+- parse＋骨格照合（T1476）。
+- 進化で出すと相手全員がタップし、次の相手のターンのはじめ（アンタップステップ後）もタップしたまま。
+- 最後の１枚がブレイクされると、攻撃していない相手もタップする。
+- 対照: シールドが残るブレイク（2枚→1枚）では誘発せず、タップは攻撃した1体だけ。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド596: last_shield_trigger（第562弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmx26-v01 聖霊龍王 バラディオス。回答は ~/workspace/DMPJ-work/answers/round596.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は2つで重複なし。alias dmx16-008 は source.aliases に自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,620 → 10,621** / rejects **1,679 → 1,678**。**last_shield_trigger は解消**。テスト: proto 側 第562弾 4 passed、cards 側は第562弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの最終シールド誘発と進化時の CIP の両方で相手全員のタップ＋フリーズを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット563 / ラウンド597 / プロト T1478。次の PR 閾値（converted 10,663件）まで残り42件。
