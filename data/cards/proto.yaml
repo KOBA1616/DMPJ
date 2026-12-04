@@ -51059,3 +51059,57 @@ cards:
         count: all
   text: "S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）\nカードを１枚引く。その後、自分の手札を１枚表向きにする。そのカードのコスト以下の相手のクリーチャーをすべてタップする。見せたカードがゼニス・クリーチャーなら、タップしたクリーチャーは次の相手のターンのはじめにアンタップしない。"
   source: {official: pilot590, review: synthetic}
+- id: T1511
+  name: T1511 暴竜爵の爪型
+  types:
+  - tamaseed
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: if
+      cond:
+        exists:
+          ref: t
+          filter:
+            types:
+            - creature
+            - tamaseed
+            cost_le:
+              cost_of: event.subject
+            cost_ge:
+              cost_of: event.subject
+      then:
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: bz
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: hand
+        reason: draw
+  text: "自分のクリーチャーが攻撃する時、自分の山札の上から１枚目を表向きにする。それが攻撃しているクリーチャーと同じコストの、クリーチャーまたはタマシードなら出す。そうでなければ、手札に加える。"
+  source: {official: pilot591, review: synthetic}

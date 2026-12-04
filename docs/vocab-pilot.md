@@ -11266,3 +11266,32 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド624: filter_by_chosen_card_cost（第590弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm23ex3-t04 創世と終焉のゼニスパーク。提出形は tests/test_vocab_pilot590_cards.py の FORM（partial の骨格＋spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round624.yaml に保存し、reopen〔filter_by_chosen_card_cost〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（dmbd06-015 は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,647 → 10,648**（`^-` 行数で実測）/ rejects **1,651 → 1,650**（除去された行は対象1行のみ）。**filter_by_chosen_card_cost は解消**。センサス（rejects 1,650件）: pure 1,504件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第590弾 4 passed、cards 側は第590弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット591 / ラウンド625 / プロト T1511。次の PR 閾値（converted 10,663件）まで残り15件。
+
+## 第591弾: compare_card_cost_to_attacker（自分のクリーチャーが攻撃する時、山札の上から1枚目を表向きにし、攻撃クリーチャーと同じコストのクリーチャーまたはタマシードなら出す。そうでなければ手札に加える、pure 1件）— exists の同値対フィルタに {cost_of: event.subject}（新規語彙なし）
+
+対象家族: compare_card_cost_to_attacker（pure 1件）。
+
+- dm22rp1-021 《暴竜爵の爪》: 「自分のクリーチャーが攻撃する時、自分の山札の上から１枚目を表向きにする。それが攻撃しているクリーチャーと同じコストの、クリーチャーまたはタマシードなら出す。そうでなければ、手札に加える。」公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。partial に能力・キーワードは無く、誘発1件を構築する。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 誘発は when {event: attack, subject: {owner: you, filter: {types: [creature]}}} の第三者観測形（dm23bd4-036 バルガザルムスの確立形。attack レコードの subject は攻撃クリーチャー＝dm22ex2-003 の先例で cost_of: event.subject が攻撃者コストを引く）。
+- 公開は choose {zone: deck, owner: you, from_top: 1, look: true, count: 1} as t（バルガライザー dm23bd4-025 の確立形。本カードは「てもよい」が無いため may で包まない）。
+- 「攻撃しているクリーチャーと同じコストの、クリーチャーまたはタマシード」は op if {cond: {exists: {ref: t, filter: {types: [creature, tamaseed], cost_le: {cost_of: event.subject}, cost_ge: {cost_of: event.subject}}}}（第619・620弾の同値対を exists の中に入れた形）。
+- 「出す」は move {ref: t, count: all, to: bz, reason: put}。当初は山札上から表向き→出す の登録先例 dm23bd4-031 / dm23bd4-041 と同形の play_free で提出したが、submit の lint が「play_free は召喚・唱えるの意味。原文に召喚・唱えるが無い。出す・置くなら move to bz reason: put」と警告した。play_free は 112.3g で召喚したことになり本カードの「出す」は召喚ではないため、原文の動詞で判断する申し送りに従って登録後に proto・登録形とも move reason: put へ修正し、cards テストで固定した。「そうでなければ、手札に加える」は else の move {ref: t, count: all, to: hand, reason: draw}（バルガザルムスの else と同形）。
+- 選定時に dm22rp1-021 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1511 暴竜爵の爪型（火・コスト5・タマシード）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot591.py、5件）:
+
+- parse＋骨格照合（T1511）。
+- 実挙動: コスト3の T068 の攻撃で公開されたコスト3の T202（クリーチャー）が出る。コスト5の T112 の攻撃で公開されたコスト5の T1511（タマシード）が出る。対照: コスト不一致（T001・コスト2）は手札へ、同コストでも呪文（T1510・コスト6）は手札へ（種類の条件）。山札は各ケースで1枚減る。
+
+結果: **5 passed**。
+
+### 再変換ラウンド625: compare_card_cost_to_attacker（第591弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22rp1-021 暴竜爵の爪。提出形は当初 play_free でしたが、submit の lint 警告（play_free は召喚扱い・原文に召喚なし）を受けて登録後に move reason: put へ修正し、最終形は tests/test_vocab_pilot591_cards.py の FORM で固定（partial の骨格＋攻撃誘発1件を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round625.yaml に保存（提出時の play_free 形のまま。登録形との差分は then の1 op のみ）、reopen〔compare_card_cost_to_attacker〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（上記 lint 警告1件のみ）。登録形は修正後の提出形と source 以外の全フィールドで一致を照合済み（能力1件で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,648 → 10,649**（`^-` 行数で実測）/ rejects **1,650 → 1,649**（除去された行は対象1行のみ）。**compare_card_cost_to_attacker は解消**。センサス（rejects 1,649件）: pure 1,503件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第591弾 5 passed（修正形で再実行）、cards 側は第591弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット592 / ラウンド626 / プロト T1512。次の PR 閾値（converted 10,663件）まで残り14件。
