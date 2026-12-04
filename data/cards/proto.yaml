@@ -52914,3 +52914,33 @@ cards:
       reason: return
   keywords: [double_breaker]
   source: {official: pilot626, review: synthetic}
+- id: T1552
+  name: T1552 完全攻撃革命型
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  mana: 1
+  text: "このターン、自分のドラゴンが攻撃する時、そのクリーチャーはパワー+10000を得、バトル中破壊されない。"
+  spell:
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        power: 10000
+      duration: end_of_turn
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        battle_indestructible: true
+      duration: during_attack
+    once: false
+  source: {official: pilot627, review: synthetic}

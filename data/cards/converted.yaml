@@ -492183,3 +492183,40 @@ cards:
     notes: 'battle_win に attacking フラグを新設（第626弾）。勝者が攻撃側の時のみ誘発。untap は select ref:
       self（第614弾型）、シールド→手札は move select zone: shield owner: opp count: 1 to: hand
       reason: return（dmex13-073 の登録先例）'
+- id: promoy14-074
+  name: 完全攻撃革命
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: このターン、自分のドラゴンが攻撃する時、そのクリーチャーはパワー+10000を得、バトル中破壊されない。
+  spell:
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        power: 10000
+      duration: end_of_turn
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        battle_indestructible: true
+      duration: during_attack
+    once: false
+  source:
+    official: promoy14-074
+    review: pending
+    notes: 'attack_trigger_grant は delayed_trigger（duration 既定 end_of_turn、once: false）で表す。dmrp04m-017
+      の登録先例。power: 10000 は end_of_turn、battle_indestructible は during_attack。partial
+      の text は「攻撃する時」だけの退化値のため rejects 行の公式全文で補完'

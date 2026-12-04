@@ -12555,3 +12555,25 @@ test_rust_schema_sync 全通過。
 タップを仕込む）。(2) 停止時点でターン開始ドロー／アンタップが済んで
 いることがあるため、手札・タップ状態の期待値はそれを見込むこと。
 次の番号: パイロット627 / ラウンド661 / プロト T1552。
+
+### 再変換ラウンド661（第627弾）: attack_trigger_grant 1件
+
+新規登録1件:
+- promoy14-074《完全攻撃革命》: 呪文の spell を delayed_trigger
+  （duration 既定 end_of_turn、once: false。dmrp04m-017 の登録先例）で
+  表す。when は attack＋subject {owner: you, filter: {race_has: ドラゴン}}
+  （race_has は部分一致のためレッド・コマンド・ドラゴン等にも当たる）。
+  効果は modify 2発: power: 10000（duration: end_of_turn）＋
+  battle_indestructible: true（duration: during_attack。mod 自体は登録済み）。
+  partial の text は「攻撃する時」だけの退化値だったため rejects 行の
+  公式全文で補完。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+submit は1回で成功（警告なし）。登録形 == 提出形を source 以外の
+全フィールドで照合済み。
+converted 10,685→10,686 / rejects 1,611→1,610。
+センサス（rejects 1,610件）: pure 1,464件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot627.py 4 passed /
+tests/test_vocab_pilot627_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット628 / ラウンド662 / プロト T1553。
