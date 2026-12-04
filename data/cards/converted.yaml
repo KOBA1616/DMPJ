@@ -487764,3 +487764,87 @@ cards:
     notes: '第558弾。discard_equal_to_drawn_count は when {event: draw, player: you} の誘発で表した（ドローは1枚ずつイベント化されるため、引いた枚数ぶん誘発が積まれ、各解決で相手が1枚選んで捨てれば合計が一致する。dmr22-008
       の player: opp と対の形）。「リンクしていて」は link_count>=2 の if（第550弾の確立形）、捨て札は chooser: opp
       の discard（opp_self_discard と同形）。'
+- id: dm24ex3-rp1s03
+  name: 楽識の夜 フミビロム
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  power: 3000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  hyper: true
+  text: '自分のターン中、自分の他のクリーチャーすべてに「パワード・ブレイカー」を与え、自分の手札１枚につき、それらのパワーを+1000する。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 6000
+    if:
+      hyper: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - powered_breaker
+      power:
+        amount: 1000
+        count:
+          zone: hand
+          owner: you
+    if:
+      is_turn: you
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - double_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      all:
+      - hyper: true
+      - cmp:
+        - count:
+            zone: hand
+            owner: you
+        - <
+        - 5
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          sum:
+          - 5
+          - mul:
+            - -1
+            - count:
+                zone: hand
+                owner: you
+  source:
+    official: dm24ex3-rp1s03
+    review: pending
+    aliases:
+    - dm24ex3-rp1sec04
+    - dm24rp1-s03
+    - dm24rp1-sec04
+    notes: '第559弾。draw_until_count は差分式 {sum: [5, {mul: [-1, {count: hand}]}]} で表した（defs
+      明記の減算の確立形。第405・415弾の見送りは算術式の整備により解消）。条件は {hyper: true} と手札<5 の cmp を all で結んだ。ハイパー面（raw
+      faces[1]）のパワー差分は {hyper: true} 条件の power 修整、ハイパー時だけの能力・キーワードは {hyper: true}
+      条件で表現。'

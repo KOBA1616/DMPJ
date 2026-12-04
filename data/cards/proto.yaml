@@ -49005,3 +49005,75 @@ cards:
   - op: draw
     count: 2
   source: {official: pilot558, review: synthetic}
+- id: T1471
+  name: T1471 フミビロム型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  mana: 1
+  hyper: true
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 6000
+    if:
+      hyper: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - powered_breaker
+      power:
+        amount: 1000
+        count:
+          zone: hand
+          owner: you
+    if:
+      is_turn: you
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - double_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      all:
+      - hyper: true
+      - cmp:
+        - count:
+            zone: hand
+            owner: you
+        - <
+        - 5
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          sum:
+          - 5
+          - mul:
+            - -1
+            - count:
+                zone: hand
+                owner: you
+  text: "自分のターン中、自分の他のクリーチャーすべてに「パワード・ブレイカー」を与え、自分の手札１枚につき、それらのパワーを+1000する。\nハイパー化：自分の他のクリーチャーを１体タップする。\nこのクリーチャーが攻撃する時、自分の手札が５枚より少なければ、５枚になるまでカードを引いてもよい。"
+  source: {official: pilot559, review: synthetic}

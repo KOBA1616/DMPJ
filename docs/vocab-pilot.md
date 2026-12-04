@@ -10286,3 +10286,37 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド592: discard_equal_to_drawn_count（第558弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm24-021 外道神カイカイ。回答は ~/workspace/DMPJ-work/answers/round592.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は2つで重複なし。alias dm24-021cc は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,616 → 10,617** / rejects **1,683 → 1,682**。**discard_equal_to_drawn_count は解消**。テスト: proto 側 第558弾 3 passed、cards 側は第558弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第550・557弾 proto）9 passed。cards 実挙動では、実カードが T1469 キキ型とリンクした状態でドロー呪文により2枚引くと、相手が2枚選んで捨てることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット559 / ラウンド593 / プロト T1471。次の PR 閾値（converted 10,663件）まで残り46件。
+
+## 第559弾: draw_until_count（N枚になるまで引く）
+
+対象家族: draw_until_count（pure 1件）。
+
+- dm24ex3-rp1s03 《楽識の夜 フミビロム》: ハイパー面の条項「このクリーチャーが攻撃する時、自分の手札が５枚より少なければ、５枚になるまでカードを引いてもよい。」（partial は静的3件が構築済みで、この攻撃誘発だけ unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（第405・415弾の見送り判断を更新する drift 解消）。
+
+- 旧見送り理由は「draw 数＝5−手札枚数の算術式が要る」だったが、現在は差分式 {sum: [5, {mul: [-1, {count: {zone: hand, owner: you}}]}]} が確立形（defs の検証コメントに「mul は『2 - X』を sum:[2, mul:[-1, X]] と書くため」と明記。第545弾の min/max 追加と同時期に整備された）。
+- 「自分の手札が５枚より少なければ」は誘発の if {cmp: [count {zone: hand, owner: you}, <, 5]}、「ハイパー面限定」は条件 {hyper: true}（self のハイパー状態を見る確立形）を all で結ぶ。
+- 「引いてもよい」は may {draw count: 差分式}。if の下限保証により差分は常に1以上。
+- 攻撃誘発は when {event: attack, subject: self}（第556弾の確立形）。
+- text・keywords は partial のまま補完なし（ハイパー面の差分は {hyper: true} 条件群で表現する確立形。第443弾付近の先例どおり）。
+- 選定時に dm24ex3-rp1s03 と alias 3件（dm24ex3-rp1sec04 / dm24rp1-s03 / dm24rp1-sec04）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1471 フミビロム型（水・コスト3・パワー3000、超化獣）: 実カードと同形（静的3件＋本弾の攻撃誘発）。
+
+テスト（tests/test_vocab_pilot559.py、4件）:
+
+- parse＋骨格照合（T1471）。
+- ハイパー解放して攻撃すると、手札1枚から5枚になるまで引く（山札−4）。
+- 対照: 手札が5枚あればハイパー攻撃でも誘発しない。
+- 対照: ハイパー解放しなければ手札が少なくても誘発しない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド593: draw_until_count（第559弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex3-rp1s03 楽識の夜 フミビロム。回答は ~/workspace/DMPJ-work/answers/round593.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は4つで重複なし（partial の静的3件＋攻撃誘発1件）。alias 3件（dm24ex3-rp1sec04 / dm24rp1-s03 / dm24rp1-sec04）は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,617 → 10,618** / rejects **1,682 → 1,681**。**draw_until_count は解消**。テスト: proto 側 第559弾 4 passed、cards 側は第559弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードがハイパー解放して攻撃すると手札1枚から5枚になるまで引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット560 / ラウンド594 / プロト T1472。次の PR 閾値（converted 10,663件）まで残り45件。
+
+申し送り: data_audit の kw_line_missing は、text の独立行がキーワード名（例「W・ブレイカー」）そのものだと keywords 欄への記載を求める。ハイパー条件つき grant で持つキーワードは行として書かないのが実カード登録形の慣例（本弾の実カード text もハイパー面のキーワード行を含まない）。proto の text にキーワード行を書く場合は keywords 欄と揃えること。
