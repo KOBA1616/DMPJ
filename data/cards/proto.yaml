@@ -51858,3 +51858,94 @@ cards:
         order: choose
         reason: return
   source: {official: pilot603, review: synthetic}
+- id: T1524
+  name: T1524 清永型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 6
+  power: 8500
+  races:
+  - ドリームメイト
+  - サムライ
+  - ウィザード
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: "ブロッカー マッハファイター ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）W・ブレイカー（このクリーチャーはシールドを２つブレイクする）このクリーチャーが攻撃する時、自分の山札の上から３枚を表向きにする。それらがすべて異なるコストなら、その中からコスト９以下のエレメントを好きな数、コストを支払わずに実行してもよい。残りをすべてマナゾーンに置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+      reveal: true
+    - op: if
+      cond:
+        cmp:
+        - distinct_cost_count:
+            ref: pile
+        - "=="
+        - 3
+      then:
+      - op: choose
+        select:
+          ref: pile
+          filter:
+            cost_le: 9
+          count: any
+        as: picks
+      - op: play_free
+        select:
+          ref: picks
+          count: all
+      - op: move
+        select:
+          ref: pile
+          count: all
+          exclude:
+            ref: picks
+        to: mana
+        reason: put
+  source: {official: pilot604, review: synthetic}

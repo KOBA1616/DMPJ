@@ -11657,3 +11657,35 @@ converted 10,660→10,661 / rejects 1,638→1,637。
 センサス（rejects 1,637件）: pure 1,491件・830家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot603.py 4 passed / tests/test_vocab_pilot603_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット604 / ラウンド638 / プロト T1524。次の PR まで新規あと2件（converted 10,663 で作成）。
+
+## 第604弾: distinct_cost_condition（見た3枚のコストがすべて異なる場合に無料実行＋残りをマナへ、pure 1件）
+
+対象: dm26sd1-u001《五輪の求道者 清永》（光/水/自然/コスト6/パワー8500、ブロッカー/W・ブレイカー。aliases: dm24ex3-rp4s11 / dm24ex3-rp4sec12 / dm24rp4-s11 / dm24rp4-sec12 / dm26sd1-u001star）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は攻撃時能力の後段で、部品はすべて確立済み。partial に構築済みの2能力（マッハファイターの attack_creature modify／ジャストダイバーの deny modify）はそのまま引き継いだ:
+- 「自分の山札の上から３枚を表向きにする」は `choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile, reveal: true}`（reveal は choose op の引数）。
+- 「それらがすべて異なるコストなら」は distinct_cost_count 式（第145弾・第603弾）で `{cmp: [{distinct_cost_count: {ref: pile}}, "==", 3]}`。
+- 「その中からコスト９以下のエレメントを好きな数、コストを支払わずに実行してもよい」は `choose {select: {ref: pile, filter: {cost_le: 9}, count: any}, as: picks}` → `play_free {select: {ref: picks, count: all}}`（play_free の複数実行は第576弾の確立形。エレメントはタイプを限定しない）。
+- 「残りをすべてマナゾーンに置く」は `move {select: {ref: pile, count: all, exclude: {ref: picks}}, to: mana, reason: put}`（exclude は第633弾の確立形。実行されなかった分だけが残る。実行しなかったコスト10以上のカードも残りとしてマナに置かれることを検証済み）。
+- 条件不成立なら pile は移動せず山札の上に残る（マナにも置かれない）。
+- 検証で判明: 無料実行の選択諮問（choose_cards）の options の key はすべて "deck" で defn が区別できないため、候補の特定は options の cid から defn を引くこと。
+
+プロト:
+- T1524 清永型: dm26sd1-u001 と同形（partial の2能力を含む）。
+
+テスト（tests/test_vocab_pilot604.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: コストがすべて異なれば好きな数を無料実行でき残りはマナに置かれる／1枚も実行しなければ3枚すべてがマナに置かれる／コストに重なりがあれば何も起きず3枚は山札の上に残る／コスト10以上（T1522）は無料実行の候補に入らず残りとしてマナに置かれる。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot604_cards.py。
+
+### 再変換ラウンド638（第604弾）: distinct_cost_condition 1件
+
+新規登録1件:
+- dm26sd1-u001《五輪の求道者 清永》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み。text は partial の改行付き正式テキストに正規化）。
+
+alias畳み込み0件（aliases 5件は partial の source.aliases が登録形に引き継がれた。同名別刷りで個別の rejects 行は無い）。
+reopen は distinct_cost_condition で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,661→10,662 / rejects 1,637→1,636。
+センサス（rejects 1,636件）: pure 1,490件・829家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot604.py 5 passed / tests/test_vocab_pilot604_cards.py＋test_data_audit.py 12 passed（別 invocation。初回は aliases 断言のみ失敗し実態に合わせて修正後に全通過）。
+次の番号: パイロット605 / ラウンド639 / プロト T1525。次の PR まで新規あと1件（converted 10,663 で作成）。
