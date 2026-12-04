@@ -41,7 +41,7 @@ CARD_TYPES = {"creature", "spell", "evolution", "d2_field", "dream_creature", "g
 CIVS = {"light", "water", "darkness", "fire", "nature", "zero"}
 SELECTOR_KEYS = {"zone", "owner", "owner_of", "filter", "count", "up_to", "from_top", "from_bottom", "chooser", "ref", "other",
                  "under_of", "bundle_of", "look", "exlife_of", "castle_of", "total_cost_le", "total_cost_ge", "total_power_le", "total_power_ge",
-                 "distinct_costs", "distinct_from", "distinct_names", "exclude", "extremal",
+                 "distinct_costs", "distinct_from", "distinct_names", "distinct_races", "exclude", "extremal",
                  "crossed_to", "host_of"}   # crossed_to: 「そのクリーチャーにクロスされているギア」。host_of: 「そのギアをクロスしているクリーチャー」（第170弾）。castle_of: 「その城が要塞化しているシールド」（第178弾）
 FILTER_KEYS = {"any_of", "types", "not_types", "civs", "civs_all", "not_civs", "races", "races_all", "race_has", "not_race_has", "name", "name_has", "not_name",
                "cost_le", "cost_ge", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_from",
@@ -428,6 +428,8 @@ class Checker:
             raise DefError(f"{where}: distinct_costs must be true")
         if "distinct_names" in sel and sel["distinct_names"] is not True:
             raise DefError(f"{where}: distinct_names must be true")
+        if "distinct_races" in sel and sel["distinct_races"] is not True:   # 第633弾: 「種族が異なる」選択（異種族のクリーチャーを好きな数）
+            raise DefError(f"{where}: distinct_races must be true")
         if "distinct_from" in sel:
             self.selector(sel["distinct_from"], where)   # 参照集合は通常のセレクタとして再帰検証する
         if "exclude" in sel:
@@ -443,13 +445,13 @@ class Checker:
                 raise DefError(f"{where}: extremal must be min_power, max_power, min_cost or max_cost")
             if any(k in sel for k in ("ref", "under_of", "bundle_of", "exlife_of", "castle_of", "crossed_to", "host_of")):
                 raise DefError(f"{where}: extremal needs a zone selector")
-        if "distinct_costs" in sel or "distinct_from" in sel or "distinct_names" in sel:
-            # 「コストが異なる」／「名前が異なる」制約は選択にだけ付く。count: all 単独は「選んだことにならない」ため不可
+        if "distinct_costs" in sel or "distinct_from" in sel or "distinct_names" in sel or "distinct_races" in sel:
+            # 「コストが異なる」／「名前が異なる」／「種族が異なる」制約は選択にだけ付く。count: all 単独は「選んだことにならない」ため不可
             # （count: all + up_to: true は any 相当の選択になるので許す）
             if "count" not in sel:
-                raise DefError(f"{where}: distinct_costs/distinct_from/distinct_names needs count")
+                raise DefError(f"{where}: distinct_costs/distinct_from/distinct_names/distinct_races needs count")
             if sel.get("count") == "all" and not sel.get("up_to"):
-                raise DefError(f"{where}: distinct_costs/distinct_from/distinct_names with count: all needs up_to: true")
+                raise DefError(f"{where}: distinct_costs/distinct_from/distinct_names/distinct_races with count: all needs up_to: true")
         self.filter(sel.get("filter", {}), where)
 
     def filter(self, f, where):

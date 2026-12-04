@@ -53192,3 +53192,42 @@ cards:
           position: bottom
           reason: put
   source: {official: pilot632, review: synthetic}
+
+- id: T1558
+  name: 種族選別型
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 自分の山札の上から３枚を表向きにし、その中から異なる種族を持つクリーチャーを好きな数選ぶ。それらを手札に加え、残りを好きな順序で山札の下に置く。
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: move
+    select:
+      ref: pile
+      filter:
+        types:
+        - creature
+      count: any
+      distinct_races: true
+      look: true
+    to: hand
+    reason: return
+  - op: move
+    select:
+      ref: pile
+      count: all
+    to: deck
+    position: bottom
+    reason: put
+    order: choose
+  source: {official: pilot633, review: synthetic}

@@ -85,6 +85,7 @@ def _build() -> dict:
                 "total_power_le": ref("expr"), "total_power_ge": ref("expr"),
                 "distinct_costs": {"type": "boolean"}, "distinct_from": ref("selector"),
                 "distinct_names": {"type": "boolean"},
+                "distinct_races": {"type": "boolean"},
                 "extremal": {"enum": ["min_power", "max_power", "min_cost", "max_cost"]},
                 "exclude": {"anyOf": [ref("selector"), {"type": "array", "items": ref("selector")}]},
                 "other": {"type": "boolean"}, "look": {"type": "boolean"}}, "additionalProperties": False},

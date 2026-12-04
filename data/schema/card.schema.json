@@ -2858,6 +2858,9 @@
     "distinct_names": {
      "type": "boolean"
     },
+    "distinct_races": {
+     "type": "boolean"
+    },
     "extremal": {
      "enum": [
       "min_power",

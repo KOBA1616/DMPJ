@@ -878,7 +878,7 @@ class SelectorMixin:
             t.setdefault("os", {})["chosen"] = picked
             return picked, None
         if "total_cost_le" in sel or "total_cost_ge" in sel or "total_power_le" in sel or "total_power_ge" in sel \
-                or sel.get("distinct_costs") or sel.get("distinct_names"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）
+                or sel.get("distinct_costs") or sel.get("distinct_names") or sel.get("distinct_races"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）。distinct_races は「種族が異なる」制約の同型（第633弾）
             # 軸ごとの (特性キー, 上限, 下限)。パワーは chars の現在パワー（常在型の修整込み）を使う
             limits = []
             if "total_cost_le" in sel or "total_cost_ge" in sel:
@@ -895,12 +895,20 @@ class SelectorMixin:
 
             distinct = bool(sel.get("distinct_costs"))
             distinct_names = bool(sel.get("distinct_names"))
+            distinct_races = bool(sel.get("distinct_races"))
 
             def _fits(picked, c, totals=None):
                 if distinct and self.chars_ro(c)["cost"] in {self.chars_ro(x)["cost"] for x in picked}:
                     return False   # 「コストが異なる」: 既に選んだカードと同じコストは選べない（ハイパーエナジー支払いの used 述語と同じ形）
                 if distinct_names and self.chars_ro(c)["name"] in {self.chars_ro(x)["name"] for x in picked}:
                     return False   # 「名前が異なる」: 既に選んだカードと同じ名前は選べない（第263弾。龍マナ武装の Jack-Pot）
+                if distinct_races:
+                    # 「種族が異なる」: 既に選んだカードと種族を1つでも共有するカードは選べない（第633弾。種族選別。多重種族はすべて数える）
+                    picked_races = set()
+                    for x in picked:
+                        picked_races.update(self.chars_ro(x).get("races") or [])
+                    if set(self.chars_ro(c).get("races") or []) & picked_races:
+                        return False
                 totals = totals if totals is not None else _totals(picked)
                 return all(le is None or totals[k] + self.chars_ro(c)[k] <= le for k, le, _ in limits)
 

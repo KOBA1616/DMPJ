@@ -492556,3 +492556,62 @@ cards:
       cost_le: {sum: [{cost_of: event.subject}, -1]}}}＋shuffle＋if exists → may [play_free]
       else [move → deck bottom] で表す（第632弾）。ターンのはじめの条項は partial 構築済みに order: choose
       を補完。D2フィールドの一意性条項は engine フックのため能力としては書かない'
+- id: dm23bd6-026
+  faces:
+  - name: 偽りの名 13
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 10
+    power: 24000
+    races:
+    - アンノウン
+    keywords:
+    - world_breaker
+  - name: 種族選別
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - creature
+        count: any
+        distinct_races: true
+        look: true
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+  mana: 1
+  text: '偽りの名 13: ワールド・ブレイカー（このクリーチャーは相手のシールドをすべてブレイクする） ／ 種族選別: 自分の山札の上から３枚を表向きにし、その中から異なる種族を持つクリーチャーを好きな数選ぶ。それらを手札に加え、残りを好きな順序で山札の下に置く。'
+  source:
+    official: dm23bd6-026
+    review: pending
+    aliases:
+    - dm22ex1-053
+    - dmex04-057
+    - dmex16-082
+    notes: 'distinct_race_selection はセレクタ distinct_races: true（第633弾。新規語彙。distinct_costs／distinct_names
+      と同じ積み上げ分岐）で変換。呪文面の公式全文は by_product（23bd6.jsonl）で確認。alias 3件はいずれも by_product
+      で同名 faces を確認済み'
