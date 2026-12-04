@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.eval import resource as rs  # noqa: E402
 from dmsim.eval.ruler_control import candidates, core_ids  # noqa: E402
 

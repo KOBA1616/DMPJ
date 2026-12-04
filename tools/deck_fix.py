@@ -10,7 +10,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.base.registry import load_known_combos  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.deckplan.auto import add_candidates, support_for, two_stage, unused_names  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
 

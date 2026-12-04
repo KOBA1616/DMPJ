@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dmsim.cards.decks import load_deck  # noqa: E402
 
 from dmsim.base.registry import load_candidates, load_known_combos  # noqa: E402
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import basebuild as B  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

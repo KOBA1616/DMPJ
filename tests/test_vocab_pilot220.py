@@ -14,7 +14,8 @@ schema 再生成）。
 import pytest
 from conftest import setup
 
-from dmsim.cards.defs import load_rules, load_tables, parse_card
+from dmsim.cards.defs import load_tables, parse_card
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 IDS = ("T569", "T570", "T571")

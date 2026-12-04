@@ -138,5 +138,5 @@ def test_min_of_static_and_spell():
 
 
 def _rules():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     return load_rules()

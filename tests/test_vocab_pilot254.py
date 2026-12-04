@@ -1,6 +1,6 @@
 """第254弾: action_limit（攻撃/ブロック回数の制限）。"""
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _drive(e, player, stop, limit=500, block_first=False):

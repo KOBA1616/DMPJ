@@ -94,7 +94,7 @@ def main(argv=None):
     import yaml
 
     from ..engine import scenario
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser(description="ループ発見→勝ち筋探索の2段探索")
     ap.add_argument("--setup", required=True, help="配置 spec（YAML。dmsim.scenario の形）")
     ap.add_argument("--discover-budget", type=int, default=1500)

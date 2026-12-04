@@ -1,6 +1,6 @@
 """大局観の経路の選択（dmsim.plan.portfolio）と集計（dmsim.eval.routestats）。"""
 from dmsim.base import registry
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 from dmsim.eval.routestats import measure_routes
 from dmsim.plan.portfolio import Route, RoutePortfolio, RouteStat

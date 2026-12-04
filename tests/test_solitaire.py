@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import find_option, setup
 
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.cards.defs import card_yaml_files  # noqa: E402
 from dmsim.engine.play import make_record, replay_record
 from dmsim.search.turn import TurnSearch

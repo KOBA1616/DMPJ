@@ -32,7 +32,7 @@ from dmsim.ai.encode import Vocab  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.ai.model_attr import AttrModel  # noqa: E402
 from dmsim.ai.selfplay import evaluate  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 from tools.game_content import play_content  # noqa: E402
 from tools.loop_stages import diagnose  # noqa: E402

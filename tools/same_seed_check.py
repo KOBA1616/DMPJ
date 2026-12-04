@@ -14,7 +14,7 @@ CASES = [("saga", 0, s) for s in range(3)] + [("akashic", "2a", s) for s in rang
 
 
 def main():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval import assemble
     from dmsim.base.loopspec import LoopSpec
     from dmsim.eval.measure import load_deck

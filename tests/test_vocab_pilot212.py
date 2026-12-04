@@ -21,7 +21,8 @@ import pytest
 import yaml
 from conftest import setup
 
-from dmsim.cards.defs import load_rules, load_tables, parse_card
+from dmsim.cards.defs import load_tables, parse_card
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 IDS = ("T526", "T527", "T528", "T529", "T530", "T531", "T532", "T533",

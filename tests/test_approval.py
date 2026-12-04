@@ -89,7 +89,7 @@ def test_ledger_sharded_roundtrip(tmp_path):
 
 def test_load_rules_only_approved(tmp_path, monkeypatch):
     from dmsim.cards import approval
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     a, b = {**CARD, "id": "dm01-s01"}, {**CARD, "id": "dm01-s02"}
     f = tmp_path / "c.yaml"
     f.write_text(yaml.safe_dump({"cards": [a, b]}, allow_unicode=True), encoding="utf-8")

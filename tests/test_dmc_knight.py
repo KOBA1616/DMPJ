@@ -2,7 +2,8 @@
 
 from conftest import setup
 from dmsim.cards.cardfiles import card_files
-from dmsim.cards.defs import DATA, load_rules
+from dmsim.cards.defs import DATA
+from dmsim.base.workspace import load_rules
 
 K, D = "dm25ex3-028", "dm25ex3-055"
 

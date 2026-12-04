@@ -11,7 +11,7 @@ def test_load_routes():
 
 def test_saga_entry_board_reaches_last_stage():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         rules = load_rules()
@@ -36,7 +36,7 @@ def test_ratchet_keeps_floor():
     # floor を渡すと局面が段を満たさなくても段3までの点が残る
     from dmsim.eval import loop_entry as L
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         rules = load_rules()

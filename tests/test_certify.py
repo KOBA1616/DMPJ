@@ -1,7 +1,7 @@
 """証明書化して登録へ渡す窓口。部品A（ジャシン帝＋マグナム＋ジャビビルブラッド＋ジャブラッド、墓地ゴルギーニ＋オア:ナテハ）。"""
 import pytest
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.discovery import certify as Z
 
 CORE = [{"id": i, "role": "部品", "part": "loop"} for i in ("dm25sd1-001", "dm20-013", "dm26ex1-018", "dm25sd1-003", "dm26ex2-pr004", "dm25rp4-066")]

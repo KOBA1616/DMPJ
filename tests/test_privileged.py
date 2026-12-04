@@ -16,7 +16,7 @@ from dmsim.ai.encode import (COST_BUCKETS, TRACK, Vocab, encode_options,
                              encode_state, tracker_features)
 from dmsim.ai.model import H_CTX, H_PRIV, Model
 from dmsim.ai.selfplay import collect_games
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 from tools.bench_2p import load_deck
 

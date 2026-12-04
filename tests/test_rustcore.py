@@ -5,7 +5,7 @@ import json
 import pytest
 
 from dmsim.engine import rustcore
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 
 pytestmark = pytest.mark.skipif(not rustcore.available(), reason="dmcore 未ビルド")

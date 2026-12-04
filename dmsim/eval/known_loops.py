@@ -36,7 +36,7 @@ def measure_one(rules, name: str, seed: int = 1, max_origins: int = 8, **kw) -> 
 
 def measure(rules=None, names=KNOWN, seed: int = 1, **kw) -> dict:
     if rules is None:
-        from dmsim.cards.defs import load_rules
+        from ..base.workspace import load_rules
         rules = load_rules(only_approved=False)
     rows = [measure_one(rules, n, seed, **kw) for n in names]
     hit = sum(r["found"] for r in rows)

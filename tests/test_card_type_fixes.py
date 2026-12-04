@@ -10,7 +10,8 @@ import pytest
 import yaml
 from conftest import setup
 
-from dmsim.cards.defs import card_yaml_files, load_rules
+from dmsim.cards.defs import card_yaml_files
+from dmsim.base.workspace import load_rules
 
 X_CARDS = """
 cards:

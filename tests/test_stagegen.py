@@ -18,7 +18,7 @@ def test_akashic_stages_are_met_by_verified_min_board(monkeypatch):
     """アカシックの段階目標は、エンジンで検証済みの最小盤面（akashic_loop_min）で最終段まで満たされる。部品表が最小盤面からずれたら落ちる。"""
     import pytest
     import yaml
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.search.reachsearch import board_met
     from dmsim.engine.scenario import build
 

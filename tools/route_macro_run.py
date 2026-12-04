@@ -62,7 +62,7 @@ def main(argv=None):
     ap.add_argument("--out")
     ap.add_argument("--opp-level", type=int, default=0, help="相手の抵抗の段階（1=S・トリガー入りの相手）")
     a = ap.parse_args(argv)
-    from dmsim import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval import loop_entry as L
     from dmsim.eval.api import measure_assembly
     from dmsim.discovery import basebuild as B

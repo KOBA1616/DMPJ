@@ -153,7 +153,7 @@ def main(argv=None):
          f"- 3〜4Tキル {k34}、殴り勝ち {sum(1 for r in rows if r.get('beat'))}", "",
          "## 入口に届いて段2なしの局の分類（多い順、1局が複数に入りうる）", ""]
     try:
-        from dmsim import load_rules
+        from dmsim.base.workspace import load_rules
         R = load_rules()
         names = {c: R.cards[c].name for c in core if c in R.cards}
     except Exception:  # noqa: BLE001  名前が引けなくても表は出す

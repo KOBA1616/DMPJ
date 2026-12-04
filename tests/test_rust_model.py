@@ -13,7 +13,7 @@ dmcore = pytest.importorskip("dmcore")
 
 from dmsim.ai.encode import Vocab, encode_options, encode_state  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import rustcore  # noqa: E402
 from dmsim.engine.core import Engine  # noqa: E402
 from dmsim.engine.play import random_policy, run  # noqa: E402

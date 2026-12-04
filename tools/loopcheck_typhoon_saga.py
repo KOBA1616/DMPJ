@@ -3,7 +3,7 @@
 結果（2026-10-25）: マナ3枚のうち闇を出せる札が2枚あり、手札にサガ・ドラゲリオン（＋シャコガイルが墓地にあるか、イワシンとシャコガイルが両方手札にある。シャコガイルだけ手札でイワシンが墓地だと届かない）、
 墓地にサガがあれば1ターンで置換勝利まで届く。闇が1枚だと届かない。"""
 from dmsim.engine import scenario as sc
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.play_api import play_cheat as play_game
 
 r = load_rules()
