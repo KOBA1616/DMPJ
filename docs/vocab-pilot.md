@@ -12980,3 +12980,43 @@ tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
 ### 第673弾後の候補評価メモ（次回バッチ用）
 - 次点候補 dm24bd6-040《調和と暴動の混乱》（attack_time_power_comparison_trigger）: S・トリガー呪文。「このターン、クリーチャーが攻撃する時、そのクリーチャーよりパワーが小さい相手のクリーチャーを１体選び、破壊する」。delayed_trigger {once: false, duration: end_of_turn} は確立形（converted 内に attack_end への遅延誘発の前例あり）。パワー比較は cond の cmp 形 {cmp: [{power_of: ...}, '<', {power_of: event.subject}]} で表せる前例あり（power_of 同士の比較）。未解決の設計点: 選択時のフィルタは power_le／power_ge が生の値のみで式を取らないため、「攻撃者より小さい」という条件で選択肢を絞れない。choose-then-if（任意の相手クリーチャーを選んでから cmp で判定し、外れれば不発）でよいか、それとも式対応のフィルタ新設が要るか。次回バッチで判断すること。もう1条項（山札の上から1枚目をシールド化）は確立形。
 - 本バッチで見送った家族（再提案しない）: additional_cost／additional_cost_sacrifice_own_darkness_creature（dmex08-090／dm03-029。追加コストは宣言時の支払いで支払い機構の新設が要る。第316弾・第424弾の評価どおり）、attack_cancellation（dm27-s04。cancel_attack と同根）、attack_abort_condition（dmrp18-s01。攻撃中止は cancel_attack と同根）、attack_redirect_ability（dm24rp1-029。攻撃先の変更機構が未確立）、attack_target_choice（dm25ex2-004。相手の攻撃先を自分が選ぶ機構が無い）、attack_target_lock（dm26ex1-n002。攻撃先の変更を封じる確立形が無い）、attack_history（dm37-s03。強制攻撃＋履歴条件の複合）、attack_on_scoped_player_denial（dm36-038。行が薄く名前も無く評価不能）、attack_trigger_reuse（dm26ex3-038。能力の再利用機構が無い）、becomes_evolution_source_trigger（dm26rp3-tr002。進化元になる時のイベントが無い）、battle_by_cost（dm24bd6-024。コストでバトルするルール変更はエンジン中核）、battle_pairing（dmr22-045。複数組のバトル強制）、battle_power_conflict（dmx19-s33。マナ武装7の束＋複合）、before_break_cast（dm25ex4-041。各ブレイク前の詠唱。サイキック条件を含むため範囲外の要素あり）、block_trigger_attacker_filter（dm32-s09。行自体が「block イベントの subject はブロッカー側のみでアタッカーでフィルタできない」と注記）、alt_cost_from_graveyard（dm26rp1-s005。墓地からの代替召喚。行が薄く機構も重い）。
+
+### 語彙パイロット第640弾: attack_time_power_comparison_trigger
+
+対象: dm24bd6-040《調和と暴動の混乱》（pure 1件）。
+S・トリガー呪文（光/闇/火・コスト5）。「自分の山札の上から１枚目を
+シールド化する。このターン、クリーチャーが攻撃する時、その
+クリーチャーよりパワーが小さい相手のクリーチャーを１体選び、破壊する」。
+alias dmrp18-027 は by_product（rp18.jsonl）で同名・同文を確認済み
+（S・トリガーの定義行つきの全文）。canon_id は対象自身。
+新規語彙なし。既存部品の組み合わせで解消する。
+- シールド化は move {select: {zone: deck, owner: you, from_top: 1},
+  to: shield, reason: charge}（第629弾と同型）。
+- このターンの攻撃時誘発は delayed_trigger（duration 既定
+  end_of_turn、once: false。第630弾と同型）。when は第三者観測形
+  {event: attack, subject: {filter: {types: [creature]}}}
+  （第611弾の attack 観測形と同型。owner を付けないので自分の攻撃・
+  相手の攻撃の両方で発火する）。
+- 前弾の未解決点だった「攻撃者より小さい」での選択肢絞りは解決した:
+  power_le／power_ge は FILTER_EXPR_KEYS に含まれ値に式を取れる
+  （defs.py）。choose の candidates() は dict 値のフィルタを
+  eval_expr で畳むため、filter {power_le: {sum: [{power_of:
+  {ref: event.subject}}, -1]}} で「攻撃者より厳密に小さい」を
+  選択時に絞れる（第116・126弾の power_of 式フィルタと同型）。
+  delayed_trigger の発火時に env へ event=rec が入るため
+  event.subject が解決できる。choose-then-if も式対応フィルタの
+  新設も不要だった。
+- 破壊は op: destroy（data/rules/op_macros.yaml のマクロで move
+  {to: graveyard, reason: destroy} へ展開。dm11-051 の登録先例と同型）。
+- テストの教訓2件: (1) 2回目の victim 選択は候補が1枚だけのため
+  決定が出ず自動選択される（単一候補の選択は決定を出さない）。
+  (2) delayed_trigger の duration は end_of_turn のため相手ターン
+  の攻撃では発火しない（「このターン」どおり）。相手ターンの攻撃
+  での発火を期待するテストは誤りで、duration 期限切れの対照
+  テストに書き換えた。
+テスト: tests/test_vocab_pilot640.py 7 passed。
+次の番号: パイロット641 / ラウンド675 / プロト T1566。
+
+### 再変換ラウンド674（第640弾）: attack_time_power_comparison_trigger 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24bd6-040 調和と暴動の混乱（alias dmrp18-027 を source.aliases に畳み込み。by_product で同名・同文を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot640_cards.py の FORM_040（T1565 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round674.yaml に保存し、reopen〔attack_time_power_comparison_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 2 op、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,698 → 10,699**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,598 → 1,597**（除去された行は対象1件のみ）。**attack_time_power_comparison_trigger は完全解消**。センサス（rejects 1,597件）: pure 1,451件 / multi 128件 / 空 gaps 18件。テスト: 第640弾本体 7 passed / cards 側は第640弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット641 / ラウンド675 / プロト T1566。次の PR 閾値（converted 10,713件）まで残り14件。

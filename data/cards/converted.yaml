@@ -493078,3 +493078,63 @@ cards:
   source:
     official: dm13-034
     review: pending
+- id: dm24bd6-040
+  name: 調和と暴動の混乱
+  types:
+  - spell
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    自分の山札の上から１枚目をシールド化する。
+
+    このターン、クリーチャーが攻撃する時、そのクリーチャーよりパワーが小さい相手のクリーチャーを１体選び、破壊する。'
+  spell:
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 1
+    to: shield
+    reason: charge
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        filter:
+          types:
+          - creature
+    once: false
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: event.subject
+            - -1
+        count: 1
+      as: victim
+    - op: destroy
+      select:
+        ref: victim
+  source:
+    official: dm24bd6-040
+    review: pending
+    aliases:
+    - dmrp18-027
+    notes: 'attack_time_power_comparison_trigger は既存部品の組み合わせで変換（第640弾）。シールド化は move
+      from_top: 1 to shield reason: charge。このターンの攻撃時誘発は delayed_trigger once: false。「攻撃者より小さい」は
+      filter {power_le: {sum: [{power_of: {ref: event.subject}}, -1]}}。破壊は op: destroy（マクロ）。alias
+      dmrp18-027 は by_product（rp18.jsonl）で同名・同文を確認済み'

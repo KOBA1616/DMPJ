@@ -53609,3 +53609,51 @@ cards:
       to: mana
       reason: put
   source: {official: pilot639, review: synthetic}
+- id: T1565
+  name: T1565 調和混乱型
+  types:
+  - spell
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: "S・トリガー\n自分の山札の上から１枚目をシールド化する。\nこのターン、クリーチャーが攻撃する時、そのクリーチャーよりパワーが小さい相手のクリーチャーを１体選び、破壊する。"
+  spell:
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 1
+    to: shield
+    reason: charge
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        filter:
+          types:
+          - creature
+    once: false
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: event.subject
+            - -1
+        count: 1
+      as: victim
+    - op: destroy
+      select:
+        ref: victim
+  source: {official: pilot640, review: synthetic}
