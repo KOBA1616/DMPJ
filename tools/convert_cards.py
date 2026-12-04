@@ -368,12 +368,13 @@ def known_ids(out: Path) -> set[str]:
 
 
 def read_jsonl(path: Path) -> list[dict]:
-    return [json.loads(s) for s in path.read_text(encoding="utf-8").splitlines() if s.strip()] if path.exists() else []
+    from dmsim.base.jsonl import read_jsonl as _r
+    return _r(path)
 
 
 def write_jsonl(path: Path, rows: list[dict]):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    from dmsim.base.jsonl import write_jsonl as _w
+    _w(path, rows)
 
 
 def triage(rejects: list[dict]) -> dict:
