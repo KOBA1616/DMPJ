@@ -114,7 +114,7 @@ def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
     from ..base.loopspec import LoopSpec
     from ..eval import verify as V
     out = {}
-    for e in registry.load(path)["entries"]:
+    for e in registry.entries(path):
         cert, entry = e.get("certificate"), e.get("entry")
         if not (cert and entry):
             out[e["id"]] = {"skipped": "no_certificate"}
