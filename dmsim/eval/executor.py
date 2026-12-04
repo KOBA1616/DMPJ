@@ -19,8 +19,7 @@ from __future__ import annotations
 import random
 from collections import Counter
 
-from ..engine import Engine, scenario
-from ..engine.core import IllegalAnswer
+from ..engine import Engine, IllegalAnswer, scenario
 from ..search import compose as C
 from ..search.origins import auto_origins, origin_key
 from ..search.turn import charge_only_policy, own_turn
