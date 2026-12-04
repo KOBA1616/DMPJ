@@ -50859,3 +50859,85 @@ cards:
         ref: target
   text: "バトルゾーンにある相手のクリーチャーを１体選ぶ。その後、自分の山札の上から１枚目を墓地に置く。選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ、そのクリーチャーを破壊する。"
   source: {official: pilot587, review: synthetic}
+- id: T1508
+  name: T1508 ギガマンティス型 /「虫虫大行進!!」型
+  faces:
+  - name: T1508 ギガマンティス型
+    types:
+    - creature
+    - evolution
+    civs:
+    - nature
+    cost: 4
+    power: 5000
+    races:
+    - ジャイアント・インセクト
+    evolve_from:
+      races:
+      - ジャイアント・インセクト
+    abilities:
+    - kind: replace
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject:
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - nature
+      instead:
+      - op: move
+        select:
+          ref: event.subject
+        to: mana
+        reason: put
+  - name: 「虫虫大行進!!」型
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 7
+    keywords:
+    - s_trigger
+    spell:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: chosen
+    - op: move
+      select:
+        ref: chosen
+      to: mana
+      reason: put
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - ジャイアント・インセクト
+          cost_le:
+            sum:
+            - cost_of: chosen
+            - -1
+        count: 1
+      as: out
+    - op: move
+      select:
+        ref: out
+      to: bz
+      reason: put
+  mana: 1
+  text: "T1508 ギガマンティス型: 進化：ジャイアント・インセクト１体の上に置く。 / 自分の自然のクリーチャーが破壊される時、墓地に置くかわりにマナゾーンに置く。 ／ 「虫虫大行進!!」型: S・トリガー / 相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。そのクリーチャーよりコストが小さいジャイアント・インセクトを１体、自分のマナゾーンから出す。"
+  source: {official: pilot588, review: synthetic}

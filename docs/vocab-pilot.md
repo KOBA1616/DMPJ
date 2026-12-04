@@ -11182,3 +11182,31 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド621: cost_comparison_with_milled_card（第587弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm17-032 鳥速火炎弾。提出形は tests/test_vocab_pilot587_cards.py の FORM（partial の骨格に spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round621.yaml に保存し、reopen〔cost_comparison_with_milled_card〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,644 → 10,645**（`^-` 行数で実測）/ rejects **1,654 → 1,653**（除去された行は対象1行のみ）。**cost_comparison_with_milled_card は解消**。センサス（rejects 1,653件）: pure 1,507件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第587弾 4 passed、cards 側は第587弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット588 / ラウンド622 / プロト T1508。次の PR 閾値（converted 10,663件）まで残り18件。
+
+## 第588弾: compare_cost_to_chosen（選んだクリーチャーよりコストが小さいジャイアント・インセクトを自分のマナゾーンから出す、pure 1件）— cost_le に {sum: [{cost_of: chosen}, -1]} の式（新規語彙なし）
+
+対象家族: compare_cost_to_chosen（pure 1件）。
+
+- dmex15-b031 《だべべ村の大昆虫ギガマンティス /「虫虫大行進!!」》: 呪文面「S・トリガー / 相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。そのクリーチャーよりコストが小さいジャイアント・インセクトを１体、自分のマナゾーンから出す」。公式全文は rejects 行の faces で確認（partial の text は公式全文と一致）。クリーチャー面の破壊置換は partial 構築済み（kind: replace の確立形）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 対象は choose {zone: bz, owner: opp, filter: {types: [creature]}, count: 1} as chosen で束縛し、move {ref: chosen, to: mana, reason: put} で持ち主のマナゾーンに置く（move 後も chosen の束縛は生きており、後段の式で参照できる）。
+- 「そのクリーチャーよりコストが小さい」は第117弾 cost_lt_count の確立形: 出す側の choose のフィルタに cost_le {sum: [{cost_of: chosen}, -1]} を書く（フィルタ値は FILTER_EXPR_KEYS で式を取る。第585・586弾の同値対と同じ仕組み）。種族は races [ジャイアント・インセクト] の完全一致、「出す」は move reason: put（召喚ではない）。
+- 選定時に dmex15-b031 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1508 ギガマンティス型 /「虫虫大行進!!」型（ツインパクト）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot588.py、5件）:
+
+- parse＋骨格照合（T1508）。
+- 実挙動（呪文面）: 相手の T068（コスト3）を持ち主のマナに置き、それより小さい T1010（コスト2・ジャイアント・インセクト）を自分のマナから出す。対照: 対象 T001（コスト2）では T1010（コスト2）は「より小さい」を満たさず出ない（対象はマナに置かれる）。マナに昆虫がいない場合も何も出ない。
+- 実挙動（クリーチャー面）: 自分の自然のクリーチャー T1010 が相手の T1507（第587弾）で破壊される時、墓地ではなく自分のマナゾーンに置かれる。
+
+結果: **5 passed**。
+
+### 再変換ラウンド622: compare_cost_to_chosen（第588弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex15-b031 だべべ村の大昆虫ギガマンティス /「虫虫大行進!!」。提出形は tests/test_vocab_pilot588_cards.py の FORM（partial の骨格＋呪文面の spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round622.yaml に保存し、reopen〔compare_cost_to_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,645 → 10,646**（`^-` 行数で実測）/ rejects **1,653 → 1,652**（除去された行は対象1行のみ）。**compare_cost_to_chosen は解消**。センサス（rejects 1,652件）: pure 1,506件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第588弾 5 passed、cards 側は第588弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット589 / ラウンド623 / プロト T1509。次の PR 閾値（converted 10,663件）まで残り17件。
