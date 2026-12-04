@@ -1,6 +1,6 @@
 """第261弾: use_entry_abilities / cast_limit / player_rush。"""
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _drive(e, branches, limit=400):

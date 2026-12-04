@@ -23,7 +23,8 @@ from pathlib import Path
 import yaml
 
 from dmsim.engine import scenario as sc
-from .cards.defs import DATA, load_rules
+from .cards.defs import DATA
+from .base.workspace import load_rules
 from .engine import Engine, IllegalAnswer
 from dmsim.engine.play import deck_lists, make_record, passive_policy, replay
 from dmsim.engine.verify import verify_all

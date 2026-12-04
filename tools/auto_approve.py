@@ -20,7 +20,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.cards import approval as ap  # noqa: E402
 from dmsim.cards.cardfiles import card_files  # noqa: E402
-from dmsim.cards.defs import load_rules, load_tables  # noqa: E402
+from dmsim.cards.defs import load_tables
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import effectcheck as ec  # noqa: E402
 from dmsim.engine.verify import verify_card  # noqa: E402
 

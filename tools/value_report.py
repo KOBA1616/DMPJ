@@ -28,7 +28,7 @@ import yaml  # noqa: E402
 from dmsim.ai.demo import state_value  # noqa: E402
 from dmsim.ai.encode import Vocab, encode_state  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 from tools.leaf_compare import collect_positions  # noqa: E402

@@ -22,7 +22,7 @@ def _full_rules():
 
 @pytest.fixture(scope="module")
 def env():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.ai.encode import Vocab
     from tools.bench_2p import load_deck
     rules = load_rules()

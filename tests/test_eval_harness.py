@@ -83,7 +83,7 @@ def test_progress_metrics_real_engine():
     """実エンジンで段階指標が記録され、harness 集計と対比較に流れる（サガのキル手前の局面）。"""
     import yaml
     from pathlib import Path
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval.harness import hidden_info_cost_progress
     from dmsim.eval.progress import ProgressSpec
     spec = yaml.safe_load(Path("tests/saga_setup.yaml").read_text(encoding="utf-8"))
@@ -118,7 +118,7 @@ def test_explog_connected_to_harness(tmp_path):
     """ハーネスの対局を1手ごとに版つきログへ記録し、上限が効く。段階指標と同時に使える。"""
     import yaml
     from pathlib import Path
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval.progress import ProgressSpec
     from dmsim.eval.steplog import ExpLogSpec
     spec = yaml.safe_load(Path("tests/saga_setup.yaml").read_text(encoding="utf-8"))

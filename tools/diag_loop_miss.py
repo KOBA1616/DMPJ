@@ -3,7 +3,7 @@
 シードごとに、ターン内の勝ちの有無と、ループ検出器の成立数・verify の成否・失敗理由を出す。挙動は変えない（数えるだけ）。
 """
 import sys,collections; sys.path.insert(0,'.')  # noqa
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import loop_entry as le, ruler_control as rc
 from dmsim.engine import scenario
 from dmsim.search.api import turn as T

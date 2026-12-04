@@ -31,7 +31,7 @@ def reach(parts, turns, second=False, trials=40000, deck_size=40, seed=1):
 
 def start(spec_path, budget, seeds, turns):
     import yaml
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.engine.scenario import build
     from dmsim.play_api import play_cheat as play_game
     rules = load_rules()

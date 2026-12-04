@@ -1,5 +1,5 @@
 """局面の指紋（dmsim.engine.fingerprint）と列挙の strategy（置換表が既定）。"""
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import loop_entry as LE
 from dmsim.engine import closes, fingerprint
 

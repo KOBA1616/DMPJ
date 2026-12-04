@@ -9,7 +9,8 @@ import pytest
 import yaml
 from conftest import answer, setup
 
-from dmsim.cards.defs import DATA, card_yaml_files, load_rules
+from dmsim.cards.defs import DATA, card_yaml_files
+from dmsim.base.workspace import load_rules
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import rule_convert  # noqa: E402

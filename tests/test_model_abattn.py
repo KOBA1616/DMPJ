@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dmsim.ai.encode import Vocab, encode_options, encode_state  # noqa: E402
 from dmsim.ai.model_abattn import AbAttnModel, CardFeatures  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine.core import Engine  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 

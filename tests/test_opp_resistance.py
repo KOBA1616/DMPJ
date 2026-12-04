@@ -17,7 +17,7 @@ def test_level1_has_real_triggers():
 
 
 def test_level1_cards_are_strigger(rules_real=None):
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     r = load_rules()
     for t in RESIST_TRIGGERS:
         assert "s_trigger" in r.cards[t].keywords, t

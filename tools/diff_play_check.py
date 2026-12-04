@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import Engine
 from dmsim.engine import state as state_mod
 from dmsim.eval.measure import load_deck

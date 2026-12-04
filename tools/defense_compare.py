@@ -24,7 +24,7 @@ def _one(args):
     deck, level, seed, on, budget, n_det = args
     from dmsim.search.api import defense
     defense.set_enabled(on)
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval import attack
     rules = load_rules()
     r = attack.run_one(rules, _deck(deck), seed, opp_level=level, max_turn=6, budget=budget, n_det=n_det)

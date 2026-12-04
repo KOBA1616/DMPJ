@@ -24,7 +24,7 @@ def test_burn_needs_hand_not_shrinking():
 @pytest.fixture(scope="module")
 def rules():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()

@@ -3,7 +3,7 @@ import pytest
 import yaml
 from conftest import answer, setup
 
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.cards.defs import card_yaml_files  # noqa: E402
 
 

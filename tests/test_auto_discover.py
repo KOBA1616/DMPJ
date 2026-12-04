@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import scenario
 from dmsim.discovery.auto import AutoConfig, mutate, run
 from dmsim.base.loopspec import LoopSpec

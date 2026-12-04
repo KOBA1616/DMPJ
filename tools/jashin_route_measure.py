@@ -4,7 +4,7 @@
 import argparse, json, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval.api import measure_assembly
 
 CORE = ["dm25sd1-001", "dm20-013", "dm26ex1-018", "dm25sd1-003", "dm26ex2-pr004", "dm25rp4-066"]

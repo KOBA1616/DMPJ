@@ -105,7 +105,7 @@ def lookup(idx, gains: dict, rules, top: int = 20) -> list[dict]:
 
 
 def main():
-    from dmsim.cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser()
     ap.add_argument("--gain", action="append", default=[], help="owner:zone:+ / -")
     ap.add_argument("--top", type=int, default=20)

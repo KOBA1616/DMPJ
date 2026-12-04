@@ -146,8 +146,8 @@ from pathlib import Path
 os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
-from dmsim.cards.defs import (  # noqa: E402
-    DefError, card_yaml_files, load_rules, load_tables, parse_card)
+from dmsim.cards.defs import DefError, card_yaml_files, load_tables, parse_card
+from dmsim.base.workspace import load_rules
 from dmsim.engine import scenario  # noqa: E402
 from tests._conv_cache import proto_card  # noqa: E402
 

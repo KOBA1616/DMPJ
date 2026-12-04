@@ -29,7 +29,7 @@ def _play(deck_a, deck_b, seed, check=True):
 
 @pytest.fixture(scope="module")
 def decks():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from tools.bench_2p import load_deck
     global _RULES
     _RULES = load_rules()

@@ -1,5 +1,5 @@
 """最良優先探索（dmsim/discovery/bestfirst.py）が、簡単な盤面で常在の勝利条件までたどり着く。"""
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import scenario
 from dmsim.search import bestfirst
 

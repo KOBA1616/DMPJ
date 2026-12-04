@@ -10,7 +10,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)   # 実カード全体で読む
 
 import pytest  # noqa: E402
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import closedsets as CS  # noqa: E402
 
 CONTROL_CARDS = {   # 正準 ID で指定する（アカシック3 の正準は dm25ex2-cho005）

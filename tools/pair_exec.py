@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.search.api import priority  # noqa: E402
 from dmsim.discovery.cyclesetup import setup_from_cycle  # noqa: E402
 from dmsim.search.api import reach_target  # noqa: E402
