@@ -174,8 +174,8 @@ def unused_names(rules, deck_ids: list[str], opp_ids: list[str], seeds: list[int
 
 
 def add_candidates(combo: dict, max_cost: int = 4) -> list[str]:
-    """入れる側の候補: コンボの core 部品＋墓地への準備札（tools/suggest_prep）。"""
-    from tools.suggest_prep import scan
+    """入れる側の候補: コンボの core 部品＋墓地への準備札（deckplan/prep_scan）。"""
+    from .prep_scan import scan
     return core_names(combo) + [r["name"] for r in scan() if isinstance(r["cost"], int) and r["cost"] <= max_cost]
 
 
