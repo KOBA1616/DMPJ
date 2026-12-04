@@ -487109,6 +487109,71 @@ cards:
     aliases:
     - dmart13-001
 
+- id: dm37-045
+  name: ヤミノドーベル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - ダーク・モンスター
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  text: 'ブロッカー
+
+    このクリーチャーは、攻撃することができない。
+
+    自分のターン中に相手のクリーチャーがバトルゾーンを離れた時、自分の山札の上から３枚をすべてのプレイヤーに見せてもよい。そうした場合、その中から、名前に「Z」とあるクリーチャーを好きな数自分の手札に加え、その後、残りを自分の墓地に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 3
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          filter:
+            types:
+            - creature
+            name_has: Z
+          count: any
+        to: hand
+        reason: draw
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+  source:
+    official: dm37-045
+    review: pending
+    notes: '第551弾。leave_trigger は when {event: move, from: bz} の既存処理（bz 内移動は除外）で表し、相手クリーチャーは
+      subject {owner: opp}、自分のターンは if {is_turn: you}。効果は第548弾の choose look＋filter/count:
+      any の確立形で残りの行き先を墓地にした。'
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

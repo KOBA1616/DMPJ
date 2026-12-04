@@ -48477,3 +48477,71 @@ cards:
     instead: []
   text: "このクリーチャーを召喚してバトルゾーンに出した時、カードを３枚まで引いてもよい。\nT・ブレイカー\n中央G・リンク（このクリーチャーまたは自分の他のゴッドをバトルゾーンに出す時、自分の好きな数のゴッドからカードを１枚ずつリンクを外してもよい。その後、このクリーチャーを、「右G・リンク」または「左G・リンク」を持つゴッドにリンクしてもよい）\nこのクリーチャーがカード３枚でリンクしていれば、自分のシールドはブレイクされない。"
   source: {official: pilot550, review: synthetic}
+- id: T1456
+  name: T1456 ヤミノ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - ダーク・モンスター
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 3
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          filter:
+            types:
+            - creature
+            name_has: Z
+          count: any
+        to: hand
+        reason: draw
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+  text: "ブロッカー\nこのクリーチャーは、攻撃することができない。\n自分のターン中に相手のクリーチャーがバトルゾーンを離れた時、自分の山札の上から３枚をすべてのプレイヤーに見せてもよい。そうした場合、その中から、名前に「Z」とあるクリーチャーを好きな数自分の手札に加え、その後、残りを自分の墓地に置く。"
+  source: {official: pilot551, review: synthetic}
+- id: T1457
+  name: 試験用Zビースト
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source: {official: pilot551, review: synthetic}

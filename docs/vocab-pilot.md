@@ -10048,3 +10048,15 @@ parse＋スケルトン照合。実挙動: (1) 召喚時の may ドロー諮問�
 ### 再変換ラウンド584: draw_up_to（第550弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmr09-v01 神人類 ヨミ。回答は ~/workspace/DMPJ-work/answers/round584.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。alias: dmart13-001 が source.aliases に自動付与（独立 rejects 行は無く、alias畳み込みとしては数えない）。登録形の text は段落区切りが単一の改行に正規化された（cards の FORM は登録形で照合）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,606 → 10,607** / rejects **1,691 → 1,690**。**draw_up_to は解消**。テスト: proto 側 第550弾 5 passed、cards 側は第550弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。cards 実挙動では、実カードのヨミを T203/T205 と3枚リンクした状態で相手の W・ブレイカーに攻撃されてもシールドが全て残ることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット551 / ラウンド585 / プロト T1456。次の PR 閾値（converted 10,613件）まで残り6件。
+
+## 第551弾 leave_trigger: 「相手のクリーチャーがバトルゾーンを離れた時」は when {event: move, from: bz} の既存処理で表せる（2026-12-04）
+
+結論: **新規語彙なしで解消**。dm37-045 《ヤミノドーベル》の残条項「自分のターン中に相手のクリーチャーがバトルゾーンを離れた時、自分の山札の上から3枚をすべてのプレイヤーに見せてもよい。そうした場合、その中から、名前に「Z」とあるクリーチャーを好きな数自分の手札に加え、その後、残りを自分の墓地に置く」は、誘発条件を when {event: move, from: bz, subject: {owner: opp, filter: {types: [creature]}}} ＋ if {is_turn: you} で表す。エンジンの _match_when は from: bz 指定時に to を問わず「離れた」を拾い、bz 内移動（進化等）を除外する処理を第183弾から持つ。効果側は第548弾の確立形（choose {zone: deck, from_top: 3, look: true, count: all} で pile に束縛→filter {types: [creature], name_has: "Z"} ＋ count: any の move で好きな数を手札へ→ref: pile の残りを move）で、残りの行き先だけ墓地に変えたもの。
+
+検証（tests/test_vocab_pilot551.py、4 tests）: T1456 ヤミノ型（実カードと同形）＋T1457 試験用Zビースト（名前に「Z」を含む役）。自分のターンに T006 で相手クリーチャーを破壊すると誘発し、山札の上3枚 [Z, 非Z, Z] から Z を1枚だけ選んで手札に加え、残りの Z と非Z が墓地へ行くこと（破壊された相手クリーチャーは相手の墓地）。may を断れば山札は不変。相手のターンにブロックで相手クリーチャーを破壊しても誘発の諮問が出ないこと（is_turn: you の対照）。
+
+**教訓**: 破壊されたカードは所有者の墓地に行く（テストの墓地内訳は所有者別に数える）。setup フィクスチャは山札を指定枚数に補充するため、山札の消費は開始時枚数との差で測る。
+
+### 再変換ラウンド585: leave_trigger（第551弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm37-045 ヤミノドーベル。回答は ~/workspace/DMPJ-work/answers/round585.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。alias なし。登録形では text のブロッカー注釈が短縮形「ブロッカー」に正規化された（cards の FORM は登録形で照合）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,607 → 10,608** / rejects **1,690 → 1,689**。**leave_trigger は解消**。テスト: proto 側 第551弾 4 passed、cards 側は第551弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。cards 実挙動では、実カードのヤミノドーベルが自分のターンに相手クリーチャーの破壊で誘発し、上3枚から Z クリーチャー2枚を手札に加え残りが墓地へ行くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット552 / ラウンド586 / プロト T1458。次の PR 閾値（converted 10,613件）まで残り5件。
