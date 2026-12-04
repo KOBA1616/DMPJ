@@ -354,3 +354,11 @@ def test_search_internals_only_via_api():
     allowed_private = {"_fits", "_is_burn", "_is_engine", "_origin"}   # 暫定: 公開名に直すまで残す
     bad = [b for b in bad if b[1].rsplit(".", 1)[-1] not in allowed_private]
     assert not bad, f"search 内部の直接 import（dmsim.search.api を使う）: {bad}"
+
+
+def test_dmsim_does_not_import_tools():
+    """dmsim（ライブラリ）は tools（CLI・使い捨て）を import しない。共通の処理は dmsim 側に置き、tools は薄い入口にする。"""
+    bad = [mod for p, mod, pkg in _modules()
+           for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
+           for t in _targets(n, pkg) if t == "tools" or t.startswith("tools.")]
+    assert not bad, f"dmsim が tools を import: {sorted(set(bad))}"
