@@ -487329,6 +487329,74 @@ cards:
     official: dm12-010
     review: pending
 
+- id: dm25rp3-020
+  name: 黒魔誕ダーク・ジオス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - g_strike
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    自分のクリーチャーが攻撃する時、そのターン２度目のクリーチャーの攻撃で、自分の《黒魔誕ダーク・ジオス》がなければ、このクリーチャーを自分のマナゾーンから出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    zone: mana
+    when:
+      event: attack
+      subject:
+        owner: you
+    if:
+      all:
+      - cmp:
+        - turn_count:
+            kind: attack
+            owner: you
+        - ==
+        - 2
+      - cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              name: 黒魔誕ダーク・ジオス
+        - ==
+        - 0
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  source:
+    official: dm25rp3-020
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

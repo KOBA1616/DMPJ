@@ -10117,3 +10117,37 @@ parse＋スケルトン照合（T1458–T1460）。実挙動: (1) 火のクリ�
 新規登録1件: dm12-010 ギガブランド。回答は ~/workspace/DMPJ-work/answers/round587.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,609 → 10,610** / rejects **1,688 → 1,687**。**count_cards_drawn_this_turn は解消**。テスト: proto 側 第553弾 4 passed、cards 側は第553弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第552・515弾＋rust_schema_sync＋file_schemas）15 passed・1 skipped。cards 実挙動では、実カードが場にある状態で相手が自分のターンにターン引き＋ドロー呪文で計3枚引くと、そのターンの終わりに相手の手札がすべて墓地へ送られることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット554 / ラウンド588 / プロト T1464。次の PR 閾値（converted 10,613件）まで残り3件。
 
 申し送り: submit の回答形式は dict 形ではなく **cards: のリスト形（完全なカードエントリ）**。dict 形で渡すと「cards: のリストになっていない」で弾かれる（reopen は先に通るため、形式ミス時は rejects だけ減った状態になる点に注意）。
+
+## 第554弾: turn_attack_count（そのターンの攻撃回数条件）
+
+対象家族: turn_attack_count（pure 1件）。
+
+- dm25rp3-020 《黒魔誕ダーク・ジオス》: 「自分のクリーチャーが攻撃する時、そのターン２度目のクリーチャーの攻撃で、自分の《黒魔誕ダーク・ジオス》がなければ、このクリーチャーを自分のマナゾーンから出してもよい。」（partial の残り＝G・ストライク＋マッハファイターの確立形は既存）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- マナゾーンで機能する誘発は kind: trigger ＋ zone: mana（zone trigger 基盤。_collect_triggers が zone_trigger_defs のゾーンから発生源を集める）。
+- 「自分のクリーチャーが攻撃する時」は when {event: attack, subject: {owner: you}}（相手の攻撃を見る declare の subject: {owner: opp} と対の形）。
+- 「そのターン２度目の攻撃」は履歴式 turn_count {kind: attack, owner: you} == 2。攻撃はイベント記録後に誘発条件を評価するため、現在の攻撃を含んで数える（proto 実挙動で実証: 1度目では提示されず、2度目でのみ提示される）。
+- 「自分の同名がなければ」は count {zone: bz, owner: you, filter: {name: 黒魔誕ダーク・ジオス}} == 0。条件の結合子は all（and ではない。defs の cond 検証で確認）。
+- 「マナゾーンから出してもよい」は may ＋ move {select: {ref: self}, to: bz, reason: put}。
+- 選定時に dm25rp3-020 と同名カードを converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なし・同名別刷りなしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1464 ダーク・ジオス型（自然・コスト5・パワー5000・デーモン・コマンド、G・ストライク）: マッハファイターの確立形＋ zone: mana の攻撃誘発。
+
+テスト（tests/test_vocab_pilot554.py、4件）:
+
+- parse＋骨格照合（T1464）。
+- 2度目の攻撃で may が1度だけ提示され、了承するとマナから場に出る（1度目の攻撃では提示されない）。
+- 対照: 1度目の攻撃だけでは提示されずマナに残る。
+- 対照: 場に同名が既にいると2度目の攻撃でも提示されない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド588: turn_attack_count（第554弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm25rp3-020 黒魔誕ダーク・ジオス。回答は ~/workspace/DMPJ-work/answers/round588.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,610 → 10,611** / rejects **1,687 → 1,686**。**turn_attack_count は解消**。テスト: proto 側 第554弾 4 passed、cards 側は第554弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第553・552弾＋rust_schema_sync＋file_schemas）10 passed・1 skipped。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット555 / ラウンド589 / プロト T1465。次の PR 閾値（converted 10,613件）まで残り2件。
+
+申し送り: 条件の結合子は `all` / `any`（`and` は defs の cond 検証で unknown cond になる）。turn_count {kind: attack} は現在の攻撃を含んで数える（攻撃イベント記録後に誘発条件を評価するため）—「そのターンN度目の攻撃」は == N で書ける。
