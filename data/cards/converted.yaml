@@ -487848,3 +487848,54 @@ cards:
       明記の減算の確立形。第405・415弾の見送りは算術式の整備により解消）。条件は {hyper: true} と手札<5 の cmp を all で結んだ。ハイパー面（raw
       faces[1]）のパワー差分は {hyper: true} 条件の power 修整、ハイパー時だけの能力・キーワードは {hyper: true}
       条件で表現。'
+- id: dm32-025
+  name: 死神獣ヤミノゼキア
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  power: 3000
+  races:
+  - ダーク・モンスター
+  keywords:
+  - blocker
+  text: 'ブロッカー
+
+    このクリーチャーをバトルゾーンに出した時、自分の手札にある進化クリーチャーを好きな数見せる。こうして見せたクリーチャー１体につき、相手のクリーチャーを１体バトルゾーンから選ぶ。選んだ相手クリーチャーのパワーは、ターンの終わりまで-2000される。同じクリーチャーを２回以上選んでもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: true
+        count: any
+      reveal: true
+      as: shown
+    - op: repeat
+      over: shown
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          power: -2000
+        duration: end_of_turn
+  source:
+    official: dm32-025
+    review: pending

@@ -10320,3 +10320,37 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 新規登録1件: dm24ex3-rp1s03 楽識の夜 フミビロム。回答は ~/workspace/DMPJ-work/answers/round593.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は4つで重複なし（partial の静的3件＋攻撃誘発1件）。alias 3件（dm24ex3-rp1sec04 / dm24rp1-s03 / dm24rp1-sec04）は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,617 → 10,618** / rejects **1,682 → 1,681**。**draw_until_count は解消**。テスト: proto 側 第559弾 4 passed、cards 側は第559弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードがハイパー解放して攻撃すると手札1枚から5枚になるまで引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット560 / ラウンド594 / プロト T1472。次の PR 閾値（converted 10,663件）まで残り45件。
 
 申し送り: data_audit の kw_line_missing は、text の独立行がキーワード名（例「W・ブレイカー」）そのものだと keywords 欄への記載を求める。ハイパー条件つき grant で持つキーワードは行として書かないのが実カード登録形の慣例（本弾の実カード text もハイパー面のキーワード行を含まない）。proto の text にキーワード行を書く場合は keywords 欄と揃えること。
+
+## 第560弾: reveal_count_effect（見せた進化クリーチャーの枚数に応じたパワー低下）
+
+対象家族: reveal_count_effect（pure 1件）。
+
+- dm32-025 《死神獣ヤミノゼキア》: ブロッカー＋CIP「自分の手札にある進化クリーチャーを好きな数見せる。こうして見せたクリーチャー１体につき、相手のクリーチャーを１体バトルゾーンから選ぶ。選んだ相手クリーチャーのパワーは、ターンの終わりまで-2000される。同じクリーチャーを２回以上選んでもよい。」（partial はブロッカーのみ構築済みで、この CIP が unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「好きな数見せる」は choose {zone: hand, owner: you, filter: {types: [creature], evolution: true}, count: any, reveal: true} ＋ as: shown（第557弾 reveal_count_draw と同基盤。進化フィルタは types creature ＋ evolution: true の確立形）。
+- 「見せた１体につき１体選ぶ」は op repeat の over: shown 形（第233弾: 束縛したカード1枚ずつに body を適用）。各反復で独立に選び直すため「同じクリーチャーを２回以上選んでもよい」も自然に満たす。{var: shown} の回数指定（times）でも同等だが、over 形が原文の「１体につき」に正確に対応する。
+- パワー低下は modify {select: 相手クリーチャー1体, mod: {power: -2000}, duration: end_of_turn} の確立形。
+- CIP の when は原文「バトルゾーンに出した時」（「召喚して」の明記なし）なので reason: summon を付けない {event: move, to: bz, subject: self}（第557弾と同形。第550弾ヨミは原文に「召喚してバトルゾーンに出した時」とあるため reason: summon で区別される）。
+- 選定時に dm32-025 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（同名別刷り・canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1472 ヤミノゼキア型（闇・コスト5・パワー3000、ブロッカー）: 実カードと同形。
+- T1473 進化役（闇・進化・コスト5・パワー3000）: 手札に置く進化クリーチャーの踏み台。
+
+テスト（tests/test_vocab_pilot560.py、4件）:
+
+- parse＋骨格照合（T1472）。
+- 進化2枚を見せ、同じ相手（T017・パワー6000）を2回選ぶと 6000→2000、もう1体は不変。見せた進化は手札に残る。
+- 進化2枚を見せ、別々の相手を選ぶとそれぞれ 6000→4000。
+- 対照: 1枚も見せなければ対象選択は起きずパワーも変わらない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: bz は共有ゾーンのため e.zlist("bz", p) は両プレイヤーのカードを返す。相手のクリーチャーの cid は e.bz_tops(1)（controller 絞り）で取ること。また end_of_turn の mod は、対象選択に答えた直後の advance でターンが終わると観察できない。パワー照合は CIP 解決直後の自分の攻撃決定の時点で行う（攻撃できる味方を置いて攻撃決定を残す）。
+
+### 再変換ラウンド594: reveal_count_effect（第560弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm32-025 死神獣ヤミノゼキア。回答は ~/workspace/DMPJ-work/answers/round594.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は1つで重複なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,618 → 10,619** / rejects **1,681 → 1,680**。**reveal_count_effect は解消**。テスト: proto 側 第560弾 4 passed、cards 側は第560弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードを召喚して進化2枚を見せ、同じ相手を2回選ぶとパワー 6000→2000 になることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット561 / ラウンド595 / プロト T1474。次の PR 閾値（converted 10,663件）まで残り44件。

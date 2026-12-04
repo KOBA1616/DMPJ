@@ -49077,3 +49077,67 @@ cards:
                 owner: you
   text: "自分のターン中、自分の他のクリーチャーすべてに「パワード・ブレイカー」を与え、自分の手札１枚につき、それらのパワーを+1000する。\nハイパー化：自分の他のクリーチャーを１体タップする。\nこのクリーチャーが攻撃する時、自分の手札が５枚より少なければ、５枚になるまでカードを引いてもよい。"
   source: {official: pilot559, review: synthetic}
+- id: T1472
+  name: T1472 ヤミノゼキア型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 3000
+  races:
+  - ダーク・モンスター
+  mana: 1
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: true
+        count: any
+      reveal: true
+      as: shown
+    - op: repeat
+      over: shown
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          power: -2000
+        duration: end_of_turn
+  text: "ブロッカー\nこのクリーチャーをバトルゾーンに出した時、自分の手札にある進化クリーチャーを好きな数見せる。こうして見せたクリーチャー１体につき、相手のクリーチャーを１体バトルゾーンから選ぶ。選んだ相手クリーチャーのパワーは、ターンの終わりまで-2000される。同じクリーチャーを２回以上選んでもよい。"
+  source: {official: pilot560, review: synthetic}
+- id: T1473
+  name: T1473 進化役
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 5
+  power: 3000
+  races:
+  - テスト
+  mana: 1
+  evolve_from:
+    civs:
+    - darkness
+  text: 進化：自分の闇のクリーチャー１体の上に置く。
+  source: {official: pilot560, review: synthetic}
