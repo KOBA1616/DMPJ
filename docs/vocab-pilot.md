@@ -12279,8 +12279,9 @@ converted 10,677→10,678 / rejects 1,621→1,620。
 
 alias畳み込み1件: 26-s002 は非正準の旧刷り（正準 dmx22b-074）のため別途登録せず、dmx22b-074 の source.aliases（7件）に畳み込んだ。submit は正準チェックで 26-s002 を弾いた（取得済みの原文に無いID）。26-s002 の rejects 除去は reopen による。dmbd16-001 は reason: vocab が無いため reopen の対象外で、手動で rejects から外した。
 
-reopen は replace_named_source_destroy_power_limit で 26-s002 のみ、effect_replacement で dmx22b-074 のみ（巻き込みなし）。submit は2回で成功（警告なし）。差し戻し0件・stale 1件（26-s002 の alias 畳み込み）。
-converted 10,678→10,680 / rejects 1,620→1,617。
-センサス（rejects 1,617件）: pure 1,471件 / multi 128件 / 空 18件。
+reopen は replace_named_source_destroy_power_limit で 26-s002 のみ、effect_replacement で dmx22b-074 のみ（巻き込みなし）。submit は2回で成功（警告なし）。差し戻し0件・stale 2件（26-s002 の alias 畳み込み＋31-sec001）。
+converted 10,678→10,680 / rejects 1,620→1,616（内訳: 登録による除去3行＋31-sec001 の stale 除去1行）。
+センサス（rejects 1,616件）: pure 1,470件 / multi 128件 / 空 18件。
+あわせて 31-sec001（vortex_evolution）の stale 行を reopen で除去（dm26ex1-028 の alias として登録済みのため。進化Vの語彙も第67弾で確立済み）。
 テスト: tests/test_vocab_pilot621.py 6 passed / tests/test_vocab_pilot621_cards.py 4 passed / test_data_audit.py 8 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed。
 次の番号: パイロット622 / ラウンド656 / プロト T1547。
