@@ -115,10 +115,10 @@ def verify(rules, cand: Candidate, *, known_min: float = KNOWN_MIN) -> Evidence:
 
 def _check_cert(rules, ls, cert: dict, measured: dict) -> bool:
     """証明書の選択列を入口局面から再生する。結果は measured['stage1_cert']（段2の stage2 とは別の欄）。"""
-    from ..search import compose as C
+    from ..search.api import compose as C
     try:
         e = le.build(rules, ls, int(cert.get("seed", 1)))
-        from ..search.origins import origin_key
+        from ..search.api import origin_key
         k = origin_key(cert["origin"])   # 札 ID は攻撃の起点、':' を含めば起点キーそのまま（メインの play: など）
         while (d := e.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
             ks = [o["key"] for o in d["options"]]
@@ -141,7 +141,7 @@ def _stage2_cert(rules, ls, cert: dict, cand: Candidate, measured: dict) -> bool
     勝ちに数えるのは、効果・特殊勝利・相手の山札切れ・ロック、と、盾30枚の壁をループで割り切った殴り勝ち（シールド）。自分の山札切れでの負けは数えない。
     ループは任意回数回せるので、どの周回数からでも勝ちに届けば段2とする。結果は measured['stage2_cert']（ruler の段2とは別の欄）。"""
     from ..play_api import play_cheat as play_game
-    from ..search import compose as C, macro
+    from ..search.api import compose as C, macro
     from .lockcheck import lock_probe
     origin_key = cert["origin"] if ":" in str(cert["origin"]) else f"attack:{cert['origin']}:player"   # 起点は札ID（攻撃）か、起点の鍵そのもの
     rows, best = [], None
@@ -219,7 +219,7 @@ def _macro_steps(rules, ls, seed: int, cand: Candidate) -> dict:
 def _lock_spec(rules, spec: dict, seed: int, opp_level: int):
     """成立局面の spec。deck（実デッキ）があれば手札の残り・盾・山札をシードで配る（resource._deal と同じ流儀）。
     相手は search.opponent.resistance(opp_level) のデッキ。opp_mana 枚を相手のマナに置く。"""
-    from ..search.opponent import resistance
+    from ..search.api import resistance
     from . import resource as rs
     model, odeck = resistance(opp_level)
     if spec.get("deck"):

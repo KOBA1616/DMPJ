@@ -185,7 +185,7 @@ def build(rules, core: dict, entry: str, *, seeds=None, settings: dict | None = 
     n_st = 0
     extra = {}
     if route:
-        from ..search import route_goal as RG
+        from ..search.api import route_goal as RG
         n_st = len(RG.load(route))
         extra = {"route": route, "route_opts": dict(ROUTE_OPTS)}
 

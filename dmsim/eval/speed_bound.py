@@ -162,7 +162,7 @@ def measured_bound(rules, deck: list[str], seeds, *, budget: int = 1000, max_tur
     opp_level: 相手の段階（search.opponent.resistance）。既定 0 は従来どおり何もしない相手。"""
     from .lockcheck import lock_probe
     from ..play_api import play_cheat as play_game
-    from ..search.opponent import resistance
+    from ..search.api import resistance
     model, lvl_deck = resistance(opp_level)
     if opp_level != 0 and opp_deck is None:
         opp_deck = lvl_deck

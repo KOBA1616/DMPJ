@@ -66,7 +66,7 @@ def main(argv=None):
     from dmsim.eval import loop_entry as L
     from dmsim.eval.api import measure_assembly
     from dmsim.discovery import basebuild as B
-    from dmsim.search import macro
+    from dmsim.search.api import macro
     from basebuild import core_of
     rules = load_rules()
     ls = L.load(a.entry)
@@ -78,7 +78,7 @@ def main(argv=None):
         deck = B.base_deck(core, B.fillers(rules, core))
     if a.macro:
         macro.enable(a.macro == "on")
-    from dmsim.search.route_goal import drawout_on
+    from dmsim.search.api import drawout_on
     opts = {"partial": True, "away": a.away, "keep_hand": a.keep, "ratchet": drawout_on()} if a.route else None
     rows = []
     why = None

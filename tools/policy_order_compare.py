@@ -26,7 +26,7 @@ from dmsim.ai.encode import Vocab  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
-from dmsim.search.turn import TurnSearch  # noqa: E402
+from dmsim.search.api import TurnSearch  # noqa: E402
 
 
 def main() -> int:

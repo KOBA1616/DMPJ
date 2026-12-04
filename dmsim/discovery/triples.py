@@ -462,7 +462,7 @@ def attach_dig(rules, bases: list[Base], *, per_base: int = 8, wins=None, max_co
     届いた札が使えるか: 掘った札が経由するゾーン（増えるゾーン、無ければ手札）から使えること（search.access.usable_from。
     墓地なら墓地進化か、部品・勝ち手段に墓地から出す効果）。ドロー置換の勝ち（access.draw_win）は引くループ（手札が増える）なら
     「引き切り」として先に並べる。順位: 引き切り・部品と文明が重なる・軽い・ID。"""
-    from ..search import access as A
+    from ..search.api import access as A
     wins = wins if wins is not None else win_cards(rules)
     out = []
     for b in bases:

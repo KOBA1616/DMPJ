@@ -32,7 +32,7 @@ from dmsim.ai.selfplay import train_iters  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.engine.loop import LoopDetector  # noqa: E402
-from dmsim.search.turn import charge_only_policy  # noqa: E402
+from dmsim.search.api import charge_only_policy  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 
 OUT = Path("/home/hatch/workspace/phase20")
@@ -150,7 +150,7 @@ def play_vs_search(start_eng, model, vocab, seed: int, budget: int = 400):
     通しで指し、その間の P0 の反応は TurnSearch 内の相手方策（貪欲）が
     担う（Phase 19 の直接対決と同じ方式）。"""
     from dmsim.ai.demo import greedy_policy
-    from dmsim.search.turn import TurnSearch
+    from dmsim.search.api import TurnSearch
     eng = start_eng.clone()
     det = LoopDetector(me=0, report_all=True)
     pol = model_policy(model, vocab, np.random.default_rng(seed))

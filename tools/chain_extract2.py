@@ -37,7 +37,7 @@ import yaml  # noqa: E402
 
 from dmsim import load_rules  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
-from dmsim.search.reachsearch import zone_counts  # noqa: E402
+from dmsim.search.api import zone_counts  # noqa: E402
 
 ZONES = ("hand", "bz", "graveyard", "shield", "mana")
 

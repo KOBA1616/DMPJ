@@ -25,8 +25,8 @@ from dmsim.ai.encode import Vocab, encode_state  # noqa: E402
 from dmsim.ai.model import Model  # noqa: E402
 from dmsim.cards.defs import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
-from dmsim.search.leaf_eval import Weights, evaluate  # noqa: E402
-from dmsim.search.turn import TurnSearch  # noqa: E402
+from dmsim.search.api import Weights, evaluate  # noqa: E402
+from dmsim.search.api import TurnSearch  # noqa: E402
 
 W = Weights()
 

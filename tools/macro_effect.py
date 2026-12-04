@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dmsim import load_rules  # noqa: E402
 from dmsim.eval import loop_entry as le  # noqa: E402
-from dmsim.search import macro  # noqa: E402
+from dmsim.search.api import macro  # noqa: E402
 
 
 def main(argv=None) -> int:

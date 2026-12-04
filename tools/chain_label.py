@@ -41,7 +41,7 @@ from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.eval.explog import engine_version  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
-from dmsim.search import turn  # noqa: E402
+from dmsim.search.api import turn  # noqa: E402
 
 import exhaustive_crossturn as ct  # noqa: E402
 from exhaustive_crossturn import (  # noqa: E402

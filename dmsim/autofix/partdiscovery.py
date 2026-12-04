@@ -10,7 +10,7 @@ import random
 from dataclasses import replace
 from statistics import mean
 
-from ..search.leaf_parts import Part, PartsSpec
+from ..search.api import Part, PartsSpec
 
 
 def _group(m: dict, turn: int, min_pos: int = 3):

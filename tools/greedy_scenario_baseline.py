@@ -18,7 +18,7 @@ import yaml  # noqa: E402
 
 from dmsim import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
-from dmsim.search import game, turn  # noqa: E402
+from dmsim.search.api import game, turn  # noqa: E402
 from exhaustive_proto import STAGES, _make_stage_search, stage_candidates  # noqa: E402
 
 

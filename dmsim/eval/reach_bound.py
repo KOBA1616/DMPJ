@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from statistics import median
 
-from ..search.reachsearch import reach_target
+from ..search.api import reach_target
 from . import loop_entry as L
 from ..engine import Engine
 from ..engine.play import make_record, replay_record

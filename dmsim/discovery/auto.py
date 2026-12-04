@@ -20,8 +20,8 @@ from pathlib import Path
 
 from dmsim.engine import scenario
 from dmsim.eval import replay, shrink
-from ..search import bestfirst
-from ..search.bestfirst import Weights
+from ..search.api import bestfirst
+from ..search.api import Weights
 from ..base.loopspec import LoopSpec, Pred
 from dmsim.engine.view import result_of
 from ..base import store

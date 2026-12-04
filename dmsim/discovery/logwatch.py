@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 from ..base import registry
-from ..search import cycles as CY
+from ..search.api import cycles as CY
 from .auto import classify_win
 
 
