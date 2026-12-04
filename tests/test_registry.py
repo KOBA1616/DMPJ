@@ -196,3 +196,21 @@ def test_known_loop_names_from_registry():
     assert {"saga", "akashic", "akashic_hd2"} <= set(cur)
     assert all(n.endswith("_v1") for n in raw) and not any(n.startswith("auto/") for n in raw)
     assert all(r["id"].startswith("jashin") for r in R.combo_rows(types=("loop",), hand_made=False))
+
+
+def test_entries_and_get_window(tmp_path):
+    from dmsim.base import registry as R
+    p = tmp_path / "combos.yaml"
+    assert R.entries(p) == [] and R.get("x", p) is None
+    p.write_text("entries:\n- {id: a, core: []}\n- {id: b, core: []}\nrejected: []\n", encoding="utf-8")
+    assert [r["id"] for r in R.entries(p)] == ["a", "b"] and R.get("b", p)["id"] == "b" and R.get("z", p) is None
+
+
+def test_no_raw_entries_access_outside_registry():
+    """登録簿の行は registry.entries / get / combo_rows / query で読む。load(...)["entries"] を直接触らない。"""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "dmsim"
+    bad = [str(p.relative_to(root)) for p in root.rglob("*.py")
+           if p.name != "registry.py" and re.search(r"registry\.load\([^)]*\)\s*(\[\"entries\"\]|\.get\(\"entries\")", p.read_text(encoding="utf-8"))]
+    assert not bad, bad

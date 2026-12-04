@@ -265,7 +265,7 @@ class Run:
         from ..base.loopspec import LoopSpec
         from .submit import submit_entry
         out = []
-        known = {tuple(sorted(c["id"] for c in e.get("core", []))) for e in registry.load(registry.PATH).get("entries", [])} \
+        known = {tuple(sorted(c["id"] for c in e.get("core", []))) for e in registry.entries()} \
             if hasattr(registry, "load") else set()
         for r in rows:
             key = tuple(sorted(r["cards"]))

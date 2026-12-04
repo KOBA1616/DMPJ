@@ -120,6 +120,16 @@ def load(path: Path = PATH) -> dict:
     return {"entries": d.get("entries") or [], "rejected": d.get("rejected") or []}
 
 
+def entries(path: Path = PATH) -> list[dict]:
+    """登録済みの行（entries）のリスト。読む側の窓口（load(...)["entries"] を直接触らない）。"""
+    return load(path)["entries"]
+
+
+def get(combo_id: str, path: Path = PATH) -> dict | None:
+    """id が一致する登録済みの行。無ければ None。"""
+    return next((r for r in entries(path) if r.get("id") == combo_id), None)
+
+
 def entry_name(row: dict) -> str | None:
     """登録簿の行の入口局面の名前（data/loops/entry/ からの相対、拡張子なし。auto/ 配下は "auto/<id>"）。入口が無ければ None。"""
     e = row.get("entry")
@@ -132,7 +142,7 @@ def combo_rows(*, types=None, splits=None, hand_made: bool | None = None, path: 
     """登録簿の entries を条件で絞る（既知・対照・調整対象を手書きタプルでなく登録簿から導くための窓口）。
     types: いずれかを含む行 / splits: その区分の行 / hand_made: True なら自動生成（入口が auto/ 配下）でない行だけ、False なら自動生成だけ。"""
     out = []
-    for r in load(path)["entries"]:
+    for r in entries(path):
         if types and not set(types) & set(r.get("types") or []):
             continue
         if splits and r.get("split") not in splits:

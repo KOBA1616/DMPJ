@@ -16,15 +16,22 @@ from . import basebuild as B
 REPO = Path(__file__).resolve().parents[2]
 
 
+def _row(combo_id: str, path) -> dict:
+    row = registry.get(combo_id, path)
+    if row is None:
+        raise KeyError(f"登録簿にない: {combo_id}")
+    return row
+
+
 def core_of(combo_id: str, path=registry.PATH) -> dict:
     """登録簿の core のうちループ部品（part: loop）を各 COPIES 枚。"""
-    row = next(r for r in registry.load(path)["entries"] if r["id"] == combo_id)
+    row = _row(combo_id, path)
     return {c["id"]: B.COPIES for c in row["core"] if c.get("id") and c.get("part", "loop") == "loop"}
 
 
 def improve(rules, combo_id: str, *, entry: str | None = None, seeds=range(1, 25), max_steps: int = 6, route: str | None = None,
             write: bool = True, path=registry.PATH, log=None) -> dict:
-    row = next(r for r in registry.load(path)["entries"] if r["id"] == combo_id)
+    row = _row(combo_id, path)
     name = entry or registry.entry_name(row)
     route = route if route is not None else (row.get("route_stages") if isinstance(row.get("route_stages"), str) else None)
     b = B.build(rules, core_of(combo_id, path), name, route=route, log=log)
