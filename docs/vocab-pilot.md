@@ -13176,3 +13176,40 @@ dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1 は by_product
 ### 再変換ラウンド678（第644弾）: reveal_until_named 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dmex08-029 激竜ガイアール・Ｂ（alias 1件を source.aliases に畳み込み: promoy10-021。同名・同文明・同コスト／パワーの進化クリーチャーであることを by_product で確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot644_cards.py の FORM_CARD（T1569 の効果を実カード名に置き換えたもの。text は dmex08-029 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round678.yaml に保存し、reopen〔reveal_until_named〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,702 → 10,703**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,594 → 1,593**（除去された行は対象1件のみ）。**reveal_until_named は完全解消**。テスト: 第644弾本体 7 passed / cards 側は第644弾 cards 3 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット645 / ラウンド679 / プロト T1570。次の PR 閾値（converted 10,713件）まで残り10件。
+
+### 語彙パイロット第645弾: cost_reduction_per_shared_race
+
+対象: dm22ex2-056《闇鍋男》（pure 1件）。闇・コスト6・パワー
+6000・デーモン・コマンド／ソニック・コマンド／ドラゴン・ゾンビ
+／ゴッド／オリジン／ヘドリアン。alias なし（by_product に同名は
+本人のみ）。
+新規語彙なし。既存部品の組み合わせで解消する。
+- コスト軽減は static（zone: hand、affects: self）の mod
+  {cost: {amount: -1, count: {...}}, cost_min: 1}
+  （dm21-020 の cost_reduce_per_element と同型。cost_min: 1
+  が「コストは０以下にはならない」）。
+- 「同じ種族を１つでも持つ」は count の filter {types:
+  [creature], races: [このクリーチャーの種族すべて]}。
+  filter_match の races は積集合判定（少なくとも1つ共有すれば
+  合致。第645弾で実測確認）なので、種族の部分一致である
+  race_has（「ゴッド」が「ゴッド・ノヴァ」にも当たる）では
+  なく races を使うこと。races は要素の完全一致なので
+  ゴッド・ノヴァは「ゴッド」に当たらない。count はクリーチャー
+  単位で数えるため、複数種族を共有する1体は1体分（究極男は
+  オリジン／ヘドリアンの2種族共有で1体分）。
+- テストの教訓: 支払いは pay_mana 決定の先頭選択肢の cids 数
+  ＝実効コストで測る。ただし支払いの組み合わせが1通りしか
+  ないと pay_mana 決定自体が出ない（ask の仕様）ため、マナは
+  異なる defn の闇カード7種にして組み合わせを複数化すること。
+  踏み台: T053（ゴッド）、T131（ソニック・コマンド）、T1065
+  （ドラゴン・ゾンビ）、T1294（デーモン・コマンド）、T552
+  （オリジン）、T424（ソニック・コマンド）はいずれも能力なし。
+  対照のゴッド・ノヴァ役は dmd12-005 イズモ（ゴッド・ノヴァ／
+  オラクル、能力なし）。複数種族共有の対照は dmx12b-009 究極男
+  （オリジン／ヘドリアン、能力なし）。
+テスト: tests/test_vocab_pilot645.py 9 passed。
+次の番号: パイロット646 / ラウンド680 / プロト T1571。
+
+### 再変換ラウンド679（第645弾）: cost_reduction_per_shared_race 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm22ex2-056 闇鍋男（alias 0件。by_product に同名は本人のみ。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot645_cards.py の FORM_CARD（T1570 の効果を実カード名に置き換えたもの。text は dm22ex2-056 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round679.yaml に保存し、reopen〔cost_reduction_per_shared_race〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,703 → 10,704**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,593 → 1,592**（除去された行は対象1件のみ）。**cost_reduction_per_shared_race は完全解消**。テスト: 第645弾本体 9 passed / cards 側は第645弾 cards 6 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット646 / ラウンド680 / プロト T1571。次の PR 閾値（converted 10,713件）まで残り9件。

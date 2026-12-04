@@ -53901,3 +53901,44 @@ cards:
       to: graveyard
       reason: put
   source: {official: pilot644, review: synthetic}
+- id: T1570
+  name: T1570 闇鍋男型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 6000
+  races:
+  - デーモン・コマンド
+  - ソニック・コマンド
+  - ドラゴン・ゾンビ
+  - ゴッド
+  - オリジン
+  - ヘドリアン
+  mana: 1
+  text: "このクリーチャーと同じ種族を１つでも持つ自分のクリーチャー１体につき、このクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            races:
+            - デーモン・コマンド
+            - ソニック・コマンド
+            - ドラゴン・ゾンビ
+            - ゴッド
+            - オリジン
+            - ヘドリアン
+      cost_min: 1
+  source: {official: pilot645, review: synthetic}
