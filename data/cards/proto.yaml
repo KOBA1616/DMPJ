@@ -51202,3 +51202,57 @@ cards:
       tapped: true
   text: "S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）\nマナゾーンのカードが自分のより多い相手１人につき１枚、自分の山札の上から１枚目をタップしてマナゾーンに置く。"
   source: {official: pilot593, review: synthetic}
+- id: T1514
+  name: T1514 レーザー・ネット型
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  spell:
+  - op: if
+    cond:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: true
+    then:
+    - &id1514a
+      op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+      mod:
+        grant:
+        - unblockable
+      duration: end_of_turn
+    - &id1514b
+      op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 2
+          up_to: true
+    else:
+    - op: modal
+      modes:
+      - - *id1514a
+      - - *id1514b
+  text: "次のうちいずれかひとつを選ぶ。\nバトルゾーンにある自分のクリーチャーを２体まで選ぶ。このターン、そのクリーチャーはブロックされない。\nこのターンの終わりに、バトルゾーンにある自分のクリーチャーを２体まで選んでアンタップする。\n爆進ダブル(バトルゾーンに自分の進化クリーチャーがあれば、この効果を両方とも選んでもよい)"
+  source: {official: pilot594, review: synthetic}

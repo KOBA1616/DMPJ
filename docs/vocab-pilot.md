@@ -11352,3 +11352,31 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド627: compare_mana_count_with_opponents（第593弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm23bd7-007 記憶の霧消。提出形は tests/test_vocab_pilot593_cards.py の FORM（partial の骨格＋spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round627.yaml に保存し、reopen〔compare_mana_count_with_opponents〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,650 → 10,651**（`^-` 行数で実測）/ rejects **1,648 → 1,647**（除去された行は対象1行のみ）。**compare_mana_count_with_opponents は解消**。センサス（rejects 1,647件）: pure 1,501件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第593弾 4 passed、cards 側は第593弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット594 / ラウンド628 / プロト T1514。次の PR 閾値（converted 10,663件）まで残り12件。
+
+## 第594弾: bakushin_double（次のうちいずれかひとつを選ぶ。自分のクリーチャーを２体まで選び、このターン、ブロックされない／このターンの終わりに、自分のクリーチャーを２体まで選んでアンタップする。爆進ダブル＝自分の進化クリーチャーがあれば両方選んでもよい、pure 1件）— if＋modal の爆進ダブル型＋modify grant unblockable＋delayed_trigger untap（新規語彙なし）
+
+対象家族: bakushin_double（pure 1件）。
+
+- dm32-016 《爆進レーザー・ネット》: 「次のうちいずれかひとつを選ぶ。バトルゾーンにある自分のクリーチャーを２体まで選ぶ。このターン、そのクリーチャーはブロックされない。このターンの終わりに、バトルゾーンにある自分のクリーチャーを２体まで選んでアンタップする。爆進ダブル(バトルゾーンに自分の進化クリーチャーがあれば、この効果を両方とも選んでもよい)」公式全文は rejects 行の text で確認（partial の text は「爆進ダブル」の１行に退化し、本体は未構築だったため公式全文で補う）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 爆進ダブルは if（自分の進化クリーチャーがあれば両方、なければ modal で1つ）の型（dm25ex3-tf08 爆進イントゥ・ザ・ワイルドの登録形。条件は exists {zone: bz, owner: you, filter: {types: [creature], evolution: true}}、else の modal の modes に両効果を YAML アンカーで再掲）。
+- 「ブロックされない」は modify {select: {zone: bz, owner: you, filter: {types: [creature]}, count: 2, up_to: true}, mod: {grant: [unblockable]}, duration: end_of_turn}（grant でキーワードを与える形は dm20-030 の登録形。unblockable は keywords.yaml で deny be_blocked に展開される）。
+- 「このターンの終わりに、…選んでアンタップする」は op: delayed_trigger {when: {event: turn_end}, effect: [untap {select: {zone: bz, owner: you, filter: {types: [creature]}, count: 2, up_to: true}}]}（dm22bd1-017 の delayed_trigger の確立形。選択はターン終わりに行うため untap の select は遅延効果の中に置く）。
+- 選定時に dm32-016 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（canon は対象自身）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1514 レーザー・ネット型（光・コスト4・呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot594.py、4件）:
+
+- parse＋骨格照合（T1514）。
+- 実挙動: 進化なしでは modal になり、モード１では選んだ T001 だけが相手ブロッカー（T004）がいてもブロック決定が出ずにシールドを割り、選ばなかった T068 の攻撃ではブロック決定が出る（対照）。モード２では攻撃してタップした２体がターンの終わりの遅延誘発で選んでアンタップできる。自分の進化クリーチャー（T017）があれば modal にならず両方の効果が働く（T001 はブロックされず、攻撃した２体は終わりにアンタップ。T017 は W・ブレイカー持ちでシールドは計３枚割れる）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド628: bakushin_double（第594弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm32-016 爆進レーザー・ネット。提出形は tests/test_vocab_pilot594_cards.py の FORM（partial の骨格＋spell を構築。partial の text は「爆進ダブル」の１行に退化していたため公式全文で補った）。回答は ~/workspace/DMPJ-work/answers/round628.yaml に保存し、reopen〔bakushin_double〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,651 → 10,652**（`^-` 行数で実測）/ rejects **1,647 → 1,646**（除去された行は対象1行のみ）。**bakushin_double は解消**。センサス（rejects 1,646件）: pure 1,500件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第594弾 4 passed、cards 側は第594弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット595 / ラウンド629 / プロト T1515。次の PR 閾値（converted 10,663件）まで残り11件。

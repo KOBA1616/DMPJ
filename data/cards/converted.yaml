@@ -490028,3 +490028,67 @@ cards:
     official: dm23bd7-007
     review: pending
     notes: '「相手１人につき」は2人戦では相手のマナが自分より多いかの0/1に縮退するため、cmp の両辺に count 式を置く op: if で表した（第593弾）'
+- id: dm32-016
+  name: 爆進レーザー・ネット
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: '次のうちいずれかひとつを選ぶ。
+
+    バトルゾーンにある自分のクリーチャーを２体まで選ぶ。このターン、そのクリーチャーはブロックされない。
+
+    このターンの終わりに、バトルゾーンにある自分のクリーチャーを２体まで選んでアンタップする。
+
+    爆進ダブル(バトルゾーンに自分の進化クリーチャーがあれば、この効果を両方とも選んでもよい)'
+  spell:
+  - op: if
+    cond:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: true
+    then:
+    - &id333
+      op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+      mod:
+        grant:
+        - unblockable
+      duration: end_of_turn
+    - &id334
+      op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 2
+          up_to: true
+    else:
+    - op: modal
+      modes:
+      - - *id333
+      - - *id334
+  source:
+    official: dm32-016
+    review: pending
+    notes: 爆進ダブルは if（自分の進化クリーチャーがあれば両方、なければ modal で1つ）の型（dm25ex3-tf08 の先例）。「ブロックされない」は
+      modify の grant [unblockable]、「ターンの終わりに選んでアンタップ」は delayed_trigger 内の untap で表した（第594弾）
