@@ -10481,3 +10481,33 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド598: draw_until_equal（第564弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm24bd6-005 シダン教皇 バラモン / 「我が言葉のみを信じるのだ！」。提出形は tests/test_vocab_pilot564_cards.py の FORM（partial の骨格＋公式データ行の面情報で呪文面を補った全面構築）。回答は ~/workspace/DMPJ-work/answers/round598.yaml に保存し、reopen〔draw_until_equal〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面 spell 1 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身、aliases_for は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,622 → 10,623** / rejects **1,677 → 1,676**。**draw_until_equal は解消**。テスト: proto 側 第564弾 5 passed、cards 側は第564弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）、関連回帰（第559弾・第563弾・第201弾の proto 本体）10 passed（別 invocation）。cards 実挙動では、実カード バラモンの CIP で相手の手札4枚に合わせてちょうど4枚引くこと、呪文面で山札の上2枚が裏向きのままマナゾーンに置かれることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット565 / ラウンド599 / プロト T1481。次の PR 閾値（converted 10,663件）まで残り40件。
+
+## 第565弾: shield_count_tiers（シールド枚数で段階的に変わる効果、pure 1件）— op if の cmp 連鎖によるドリフト解消
+
+対象家族: shield_count_tiers（pure 1件）。
+
+- dm32-079 《アストラル・ラッシュ》: 進化クリーチャー（水・コスト4・パワー5000、サイバー・ウイルス）。「進化-自分の『サイバー』と種族にあるクリーチャー1体の上に置く。出た時、自分のシールドが1枚もなければ3枚引き、1枚だけあれば2枚引き、2枚ちょうどあれば1枚引く。その後、バトルゾーンのクリーチャーを1体選び、持ち主の手札に戻してもよい」（partial は text が退化値で能力なしの骨格のみ）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 段階ドローは op if の cmp 連鎖: {cmp: [{count: {zone: shield, owner: you}}, ==, 0]} → draw 3、== 1 → draw 2、== 2 → draw 1（3枚以上では引かない）。第562弾の shield count 照合と同系。
+- 進化は evolve_from {race_has: サイバー}（dm24ex1-002 の先例形）。
+- その後のバウンスは op may の body に op bounce {select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}}（確立形）。
+- 誘発の when は原文が「バトルゾーンに出した時」で「召喚によって」ではないため reason: summon を付けない。submit の lint 助言（reason: summon の示唆）もこの読みで不採用とし、提出後に登録形から reason を外して cards テストで固定した。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1481 アストラル型: 実カードと同形。
+- T1482 進化元役（サイバー）: 水・サイバー・ウイルスのダミー。
+
+テスト（tests/test_vocab_pilot565.py、5件）:
+
+- parse＋骨格照合（T1481）。
+- シールド0枚で3ドロー、1枚で2ドロー、2枚で1ドロー（いずれも CIP の may 時点の手札数で照合）。
+- シールド5枚では引かず、バウンスで相手のクリーチャーを持ち主の手札に戻せる。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド599: shield_count_tiers（第565弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm32-079 アストラル・ラッシュ。提出形は tests/test_vocab_pilot565_cards.py の FORM（partial の骨格＋公式全文で全面構築）。回答は ~/workspace/DMPJ-work/answers/round599.yaml に保存し、submit は直列1回で合格（lint 助言1件: reason: summon の示唆。前記の読みで不採用とし登録形から reason を除去）。登録形 == 提出形（reason 除去後）を source 以外の全フィールドで照合済み（能力1件で重複なし）。alias 畳み込み0件（dm32-079hc は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,623 → 10,624** / rejects **1,676 → 1,675**。**shield_count_tiers は解消**。テスト: proto 側 第565弾 5 passed、cards 側は第565弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードを進化で出し、シールド0枚で3枚・2枚で1枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット566 / ラウンド600 / プロト T1483。次の PR 閾値（converted 10,663件）まで残り39件。

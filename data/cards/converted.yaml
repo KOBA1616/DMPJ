@@ -488139,3 +488139,76 @@ cards:
   source:
     official: dm24bd6-005
     review: pending
+- id: dm32-079
+  name: アストラル・ラッシュ
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  power: 5000
+  races:
+  - サイバー・ウイルス
+  evolve_from:
+    race_has: サイバー
+  text: '進化-自分の「サイバー」と種族にあるクリーチャー１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、自分のシールドが１枚もなければカードを３枚引き、１枚だけあれば２枚引き、２枚ちょうどあれば１枚引く。その後、バトルゾーンのクリーチャーを１体選び、持ち主の手札に戻してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: shield
+            owner: you
+        - ==
+        - 0
+      then:
+      - op: draw
+        count: 3
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: shield
+            owner: you
+        - ==
+        - 1
+      then:
+      - op: draw
+        count: 2
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: shield
+            owner: you
+        - ==
+        - 2
+      then:
+      - op: draw
+        count: 1
+    - op: may
+      body:
+      - op: bounce
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: dm32-079
+    review: pending
+    notes: シールド枚数の段階ドローは op if の cmp 連鎖（count shield との等値照合）で表現した（第565弾）
+    aliases:
+    - dm32-079hc
