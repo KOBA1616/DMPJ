@@ -491972,3 +491972,69 @@ cards:
     review: pending
     notes: '第622弾で再変換。新規語彙なし。攻撃先がクリーチャーであることの照合は when の target: creature（dm20-028
       エンドブリンガー・ドラグーンが登録先例）。partial の注記「攻撃イベントの対象を when でも cond でも照合できない」は古い判定。'
+- id: dm26ex4-056
+  name: 凶星王ダーク・ヒドラ / 魂と記憶の盾
+  faces:
+  - name: 凶星王ダーク・ヒドラ
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 6
+    power: 6000
+    races:
+    - ダークロード
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: you
+          filter:
+            types:
+            - creature
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            count: 1
+            filter:
+              types:
+              - creature
+              races:
+                races_of: event.subject
+          to: hand
+          reason: return
+  - name: 魂と記憶の盾
+    types:
+    - spell
+    civs:
+    - light
+    - water
+    cost: 3
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          evolution: false
+        count: 1
+      to: shield
+      reason: charge
+  mana: 1
+  text: '凶星王ダーク・ヒドラ: W・ブレイカー 自分のクリーチャーが出た時、そのクリーチャーと同じ種族を持つクリーチャーを１体、自分の墓地から手札に戻してもよい。
+    ／ 魂と記憶の盾: 進化ではないクリーチャーを１体選び、シールド化する。'
+  source:
+    official: dm26ex4-056
+    review: pending
+    notes: '第623弾で再変換。新規語彙なし。同じ種族の照合は races フィルタの {races_of: event.subject}（第619弾
+      dmex17-cho03 と同形）。呪文面のシールド化は move to: shield（dm23rp3-028・dm23rp4x-053 と同形）。'

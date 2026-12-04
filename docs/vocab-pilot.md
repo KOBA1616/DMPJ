@@ -12333,3 +12333,70 @@ converted 10,680→10,681 / rejects 1,616→1,615。
 tests/test_vocab_pilot622_cards.py 3 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット623 / ラウンド657 / プロト T1548。
+
+## 第623弾 same_race_match（pure 1件）
+
+対象: dm26ex4-056《凶星王ダーク・ヒドラ / 魂と記憶の盾》1件
+（ツインパクト。クリーチャー面: 闇・コスト6・パワー6000・
+ダークロード。「W・ブレイカー / 自分のクリーチャーが出た時、
+そのクリーチャーと同じ種族を持つクリーチャーを１体、自分の
+墓地から手札に戻してもよい。」呪文面「魂と記憶の盾」:
+光/水・コスト3。「進化ではないクリーチャーを１体選び、
+シールド化する。」）。
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- 「同じ種族を持つ」はフィルタ races の積集合 semantics
+  （selectors.filter_match）。races は式フィルタのため値に
+  {races_of: event.subject} と書ける（第619弾 dmex17-cho03
+  「同じ種族を１つでも持つ」と同形）。
+- 誘発は第三者観測形の move 誘発 {event: move, to: bz,
+  subject: {owner: you, filter: {types: [creature]}}}
+  （自身の登場でも誘発するため other は付けない）。
+- 効果は may [move {select: {zone: graveyard, owner: you,
+  count: 1, filter: {types: [creature],
+  races: {races_of: event.subject}}}, to: hand, reason: return}]。
+- 呪文面のシールド化は move {select: {zone: bz, owner: any,
+  filter: {types: [creature], evolution: false}, count: 1},
+  to: shield, reason: charge}（dm23rp3-028・dm23rp4x-053
+  の「シールド化は持ち主のシールドゾーンへの移動」と同形。
+  「進化ではない」は filter の evolution: false）。
+
+### プロト（T1548 ヒドラ型）
+
+dm26ex4-056 のクリーチャー面と同形。踏み台として T1544
+（ダークロードのバニラ）、T001（バニラ2000、種族テスト）、
+T008（闇のマナ役）。may の確認は yes_no 決定で来る。
+候補が1枚だけの時は選択決定が出ず自動で決まる。
+（T1548 はラウンド656のコミットに含まれている。）
+
+検証（tests/test_vocab_pilot623.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 種族共有の回収: ダークロードが出ると、墓地のダークロード2体が
+  候補になり、選んだ1体が手札に戻る。
+- 対照: may を断れば何も戻らない。
+- 候補なし: 種族を共有するクリーチャーが墓地にいなければ
+  何も戻らない。
+- 自身の登場でも誘発する。
+
+### 再変換ラウンド657（第623弾）: same_race_match 1件
+
+新規登録1件:
+- dm26ex4-056《凶星王ダーク・ヒドラ / 魂と記憶の盾》:
+  ツインパクト。クリーチャー面は第三者観測形の move 誘発
+  ＋ may [move {filter: {races: {races_of: event.subject}}}]。
+  呪文面「魂と記憶の盾」は move {select: {zone: bz, owner: any,
+  filter: {types: [creature], evolution: false}, count: 1},
+  to: shield, reason: charge}。
+  partial の text は退化値だったため公式全文で補完。
+  面の名前は個別名（凶星王ダーク・ヒドラ／魂と記憶の盾）。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は same_race_match で dm26ex4-056 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+converted 10,681→10,682 / rejects 1,615→1,614。
+センサス（rejects 1,614件）: pure 1,468件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot623.py 5 passed /
+tests/test_vocab_pilot623_cards.py 4 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット624 / ラウンド658 / プロト T1549。
