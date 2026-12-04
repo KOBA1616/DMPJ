@@ -10511,3 +10511,34 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 ### 再変換ラウンド599: shield_count_tiers（第565弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm32-079 アストラル・ラッシュ。提出形は tests/test_vocab_pilot565_cards.py の FORM（partial の骨格＋公式全文で全面構築）。回答は ~/workspace/DMPJ-work/answers/round599.yaml に保存し、submit は直列1回で合格（lint 助言1件: reason: summon の示唆。前記の読みで不採用とし登録形から reason を除去）。登録形 == 提出形（reason 除去後）を source 以外の全フィールドで照合済み（能力1件で重複なし）。alias 畳み込み0件（dm32-079hc は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,623 → 10,624** / rejects **1,676 → 1,675**。**shield_count_tiers は解消**。テスト: proto 側 第565弾 5 passed、cards 側は第565弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードを進化で出し、シールド0枚で3枚・2枚で1枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット566 / ラウンド600 / プロト T1483。次の PR 閾値（converted 10,663件）まで残り39件。
+
+## 第566弾: arithmetic_count（差し引きの枚数計算、pure 1件）— 差分式の discard count 化（ドリフト解消）
+
+対象家族: arithmetic_count（pure 1件）。
+
+- dmex17-087 《イビルアイ・アドバンテージ》: 呪文（闇・コスト6）。「自分のシールドを1つ手札に加える。ただし、その『S・トリガー』は使えない。自分のシールドの数を5から引く。その枚数、相手の手札を見ないで選び、捨てさせる」（partial は text が退化値で能力なしの骨格のみ）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「5から引く」枚数は差分式 {sum: [5, {mul: [-1, {count: {zone: shield, owner: you}}]}]} を discard の count に使う形（第559・598弾の差分式ドローの応用）。式は実行時に評価されるため、先にシールドを手札に加えた後のシールド数で引く原文の順序がそのまま再現される。
+- 「シールドを手札に加える。ただし、その『S・トリガー』は使えない」は move {select: {zone: shield, owner: you, count: 1}, to: hand, reason: break}（dm24ex3-tf26 コダマダンス・チャージャーの同文面の登録形。S・トリガーの宣言はブレイクの流れでしか起きないため「使えない」は自動的に満たされる。第296弾の記録と同旨）。
+- 「見ないで選び、捨てさせる」は discard {select: {zone: hand, owner: opp, chooser: random}} の確立形。
+- 申し送りの懸念（「そのS・トリガーを使えない」の扱い）は上記の先例で解消済みだった。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1483 イビルアイ型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot566.py、4件）:
+
+- parse＋骨格照合（T1483）。
+- シールド5枚: 1枚を手札に加え（残り4枚）、5-4=1枚ハンデス。
+- シールド2枚: 1枚を手札に加え（残り1枚）、5-1=4枚ハンデス。
+- シールド0枚: 加えるものはなく、5-0=5枚ハンデス。
+- ハンデス枚数の主検証は相手の墓地枚数（観測時点が相手のターン開始ドローを含むため、手札はドロー分を差し引いて照合）。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド600: arithmetic_count（第566弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex17-087 イビルアイ・アドバンテージ。提出形は tests/test_vocab_pilot566_cards.py の FORM（partial の骨格＋公式全文で全面構築）。回答は ~/workspace/DMPJ-work/answers/round600.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 2 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,624 → 10,625** / rejects **1,675 → 1,674**。**arithmetic_count は解消**。テスト: proto 側 第566弾 4 passed、cards 側は第566弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードでシールド5枚→1枚ハンデス、2枚→4枚ハンデスを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット567 / ラウンド601 / プロト T1484。次の PR 閾値（converted 10,663件）まで残り38件。

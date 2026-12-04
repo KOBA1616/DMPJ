@@ -49488,3 +49488,34 @@ cards:
   mana: 1
   text: ''
   source: {official: pilot565, review: synthetic}
+- id: T1483
+  name: T1483 イビルアイ型
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 6
+  mana: 1
+  text: "自分のシールドを１つ手札に加える。ただし、その「S・トリガー」は使えない。\n自分のシールドの数を５から引く。その枚数、相手の手札を見ないで選び、捨てさせる。"
+  spell:
+  - op: move
+    select:
+      zone: shield
+      owner: you
+      count: 1
+    to: hand
+    reason: break
+  - op: discard
+    select:
+      zone: hand
+      owner: opp
+      count:
+        sum:
+        - 5
+        - mul:
+          - -1
+          - count:
+              zone: shield
+              owner: you
+      chooser: random
+  source: {official: pilot566, review: synthetic}

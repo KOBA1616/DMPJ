@@ -488212,3 +488212,40 @@ cards:
     notes: シールド枚数の段階ドローは op if の cmp 連鎖（count shield との等値照合）で表現した（第565弾）
     aliases:
     - dm32-079hc
+- id: dmex17-087
+  name: イビルアイ・アドバンテージ
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 6
+  mana: 1
+  text: '自分のシールドを１つ手札に加える。ただし、その「S・トリガー」は使えない。
+
+    自分のシールドの数を５から引く。その枚数、相手の手札を見ないで選び、捨てさせる。'
+  spell:
+  - op: move
+    select:
+      zone: shield
+      owner: you
+      count: 1
+    to: hand
+    reason: break
+  - op: discard
+    select:
+      zone: hand
+      owner: opp
+      count:
+        sum:
+        - 5
+        - mul:
+          - -1
+          - count:
+              zone: shield
+              owner: you
+      chooser: random
+  source:
+    official: dmex17-087
+    review: pending
+    notes: '差し引きの枚数は差分式（5 − シールド数）を discard の count に使って表現した（第566弾）。シールドを手札に加える操作は
+      move（reason: break）で、「S・トリガーは使えない」はブレイクの流れでしか宣言が起きないため自動的に満たされる'
