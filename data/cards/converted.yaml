@@ -488980,3 +488980,64 @@ cards:
     - dm22rp2-tr4
     - dmx19-s22
     - promoy12-047
+- id: dmbd11-d05
+  name: バーバーパパ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 7000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'Ｊ・Ｏ・Ｅ ２ (このクリーチャーを、コストを２少なくして召喚してもよい。そうしたら、このターンの終わりに、これを自分の山札の一番下に置く。下に置いたら、カードを１枚引く)
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーは、バトルゾーンに出たターン、相手プレイヤーを攻撃できる。
+
+    このクリーチャーが攻撃する時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: deck_bottom_draw
+  - kind: static
+    affects: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    mod:
+      player_rush: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: dmbd11-d05
+    review: pending
+    aliases:
+    - dmbd03-013
+    - dmrp03-047
+    - promoy16-029

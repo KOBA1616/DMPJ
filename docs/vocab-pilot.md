@@ -10912,3 +10912,35 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド612: trigger_when_drawn（第578弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm22rp2x-tr4 知識の破壊者デストルツィオーネ。提出形は tests/test_vocab_pilot578_cards.py の FORM（公式データから全面構築）。回答は ~/workspace/DMPJ-work/answers/round612.yaml に保存。reopen〔trigger_when_drawn〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm22rp2-tr4 / dmx19-s22 / promoy12-047 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,635 → 10,636** / rejects **1,663 → 1,662**。**trigger_when_drawn は解消**。センサス（rejects 1,662件）: pure 1,516件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第578弾 4 passed、cards 側は第578弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードを山札一色（filler）にして手札0枚から引いた時の誘発（相手クリーチャー破壊）と CIP の全手札ハンデスを確認。エンジン/defs/schema の変更なし。次の番号: パイロット579 / ラウンド613 / プロト T1499。次の PR 閾値（converted 10,663件）まで残り27件。
+
+## 第579弾: entered_turn_attack（バトルゾーンに出たターン、相手プレイヤーを攻撃できる、pure 1件）— player_rush の self 形（新規語彙なし）
+
+対象家族: entered_turn_attack（pure 1件）。
+
+- dmbd11-d05 《バーバーパパ》: 「バトルゾーンに出たターン、相手プレイヤーを攻撃できる」。公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 残る条項は第261弾の mod **player_rush** の self 形そのもので、新規語彙なしに正確に表せる。第407弾時点の見送り理由（「J・O・E 2 と攻撃時誘発のバトル条項が partial に未構築で登録形が定まらない」）は、その後の split で partial に両条項が構築されたため解消している（本弾で partial の現行形を実測）。
+
+- 「出たターン、相手プレイヤーを攻撃できる」= static {affects: self, if: {exists: {ref: self, filter: {entered_this_turn: true}}}, mod: {player_rush: true}}（登録済み promoy17-sp4d01 と同一文面・同形。第407弾もこの self 形を明記）。
+- J・O・E 2 は partial 構築済み: static {affects: self, zone: hand, mod: {opt_reduce: {amount: 2, then: deck_bottom_draw}}}。
+- 攻撃時バトルは partial 構築済み: trigger {when: {event: attack, subject: self}} の may + force_battle {a: {ref: self}, b: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}}（dm24bd1-002 の登録形と同型）。
+- W・ブレイカーは known キーワード（double_breaker。partial の注記どおり）。
+- 選定時に dmbd11-d05 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（converted のヒットは dmex02-011 の notes 内の言及のみ）。alias は行に無し。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1499 バーバーパパ型（火・コスト7・パワー7000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot579.py、5件）:
+
+- parse＋骨格照合（T1499）。
+- 実挙動（player_rush）: 召喚したターンに attack:T1499:player が提示され、クリーチャーへの攻撃は提示されない。
+- 対照: 通常のクリーチャー（T001）は出たターンにプレイヤー攻撃が一切提示されない。
+- 実挙動（J・O・E）: 5マナで召喚でき、ターンの終わりに山札の一番下へ置かれ、1枚引く。
+- 実挙動（攻撃時バトル）: 攻撃時に may で相手クリーチャーとバトルさせ、バトルした1体が墓地へ行き、もう1体は場に残り、T1499 も場に残る。
+
+結果: **5 passed**。
+
+### 再変換ラウンド613: entered_turn_attack（第579弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmbd11-d05 バーバーパパ。提出形は tests/test_vocab_pilot579_cards.py の FORM（partial の骨格＋player_rush の self 形 static の追加。partial の abilities 2件〔J・O・E／攻撃時バトル〕と keywords [double_breaker] はそのまま）。回答は ~/workspace/DMPJ-work/answers/round613.yaml に保存し、reopen〔entered_turn_attack〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（dmbd03-013 / dmrp03-047 / promoy16-029 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,636 → 10,637**（`^-` 行数で実測）/ rejects **1,662 → 1,661**（除去された行は対象1行のみ）。**entered_turn_attack は解消**。センサス（rejects 1,661件）: pure 1,515件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第579弾 5 passed、cards 側は第579弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。関連回帰（第261弾・第531弾本体）も別 invocation で実行済み。エンジン/defs/schema の変更なし。次の番号: パイロット580 / ラウンド614 / プロト T1500。次の PR 閾値（converted 10,663件）まで残り26件。
