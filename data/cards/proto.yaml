@@ -48545,3 +48545,87 @@ cards:
   mana: 1
   text: ''
   source: {official: pilot551, review: synthetic}
+- id: T1458
+  name: T1458 密愛流型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            civs:
+            - fire
+            types:
+            - creature
+      cost_min: 1
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - entered:
+          owner: you
+          filter:
+            civs:
+            - fire
+            types:
+            - creature
+      - '>='
+      - 5
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+  text: "シンパシー：火のクリーチャー（自分の火のクリーチャー１体につき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない）\n各ターン、このクリーチャーがはじめて攻撃する時、このターン中に自分の火のクリーチャーを５体以上出していれば、自分のクリーチャーをすべてアンタップする。\nスピードアタッカー\nW・ブレイカー"
+  source: {official: pilot552, review: synthetic}
+- id: T1459
+  name: 試験用ファイア・ビート
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 1000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: ''
+  source: {official: pilot552, review: synthetic}
+- id: T1460
+  name: 試験用ウォーター・ビート
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: ''
+  source: {official: pilot552, review: synthetic}

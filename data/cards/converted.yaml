@@ -487174,6 +487174,122 @@ cards:
       subject {owner: opp}、自分のターンは if {is_turn: you}。効果は第548弾の choose look＋filter/count:
       any の確立形で残りの行き先を墓地にした。'
 
+- id: dm23ex2-038
+  name: 魔神頂上 ”密愛流”9th / 「パーフェクト！パーフェクト!!」
+  faces:
+  - name: 魔神頂上 ”密愛流”9th
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 5
+    power: 6000
+    races:
+    - ビートジョッキー
+    - ワンダフォース
+    mana: 1
+    keywords:
+    - speed_attacker
+    - double_breaker
+    abilities:
+    - kind: static
+      zone: hand
+      affects: self
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: bz
+            owner: you
+            filter:
+              civs:
+              - fire
+              types:
+              - creature
+        cost_min: 1
+    - kind: trigger
+      first_time: true
+      when:
+        event: attack
+        subject: self
+      if:
+        cmp:
+        - entered:
+            owner: you
+            filter:
+              civs:
+              - fire
+              types:
+              - creature
+        - '>='
+        - 5
+      effect:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+  - name: 「パーフェクト！パーフェクト!!」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 8
+    mana: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - spell
+        - '>='
+        - 4
+      then:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count:
+            upto: 4
+        to: hand
+        reason: return
+      else:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count:
+            upto: 2
+        to: hand
+        reason: return
+  text: '魔神頂上 ”密愛流”9th: シンパシー：火のクリーチャー（自分の火のクリーチャー１体につき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない）
+
+    各ターン、このクリーチャーがはじめて攻撃する時、このターン中に自分の火のクリーチャーを５体以上出していれば、自分のクリーチャーをすべてアンタップする。
+
+    スピードアタッカー
+
+    W・ブレイカー ／ 「パーフェクト！パーフェクト!!」: S・トリガー
+
+    相手のクリーチャーを２体まで選ぶ。または自分の墓地に呪文が４枚以上あれば相手のクリーチャーを４体まで選ぶ。選ばれたクリーチャーを相手の手札に戻す。'
+  source:
+    official: dm23ex2-038
+    review: pending
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
