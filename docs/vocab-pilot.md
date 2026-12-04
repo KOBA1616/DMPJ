@@ -10213,3 +10213,11 @@ parse＋スケルトン照合（T1458–T1460）。実挙動: (1) 火のクリ�
 ### 再変換ラウンド589: attack_count_this_turn_condition（第555弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm25ex3-014 轟速 ジャッカー。回答は ~/workspace/DMPJ-work/answers/round589.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は3つで重複なし（partial の重複していた mill 誘発は提出形で1つに整理済み）。alias dm25rp3-017 は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,611 → 10,612** / rejects **1,686 → 1,685**。**attack_count_this_turn_condition は解消**。テスト: proto 側 第555弾 4 passed、cards 側は第555弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、墓地にある実カードが2回攻撃したターンの終わりに提示され、タップして場に出ること（出た時の mill も解決）を確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット556 / ラウンド590 / プロト T1466。次の PR 閾値（converted 10,613件）まで残り1件。
+
+### 再変換ラウンド590: turn_destroyed_count（第556弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26rp2-std008 禁断竜王 Vol-Val-8。回答は ~/workspace/DMPJ-work/answers/round590.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は3つで重複なし。alias 11件（dm22rp2-sp1 / dm22rp2x-sp1 / dm23bd1-se002 / dm24ex2-cho008 / dm24sp1-003 / dm26ex1-006 / dm26rp2-stdchosec008 / dm26rp2-stdsec008 / dmex19-m16 / dmrp19-b02 / dmrp19-km2）は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,612 → 10,613** / rejects **1,685 → 1,684**。**turn_destroyed_count は解消**。テスト: proto 側 第556弾 5 passed、cards 側は第556弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）、関連回帰（第554・553・548・512・518弾＋rust_schema_sync＋file_schemas）31 passed・1 skipped、cards 回帰（第555・554弾 cards 含む）14 passed。cards 実挙動では、実カードの攻撃で上5枚から2枚を手札に加え、自他の小型4体を破壊するとターン終わりに追加ターンが入ることを確認（手札の照合は追加ターンの開始時ドローを含めて行う）。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット557 / ラウンド591 / プロト T1467。**次の PR 閾値（converted 10,613件）に到達**（PR 作成は親側）。
+
+### 候補精査メモ: turn_entry_count（dm26rp2-tr007）は見送り
+
+dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査どおり手をつけない。条件部「そのターン、クリーチャーが３体以上出ていれば」自体は turn_count 系で書ける見込みだが、残りの能力全体（次の中から２回選ぶモード選択の反復、墓地からの S・トリガー無料実行＋唱えた後の山札下置換、クリーチャーのシールド化）が大きく、条件だけでは家族を解消できないため見送りとして記録する。

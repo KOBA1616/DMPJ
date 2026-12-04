@@ -487461,6 +487461,116 @@ cards:
     aliases:
     - dm25rp3-017
 
+- id: dm26rp2-std008
+  name: 禁断竜王 Vol-Val-8
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 9
+  power: 54321
+  races:
+  - ディスペクター
+  - アーマード・ドラゴン
+  - アース・ドラゴン
+  - 禁断
+  mana: 1
+  keywords:
+  - ex_life
+  - speed_attacker
+  - triple_breaker
+  text: 'EXライフ
+
+    スピードアタッカー
+
+    ジャストダイバーT・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の山札の上から５枚を見て、その中から２枚まで手札に加える。残りを好きな順序で山札の下に置く。その後、パワー6000以下のクリーチャーをすべて破壊してもよい。
+
+    自分のターンの終わりに、このターン、クリーチャーが４体以上破壊されていれば、このターンの後に自分のターンを追加する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: 2
+        up_to: true
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+    - op: may
+      body:
+      - op: destroy
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+            power_le: 6000
+          count: all
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: destroyed
+          owner: any
+      - '>='
+      - 4
+    effect:
+    - op: extra_turn
+  source:
+    official: dm26rp2-std008
+    review: pending
+    aliases:
+    - dm22rp2-sp1
+    - dm22rp2x-sp1
+    - dm23bd1-se002
+    - dm24ex2-cho008
+    - dm24sp1-003
+    - dm26ex1-006
+    - dm26rp2-stdchosec008
+    - dm26rp2-stdsec008
+    - dmex19-m16
+    - dmrp19-b02
+    - dmrp19-km2
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:
