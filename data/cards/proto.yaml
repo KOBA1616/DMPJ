@@ -52086,3 +52086,39 @@ cards:
       mod:
         breaks_add: 1
       duration: end_of_turn
+- id: T1528
+  name: T1528 ロイヤルワン型
+  types: [creature]
+  civs: [light, water]
+  cost: 5
+  power: 5000
+  races: [エンジェル・ドラゴン, 革命軍]
+  mana: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。\n光または水の呪文を自分の手札から唱えた時、その呪文よりコストが小さいクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      from: hand
+      subject:
+        owner: you
+        filter:
+          types: [spell]
+          civs: [light, water]
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types: [creature]
+            cost_le:
+              sum:
+              - cost_of: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  source: {official: pilot608, review: synthetic}

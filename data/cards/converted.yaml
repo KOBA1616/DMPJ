@@ -491017,3 +491017,52 @@ cards:
   source:
     official: dm25-018
     review: pending
+- id: dmr23-006
+  name: 賢犬の精霊龍 ロイヤルワン
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - エンジェル・ドラゴン
+  - 革命軍
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    光または水の呪文を自分の手札から唱えた時、その呪文よりコストが小さいクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      from: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+          civs:
+          - light
+          - water
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmr23-006
+    review: pending
