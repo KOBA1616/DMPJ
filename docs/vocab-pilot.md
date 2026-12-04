@@ -11295,3 +11295,32 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド625: compare_card_cost_to_attacker（第591弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dm22rp1-021 暴竜爵の爪。提出形は当初 play_free でしたが、submit の lint 警告（play_free は召喚扱い・原文に召喚なし）を受けて登録後に move reason: put へ修正し、最終形は tests/test_vocab_pilot591_cards.py の FORM で固定（partial の骨格＋攻撃誘発1件を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round625.yaml に保存（提出時の play_free 形のまま。登録形との差分は then の1 op のみ）、reopen〔compare_card_cost_to_attacker〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（上記 lint 警告1件のみ）。登録形は修正後の提出形と source 以外の全フィールドで一致を照合済み（能力1件で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,648 → 10,649**（`^-` 行数で実測）/ rejects **1,650 → 1,649**（除去された行は対象1行のみ）。**compare_card_cost_to_attacker は解消**。センサス（rejects 1,649件）: pure 1,503件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第591弾 5 passed（修正形で再実行）、cards 側は第591弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット592 / ラウンド626 / プロト T1512。次の PR 閾値（converted 10,663件）まで残り14件。
+
+## 第592弾: cost_comparison_with_variable（このクリーチャーがアンタップした時、自分の手札を１枚捨ててもよい。そうしたら、その捨てた手札よりコストが小さい相手のクリーチャーを１体選び、破壊する、pure 1件）— discard の as 束縛＋cost_le に {sum: [{cost_of: d}, -1]}（新規語彙なし）
+
+対象家族: cost_comparison_with_variable（pure 1件）。
+
+- dm24ex3-029 《ケンスケのツールボックス》: 「このクリーチャーが出た時、自分のシールドを１つ手札に加える。ただし、その「S・トリガー」は使えない。このクリーチャーがアンタップした時、自分の手札を１枚捨ててもよい。そうしたら、その捨てた手札よりコストが小さい相手のクリーチャーを１体選び、破壊する。」公式全文は rejects 行の text で確認（partial の text はアンタップ誘発の文のみで CIP の文が欠けているため、公式全文で補う。partial にはアンタップ誘発の unsupported だけが残り、CIP は構築する）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- CIP は move {select: {zone: shield, owner: you, count: 1}, to: hand, reason: break}（dm24ex3-070 の登録形。「S・トリガー」はブレイクの流れでしか宣言が起きないため自動的に満たされる。第600弾と同文面）。誘発の when は {event: move, to: bz, subject: self}（dm24rp3-069 の CIP と同形）。
+- 「アンタップした時」は when {event: untap, subject: self}（dm24ex3-070 の先例。第576弾）。
+- 「手札を１枚捨ててもよい。そうしたら」は may の中に discard {select: {zone: hand, owner: you, count: 1}, as: d} を置く形（dm24rp3-069 コアゲの確立形。捨てたカードは discard の as で変数に保持できる）。
+- 「その捨てた手札よりコストが小さい」は destroy の select の filter に cost_le: {sum: [{cost_of: d}, -1]}（第589弾の cost_le の cost_of 式と同型。cost_of に discard で束縛した変数 d を渡す形は登録先例あり）。捨てなかった場合に destroy が走らないよう、destroy は op: if {cond: {exists: {ref: d}}} の then に置く（コアゲの exists {ref: d} 分岐と同型）。
+- 選定時に dm24ex3-029 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。partial の aliases は dm24rp2-022（同名別刷り）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1512 ケンスケ型（火・コスト2・パワー3000・ゼノパーツ）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot592.py、5件）:
+
+- parse＋骨格照合（T1512）。
+- 実挙動: 召喚時の CIP でシールドが５→４になり盾のカードが手札へ。ターン１に攻撃してタップ→ターン２のはじめにアンタップ誘発が提示され、コスト3の T068 を捨てると、それより小さい相手の T001（コスト2）だけが破壊でき、同コストの相手 T068 は破壊できない。対照: may を断れば捨てず破壊もしない。捨てても対象がいない（相手はコスト5のみ）場合は破壊が起きない。
+
+結果: **5 passed**。
+
+### 再変換ラウンド626: cost_comparison_with_variable（第592弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex3-029 ケンスケのツールボックス。提出形は tests/test_vocab_pilot592_cards.py の FORM（partial の骨格＋CIP とアンタップ誘発の2能力を構築。partial の text はアンタップ誘発の文のみだったため公式全文で補った）。回答は ~/workspace/DMPJ-work/answers/round626.yaml に保存し、reopen〔cost_comparison_with_variable〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（dm24rp2-022 は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,649 → 10,650**（`^-` 行数で実測）/ rejects **1,649 → 1,648**（除去された行は対象1行のみ）。**cost_comparison_with_variable は解消**。センサス（rejects 1,648件）: pure 1,502件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第592弾 5 passed、cards 側は第592弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット593 / ラウンド627 / プロト T1513。次の PR 閾値（converted 10,663件）まで残り13件。

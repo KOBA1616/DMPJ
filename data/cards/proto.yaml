@@ -51113,3 +51113,60 @@ cards:
         reason: draw
   text: "自分のクリーチャーが攻撃する時、自分の山札の上から１枚目を表向きにする。それが攻撃しているクリーチャーと同じコストの、クリーチャーまたはタマシードなら出す。そうでなければ、手札に加える。"
   source: {official: pilot591, review: synthetic}
+- id: T1512
+  name: T1512 ケンスケ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 3000
+  races:
+  - ゼノパーツ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: break
+  - kind: trigger
+    when:
+      event: untap
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              cost_le:
+                sum:
+                - cost_of: d
+                - -1
+            count: 1
+  text: "このクリーチャーが出た時、自分のシールドを１つ手札に加える。ただし、その「S・トリガー」は使えない。\nこのクリーチャーがアンタップした時、自分の手札を１枚捨ててもよい。そうしたら、その捨てた手札よりコストが小さい相手のクリーチャーを１体選び、破壊する。"
+  source: {official: pilot592, review: synthetic}

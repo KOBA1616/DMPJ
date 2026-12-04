@@ -489926,3 +489926,68 @@ cards:
   source:
     official: dm22rp1-021
     review: pending
+- id: dm24ex3-029
+  name: ケンスケのツールボックス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 3000
+  races:
+  - ゼノパーツ
+  mana: 1
+  text: 'このクリーチャーが出た時、自分のシールドを１つ手札に加える。ただし、その「S・トリガー」は使えない。
+
+    このクリーチャーがアンタップした時、自分の手札を１枚捨ててもよい。そうしたら、その捨てた手札よりコストが小さい相手のクリーチャーを１体選び、破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: break
+  - kind: trigger
+    when:
+      event: untap
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              cost_le:
+                sum:
+                - cost_of: d
+                - -1
+            count: 1
+  source:
+    official: dm24ex3-029
+    review: pending
+    notes: 'CIP は move reason: break（dm24ex3-070 形）。捨てたカードは discard の as で変数 d に保持し、destroy
+      の filter の cost_le に {sum: [{cost_of: d}, -1]} を使った（第592弾）'
+    aliases:
+    - dm24rp2-022
