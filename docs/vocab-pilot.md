@@ -11473,3 +11473,34 @@ converted 10,654→10,655 / rejects 1,644→1,643。
 - name_exists_condition（dmr20-016《天才のビッグアンサー》、pure 1件）: 公式データ（by_product）自体に「自分の???かジ・アンサー」という欠落があり、「???」という名のカードはデータ内に存在しない。名前条件の一方の分岐がデータから検証不能なため、推測で実装しない。データ側の欠落が解消されるまで見送り。
 - trigger_when_played_free（dm25ex4-t01《全員集合！アクア・三兄弟 / 超次元ジェイシーエイ・ホール》、pure 1件）: クリーチャー面は when {unpaid: true}＋may バウンス＋if {is_turn: opp} で表せるが、呪文面（超次元ジェイシーエイ・ホール）が超次元ゾーンからサイキック・クリーチャーを出す内容を含み、範囲外（hyperdimensional 系）のため対象外。
 - turn_history_noncreature_played_count（dm25rp4-029）/ summon_condition_cast_history（dm25rp3-034）: 「クリーチャーではないカードを実行した数」を数える単一の history kind がない（cast は呪文のみ、enter は filter 不可）ため、現行語彙では正確に表せない。
+
+## 第598弾: name_summon（自分の山札またはマナゾーンから指定名のクリーチャーを合計2体まで選び、バトルゾーンに出す、pure 1件）
+
+対象: dmrp02-026《ブブンド・タンク》（自然/コスト8/パワー13000/グランセクト/T・ブレイカー。partial は素体のみで能力未構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「指定名＋複数ゾーン＋山札サーチ」の組み合わせで、部品はすべて確立済み:
+- 指定名のフィルタは `filter: {name: ドドンブブ}`（完全一致。FILTER_KEYS の確立キー）。
+- 複数ゾーンにまたがる選択は select の `zone: [deck, mana]` 配列（第547弾 multi_zone_selection で確立）。
+- 山札からの選択は `look: true`（dm22ex2-058 の choose {zone: deck, look: true} と同形）。選んだカードの移動は `move {select: {ref: picks, count: all}, to: bz, reason: put}`、締めは `op: shuffle`（同カードと同形）。
+- 「合計2体まで」は `count: 2, up_to: true`。「バトルゾーンに出す」は原文に召喚が無いため reason: put。
+- 検証で判明: 合計N体までの選択は、合計パワー/コスト制約つき選択（1枚ずつ反復諮問）と違い、単一の複数選択決定（min 0 / max N、両ゾーンの候補が同時提示）で来る。テストドライバは欲しい体数を一括で答えること。
+- 指定先の《ドドンブブ》は dmrp02-092 として登録済み（セイバー持ち）。
+
+プロト:
+- T1518 ブブンド・タンク型: dmrp02-026 と同形。
+
+テスト（tests/test_vocab_pilot598.py、proto 形と登録形は別 invocation。実カード dmrp02-092 を踏み台に使うため scenario.build を直接包む）:
+- parse＋骨格照合。
+- 実挙動: 山札1体＋マナ1体を両方選んで出せる／山札のみ1体／対象が無ければ何も出ずゲームが進む。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot598_cards.py。
+
+### 再変換ラウンド632（第598弾）: name_summon 1件
+
+新規登録1件:
+- dmrp02-026《ブブンド・タンク》: 上記の形。提出形＝登録形（変換なし）。
+
+reopen は name_summon で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,655→10,656 / rejects 1,643→1,642。
+センサス（rejects 1,642件）: pure 1,496件・835家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot598.py 4 passed / tests/test_vocab_pilot598_cards.py 3 passed（別 invocation）。
+次の番号: パイロット599 / ラウンド633 / プロト T1519。次の PR まで新規あと7件（converted 10,663 で作成）。

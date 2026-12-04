@@ -490367,3 +490367,49 @@ cards:
       {amount, count: civ_count}（dm23bd5-029 と同形）、全文明でワールド・ブレイカーは文明ごとの count>=1 を
       all で結ぶ if＋grant（dmex06-043 と同形）。partial の text は「文明ひとつにつき」の断片に退化していたため公式全文で補い、T・ブレイカーの
       keywords も補った'
+- id: dmrp02-026
+  name: ブブンド・タンク
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 13000
+  races:
+  - グランセクト
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: T・ブレイカー（このクリーチャーはシールドを３つブレイクする）このクリーチャーがバトルゾーンに出た時、自分の山札またはマナゾーンから《ドドンブブ》を合計２体まで選び、バトルゾーンに出す。その後、山札をシャッフルする。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone:
+        - deck
+        - mana
+        owner: you
+        look: true
+        filter:
+          name: ドドンブブ
+        count: 2
+        up_to: true
+      as: picks
+    - op: move
+      select:
+        ref: picks
+        count: all
+      to: bz
+      reason: put
+    - op: shuffle
+  source:
+    official: dmrp02-026
+    review: pending
+    notes: '指定名の召喚は filter {name: ドドンブブ}＋zone 配列 [deck, mana] の choose（第547弾の複数ゾーン選択）＋look:
+      true（dm22ex2-058 の山札選択と同形）。「合計2体まで」は count: 2＋up_to、「出す」は move reason: put、締めは
+      op: shuffle'

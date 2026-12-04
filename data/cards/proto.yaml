@@ -51504,3 +51504,44 @@ cards:
   mana: 1
   text: このクリーチャーをバトルゾーンに出した時、自分のマナゾーンにある文明ひとつにつき１枚、カードを引いてもよい。自分のマナゾーンにある文明ひとつにつき、このクリーチャーのパワーは+2000される。T・ブレイカー自分のマナゾーンにすべての文明があれば、このクリーチャーは「ワールド・ブレイカー」を得る。（「ワールド・ブレイカー」を得たクリーチャーは相手のシールドをすべてブレイクする）
   source: {official: pilot597, review: synthetic}
+- id: T1518
+  name: T1518 ブブンド・タンク型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 13000
+  races:
+  - グランセクト
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone:
+        - deck
+        - mana
+        owner: you
+        look: true
+        filter:
+          name: ドドンブブ
+        count: 2
+        up_to: true
+      as: picks
+    - op: move
+      select:
+        ref: picks
+        count: all
+      to: bz
+      reason: put
+    - op: shuffle
+  mana: 1
+  text: T・ブレイカー（このクリーチャーはシールドを３つブレイクする）このクリーチャーがバトルゾーンに出た時、自分の山札またはマナゾーンから《ドドンブブ》を合計２体まで選び、バトルゾーンに出す。その後、山札をシャッフルする。
+  source: {official: pilot598, review: synthetic}
