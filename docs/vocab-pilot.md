@@ -12867,3 +12867,18 @@ tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
   「ワールド・ブレイカー」の1行のみで公式全文の確認が必要。
   異種族の複数選択の制約自体も未検証のため保留。
 
+
+## 第632弾: first_cast_spell_trigger（各ターン、自分がはじめて呪文を唱えた時、山札の上から、それよりコストが小さい呪文が出るまで表向きにし、その呪文以外の山札をシャッフルした後、それをコストを支払わずに唱えてもよい。唱えなかったら、その呪文を山札の下に置く、pure 1件）— 新規語彙なし（既存部品の組み合わせ）
+
+対象: dm24ex2-040《運命の境界線》（D2フィールド）。第631弾精査メモで「複数要素を含むため見送り」とされていたが、要素を分解するとすべて確立形で書けるため見送りを覆して完遂する。
+- 「はじめて呪文を唱えた時」は when {event: cast, subject: {owner: you, filter: {types: [spell]}}, ord: {kind: cast, eq: 1}}。ord は履歴基盤が cast レコードに刻むそのプレイヤーの通し番号で、「そのターン最初の〜」の確立形（第626弾の attacking フラグと同系統の when 修飾）。if {turn_count: {kind: cast} == 1} でも書けるが、ord の方が当該イベント自身の番号を直接照合する。
+- 「それよりコストが小さい呪文が出るまで表向きにする」は op reveal_until {filter: {types: [spell], cost_le: {sum: [{cost_of: event.subject}, -1]}}}（第503弾の reveal_until＋shuffle＋play_free 型。cost_le は式を書けるフィルタキーで、reveal_until は dict 値のフィルタを eval_expr で評価する）。
+- 「唱えてもよい。唱えなかったら山札の下に置く」は op: if {cond: {exists: {ref: found}}} → may [play_free {ref: found}] else [move {ref: found, to: deck, position: bottom, reason: put}]。found が空の時は may 自体を出さない。
+- D2フィールドの一意性条項「（他のD２フィールドが出た時、このD２フィールドを破壊する）」は events の適用後フックで処理されるため、登録済み D2フィールド（dm23ex2-071 等）と同様に能力としては書かない（text には残る）。
+- ターンのはじめの条項は partial 構築済み（turn_start {player: you}＋move count: any＋draw {var: returned}）。「好きな順序で」に対応する order: choose が partial には無かったため補う。turn_start の player キーは _match_when が照合する（turn.py の turn_start レコードは player 字段を持つ）。draw の {var: returned} は束の枚数を数える確立形。
+- T1557 境界線型（D2フィールド・5文明・コスト5）。試験用呪文は T523（火・コスト3・1枚引く）と T003（水・コスト2・2枚引く）。山札の上は T001（クリーチャー・rest 役）→ T003 の並び。
+- 実挙動: ターンのはじめに手札をすべて山札の下に置き同じ枚数引く（0枚選択も可）。T523 を唱えると T003 が見つかり、may に yes で無料詠唱（T003 は墓地へ）、no で山札の下に置かれる。同じターン2回目の呪文では may は出ない（ord 2 のため）。
+
+### 再変換ラウンド666（第632弾）: first_cast_spell_trigger 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex2-040 運命の境界線。提出形は tests/test_vocab_pilot632_cards.py の FORM_040（partial の骨格に turn_start 条項の order: choose 補完＋第1キャスト誘発1件を追加。text は partial の公式全文3行のまま）。回答は ~/workspace/DMPJ-work/answers/round666.yaml に保存し、reopen〔first_cast_spell_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数 2、重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,690 → 10,691**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,606 → 1,605**（除去された行は対象1件のみ）。**first_cast_spell_trigger は完全解消**。センサス（rejects 1,605件、実測）: pure 1,459件 / multi 128件 / 空 gaps 18件（計 1,605件と一致。申送りの「rejects 1,606件時 pure 1,464件」は合計 1,610件になり合わないため誤りと判断し、ここで実測値に置き換える）。テスト: 第632弾本体 8 passed、cards 側は第632弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット633 / ラウンド667 / プロト T1558。次の PR 閾値（converted 10,713件）まで残り22件。

@@ -53117,3 +53117,78 @@ cards:
     mod:
       breaks: 3
   source: {official: pilot631, review: synthetic}
+
+- id: T1557
+  name: T1557 境界線型
+  types:
+  - field
+  - d2_field
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 5
+  mana: 1
+  text: "自分のターンのはじめに、自分の手札を好きな枚数、好きな順序で山札の下に置き、その後、同じ枚数のカードを引く。 / 各ターン、自分がはじめて呪文を唱えた時、自分の山札の上から、それよりコストが小さい呪文が出るまで表向きにし、その呪文以外の山札をシャッフルした後、それをコストを支払わずに唱えてもよい。唱えなかったら、その呪文を山札の下に置く。 / （他のD２フィールドが出た時、このD２フィールドを破壊する）"
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: any
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+      as: returned
+    - op: draw
+      count:
+        var: returned
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+      ord:
+        kind: cast
+        eq: 1
+    effect:
+    - op: reveal_until
+      filter:
+        types:
+        - spell
+        cost_le:
+          sum:
+          - cost_of: event.subject
+          - -1
+      as: found
+    - op: shuffle
+      player: you
+    - op: if
+      cond:
+        exists:
+          ref: found
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: found
+        else:
+        - op: move
+          select:
+            ref: found
+          to: deck
+          position: bottom
+          reason: put
+  source: {official: pilot632, review: synthetic}
