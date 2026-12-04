@@ -13141,3 +13141,38 @@ dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1 は by_product
 ### 再変換ラウンド677（第643弾）: reveal_until_creature_power_compare 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm22ex1-070 緑神龍ディルガベジーダ / 偶発と弾幕の要塞（alias 0件。dm29-s05／dmc64-011 はクリーチャー面のみの単独カードとして別登録済みのため畳み込まない。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot643_cards.py の FORM_CARD（T1568 の効果を実カード名に置き換えたもの。text は by_product の両面の公式全文から合成）。回答は ~/workspace/DMPJ-work/answers/round677.yaml に保存し、reopen〔reveal_until_creature_power_compare〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,701 → 10,702**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,595 → 1,594**（除去された行は対象1件のみ）。**reveal_until_creature_power_compare は完全解消**。テスト: 第643弾本体 7 passed / cards 側は第643弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット644 / ラウンド678 / プロト T1569。次の PR 閾値（converted 10,713件）まで残り11件。
+
+### 語彙パイロット第644弾: reveal_until_named
+
+対象: dmex08-029《激竜ガイアール・Ｂ》（pure 1件、進化
+クリーチャー）。火・コスト7・パワー6000・レッド・コマンド・
+ドラゴン／ハンター。alias promoy10-021 は by_product で同名・
+同文明・同コスト／パワーの進化クリーチャーであることを確認済み。
+新規語彙なし。既存部品の組み合わせで解消する。
+- 進化元は evolve_from {name_has: ボルシャック, types:
+  [creature]}（dm35-s01 等の先例と同型。name_has はカード名
+  への部分一致）。
+- 「進化ではない」は filter キー {evolution: false}
+  （dmsim/engine/selectors.py の filter_match が持つ。
+  FILTER_KEYS に含まれる）。
+- 名前で止める公開は reveal_until {filter: {types:
+  [creature], evolution: false, name_has: ボルシャック},
+  as: hit, rest_as: rest}（第503弾と同型。name_has は
+  FILTER_KEYS の一員で reveal_until の filter にそのまま
+  書ける）＋move {ref: hit, count: all, to: bz, reason: put}
+  ＋move {ref: rest, count: all, to: graveyard, reason: put}
+  （第643弾と同型）。
+- テストの教訓: 進化の出し方は play:<id> の後、進化元を選ぶ
+  choose_cards が来る（[0] で唯一の適格な踏み台を選ぶ）。
+  踏み台は T924（試験用ボルシャック・子竜。能力なし、進化では
+  ないクリーチャーで名前にボルシャックを含む）。停止条件に
+  bz の存在照合を使う時は、進化元が最初から bz にあることに
+  注意する（T924 の存在だけでは止まれない。墓地への移動や
+  bz_tops の枚数で止める）。山札の指定順序は逆順でトップに
+  なる（第643弾の教訓と同型）。
+テスト: tests/test_vocab_pilot644.py 7 passed。
+次の番号: パイロット645 / ラウンド679 / プロト T1570。
+
+### 再変換ラウンド678（第644弾）: reveal_until_named 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dmex08-029 激竜ガイアール・Ｂ（alias 1件を source.aliases に畳み込み: promoy10-021。同名・同文明・同コスト／パワーの進化クリーチャーであることを by_product で確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot644_cards.py の FORM_CARD（T1569 の効果を実カード名に置き換えたもの。text は dmex08-029 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round678.yaml に保存し、reopen〔reveal_until_named〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,702 → 10,703**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,594 → 1,593**（除去された行は対象1件のみ）。**reveal_until_named は完全解消**。テスト: 第644弾本体 7 passed / cards 側は第644弾 cards 3 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット645 / ラウンド679 / プロト T1570。次の PR 閾値（converted 10,713件）まで残り10件。

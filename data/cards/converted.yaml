@@ -493358,3 +493358,59 @@ cards:
   source:
     official: dm22ex1-070
     review: pending
+- id: dmex08-029
+  name: 激竜ガイアール・Ｂ
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 7
+  power: 6000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ハンター
+  mana: 1
+  text: '進化：自分の、名前に≪ボルシャック≫とあるクリーチャー１体の上に置く。
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時、名前に≪ボルシャック≫とある進化ではないクリーチャーが出るまで、自分の山札の上からカードを表向きにする。そのクリーチャーをバトルゾーンに出し、表向きにした残りのカードを自分の墓地に置く。'
+  keywords:
+  - double_breaker
+  evolve_from:
+    name_has: ボルシャック
+    types:
+    - creature
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      filter:
+        types:
+        - creature
+        evolution: false
+        name_has: ボルシャック
+      as: hit
+      rest_as: rest
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: bz
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    official: dmex08-029
+    review: pending
+    aliases:
+    - promoy10-021
