@@ -20,6 +20,7 @@ from ..eval import loop_entry as LE
 from ..search.api import compose as C
 from ..search.api import auto_origins, origin_key
 from . import certify as Z
+from .candidate import CandidateSpec
 from . import minboard as MB
 from . import submit as S
 from .stage2 import win_cores
@@ -72,11 +73,12 @@ def _at_origin(eng, k: str):
     return e0 if d is not None else None
 
 
-def run_candidate(rules, cand: dict, *, shrink: bool = True, submit: bool = True, seed: int = 1, path=registry.PATH,
+def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, submit: bool = True, seed: int = 1, path=registry.PATH,
                   root: Path = REPO, find: dict | None = None, workers: int = 1, **submit_kw) -> dict:
     """候補 dict を最初から最後まで流す。戻り: {stage, origin, certificate, minimal, evidence, row, tests}。"""
+    cand = CandidateSpec.coerce(cand)   # 知らないキーは ValueError（dict もそのまま渡せる）
     find = {**FIND, **(find or {})}
-    cid, name, core = cand["id"], cand.get("name", cand["id"]), cand["core"]
+    cid, name, core = cand["id"], cand.get("name", cand["id"]), list(cand["core"])
     board = {z: list(cand.get(z) or []) for z in ("bz", "graveyard", "hand")}
     mana = cand.get("mana", 5)
     fold = cand.get("fold_gy")   # 指定した時だけ畳む（実績のある方式は、周の目録で求めたMの「必要部品＋枚数 n」）。墓地の穴埋めの区別を粗くして探索を速くする: "count"（枚数だけ）/ "type" / "effect"（効果の種類）。畳んだ盤面が新しい入口になり、証明書はその盤面で検証される
