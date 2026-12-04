@@ -50941,3 +50941,68 @@ cards:
   mana: 1
   text: "T1508 ギガマンティス型: 進化：ジャイアント・インセクト１体の上に置く。 / 自分の自然のクリーチャーが破壊される時、墓地に置くかわりにマナゾーンに置く。 ／ 「虫虫大行進!!」型: S・トリガー / 相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。そのクリーチャーよりコストが小さいジャイアント・インセクトを１体、自分のマナゾーンから出す。"
   source: {official: pilot588, review: synthetic}
+- id: T1509
+  name: T1509 マーチ・ルピア型
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - ファイアー・バード
+  mana: 1
+  keywords:
+  - speed_attacker
+  - slayer
+  - double_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 3
+          race_has: ファイアー・バード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ファイアー・バード
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: ファイアー・バード
+            cost_le:
+              sum:
+              - cost_of: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  text: "革命チェンジ：コスト３以上のファイアー・バード\nスピードアタッカー\nスレイヤー　W・ブレイカー\n自分のファイアー・バード・クリーチャーが破壊された時、それよりコストが小さいファイアー・バード・クリーチャーを１体、自分の墓地から出してもよい。"
+  source: {official: pilot589, review: synthetic}

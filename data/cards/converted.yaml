@@ -489738,3 +489738,76 @@ cards:
   source:
     official: dmex15-b031
     review: pending
+- id: dm24ex1-031
+  name: 凰翔竜機マーチ・ルピア
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - ファイアー・バード
+  mana: 1
+  keywords:
+  - speed_attacker
+  - slayer
+  - double_breaker
+  text: '革命チェンジ：コスト３以上のファイアー・バード
+
+    スピードアタッカー
+
+    スレイヤー　W・ブレイカー
+
+    自分のファイアー・バード・クリーチャーが破壊された時、それよりコストが小さいファイアー・バード・クリーチャーを１体、自分の墓地から出してもよい。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 3
+          race_has: ファイアー・バード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ファイアー・バード
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: ファイアー・バード
+            cost_le:
+              sum:
+              - cost_of: event.subject
+              - -1
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm24ex1-031
+    review: pending

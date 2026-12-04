@@ -11210,3 +11210,30 @@ stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライ�
 ### 再変換ラウンド622: compare_cost_to_chosen（第588弾）— 結果（新規登録1件・家族解消）
 
 新規登録1件: dmex15-b031 だべべ村の大昆虫ギガマンティス /「虫虫大行進!!」。提出形は tests/test_vocab_pilot588_cards.py の FORM（partial の骨格＋呪文面の spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round622.yaml に保存し、reopen〔compare_cost_to_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,645 → 10,646**（`^-` 行数で実測）/ rejects **1,653 → 1,652**（除去された行は対象1行のみ）。**compare_cost_to_chosen は解消**。センサス（rejects 1,652件）: pure 1,506件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第588弾 5 passed、cards 側は第588弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット589 / ラウンド623 / プロト T1509。次の PR 閾値（converted 10,663件）まで残り17件。
+
+## 第589弾: cost_less_than_destroyed（自分のファイアー・バードが破壊された時、それよりコストが小さいファイアー・バードを墓地から出す、pure 1件）— cost_le に {sum: [{cost_of: event.subject}, -1]} の式（新規語彙なし）
+
+対象家族: cost_less_than_destroyed（pure 1件）。
+
+- dm24ex1-031 《凰翔竜機マーチ・ルピア》: 「自分のファイアー・バード・クリーチャーが破壊された時、それよりコストが小さいファイアー・バード・クリーチャーを１体、自分の墓地から出してもよい」。公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。革命チェンジ（declare＋swap）・スピードアタッカー・スレイヤー・W・ブレイカーは partial 構築済み。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 誘発は when {event: move, from: bz, to: graveyard, reason: destroy, subject: {owner: you, filter: {types: [creature], race_has: ファイアー・バード}}}。自分自身が破壊された時も誘発する（実挙動で確認。自分自身はコスト6で候補フィルタ（≤5）から外れる）。
+- 「それよりコストが小さい」は dm24ex3-rp1010 の確立形: 墓地からの move {select: {zone: graveyard, owner: you, filter: {types: [creature], race_has: ファイアー・バード, cost_le: {sum: [{cost_of: event.subject}, -1]}}, count: 1}, to: bz, reason: put} を may で包む（第149弾の cost_of: event.subject の先例＋dmrp16-014 の -1 式）。「出す」は move reason: put（召喚ではない）。
+- 選定時に dm24ex1-031 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1509 マーチ・ルピア型（闇/火・コスト6・パワー6000・アーマード・ドラゴン/ファイアー・バード）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot589.py、5件）:
+
+- parse＋骨格照合（T1509）。
+- 実挙動: 相手の T1507（第587弾。ミルは filler の T142・コスト7で固定）で自分の T650（コスト3）を破壊 → 小さい T624（コスト2・能力なし）を墓地から出す。T1509 自身（コスト6）が破壊された時も誘発し T624 を出す。対照: 墓地のファイアー・バードが同コスト3では出ない。may を断れば出ない。
+
+結果: **5 passed**。
+
+### 再変換ラウンド623: cost_less_than_destroyed（第589弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex1-031 凰翔竜機マーチ・ルピア。提出形は tests/test_vocab_pilot589_cards.py の FORM（partial の骨格＋破壊誘発1件を追加。partial の text は公式全文と一致し、登録形の text は提出形の単一改行のまま）。回答は ~/workspace/DMPJ-work/answers/round623.yaml に保存し、reopen〔cost_less_than_destroyed〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,646 → 10,647**（`^-` 行数で実測）/ rejects **1,652 → 1,651**（除去された行は対象1行のみ）。**cost_less_than_destroyed は解消**。センサス（rejects 1,651件）: pure 1,505件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第589弾 5 passed、cards 側は第589弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット590 / ラウンド624 / プロト T1510。次の PR 閾値（converted 10,663件）まで残り16件。
