@@ -487026,6 +487026,34 @@ cards:
     aliases:
     - dm26rp3-sec004
 
+- id: dm37-019
+  name: 海王聖霊ウナ・アラーナ
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 7
+  power: 6500
+  races:
+  - ポセイディア・ドラゴン
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - double_freeze
+  - double_breaker
+  tap_entry: true
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    ダブル・フリーズ(このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、バトルゾーンにある相手のクリーチャーを２体まで選び、タップしてもよい。そのクリーチャーは、次の相手のターンのはじめにアンタップされない)
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dm37-019
+    review: pending
+    notes: '第549弾。double_freeze は freeze の2体版キーワードとして keywords.yaml に新設（choose の count:
+      2, up_to: true）。tap_entry は partial に無かった分を原文どおり追加。'
+
 - id: dm23rp4-017
   name: 忍蛇の聖沌 c0br4
   types:

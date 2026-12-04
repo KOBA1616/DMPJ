@@ -371,6 +371,16 @@ keywords:
             body:
               - {op: choose, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, as: frozen}
               - {op: tap, select: {ref: frozen}, no_untap_next: true}
+  double_freeze:      # フリーズの2体版。「ブロックされなかった」判定は freeze と同じく break イベントで代用する
+    ja: ダブル・フリーズ（このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、バトルゾーンにある相手のクリーチャーを２体まで選び、タップしてもよい。そのクリーチャーは、次の相手のターンのはじめにアンタップされない）
+    abilities:
+      - kind: trigger
+        when: {event: break, subject: self}
+        effect:
+          - op: may
+            body:
+              - {op: choose, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 2, up_to: true}, as: frozen}
+              - {op: tap, select: {ref: frozen}, no_untap_next: true}
   meteor_burn:
     ja: メテオバーン（このクリーチャーがバトルゾーンを離れる時、かわりにこのクリーチャーの下にあるカードを1枚選び墓地に置いてもよい。そうした場合、このクリーチャーはバトルゾーンに留まる）
     abilities:

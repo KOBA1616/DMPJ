@@ -48423,3 +48423,15 @@ cards:
   mana: 1
   text: ジョーカーズの通常役（バウンスの合計コスト役）。
   source: {official: pilot548, review: synthetic}
+- id: T1454
+  name: T1454 ダブル・フリーズ型
+  types: [creature]
+  civs: [light, water]
+  cost: 7
+  power: 6500
+  races: [ポセイディア・ドラゴン, エンジェル・コマンド]
+  mana: 1
+  keywords: [double_breaker, double_freeze]
+  tap_entry: true
+  text: "マナゾーンに置く時、このカードはタップして置く。\nダブル・フリーズ（このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、バトルゾーンにある相手のクリーチャーを２体まで選び、タップしてもよい。そのクリーチャーは、次の相手のターンのはじめにアンタップされない）\nW・ブレイカー"
+  source: {official: pilot549, review: synthetic}

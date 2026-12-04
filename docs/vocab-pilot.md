@@ -10009,3 +10009,21 @@ parse＋スケルトン照合（T1451–T1453）。実挙動: (1) 手札の T145
 ### 再変換ラウンド582: end_of_turn_bounce_total_cost_play_self（第548弾）— 結果（新規登録1件・alias畳み込み1件・家族解消）
 
 新規登録1件: dm26rp3-s003 Dr.富士山ッピング。回答は ~/workspace/DMPJ-work/answers/round582.yaml に保存。reopen で家族2件を rejects から外してから submit（直列1回で合格・警告なし）。登録形は partial 既存能力（ジャストダイバー）が先頭に来る順序で、text は公式全文（全角数字・全角スペース形）に正規化された。alias: dm26rp3-sec004 が自動付与され、その rejects 行は reopen で外れた分が alias 畳み込み1件として解消（独立した登録は作らない）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,604 → 10,605** / rejects **1,694 → 1,692**。**end_of_turn_bounce_total_cost_play_self は解消**。テスト: proto 側 第548弾 5 passed、cards 側は第548弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードの富士山ッピングが手札から proto 素材役2体（合計コスト7）を手札に戻して自身が出ることを確認。本弾はエンジン変更なし。次の番号: パイロット549 / ラウンド583 / プロト T1454。次の PR 閾値（converted 10,613件）まで残り8件。
+
+## 第549弾: double_freeze（ダブル・フリーズ）— キーワードパターンの新設
+
+rejects の pure 1件（dm37-019 海王聖霊ウナ・アラーナ）はキーワード「ダブル・フリーズ」を表す語彙が無く gap になっていた。既存キーワード freeze の2体版として keywords.yaml にパターンを新設した（エンジン本体の変更なし。あわせて card.schema.json を再生成し、差分は double_freeze の列挙追加3箇所のみ）:
+
+- double_freeze: trigger {when: {event: break, subject: self}} の may [choose {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 2, up_to: true}, as: frozen} → tap {select: {ref: frozen}, no_untap_next: true}]。freeze との差分は choose の count: 1 → count: 2, up_to: true（「２体まで」）のみ。「ブロックされなかった」判定は freeze と同じく break イベントで代用する。
+
+### 設計（proto T1454 = ダブル・フリーズ型）
+
+T1454 は実カード dm37-019 と同形（tap_entry ＋ W・ブレイカー併記、光/水・コスト7・パワー6500）。
+
+### テスト（tests/test_vocab_pilot549.py、3件）
+
+parse＋スケルトン照合。実挙動: (1) ブロックされなかった攻撃で相手のクリーチャー2体をタップでき、次の相手ターン開始時にはアンタップされず、その次の相手ターン開始時にアンタップされる、(2) may を断れば何もタップされない。既存 freeze の回帰として tests/test_vocab_pilot3.py も同時実行し合格。
+
+### 再変換ラウンド583: double_freeze（第549弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm37-019 海王聖霊ウナ・アラーナ。回答は ~/workspace/DMPJ-work/answers/round583.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形の keywords は原文順に [double_freeze, double_breaker] へ正規化され、tap_entry: true は partial に無かった分を原文どおり補った。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,605 → 10,606** / rejects **1,692 → 1,691**。**double_freeze は解消**。テスト: proto 側 第549弾 3 passed（＋既存 freeze の第3弾も同時実行し合格）、cards 側は第549弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、キーワード追加の回帰として test_file_schemas／test_rust_schema_sync／test_tools ＝ 31 passed・1 skipped（いずれも別 invocation）。cards 実挙動では、実カードのウナ・アラーナのブロックされなかった攻撃で相手の proto 役2体がタップされることを確認。本弾は keywords.yaml へのキーワードパターン追加＋card.schema.json 再生成のみで、エンジン本体の変更なし。次の番号: パイロット550 / ラウンド584 / プロト T1455。次の PR 閾値（converted 10,613件）まで残り7件。
