@@ -11719,3 +11719,34 @@ converted 10,662→10,663 / rejects 1,636→1,635。**converted 10,663 で次の
 センサス（rejects 1,635件）: pure 1,489件・828家族（在範囲は最大4件）/ multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot605.py 4 passed / tests/test_vocab_pilot605_cards.py＋test_data_audit.py 11 passed（別 invocation）。
 次の番号: パイロット606 / ラウンド640 / プロト T1526。
+
+## 第606弾: cost_eq_card（相手が唱えた呪文と同じコストの非進化クリーチャーを手札から出す、pure 1件）
+
+対象: dmr05-039《式神ヒズラシィ》（自然/コスト4/パワー4000/ワンダー・トリック/アンノイズ。同名別刷りなし）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「唱えた呪文のコスト参照」で、第585・586弾で確立した同値フィルタ対がそのまま使えるドリフト:
+- 「相手が呪文を唱えた時」は cast 誘発の `when {event: cast, subject: {owner: opp, filter: {types: [spell]}}}`。
+- 「その呪文と同じコストを持つ」はフィルタの `cost_le / cost_ge` に `{cost_of: event.subject}` を対に書く形。cast 誘発では choose {ref: event.subject} の束縛が効かないため式の中で event.subject を直接参照する（第586弾の申し送りどおり）。
+- 「進化ではないクリーチャー」は filter の `{types: [creature], evolution: false}`（登録先例多数）。
+- 「自分の手札からバトルゾーンに出してもよい」は `may [move {select: {zone: hand, owner: you, filter: …, count: 1}, to: bz, reason: put}]`。原文に召喚が無いため play_free でなく move reason: put（第591・599弾の lint 基準）。
+- 検証で判明: 候補が1枚だけの時は選択の決定自体が提示されず自動で決まる（既知の仕様どおり）。候補が無い場合でも may の諮問自体は提示され、yes と答えても何も起きない（move の対象が空で不発）。
+
+プロト:
+- T1526 ヒズラシィ型: dmr05-039 と同形。
+
+テスト（tests/test_vocab_pilot606.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 相手がコスト3の呪文を唱えると同じコスト3の非進化クリーチャーが出る（同コストの進化クリーチャーとコスト2は候補にならない）／コスト2の呪文ではコスト2が出る／手札が進化だけの時は出ない／may を断れば出ない／自分が唱えても誘発しない。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot606_cards.py。
+
+### 再変換ラウンド640（第606弾）: cost_eq_card 1件
+
+新規登録1件:
+- dmr05-039《式神ヒズラシィ》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は cost_eq_card で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,663→10,664 / rejects 1,635→1,634。
+センサス（rejects 1,634件）: pure 1,488件・827家族（最大は範囲外の gr_summon 147件。在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot606.py 6 passed / tests/test_vocab_pilot606_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット607 / ラウンド641 / プロト T1527。

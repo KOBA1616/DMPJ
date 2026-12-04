@@ -490919,3 +490919,46 @@ cards:
   source:
     official: dmr15-s04
     review: pending
+- id: dmr05-039
+  name: 式神ヒズラシィ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ワンダー・トリック
+  - アンノイズ
+  mana: 1
+  text: 相手が呪文を唱えた時、その呪文と同じコストを持つ、進化ではないクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: opp
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            evolution: false
+            cost_le:
+              cost_of: event.subject
+            cost_ge:
+              cost_of: event.subject
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmr05-039
+    review: pending
