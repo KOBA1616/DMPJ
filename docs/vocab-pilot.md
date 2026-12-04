@@ -13020,3 +13020,28 @@ alias dmrp18-027 は by_product（rp18.jsonl）で同名・同文を確認済み
 ### 再変換ラウンド674（第640弾）: attack_time_power_comparison_trigger 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm24bd6-040 調和と暴動の混乱（alias dmrp18-027 を source.aliases に畳み込み。by_product で同名・同文を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot640_cards.py の FORM_040（T1565 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round674.yaml に保存し、reopen〔attack_time_power_comparison_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 2 op、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,698 → 10,699**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,598 → 1,597**（除去された行は対象1件のみ）。**attack_time_power_comparison_trigger は完全解消**。センサス（rejects 1,597件）: pure 1,451件 / multi 128件 / 空 gaps 18件。テスト: 第640弾本体 7 passed / cards 側は第640弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット641 / ラウンド675 / プロト T1566。次の PR 閾値（converted 10,713件）まで残り14件。
+
+### 語彙パイロット第641弾: trigger_power_comparison_with_subject
+
+対象: dm14-038《クイック・アボガド》（pure 1件）。
+自然・コスト2・パワー3000・ワイルド・ベジーズ。「パワーがこの
+クリーチャーより大きい他のクリーチャーがバトルゾーンに出た時、
+このクリーチャーを自分のマナゾーンに置く」。alias なし。
+新規語彙なし。既存部品の組み合わせで解消する。
+- 「より大きい他のクリーチャーが出た時」は when {event: move,
+  to: bz, subject: {other: true, filter: {types: [creature],
+  power_ge: {sum: [{power_of: {ref: self}}, 1]}}}}。
+  _subject_match は dict 値のフィルタを eval_expr で畳むため、
+  power_ge の値に式が書ける（第116・126弾の filter 式と同型）。
+  partial の注記「cond で表せない」は、cond ではなく subject
+  フィルタの式で表すのが正解だった。other: true は
+  _subject_match の「自分以外」分岐（converted 内に move to bz
+  ＋other: true の登録先例あり）。
+- マナへ置くのは move {select: {ref: self}, to: mana,
+  reason: put}（原文「置く」）。
+テスト: tests/test_vocab_pilot641.py 8 passed。
+次の番号: パイロット642 / ラウンド676 / プロト T1567。
+
+### 再変換ラウンド675（第641弾）: trigger_power_comparison_with_subject 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm14-038 クイック・アボガド（alias なし。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot641_cards.py の FORM_038（T1566 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round675.yaml に保存し、reopen〔trigger_power_comparison_with_subject〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,699 → 10,700**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,597 → 1,596**（除去された行は対象1件のみ）。**trigger_power_comparison_with_subject は完全解消**。センサス（rejects 1,596件）: pure 1,450件 / multi 128件 / 空 gaps 18件。テスト: 第641弾本体 8 passed / cards 側は第641弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット642 / ラウンド676 / プロト T1567。次の PR 閾値（converted 10,713件）まで残り13件。

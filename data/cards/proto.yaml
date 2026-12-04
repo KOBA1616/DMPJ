@@ -53657,3 +53657,37 @@ cards:
       select:
         ref: victim
   source: {official: pilot640, review: synthetic}
+- id: T1566
+  name: T1566 アボガド型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 3000
+  races:
+  - ワイルド・ベジーズ
+  mana: 1
+  text: "パワーがこのクリーチャーより大きい他のクリーチャーがバトルゾーンに出た時、このクリーチャーを自分のマナゾーンに置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        other: true
+        filter:
+          types:
+          - creature
+          power_ge:
+            sum:
+            - power_of:
+                ref: self
+            - 1
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  source: {official: pilot641, review: synthetic}

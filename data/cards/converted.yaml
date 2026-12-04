@@ -493138,3 +493138,42 @@ cards:
       from_top: 1 to shield reason: charge。このターンの攻撃時誘発は delayed_trigger once: false。「攻撃者より小さい」は
       filter {power_le: {sum: [{power_of: {ref: event.subject}}, -1]}}。破壊は op: destroy（マクロ）。alias
       dmrp18-027 は by_product（rp18.jsonl）で同名・同文を確認済み'
+- id: dm14-038
+  name: クイック・アボガド
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 3000
+  races:
+  - ワイルド・ベジーズ
+  mana: 1
+  text: パワーがこのクリーチャーより大きい他のクリーチャーがバトルゾーンに出た時、このクリーチャーを自分のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        other: true
+        filter:
+          types:
+          - creature
+          power_ge:
+            sum:
+            - power_of:
+                ref: self
+            - 1
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  source:
+    official: dm14-038
+    review: pending
+    notes: 'trigger_power_comparison_with_subject は既存部品の組み合わせで変換（第641弾）。「より大きい他のクリーチャーが出た時」は
+      when {event: move, to: bz, subject: {other: true, filter: {power_ge: {sum: [{power_of:
+      {ref: self}}, 1]}}}}。マナへ置くのは move reason: put'
