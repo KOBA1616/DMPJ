@@ -52275,3 +52275,38 @@ cards:
         to: bz
         reason: put
   source: {official: pilot611, review: synthetic}
+- id: T1532
+  name: T1532 ベゴマ型
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 7000
+  races: [デーモン・コマンド, チーム零]
+  mana: 1
+  mugen_climb: {tap: 3, cost: 3, civs: [darkness]}
+  keywords: [double_breaker]
+  text: "ムゲンクライム ３（自分のクリーチャーを３体タップし、 [dd03]支払って、このクリーチャーを自分の手札または墓地から召喚してもよい）W・ブレイカーこのクリーチャーが攻撃する時、相手のクリーチャーを１体破壊する。それができなければ、相手は自身の山札の上から５枚を墓地に置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+        count: 1
+      as: d
+    - op: if
+      cond:
+        not:
+          exists:
+            ref: d
+      then:
+      - op: mill
+        owner: opp
+        count: 5
+  source: {official: pilot612, review: synthetic}

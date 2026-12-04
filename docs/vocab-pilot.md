@@ -11924,3 +11924,34 @@ converted 10,668→10,669 / rejects 1,630→1,629。
 センサス（rejects 1,629件）: pure 1,483件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot611.py 8 passed / tests/test_vocab_pilot611_cards.py＋test_data_audit.py 12 passed（別 invocation）。
 次の番号: パイロット612 / ラウンド646 / プロト T1532。
+
+## 第612弾 destroy_fallback（pure 1件）
+
+対象: dmrp15-s03《恒河沙 ベゴマ壊ン》1件（闇・コスト5・パワー7000、種族 デーモン・コマンド/チーム零）。「ムゲンクライム 3」「W・ブレイカー」「攻撃する時、相手のクリーチャーを1体破壊する。それができなければ、相手は自身の山札の上から5枚を墓地に置く」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み。converted の dmr15-s03 は別カード《渇望の悪魔龍 アスモシス》で、本件は dmrp15-s03）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「それができなければ」の分岐は、行為を `as` で束縛して `if {not: {exists: {ref: d}}}` で受けるイディオム（dm24sd1-007《クミタテ・チュリス》の discard 版が先例）。destroy の `as` 束縛は dmr15-s03《アスモシス》の登録形が先例で、束縛は実際に移動したカードを指すため、対象がいない（選択が空）場合にだけ分岐が発火する。partial の「『破壊が実際に起きたか』を条件にする語彙が無い」は、この束縛で足りた。
+- ミルはマクロ {op: mill, owner: opp, count: 5}。
+- ムゲンクライムは面の宣言 mugen_climb {tap: 3, cost: 3, civs: [darkness]}（partial 既存のまま）。
+
+### プロト（T1532 ベゴマ型）
+
+実カードと同形。
+
+検証（tests/test_vocab_pilot612.py、3 passed）:
+- parse＋スケルトン照合（提出形。mugen_climb 宣言を含む）。
+- 対象あり: 相手のクリーチャーを選んで破壊し、ミルは起きない（相手の墓地は破壊した1体だけ）。
+- 対象なし: 破壊できず、相手の山札の上から5枚が墓地に置かれる。山札の減少量は停止点（相手の charge 決定）がターン開始ドローの後にあるため 5＋1=6 で観測する。
+
+### 再変換ラウンド646（第612弾）: destroy_fallback 1件
+
+新規登録1件:
+- dmrp15-s03《恒河沙 ベゴマ壊ン》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は destroy_fallback で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,669→10,670 / rejects 1,629→1,628。
+センサス（rejects 1,628件）: pure 1,482件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot612.py 3 passed / tests/test_vocab_pilot612_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット613 / ラウンド647 / プロト T1533。
