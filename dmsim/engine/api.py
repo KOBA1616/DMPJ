@@ -34,7 +34,7 @@ class Session:
     @classmethod
     def open(cls, rules, spec: dict, **kw) -> "Session":
         """spec: {"kind":"new_game","decks":[[..],[..]],"seed":n,"first_player":p} /
-                 {"kind":"scenario","scenario":{...}}（配置を指定して始める。dmsim.scenario の spec）"""
+                 {"kind":"scenario","scenario":{...}}（配置を指定して始める。dmsim.engine.scenario の spec）"""
         k = spec.get("kind", "new_game")
         if k == "scenario":
             eng = sc.build(rules, spec["scenario"], **kw)

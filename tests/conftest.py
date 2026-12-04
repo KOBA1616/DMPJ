@@ -18,7 +18,7 @@ def rules():
 
 
 def setup(rules, p0: dict, p1: dict | None = None, filler="T001", seed=1, deck_size=20, deck_left=None):
-    """指定した配置から始まる局面を作る（dmsim.scenario.build の薄い包み）。"""
+    """指定した配置から始まる局面を作る（dmsim.engine.scenario.build の薄い包み）。"""
     return scenario.build(rules, {"p0": p0, "p1": p1 or {}, "filler": filler, "seed": seed,
                                   "deck_size": deck_size, "deck_left": deck_left})
 

@@ -3,7 +3,7 @@
       ラベル:デッキ内の枚数:必要枚数。山札の最初の5枚=盾、次の5枚=手札、以後1ターン1枚。先攻（--second で後攻）。
       「全部そろう」確率の上限（マナ・色・順序は無視）。これが小さければ、探索が正しくてもキルは出ない。
   python tools/eval_reach.py start SPEC.yaml [--budget 3000] [--seeds 4] [--turns 1]
-      dmsim.scenario の局面から1人回しし、キル・ループ・相手の山札の残りを出す（調整用の局面で使う）。"""
+      dmsim.engine.scenario の局面から1人回しし、キル・ループ・相手の山札の残りを出す（調整用の局面で使う）。"""
 import argparse
 import random
 import sys

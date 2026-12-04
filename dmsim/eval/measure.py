@@ -101,10 +101,10 @@ def main(argv=None):
     ap.add_argument("--first", choices=["first", "second", "both"], default="both")
     ap.add_argument("--turns", type=int, default=4, help="何ターン目までのキルを数えるか")
     ap.add_argument("--budget", type=int, default=200, help="1ターンの探索で展開する局面数（0 で貪欲方策のみ）")
-    ap.add_argument("--opp", default="none", help="相手の妨害モデル: none / shields3 / blockers / strigger / full（dmsim.opponent.PRESETS）")
+    ap.add_argument("--opp", default="none", help="相手の妨害モデル: none / shields3 / blockers / strigger / full（dmsim.search.opponent.PRESETS）")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", help="集計と各局の結果（JSON）の保存先")
-    ap.add_argument("--record", help="最初の1局の対戦記録（JSON）。python -m dmsim.play --replay で再生できる")
+    ap.add_argument("--record", help="最初の1局の対戦記録（JSON）。python -m dmsim.engine.play --replay で再生できる")
     a = ap.parse_args(argv)
     rules = load_rules()
     deck = load_deck(a.deck) if a.deck else default_decks(rules, "dm")[0]

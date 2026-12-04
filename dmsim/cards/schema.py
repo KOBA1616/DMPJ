@@ -3,7 +3,7 @@
 LLM にカードテキストを変換させる時のスキーマとして渡し、出力の一次チェックにも使う
 （最終的な検査は defs.parse_card。こちらは op の引数の型と語彙の一覧を機械可読にしたもの）。
 
-    python -m dmsim.schema > data/schema/card.schema.json   （新名 python -m dmsim.cards.schema でも同じ）
+    python -m dmsim.cards.schema > data/schema/card.schema.json   （新名 python -m dmsim.cards.schema でも同じ）
 """
 from __future__ import annotations
 

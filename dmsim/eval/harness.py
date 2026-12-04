@@ -22,8 +22,8 @@ class EvalConfig:
     base_budget: int = 200
     max_turn: int = 4
     first: str = "both"                              # first / second / both
-    start_spec: dict | None = None                   # dmsim.scenario.build の spec。あれば各シードでその局面から始める
-    opps: dict = field(default_factory=lambda: {"none": None})  # 名前 -> OppModel|None（相手モデルの差し替え点。dmsim.opponent.PRESETS）
+    start_spec: dict | None = None                   # dmsim.engine.scenario.build の spec。あれば各シードでその局面から始める
+    opps: dict = field(default_factory=lambda: {"none": None})  # 名前 -> OppModel|None（相手モデルの差し替え点。dmsim.search.opponent.PRESETS）
     progress: object | None = None                   # dmsim.eval.progress.ProgressSpec。あれば段階指標を記録し集計する
     level_mult: dict = field(default_factory=dict)   # 水準別の予算倍率 {InfoLevel: x}（探索量をそろえる比較用。例 CHEAT を n_det 倍）
     match_nodes: bool = False                        # True: CHEAT の予算倍率を FAIR の平均ノード数に合うよう自動調整する（level_mult は初期値）

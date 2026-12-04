@@ -23,7 +23,7 @@ def main(argv=None):
     ap.add_argument("--prefix", default="dm")
     ap.add_argument("--deck", nargs="*", help="デッキYAML(load_deck形式)。複数可。省略時は default_decks の1番目")
     ap.add_argument("--setup", help="scenario YAML（キル手前の局面から始める。例 tests/saga_setup.yaml）")
-    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.opponent.PRESETS)。複数で比較")
+    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.search.opponent.PRESETS)。複数で比較")
     ap.add_argument("--opp-deck", help="相手のデッキYAML。省略時は T001×40（bz/blockers/strigger を効かせるには実デッキを指定）")
     ap.add_argument("--need", nargs="*", default=[], help="必要カード DEFN[:枚数]（山札・盾以外にそろう最初のターンを測る）")
     ap.add_argument("--board", nargs="*", default=[], help="最小盤面 ゾーン:DEFN[:枚数]（例 graveyard:dm22ex2-021:1）")

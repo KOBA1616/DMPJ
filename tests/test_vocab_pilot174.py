@@ -11,7 +11,7 @@
   evolution を含めない。dm25ex3-011 の実例どおり。types に evolution が
   あると通常召喚の選択肢が出ず、進化元なしでは main すら出ない）。
   `{types: [dream_creature]}`（selectors は汎用の集合照合のため変更なし）。
-- schema は `python -m dmsim.schema` の再生成で追随（差分は型の列挙×2）。
+- schema は `python -m dmsim.cards.schema` の再生成で追随（差分は型の列挙×2）。
 - proto T378（ドリーム・クリーチャー。CIPドロー）/ T379（進化ドリーム。
   火のクリーチャーの上に置く。CIPドロー）/ T380（ドリーム言及。自分の
   ドリーム・クリーチャー全てに+1000、ドリームがあればCIPドロー）/

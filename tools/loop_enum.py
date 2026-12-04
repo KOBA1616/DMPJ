@@ -1,14 +1,12 @@
 """ループ列挙: 資源の流れ網（zone_graph の束と受け渡し）から、1周で資源が減らず、どれかが増える（または中立の）閉路を静的に数え、
 エンジンで再生して確かめる（式の差分と、エンジンが認めたループが合うか）。
   PYTHONPATH=. python tools/loop_enum.py --known      # 既知コンボの中核だけの網で数え、再発見できるか
-  PYTHONPATH=. python tools/loop_enum.py --control N  # 陰性対照: 全札の閉路からN個を再生し、確認率を見る
 候補の判定:
   式      Cycle.delta()（自分の資源）が負を含まず、sure（偶然のドロー頼みでない）
   再生    cyclesetup の局面で数ターン回し、エンジンのループ検出（res.loops）が出るか
 """
 import argparse
 import itertools
-import random
 import sys
 from pathlib import Path
 
@@ -65,7 +63,6 @@ def cores_of(combo: dict) -> list[str]:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--known", action="store_true")
-    ap.add_argument("--control", type=int, default=0)
     a = ap.parse_args(argv)
     rules = load_rules()
     if a.known:
@@ -76,14 +73,6 @@ def main(argv=None):
             ok = [x for x in cs if lap_ok(x)]
             rep = [replay(rules, x) for x in ok[:20]]
             print(f"{c['id']:11} {c['split']:7} 閉路 {len(cs):4}  式OK {len(ok):4}  再生(先頭20) ループ検出 {sum(r['loops'] > 0 for r in rep)} ロック {sum(r['lock'] for r in rep)}", flush=True)
-    if a.control:
-        from combo_hunt import fast_cycles
-        cs = fast_cycles(rules, max_cycle3=0)
-        ok = [x for x in cs if lap_ok(x)]
-        print(f"全閉路 {len(cs)}  式OK {len(ok)}")
-        sample = random.Random(1).sample(ok, min(a.control, len(ok)))
-        rep = [replay(rules, x) for x in sample]
-        print(f"陰性対照 式OKから{len(sample)}個を再生: ループ検出 {sum(r['loops'] > 0 for r in rep)}  ロック {sum(r['lock'] for r in rep)}")
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ class Candidate:
     deck: tuple[str, ...]
     name: str = "d"
     combo: str | None = None
-    start_spec: dict | None = None         # dmsim.scenario.build の spec（各シードでその局面から始める）
+    start_spec: dict | None = None         # dmsim.engine.scenario.build の spec（各シードでその局面から始める）
     version: int = API_VERSION
 
 
