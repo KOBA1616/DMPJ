@@ -12056,3 +12056,36 @@ converted 10,672→10,673 / rejects 1,626→1,625。
 センサス（rejects 1,625件）: pure 1,479件 / multi 128件 / 空 18件。
 テスト: tests/test_vocab_pilot615.py 4 passed / tests/test_vocab_pilot615_cards.py＋test_data_audit.py 11 passed（別 invocation）。回帰: 第254弾＋第336弾 本体 10 passed。
 次の番号: パイロット616 / ラウンド650 / プロト T1537。
+
+## 第616弾 battle_lose_stay（pure 1件）
+
+対象: dmr02-004《マザー・エイリアン》1件（光/水・クリーチャー・コスト5・パワー5000・エイリアン）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial は gap 条項（第3条項）の text だけの退化値で、他条項も未構築だったため公式全文で補い全条項を構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 第1条項「マナゾーンに置く時、このカードはタップして置く」は多色カードの一般ルール（405.1。_raw_move がマナ配置時に焼き込む）で text のみ。
+- 第2条項「自分のハンターはブロックされない」は常在型 static {affects: {owner: you, filter: {types: [creature], races: [ハンター]}}, mod: {grant: [unblockable]}}（grant unblockable は第628弾の登録済み形）。
+- 第3条項（本 gap）「自分のハンターがバトルに負けて破壊される時、墓地に置くかわりにバトルゾーンにとどまる」は、とどまる型の置換（第34弾）: kind: replace ＋ when {event: move, from: bz, to: graveyard, reason: destroy, battle: true, subject: {owner: you, filter: {types: [creature], races: [ハンター]}}} ＋ instead: []。battle フラグはバトル敗者の移動レコードに載る（第332弾）。置換の発生源走査は自分の bz 全体を見るため、対象でないこのクリーチャー自身が宿主でも発火する。必須の置換で候補1件のため諮問は出ず自動適用される。
+- 第4条項「相手の呪文の効果または相手のクリーチャーの能力によって、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに自分のマナゾーンに置いてもよい」は、zone: hand の任意置換（dm21-006 の登録形）＋ when の cause {by: opp, kind: [spell, ability]}（第290弾の「呪文の効果またはクリーチャーの能力によって」）＋ instead [move {select: {ref: self, count: 1}, to: mana, reason: put}]。マナに置かれる時は 405.1 でタップして置かれる。
+
+### プロト（T1537 マザー型）
+
+実カードと同形（全4条項。第1条項は text のみ）。
+
+検証（tests/test_vocab_pilot616.py、7 passed）:
+- parse＋スケルトン照合（提出形）。
+- バトル敗北の滞留: ハンター（T1446・パワー2000）がタップ済みの強ブロッカー（T1085・パワー6000）を攻撃してバトルに負けても破壊されず場にとどまる。対照（マザーなし）では通常どおり破壊される。申し送り: マザーがいる局面ではハンターは第2条項でブロック自体されないため、バトル敗北の検証はブロック経由ではなくタップ済みクリーチャーへの攻撃で取ること。
+- ブロックされない: ハンターの攻撃にブロック決定自体が提示されずシールドをブレイクする。対照（マザーなし）ではブロック決定が提示される。
+- 手札破壊の置換: 相手の呪文（T686）で捨てられる時、置換を受け入れるとマナゾーンにタップして置かれる。対照: 断れば墓地に置かれる。申し送り: マナのタップ状態の照合は、自分のターン開始のアンタップより前に取ること（相手ターン内の決定で止める。相手の場に攻撃役を置いて攻撃決定を出す）。
+
+### 再変換ラウンド650（第616弾）: battle_lose_stay 1件
+
+新規登録1件:
+- dmr02-004《マザー・エイリアン》: 上記の形。能力は提出形＝登録形で照合済み（text は公式全文で補完）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は battle_lose_stay で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,673→10,674 / rejects 1,625→1,624。
+センサス（rejects 1,624件）: pure 1,478件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot616.py 7 passed / tests/test_vocab_pilot616_cards.py＋test_data_audit.py 13 passed（別 invocation）。
+次の番号: パイロット617 / ラウンド651 / プロト T1538。

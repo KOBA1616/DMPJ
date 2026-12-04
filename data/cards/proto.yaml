@@ -52494,3 +52494,54 @@ cards:
             attack: 1
             until: opp_next_turn
   source: {official: pilot615, review: synthetic}
+- id: T1537
+  name: T1537 マザー型
+  types: [creature]
+  civs: [light, water]
+  cost: 5
+  power: 5000
+  races: [エイリアン]
+  mana: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。\n自分のハンターはブロックされない。\n自分のハンターがバトルに負けて破壊される時、墓地に置くかわりにバトルゾーンにとどまる。\n相手の呪文の効果または相手のクリーチャーの能力によって、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに自分のマナゾーンに置いてもよい。"
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types: [creature]
+        races: [ハンター]
+    mod:
+      grant: [unblockable]
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+          races: [ハンター]
+    instead: []
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject: self
+      cause:
+        by: opp
+        kind: [spell, ability]
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: mana
+      reason: put
+  source: {official: pilot616, review: synthetic}

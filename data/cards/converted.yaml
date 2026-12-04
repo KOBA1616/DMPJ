@@ -491536,3 +491536,78 @@ cards:
     review: pending
     notes: '第615弾で再変換。Jトルネード節は partial 構築済みで、成功分岐に {op: action_limit, player: opp,
       attack: 1, until: opp_next_turn}（第254弾の op。dm24rp3-061 の「次の相手のターン中、相手は一度しかクリーチャーで攻撃できない」と同義）を足したもの'
+- id: dmr02-004
+  name: マザー・エイリアン
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - エイリアン
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    自分のハンターはブロックされない。
+
+    自分のハンターがバトルに負けて破壊される時、墓地に置くかわりにバトルゾーンにとどまる。
+
+    相手の呪文の効果または相手のクリーチャーの能力によって、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに自分のマナゾーンに置いてもよい。'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - ハンター
+    mod:
+      grant:
+      - unblockable
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - ハンター
+    instead: []
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject: self
+      cause:
+        by: opp
+        kind:
+        - spell
+        - ability
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: mana
+      reason: put
+  source:
+    official: dmr02-004
+    review: pending
+    notes: '第616弾で再変換。partial の text は gap 条項だけの退化値だったため公式全文で補い、他条項も併せて構築した。「バトルに負けて破壊される時、かわりにとどまる」は
+      とどまる型の replace {when: move destroy battle: true, subject: ハンター, instead: []}（第34弾・第332弾）、「ブロックされない」は
+      static grant [unblockable]、「相手の呪文の効果または相手のクリーチャーの能力によって捨てられる時」は zone: hand の任意置換＋cause
+      {by: opp, kind: [spell, ability]}（第290弾）で表現。「マナゾーンに置く時タップして置く」は多色の一般ルール（405.1）で
+      text のみ'
