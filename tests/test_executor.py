@@ -21,3 +21,8 @@ def test_pick_matches_by_role():
     assert X.pick(["hand:c1:0"], ["hand:f2:0", "hand:c1:0"], core, ids) == [1]          # 中核の札は同じ札だけ
     assert X.pick(["hand:c1:0"], ["hand:f2:0"], core, ids) is None
     assert X.pick(["mana:f1,f2"], ["mana:f2,f3", "pass"], core, ids) == [0]
+
+
+def test_execute_accepts_start_engine():
+    import inspect
+    assert "start" in inspect.signature(X.execute).parameters   # 通常開幕から M に着いた局面を渡せる
