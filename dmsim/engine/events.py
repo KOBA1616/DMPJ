@@ -361,6 +361,10 @@ class EventMixin:
                 self._hist_bump("battle_win", rec["controller"])
             elif ev == "tap":
                 self._hist_bump("tap", rec["controller"])
+                tp = rec["subject"][0]
+                k = f"hist:tap_by:{tp}"
+                tc[k] = tc.get(k, 0) + 1
+                rec.setdefault("ord", {})["tap_by"] = tc[k]   # 第575弾: attack_by と同じ方式のクリーチャー単位の数え（「はじめてまたは2度目にタップした時」用）
             elif ev == "untap":   # 状態が実際に変わったアンタップだけがレコードになる（ターン開始の一括アンタップも数える。バンドB U18 の設計既定）
                 self._hist_bump("untap", rec["controller"])
                 uc = rec["subject"][0]

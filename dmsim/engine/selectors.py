@@ -328,10 +328,10 @@ class SelectorMixin:
         """式 {turn_count: spec} の評価。記録は events の _record_history が turn_counters の hist: キーに集約する。
         kind: attack は攻撃クリーチャーの cid リスト（hist:attackers）から数える（other / filter 対応のため）。
         distinct: true（第387弾）はリストを cid で重複排除してから数える（体数読み）。
-        attack_by / attack_on はクリーチャー単位（ref で指す）。broke_by_self は env の self 固定（owner を持たない）。"""
+        attack_by / attack_on / tap_by はクリーチャー単位（ref で指す）。broke_by_self は env の self 固定（owner を持たない）。"""
         s = self.s
         kind = spec["kind"]
-        if kind in ("attack_by", "attack_on"):
+        if kind in ("attack_by", "attack_on", "tap_by"):
             return sum(s.turn_counters.get(f"hist:{kind}:{r[0]}", 0)
                        for r in self._expr_refs(spec.get("ref"), env))
         if kind == "broke_by_self":

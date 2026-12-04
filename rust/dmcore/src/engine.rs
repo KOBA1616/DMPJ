@@ -3050,7 +3050,16 @@ impl Engine {
                 }
                 "block" => { self.hist_bump("block", rec["controller"].as_i64().unwrap(), 1); }
                 "battle_win" => { self.hist_bump("battle_win", rec["controller"].as_i64().unwrap(), 1); }   // 第382弾: Python 版 _record_history の battle_win 集約のミラー
-                "tap" => { self.hist_bump("tap", rec["controller"].as_i64().unwrap(), 1); }
+                "tap" => {
+                    // 第575弾: Python 版 _record_history の tap 集約のミラー（attack_by と同じ方式のクリーチャー単位の数え＋ord 刻印）
+                    let p = rec["controller"].as_i64().unwrap();
+                    self.hist_bump("tap", p, 1);
+                    let tp = rec["subject"][0].as_i64().unwrap();
+                    let k = format!("hist:tap_by:{}", tp);
+                    let v = self.s.turn_counters.get(&k).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
+                    self.s.turn_counters.insert(k, json!(v));
+                    rec["ord"] = json!({"tap_by": v});
+                }
                 "untap" => {
                     // 状態が実際に変わったアンタップだけ。場のクリーチャーは untap_creature も数える（マナのアンタップを除く）
                     let p = rec["controller"].as_i64().unwrap();

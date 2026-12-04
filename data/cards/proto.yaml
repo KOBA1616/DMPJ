@@ -50015,3 +50015,48 @@ cards:
           count: 1
   text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nこのクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。\n各ターンの終わりに、このターン、相手が自身の手札を捨てていれば、自分のマナゾーンのカードを１枚、裏向きにしてもよい。（マナゾーンにある裏向きのカードは、マナの数字が１の無色カードとして扱う。その持ち主はそれをいつでも見てもよい）"
   source: {official: pilot574, review: synthetic}
+- id: T1494
+  name: T1494 決闘者型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 15
+  power: 15000
+  races:
+  - ヒューマノイド
+  - アウトレイジ
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - ヒューマノイド
+            - アウトレイジ
+            - ジョーカーズ
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+      ord:
+        kind: tap_by
+        le: 2
+    effect:
+    - op: untap
+      select:
+        ref: self
+  text: "シンパシー：ヒューマノイド、アウトレイジ、およびジョーカーズ（このクリーチャーの召喚コストは、バトルゾーンにある自分のヒューマノイド、アウトレイジ、またはジョーカーズ１体につき１少なくなる。ただしコストは０以下にならない）\nスピードアタッカー\nT・ブレイカー\n各ターン、このクリーチャーがはじめてまたは２度目にタップした時、アンタップする。"
+  source: {official: pilot575, review: synthetic}

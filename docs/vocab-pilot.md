@@ -10796,3 +10796,33 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 新規登録1件: dm23ex3-040 終斗なる牙 パラノーマル。提出形は tests/test_vocab_pilot574_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round608.yaml に保存。reopen〔turn_history_discard〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし。partial の重複 CIP は提出形で1件に整理）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,632 → 10,633** / rejects **1,667 → 1,666**。**turn_history_discard は解消**。テスト: proto 側 第574弾 4 passed、cards 側は第574弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの出した時のハンデス→ターン終わりの裏向き化と、相手が捨てていなければ裏向き化しないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット575 / ラウンド609 / プロト T1494。次の PR 閾値（converted 10,663件）まで残り30件。
 
 申し送り: 同バッチで再精査した2件は見送り継続。shield_added_condition（dmrp03-048）は「そのターン、シールドが２つ以上手札に加えられていたら」の数えが既存の履歴 kind では正確に表せない（shield_left は行き先を問わず数え、broken は S・トリガーで唱えた場合と一致しない）ため、近似になる。after_battle_trigger の残り dmrp09-074 は第466弾の「勝者参照が要る」を再確認した（battle_end は場を離れた参加者の誘発を拾わない設計で、event.winner 参照も無い）。
+
+## 第575弾: tap_event_count（はじめてまたは２度目にタップした時、アンタップする、pure 1件）— 新語彙 tap_by（履歴カウンタのクリーチャー単位 kind、attack_by の鏡像）
+
+対象家族: tap_event_count（pure 1件）。
+
+- dmex09-003 《伝説の決闘者》: 「各ターン、このクリーチャーがはじめてまたは２度目にタップした時、アンタップする。」公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 本体は trigger {when: {event: tap, subject: self, ord: {kind: tap_by, le: 2}}, effect: [untap {select: {ref: self}}]} で表せるが、tap には attack_by に相当するクリーチャー単位の履歴が無かった（プレイヤー単位の hist:tap のみで、ord の刻印も無い）。過去の見送り（「tap への ord 参照は first_time_tap と同じ未確立機構」）はこの基盤不足が理由で、attack_by の鏡像として最小の基盤追加で正確に表せるため、本弾で語彙 tap_by を新設した。
+
+- エンジン変更（パイロットと同セット）: events.py の _record_history の tap 分岐で hist:tap_by:{cid} を数え、レコードに ord {tap_by: n} を刻む（attack_by と同じ方式）。defs.py の TURN_COUNT_KINDS と ORD_KINDS に tap_by を追加し、turn_count の ref 検証（attack_by / attack_on と同じ {kind, ref} 必須）に含めた。selectors.py の _turn_count の ref 読みに tap_by を追加。card.schema.json には kind 列挙が無いため再生成なし。Rust engine.rs の tap 分岐にも同内容をソース同期（再ビルドはしない。第543弾の先例どおり）。
+- 「はじめてまたは２度目」は ord の le: 2（_match_when の ord 比較は eq/ge/gt/le/lt が確立）。
+- シンパシーは static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {races: [ヒューマノイド, アウトレイジ, ジョーカーズ]}}}, cost_min: 0}}（dm21-020 の確立形。cost_min は mod のキーで、能力直下に置くと unknown ability keys で落ちる）。
+- 選定時に dmex09-003 と alias（dmex03-017 / promoy16-069）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1494 決闘者型（火・コスト15・パワー15000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot575.py、5件）:
+
+- parse＋骨格照合（T1494）。
+- 不正形2件: turn_count {kind: tap_by, owner: you}（ref 無し）は DefError、ord {kind: tap}（ORD_KINDS 外）は DefError。
+- 実挙動: 攻撃でタップするたび、1度目と2度目はアンタップして同じターンに3回攻撃でき、3度目のタップではアンタップせずタップ状態で残る。
+- シンパシー: 対象種族3体で 15−3＝12 となり12マナで召喚できる。対照: 2体では13で、11マナ（charge しても12）では召喚できない。
+
+結果: **5 passed**。回帰: 第574・573・572・322弾 proto＋test_rust_schema_sync＋test_file_schemas ＝ 22 passed・1 skipped（別 invocation）。
+
+### 再変換ラウンド609: tap_event_count（第575弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex09-003 伝説の決闘者。提出形は tests/test_vocab_pilot575_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round609.yaml に保存。reopen〔tap_event_count〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dmex03-017 / promoy16-069 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,633 → 10,634** / rejects **1,666 → 1,665**。**tap_event_count は解消**。テスト: proto 側 第575弾 5 passed、cards 側は第575弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが攻撃の1・2度目のタップでアンタップし3度目では残ること、シンパシーで12マナ召喚できることを確認。本弾はエンジン変更あり（上記 tap_by 基盤。defs/schema の変更は defs.py のみで card.schema.json の再生成なし）。次の番号: パイロット576 / ラウンド610 / プロト T1495。次の PR 閾値（converted 10,663件）まで残り29件。

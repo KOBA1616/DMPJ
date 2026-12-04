@@ -53,9 +53,9 @@ FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
 TURN_COUNT_KINDS = {"shield_put", "shield_left", "mana_put", "cast", "summon", "attack", "destroyed",
                     "broke_by_self", "broke_by_self_attack", "draw", "broken", "enter", "discard", "leave", "tap", "untap", "untap_creature",
-                    "block", "enter_unpaid", "attack_by", "attack_on", "dynamo_tap", "battle_win", "shield_to_graveyard"}   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）
+                    "block", "enter_unpaid", "attack_by", "attack_on", "tap_by", "dynamo_tap", "battle_win", "shield_to_graveyard"}   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）
 TURN_COUNT_ANY_KINDS = {"destroyed", "attack"}
-ORD_KINDS = {"mana_put", "enter", "cast", "summon", "draw", "attack", "attack_by"}   # when の {ord: ...} で照合できる kind
+ORD_KINDS = {"mana_put", "enter", "cast", "summon", "draw", "attack", "attack_by", "tap_by"}   # when の {ord: ...} で照合できる kind。tap_by: 第575弾（attack_by と同じ方式のクリーチャー単位のタップ回数）
 
 
 def split_races(races) -> list[str]:
@@ -537,14 +537,14 @@ class Checker:
                         or ("from" in v and not isinstance(v["from"], str)):
                     raise DefError(f"{where}: turn_count needs {{kind: <history kind>, owner?: you/opp/any, other?: bool, filter?: <filter>, ref?: str, from?: <zone>, distinct?: bool}}")
                 kind = v["kind"]
-                if kind in ("attack_by", "attack_on"):
+                if kind in ("attack_by", "attack_on", "tap_by"):
                     if set(v) - {"kind", "ref"} or not isinstance(v.get("ref"), (str, dict)):
                         raise DefError(f"{where}: turn_count kind {kind} needs {{kind, ref}} (ref は \"self\" か変数名)")
                     if isinstance(v.get("ref"), dict) and set(v["ref"]) != {"ref"}:
                         raise DefError(f"{where}: turn_count ref must be \"self\", a var name, or {{ref: name}}")
                 else:
                     if "ref" in v:
-                        raise DefError(f"{where}: turn_count ref is only for attack_by / attack_on")
+                        raise DefError(f"{where}: turn_count ref is only for attack_by / attack_on / tap_by")
                     owner = v.get("owner", "you")
                     if owner not in ("you", "opp", "any") or (owner == "any" and kind not in TURN_COUNT_ANY_KINDS):
                         raise DefError(f"{where}: turn_count owner must be you/opp (any は destroyed / attack だけ)")

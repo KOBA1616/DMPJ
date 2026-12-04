@@ -488781,3 +488781,59 @@ cards:
   source:
     official: dm23ex3-040
     review: pending
+- id: dmex09-003
+  name: 伝説の決闘者
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 15
+  power: 15000
+  races:
+  - ヒューマノイド
+  - アウトレイジ
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  text: 'シンパシー：ヒューマノイド、アウトレイジ、およびジョーカーズ（このクリーチャーの召喚コストは、バトルゾーンにある自分のヒューマノイド、アウトレイジ、またはジョーカーズ１体につき１少なくなる。ただしコストは０以下にならない）
+
+    スピードアタッカー
+
+    T・ブレイカー
+
+    各ターン、このクリーチャーがはじめてまたは２度目にタップした時、アンタップする。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - ヒューマノイド
+            - アウトレイジ
+            - ジョーカーズ
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+      ord:
+        kind: tap_by
+        le: 2
+    effect:
+    - op: untap
+      select:
+        ref: self
+  source:
+    official: dmex09-003
+    review: pending
+    aliases:
+    - dmex03-017
+    - promoy16-069
