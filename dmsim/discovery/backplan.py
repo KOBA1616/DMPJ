@@ -104,6 +104,19 @@ def _options(rules, edges, part: Part, root_cost: int, depth: int) -> list[dict]
         opts.append({"kind": "chain", "trig": "spell" if t0 == "spell" else "attack" if t0 == "attack" else "enter", "root": root, "cost": rules.cards[root].cost or 0, "effects": eff,
                      "via": ER.describe_chain(rules, ch, part.card), "attack": any(e["trigger"] == "attack" for e in ch),
                      "ace": bool(ER.ace_needs(rules, {part.card: ch})), "civs": sorted(rules.cards[root].civs)})
+    reds = {e["src"]: e for e in edges if e["kind"] == "gycast_reduce" and e["dst"] == part.card}
+    for g in [e for e in edges if e["kind"] == "gycast" and e["dst"] == part.card and e["src"] != part.card]:
+        E = g["src"]
+        red = reds.get(E)
+        cost = max((red or {}).get("min", 0), (c.cost or 0) + (red["amount"] if red else 0))
+        aux = [{"kind": "hand", "trig": "hand", "root": E, "cost": rules.cards[E].cost or 0, "effects": [(E, 0)]}]
+        for ch in ER.chains_to(rules, edges, E, "bz", max_cost=root_cost, depth=2)[:2]:
+            if ch and ch[0]["trigger"] == "spell":
+                aux.append({"kind": "chain", "trig": "spell", "root": ch[0]["src"], "cost": rules.cards[ch[0]["src"]].cost or 0, "effects": [],
+                            "via": ER.describe_chain(rules, ch, E), "puts": E})
+        for a in aux:
+            opts.append({"kind": "gycast", "trig": "gycast", "root": part.card, "cost": cost, "effects": [(part.card, 0)], "needs": E, "aux": a,
+                         "via": f"{rules.cards[E].name} が場にいる間、墓地の {c.name} をコスト{cost}で召喚（墓地にある前提）"})
     if not any(o["kind"] == "hand" for o in opts):
         opts.append({"kind": "hand", "trig": "hand", "root": part.card, "cost": c.cost or 0, "effects": [(part.card, 0)]})
     return opts
@@ -140,8 +153,13 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
             if done[i]:
                 continue
             tr, r = o["trig"], o["root"]
-            if tr == "hand" and r in cast_turn:
+            if tr == "spell" and o.get("puts") and o["cost"] <= mana and not any(d for d, q in zip(done, picks) if q is o):
+                mana -= o["cost"]; spent += o["cost"]; cast.append(r); done[i] = True
+                present_at[o["puts"]] = min(present_at.get(o["puts"], 99), t)
+            elif tr == "hand" and r in cast_turn:
                 done[i] = True; put(o, cast_turn[r])
+            elif tr == "gycast" and present_at.get(o["needs"], 99) <= t and o["cost"] <= mana:
+                mana -= o["cost"]; spent += o["cost"]; cast.append(o["root"] + ":gy"); done[i] = True; put(o, t)
             elif tr == "spell" and o["cost"] <= mana:
                 mana -= o["cost"]; spent += o["cost"]; cast.append(r); done[i] = True; put(o, t)
             elif tr == "enter" and r in cast_turn:
@@ -174,7 +192,12 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
             costs = [rules.cards[c].cost or 0 for c in pool if c in rules.cards and (set(rules.cards[c].types or ()) & {"creature", "tamaseed"})
                      and set(rules.cards[c].civs or ()) & civs]
             fc = min(costs) if costs else 99
-        t, steps, spent = _simulate(bz, list(combo), horizon, fillers, fc)
+        aux, seen_aux = [], set()
+        for o in combo:
+            a = o.get("aux")
+            if a and (a["root"], a["trig"]) not in seen_aux:
+                seen_aux.add((a["root"], a["trig"])); aux.append(a)
+        t, steps, spent = _simulate(bz, list(combo) + aux, horizon, fillers, fc)
         if t is None:
             continue
         key = (t, spent)

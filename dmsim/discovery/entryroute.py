@@ -99,6 +99,13 @@ def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
             aff = a.get("affects")
             c = m.get("cost")
             neg = (isinstance(c, (int, float)) and c < 0) or (isinstance(c, dict) and (c.get("amount") or 0) < 0)
+            if isinstance(aff, dict) and aff.get("zone") == "graveyard" and aff.get("owner") in ("you", None) and admits(aff.get("filter"), card):
+                gr = m.get("grant") or []
+                if "abyss_rush" in gr:   # 墓地のクリーチャーを召喚してよい（アビスラッシュ）。コストは払う
+                    out.append({"kind": "gycast", "via": "graveyard", "trigger": "static", "how": "play"})
+                if neg:   # 墓地のクリーチャーの召喚コストを下げる（cost_min で下限）
+                    amt = c if isinstance(c, (int, float)) else c.get("amount")
+                    out.append({"kind": "gycast_reduce", "via": "graveyard", "trigger": "static", "amount": amt, "min": m.get("cost_min", 0)})
             if neg and isinstance(aff, dict) and aff.get("zone") in ("hand", None) and aff.get("owner") in ("you", None) and admits(aff.get("filter"), card):
                 out.append({"kind": "reduce", "via": "hand", "trigger": "static", "amount": c if isinstance(c, (int, float)) else c.get("amount")})
             continue
@@ -245,7 +252,8 @@ def chain_edges(rules, pool: list[str], raw: dict | None = None) -> list[dict]:
                 k = (s, t, rt["kind"], rt["via"], rt["trigger"])
                 if k not in seen:
                     seen.add(k)
-                    out.append({"src": s, "dst": t, "kind": rt["kind"], "via": rt["via"], "trigger": rt["trigger"]})
+                    out.append({"src": s, "dst": t, "kind": rt["kind"], "via": rt["via"], "trigger": rt["trigger"],
+                                **{k: rt[k] for k in ("amount", "min") if k in rt}})
     return out
 
 
