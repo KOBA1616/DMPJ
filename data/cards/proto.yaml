@@ -49519,3 +49519,70 @@ cards:
               owner: you
       chooser: random
   source: {official: pilot566, review: synthetic}
+- id: T1484
+  name: T1484 アサギ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 3000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: "このクリーチャーが出た時、自分の山札の上から２枚を見る。そのうちの１枚をマナゾーンに置き、もう１枚を手札に加える。\n自分のターンに一度、超化獣クリーチャーを１体、自分のマナゾーンから召喚してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: a
+    - op: move
+      select:
+        ref: a
+        count: 1
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: hand
+      reason: draw
+  - kind: static
+    if:
+      is_turn: you
+    affects:
+      filter:
+        types:
+        - creature
+        race_has: 超化獣
+      owner: you
+      zone: mana
+    mod:
+      allow:
+      - action: summon_from_mana
+        once: true
+  source: {official: pilot567, review: synthetic}
+- id: T1485
+  name: T1485 超化獣役
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - 超化獣
+  mana: 1
+  text: ''
+  source: {official: pilot567, review: synthetic}

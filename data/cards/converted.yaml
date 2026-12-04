@@ -488249,3 +488249,66 @@ cards:
     review: pending
     notes: '差し引きの枚数は差分式（5 − シールド数）を discard の count に使って表現した（第566弾）。シールドを手札に加える操作は
       move（reason: break）で、「S・トリガーは使えない」はブレイクの流れでしか宣言が起きないため自動的に満たされる'
+- id: dm24ex3-037
+  name: ルナコバルト アサギ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 3000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 'このクリーチャーが出た時、自分の山札の上から２枚を見る。そのうちの１枚をマナゾーンに置き、もう１枚を手札に加える。
+
+    自分のターンに一度、超化獣クリーチャーを１体、自分のマナゾーンから召喚してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: a
+    - op: move
+      select:
+        ref: a
+        count: 1
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: hand
+      reason: draw
+  - kind: static
+    if:
+      is_turn: you
+    affects:
+      filter:
+        types:
+        - creature
+        race_has: 超化獣
+      owner: you
+      zone: mana
+    mod:
+      allow:
+      - action: summon_from_mana
+        once: true
+  source:
+    official: dm24ex3-037
+    review: pending
+    notes: '自分のターンに一度のマナゾーンからの超化獣召喚許可は、常在型 if {is_turn: you}＋affects の race_has フィルタ＋allow
+      {action: summon_from_mana, once: true} の確立形で表現した（第567弾）。出た時能力は partial の確立形のまま'
+    aliases:
+    - dm24rp2-025
+    - promoy23-032

@@ -10551,3 +10551,34 @@ dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査ど
 - **新知見**: 破壊側の障害は回避可能だった。destroy op を跨ぐと束縛した ref は世代が進んで alive でなくなり、exists {ref: victim, zone: graveyard} のゲートが常に false になる（実測）。代わりに破壊を move {select: {ref: victim}, to: graveyard, reason: destroy, as: dead} と書いて移動後の参照を取り直せば、exists {ref: dead, zone: graveyard} のゲートも、後段の select {zone: graveyard, owner_of: dead, filter: {name: {name_of: {ref: dead}}}} も実挙動で機能することを確認した（実験 proto は検証後に除去）。
 - **残る障害**: 後段「そのクリーチャーの持ち主は、それと同じ名前のクリーチャーを1体、自身の墓地から出す」の選択主体が持ち主である点。select の chooser は you / opp / random / {var} のみで owner_of 対応がなく、move に player 引数もない。modal の player: {owner_of: ...} は持ち主指定ができるが、modal は2モード以上が必須（defs で検証）で単一処理のラッパーには流用できない。候補が1枚だけなら決定自体が出ず等価になるが、同名が墓地に2枚以上ある場合は選択者が原文と異なるため、原文厳密一致の原則により登録しない。
 - 結論: **見送りを継続**。解消には chooser / move への owner_of 対応（エンジン変更）が要る。次にこの機構が入った時点で、上記の move＋as 取り直しの形で再挑戦できる。
+
+## 第567弾: summon_from_mana_once（自分のターンに一度のマナゾーン召喚許可、pure 1件）— allow {summon_from_mana, once: true} の確立形によるドリフト解消
+
+対象家族: summon_from_mana_once（pure 1件）。
+
+- dm24ex3-037 《ルナコバルト アサギ》: クリーチャー（自然・コスト4・パワー3000・ジャイアント・スノーフェアリー）。「このクリーチャーが出た時、自分の山札の上から2枚を見る。そのうちの1枚をマナゾーンに置き、もう1枚を手札に加える。自分のターンに一度、超化獣クリーチャーを1体、自分のマナゾーンから召喚してもよい」（partial は出た時能力が構築済みで、未解決は召喚許可のみ。partial の注記は「回数制限（ターン1回）の消費をエンジンが追跡しないため unsupported」）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。partial の注記の障害は第510弾で解消済みだった:
+
+- 第50弾で allow {action: summon_from_mana} の許可形が、第510弾で once: true の消費追跡（召喚完了時に summon_once:{src} へ印を付ける既存経路）が入っており、「自分のターンに一度」は常在型の if {is_turn: you}（第510弾アクア・ブラザーズの条件形と同系）で表せる。
+- 対象の絞りは affects の filter {types: [creature], race_has: 超化獣}（race_has は部分一致。第510弾ベンの free フィルタと同系の絞り込み）。
+- 出た時能力は partial の確立形（choose look→1枚 mana→残り hand、dm24bd5-050 と同型）をそのまま使う。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1484 アサギ型: 実カードと同形。
+- T1485 超化獣役: マナゾーンから召喚する対象役（自然・コスト3・種族 超化獣の素体）。
+
+テスト（tests/test_vocab_pilot567.py、5件）:
+
+- parse＋骨格照合（T1484）。
+- 出た時: 山札の上2枚を見て1枚をマナゾーン、もう1枚を手札に加える。
+- マナ召喚: バトルゾーンに T1484 がいれば、マナゾーンの超化獣（T1485）をコストを支払って召喚できる。
+- 回数制限: 召喚後は同じターンに2体目の超化獣のマナ召喚の選択肢が出ない。
+- フィルタ: 超化獣でないクリーチャー（T001）にはマナ召喚の選択肢が出ない。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド601: summon_from_mana_once（第567弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex3-037 ルナコバルト アサギ。提出形は tests/test_vocab_pilot567_cards.py の FORM（partial の骨格に常在型の許可を追加して全面構築）。回答は ~/workspace/DMPJ-work/answers/round601.yaml に保存し、reopen〔summon_from_mana_once〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm24rp2-025 / promoy23-032 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,625 → 10,626** / rejects **1,674 → 1,673**。**summon_from_mana_once は解消**。テスト: proto 側 第567弾 5 passed＋関連回帰（第510弾）9 passed ＝ 14 passed、cards 側は第567弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの出た時（2枚見て1枚マナ・1枚手札）と、マナゾーンの実カード超化獣（dm24rp2-049 森翠月 ダイダイ）の召喚を確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット568 / ラウンド602 / プロト T1486。次の PR 閾値（converted 10,663件）まで残り37件。
