@@ -12722,3 +12722,63 @@ converted 10,687→10,688 / rejects 1,609→1,608。
 tests/test_vocab_pilot629_cards.py 4 passed＋test_data_audit.py
 8 passed（別 invocation）。
 次の番号: パイロット630 / ラウンド664 / プロト T1555。
+
+### 語彙パイロット第630弾: battle_win_opponent_filter
+
+対象: dmr09-101《無法秘伝 悪・即・斬》（pure 1件）。
+アタック・チャンスの declare は partial 構築済み。呪文効果は
+「選んだクリーチャーがゴッド相手のバトルに勝った時アンタップ」
+「ゴッド以外相手のバトルにこのターンはじめて勝った時アンタップ」。
+新規語彙なし。既存部品の組み合わせで解消する。
+- バトル勝利の相手絞りは when {event: battle_win,
+  opponent: {filter: {race_has: ゴッド}}}（battle_win
+  レコードは opponent を持つ。第626弾の attacking フラグと
+  同じ _match_when の opponent 照合。battle_start の opponent
+  フィルタと同型）。
+- ゴッドは種族（races: [ゴッド]）。タイプ god は存在しない。
+- 選んだクリーチャーへの遅延は delayed_trigger（duration
+  既定 end_of_turn、once: false。dmrp04m-017 / promoy14-074
+  の登録先例と同型）。when の subject: {ref: chosen} は生成時
+  に refs へ解決される（op_delayed_trigger の docstring）。
+- 「このターンはじめて」は effect 内の op: if＋self_marked／
+  mark {of_self: true}（呪文インスタンス毎の印。第216弾の
+  mark-scope 基盤）。delayed_trigger には if 引数が無いため
+  effect 内の op: if で書く（dmrp04m-017 の delayed_trigger
+  内 op: if と同型）。
+- テストの教訓: e.s.turn はプレイヤーターン毎に進む（相手
+  ターン1の charge 時点で turn 2）。停止条件に turn == 1 を
+  入れると3回目のバトル解決後に止まらず、自分のターン2開始の
+  アンタップで観測が壊れる。停止条件は墓地＋タップ状態だけで
+  決めること（第629弾の「停止条件は e.s.turn >= 2 を含めて
+  決定化すること」と同根）。
+- when の opponent フィルタに未知キーを入れても parse_card は
+  DefError を出さない（when の opponent 照合は実行時評価のため
+  厳密に検証されない）。invalid form テストは once: "yes"
+  （bool 型違反）で書くこと。
+テスト: tests/test_vocab_pilot630.py 5 passed。
+次の番号: パイロット631 / ラウンド665 / プロト T1556。
+
+
+### 再変換ラウンド664（第630弾）: battle_win_opponent_filter 1件
+
+新規登録1件:
+- dmr09-101《無法秘伝 悪・即・斬》: partial の declare（アタック・
+  チャンス-アウトレイジ）＋ spell 3 op。choose {zone: bz, owner:
+  you, filter: {types: [creature]}, count: 1, as: chosen} の後、
+  delayed_trigger 2件（once: false）。ゴッド相手:
+  when {event: battle_win, subject: {ref: chosen}, opponent:
+  {filter: {race_has: ゴッド}}}＋untap。ゴッド以外: opponent
+  {filter: {not_race_has: ゴッド}}＋effect 内 op: if {cond:
+  {not: {self_marked: aku_soku_zan_first}}, then: [mark
+  {name: aku_soku_zan_first, of_self: true}, untap {ref:
+  chosen}]}。text は partial の1行（公式全文）。source.aliases
+  1件は submit が canon 照合で自動追加（dmr09-101m）。
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は battle_win_opponent_filter で dmr09-101 のみ（巻き込みなし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,688→10,689 / rejects 1,608→1,607。
+テスト: tests/test_vocab_pilot630.py 5 passed /
+tests/test_vocab_pilot630_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット631 / ラウンド665 / プロト T1556。
+

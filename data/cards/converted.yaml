@@ -492370,3 +492370,76 @@ cards:
     - dm24ex3-rp1sec09
     - dm24rp1-006
     - dm24rp1-sec09
+- id: dmr09-101
+  name: 無法秘伝 悪・即・斬
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: アタック・チャンス-アウトレイジ（自分のアウトレイジが攻撃する時、この呪文をコストを支払わずに唱えてもよい）バトルゾーンにある自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーがゴッド相手のバトルに勝った時、そのクリーチャーをアンタップする。そのクリーチャーがゴッド以外のクリーチャー相手のバトルにこのターンはじめて勝った時、そのクリーチャーをアンタップする。
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: アウトレイジ
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    as: chosen
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        ref: chosen
+      opponent:
+        filter:
+          race_has: ゴッド
+    effect:
+    - op: untap
+      select:
+        ref: chosen
+    once: false
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        ref: chosen
+      opponent:
+        filter:
+          not_race_has: ゴッド
+    effect:
+    - op: if
+      cond:
+        not:
+          self_marked: aku_soku_zan_first
+      then:
+      - op: mark
+        name: aku_soku_zan_first
+        of_self: true
+      - op: untap
+        select:
+          ref: chosen
+    once: false
+  source:
+    official: dmr09-101
+    review: pending
+    aliases:
+    - dmr09-101m

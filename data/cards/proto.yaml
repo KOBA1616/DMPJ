@@ -53039,3 +53039,54 @@ cards:
       reason: charge
   keywords: [speed_attacker]
   source: {official: pilot629, review: synthetic}
+- id: T1555
+  name: T1555 悪即斬型
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  mana: 1
+  text: "バトルゾーンにある自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーがゴッド相手のバトルに勝った時、そのクリーチャーをアンタップする。そのクリーチャーがゴッド以外のクリーチャー相手のバトルにこのターンはじめて勝った時、そのクリーチャーをアンタップする。"
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+    as: chosen
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        ref: chosen
+      opponent:
+        filter:
+          race_has: ゴッド
+    effect:
+    - op: untap
+      select:
+        ref: chosen
+    once: false
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        ref: chosen
+      opponent:
+        filter:
+          not_race_has: ゴッド
+    effect:
+    - op: if
+      cond:
+        not:
+          self_marked: aku_soku_zan_first
+      then:
+      - op: mark
+        name: aku_soku_zan_first
+        of_self: true
+      - op: untap
+        select:
+          ref: chosen
+    once: false
+  source: {official: pilot630, review: synthetic}
