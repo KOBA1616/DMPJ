@@ -14857,3 +14857,27 @@ T1699 グルデムボウ型。実挙動: (1) 山札の上5枚 [T001, T008, T001,
 ### 再変換ラウンド751（第717弾）: dmr16g-012 原罪の悪魔龍 グルデムボウ(DMR16極 12/54) 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dmr16g-012 原罪の悪魔龍 グルデムボウ(DMR16極 12/54)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名の別刷りは by_product に無し）。提出形は tests/test_vocab_pilot717_cards.py の FORM_001（T1699 と同一の CIP 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round751.yaml に保存。reopen〔name_declaration〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。第713弾と異なり split 生成の重複は無し。split が拾った double_breaker は提出済みの keywords と重複除去される）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,776 → 10,777**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,519 → 1,518**（除去された行は対象1件のみ）。**name_declaration は完全解消**。センサス（rejects 1,518件）: pure 1,372件 / multi 128件 / 空 gaps 18件。テスト: 第717弾本体 5 passed（parse 1＋スキーマ1＋invalid 3＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット718 / ラウンド752 / プロト T1700。次の PR 閾値（converted 10,813件）まで残り36件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第718弾: shield_look_play（相手のクリーチャーが出た時、自分のシールドをすべて見て、その中から進化ではないデーモン・コマンド・クリーチャーを１体出してもよい。相手が呪文を唱えた時、自分のシールドをすべて見て、その中から呪文を１枚、コストを支払わずに唱えてもよい。pure 1件）
+
+対象: dm26ex4-cho006 偽りの羅刹 アガサ・エルキュール(DM26EX4 超6/超50)（光 / コスト9、パワー13500、デーモン・コマンド／アンノウン、T・ブレイカー）。text は公式行に一致。partial あり（keywords: [triple_breaker]、unsupported は shield_look_play「シールドからの登場」のみ。abilities は空）。同名の別刷り dmx11-015（DMX11 15/84）は rejects に gaps [shield_zone_play] で残っており、同名・同文明・同コスト・同パワー・同種族・同一 text（語順・「バトルゾーンに出した時」の言い回しの差のみ）を by_product で確認済みのため、canon_id の指す dm26ex4-cho006 へ alias として畳み込む（canon_id('dmx11-015') == 'dm26ex4-cho006' を実測）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 「シールドをすべて見て、その中から選ぶ」は choose {select: {zone: shield, look: true, ...}}（第26弾 dm26-045 の確立形。look: true で選択肢の正体が見える。選択肢はフィルタに合うものだけ出る）。
+- 第1条項: trigger when {event: move, to: bz, subject: {owner: opp, filter: {types: [creature]}}}（第三者 move 誘発。converted に同形 65件）＋ may ＋ choose（filter: {types: [creature], races: [デーモン・コマンド], evolution: false}）＋ move {select: {ref: c, zone: shield}, to: bz, reason: put}。
+- 第2条項: trigger when {event: cast, subject: {owner: opp, filter: {types: [spell]}}}（第642弾の確立形。converted に同形 21件）＋ may ＋ play_free {select: {zone: shield, owner: you, look: true, filter: {types: [spell]}, count: 1}}。h_play は bz/hold 以外のゾーンからの実行を弾かないため、シールドからの無償唱えがそのまま動く。
+
+T1700 アガサ・エルキュール型。実挙動: (1) 相手が T001 を召喚すると誘発し、may に yes と答えてシールドから dm26rp2-054（デーモン・コマンド、能力なしの踏み台）を選ぶと場に出てシールドが1枚減る（dm25-005 は残る）。(2) 相手が T003 を唱えると誘発し、may に yes と答えてシールドの T003 を選ぶと無償で唱えられて自分が2枚引く（シールドの T003 は墓地へ）。(3) may に no と答えると何も起きない。
+
+テスト: tests/test_vocab_pilot718.py 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）。
+
+教訓（第718弾で追加）:
+- ask は選択肢が一意なら決定を出さない（core.py ask: mn == mx == len(options) なら自動回答）。単一候補の choose は決定が出ず発火の有無が観測できないため、判別役を2枚置いて決定化すること（本弾ではシールドにデーモン・コマンドを2枚、呪文を2枚置いた）。
+- 相手ターンの誘発を観測する時、相手がドローしたフィラーを続けてプレイして誘発が2回発火することがある（本弾のデバッグで T001 が2体続けて出て2回目の誘発が dm25-005 を出した）。停止点は1回目の誘発の解決直後（次の自分の charge 決定）に取ること。
+- 先手のターン1にはドローが無い（500.6）ため、手札空きの先手は charge・main が両方省略され攻撃決定から始まる。
+- when の `once: "yes"` は parse では弾かれない（第664弾の留保は誤り。invalid 題材には使えない）。invalid 題材は op の必須引数の削除・未知の zone（unknown zone）・op の未知キーで取ること。
+- may op の未知キーも DefError になる（allowed: ['body', 'else', 'label', 'player']）。ただし `bogus` のような未知キーは opvocab の検証で弾かれる一方、when 内の未知キーは弾かれない点に注意（第664弾と同一）。
+
+### 再変換ラウンド752（第718弾）: dm26ex4-cho006 偽りの羅刹 アガサ・エルキュール(DM26EX4 超6/超50) 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dm26ex4-cho006 偽りの羅刹 アガサ・エルキュール(DM26EX4 超6/超50)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dmx11-015（submit が自動追加ではなく回答の source.aliases に格納。同名・同文明・同コスト・同パワー・同種族・同一 text を by_product で確認済み。canon_id('dmx11-015') == 'dm26ex4-cho006' を実測）。提出形は tests/test_vocab_pilot718_cards.py の FORM_001（T1700 と同一の誘発2件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round752.yaml に保存。reopen〔shield_look_play shield_zone_play〕の出力は対象2件ちょうど＝巻き込みなし（dm26ex4-cho006 と dmx11-015。両家族とも pure 1件で同一カードの別刷り）、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力2件、重複なし。第713弾と異なり split 生成の重複は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,777 → 10,778**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,518 → 1,516**（除去された行は対象2件＝登録1件＋alias 畳み込み1件）。**shield_look_play・shield_zone_play は完全解消**。センサス（rejects 1,516件）: pure 1,370件 / multi 128件 / 空 gaps 18件。テスト: 第718弾本体 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット719 / ラウンド753 / プロト T1701。次の PR 閾値（converted 10,813件）まで残り35件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

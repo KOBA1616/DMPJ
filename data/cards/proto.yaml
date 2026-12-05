@@ -57902,3 +57902,70 @@ cards:
         count: all
       to: graveyard
       reason: put
+- id: T1700
+  name: アガサ・エルキュール型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 9
+  power: 13500
+  races:
+  - デーモン・コマンド
+  - アンノウン
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: "T・ブレイカー\n相手のクリーチャーが出た時、自分のシールドをすべて見て、その中から進化ではないデーモン・コマンド・クリーチャーを１体出してもよい。\n相手が呪文を唱えた時、自分のシールドをすべて見て、その中から呪文を１枚、コストを支払わずに唱えてもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: you
+          look: true
+          filter:
+            types:
+            - creature
+            races:
+            - デーモン・コマンド
+            evolution: false
+          count: 1
+        as: c
+      - op: move
+        select:
+          ref: c
+          zone: shield
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: opp
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: shield
+          owner: you
+          look: true
+          filter:
+            types:
+            - spell
+          count: 1
