@@ -30,3 +30,13 @@ def test_measure_candidate_reuses_existing_certificate(monkeypatch):
     cert = {"origin": "o", "moves": [["a"]]}
     rep = PR.measure_candidate(None, {"id": "x"}, [1], certificate=cert, entry_ls="LS")
     assert rep["stage"] == "reused" and called["cert"] is cert and called["entry_ls"] == "LS"
+
+
+def test_reuse_looks_in_rejected_rows(monkeypatch):
+    """段2で棄却された行(rejected)の証明書も手順実行の再利用に使う(登録簿の判定は変えない)。"""
+    seen = {}
+    monkeypatch.setattr(PR.registry, "get", lambda cid: None)
+    monkeypatch.setattr(PR.registry, "load", lambda: {"entries": [], "rejected": [{"id": "x", "entry": "data/loops/entry/auto/x.json", "certificate": {"origin": "o", "moves": [["a"]]}}]})
+    monkeypatch.setattr(PR.LE, "load", lambda name: seen.update(name=name) or "LS")
+    monkeypatch.setattr(PR.X, "measure_procedure", lambda *a, **k: {"rate": 1.0})
+    assert PR.measure_candidate(None, {"id": "x"}, [1])["stage"] == "reused" and seen["name"] == "auto/x"
