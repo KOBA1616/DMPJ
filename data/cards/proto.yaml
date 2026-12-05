@@ -57018,3 +57018,51 @@ cards:
     official: pilot699
     review: synthetic
     notes: '第699弾の検証用プロト（dmc56-014型）。'
+- id: T1682
+  name: 神の試練型
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: "コストが同じカードが２枚出るまで、自分の山札の上からカードを表向きにする。\nこうして自分の山札をすべて表向きにした場合、このターンの後に自分のターンを追加し、残りのゲーム中、自分の山札のカードがなくとも、自分はゲームに負けない。\n表向きにしたカードをすべて手札に加える。"
+  spell:
+  - op: reveal_until
+    same_cost: 2
+    as: pair
+    rest_as: shown_rest
+  - op: if
+    cond:
+      cmp:
+      - sum:
+        - count:
+            ref: pair
+        - count:
+            ref: shown_rest
+      - ==
+      - count:
+          zone: deck
+          owner: you
+    then:
+    - op: extra_turn
+    - op: no_lose
+      player: you
+      duration: permanent
+      deck_out_only: true
+  - op: move
+    select:
+      ref: pair
+      count: all
+    to: hand
+    reason: put
+  - op: move
+    select:
+      ref: shown_rest
+      count: all
+    to: hand
+    reason: put
+  source:
+    official: pilot700
+    review: synthetic
+    notes: '第700弾の検証用プロト（dm23ex2-cho011型）。'

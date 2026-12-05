@@ -14466,3 +14466,24 @@ T1681 超竜騎神ボルガウルジャック型（踏み台 T615 ティラノ�
 ### 再変換ラウンド733（第699弾）: dmc56-014 超竜騎神ボルガウルジャック 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
 
 新規登録1件: dmc56-014 超竜騎神ボルガウルジャック（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み3件: dm22-004 / dmc47-007 / dmc53-017（同名・同文明・同コスト・同パワー・同種族・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot699_cards.py の FORM_001（T1681 と同一の能力2件。text は登録形に合わせて「進化-」のハイフンに修正）。回答は ~/workspace/DMPJ-work/answers/round733.yaml に保存。reopen〔evolution_base_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は submit が公式生 text へ正規化した「進化-」で一致。能力2件、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,758 → 10,759**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,537 → 1,536**（reopen で除去された行は対象1件のみ）。**evolution_base_condition は完全解消**。センサス（rejects 1,536件）: pure 1,390件 / multi 128件 / 空 gaps 18件。テスト: 第699弾本体 8 passed（parse 1＋スキーマ1＋invalid 2＋実挙動5）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット700 / ラウンド734 / プロト T1682。次の PR 閾値（converted 10,763件）まで残り4件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第700弾: reveal_until_matching_cost（コストが同じカードが２枚出るまで表向きにする、pure 1件）— エンジン変更（reveal_until に same_cost: N を追加）
+
+対象: dm23ex2-cho011 神の試練（水 / コスト5、呪文）。text は公式行に一致（by_product 23ex2.jsonl）。同名別刷り dm22rp1-tr8 / dmex15-b014（同名・同文明・同コスト・同文。22rp1/ex15 版は「カードが１枚もなくても」の表記だが同一カードとして alias に畳み込む）。
+
+形: 新語彙は reveal_until の same_cost: N。same_name（第686弾）と同じ構造で、数えるキーが名前ではなくコスト。N枚に達したコストのカード群を as に、それ以外の公開カードを rest_as に束縛する。N枚に達しなかった（山札切れ・limit 到達）場合は as は空で、公開したカードはすべて rest_as に入る。count との併用はしない。same_name との併用もしない（same_name が優先される）。「山札をすべて表向きにした場合」は公開枚数（pair＋shown_rest の count の和）が山札枚数と等しいことで判定する（公開したカードは山札に残るため、判定時点の山札枚数＝reveal 前の山札枚数。count 式 {count: {ref: 変数名}} は candidates の ref 分岐で評価できる）。該当すれば extra_turn＋no_lose {player: you, duration: permanent, deck_out_only: true}（「残りのゲーム中、山札がなくても負けない」。DURATIONS_FIXED に permanent あり。SBA 703.4b の山札0枚敗北は no_lose が先に継続的効果として載るため防げる）。その後、公開したカード（pair＋shown_rest）をすべて手札に加える（move {to: hand, reason: put}）。
+
+エンジン変更（本弾）: dmsim/base/opvocab.py（reveal_until に same_cost: expr? を追加）＋dmsim/engine/ops.py（@op デコレータの引数と op_reveal_until の same_name 分岐をキー関数（名前／コスト）で一般化。stop_name→stop_key に改名。same_name の挙動は同一）＋data/schema/card.schema.json 再生成（same_cost 追加の差分のみ）。Rust 側に reveal_until の実装は無く、スタンプは再記録しない（第654弾と同一の扱い）。
+
+T1682 神の試練型。実挙動: (1) 山札の上から [T003(2), T004(3), T005(3), T010, T009] を公開し、コスト3が2枚出た時点で止まる。公開した3枚は手札に加わり、山札には2枚残る。追加ターンは無く、次に現れる charge は相手のもの。no_lose は載らない。(2) 山札3枚 [T003(2), T004(3), T010(4)] はコストがすべて異なるためペアが出ず、山札をすべて公開する。公開した3枚は手札に加わり山札は空になるが、追加ターンが付き、no_lose（permanent・deck_out_only）が載る。charge に pass で答えて先へ進むと、空山札からのターン開始ドローでも負けず、自分の main 決定に到達する。
+
+テスト: tests/test_vocab_pilot700.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。回帰: reveal_until 既存テスト 34 passed（pilot177 9＋pilot181 10＋pilot503 5＋test_vocab_reveal_binding 5＋pilot686 5、別 invocation）。次の番号: パイロット701 / ラウンド735 / プロト T1683（ラウンド734の結果は下記）。
+
+教訓（本弾で追加）:
+- 「山札をすべて表向きにした場合」の判定は公開枚数と山札枚数の等値で書ける（公開カードは山札に残るため、判定時点の山札枚数＝reveal 前の山札枚数）。{count: {ref: 変数名}} は candidates の ref 分岐で評価できる。
+- no_lose の duration には permanent が使える（DURATIONS_FIXED に含まれる）。SBA 703.4b の山札0枚敗北は、no_lose が同じ効果内で先に継続的効果として載っていれば防げる（敗北判定は _lose_immune を見る）。
+- charge 決定時点ではターン開始ドローはまだ起きていない（第701弾の留保どおり）。空山札からのドローを生き延びたことの証明には、charge に答えて先の main 決定まで進めること。
+
+### 再変換ラウンド734（第700弾）: dm23ex2-cho011 神の試練 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙 reveal_until の same_cost: N）
+
+新規登録1件: dm23ex2-cho011 神の試練（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm22rp1-tr8 / dmex15-b014（同名・同文明・同コスト・同文を by_product で確認済み、source.aliases に格納。22rp1/ex15 版は「カードが１枚もなくても」の表記だが同一カード）。提出形は tests/test_vocab_pilot700_cards.py の FORM_001（T1682 と同一の spell 4 op。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round734.yaml に保存。reopen〔reveal_until_matching_cost〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。spell 4 op、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,759 → 10,760**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,536 → 1,535**（reopen で除去された行は対象1件のみ）。**reveal_until_matching_cost は完全解消**。センサス（rejects 1,535件）: pure 1,389件 / multi 128件 / 空 gaps 18件。テスト: 第700弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、reveal_until 回帰 34 passed（pilot177 9＋pilot181 10＋pilot503 5＋test_vocab_reveal_binding 5＋pilot686 5、別 invocation）。エンジン変更: reveal_until に same_cost: N を追加（opvocab＋ops＋schema 再生成。same_name 分岐をキー関数で一般化。Rust 側に reveal_until 実装は無くスタンプは再記録しない）。次の番号: パイロット701 / ラウンド735 / プロト T1683。次の PR 閾値（converted 10,763件）まで残り3件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

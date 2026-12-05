@@ -1034,7 +1034,7 @@ def op_yobinion(eng, t, op, env):
 
 
 @op("reveal_until", player="player?", player_from="str?", filter="filter?", count="expr?",
-    limit="expr?", same_name="expr?", **{"as": "str", "rest_as": "str?"})
+    limit="expr?", same_name="expr?", same_cost="expr?", **{"as": "str", "rest_as": "str?"})
 def op_reveal_until(eng, t, op, env):
     """「〜が出るまで表向きにする」: 対象プレイヤー（player。既定 you。player_from があれば、その変数の
     最初のカードの持ち主 = 「その持ち主」）の山札を上から1枚ずつ公開し、filter に合うカードが
@@ -1050,7 +1050,10 @@ def op_reveal_until(eng, t, op, env):
     公開したカードのうち、N枚に達した名前のカード群を as に、それ以外の公開カードを
     rest_as に束縛する。filter があれば、それに合うカードだけを数える。N枚に
     達しなかった（山札切れ・limit 到達）場合は as は空で、公開したカードは
-    すべて rest_as に入る。count との併用はしない（same_name が優先される）。"""
+    すべて rest_as に入る。count との併用はしない（same_name が優先される）。
+    same_cost（第700弾）: 「コストが同じカードがN枚出るまで表向きにする」。
+    same_name と同じ構造で、数えるキーが名前ではなくコスト。same_name との
+    併用はしない（same_name が優先される）。count との併用もしない。"""
     s = eng.s
     vars_ = env.setdefault("vars", {})
     rest_name = op.get("rest_as") or (op["as"] + "_rest")
@@ -1063,8 +1066,13 @@ def op_reveal_until(eng, t, op, env):
     else:
         p = eng._rel(op.get("player", "you"), env)
     same = eng.eval_expr(op["same_name"], env) if "same_name" in op else None
-    if same is not None:
-        if same <= 0:
+    same_cost = eng.eval_expr(op["same_cost"], env) if "same_cost" in op else None
+    if same is not None or same_cost is not None:
+        if same is not None:
+            want_n, keyfn = same, lambda c: eng.fdef(c).name
+        else:
+            want_n, keyfn = same_cost, lambda c: eng.fdef(c).cost
+        if want_n <= 0:
             vars_[op["as"]], vars_[rest_name] = [], []
             return None
         limit = eng.eval_expr(op["limit"], env) if "limit" in op else None
@@ -1075,7 +1083,7 @@ def op_reveal_until(eng, t, op, env):
              for k, v in (op.get("filter") or {}).items()}
         shown, rest = [], []
         counts = {}
-        stop_name = None
+        stop_key = None
         for c in list(s.zones["deck"][p]):
             if limit is not None and len(shown) + len(rest) >= limit:
                 break
@@ -1084,14 +1092,14 @@ def op_reveal_until(eng, t, op, env):
                 rest.append(c)
                 continue
             shown.append(c)
-            nm = eng.fdef(c).name
-            counts[nm] = counts.get(nm, 0) + 1
-            if counts[nm] >= same:
-                stop_name = nm
+            k = keyfn(c)
+            counts[k] = counts.get(k, 0) + 1
+            if counts[k] >= want_n:
+                stop_key = k
                 break
-        if stop_name is not None:
-            hit = [c for c in shown if eng.fdef(c).name == stop_name]
-            rest = rest + [c for c in shown if eng.fdef(c).name != stop_name]
+        if stop_key is not None:
+            hit = [c for c in shown if keyfn(c) == stop_key]
+            rest = rest + [c for c in shown if keyfn(c) != stop_key]
         else:
             hit, rest = [], shown + rest
         vars_[op["as"]] = [s.ref(c) for c in hit]

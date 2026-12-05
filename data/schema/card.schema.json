@@ -2123,6 +2123,9 @@
        "same_name": {
         "$ref": "#/$defs/expr"
        },
+       "same_cost": {
+        "$ref": "#/$defs/expr"
+       },
        "as": {
         "type": "string"
        },

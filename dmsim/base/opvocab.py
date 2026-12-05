@@ -57,7 +57,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'castle_link': {},
     'opp_may': {'body': 'ops', 'label': 'str?'},
     'yobinion': {},
-    'reveal_until': {'player': 'player?', 'player_from': 'str?', 'filter': 'filter?', 'count': 'expr?', 'limit': 'expr?', 'same_name': 'expr?', 'as': 'str', 'rest_as': 'str?'},
+    'reveal_until': {'player': 'player?', 'player_from': 'str?', 'filter': 'filter?', 'count': 'expr?', 'limit': 'expr?', 'same_name': 'expr?', 'same_cost': 'expr?', 'as': 'str', 'rest_as': 'str?'},
     'gacha': {'kind': 'str', 'times': 'expr?'},
     'gachinko': {'times': 'expr?', 'until_lose': 'bool?', 'stoppable': 'bool?', 'by': 'str?', 'mine_as': 'str?', 'as': 'str?'},
     'cast_face': {'face': 'expr?', 'select': 'selector?'},
