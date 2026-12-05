@@ -248,8 +248,9 @@ def enumerate_moves_lds(eng, origin_key: str, *, player: int = 0, max_nodes: int
     return out, total
 
 
-def replay(eng, origin_key: str, keys: list, *, player: int = 0):
-    """記録した選択列を、選択肢の key で同じ順に再生する。途中で key が無ければ None。成功なら（終わりの局面, 終了種別）。"""
+def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | None = None):
+    """記録した選択列を、選択肢の key で同じ順に再生する。途中で key が無ければ None。成功なら（終わりの局面, 終了種別）。
+    roles=(keep, idset) を渡すと、同じ key が無い時に役割が同じ選択肢（keep 以外の札は何でもよい）で当てはめる（search/roles.py）。"""
     e = eng.clone()
     d = e.advance()
     ks = [o["key"] for o in d["options"]]
@@ -269,8 +270,15 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0):
             return None
         kind, want = keys[i]
         have = [o["key"] for o in d["options"]]
-        if kind != d["kind"] or any(w not in have for w in want):
+        if kind != d["kind"]:
             return None
+        if any(w not in have for w in want):
+            from . import roles as RL
+            idx = RL.pick(want, have, *roles) if roles else None
+            if idx is None:
+                return None
+            e.answer(idx); i += 1
+            continue
         idx, used = [], set()
         for w in want:   # 同じ key の選択肢が複数ある時は、まだ選んでいない次の位置を使う（同名札の重複）
             j = next((k for k, h in enumerate(have) if h == w and k not in used), None)
@@ -463,13 +471,13 @@ def find_loop(eng, origin_key: str, *, player: int = 0, laps_max: int = 6, max_n
             "decks": decks, "last": hist[-1][:3], "moves": [h[3] for h in hist]}
 
 
-def check_inner_certificate(eng, origin_key: str, keys: list, *, player: int = 0, min_repeat: int = 3) -> dict:
+def check_inner_certificate(eng, origin_key: str, keys: list, *, player: int = 0, min_repeat: int = 3, roles: tuple | None = None) -> dict:
     """inner ループの証明書（1手の選択列）を再生して確かめる。終わりで、場が起点を含む・墓地に起点の札の種類が残る・
     同じ形の選択のまとまりが min_repeat 回以上続き、その回数以上に山札が減る、を見る。戻り: check_certificate と同じ形（laps は繰り返し数）。"""
     c0, g0 = core(eng, player), kinds(eng, "graveyard", player)
     d0 = counts(eng, player)["deck"]
     keys = [(k[0], list(k[1])) for k in keys]
-    r = replay(eng, origin_key, keys, player=player)
+    r = replay(eng, origin_key, keys, player=player, roles=roles)
     if r is None:
         return {"ok": False, "laps": 0, "decks": [d0], "deltas": []}
     e, end = r

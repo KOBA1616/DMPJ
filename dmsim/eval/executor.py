@@ -21,6 +21,7 @@ from collections import Counter
 
 from ..engine import Engine, IllegalAnswer, scenario
 from ..search.api import compose as C
+from ..search.api import roles as R
 from ..search.api import auto_origins, origin_key
 from ..search.api import charge_only_policy, own_turn
 from . import loop_entry as le
@@ -55,26 +56,8 @@ def _noise(kind: str, keys, core: set) -> bool:
     return kind in ("charge", "main") and bool(keys) and "pass" not in keys and not _core_key(keys, core)
 
 
-def _norm(key: str, core: set, idset: set) -> tuple:
-    """選択肢の key を役割で表す: 中核の札はそのまま、それ以外の札（穴埋め・デッキの他の札）は役割 "*"。
-    key は ":" と "," で区切った部品の並びで、札の ID にあたる部品だけを置き換える。"""
-    return tuple(t if (t not in idset or t in core) else "*" for t in key.replace(",", ":").split(":"))
-
-
-def pick(want: list, have: list, core: set, idset: set) -> list | None:
-    """台本の手 want（key の列）を今の選択肢 have に当てはめた選択肢の位置。まず同じ key、無ければ役割が同じ選択肢
-    （中核の札は同じ札、それ以外は役割 "*" の別の札でよい）。1つでも当てはまらなければ None。"""
-    used, out = set(), []
-    for w in want:
-        j = next((j for j, h in enumerate(have) if h == w and j not in used), None)
-        if j is None:
-            nw = _norm(w, core, idset)
-            j = next((j for j, h in enumerate(have) if j not in used and _norm(h, core, idset) == nw), None)
-        if j is None:
-            return None
-        used.add(j)
-        out.append(j)
-    return out
+_norm = R.norm
+pick = R.pick   # 役割での当てはめは search/roles.py の共通の仕組み
 
 
 def tail_cycle(moves: list, max_period: int = 8) -> list | None:
