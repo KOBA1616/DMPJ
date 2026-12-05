@@ -55606,3 +55606,64 @@ cards:
     official: pilot679
     review: synthetic
     notes: '語彙パイロット第679弾の対象型（dmc61-003 コマンダー・テクノバスター）。ドローイベントは1枚ごとのレコードのため、相手のドロー1枚につき誘発1回・mayで1枚引くことで「同じ枚数」を実現する。when {event: draw, player: opp} は登録済みカードの確立形（第219弾の turn_draw 分離とは別物）。'
+- id: T1620
+  name: 封神ゴート型
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 3000
+  mana: 1
+  races: [グランド・デビル, ゴッド]
+  text: "このクリーチャーと同じ種族を持つ自分のクリーチャーは「スレイヤー」を得る。\nG・リンク《闘神タウロス》の左横(バトルゾーンに自分の指定ゴッドがあれば、このカードをリンクしてもよい。リンクしたゴッドは、各ゴッドの特性〔パワーや能力〕を持つ１体のクリーチャーとなる。バトルゾーンを離れる時は、どちらか１枚を選ぶ)\nこのクリーチャーは、リンクしている時「W・ブレイカー」を得る。"
+  keywords: [left_g_link]
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        races:
+          races_of: self
+    mod:
+      grant:
+      - slayer
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      breaks: 2
+  source:
+    official: pilot680
+    review: synthetic
+    notes: '語彙パイロット第680弾の対象型（dm25-011 封神ゴート）。同じ種族の付与は static の affects フィルタ {races: {races_of: self}}（races は積集合 semantics。第619弾の select フィルタでの同形を static の affects へ転用。_subject_match が式値を照合時に評価し、env self は付与元を指す）。リンク時の W・ブレイカーは affects: self＋link_count>=2＋mod {breaks: 2}（dm35-045 の確立形）。G・リンクは partial の keywords [left_g_link]（dm25-018 の right_g_link と対）。'
+- id: T1621
+  name: 闘神タウロス型
+  types: [creature]
+  civs: [water, fire]
+  cost: 6
+  power: 5000
+  mana: 1
+  races: [ゴッド, リキッド・ピープル, ティラノ・ドレイク]
+  text: "G・リンク《封神ゴート》の右横"
+  keywords: [right_g_link]
+  source:
+    official: pilot680
+    review: synthetic
+    notes: '語彙パイロット第680弾の踏み台（dm25-018 闘神タウロス型。能力は削った最小形）。T1620 とリンクする相手。ゴッドを共有するためスレイヤー付与の対象にもなる。パワー5000。'
+- id: T1622
+  name: ハンター型
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [ハンター]
+  text: ''
+  source:
+    official: pilot680
+    review: synthetic
+    notes: '語彙パイロット第680弾の対照役。T1620 と種族を共有しないためスレイヤーを得ない。パワー1000。'

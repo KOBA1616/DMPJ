@@ -495227,3 +495227,45 @@ cards:
     review: pending
     aliases:
     - dm20-002
+- id: dm25-011
+  name: 封神ゴート
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 3000
+  mana: 1
+  races:
+  - グランド・デビル
+  - ゴッド
+  text: 'このクリーチャーと同じ種族を持つ自分のクリーチャーは「スレイヤー」を得る。
+
+    G・リンク《闘神タウロス》の左横(バトルゾーンに自分の指定ゴッドがあれば、このカードをリンクしてもよい。リンクしたゴッドは、各ゴッドの特性〔パワーや能力〕を持つ１体のクリーチャーとなる。バトルゾーンを離れる時は、どちらか１枚を選ぶ)
+
+    このクリーチャーは、リンクしている時「W・ブレイカー」を得る。'
+  keywords:
+  - left_g_link
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        races:
+          races_of: self
+    mod:
+      grant:
+      - slayer
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      breaks: 2
+  source:
+    official: dm25-011
+    review: pending
