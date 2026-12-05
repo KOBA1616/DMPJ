@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "rebuild": False, "rebuild_measure_games": 0, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "certgap": False, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_measure_games": 0, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -188,6 +188,9 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
+    if cfg.get("certgap"):   # 証明書の無い入口へ自動で証明書を作る（done は飛ばし、作れなかった分を毎日少しずつ続ける。certgap.fill）
+        from . import certgap as CG
+        summary["certgap"] = {k: v.get("status") for k, v in CG.fill(seconds=cfg["certgap_seconds"], item_seconds=cfg["certgap_item_seconds"], retry=True).items()}
     if cfg.get("killrate"):   # 登録済みの入口×デッキの3〜4Tキル率（計画→到達→手順実行）を測り、目標15%と比べる
         summary["killrate"] = run_killrate_for(rules, cfg, path=path, log=log, clock=clock)
         out_dir.mkdir(parents=True, exist_ok=True)

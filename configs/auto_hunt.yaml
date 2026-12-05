@@ -11,6 +11,8 @@ budget: 200           # search の1ターンの探索予算
 n_det: 4              # search の決定化数
 macro: false        # 大局観(plan.blend)を公平探索の葉の評価に足す。測定では結果が変わらなかったので既定は無効(PR説明参照)
 regression: true   # 登録簿の証明書を再生して段1が保たれているか確認（新規発見には数えない）
+certgap: true        # 証明書の無い入口へ自動で証明書を作る(certgap、毎日続きから)
+certgap_seconds: 540
 killrate: true       # 登録済みの入口×デッキの3〜4Tキル率(計画→到達→手順実行)も測り、目標15%と比べる
 rebuild: true        # 4T到達の上限が目標未満の組を判定し、デッキを組み直す(data/decks/auto/rebuilt_*。元は書き換えない)
 killrate_games: 24   # 1組あたりの局数（成績表の最小）
