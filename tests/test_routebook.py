@@ -75,7 +75,7 @@ def test_dedupe_same_role_keeps_best():
 def test_ingest_grows_observed_route_and_prune():
     stages = [{"name": "s0", "weight": 1, "all": [{"zone": "bz", "match": {"name": "A"}}]},
               {"name": "s1", "weight": 1, "all": [{"zone": "bz", "match": {"name": "B"}}]}, {"name": "入口", "weight": 3, "entry": "e"}]
-    rows = [{"entry_turn": 4, "stage_turn": {0: 2, 1: 3}}] * 3 + [{"entry_turn": None, "stage_turn": {}}]
+    rows = [{"entry_turn": 4, "stage_turn": {1: 2, 0: 3}}] * 3 + [{"entry_turn": None, "stage_turn": {}}]
     book = {}
     assert R.ingest(book, "e", rows, stages) == 3
     sig, = [s for s in book["e"] if s.startswith("obs:")]
@@ -100,3 +100,11 @@ def test_retention(tmp_path):
     os.utime(tmp_path / "auto_0.yaml", (1, 1))
     gone = RT.prune_files(tmp_path, "auto_*.yaml", 3, protect=("auto_0.yaml",))
     assert "auto_0.yaml" not in gone and len(gone) == 1
+
+
+def test_ingest_ignores_planned_order():
+    stages = [{"name": "a", "weight": 1, "all": [{"zone": "bz", "match": {"name": "A"}}]},
+              {"name": "b", "weight": 1, "all": [{"zone": "bz", "match": {"name": "B"}}]}, {"name": "入口", "weight": 3, "entry": "e"}]
+    book = {}
+    R.ingest(book, "e", [{"entry_turn": 4, "stage_turn": {0: 2, 1: 3}}] * 5, stages)   # 計画どおり
+    assert not [s for s in book["e"] if s.startswith("obs:")]

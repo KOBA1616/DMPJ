@@ -1,19 +1,17 @@
 name: auto_saga_854a3ff7
-generated: backplan.staged_route
+generated: routebook.obs_route
 stages:
-- name: handまで
+- name: 観測1
   weight: 100.0
   all:
-  - &id001
-    match:
+  - match:
       name: dm22ex2-021
     n: 1
     op: '>='
     owner: 0
     zone: hand
     zones: []
-  - &id002
-    match:
+  - match:
       name: dm22ex2-021
     n: 2
     op: '>='
@@ -22,13 +20,7 @@ stages:
     zones:
     - hand
     - graveyard
-- name: graveyardまで
-  weight: 100.0
-  all:
-  - *id001
-  - *id002
-  - &id003
-    match:
+  - match:
       types:
       - creature
     n: 2
@@ -36,12 +28,33 @@ stages:
     owner: 0
     zone: graveyard
     zones: []
-- name: manaまで
+- name: 観測2
   weight: 100.0
   all:
-  - *id001
-  - *id002
-  - *id003
+  - match:
+      name: dm22ex2-021
+    n: 1
+    op: '>='
+    owner: 0
+    zone: hand
+    zones: []
+  - match:
+      name: dm22ex2-021
+    n: 2
+    op: '>='
+    owner: 0
+    zone: null
+    zones:
+    - hand
+    - graveyard
+  - match:
+      types:
+      - creature
+    n: 2
+    op: '>='
+    owner: 0
+    zone: graveyard
+    zones: []
   - match:
       civs:
       - water

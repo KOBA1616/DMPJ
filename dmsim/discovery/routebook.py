@@ -150,6 +150,8 @@ def ingest(book: dict, key: str, rows: list, stages: list) -> int:
         seq = _stage_order(r.get("stage_turn"), stages)
         if not seq:
             continue
+        if seq == [st for st in stages if "all" in st][:len(seq)] and len(seq) == len([st for st in stages if "all" in st]):
+            continue   # 計画どおりの順で届いた局は新しい経路ではない（計画された経路の実測に数える）
         sg = _obs_sig(seq)
         o = obs.setdefault(sg, {"n": 0, "turn_sum": 0, "stages": seq})
         o["n"] += 1
