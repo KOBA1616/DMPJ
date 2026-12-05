@@ -55788,3 +55788,57 @@ cards:
     official: pilot683
     review: synthetic
     notes: '語彙パイロット第683弾の対象型（dm22rp2x-tr5 暴力類 アバレマックス）。「多色ではないカードが出るまで」は reveal_until {filter: {multicolor: false}}（filter キー multicolor は selectors.py の確立形。第181弾で multicolor: true の先例）。公開したカードは山札に残るため、hit・rest の両方を move {to: mana, reason: put} でマナへ（hit→rest の連続 move は登録済みカードの確立形）。'
+- id: T1626
+  name: ロスト・チョイス型
+  types: [spell]
+  civs: [darkness]
+  cost: 8
+  mana: 1
+  text: "この呪文を唱えるコストは、自分のシールドの数が５より少ない分だけ少なくなる。\n次のうちいずれか１つを選ぶ。\n▶相手は自身の手札をすべて捨てる。\n▶自分のシールド１つにつき、相手は自身のシールドを１つ選ぶ。こうして選ばれなかった相手のシールドをすべてブレイクする。"
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          max:
+          - 0
+          - sum:
+            - 5
+            - mul:
+              - -1
+              - count:
+                  zone: shield
+                  owner: you
+  spell:
+  - op: modal
+    modes:
+    - - op: discard
+        select:
+          zone: hand
+          owner: opp
+          count: all
+    - - op: choose
+        select:
+          zone: shield
+          owner: opp
+          count:
+            count:
+              zone: shield
+              owner: you
+          chooser: opp
+        as: keep
+      - op: break
+        player: opp
+        count:
+          count:
+            zone: shield
+            owner: opp
+            exclude:
+              ref: keep
+  source:
+    official: pilot684
+    review: synthetic
+    notes: '語彙パイロット第684弾の対象型（dm23ex2-051 ロスト・チョイス）。コスト軽減は static zone: hand＋affects: self＋mod cost {amount: -1, count: {max: [0, {sum: [5, {mul: [-1, {count: {zone: shield, owner: you}}]}]}]}}（第679弾の闇鍋男形。count_spec に max/min の経路を足す defs.py 検証のみの変更つき。シールド5枚超えでも軽減が負にならないよう max: 0 で下限を付ける）。モード選択は op: modal（コオニ童子の先例）。モードBは choose {chooser: opp, count: 自分のシールド数}＋break {count: {count: {zone: shield, owner: opp, exclude: {ref: keep}}}}（第492弾の break_all_except 確立形）。モードAの全捨ては op: discard マクロ（move reason: discard へ展開）。'

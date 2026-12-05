@@ -14144,3 +14144,24 @@ T1625 暴力類 アバレマックス型。踏み台は T001（自然・2000・�
 ### 再変換ラウンド717（第683弾）: reveal_until_condition 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙なし）
 
 新規登録1件: dm22rp2x-tr5 暴力類 アバレマックス（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm22rp2-tr5・dmr21-s05（いずれも未登録、同名・同効果。dmr21-s05 は文言のみ微差。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot683_cards.py の FORM_001（T1625 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round717.yaml に保存。reopen〔reveal_until_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,742 → 10,743**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,554 → 1,553**（reopen で除去された行は対象1件のみ）。**reveal_until_condition は完全解消**。センサス（rejects 1,553件）: pure 1,407件 / multi 128件 / 空 gaps 18件。テスト: 第683弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット684 / ラウンド718 / プロト T1626。次の PR 閾値（converted 10,763件）まで残り20件。
+
+## 第684弾: cost_reduction_by_missing_shields（この呪文を唱えるコストは、自分のシールドの数が５より少ない分だけ少なくなる＋次のうちいずれか１つを選ぶ、pure 1件）— 既存語彙の組み合わせ＋defs.py 検証のみの小変更で解消
+
+対象: dm23ex2-051 ロスト・チョイス（闇 / コスト8、呪文）。text は公式行に一致（by_product 23ex2.jsonl）。同名別刷りなし。
+
+形: コスト軽減は static zone: hand＋affects: self＋mod cost {amount: -1, count: {max: [0, {sum: [5, {mul: [-1, {count: {zone: shield, owner: you}}]}]}]}}（第679弾の闇鍋男形）。モード選択は op: modal（コオニ童子の先例。choose_mode 決定で選ぶ）。モードA「相手は自身の手札をすべて捨てる」は op: discard マクロ（move reason: discard へ展開。count: all）。モードB「自分のシールド１つにつき、相手は自身のシールドを１つ選ぶ。選ばれなかった相手のシールドをすべてブレイクする」は choose {chooser: opp, count: {count: {zone: shield, owner: you}}}＋break {count: {count: {zone: shield, owner: opp, exclude: {ref: keep}}}}（第492弾の break_all_except 確立形）。
+
+エンジン変更（検証のみ）: dmsim/cards/defs.py の count_spec の経路タプルに "max"・"min" を追加した。count_of は max/min を _EXPR_KEYS 経由で既に評価でき、JSON Schema の expr 定義にも max/min は既にあったため、schema.py・card.schema.json の変更は不要（再生成して差分なしを確認）。シールド5枚超えでも軽減が負にならないよう max: 0 で下限を付けた。Rust 側に count_spec 相当の検証は無く、スタンプは再記録しない（第654弾と同一の扱い）。
+
+T1626 ロスト・チョイス型。踏み台は T082（闇マナ）。実挙動: (1) pay_cost はシールド5枚→8、3枚→6、0枚→3（chars_ro の pay_cost で測定。第634弾の形）。(2) モードA: 相手の手札2枚をすべて捨てる（墓地＋2。唱えた呪文自身も墓地へ）。(3) モードB: 自分のシールド3枚につき相手は3枚残し、残り2枚をブレイクする（相手シールド 5→3、手札＋2）。
+
+テスト: tests/test_vocab_pilot684.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）。次の番号: パイロット685 / ラウンド719 / プロト T1627（ラウンド718の結果は下記）。
+
+教訓（本弾で追加）:
+- 手札を空にする効果の停止条件は墓地で取ること（相手ターン開始ドローが charge 決定より先に起きるため、手札0枚の瞬間を決定の区切りで捉えられない。第669弾の逆の留保と矛盾するため実測で決める）。
+- ブレイクされたシールドの手札枚数も、停止点が相手ターン開始ドローの後になる場合は＋1 を見込むこと（第646弾と同趣旨）。
+- count_spec は sum/mul の経路しか持たなかったため、max/min を count に使う時は defs.py の経路タプルへの追加が要る（評価側は既に対応済み）。
+
+### 再変換ラウンド718（第684弾）: cost_reduction_by_missing_shields 1件 — 結果（新規登録1件、alias畳み込み0件、エンジン変更つき・検証のみ）
+
+新規登録1件: dm23ex2-051 ロスト・チョイス（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot684_cards.py の FORM_001（T1626 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round718.yaml に保存。reopen〔cost_reduction_by_missing_shields〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,743 → 10,744**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,553 → 1,552**（reopen で除去された行は対象1件のみ）。**cost_reduction_by_missing_shields は完全解消**。センサス（rejects 1,552件）: pure 1,406件 / multi 128件 / 空 gaps 18件。テスト: 第684弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 4 passed（parse 1＋実挙動3）、test_data_audit 8 passed（別 invocation）。エンジン変更: dmsim/cards/defs.py の count_spec に max/min の経路を追加（検証のみ。スキーマ不変・再生成差分なし、Rust 側に相当検証なし、スタンプ再記録なし）。次の番号: パイロット685 / ラウンド719 / プロト T1627。次の PR 閾値（converted 10,763件）まで残り19件。

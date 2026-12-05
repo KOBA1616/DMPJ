@@ -495422,3 +495422,64 @@ cards:
     aliases:
     - dm22rp2-tr5
     - dmr21-s05
+- id: dm23ex2-051
+  name: ロスト・チョイス
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 8
+  mana: 1
+  text: 'この呪文を唱えるコストは、自分のシールドの数が５より少ない分だけ少なくなる。
+
+    次のうちいずれか１つを選ぶ。
+
+    ▶相手は自身の手札をすべて捨てる。
+
+    ▶自分のシールド１つにつき、相手は自身のシールドを１つ選ぶ。こうして選ばれなかった相手のシールドをすべてブレイクする。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          max:
+          - 0
+          - sum:
+            - 5
+            - mul:
+              - -1
+              - count:
+                  zone: shield
+                  owner: you
+  spell:
+  - op: modal
+    modes:
+    - - op: discard
+        select:
+          zone: hand
+          owner: opp
+          count: all
+    - - op: choose
+        select:
+          zone: shield
+          owner: opp
+          count:
+            count:
+              zone: shield
+              owner: you
+          chooser: opp
+        as: keep
+      - op: break
+        player: opp
+        count:
+          count:
+            zone: shield
+            owner: opp
+            exclude:
+              ref: keep
+  source:
+    official: dm23ex2-051
+    review: pending

@@ -678,7 +678,7 @@ class Checker:
 
     def count_spec(self, v, where):
         """mod の count: セレクタ（体数）か、civ_count / distinct_cost_count / distinct_race_count / sum / bundles / 履歴式を含む式（文明・コスト・種族の種類数、束の数、このターン〜した数など）。"""
-        if isinstance(v, dict) and any(k in v for k in ("civ_count", "distinct_cost_count", "distinct_race_count", "sum", "mul", "bundles",
+        if isinstance(v, dict) and any(k in v for k in ("civ_count", "distinct_cost_count", "distinct_race_count", "sum", "mul", "min", "max", "bundles",
                                                          "turn_count", "used_count", "prev_shield_added", "declared",
                                                          "crossed_count", "total_cost", "total_power", "max_power")):
             return self.expr(v, where)
