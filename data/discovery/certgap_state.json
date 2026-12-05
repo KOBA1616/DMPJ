@@ -18,22 +18,22 @@
   "ts": "2026-12-05T06:50:17"
  },
  "jashin_abyss": {
-  "attempts": 8,
-  "seconds": 5.5,
+  "attempts": 10,
+  "seconds": 4.7,
   "status": "error",
-  "ts": "2026-12-05T08:23:10"
+  "ts": "2026-12-05T09:22:07"
  },
  "jashin_abyss_user1": {
-  "attempts": 5,
-  "seconds": 2.9,
+  "attempts": 7,
+  "seconds": 2.6,
   "status": "error",
-  "ts": "2026-12-05T08:23:13"
+  "ts": "2026-12-05T09:22:10"
  },
  "jashin_abyss_user2": {
-  "attempts": 5,
-  "seconds": 2.8,
+  "attempts": 7,
+  "seconds": 2.6,
   "status": "error",
-  "ts": "2026-12-05T08:23:16"
+  "ts": "2026-12-05T09:22:13"
  },
  "saga": {
   "attempts": 1,

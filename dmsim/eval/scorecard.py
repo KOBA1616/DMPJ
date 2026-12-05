@@ -72,7 +72,8 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
             kw.setdefault("route_opts", {"mult": 5.0, "partial": True, "route_want": True})
     rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)
     return {"label": label or entry, "entry": entry, "route": route, "opp_level": opp_level, "max_turn": max_turn, "budget": budget,
-            **summarize_rows(rows)}
+            **summarize_rows(rows),
+            "reach_rows": [{"entry_turn": r.get("entry_turn"), "stage_turn": r.get("stage_turn")} for r in rows]}   # 経路帳が到達した局の段の順を取り込む用（小さい）
 
 
 def scorecard(rules, combo_id: str, seeds, *, deck=None, entry: str | None = None, route: str | None = None,
