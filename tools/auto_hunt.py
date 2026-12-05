@@ -26,6 +26,9 @@ def main(argv=None):
     cfg = AH.load_config(a.config, seconds=a.seconds, games_per_deck=a.games, seed=a.seed)
     s = AH.run_hunt(load_rules(), cfg)
     print(json.dumps({k: s[k] for k in ("games", "errors", "stages", "registered", "certified", "regression_failed", "seconds")}, ensure_ascii=False))
+    if s.get("killrate"):
+        k = s["killrate"]
+        print(json.dumps({"killrate": {x: k[x] for x in ("measured", "errors", "best", "meets_target", "target")}}, ensure_ascii=False))
     return 1 if s["errors"] or s["regression_failed"] else 0
 
 
