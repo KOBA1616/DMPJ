@@ -57254,3 +57254,48 @@ cards:
     official: pilot704
     review: synthetic
     notes: '第704弾の検証用プロト（dmx01-010型）。'
+- id: T1687
+  name: エンレメン型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  power: 4000
+  races:
+  - グランセクト
+  text: 'このクリーチャーがバトルゾーンに出た時、自分の山札の上から１枚目をマナゾーンに置く。
+
+    自分のマナゾーンにあるツインパクトカードを、すべての文明のカードとして扱う。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: mana
+      reason: put
+  - kind: static
+    affects:
+      owner: you
+      zone: mana
+      filter:
+        twinpact: true
+    mod:
+      add_civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  source:
+    official: pilot705
+    review: synthetic
+    notes: '第705弾の検証用プロト（dmrp08-028型）。'
