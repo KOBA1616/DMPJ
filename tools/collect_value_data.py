@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools"))
 from dmsim import load_rules, play_api as PA  # noqa: E402
 from dmsim.engine.core import Engine  # noqa: E402
 from dmsim.autofix import generic_value as L  # noqa: E402
-from eval_macro import deck  # noqa: E402
+from eval_blend import deck  # noqa: E402
 
 
 def collect(rules, d, o, seed, max_turn=8, budget=100, n_det=2):

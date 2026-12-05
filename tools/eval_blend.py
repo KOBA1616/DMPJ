@@ -1,5 +1,5 @@
 """大局観(plan.blend)あり/なしの物差し: 同じシード・同じ相手で公平探索を回し、勝率・勝ちターン・3〜4T勝ち率を出す。
-  python tools/eval_macro.py --deck saga --games 12 [--out logs/macro_eval/saga.json]
+  python tools/eval_blend.py --deck saga --games 12 [--out logs/macro_eval/saga.json]
 登録済み(経路あり)/未登録のデッキを同じ手順で測る。相手は --opps（既定 knight_dmc, drill_lock）、先手は自分。"""
 import argparse, json, sys, time
 from pathlib import Path
