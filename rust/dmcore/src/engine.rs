@@ -829,7 +829,7 @@ impl Engine {
                                     })).unwrap_or(false)
                             })).unwrap_or(false)
                     }),
-                    _ => return uns("pattern value".into()),
+                    _ => return uns("pattern value"),
                 },
                 "any_of" => {
                     let mut hit = false;

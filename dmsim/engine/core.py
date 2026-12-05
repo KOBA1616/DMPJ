@@ -325,7 +325,21 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         継続的効果の mod.gain で得た能力は負の添字（-1, -2, ...）で返す。"""
         if self.s.cards[cid].zone == "bz" and self.s.cards[cid].seals:
             return []   # 封印されているクリーチャーの能力は機能しない（封印が外れた時点から見える）
-        out = [(i, ab) for i, ab in enumerate(self.fdef(cid).abilities)
+        fd0 = self.fdef(cid)
+        pc = self.rules.__dict__.get("_abil_plain")
+        if pc is None:
+            pc = {}
+            try:
+                self.rules._abil_plain = pc
+            except AttributeError:
+                pass
+        pk = (id(fd0), kind)
+        hit = pc.get(pk)
+        if hit is None:   # ゲート付きの能力（sst/stp/dswitch/...）が1つも無い定義は、状態に依らない種類別の一覧を使い回す
+            gates = ("sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive")
+            plain = not any(ab.get(g) for ab in fd0.abilities for g in gates)
+            hit = pc[pk] = (plain, [(i, ab) for i, ab in enumerate(fd0.abilities) if kind is None or ab["kind"] == kind], fd0)
+        out = list(hit[1]) if hit[0] else [(i, ab) for i, ab in enumerate(fd0.abilities)
                if (kind is None or ab["kind"] == kind)
                and (not ab.get("sst") or self.s.cards[cid].sst)   # スーパー・S・トリガーの追加能力は印がある時だけ
                and (not ab.get("stp") or self.s.cards[cid].stp)   # S・トリガー・プラスも同様
@@ -353,7 +367,18 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                             out.append((-k, ab))
             # 常在型能力の mod.gain（第240弾）: 静的な付与も能力として得る。適用判定は chars 計算と揃える
             env_self = {"you": self.s.cards[cid].controller, "self": ref}
-            for ab in self.fdef(cid).abilities:   # 自分自身への付与（affects: self）
+            sg = self.rules.__dict__.get("_self_gain")
+            if sg is None:
+                sg = {}
+                try:
+                    self.rules._self_gain = sg
+                except AttributeError:
+                    pass
+            fd1 = self.fdef(cid)
+            sgl = sg.get(id(fd1))
+            if sgl is None:
+                sgl = sg[id(fd1)] = ([ab for ab in fd1.abilities if ab.get("kind") == "static" and ab.get("affects") == "self" and "gain" in (ab.get("mod") or {})], fd1)
+            for ab in sgl[0]:   # 自分自身への付与（affects: self）。該当する能力だけを前計算
                 if ab.get("kind") == "static" and ab.get("affects") == "self" and "gain" in (ab.get("mod") or {}) \
                         and ("if" not in ab or self._static_cond(ab["if"], env_self)):
                     for gab in ab["mod"]["gain"]:
