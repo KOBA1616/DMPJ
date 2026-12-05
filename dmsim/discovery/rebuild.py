@@ -69,6 +69,11 @@ def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN,
     rng = random.Random(seed)
     k, ok = 5 + max(0, by_turn - 1), 0
     digger = {i for i in set(deck) if i in raw and roles_dig(raw[i]) and 0 < (rules.cards[i].cost or 0) <= by_turn}   # サーチ・ドロー・回収（マナが足りる軽さ）
+    if named:   # 名前指定の部品を手札へ加える札（entryroute の tutor 辺。役割に出ない札も効果データから）も掘る札に数える
+        from . import entryroute as ER
+        for e in ER.chain_edges(rules, sorted(set(deck)), raw):
+            if e["kind"] == "tutor" and e["dst"] in named and e["src"] != e["dst"] and 0 < (rules.cards[e["src"]].cost or 0) <= by_turn:
+                digger.add(e["src"])
     for _ in range(trials):
         order = rng.sample(deck, len(deck))
         seen, extra, nxt = order[:k], 0, k
