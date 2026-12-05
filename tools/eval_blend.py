@@ -22,8 +22,8 @@ def run(rules, d, o, seed, macro, budget, n_det, max_turn, order=False):
         from dmsim.autofix import generic_value as L
         m = L.load()
         vf = L.with_model(vf, m, 1.0, vf.routes) if m else vf
-    from dmsim.search import turn as T
-    from dmsim.search import route_goal as RG
+    from dmsim.search.api import turn as T
+    from dmsim.search.api import route_goal as RG
     from dmsim.plan import blend
     routes = vf.routes if vf is not None else blend.usable_routes(__import__("dmsim.plan.portfolio", fromlist=["x"]).RoutePortfolio.from_registry(), deck(d))
     T.ROUTE_WANT = blend.route_want(routes) if order and routes else None

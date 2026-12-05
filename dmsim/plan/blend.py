@@ -6,8 +6,8 @@ beat（シールド・打点）は汎用評価 evaluate が持つので足さな
 順位づけの補助で、局面を捨てる判断には使わない。経路の選択（登録簿）は plan.portfolio、段の判定は search.route_goal。"""
 from __future__ import annotations
 
-from ..search import route_goal
-from ..search.leaf_eval import Weights, evaluate
+from ..search.api import route_goal
+from ..search.api import Weights, evaluate
 from ..engine.view import result_of
 
 import os
