@@ -50,3 +50,11 @@ def test_run_rebuild_measures_before_after(tmp_path, monkeypatch):
     out = R.run_rebuild(None, ["e"], {"d": DECK}, plan_fn=pf, cands={"prep": ["g1", "g2", "g3", "g4"]}, out_dir=tmp_path, log=lambda *_: None, measure_games=8, measure=m)
     row = out["rows"][0]
     assert calls == [8, 8] and row["kill_before"] == 0.1 and row["kill_after"] == 0.2
+
+
+def test_hand_only_entry_is_judged(monkeypatch):
+    monkeypatch.setattr(R, "_goal", lambda e: B.Goal([]))
+    monkeypatch.setattr(R.KR, "parts_of", lambda e: {"core": 1})
+    out = R.run_rebuild(None, ["e"], {"d": DECK}, save=False, log=lambda *_: None)
+    row = out["rows"][0]
+    assert out["judged"] == 1 and 0 < row["reach_ceiling"] < 1 and row["needs_rebuild"] is False
