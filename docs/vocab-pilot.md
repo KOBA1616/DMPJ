@@ -14835,3 +14835,25 @@ T1698 光器ペトローバ型。実挙動: (1) CIP の choose_race の選択肢
 教訓（第716弾の実カード側で追加）:
 - 呪文面を唱えた後、手札に残りが無いと main 決定自体が省略され攻撃決定が来る（第635弾と同一）。呪文解決後の照合は攻撃決定で止めて行うこと。
 - 支払いの組み合わせが1通りしかないと pay_mana 決定自体が出ない（第679弾と同一）。マナが同一 defn 2枚だけの呪文面では pay_mana は出ない。
+
+## 第717弾: name_declaration（このクリーチャーをバトルゾーンに出した時、カード名をひとつ選んで言う。その後、自分の山札の上から５枚をすべてのプレイヤーに見せる。その中から、選んだ名前を持つカードをすべて手札に加え、残りを自分の墓地に置く。W・ブレイカー、pure 1件）
+
+対象: dmr16g-012 原罪の悪魔龍 グルデムボウ(DMR16極 12/54)（闇 / コスト6、パワー6000、デーモン・コマンド・ドラゴン、W・ブレイカー）。text は公式行に一致。partial あり（keywords: [double_breaker]、unsupported は name_declaration「カード名をひとつ選んで言う」のみ。abilities は空）。同名の別刷りは by_product に無し（dmr16g-012 のみ）。
+
+形: 新語彙なし（既存語彙の組み合わせ。宣言プリミティブは第3段で実装済み）。
+- choose_name {as: declared_name}（op 既存。候補は対戦中の全カード名。選んだ名前は GameState.declares に入る）。
+- reveal_until {filter: {name: {declared: declared_name}}, count: 5, limit: 5, as: hit, rest_as: rest}。count 5・limit 5 の併用で、山札の上から5枚ちょうどを公開し、名前が合うものを hit、合わないものを rest に分ける。filter の name は FILTER_EXPR_KEYS にあり {declared:} の受け口として設計済み（バンドB U3）。reveal_until は filter の dict 値を解決時に eval_expr で畳み込んでから filter_match に渡す（selectors.py の filter_match の name 比較自体は文字列同士の照合なので、dict のままだと決して当たらない。reveal_until 経由で使うこと）。
+- move {select: {ref: hit, count: all}, to: hand, reason: put} ＋ move {select: {ref: rest, count: all}, to: graveyard, reason: put}（reveal_until の後段の確立形。第199弾の dm26ex4-030 と同一）。
+
+T1699 グルデムボウ型。実挙動: (1) 山札の上5枚 [T001, T008, T001, T016, T019] で「試験用ダミー」を宣言すると、手札に T001 が2枚、墓地に T008・T016・T019 が置かれ、山札は15枚になる。(2) 上5枚に無い名前「知識の泉」を宣言すると、5枚すべてが墓地に置かれ、手札は増えない。
+
+テスト: tests/test_vocab_pilot717.py 5 passed（parse 1＋スキーマ1＋invalid 3＋実挙動2：名前一致あり／なし）。
+
+教訓（第717弾で追加）:
+- filter の name に {declared:} を書く時は reveal_until 経由で使うこと。filter_match の name 比較は文字列同士の照合で、dict のままでは決して当たらない。reveal_until は filter の dict 値を eval_expr で畳み込んでから照合する。
+- CIP 解決後、手札に残るカードが出せない（マナ無し）うえ召喚したクリーチャーに召喚酔いがあると、main・attack 決定が両方省略されて相手ターンへ進む（第635弾と同一）。解決直後の照合は相手の charge 決定で止めて行うこと。自分のターン2の charge まで進むとターン開始ドローで手札が1枚増えるため、相手の charge で止めるのが正しい。
+- 山札の指定順序は build 時に逆順になるため、山札の上5枚の順序は setup 後に e.s.zones["deck"][0] を直接並べ直して固定すること（第147弾と同一）。
+
+### 再変換ラウンド751（第717弾）: dmr16g-012 原罪の悪魔龍 グルデムボウ(DMR16極 12/54) 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dmr16g-012 原罪の悪魔龍 グルデムボウ(DMR16極 12/54)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名の別刷りは by_product に無し）。提出形は tests/test_vocab_pilot717_cards.py の FORM_001（T1699 と同一の CIP 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round751.yaml に保存。reopen〔name_declaration〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。第713弾と異なり split 生成の重複は無し。split が拾った double_breaker は提出済みの keywords と重複除去される）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,776 → 10,777**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,519 → 1,518**（除去された行は対象1件のみ）。**name_declaration は完全解消**。センサス（rejects 1,518件）: pure 1,372件 / multi 128件 / 空 gaps 18件。テスト: 第717弾本体 5 passed（parse 1＋スキーマ1＋invalid 3＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット718 / ラウンド752 / プロト T1700。次の PR 閾値（converted 10,813件）まで残り36件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

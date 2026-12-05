@@ -57859,3 +57859,46 @@ cards:
     mod:
       deny:
       - be_chosen
+- id: T1699
+  name: グルデムボウ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 6000
+  races:
+  - デーモン・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: "このクリーチャーをバトルゾーンに出した時、カード名をひとつ選んで言う。その後、自分の山札の上から５枚をすべてのプレイヤーに見せる。その中から、選んだ名前を持つカードをすべて手札に加え、残りを自分の墓地に置く。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_name
+      as: declared_name
+    - op: reveal_until
+      filter:
+        name:
+          declared: declared_name
+      count: 5
+      limit: 5
+      as: hit
+      rest_as: rest
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: hand
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: graveyard
+      reason: put
