@@ -122,6 +122,10 @@ def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
                 z = _sel_ok(d.get("select"), card, ("hand", "graveyard", "mana", "deck", "shield"))
                 if z:
                     out.append({"kind": "put", "via": z, "trigger": _trigger(a), "how": "play"})   # コストを払わずプレイ（手札以外からのプレイも含む）
+            elif op == "move" and d.get("to") == "hand" and d.get("owner", "you") in ("you", "self"):
+                z = _sel_ok(d.get("select"), card, ("deck", "graveyard", "mana", "shield"))
+                if z:
+                    out.append({"kind": "tutor", "via": z, "trigger": _trigger(a)})   # 標的を手札へ加える（サーチ・回収。手から出せる形に近づける）
             elif op == "move" and d.get("to") == "graveyard" and d.get("reason") != "discard_cost":
                 z = _sel_ok(d.get("select"), card, ("deck", "hand", "mana"))
                 if z:
@@ -366,4 +370,17 @@ def fill_roots(rules, edges: list[dict], targets: list[str], root_cost: int = 3)
             if ch and (rules.cards[ch[0]["src"]].cost or 0) <= root_cost:
                 out[ch[0]["src"]] = 1
                 break
+    return out
+
+
+def enablers(rules, pool: list[str], targets: list[str], raw: dict | None = None) -> dict:
+    """早期展開の手段の共通の窓口: pool の全札の効果データから、targets ごとに種類別（put=踏み倒し/蘇生、reduce=コスト軽減、fill=墓地肥やし、
+    tutor=サーチ・回収、gycast*=墓地から召喚）の発生源を返す {標的ID: {kind: [発生源ID]}}。札名の決め打ちなし。
+    探索の手の順位（route_goal.route_want は段経由）・大局観・backplan・rebuild が同じ辺（chain_edges）を共有する。"""
+    out: dict = {t: {} for t in targets}
+    for e in chain_edges(rules, pool, raw):
+        if e["dst"] in out and e["src"] != e["dst"]:
+            out[e["dst"]].setdefault(e["kind"], [])
+            if e["src"] not in out[e["dst"]][e["kind"]]:
+                out[e["dst"]][e["kind"]].append(e["src"])
     return out
