@@ -2361,7 +2361,7 @@ impl Engine {
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null,
-            "evo_reduce": 0, "evo_reduce_min": 0, "player_rush": false})
+            "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
     }
 
     fn game_lose(&mut self, loser: i64, reason: &str) {
@@ -2982,6 +2982,10 @@ impl Engine {
                 "summon" => {
                     let n = self.hist_bump("summon", rec["controller"].as_i64().unwrap(), 1);
                     rec["ord"] = json!({"summon": n});
+                    if !rec["subject"].is_null() {
+                        // 第518弾（Python と同じ）: 種類で絞れるよう cid リストも残す
+                        self.push_list(format!("summoned:{}", rec["controller"].as_i64().unwrap()), rec["subject"][0].as_i64().unwrap());
+                    }
                 }
                 "draw" => {
                     let n = self.hist_bump("draw", rec["player"].as_i64().unwrap(), 1);

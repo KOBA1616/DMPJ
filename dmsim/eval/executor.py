@@ -181,6 +181,20 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     cur.answer(order[:n])
                     out["approx"] = out.get("approx", 0) + 1
                     continue
+                if d["kind"] == "attack":
+                    # 攻撃の手: 台本の攻撃者（穴埋め札など）が今は無い時、同じ攻撃先（プレイヤー）へ別のクリーチャーで攻撃する（近似。approx に数える）
+                    wt = {w.split(":")[-1] for t in range(len(scripts)) for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t]))) if scripts[t][q][0] == "attack" for w in scripts[t][q][1]}
+                    alt = next((x for x, k in enumerate(have) if k != "pass" and k.split(":")[-1] in wt), None)
+                    if alt is not None:
+                        cur.answer([alt])
+                        out["approx"] = out.get("approx", 0) + 1
+                        continue
+                if d["kind"] == "order_cards":
+                    # 並べ替え: 台本と今の札が違う時は、中核の札を前にして並べる（近似。approx に数える）
+                    order = [x for x, k in enumerate(have) if _core_key([k], core)] + [x for x, k in enumerate(have) if not _core_key([k], core)]
+                    cur.answer(order)
+                    out["approx"] = out.get("approx", 0) + 1
+                    continue
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
