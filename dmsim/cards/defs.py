@@ -926,11 +926,11 @@ class Checker:
             raise DefError(f"{where}: crystal_soul must be an int >= 1")
         if "mana_number" in m and not (isinstance(m["mana_number"], int) and not isinstance(m["mana_number"], bool) and m["mana_number"] >= 0):
             raise DefError(f"{where}: mana_number must be an int >= 0")
-        if "power_when" in m:   # 攻撃中／ブロック中のパワー修整: {amount: N, count: <selector>, when: attacking|blocking|not_attacking}。バトルをしていない間（プレイヤーを攻撃中など）も含む。not_attacking は「攻撃していない時」（第280弾）。opponent_filter（第364弾）: バトルの相手がフィルタに合う時だけ（battle_power の opponent_filter と同義。blocking では攻撃クリーチャー、attacking では攻撃対象のクリーチャーが相手）
+        if "power_when" in m:   # 攻撃中／ブロック中／攻撃されている間のパワー修整: {amount: N, count: <selector>, when: attacking|blocking|not_attacking|attacked}。バトルをしていない間（プレイヤーを攻撃中など）も含む。not_attacking は「攻撃していない時」（第280弾）。attacked は「攻撃されている間」（第654弾）。opponent_filter（第364弾）: バトルの相手がフィルタに合う時だけ（battle_power の opponent_filter と同義。blocking では攻撃クリーチャー、attacking では攻撃対象のクリーチャー、attacked では攻撃クリーチャーが相手）
             pw = m["power_when"]
             if not isinstance(pw, dict) or set(pw) - {"amount", "count", "when", "opponent_filter"} or not isinstance(pw.get("amount"), int) \
-                    or pw.get("when") not in ("attacking", "blocking", "not_attacking"):
-                raise DefError(f"{where}: power_when needs amount (int), when: attacking|blocking|not_attacking and optional count (selector) / opponent_filter (filter)")
+                    or pw.get("when") not in ("attacking", "blocking", "not_attacking", "attacked"):
+                raise DefError(f"{where}: power_when needs amount (int), when: attacking|blocking|not_attacking|attacked and optional count (selector) / opponent_filter (filter)")
             if "count" in pw:
                 self.count_spec(pw["count"], where)
             if "opponent_filter" in pw:

@@ -13560,3 +13560,50 @@ T1579。次の PR 閾値（converted 10,713件）まで残り1件。
 - T1578 は cannot_attack のため攻撃できず、バトルは相手ターンの
   攻撃をブロックする形で作る。停止は turn >= 3（自分のターン2の
   開始）で取る。対照の強打者には無能力の T142（13000）を使う。
+
+### 再変換ラウンド688（第654弾）: being_attacked_power 1件 — 結果（新規登録1件）
+
+新規登録1件: dm39-036 涅槃の守護者パドゥマ（光・コスト3・パワー2500・
+ガーディアン。単独印刷・alias なし。by_product で公式値を確認済み。
+converted・rejects・real*・proto のいずれにも未登録で、canon_id
+(dm39-036) = dm39-036）。提出形は tests/test_vocab_pilot654_cards.py
+の FORM_CARD（T1579 と同一の形・同一の名前・同一の text）。回答は
+~/workspace/DMPJ-work/answers/round688.yaml に保存し、reopen
+〔being_attacked_power〕は1件（dm39-036。reason: vocab あり）。
+submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の
+全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・
+差し戻し0件。照合: converted **10,712 → 10,713**（`^-` 行数で実測、
+新規 id は対象1件のみ）/ rejects **1,584 → 1,583**（除去された行は
+対象1件のみ）。**being_attacked_power は完全解消**（pure 1件のみの
+家族だった）。センサス（rejects 1,583件）: pure 1,437件 / multi 128件 /
+空 gaps 18件。テスト: 第654弾本体 6 passed / cards 側は第654弾 cards
+3 passed＋test_data_audit 8 passed（別 invocation）。次の番号:
+パイロット655 / ラウンド689 / プロト T1580。次の PR 閾値（converted
+10,713件）に到達。次の PR は親側で作成・更新すること。
+
+#### エンジン変更（第654弾と同セット）
+
+- **追加した語彙: mod power_when に when: attacked（攻撃されている間）**。
+  既存の attacking / blocking / not_attacking では「攻撃されている間」
+  だけを指せない（not_attacking は攻撃の無い間も付く。第316〜320弾
+  評価の指摘どおり）。変更箇所は dmsim/cards/defs.py の検証、
+  dmsim/cards/schema.py の enum、dmsim/engine/core.py の _power_when
+  の照合、dmsim/engine/rustcore.py の _ok_power_when、
+  rust/dmcore/src/engine.rs の power_when_amount（ソースのパリティのみ。
+  cargo が無く再構築できないため rust_stamp は据え置き＝第280弾の
+  先例どおり、core.py の変更でスタンプは stale になり Rust は自動で
+  使われない）、data/schema/card.schema.json の再生成（enum の差分
+  のみ）。新規 GameState フィールドなし（state.rs 変更なし）。
+  回帰: 第280弾本体＋第364弾本体＋test_rust_schema_sync 22 passed、
+  test_data_audit 8 passed。
+
+#### テスト上の教訓（第654弾で新たに得たもの）
+
+- 攻撃対象にするには対象クリーチャーがタップしている必要がある。
+  自分のクリーチャーの setup 直後の tapped は自分のターン1開始の
+  アンタップで消えるため、tap_late（相手ターン開始時の最初の決定で
+  付け直す。第648弾の教訓）を使う。tap_late は (owner, defn,
+  min_turn, trigger_player) の4要素で渡すこと（付け直す側と決定の
+  プレイヤーが違うため）。
+- 攻撃決定の key は攻撃側の defn（attack:T1544:T1579）。クリーチャー
+  への直接攻撃にはブロック決定は出ない。

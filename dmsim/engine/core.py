@@ -260,12 +260,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         return out
 
     def _power_when(self, pw: dict, ref, env_self) -> int:
-        """攻撃中／ブロック中だけのパワー修整（mod power_when）。攻撃クリーチャーに指定されてから攻撃の終わりまで、
+        """攻撃中／ブロック中／攻撃されている間だけのパワー修整（mod power_when）。攻撃クリーチャーに指定されてから攻撃の終わりまで、
         ブロッククリーチャーはブロックの宣言からその攻撃の終わりまでが対象（バトルをしていない間も含む）。
         not_attacking（第280弾）は attacking の否定: 進行中の攻撃の攻撃クリーチャーでない間ずっと付く
         （ブロック中・攻撃されている間・どの攻撃も無い間を含む）。
+        attacked（第654弾）は攻撃対象のクリーチャーである間だけ: 攻撃の宣言からその攻撃の終わりまで。
         opponent_filter（第364弾）: バトルの相手（blocking では攻撃クリーチャー、attacking では
-        攻撃対象のクリーチャー）がフィルタに合う時だけ付く。相手がプレイヤー（クリーチャーでない）
+        攻撃対象のクリーチャー、attacked では攻撃クリーチャー）がフィルタに合う時だけ付く。相手がプレイヤー（クリーチャーでない）
         の時や not_attacking では付かない。"""
         hit = False
         for t in self.s.tasks:
@@ -282,6 +283,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if t["attacker"] != ref:
                     continue
                 opp = t["target"] if isinstance(t.get("target"), list) else None
+            elif pw["when"] == "attacked":   # 攻撃対象のクリーチャーである間だけ。相手は攻撃クリーチャー
+                if t.get("target") != ref:
+                    continue
+                opp = t["attacker"]
             else:   # blocking: ブロック宣言から攻撃の終わりまで。相手は攻撃クリーチャー
                 if not (t.get("blocked") and t["target"] == ref):
                     continue

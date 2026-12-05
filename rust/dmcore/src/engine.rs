@@ -2288,7 +2288,7 @@ impl Engine {
         }
     }
 
-    /// 攻撃中／ブロック中だけのパワー修整（Python の _power_when。count 無し）
+    /// 攻撃中／ブロック中／攻撃されている間だけのパワー修整（Python の _power_when。count 無し）
     fn power_when_amount(&self, pw: &Value, me: &Value) -> i64 {
         let when = pw["when"].as_str().unwrap_or("");
         let amount = pw["amount"].as_i64().unwrap_or(0);
@@ -2310,6 +2310,12 @@ impl Engine {
                     continue;
                 }
                 t["target"].as_array().and_then(|a| a[0].as_i64())
+            } else if when == "attacked" {
+                // 攻撃対象のクリーチャーである間だけ。相手は攻撃クリーチャー
+                if t["target"] != *me {
+                    continue;
+                }
+                t["attacker"].as_array().and_then(|a| a[0].as_i64())
             } else {
                 if !(t.get("blocked").map_or(false, |b| b == &json!(true)) && t["target"] == *me) {
                     continue;

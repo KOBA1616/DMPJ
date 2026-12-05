@@ -3832,7 +3832,8 @@
        "enum": [
         "attacking",
         "blocking",
-        "not_attacking"
+        "not_attacking",
+        "attacked"
        ]
       },
       "opponent_filter": {

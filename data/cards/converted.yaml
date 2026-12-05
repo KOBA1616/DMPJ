@@ -493849,3 +493849,25 @@ cards:
   source:
     official: dm20-025
     review: pending
+- id: dm39-036
+  name: 涅槃の守護者パドゥマ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - ガーディアン
+  mana: 1
+  text: 攻撃されている間、このクリーチャーのパワーは+4000される。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 4000
+        when: attacked
+  source:
+    official: dm39-036
+    review: pending
