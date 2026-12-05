@@ -13740,3 +13740,18 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 ### 再変換ラウンド693（第659弾）: change_races_until_end_of_turn 1件 — 結果（新規登録1件）
 
 新規登録1件: dm08-017 レジェンド・アタッカー（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot659_cards.py の FORM_017（T1588 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round693.yaml に保存し、reopen〔change_races_until_end_of_turn〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力0件・呪文効果1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,717 → 10,718**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,579 → 1,578**（除去された行は対象1件のみ）。**change_races_until_end_of_turn は完全解消**。センサス（rejects 1,578件）: pure 1,432件 / multi 128件 / 空 gaps 18件（範囲外 552件）。次の番号: パイロット660 / ラウンド694 / プロト T1589。次の PR 閾値（converted 10,763件）まで残り45件。
+
+### 再変換ラウンド694（第660弾）: under_count 1件 — 結果（新規登録1件）
+
+新規登録1件: dmrp07-s04 卍堕呪 ゾグジグス（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録。種族は公式の魔導具。partial の text は退化値「含まれるカード１枚につき」だけで、公式全文で補った）。提出形は tests/test_vocab_pilot660_cards.py の FORM_017（T1589 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round694.yaml に保存し、reopen〔under_count〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力0件・呪文効果4件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,718 → 10,719**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,578 → 1,577**（除去された行は対象1件のみ）。**under_count は完全解消**。センサス（rejects 1,577件）: pure 1,431件 / multi 128件 / 空 gaps 18件。次の番号: パイロット661 / ラウンド695 / プロト T1590。次の PR 閾値（converted 10,763件）まで残り44件。
+
+#### under_count の形（第660弾。新語彙なし）
+
+「含まれるカード１枚につき」は `{count: {under_of: {ref: target}}}` の数え上げ式（choose で as: target に束縛したクリーチャーの下のカード数）。draw と bounce の count に同じ式を使う。バウンスはマクロ `op: bounce`（move to hand reason: return）。第3節の詠唱禁止は modify（deny: [cast]、duration: end_of_turn）で相手の手札の呪文へ与え、対象は filter の `cost_le: {count: {zone: hand, owner: you}}` で絞る（解決時の自分の手札枚数で数える。dmrp02-040 の型）。
+
+#### 教訓
+
+- 「このターン」の deny は自分のターンの終わりで切れる。相手ターン2の main で「唱えられない」を照合しようとして失敗した（deny は特性には載っていたが、ターン2では切れていた）。観測は第182弾（T422）の型で、自分のターン1の攻撃決定時点で `permits(呪文, "cast")` を照合し、相手ターン2の main で切れを確認する。
+- S・トリガー経由の観測はできない: エンジンの S・トリガー宣言は permits "s_trigger" を見て効果を直接実行するため、deny cast はそこに届かない。deny cast が main の play 選択肢を塞ぐことは permits の既定経路で確かめ済み。
+- bz は共有ゾーン: `zlist("bz", p)` は両プレイヤーのカードを返す。相手の場の照合は `bz_tops(p)` で取る（第658弾の教訓の再確認。今回も同じ罠を踏んだ）。
+- 呪文にも races が付くことがある（ゾグジグスは魔導具）。partial の races を見落とさないこと。

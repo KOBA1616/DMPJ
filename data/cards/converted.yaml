@@ -494114,3 +494114,63 @@ cards:
   source:
     official: dm08-017
     review: pending
+- id: dmrp07-s04
+  name: 卍堕呪 ゾグジグス
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  races:
+  - 魔導具
+  text: '自分のクリーチャーを１体選ぶ。そのクリーチャーに含まれるカード１枚につき、カードを１枚引いてもよい。その後、そのクリーチャーに含まれるカード１枚につき、相手のクリーチャーを１体選び、持ち主の手札に戻す。
+
+    このターン、自分の手札の枚数以下のコストを持つ呪文を、相手は唱えられない。'
+  spell:
+  - op: choose
+    as: target
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+  - op: may
+    body:
+    - op: draw
+      count:
+        count:
+          under_of:
+            ref: target
+  - op: bounce
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count:
+        count:
+          under_of:
+            ref: target
+  - op: modify
+    select:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        cost_le:
+          count:
+            zone: hand
+            owner: you
+      count: all
+    mod:
+      deny:
+      - cast
+    duration: end_of_turn
+  source:
+    official: dmrp07-s04
+    review: pending
