@@ -7,6 +7,7 @@ Claude の定期実行も、cron など Claude 無しの実行も、同じこの
 from __future__ import annotations
 
 from dmsim.base.jsonl import append_jsonl
+import fnmatch
 import json
 import random
 import subprocess
@@ -22,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "regression": True, "policy": "mix", "search_ratio": 0.5, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "killrate_games": 24, "killrate_seconds": 1200, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -31,15 +32,17 @@ def load_config(path, **over) -> dict:
     if cfg["seed"] == "date":   # 毎日違う対局にする（同じ日・同じ設定なら再現できる）
         cfg["seed"] = int(time.strftime("%Y%m%d"))
     if cfg["decks"] == "auto":  # data/decks の 40枚デッキを全部（追加すれば自動で入る）
-        cfg["decks"] = discover_decks()
+        cfg["decks"] = discover_decks(exclude=cfg["exclude_decks"])
     return cfg
 
 
-def discover_decks(root: Path = REPO) -> list[str]:
+def discover_decks(root: Path = REPO, exclude=()) -> list[str]:
     out = []
     for p in sorted([*(root / "data/decks").glob("*.yaml"), *(root / "data/decks/auto").glob("*.yaml")]):
         if p.stem.startswith("lw-"):
             continue   # 監視役が候補ごとに書く入口用デッキは対局の対象にしない
+        if any(fnmatch.fnmatch(p.stem, x) for x in exclude):
+            continue   # 無能力の穴埋め入りデッキ(*fill*)は対象にしない（koba 指示 2026-12-05）
         try:
             load_deck(str(p))
             out.append(str(p.relative_to(root)))
@@ -86,7 +89,8 @@ def play_game_watched(rules, deck, opp, seed: int, policy: str, w: LW.GameWatche
         rng = random.Random(seed)
         return LW.play_watched(rules, eng, [random_policy(rng)] * 2, w, cfg["max_decisions"])
     from .. import play_api as PA
-    pc = PA.PlayConfig(seed=seed, max_turn=cfg["max_turn"], budget=cfg["budget"], n_det=cfg["n_det"])
+    vf = PA.macro_value_fn(deck) if cfg.get("macro") else None   # 大局観(経路の段・control)を葉の評価に足す。経路が無ければ汎用評価のまま
+    pc = PA.PlayConfig(seed=seed, max_turn=cfg["max_turn"], budget=cfg["budget"], n_det=cfg["n_det"], value_fn=vf)
     end = PA.play_turns(eng, pc, PA.InfoLevel.FAIR, on_turn=lambda e, ot, n: w.observe(e) or False)
     return end.s.result
 
@@ -130,6 +134,20 @@ def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
     return out
 
 
+def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=time.time, measure=None) -> dict:
+    """設定のデッキ × 登録簿の入口 の3〜4Tキル率。登録簿に入口が増えれば自動で対象になる。"""
+    from . import killrate as KR
+    entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not n.endswith("_v1")})
+    decks = {}
+    for ref in cfg["decks"]:
+        try:
+            decks[ref] = load_deck(ref)
+        except Exception:
+            continue
+    return KR.run_killrate(rules, entries, decks, games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
+                           max_turn=4, log=log, clock=clock, measure=measure)
+
+
 def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
     """設定の全デッキを予算内で回し、記録を書く。戻り: 要約。"""
     t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
@@ -156,6 +174,10 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
+    if cfg.get("killrate"):   # 登録済みの入口×デッキの3〜4Tキル率（計画→到達→手順実行）を測り、目標15%と比べる
+        summary["killrate"] = run_killrate_for(rules, cfg, path=path, log=log, clock=clock)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        append_jsonl(out_dir / "killrate_runs.jsonl", [{"head": summary["head"], **summary["killrate"]}])
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
