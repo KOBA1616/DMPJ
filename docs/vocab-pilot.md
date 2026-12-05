@@ -14532,3 +14532,27 @@ T1684 大作家シバ型。実挙動: (1) T613（ドリームメイト）の上�
 ### 再変換ラウンド736（第702弾）: dm32-065 大作家シバ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm32-065 大作家シバ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot702_cards.py の FORM_001（T1684 と同一の破壊誘発1件＋types [creature, evolution]＋evolve_from {races: [ドリームメイト]}。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round736.yaml に保存。reopen〔evolution_base〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。partial の types [creature] のみからの evolve_from 追加も登録形に反映。alias は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,761 → 10,762**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,534 → 1,533**（reopen で除去された行は対象1件のみ）。**evolution_base は完全解消**。センサス（rejects 1,533件）: pure 1,387件 / multi 128件 / 空 gaps 18件。テスト: 第702弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation、701/702 本体と合同で 18 passed）。次の番号: パイロット703 / ラウンド737 / プロト T1685。次の PR 閾値（converted 10,763件）まで残り1件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第703弾: break_replacement_mill（シールドをブレイクする時またはバトルに勝つ時、かわりに相手の山札の上から２枚を墓地に置く、pure 1件）— エンジン変更（_record_for に battle_win を追加）
+
+対象: dm23ex3-010 先導のクリス アジャリ（無色 / コスト6 / パワー3000、オラクル・セレス／ヒューマノイド、パワード・ブレイカー）。同名別刷りなし（by_product 23ex3.jsonl で確認済み）。partial にはパワー静的（裏向きマナ1枚につき+3000）と keywords [powered_breaker] がある。
+
+形: 新語彙なし（ブレイク置換は第146弾・第701弾の確立形）。
+- ブレイク置換: kind: replace＋when {event: break, subject: self}＋instead [move {select: {zone: deck, owner: opp, from_top: 2, count: all}, to: graveyard, reason: put}]。「〜してもよい」が無いため optional は付けない（choose_replacement に decline は出ない）。subject: self で「このクリーチャーがブレイクする時」を絞る（break レコードの subject はブレイカー。_pattern_match の _ref_match が self を解決する）。
+- バトル勝利置換: kind: replace＋when {event: battle_win, subject: self}＋instead は同じミル2枚。
+- パワード・ブレイカー（breaks_per_power: 6000）は n = 1 + power//6000。パワー3000ならブレイク1枚。裏向きマナが無い時のパワー静的は partial の通りそのまま載せる。move の select に zone: deck＋from_top を直接書く形は op_move が eng.select と同じ解決器を使うため有効（choose＋move を経由しない）。
+
+エンジン変更（本弾）: dmsim/engine/events.py の _record_for で battle_win も battle_start と同じく dict(ev) を返すようにした。これまで _record_for は battle_win に None を返していたため、battle_win の replace は _replacement で一度も諮問されなかった（第271弾の battle_start と同一の問題）。battle_win の replace は converted に0件で、既存カードへの影響は無い。Rust 側に battle_win 置換の実装は無く、スタンプは再記録しない（第654弾と同一の扱い）。
+
+T1685 先導のクリス アジャリ型。実挙動: (1) ターン1にプレイヤーへ攻撃するとシールドを1枚ブレイクしようとするが、置換でミル2枚になる（選ばれたシールドは残り、相手シールド5枚のまま。相手墓地に T001×2、山札は 20−2−ドロー1＝17枚）。(2) ターン2に相手の T001 がプレイヤーへ攻撃してタップさせ、ターン3に T1685 が T001 に攻撃してバトルに勝つと、置換でミル2枚になる（T001 は墓地へ。相手墓地は T001×3、山札は 20−ドロー1−ミル2−ドロー1＝16枚。自分のシールドはターン2のブレイクで4枚）。
+
+テスト: tests/test_vocab_pilot703.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：ブレイク置換／バトル勝利置換）。回帰: battle_win 誘発 pilot626／272／430 passed、ブレイク置換 pilot146 passed、test_rule_break_replace passed。既知の前存不具合（本弾とは無関係）: tests/test_repair_break_selfshield.py::test_disposition_idiom_and_counts は break {player: you} の件数スナップショット 28 に対して実測 30 で失敗する。stash して本弾の変更を外しても同じ失敗になることを確認済み（前存）。増加分は後続ラウンドで登録された正規のブレイク（dm26sd1-s007・dm26rp1-026・dm36-006 等）で、誤用の再発ではない。テスト側のスナップショットが陳腐化したもので、独断では直さない。
+
+教訓（第703弾で追加）:
+- _record_for が None を返すイベントは置換が諮問されない。battle_win の replace を書く時は _record_for がそのイベントのレコードを返すことを確認すること（battle_start と同じ罠）。
+- パワード・ブレイカーは n = 1 + power//6000（パワー3000で1ブレイク）。break_opts が1通りだけなら choose_breaker は出ない（第701弾と同一）。
+- 必須の置換（optional なし）では choose_replacement に decline は出ない。ドライバは decline が無いことを assert すること。
+
+### 再変換ラウンド737（第703弾）: dm23ex3-010 先導のクリス アジャリ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし・エンジン変更あり）
+
+新規登録1件: dm23ex3-010 先導のクリス アジャリ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot703_cards.py の FORM_001（T1685 と同一: パワー静的＋ブレイク置換＋バトル勝利置換。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round737.yaml に保存。reopen〔break_replacement_mill〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力3件、重複なし。partial のパワー静的は merge_split の dedupe で1件にまとまる。alias は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,762 → 10,763**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,533 → 1,532**（reopen で除去された行は対象1件のみ）。**break_replacement_mill は完全解消**。センサス（rejects 1,532件）: pure 1,386件 / multi 128件 / 空 gaps 18件。テスト: 第703弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）、回帰 pilot626／272／430・pilot146・test_rule_break_replace passed。エンジン変更: _record_for に battle_win を追加（events.py、battle_start と同一形。battle_win の replace は converted に0件で既存影響なし。Rust スタンプは再記録しない）。次の番号: パイロット704 / ラウンド738 / プロト T1686。**次の PR 閾値（converted 10,763件）に到達**。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない。作成前に origin/main への rebase が要る。rebase 前にバックアップブランチを作ること）。

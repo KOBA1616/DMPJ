@@ -57141,3 +57141,58 @@ cards:
     official: pilot702
     review: synthetic
     notes: '第702弾の検証用プロト（dm32-065型）。'
+- id: T1685
+  name: 先導のクリス アジャリ型
+  types:
+  - creature
+  civs: []
+  cost: 6
+  mana: 1
+  power: 3000
+  races:
+  - オラクル・セレス
+  - ヒューマノイド
+  keywords:
+  - powered_breaker
+  text: "パワード・ブレイカー（このクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）\n自分のマナゾーンの裏向きのカード１枚につき、このクリーチャーのパワーを+3000する。\nこのクリーチャーがシールドをブレイクする時またはバトルに勝つ時、かわりに相手の山札の上から２枚を墓地に置く。"
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 3000
+        count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 2
+        count: all
+      to: graveyard
+      reason: put
+  - kind: replace
+    when:
+      event: battle_win
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 2
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    official: pilot703
+    review: synthetic
+    notes: '第703弾の検証用プロト（dm23ex3-010型）。'

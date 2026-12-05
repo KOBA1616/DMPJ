@@ -230,13 +230,16 @@ class EventMixin:
             if ev.get("turn_draw"):
                 rec["turn_draw"] = True   # ターンのはじめのドローそのもの（第219弾）
             return rec
-        if ev["ev"] == "battle_start":
+        if ev["ev"] in ("battle_start", "battle_win"):
             # バトル開始の置換（第271弾）: 置換の照合用にイベントをそのまま返す
             # （_apply_one の単純イベントと同じ扱い）。これまで _record_for は
             # move/draw しか作らず、battle_start の replace は _replacement で
             # 常に None になって一度も諮問されなかった。converted には
             # battle_start の replace は無く（trigger のみ32件）、既存カードへの
             # 影響は無い。break は _break_candidates の別経路があるため含めない。
+            # battle_win も同じ理由で第703弾で追加（先導のクリス アジャリの
+            # 「バトルに勝つ時、かわりに」置換用。battle_win の replace は
+            # converted に無く、既存カードへの影響は無い）。
             return dict(ev)
         return None
 

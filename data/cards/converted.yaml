@@ -496529,3 +496529,61 @@ cards:
   source:
     official: dm32-065
     review: pending
+- id: dm23ex3-010
+  name: 先導のクリス アジャリ
+  types:
+  - creature
+  civs: []
+  cost: 6
+  mana: 1
+  power: 3000
+  races:
+  - オラクル・セレス
+  - ヒューマノイド
+  keywords:
+  - powered_breaker
+  text: 'パワード・ブレイカー（このクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）
+
+    自分のマナゾーンの裏向きのカード１枚につき、このクリーチャーのパワーを+3000する。
+
+    このクリーチャーがシールドをブレイクする時またはバトルに勝つ時、かわりに相手の山札の上から２枚を墓地に置く。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 3000
+        count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 2
+        count: all
+      to: graveyard
+      reason: put
+  - kind: replace
+    when:
+      event: battle_win
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 2
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    official: dm23ex3-010
+    review: pending
