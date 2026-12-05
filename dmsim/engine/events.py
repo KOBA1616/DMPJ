@@ -1276,11 +1276,15 @@ class EventMixin:
         subj = rec.get("subject")
         if not subj or s.cards[subj[0]].controller != ctrl:
             return False
-        st_defns = getattr(self, "_st_defns", None)
-        if st_defns is None:
-            st_defns = self._st_defns = {dn for dn, cd in self.rules.cards.items()
-                                         if any(ab.get("suppress_triggers") for f in (cd.faces or [cd])
-                                                for ab in f.abilities if ab.get("kind") == "static")}
+        st_defns = self.rules.__dict__.get("_st_defns")
+        if st_defns is None:   # ルールだけに依存。rules 側に1回作る
+            st_defns = {dn for dn, cd in self.rules.cards.items()
+                        if any(ab.get("suppress_triggers") for f in (cd.faces or [cd])
+                               for ab in f.abilities if ab.get("kind") == "static")}
+            try:
+                self.rules._st_defns = st_defns
+            except AttributeError:
+                pass
         if not st_defns:
             return False
         opp = 1 - ctrl
