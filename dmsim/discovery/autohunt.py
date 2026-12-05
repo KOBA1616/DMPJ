@@ -22,7 +22,7 @@ from . import logwatch as LW
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
-DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
+DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "total_seconds": 1500, "tail": 3, "max_decisions": 20000,
             "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
@@ -179,10 +179,14 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
     t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
     regression = regression_check(rules, path) if cfg.get("regression") else {}
     rows, games = [], 0
+    over = False
     for ref in cfg["decks"]:
+        if over:
+            break
         deck = load_deck(ref)
         for i in range(cfg["games_per_deck"]):
             if clock() - t0 > cfg["seconds"]:
+                over = True   # 外側のデッキ巡回も止める
                 break
             seed = cfg["seed"] * 100003 + i
             try:
@@ -200,14 +204,30 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
+    def left() -> float:   # 全体の上限(total_seconds)までの残り。各段はこれと自分の予算の小さい方で動く
+        return cfg.get("total_seconds", 1500) - (clock() - t0)
+    cfg = dict(cfg)
+    summary["partial_phases"] = []
+    out_dir.mkdir(parents=True, exist_ok=True)   # 途中で止まっても結果が残るよう、ゲーム段の直後にも書く
+    (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    if cfg.get("certgap") and left() <= 0:
+        summary["partial_phases"].append("certgap")
+        cfg["certgap"] = False
+    if cfg.get("killrate") and left() <= 0:
+        summary["partial_phases"].append("killrate")
+        cfg["killrate"] = False
+    if cfg.get("rebuild") and left() <= 0:
+        summary["partial_phases"].append("rebuild")
+        cfg["rebuild"] = False
     if cfg.get("certgap"):   # 証明書の無い入口へ自動で証明書を作る（done は飛ばし、作れなかった分を毎日少しずつ続ける。certgap.fill）
         from . import certgap as CG
-        summary["certgap"] = {k: v.get("status") for k, v in CG.fill(seconds=cfg["certgap_seconds"], item_seconds=cfg["certgap_item_seconds"], retry=True).items()}
-    if cfg.get("killrate"):   # 登録済みの入口×デッキの3〜4Tキル率（計画→到達→手順実行）を測り、目標15%と比べる
+        summary["certgap"] = {k: v.get("status") for k, v in CG.fill(seconds=min(cfg["certgap_seconds"], left()), item_seconds=cfg["certgap_item_seconds"], retry=True).items()}
+    if cfg.get("killrate") and left() > 0:   # 登録済みの入口×デッキの3〜4Tキル率（計画→到達→手順実行）を測り、目標15%と比べる
+        cfg["killrate_seconds"] = min(cfg.get("killrate_seconds", 1200), max(left(), 1))
         summary["killrate"] = run_killrate_for(rules, cfg, path=path, log=log, clock=clock)
         out_dir.mkdir(parents=True, exist_ok=True)
         append_jsonl(out_dir / "killrate_runs.jsonl", [{"head": summary["head"], **summary["killrate"]}])
-    if cfg.get("rebuild"):   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
+    if cfg.get("rebuild") and left() > 0:   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
         summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
