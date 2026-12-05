@@ -9,7 +9,7 @@ from dmsim.cards.defs import load_rules
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn
-from dmsim.search.reachsearch import reach_target
+from dmsim.search.api import reach_target
 
 def _one(a):
     entry, idx, sd, width, mt = a

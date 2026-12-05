@@ -135,7 +135,7 @@ def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
 
 def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=time.time, measure=None) -> dict:
     """設定のデッキ × 登録簿の入口 の3〜4Tキル率。登録簿に入口が増えれば自動で対象になる。"""
-    from ..eval import killrate as KR
+    from . import killrate as KR
     entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not n.endswith("_v1")})
     decks = {}
     for ref in cfg["decks"]:
