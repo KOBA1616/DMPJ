@@ -55542,3 +55542,43 @@ cards:
     official: pilot677
     review: synthetic
     notes: '語彙パイロット第677弾の判別役。T1614 と同じ能力でコスト2。山札の上 T001（コスト2）は「より小さい」ではないため連鎖が不発になる対照。連鎖はキーワード rensa の展開が提供する。'
+- id: T1618
+  name: 回帰の守護者タテフ・エール型
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 6500
+  mana: 1
+  races: [ガーディアン]
+  text: "W・ブレイカー\nこのクリーチャーがシールドをブレイクする時、かわりに自分の山札の上から１枚目をシールド化する。\nこのクリーチャーが離れた時、自分の山札の上から１枚目をシールド化する。"
+  keywords: [double_breaker]
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: charge
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: charge
+  source:
+    official: pilot678
+    review: synthetic
+    notes: '語彙パイロット第678弾の対象型（dm24ex3-rp1001 回帰の守護者タテフ・エール）。ブレイク置換は kind: replace＋when {event: break, subject: self}（第146弾の諮問はシールド1枚ずつ行うため、W・ブレイカーの2枚分とも置換される）。離脱誘発は when {event: move, from: bz, subject: self}（第551弾）。シールド化は move {from_top: 1} → shield reason: charge（dm22ex2-068 の確立形）。いずれも「してもよい」が無いため may なし。'
