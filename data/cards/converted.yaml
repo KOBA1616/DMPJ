@@ -494227,3 +494227,23 @@ cards:
   source:
     official: dm22-029
     review: pending
+- id: dm06-021
+  name: キュロロ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 2000
+  races:
+  - サイバーロード
+  mana: 1
+  text: このクリーチャーがバトルゾーンにある間、自分のシールドが相手のクリーチャーにブレイクされるとき、ブレイクされるシールドを裏向きのまま自分で選ぶ。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      break_chooser: victim
+  source:
+    official: dm06-021
+    review: pending

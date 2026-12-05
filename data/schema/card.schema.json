@@ -4141,6 +4141,11 @@
     },
     "add_civs": {},
     "battle_indestructible": {},
+    "break_chooser": {
+     "enum": [
+      "victim"
+     ]
+    },
     "indestructible": {},
     "mana_number": {},
     "must_attack_creature": {},
@@ -4170,6 +4175,7 @@
      "allow",
      "battle_indestructible",
      "battle_power",
+     "break_chooser",
      "breaks",
      "breaks_add",
      "breaks_max",

@@ -542,6 +542,21 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 return True
         return False
 
+    def _shield_break_chooser(self, victim: int, by: int) -> int:
+        """ブレイクされるシールドの選択者（第663弾: キュロロ型）。
+        被害者のバトルゾーンに break_chooser: victim の常在型があれば被害者が選ぶ。
+        それ以外は攻撃者（by）が選ぶ。"""
+        for src in self.bz_tops(victim):
+            for _, ab in self.abilities(src, "static"):
+                if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim":
+                    continue
+                if "if" in ab:
+                    env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
+                    if not self._static_cond(ab["if"], env):
+                        continue
+                return victim
+        return by
+
     def _ignored_ids(self, cid: int) -> set[str]:
         """id で指定して無視されている能力（「真上の▪️能力を無視する」など）。
         発生源は自身の常在型（条件つき含む）と、このクリーチャーに及ぶ継続的効果。"""

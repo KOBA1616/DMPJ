@@ -13781,3 +13781,20 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 
 - setup はシールドも指定を逆順に置く（山札と同じ）。シールドの初期並びの期待値は reversed で書くこと（第660弾の山札逆順の教訓と同根）。
 - シールドを表向きにするには setup 後に対象 cid へ直接 face_up = True を立てる（既存の慣例。test_vocab_bundles.py 等）。
+
+### 再変換ラウンド697（第663弾）: choose_own_shields_to_be_broken 1件 — 結果（新規登録1件）
+
+新規登録1件: dm06-021 キュロロ（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot663_cards.py の FORM_017（T1593 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round697.yaml に保存し、reopen〔choose_own_shields_to_be_broken〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,721 → 10,722**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,575 → 1,574**（除去された行は対象1件のみ）。**choose_own_shields_to_be_broken は完全解消**。センサス（rejects 1,574件）: pure 1,428件 / multi 128件 / 空 gaps 18件。次の番号: パイロット664 / ラウンド698 / プロト T1594。次の PR 閾値（converted 10,763件）まで残り41件。
+
+#### choose_own_shields_to_be_broken の形（第663弾。新語彙 break_chooser。エンジン変更あり）
+
+ブレイクするシールドを選ぶのは被害者側という能力は、継続的効果の新 mod キー `break_chooser: victim`（値は "victim" のみ）で表す。登録形は `kind: static, affects: self, mod: {break_chooser: victim}`。エンジン変更は5点のセット: (1) `dmsim/cards/defs.py`（MOD_KEYS へ追加＋バリデーション）、(2) `dmsim/cards/schema.py`（mods["break_chooser"] = {"enum": ["victim"]}）＋ `data/schema/card.schema.json` 再生成（+6行）、(3) `dmsim/engine/core.py`（新 helper `_shield_break_chooser(victim, by)` — 被害者の bz_tops の static を走査し mod.break_chooser == "victim" のものを zone・if（_static_cond）付きで判定）、(4) `dmsim/engine/combat.py`（h_break フェーズ0で `t["by"]` ではなく `eng._shield_break_chooser(victim, t["by"])` を呼ぶ）、(5) `rust/dmcore/src/engine.rs`（h_break フェーズ0で被害者の bz トップの statics から chooser を算出。`cargo check` 済み、maturin build --release --offline → 生成 wheel を `--target /home/hatch/workspace/.pylibs` へ pip install し dmcore available: True を確認）。キュロロは非 plain（_is_plain_creature は単純な self allow/deny/breaks の static のみ許可）のため Rust 対局には入らず、Rust 変更は共有ブレイク経路のソース一致のみ。回帰: test_vocab_pilot663.py 5 passed（parse・schema・invalid［break_chooser "attacker"］・victim-chooses・attacker-chooses-without）・test_vocab_pilot663_cards.py 4 passed（parse＋行動3）・test_data_audit.py 8 passed。
+
+#### Rust 検証の状況（第663弾。スタンプは再記録せず）
+
+第662弾（ops.py／core.py）・第663弾（core.py／combat.py）のエンジン変更でスタンプは陳腐化した（`python tools/rust_stamp.py --check` は stale: recorded 0a3b3c6444d22c6f / now ba12cba87f56c7ee、exit 1）。tests/test_rust_*.py を回したところ test_rust_schema_sync／test_rust_weights_shape／test_rustcore／test_rust_model は **19 passed** だが、test_rust_engine に広範な parity 不一致があり（test_real_cards_match 多数・test_full_game_matches 7件・test_spell_decks_match 6件以上。代表的な乖離は `/tasks/2/env/event/lki/chars/s_back` で両値 None の形状差）、test_rust_connect の test_thin_readers_match_view 4件はスタンプ陳腐化による Python エンジンへのフォールバックで落ちる。**いずれも既存の漂流で、第663弾の変更が原因ではない**ことを確認済み: ラウンド696時点の clean な HEAD（9b7a55f8）に stash して test_real_cards_match[1]・test_spell_decks_match[53] を回すと同一に失敗し、stash を pop して復旧済み（converted 10,722 / rejects 1,574 を再確認）。失敗したデッキには第693〜697弾の新規カードは一切含まれず（portable プール外）、乖離箇所の s_back は今回触っていない。rust_stamp.py の契約は「一致を確かめた版」を記録することなので、parity が通っていない現状では再記録せず、スタンプ陳腐化のまま Rust 未使用で置く（第654弾と同一の扱い）。**s_back の lki chars 形状差は独立のエンジン作業として残る**（変換のブロック要因ではない）。
+
+#### 教訓
+
+- choose_shields の選択肢は名前が "?" でも cid を持つ。隠れたシールドの選択は cid で取ること。
+- 新 mod キー `break_chooser: victim` は chars ではなく `abilities(src, "static")` 経由で読む（_shield_break_chooser が zone／if を見て判定）。chars は未知の mod キーを無視するため、chars 経由では拾えない。

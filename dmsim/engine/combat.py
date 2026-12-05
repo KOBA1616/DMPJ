@@ -576,7 +576,7 @@ def h_break(eng, t):
     if t["phase"] == 0:
         n = min(t["count"], len(shields))
         opts = [eng._card_option(c) for c in shields]
-        ans, d = eng.ask(t, t["by"], "choose_shields", opts, n, n)
+        ans, d = eng.ask(t, eng._shield_break_chooser(victim, t["by"]), "choose_shields", opts, n, n)
         if d:
             return d
         t["chosen"] = [shields[i] for i in ans]

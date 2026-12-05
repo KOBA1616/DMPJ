@@ -2501,7 +2501,22 @@ impl Engine {
             let shields = self.zl("shield", victim).clone();
             let n = (self.s.tasks.last().unwrap()["count"].as_i64().unwrap() as usize).min(shields.len());
             let opts: Vec<Value> = shields.iter().map(|&c| json!({"cid": c, "key": "shield", "name": "?"})).collect();
-            let ans = match self.ask(by, "choose_shields", opts, n, n) {
+            // 第663弾: ブレイクされるシールドの選択者（キュロロ型）。被害者のバトルゾーンに
+            // break_chooser: victim の常在型があれば被害者が選ぶ
+            let mut chooser = by;
+            for &src in &self.bz_tops(Some(victim)) {
+                let defn = self.s.cards[src as usize].defn.clone();
+                if let Some(d) = self.rules.cards.get(&defn) {
+                    if d.abil.iter().any(|ab| {
+                        ab.get("kind").and_then(|k| k.as_str()) == Some("static")
+                            && ab.get("mod").and_then(|m| m.get("break_chooser")).and_then(|v| v.as_str()) == Some("victim")
+                    }) {
+                        chooser = victim;
+                        break;
+                    }
+                }
+            }
+            let ans = match self.ask(chooser, "choose_shields", opts, n, n) {
                 Ask::Decision(d) => return Ok(Some(d)),
                 Ask::Answer(x) => x,
             };
