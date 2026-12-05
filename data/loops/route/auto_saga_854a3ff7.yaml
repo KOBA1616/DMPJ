@@ -1,0 +1,76 @@
+name: auto_saga_854a3ff7
+generated: backplan.staged_route
+stages:
+- name: handまで
+  weight: 100.0
+  all:
+  - &id001
+    match:
+      name: dm22ex2-021
+    n: 1
+    op: '>='
+    owner: 0
+    zone: hand
+    zones: []
+  - &id002
+    match:
+      name: dm22ex2-021
+    n: 2
+    op: '>='
+    owner: 0
+    zone: null
+    zones:
+    - hand
+    - graveyard
+- name: graveyardまで
+  weight: 100.0
+  all:
+  - *id001
+  - *id002
+  - &id003
+    match:
+      types:
+      - creature
+    n: 2
+    op: '>='
+    owner: 0
+    zone: graveyard
+    zones: []
+- name: manaまで
+  weight: 100.0
+  all:
+  - *id001
+  - *id002
+  - *id003
+  - match:
+      civs:
+      - water
+    n: 1
+    op: '>='
+    owner: 0
+    zone: mana
+    zones: []
+  - match:
+      civs:
+      - darkness
+    n: 1
+    op: '>='
+    owner: 0
+    zone: mana
+    zones: []
+  - match:
+      civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+      - zero
+    n: 3
+    op: '>='
+    owner: 0
+    zone: mana
+    zones: []
+- name: 入口
+  weight: 300.0
+  entry: saga

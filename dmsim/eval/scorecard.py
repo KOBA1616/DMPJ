@@ -28,6 +28,19 @@ MIN_GAMES = 24      # 成績表として比べてよい最小の局数（これ�
 OPP_LEVEL = 1       # 相手の抵抗の段階 1 = トリガーデッキ（S・トリガー入りの盾。目標値 3〜4T キル率 15% を測る相手、設計書 §32）
 
 
+def auto_route_name(entry: str, deck) -> str:
+    """毎日の killrate が選んで書き出す経路(data/loops/route/<名前>.yaml)の名前。入口×デッキで決まる（乱数化されない）。"""
+    import hashlib
+    return f"auto_{entry.replace('/', '_')}_{hashlib.md5(','.join(sorted(deck)).encode()).hexdigest()[:8]}"
+
+
+def auto_route_for(entry: str, deck) -> str | None:
+    """その入口×デッキ向けに書き出された経路があればその名前。"""
+    from ..search.api import route_goal as RG
+    n = auto_route_name(entry, deck)
+    return n if (RG.ROUTE_DIR / f"{n}.yaml").exists() else None
+
+
 def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, route: str | None = None, max_turn: int = 4,
                  budget: int = 200, opp_level: int = OPP_LEVEL, allow_small: bool = False, **kw) -> dict:
     """共通の物差し: 入口局面 entry（名前）とデッキ deck を、通常開幕で seeds 局測って率にする。登録簿に無いデッキでもよい
@@ -36,6 +49,10 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
     seeds = list(seeds)
     if len(seeds) < MIN_GAMES and not allow_small:
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")
+    if route is None:   # 経路の指定が無ければ、書き出し済みの自動経路(経路帳が選んだもの)を既定で使う
+        route = auto_route_for(entry, deck)
+        if route:
+            kw.setdefault("route_opts", {"mult": 5.0, "partial": True, "route_want": True})
     rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)
     return {"label": label or entry, "entry": entry, "route": route, "opp_level": opp_level, "max_turn": max_turn, "budget": budget,
             **summarize_rows(rows)}
