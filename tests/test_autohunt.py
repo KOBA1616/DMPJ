@@ -56,7 +56,7 @@ def test_regression_check_empty(rules, tmp_path):
 
 
 def test_killrate_pairs_and_run(rules, tmp_path):
-    from dmsim.eval import killrate as KR
+    from dmsim.discovery import killrate as KR
     d = {"a": ["dm23ex2-009"] * 4 + ["x"] * 36, "b": ["x"] * 40}
     assert KR.pairs(["akashic"], d) == [("akashic", "a")]   # 部品を持つデッキだけが対象
 

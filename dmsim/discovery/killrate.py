@@ -1,4 +1,4 @@
-"""3〜4Tキル率の自動測定（S4、2026-12-05）: 入口 M とデッキの組を、計画→M到達→手順実行→キル率の1本の流れで測る。
+"""3〜4Tキル率の自動測定（S5、2026-12-05。計画 backplan を使うので discovery 層）: 入口 M とデッキの組を、計画→M到達→手順実行→キル率の1本の流れで測る。
 
   到達 = 逆算の計画(backplan.plan)から作った経路を葉の評価に足して、通常開幕から M へ届いた割合（measure_deck の entry_reach）
   勝ち切り = M から手順実行器(executor.measure_procedure)で手順どおり max_turn 以内に勝った割合
@@ -11,8 +11,8 @@ import json
 import time
 from pathlib import Path
 
-from . import loop_entry as L
-from . import scorecard as SC
+from ..eval import loop_entry as L
+from ..eval import scorecard as SC
 
 TARGET = 0.15
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,10 +45,10 @@ def pairs(entries: list[str], decks: dict[str, list[str]]) -> list[tuple[str, st
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
                  mult: float = 5.0, proc: dict | None = None, label: str | None = None) -> dict:
     """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。"""
-    from ..discovery import backplan as B
+    from . import backplan as B
     from ..search.api import route_goal as RG
     from ..search.api import turn as T
-    from . import executor as X
+    from ..eval import executor as X
     seeds = list(seeds)
     ls = L.load(entry)
     goal = B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
