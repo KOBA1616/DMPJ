@@ -53,6 +53,17 @@ def _subsets(options: list, k: int, cap: int) -> list[list[int]]:
     return [out[int(i * step)] for i in range(cap)]
 
 
+def _distinct_idx(options) -> list[int]:
+    """選択肢のうち、key が同じものは最初の1つだけの添字（重複の key は replay で区別できず、局面の指紋でも同じ局面になる。
+    例: 相手の手札の同名の札5枚から1枚選ぶ → 展開は1つで足りる）。"""
+    seen, out = set(), []
+    for i, o in enumerate(options):
+        if o["key"] not in seen:
+            seen.add(o["key"])
+            out.append(i)
+    return out
+
+
 def enumerate_moves(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 60,
                     max_subsets: int = 12, max_dev: int | None = None, strategy: str = "tt"):
     """起点から枝を全列挙する。strategy: "tt"（既定: 深さ優先＋置換表。同じ局面は1度だけ展開し、重複は予算に数えない）/
@@ -223,9 +234,9 @@ def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int 
         if d["min"] == d["max"] and d["min"] >= n:
             ans = [list(range(n))]
         elif d["min"] == d["max"] == 1:
-            ans = [[i] for i in range(n)]
+            ans = [[i] for i in _distinct_idx(d["options"])]
         elif d["min"] == 0 and d["max"] <= 1:
-            ans = [[]] + [[i] for i in range(n)]
+            ans = [[]] + [[i] for i in _distinct_idx(d["options"])]
         elif d["min"] == d["max"] and 1 < d["min"] < n:
             ans = _subsets(d["options"], d["min"], max_subsets)
         else:
