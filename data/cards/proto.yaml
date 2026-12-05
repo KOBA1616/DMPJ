@@ -54790,3 +54790,76 @@ cards:
   source:
     official: pilot667
     review: synthetic
+
+- id: T1598
+  name: メトロ＝トロノーム型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - アビスロイヤル
+  mana: 1
+  keywords:
+  - slayer
+  text: スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
+    自分のコスト６以上のカードを使うコストを１少なくする。ただし、コストは０以下にはならない。
+    自分のコスト６以上のクリーチャーが出た時、このターン、そのクリーチャーは相手プレイヤーを攻撃できる。このターン中に攻撃したら、ターンの終わりにそのクリーチャーを山札の下に置く。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        cost_ge: 6
+    mod:
+      cost: -1
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_ge: 6
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: entered
+    - op: modify
+      select:
+        ref: entered
+      mod:
+        allow:
+        - action: attack_summoning_sick
+        deny:
+        - attack_creature
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: if
+        cond:
+          cmp:
+          - turn_count:
+              kind: attack_by
+              ref: entered
+          - ">="
+          - 1
+        then:
+        - op: move
+          select:
+            ref: entered
+          to: deck
+          reason: put
+          position: bottom
+  source:
+    official: pilot668
+    review: synthetic

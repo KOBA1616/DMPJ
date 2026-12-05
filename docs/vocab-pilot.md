@@ -13854,3 +13854,17 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 - 手札が空だと自分のターン1の charge 決定は pass だけになり決定自体が省略され、main も省略される。攻撃対象が無ければ攻撃フェイズも飛ばされるため、攻撃決定を観測したいテストでは相手のクリーチャーを setup 直後に直接タップしておくこと（自分のターン開始のアンタップは自分のクリーチャーだけなので、相手のタップはターン1の間残る）。tap_late は自分の決定が現れる前提のため、決定が現れない局面では使えない。
 - `dmsim.cards.schema` に `validate` は無い。JSON スキーマのテストは jsonschema で `data/schema/card.schema.json` を直接読む形（第666弾の test_pilot666_form_matches_json_schema と同じ）。
 - ブロッカーの踏み台には CIP が発火しない札を選ぶこと（今回は dm24rp2-053 星姫械 シリエスター。CIP は超化獣が出た時だけ。dm24ex4-062 は CIP の山札確認、dm24ex4-084 は CIP の条件つきマナ置きがあり不向き）。
+
+### 再変換ラウンド702（第668弾）: conditional_player_attack_permission 1件 — 結果（新規登録1件＋alias畳み込み1件）
+
+新規登録1件: dm24rp3-021 メトロ＝トロノーム（alias 畳み込み1件: dm24rp3-sec019。by_product で同名を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot668_cards.py の FORM_021（T1598 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round702.yaml に保存し、reopen〔conditional_player_attack_permission〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,726 → 10,727**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,570 → 1,569**（除去された行は対象1件のみ）。**conditional_player_attack_permission は完全解消**。センサス（rejects 1,569件）: pure 1,423件 / multi 128件 / 空 gaps 18件。次の番号: パイロット669 / ラウンド703 / プロト T1599。次の PR 閾値（converted 10,763件）まで残り36件。
+
+#### conditional_player_attack_permission の形（第668弾。新語彙なし・既存語彙の組み合わせ）
+
+「自分のコスト６以上のクリーチャーが出た時、このターン、そのクリーチャーは相手プレイヤーを攻撃できる。このターン中に攻撃したら、ターンの終わりにそのクリーチャーを山札の下に置く」は、trigger（出た時）で choose {ref: event.subject} as: entered → modify {allow: [{action: attack_summoning_sick}], deny: [attack_creature]} duration end_of_turn ＋ delayed_trigger {turn_end} の effect 内で op: if {turn_count {kind: attack_by, ref: entered} >= 1} then [move to deck bottom] で表す（dm26ex2-007 の先例。attack_player は既定で許可されているので allow には入れない。クリーチャー攻撃の deny と召喚酔いでも攻撃可の allow の組み合わせが「プレイヤーだけを攻撃できる」になる）。delayed_trigger 自体に if は無い（ops.py の宣言に if が無い）ため、「攻撃したら」の条件は effect 内の op: if で書く。turn_count attack_by は ref（変数名）でクリーチャー単位の攻撃回数を数える（hist:attack_by:<cid>）。併せて「自分のコスト６以上のカードを使うコストを１少なくする」は static {affects: {owner: you, zone: hand, filter: {cost_ge: 6}}, mod: {cost: -1, cost_min: 1}}（_mana_choices は召喚・唱えの両方で chars の pay_cost を見る統一経路のため、呪文にも効く）。
+
+#### 教訓
+
+- 攻撃決定は攻撃するたびに再提示される（残りの攻撃者で攻撃するか pass するか）。攻撃者を2体置いたテストでは、1回目で攻撃し2回目以降は pass する形にすること。「攻撃決定が2回出た」は異常ではない。
+- when の subject フィルタは pattern の未知値を検証しない（cost_ge の値も無条件に受理される）。invalid テストの題材には deny の未知アクション（unknown action）や能力の未知キー（unknown ability keys）を使うこと。select フィルタの pattern 未知値は検証される（第666弾）。
+- 攻撃許可の観測には踏み台に能力なしの高コスト・クリーチャーを使うこと（今回は dm01-s06 暗黒の騎士ザガーン＝闇・コスト6・能力なし・W・ブレイカー。軽減の境界対照は dm03-027 腐卵虫ハングワーム＝闇・コスト5・能力なし）。
