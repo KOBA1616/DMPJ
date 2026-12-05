@@ -56,3 +56,10 @@ def test_enablers_window_groups_by_kind(rules, raw):
     assert set(en) == {MG, GO}
     assert all(isinstance(v, dict) for v in en.values())
     assert any("put" in v for v in en.values())      # 踏み倒し・蘇生の発生源が種類別に出る
+
+
+def test_routes_for_reads_faces(rules):
+    """ツインパクト等は faces の各面に効果がある。面の呪文の『墓地へ置く/手札へ加える』も辺になる。"""
+    tgt = rules.cards[MG]
+    raw_face = {"faces": [{"spell": [{"op": "move", "to": "hand", "select": {"owner": "you", "zone": "deck"}}]}]}
+    assert any(r["kind"] == "tutor" for r in ER.routes_for(raw_face, tgt))

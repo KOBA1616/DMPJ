@@ -91,9 +91,11 @@ def _trigger(a) -> str:
 def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
     """1枚の標的 card について、raw（札1枚の生データ）がもつ経路の部品。"""
     out = []
-    abil = list(raw.get("abilities", []) or [])
-    if raw.get("spell"):   # 呪文の効果は abilities ではなく spell: に入っている（邪侵入・愛・爆・発など）。唱えた時の効果として同じ形で読む
-        abil.append({"kind": "spell", "effect": raw["spell"]})
+    abil = []
+    for f in [raw] + [x for x in (raw.get("faces") or []) if isinstance(x, dict)]:   # ツインパクト等は faces の各面に効果がある
+        abil += list(f.get("abilities", []) or [])
+        if f.get("spell"):   # 呪文の効果は abilities ではなく spell: に入っている（邪侵入・愛・爆・発など）。唱えた時の効果として同じ形で読む
+            abil.append({"kind": "spell", "effect": f["spell"]})
     for a in abil:
         if not isinstance(a, dict):
             continue
