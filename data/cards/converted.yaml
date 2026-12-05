@@ -495269,3 +495269,43 @@ cards:
   source:
     official: dm25-011
     review: pending
+- id: dmx20-010
+  name: 奇天烈 サイコロン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 4000
+  mana: 1
+  races:
+  - マジック・コマンド
+  - 侵略者
+  text: このクリーチャーがバトルゾーンに出た時、カードを２枚引く。その後、自分の手札を相手に２枚見ないで選ばせ、好きな順序で山札の一番下に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        chooser: random
+        count: 2
+      as: c
+    - op: move
+      select:
+        ref: c
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+  source:
+    official: dmx20-010
+    review: pending

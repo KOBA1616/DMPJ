@@ -55667,3 +55667,40 @@ cards:
     official: pilot680
     review: synthetic
     notes: '語彙パイロット第680弾の対照役。T1620 と種族を共有しないためスレイヤーを得ない。パワー1000。'
+- id: T1623
+  name: 奇天烈 サイコロン型
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 4000
+  mana: 1
+  races: [マジック・コマンド, 侵略者]
+  text: "このクリーチャーがバトルゾーンに出た時、カードを２枚引く。その後、自分の手札を相手に２枚見ないで選ばせ、好きな順序で山札の一番下に置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        chooser: random
+        count: 2
+      as: c
+    - op: move
+      select:
+        ref: c
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+  source:
+    official: pilot681
+    review: synthetic
+    notes: '語彙パイロット第681弾の対象型（dmx20-010 奇天烈 サイコロン）。「見ないで選ばせ」は chooser: random（第185弾の確立形。決定を出さず無作為に n 枚選ぶ）。山札の一番下へ好きな順序で置くのは move {to: deck, position: bottom, reason: put, order: choose}（dmrp04m-006 の確立形）。なお T1623 は第681弾の旧案（dmex10-041）で一度使って除去した番号の再利用。'
