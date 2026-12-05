@@ -104,3 +104,17 @@ def test_registry_cert_row_resolves_cert_rows():
     reg = {"entries": [{"id": "a", "certificate": {}}], "rejected": [{"id": "a_cert", "certificate": {"moves": [1]}}, {"id": "b", "certificate": {"moves": [2]}}]}
     assert R.cert_id("a") == "a_cert" and R.base_id("a_cert") == "a" and R.base_id("a") == "a"
     assert R.cert_row("a", reg)["id"] == "a_cert" and R.cert_row("b", reg)["id"] == "b" and R.cert_row("zz", reg) is None
+
+
+def test_run_eval_connects_route_to_value_fn(monkeypatch):
+    """EvalSettings.route / route_entry が harness の value_fn になる（デッキ全体評価にも経路がつながる）。"""
+    from dmsim.eval import api as A
+    from dmsim.eval import harness as H
+    from dmsim.search.api import route_goal as RG
+    seen = {}
+    monkeypatch.setattr(H, "run_eval", lambda rules, cfg: seen.setdefault("cfg", cfg) and {"cells": {}})
+    monkeypatch.setattr(RG, "load", lambda n: [n])
+    monkeypatch.setattr(RG, "make_value_fn", lambda stages, **kw: ("vf", tuple(stages), kw["mult"]))
+    cand = A.Candidate(name="d", deck=["a"] * 40)
+    A.run_eval(None, cand, A.EvalSettings(opp_deck=("b",) * 40, route_entry="saga", route_factory=lambda r, e, d: "made"), 1)
+    assert seen["cfg"].value_fn == ("vf", ("made",), 5.0)

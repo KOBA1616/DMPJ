@@ -22,3 +22,8 @@
 2. 経路の鍵のデッキ hash →（別スレッドで対応中）。
 3. 測定条件のばらつき（basis の後付け記録 #715）→ 測定設定を1つの dataclass にして measure_* が受け、結果に必ず記録。
 4. run_eval/play_api のデッキ全体評価に経路をつなぐ → run_eval に route_factory/route を通す。
+
+## 進捗
+- #721: 工場の引数注入。
+- 次PR: 証明書の行の引き方を registry.cert_row/cert_id に一本化。EvalSettings.route/route_entry/route_factory で run_eval に経路を接続（progress 指定時のみ効く）。
+- 未了: 測定条件の1設定化、play_api 側の接続、入口 saga/saga_cert/saga_user_v1_cert の名前の統合（登録簿の cert_of フィールド）。
