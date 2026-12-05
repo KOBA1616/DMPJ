@@ -196,6 +196,28 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     cur.answer(order)
                     out["approx"] = out.get("approx", 0) + 1
                     continue
+                if d["kind"] == "main" and out.get("catchup", 0) < 4:
+                    # メインの手: 台本の先の手（攻撃など）に要る札が手札にあるのに台本がそこへ進めない時、その札を出して追いつく（引き順で出す順が変わる局）
+                    up = {tok for t in range(len(scripts)) for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t]))) for w in scripts[t][q][1] for tok in w.split(":")[1:] if tok in core}
+                    alt = next((x for x, k in enumerate(have) if k.split(":")[0] in ("play", "hyper") and k.split(":")[1] in up), None)
+                    if alt is not None:
+                        cur.answer([alt])
+                        out["catchup"] = out.get("catchup", 0) + 1
+                        out["approx"] = out.get("approx", 0) + 1
+                        continue
+                if d["kind"] == "choose_replacement":
+                    # 置換の選び: 台本に無い時は最初の置換を使う（decline は最後）。近似
+                    cur.answer([next((x for x, k in enumerate(have) if k != "decline"), 0)])
+                    out["approx"] = out.get("approx", 0) + 1
+                    continue
+                if d["kind"] == "order_pending":
+                    # 誘発の処理順: 台本と違う誘発の並びなら、中核の札の誘発を先にして並べる（近似）
+                    cur.answer([next((x for x, k in enumerate(have) if _core_key([k], core)), 0)])
+                    out["approx"] = out.get("approx", 0) + 1
+                    continue
+                if d["kind"] == "choose_shields":
+                    cur.answer(list(range(d["min"])))   # 割るシールドの選び（どれでも同じ。山札を見ない先頭から）
+                    continue
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
@@ -216,6 +238,15 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     raise IllegalAnswer("duplicate count")
                 cur.answer(ans)
             except IllegalAnswer:   # 同じ key の選択肢の数が足りない（重複札の選び方）。取れない手として分岐の外れに数える
+                if kind == "choose_cards" and out.get("approx", 0) < 40:   # 札選びだけは枚数を合わせた近似で続ける
+                    n = max(d["min"], min(d["max"], len(want) or d["min"]))
+                    try:
+                        cur.answer(([x for x, k in enumerate(have) if k in want] + [x for x, k in enumerate(have) if k not in want])[:n])
+                        out["approx"] = out.get("approx", 0) + 1
+                        ptr[t0] = j0 + 1
+                        continue
+                    except IllegalAnswer:
+                        pass
                 out.update(cause="win_step", miss={"phase": "win", "step": j0, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
                 break
             if j0 > ptr[t0]:
