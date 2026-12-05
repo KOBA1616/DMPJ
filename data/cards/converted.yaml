@@ -497178,3 +497178,65 @@ cards:
     review: pending
     aliases:
     - dm15-002
+- id: dm24ex3-001
+  name: 逆転の使徒エストール
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  power: 5500
+  races:
+  - イニシエート
+  mana: 1
+  text: 'S・トリガー
+
+    このクリーチャーが出た時、自分よりシールドの数が多い相手プレイヤー１人につき、自分の山札の上から１枚目をシールド化する。
+
+    自分のシールドがブレイクされる時、かわりに自分のクリーチャーを１体タップしてもよい。'
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: shield
+            owner: opp
+        - '>'
+        - count:
+            zone: shield
+            owner: you
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: shield
+        reason: charge
+  - kind: replace
+    when:
+      event: break
+      player: you
+    optional: true
+    instead:
+    - op: tap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dm24ex3-001
+    review: pending
+    aliases:
+    - dm24rp3-013

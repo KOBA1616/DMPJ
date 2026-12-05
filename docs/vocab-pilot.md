@@ -14774,3 +14774,27 @@ T1696 アクア・パトロール型。実挙動: (1) 自分を選ぶと自分�
 ### 再変換ラウンド748（第714弾）: dmx22b-053 アクア・パトロール 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
 
 新規登録1件: dmx22b-053 アクア・パトロール（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm15-002（submit が自動追加。同名・同文明・同コスト・同パワー・同種族を by_product で確認済み、文言は異体だが機構は同一のため source.aliases に格納）。提出形は tests/test_vocab_pilot714_cards.py の FORM_001（T1696 と同一の CIP 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round748.yaml に保存。reopen〔shield_refresh〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。第713弾と異なり split 生成の重複は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,773 → 10,774**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,522 → 1,521**（除去された行は対象1件のみ）。**shield_refresh は完全解消**。センサス（rejects 1,521件）: pure 1,375件 / multi 128件 / 空 gaps 18件。テスト: 第714弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット715 / ラウンド749 / プロト T1697。次の PR 閾値（converted 10,813件）まで残り39件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第715弾: per_player_shield_comparison（このクリーチャーが出た時、自分よりシールドの数が多い相手プレイヤー１人につき、自分の山札の上から１枚目をシールド化する。自分のシールドがブレイクされる時、かわりに自分のクリーチャーを１体タップしてもよい、pure 1件）
+
+対象: dm24ex3-001 逆転の使徒エストール（光 / コスト10、パワー5500、イニシエート、S・トリガー）。text は公式行に一致。alias dm24rp3-013 あり（同名・同文明・同コスト・同パワー・同種族・同一 text）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 「自分よりシールドの数が多い相手プレイヤー１人につき」は op: if＋cmp のシールド枚数比較（{count: {zone: shield, owner: opp}} > {count: {zone: shield, owner: you}}）。2人対戦では相手は1人だけなので「１人につき」は0回か1回。条件が真なら山札の上から1枚をシールド化する（move {select: {zone: deck, owner: you, from_top: 1}, to: shield, reason: charge}）。
+- 「自分のシールドがブレイクされる時、かわりに自分のクリーチャーを１体タップしてもよい」は kind: replace＋when {event: break, player: you}＋optional: true（第701弾の確立形。subject フィルタ無しなので自分のシールドのブレイク全般に諮問される）。instead は tap op（select {zone: bz, owner: you, filter: {types: [creature]}, count: 1}。候補が複数なら choose_cards で諮問される）。
+
+T1697 逆転の使徒エストール型。実挙動: (1) CIP で相手のシールド5枚＞自分のシールド4枚なら山札の上から1枚をシールド化する（シールド5枚・山札19枚）。同数ならシールド化しない。(2) ブレイク置換で自分のクリーチャー（T004）をタップすると、選ばれたシールドは残る（シールド5枚のまま）。置換しないと選ばれたシールドが手札へ行く（シールド4枚）。
+
+テスト: tests/test_vocab_pilot715.py 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3：CIP シールド化あり／なし、ブレイク置換する／しない）。
+
+教訓（第715弾で追加）:
+- s_trigger のキーワード展開は static を先頭に1件追加する（parse 後の abilities 添字は展開後の番号。第690弾・第658弾と同一）。
+- シールド化されるのは山札の上（フィラー）なので、シールドの構成照合は元のシールド＋フィラー1枚で取ること。
+- ブレイク置換の instead 内の tap は choose_cards 決定を出す（候補が複数ある場合）。instead 内の決定も通常のタスク機構で提示される。
+- ブレイクの観測では自分のブロッカー（T004）によるブロック決定が出るため、ドライバは block 決定に no_block で答えること。答え忘れるとブロックが成立してブレイク自体が起きない。
+- タップ状態の照合はターン開始のアンタップで消える前に行うこと。ブレイク解決直後に攻撃決定が再提示される（攻撃決定は攻撃するたびに再提示される）ため、攻撃者を2体置いて2体目の攻撃決定で止めるとターン2のまま照合できる（第744弾の留保と同一の対処）。
+- bz は共有ゾーンのため、自分のクリーチャーだけのタップ照合は e.bz_tops(0) で取ること（e.zlist("bz", 0) は相手の攻撃者も含む。第744弾と同一）。
+
+### 再変換ラウンド749（第715弾）: dm24ex3-001 逆転の使徒エストール 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dm24ex3-001 逆転の使徒エストール（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm24rp3-013（submit が自動追加。同名・同文明・同コスト・同パワー・同種族・同一 text を by_product で確認済みのため source.aliases に格納）。提出形は tests/test_vocab_pilot715_cards.py の FORM_001（T1697 と同一の CIP 誘発1件＋ブレイク置換1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round749.yaml に保存。reopen〔per_player_shield_comparison〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力2件、重複なし。第713弾と異なり split 生成の重複は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,774 → 10,775**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,521 → 1,520**（除去された行は対象1件のみ）。**per_player_shield_comparison は完全解消**。センサス（rejects 1,520件）: pure 1,374件 / multi 128件 / 空 gaps 18件。テスト: 第715弾本体 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット716 / ラウンド750 / プロト T1698。次の PR 閾値（converted 10,813件）まで残り38件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

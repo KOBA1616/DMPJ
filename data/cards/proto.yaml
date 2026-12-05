@@ -57767,3 +57767,56 @@ cards:
     official: pilot714
     review: synthetic
     notes: '第714弾の検証用プロト（dmx22b-053型）。'
+- id: T1697
+  name: 逆転の使徒エストール型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  power: 5500
+  races:
+  - イニシエート
+  mana: 1
+  text: "S・トリガー\nこのクリーチャーが出た時、自分よりシールドの数が多い相手プレイヤー１人につき、自分の山札の上から１枚目をシールド化する。\n自分のシールドがブレイクされる時、かわりに自分のクリーチャーを１体タップしてもよい。"
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: shield
+            owner: opp
+        - ">"
+        - count:
+            zone: shield
+            owner: you
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: shield
+        reason: charge
+  - kind: replace
+    when:
+      event: break
+      player: you
+    optional: true
+    instead:
+    - op: tap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
