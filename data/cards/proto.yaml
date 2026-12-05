@@ -54757,3 +54757,36 @@ cards:
   source:
     official: pilot666
     review: synthetic
+
+- id: T1597
+  name: 白騎士の精霊アルドラ型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 12
+  power: 15500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - blocker
+  - triple_breaker
+  text: ブロッカーこのターン、自分の「ブロッカー」を持つクリーチャーをバトルゾーンに出した後でしか、このクリーチャーは相手プレイヤーを攻撃できない。T・ブレイカー
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - entered:
+          owner: you
+          filter:
+            keyword: blocker
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: pilot667
+    review: synthetic

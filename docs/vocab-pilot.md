@@ -13840,3 +13840,17 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 - 候補が1枚だけの選択は決定が出ず自動適用される（第658弾の教訓の再確認）。候補集合を観測したい場合は B・A・D を2枚入れておくこと（今回は dm24bd1-013／dmex04-043）。
 - 候補が0枚の select は決定を出さず空で返るため、may に「はい」と答えても B・A・D が無ければ何も起きない（遅延誘発だけが空の束縛で登録され、ターンの終わりの破壊も空振りする）。
 - setup でバトルゾーンに置いたクリーチャーの出た時誘発は発火する。実カードテストでは出た時の may に「いいえ」と答えてから攻撃すること（攻撃前後で may の意味が変わるため、ドライバは攻撃済みフラグで振り分ける）。
+
+### 再変換ラウンド701（第667弾）: attack_condition 1件 — 結果（新規登録1件＋alias畳み込み3件）
+
+新規登録1件: dmx19-s04 白騎士の精霊アルドラ（alias 畳み込み3件: dm32-s02 / dmc64-005 / dmc68-s02。by_product で3件とも同名を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot667_cards.py の FORM_041（T1597 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round701.yaml に保存し、reopen〔attack_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,725 → 10,726**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,571 → 1,570**（除去された行は対象1件のみ）。**attack_condition は完全解消**。センサス（rejects 1,570件）: pure 1,424件 / multi 128件 / 空 gaps 18件。次の番号: パイロット668 / ラウンド702 / プロト T1598。次の PR 閾値（converted 10,763件）まで残り37件。
+
+#### attack_condition の形（第667弾。新語彙なし・既存語彙の組み合わせ）
+
+「このターン、自分の『ブロッカー』を持つクリーチャーをバトルゾーンに出した後でしか、相手プレイヤーを攻撃できない」は static deny attack_player + `if {cmp: [entered {owner: you, filter: {keyword: blocker}}, ==, 0]}` で表す（entered はこのターンに出したクリーチャーの履歴で、filter は問い合わせ時点の特性で絞る。第515弾の特性フィルタつき entered の先例）。Rust への影響なし: entered は `_simple_expr`（int か {count} のみ）ではないため `_simple_cond` が偽になり、`_self_mods` は None を返して `_is_plain` は偽＝Python フォールバックになる（deny_if への載せ替えは不要。Rust の eval_num は entered を持たないので、もし plain になれば deny が Rust では不発する parity の罠になるところだった）。`other: true` は付けない——原文は自分自身も含む「自分のブロッカーを持つクリーチャー」であり、仮に自分自身が出たターンでも召喚酔いで攻撃できないため観測上の違いは無い。
+
+#### 教訓
+
+- 手札が空だと自分のターン1の charge 決定は pass だけになり決定自体が省略され、main も省略される。攻撃対象が無ければ攻撃フェイズも飛ばされるため、攻撃決定を観測したいテストでは相手のクリーチャーを setup 直後に直接タップしておくこと（自分のターン開始のアンタップは自分のクリーチャーだけなので、相手のタップはターン1の間残る）。tap_late は自分の決定が現れる前提のため、決定が現れない局面では使えない。
+- `dmsim.cards.schema` に `validate` は無い。JSON スキーマのテストは jsonschema で `data/schema/card.schema.json` を直接読む形（第666弾の test_pilot666_form_matches_json_schema と同じ）。
+- ブロッカーの踏み台には CIP が発火しない札を選ぶこと（今回は dm24rp2-053 星姫械 シリエスター。CIP は超化獣が出た時だけ。dm24ex4-062 は CIP の山札確認、dm24ex4-084 は CIP の条件つきマナ置きがあり不向き）。

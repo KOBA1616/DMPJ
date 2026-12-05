@@ -494418,3 +494418,39 @@ cards:
   source:
     official: dm22ex1-031
     review: pending
+- id: dmx19-s04
+  name: 白騎士の精霊アルドラ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 12
+  power: 15500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - blocker
+  - triple_breaker
+  text: ブロッカーこのターン、自分の「ブロッカー」を持つクリーチャーをバトルゾーンに出した後でしか、このクリーチャーは相手プレイヤーを攻撃できない。T・ブレイカー
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - entered:
+          owner: you
+          filter:
+            keyword: blocker
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: dmx19-s04
+    review: pending
+    aliases:
+    - dm32-s02
+    - dmc64-005
+    - dmc68-s02
