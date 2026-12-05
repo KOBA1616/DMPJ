@@ -1,0 +1,6 @@
+name: auto_auto_saga_user_v1_cert_3d55683e
+generated: backplan.Plan.to_route
+stages:
+- name: 入口
+  weight: 300.0
+  entry: auto/saga_user_v1_cert
