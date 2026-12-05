@@ -13904,3 +13904,23 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 ### 再変換ラウンド704（第670弾）: does_not_untap 1件 — 結果（新規登録1件）
 
 新規登録1件: dm25ex2-031 神化計画完遂（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot670_cards.py の FORM_031（T1600 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round704.yaml に保存し、reopen〔does_not_untap〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力3件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,728 → 10,729**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,568 → 1,567**（除去された行は対象1件のみ）。**does_not_untap は完全解消**（第316・318弾の却下を覆し、自己形 dm22rp1-011 の登録済みを踏まえて他形の残り1件を解消）。センサス（rejects 1,567件）: pure 1,421件 / multi 128件 / 空 gaps 18件。テスト: 第670弾本体 6 passed（parse 1＋スキーマ1＋invalid 1＋実挙動3）、cards 側 4 passed（parse 1＋実挙動3）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット671 / ラウンド705 / プロト T1603。次の PR 閾値（converted 10,763件）まで残り34件。
+
+### 語彙パイロット第671弾: bads（B・A・D・S 2＋ビートジョッキーを出してバトルさせる呪文、pure 1件）
+
+対象: dm26ex2-mc021《“必駆”蛮触礼亞》（火・コスト5・呪文）。rejects 行は pure 1件（gaps: [bads]）。by_product（26ex2.jsonl）で公式値を確認（火・コスト5・マナ1・呪文、text は公式全文）。converted・rejects・real*・proto のいずれにも未登録で、canon_id(dm26ex2-mc021) = dm26ex2-mc021。同名の別刷りは partial の source.aliases にある 6件（dmbd19-008 / dmex02-061 / dmex17-065 / dmrp03-024 / promoy17-086 / promoy18-055。by_product で全件同名を確認済み、converted・real*・proto のいずれにも未登録）。
+- B・A・D・S 2 は static {zone: hand, affects: self, mod: {opt_reduce: {amount: 2, do: {select: {zone: hand, owner: you}, min: 1, max: 1, move_to: graveyard}}}}（dm22sd1-003 のアビスラッシュ形。`then: discard` は存在しない——opt_reduce.then の列挙は destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy のみで、手札を捨てる支払い行動は do（燃料）で表す。呪文自身の opt_reduce は dm23ex3-t08 が先例）。新規の keyword パターンは要らない（B・A・D・S は text の1行として残し、能力は明示形で書く。`bad` パターンの正規表現 `B・A・D(\d)` は「B・A・D・S」には一致しない）。
+- 「ビートジョッキー・クリーチャーを１体、自分の手札から出してもよい」は op: may ＋ op: play_free（dm22rp1-028 の「手札から出してもよい」形。dmex14-055 も play_free）。出したカードは play_free の as: bj で束縛する（注: 対象は「ビートジョッキー・クリーチャー」であって「B・A・D を持つビートジョッキー」ではない。dm22ex1-031 のバトル勝利時誘発は後者で pattern: bad フィルタ付きだが、本カードの呪文文にはその限定が無いため race_has のみ）。
+- 「その２体をバトルさせる」は op: force_battle a: {ref: bj} b: {相手のクリーチャー}（dmrp14-021 / dmrp15-004 の may＋force_battle 形）。
+- 「そのターンの終わりに、そのビートジョッキーを破壊する」は delayed_trigger {event: turn_end} ＋ op: destroy select: {ref: bj}（dm22ex1-031 の「B・A・D を持つビートジョッキーを出してターンの終わりに破壊する」形と同一。may の body 内に play_free・force_battle・delayed_trigger を並べるため、出さなかった場合はバトルも破壊も起きない）。
+- T1603 必駆蛮触礼亞型、踏み台は T1604（火・コスト3・パワー3000・ビートジョッキー）、T001（非ビートジョッキー・捨て札役）。実挙動: (1) 軽減試験 — 手札 [T1603, T001, T1604]・火マナ3枚で reduce を選ぶと T001 を捨てて3マナで唱えられ、T1604 を出して相手の T001 とバトルさせ（T1604 が勝ち、相手の T001 は墓地へ）、ターンの終わりに T1604 が破壊される。相手ターン2開始の charge 決定時点で自分の墓地は [T001, T1603, T1604]、相手の墓地は [T001]、マナのタップは3枚。(2) 通常試験 — 手札 [T1603, T1604]・火マナ5枚で normal を選ぶと5マナで唱え、同じくバトル＋ターン終わりの破壊。マナのタップは5枚。(3) 無し試験 — 手札 [T1603] のみで may に no を答えると何も起きず、相手の T001 は場に残る。
+テスト: tests/test_vocab_pilot671.py 6 passed（parse 1＋スキーマ1＋invalid 1＋実挙動3〔軽減・通常・無し〕）。
+
+#### 教訓
+
+- opt_reduce.then に discard は無い。手札を捨てる支払い行動は do（燃料）の move_to: graveyard で表す（dm22sd1-003 の先例）。invalid テストの題材には `then: "discard"` が使える。
+- 唱える時の軽減選択（choose_cards ["reduce", "normal"]）と捨てる札の選択（choose_cards、手札のカード key）は同じ kind で来る。keys で区別すること（["reduce", "normal"] ちょうどかどうか）。
+- may の body 内に play_free・force_battle・delayed_trigger を並べる形は、出したカードの束縛（as:）と遅延破壊がそのまま動く（第666弾で検証済み）。「出したら」の条件分岐に op: if {exists: {ref: ...}} は要らない。
+
+### 再変換ラウンド705（第671弾）: bads 1件 — 結果（新規登録1件＋alias畳み込み6件）
+
+新規登録1件: dm26ex2-mc021 “必駆”蛮触礼亞（alias 畳み込み6件: dmbd19-008 / dmex02-061 / dmex17-065 / dmrp03-024 / promoy17-086 / promoy18-055。by_product で全件同名を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot671_cards.py の FORM_021（T1603 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round705.yaml に保存し、reopen〔bads〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件・呪文効果1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,729 → 10,730**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,567 → 1,566**（除去された行は対象1件のみ）。**bads は完全解消**。センサス（rejects 1,566件）: pure 1,420件 / multi 128件 / 空 gaps 18件。テスト: 第671弾本体 6 passed（parse 1＋スキーマ1＋invalid 1＋実挙動3）、cards 側 4 passed（parse 1＋実挙動3）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット672 / ラウンド706 / プロト T1605。次の PR 閾値（converted 10,763件）まで残り33件。

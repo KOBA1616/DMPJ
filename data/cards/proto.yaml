@@ -55044,3 +55044,74 @@ cards:
   source:
     official: pilot670
     review: synthetic
+- id: T1603
+  name: 必駆蛮触礼亞型
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: "B・A・D・S 2（この呪文を唱えるコストを２少なくしてもよい。そうしたら、自分の手札を１枚捨てる）\nビートジョッキー・クリーチャーを１体、自分の手札から出してもよい。そうしたら、相手のクリーチャーを１体選ぶ。その２体をバトルさせる。そのターンの終わりに、そのビートジョッキーを破壊する。"
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        do:
+          select:
+            zone: hand
+            owner: you
+          min: 1
+          max: 1
+          move_to: graveyard
+  spell:
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ビートジョッキー
+        count: 1
+      as: bj
+    - op: force_battle
+      a:
+        ref: bj
+      b:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: destroy
+        select:
+          ref: bj
+  source:
+    official: pilot671
+    review: synthetic
+- id: T1604
+  name: 試験用ビートジョッキー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: ''
+  source:
+    official: pilot671
+    review: synthetic
