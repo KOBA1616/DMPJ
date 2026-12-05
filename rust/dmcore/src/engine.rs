@@ -622,6 +622,13 @@ impl Engine {
                 Ok(self.s.active == p)
             }
             "extra_turn" => Ok(self.s.extra_turn == v.as_bool().unwrap_or(false)),   // 第263弾
+            "tapped" => {   // 第687弾: このカード自身がタップしているか
+                let me = env["self"].clone();
+                if !self.alive(&me) {
+                    return Ok(false);
+                }
+                Ok(self.s.cards[me[0].as_i64().unwrap() as usize].tapped == v.as_bool().unwrap_or(false))
+            }
             _ => uns(format!("cond {}", k)),
         }
     }
@@ -802,6 +809,7 @@ impl Engine {
                 "keyword" => d.keywords.iter().any(|x| Some(x.as_str()) == v.as_str()),
                 "cost_le" => d.cost <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_ge" => d.cost >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
+                "cost_odd" => (d.cost % 2 == 1) == v.as_bool().unwrap_or(false),   // 第692弾: コストが奇数か
                 "power_le" => self.filter_power(cid) <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "power_ge" => self.filter_power(cid) >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "tapped" => c.tapped == v.as_bool().unwrap_or(false),
@@ -815,6 +823,7 @@ impl Engine {
                 // pattern（第528弾）: keyword_patterns の展開形を定義に持つか（Python 版 _pattern_of と同判定）
                 "pattern" => match v.as_str() {
                     Some("joe") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("deck_bottom_draw")),
+                    Some("bad") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("destroy")),
                     Some("mach_fighter") => d.abil.iter().any(|ab| {
                         ab.get("kind").and_then(|x| x.as_str()) == Some("trigger")
                             && ab.get("when").map(|w| w.get("event").and_then(|x| x.as_str()) == Some("move")
@@ -829,7 +838,7 @@ impl Engine {
                                     })).unwrap_or(false)
                             })).unwrap_or(false)
                     }),
-                    _ => return uns("pattern value"),
+                    _ => return uns::<bool>("pattern value".to_string()),
                 },
                 "any_of" => {
                     let mut hit = false;
@@ -1853,13 +1862,14 @@ impl Engine {
                     "opp" => 1 - you,
                     _ => return uns("shuffle player"),
                 };
+                let zone = op.get("zone").and_then(|v| v.as_str()).unwrap_or("deck");
                 let n = self.s.pub_len();
                 let turn = self.s.turn;
-                self.s.r#pub.push(json!({"n": n, "turn": turn, "kind": "shuffle", "viewers": [0, 1], "player": p, "zone": "deck"}));
-                let len = self.s.zones["deck"][p as usize].len();
+                self.s.r#pub.push(json!({"n": n, "turn": turn, "kind": "shuffle", "viewers": [0, 1], "player": p, "zone": zone}));
+                let len = self.s.zones[zone][p as usize].len();
                 for i in (1..len).rev() {
                     let j = self.s.rng_below((i + 1) as u64) as usize;
-                    self.s.zones.get_mut("deck").unwrap()[p as usize].swap(i, j);
+                    self.s.zones.get_mut(zone).unwrap()[p as usize].swap(i, j);
                 }
             }
             other => return uns(format!("op {}", other)),
@@ -2163,6 +2173,41 @@ impl Engine {
                 return false;
             }
         }
+        if let Some(tw) = w.get("top") {
+            // 進化で重ねられたカード（evolve_base レコードの top）。top: self なら「このクリーチャーが上に置かれた時」（第658弾。Python 版 _match_when と対）
+            let t = match rec.get("top") {
+                Some(t) => t,
+                None => return false,
+            };
+            if tw.as_str() == Some("self") {
+                if t[0].as_i64() != Some(src) {
+                    return false;
+                }
+            } else if tw.is_object() {
+                let tc = match t[0].as_i64() {
+                    Some(c) => c,
+                    None => return false,
+                };
+                if let Some(ow) = tw.get("owner").and_then(|v| v.as_str()) {
+                    let want = if ow == "you" { ctrl } else { 1 - ctrl };
+                    if self.s.cards[tc as usize].controller != want {
+                        return false;
+                    }
+                }
+                if let Some(f) = tw.get("filter") {
+                    if !self.filter_ok(tc, f).unwrap_or(false) {
+                        return false;
+                    }
+                }
+            }
+        }
+        if let Some(we) = w.get("was_evolution").and_then(|v| v.as_bool()) {
+            // 移動直前に進化クリーチャーだったか（第695弾。Python 版 _match_when と対）: was_under の有無で判定
+            let has = rec.get("was_under").map_or(false, |u| u.as_array().map_or(false, |a| !a.is_empty()));
+            if has != we {
+                return false;
+            }
+        }
         true
     }
 
@@ -2351,7 +2396,14 @@ impl Engine {
 
     fn battle_indestructible(&self, cid: i64, opp: i64) -> bool {
         let d = self.def(cid);
-        d.battle_ind || d.battle_ind_filters.iter().any(|f| self.opp_ok(f, Some(opp)))
+        d.battle_ind
+            || d.battle_ind_filters.iter().any(|f| self.opp_ok(f, Some(opp)))
+            || (d.battle_ind_blocking
+                && self.s.tasks.iter().any(|t| {
+                    t["t"] == json!("attack")
+                        && t.get("blocked").map_or(false, |b| b == &json!(true))
+                        && t["target"] == self.refv(cid)
+                }))
     }
 
     fn chars_json(&self, cid: i64) -> Value {
@@ -2384,7 +2436,7 @@ impl Engine {
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
-            "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
+            "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "s_back": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
     }
@@ -2472,7 +2524,22 @@ impl Engine {
             let shields = self.zl("shield", victim).clone();
             let n = (self.s.tasks.last().unwrap()["count"].as_i64().unwrap() as usize).min(shields.len());
             let opts: Vec<Value> = shields.iter().map(|&c| json!({"cid": c, "key": "shield", "name": "?"})).collect();
-            let ans = match self.ask(by, "choose_shields", opts, n, n) {
+            // 第663弾: ブレイクされるシールドの選択者（キュロロ型）。被害者のバトルゾーンに
+            // break_chooser: victim の常在型があれば被害者が選ぶ
+            let mut chooser = by;
+            for &src in &self.bz_tops(Some(victim)) {
+                let defn = self.s.cards[src as usize].defn.clone();
+                if let Some(d) = self.rules.cards.get(&defn) {
+                    if d.abil.iter().any(|ab| {
+                        ab.get("kind").and_then(|k| k.as_str()) == Some("static")
+                            && ab.get("mod").and_then(|m| m.get("break_chooser")).and_then(|v| v.as_str()) == Some("victim")
+                    }) {
+                        chooser = victim;
+                        break;
+                    }
+                }
+            }
+            let ans = match self.ask(chooser, "choose_shields", opts, n, n) {
                 Ask::Decision(d) => return Ok(Some(d)),
                 Ask::Answer(x) => x,
             };
@@ -3270,8 +3337,11 @@ impl Engine {
                     self.push_list(format!("entered:{}", after), cid);
                     if self.def(cid).races.iter().any(|r| r.contains("コマンド")) {
                         // コマンドが出た時、同じ文明の自身のカードから封印を1つ墓地に置く
-                        let civs = self.def(cid).civs.clone();
-                        self.s.tasks.push(json!({"t": "seal_release", "player": after, "civs": civs}));
+                        // （第673弾: seal_release 許可で禁断の封印外し禁止を表す。禁断が出ている間はタスクを積まない）
+                        if self.permits(cid, "seal_release") {
+                            let civs = self.def(cid).civs.clone();
+                            self.s.tasks.push(json!({"t": "seal_release", "player": after, "civs": civs}));
+                        }
                     }
                 }
                 if reason == "summon" {
@@ -3376,6 +3446,10 @@ impl Engine {
         for t_ in self.s.tasks.iter_mut() {   // 攻撃中のクリーチャーが進化しても攻撃は続く（801.2a）
             if t_["t"] == json!("attack") && t_["attacker"] == old {
                 t_["attacker"] = new.clone();
+            }
+            // 第656弾（Python と同じ）: 防御側（攻撃先）が進化しても攻撃は続く
+            if t_["t"] == json!("attack") && t_["target"] == old {
+                t_["target"] = new.clone();
             }
         }
     }

@@ -44,7 +44,7 @@ _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", 
 
 _FILTER_LISTS = ("types", "not_types", "civs", "not_civs", "races")
 _FILTER_INTS = ("cost_le", "cost_ge", "power_le", "power_ge")
-_FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution")
+_FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution", "cost_odd")
 
 
 def _simple_filter(f) -> bool:
@@ -148,6 +148,8 @@ def _simple_cond(c) -> bool:
         return isinstance(v, list) and all(_simple_cond(x) for x in v)
     if k == "is_turn":
         return v in ("you", "opp")
+    if k == "tapped":
+        return isinstance(v, bool)
     return False
 
 
@@ -302,7 +304,9 @@ def _self_mods(d):
             elif k == "battle_power" and _ok_battle_power(v):
                 pass
             elif k == "battle_indestructible" and (v is True or (isinstance(v, dict) and set(v) == {"opponent_filter"}
-                                                                 and _simple_filter(v["opponent_filter"]))):
+                                                                 and _simple_filter(v["opponent_filter"]))
+                                                                 or (isinstance(v, dict) and set(v) == {"when"}
+                                                                 and v["when"] == "blocking")):
                 pass
             elif k in _FLAG_MODS and v is True:
                 pass   # 攻撃側の特性（可能ならブロックされる／クリーチャー攻撃時ブロックされない）。_self_flags が Rust へ渡す
@@ -331,7 +335,7 @@ def _ok_battle_power(v) -> bool:
 
 def _self_battle(d) -> dict:
     """_self_mods が許した、自身のバトル中の修整（power_when / battle_power / battle_indestructible）を Rust へ渡す形にする。"""
-    out = {"power_when": [], "battle_power": [], "battle_ind": False, "battle_ind_filters": []}
+    out = {"power_when": [], "battle_power": [], "battle_ind": False, "battle_ind_blocking": False, "battle_ind_filters": []}
     for ab in d.abilities:
         if ab["kind"] != "static" or ab.get("affects") != "self" or "if" in ab:
             continue
@@ -344,7 +348,10 @@ def _self_battle(d) -> dict:
         if bi is True:
             out["battle_ind"] = True
         elif isinstance(bi, dict):
-            out["battle_ind_filters"].append(bi["opponent_filter"])
+            if bi.get("when") == "blocking":
+                out["battle_ind_blocking"] = True
+            else:
+                out["battle_ind_filters"].append(bi["opponent_filter"])
     return out
 
 

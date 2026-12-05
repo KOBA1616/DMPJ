@@ -16,7 +16,7 @@ _GRANT = re.compile(r"[「『]([^」』]{2,12})[」』]を(?:与える|得る)")
 
 
 _FIXTURE = re.compile(r"T\d+")
-_STRUCT_FIELDS = ("free_if", "alt_cost", "mugen_climb", "vividraw", "fushigi", "galaxy_shield", "bazurenda", "tap_entry", "o_drive", "s_back",
+_STRUCT_FIELDS = ("free_if", "cast_if", "alt_cost", "mugen_climb", "vividraw", "fushigi", "galaxy_shield", "bazurenda", "tap_entry", "o_drive", "s_back",
                   "evolve_from", "evolve_any", "cost_reduce_per_evo", "neo", "grave_evo", "star", "s_max", "hyper", "crystal_soul", "tap_reduce", "mana_bakutan",
                   "recycle", "deck_evolution", "ace", "link_to", "declare", "evolve_zone", "evolve_count", "mana_boost",
                   "evolve_civs", "evolve_zones", "soul_shift", "grave_cast", "mana_cast", "mana_cast_bottom", "rinne", "resolve_face_down",

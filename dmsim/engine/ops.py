@@ -532,15 +532,16 @@ def op_mark(eng, t, op, env):
     store[key] = store.get(key, 0) + 1
 
 
-@op("shuffle", player="player?", player_from="str?")
+@op("shuffle", player="player?", player_from="str?", zone="zone?")
 def op_shuffle(eng, t, op, env):
-    """player_from: その変数の最初のカードの持ち主の山札をシャッフルする（「その持ち主は山札をシャッフルする」）。"""
+    """player_from: その変数の最初のカードの持ち主の山札をシャッフルする（「その持ち主は山札をシャッフルする」）。
+    zone: シャッフルするゾーン（省略時は deck。第662弾: 冥界の手のシールドシャッフル用）。"""
     if "player_from" in op:
         refs = env.get("vars", {}).get(op["player_from"], [])
         if refs:
-            eng._shuffle(eng.s.cards[refs[0][0]].controller)
+            eng._shuffle(eng.s.cards[refs[0][0]].controller, op.get("zone", "deck"))
         return
-    eng._shuffle(eng._rel(op.get("player", "you"), env))
+    eng._shuffle(eng._rel(op.get("player", "you"), env), op.get("zone", "deck"))
 
 
 @op("win", player="player?")
@@ -1032,8 +1033,8 @@ def op_yobinion(eng, t, op, env):
     return None
 
 
-@op("reveal_until", player="player?", player_from="str?", filter="filter", count="expr?",
-    limit="expr?", **{"as": "str", "rest_as": "str?"})
+@op("reveal_until", player="player?", player_from="str?", filter="filter?", count="expr?",
+    limit="expr?", same_name="expr?", same_cost="expr?", **{"as": "str", "rest_as": "str?"})
 def op_reveal_until(eng, t, op, env):
     """「〜が出るまで表向きにする」: 対象プレイヤー（player。既定 you。player_from があれば、その変数の
     最初のカードの持ち主 = 「その持ち主」）の山札を上から1枚ずつ公開し、filter に合うカードが
@@ -1044,7 +1045,15 @@ def op_reveal_until(eng, t, op, env):
     limit（第181弾）: 公開する合計枚数の上限。limit 枚公開した時点で、合うカードが
     count 枚に満たなくても止める。「山札の上から1枚目を表向きにし、それが多色なら手札に
     加える」（ロスト・プリズム）は limit: 1, count: 1, filter: {multicolor: true} で書く。
-    limit が 0 以下のときも何も公開しない。"""
+    limit が 0 以下のときも何も公開しない。
+    same_name（第686弾）: 「同じ名前のカードがN枚出るまで表向きにする」。
+    公開したカードのうち、N枚に達した名前のカード群を as に、それ以外の公開カードを
+    rest_as に束縛する。filter があれば、それに合うカードだけを数える。N枚に
+    達しなかった（山札切れ・limit 到達）場合は as は空で、公開したカードは
+    すべて rest_as に入る。count との併用はしない（same_name が優先される）。
+    same_cost（第700弾）: 「コストが同じカードがN枚出るまで表向きにする」。
+    same_name と同じ構造で、数えるキーが名前ではなくコスト。same_name との
+    併用はしない（same_name が優先される）。count との併用もしない。"""
     s = eng.s
     vars_ = env.setdefault("vars", {})
     rest_name = op.get("rest_as") or (op["as"] + "_rest")
@@ -1056,6 +1065,46 @@ def op_reveal_until(eng, t, op, env):
         p = s.cards[refs[0][0]].controller
     else:
         p = eng._rel(op.get("player", "you"), env)
+    same = eng.eval_expr(op["same_name"], env) if "same_name" in op else None
+    same_cost = eng.eval_expr(op["same_cost"], env) if "same_cost" in op else None
+    if same is not None or same_cost is not None:
+        if same is not None:
+            want_n, keyfn = same, lambda c: eng.fdef(c).name
+        else:
+            want_n, keyfn = same_cost, lambda c: eng.fdef(c).cost
+        if want_n <= 0:
+            vars_[op["as"]], vars_[rest_name] = [], []
+            return None
+        limit = eng.eval_expr(op["limit"], env) if "limit" in op else None
+        if limit is not None and limit <= 0:
+            vars_[op["as"]], vars_[rest_name] = [], []
+            return None
+        f = {k: (eng.eval_expr(v, env) if isinstance(v, dict) else v)
+             for k, v in (op.get("filter") or {}).items()}
+        shown, rest = [], []
+        counts = {}
+        stop_key = None
+        for c in list(s.zones["deck"][p]):
+            if limit is not None and len(shown) + len(rest) >= limit:
+                break
+            eng.note_public("reveal", c)
+            if not eng.filter_match(c, f, env=env):
+                rest.append(c)
+                continue
+            shown.append(c)
+            k = keyfn(c)
+            counts[k] = counts.get(k, 0) + 1
+            if counts[k] >= want_n:
+                stop_key = k
+                break
+        if stop_key is not None:
+            hit = [c for c in shown if keyfn(c) == stop_key]
+            rest = rest + [c for c in shown if keyfn(c) != stop_key]
+        else:
+            hit, rest = [], shown + rest
+        vars_[op["as"]] = [s.ref(c) for c in hit]
+        vars_[rest_name] = [s.ref(c) for c in rest]
+        return None
     want = eng.eval_expr(op["count"], env) if "count" in op else 1
     if want <= 0:
         vars_[op["as"]], vars_[rest_name] = [], []
@@ -1441,7 +1490,12 @@ def op_attach_seal(eng, t, op, env):
 def op_remove_seal(eng, t, op, env):
     """封印を外す: 選んだカードそれぞれから count 枚（既定1）までの封印を墓地に置く。
     移動イベントとして処理するので、「封印が離れた時」「封印がすべてなくなった時」が誘発する。
-    対象は封印されたカードなので、選択の間だけ無視を外す。"""
+    対象は封印されたカードなので、選択の間だけ無視を外す。
+    （第673弾: 発生源が seal_release を禁じられている（禁断が出ている間のクリーチャー）時は
+    選ぶ前に何もしない。呪文など対象外の発生源は許可が既定 true なので通る）"""
+    src = env.get("self")
+    if src and not eng.permits(src[0], "seal_release"):
+        return None
     eng._seal_ok = getattr(eng, "_seal_ok", 0) + 1
     try:
         cids, d = eng.select(t, op["select"], env)
@@ -1629,15 +1683,21 @@ def op_strigger(eng, t, op, env):
     return None
 
 
-@op("choose_race", **{"as": "str"})
+@op("choose_race", **{"as": "str", "exclude": "any?"})
 def op_choose_race(eng, t, op, env):
-    """「種族をひとつ選ぶ」: ゲームに出てくるカードの種族名（「/」で区切られた1種族ずつ）から1つ選び、変数に入れる。"""
-    names = sorted({r for d in {c.defn for c in eng.s.cards} for r in eng.rules.cards[d].races})
+    """「種族をひとつ選ぶ」: ゲームに出てくるカードの種族名（「/」で区切られた1種族ずつ）から1つ選び、変数に入れる。
+    exclude（第716弾: 「メカ・デル・ソル以外の種族」のように選べない種族名の列。文字列1つでも可）で指定した種族は選択肢から外す。
+    選んだ種族は GameState.declares にも入れ、後段は式 {declared: 名前} で読む（ペトローバ型: CIP で選んだ種族への常在型パンプは static の race_has {declared:} で読む）。"""
+    excl = op.get("exclude") or []
+    if isinstance(excl, str):
+        excl = [excl]
+    names = sorted({r for d in {c.defn for c in eng.s.cards} for r in eng.rules.cards[d].races} - set(excl))
     opts = [{"key": f"race:{r}", "name": r} for r in names]
     a, d = eng.ask(t, env["you"], "choose_race", opts, 1, 1)
     if d:
         return d
     env.setdefault("races", {})[op["as"]] = names[a[0]]
+    eng.s.declares[op["as"]] = names[a[0]]
     return None
 
 

@@ -33,7 +33,7 @@ REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "b
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
 VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
 DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end"}
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "gain", "require", "add_of", "add_races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back"}
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "gain", "require", "add_of", "add_races", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser"}
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -44,10 +44,10 @@ SELECTOR_KEYS = {"zone", "owner", "owner_of", "filter", "count", "up_to", "from_
                  "distinct_costs", "distinct_from", "distinct_names", "distinct_races", "exclude", "extremal",
                  "crossed_to", "host_of"}   # crossed_to: 「そのクリーチャーにクロスされているギア」。host_of: 「そのギアをクロスしているクリーチャー」（第170弾）。castle_of: 「その城が要塞化しているシールド」（第178弾）
 FILTER_KEYS = {"any_of", "types", "not_types", "civs", "civs_all", "not_civs", "races", "races_all", "race_has", "not_race_has", "name", "name_has", "not_name",
-               "cost_le", "cost_ge", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_from",
+               "cost_le", "cost_ge", "cost_odd", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_from",
                "spell_cost_le", "spell_cost_ge",   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
                "crossed", "crossed_ge", "crossed_le", "crossed_name", "evo_source_of", "evolves_from", "fortifying", "fortified", "exlife", "sforce", "pattern"}   # クロス状態（第170弾）: crossed はギアがクロスされているか、crossed_ge/le はその枚数、crossed_name はその名前のギアがクロスされているか。evo_source_of（第177弾）: そのクリーチャーの進化元になれるカード（値は "self" / 変数名）。evolves_from（第337弾）: その参照カードから進化できるカード（evo_source_of の鏡像。値は "self" / 変数名）。fortifying（第178弾）: シールドを要塞化している城。fortified（第178弾）: 要塞化されたシールド。exlife（第237弾）: EXライフで紐付いたシールドか。sforce（第509弾）: 「シールド・フォース」能力を持つカードか（定義で判定）。pattern（第528弾）: keyword_patterns の展開形の能力を持つカードか（定義で判定。値は PATTERN_FILTERS の名前）
-PATTERN_FILTERS = {"mach_fighter", "joe"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）
+PATTERN_FILTERS = {"mach_fighter", "joe", "bad"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）。bad: B・A・D（手札の opt_reduce で then: destroy。第666弾）
 FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs", "not_civs", "name", "crossed_ge", "crossed_le", "spell_cost_le", "spell_cost_ge"}   # 値に式を書ける（解決時に計算）。civs / not_civs / name は宣言プリミティブ（{declared:}）の受け口（バンドB U3／バンドC2 U97）
 # 履歴カウンタ（式 {turn_count: ...}）の kind 列挙（バンドC1 U19＋統一で追加した分）。
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
@@ -107,6 +107,7 @@ class Face:
     tap_reduce: int = 0                                   # ハイパーエナジー: コストが異なる自分のクリーチャー1体をタップするごとに減るコスト
     s_back: str | dict | None = None                      # S・バック: 文明名（文字列）か、捨てるカードの条件（filter。第52弾で種族・複合文明・ツインパクトに対応）
     free_if: dict | None = None                           # 条件を満たす間はコストを支払わずに召喚できる（G・ゼロ）
+    cast_if: dict | None = None                           # 条件を満たす間だけ唱えられる（第689弾: 憎悪と怒りの獄門）
     galaxy_shield: dict | None = None                     # ギャラクシールド: {cost, civs} 代替コストで表向きにシールド化する
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs} 支払い時に追加でこのコストを好きな回数払える
     tap_entry: bool = False                               # タップして出してもよい（第259弾）: 召喚時にタップ状態で出すか選べる
@@ -119,7 +120,7 @@ class Face:
     crystal_soul: int = 0                                 # 水晶ソウルN: 召喚／唱える時に裏向きマナの数字が N になる（0＝持たない）
     mana_boost: dict | None = None                        # マナブースト（第212弾）: このカードを出す支払いでのみ、条件に合うマナの数字を value にする {filter?, value, optional?}
     launcher: dict | None = None                          # ランチャーE（第233弾）: 唱える時に自分の条件クリーチャーを好きな数タップし、変数 launcher に渡す {filter}
-    evo_base_reduce: dict | None = None                   # 進化元依存の軽減（第234弾）: 選んだ進化元が filter に合えば amount 軽減 {filter, amount, min?}
+    evo_base_reduce: dict | None = None                   # 進化元依存の軽減（第234弾）: 選んだ進化元が filter に合えば amount 軽減 {filter, amount, min?}。第672弾: per: "base_cards" で進化元に含まれるカード1枚につき amount 軽減（選んだ進化元ごとに 1＋下の枚数を数える）
     evolve_total_cost_ge: int | None = None               # 超無限進化のコスト合計条件（第236弾）: 選んだ進化元の合計コストがこの値以上になるまで選ぶ
     resolve_to: str = "graveyard"                         # 呪文の解決後の置き場所（チャージャー等）
     resolve_face_down: bool = False                       # 解決後の置き場所に裏向きで置く（水晶チャージャー。第228弾）
@@ -187,6 +188,7 @@ class CardDef:
     tap_reduce: int = 0
     s_back: str | dict | None = None
     free_if: dict | None = None
+    cast_if: dict | None = None
     galaxy_shield: dict | None = None
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs}
     tap_entry: bool = False                               # タップして出してもよい（第259弾）
@@ -470,6 +472,8 @@ class Checker:
             raise DefError(f"{where}: unknown keyword '{f['keyword']}'")
         if "crossed" in f and not isinstance(f["crossed"], bool):
             raise DefError(f"{where}: crossed must be a bool")
+        if "cost_odd" in f and not isinstance(f["cost_odd"], bool):   # 第692弾: コストが奇数か
+            raise DefError(f"{where}: cost_odd must be a bool")
         if "sforce" in f and not isinstance(f["sforce"], bool):
             raise DefError(f"{where}: sforce must be a bool")
         if "pattern" in f and f["pattern"] not in PATTERN_FILTERS:
@@ -666,6 +670,10 @@ class Checker:
             if not isinstance(v, bool):
                 raise DefError(f"{where}: subject_tapped must be bool")
             return
+        if k == "tapped":   # このカード自身がタップしているか（第687弾。常在型の条件用）
+            if not isinstance(v, bool):
+                raise DefError(f"{where}: tapped must be bool")
+            return
         if k == "power_ge":
             if not isinstance(v, int) or isinstance(v, bool):
                 raise DefError(f"{where}: power_ge must be an int")
@@ -678,7 +686,7 @@ class Checker:
 
     def count_spec(self, v, where):
         """mod の count: セレクタ（体数）か、civ_count / distinct_cost_count / distinct_race_count / sum / bundles / 履歴式を含む式（文明・コスト・種族の種類数、束の数、このターン〜した数など）。"""
-        if isinstance(v, dict) and any(k in v for k in ("civ_count", "distinct_cost_count", "distinct_race_count", "sum", "mul", "bundles",
+        if isinstance(v, dict) and any(k in v for k in ("civ_count", "distinct_cost_count", "distinct_race_count", "sum", "mul", "min", "max", "bundles",
                                                          "turn_count", "used_count", "prev_shield_added", "declared",
                                                          "crossed_count", "total_cost", "total_power", "max_power")):
             return self.expr(v, where)
@@ -706,6 +714,12 @@ class Checker:
         if "add_races" in m:
             if not isinstance(m["add_races"], list) or not all(isinstance(x, (str, dict)) for x in m["add_races"]):
                 raise DefError(f"{where}: add_races must be a list of race names or expressions")
+        if "races" in m:   # 第659弾: 種族置換（「〜はすべてドラゴンになる」。add_races の追加とは別で種族を置き換える）
+            if not isinstance(m["races"], list) or not m["races"] or not all(isinstance(x, str) for x in m["races"]):
+                raise DefError(f"{where}: races must be a non-empty list of race names")
+        if "break_chooser" in m:   # 第663弾: ブレイクされるシールドの選択者（キュロロ型）。"victim"＝シールドの持ち主が選ぶ
+            if m["break_chooser"] != "victim":
+                raise DefError(f"{where}: break_chooser must be 'victim'")
         if "add_names" in m:
             if not isinstance(m["add_names"], list) or not m["add_names"] or not all(isinstance(x, str) for x in m["add_names"]):
                 raise DefError(f"{where}: add_names must be a non-empty list of card names")
@@ -839,10 +853,13 @@ class Checker:
                 raise DefError(f"{where}: must_attack_creature must be true or {{first_only: true}}")
         if "battle_indestructible" in m:
             bi = m["battle_indestructible"]
-            if bi is not True and not (isinstance(bi, dict) and set(bi) == {"opponent_filter"}):
-                raise DefError(f"{where}: battle_indestructible must be true or {{opponent_filter: <filter>}}")
+            if bi is not True and not (isinstance(bi, dict) and set(bi) in ({"opponent_filter"}, {"when"})):
+                raise DefError(f"{where}: battle_indestructible must be true, {{opponent_filter: <filter>}} or {{when: blocking}}")
             if isinstance(bi, dict):
-                self.filter(bi["opponent_filter"], where)
+                if "opponent_filter" in bi:
+                    self.filter(bi["opponent_filter"], where)
+                if "when" in bi and bi["when"] != "blocking":
+                    raise DefError(f"{where}: battle_indestructible.when must be blocking")
         if "win_all_battles" in m and m["win_all_battles"] is not True:
             raise DefError(f"{where}: win_all_battles must be true")
         if "indestructible" in m and m["indestructible"] is not True:
@@ -990,6 +1007,8 @@ class Checker:
             raise DefError(f"{where}: bad attacker '{w['attacker']}'")
         if w.get("opponent") is not None and w["opponent"] not in ("self", "crossed") and not isinstance(w["opponent"], dict):
             raise DefError(f"{where}: bad opponent '{w['opponent']}'")
+        if w.get("top") is not None and w["top"] not in ("self", "crossed") and not isinstance(w["top"], dict):
+            raise DefError(f"{where}: bad top '{w['top']}'")
         if "via" in w and w["via"] not in VIAS:
             raise DefError(f"{where}: unknown via '{w['via']}'")
         if "by" in w and w["by"] not in ("you", "opp"):
@@ -1013,6 +1032,8 @@ class Checker:
             raise DefError(f"{where}: battle must be bool")
         if "attacking" in w and not isinstance(w["attacking"], bool):   # 勝者が攻撃側か（battle_win 用。第626弾）
             raise DefError(f"{where}: attacking must be bool")
+        if "was_evolution" in w and not isinstance(w["was_evolution"], bool):   # 移動直前に進化クリーチャーだったか（第695弾）
+            raise DefError(f"{where}: was_evolution must be bool")
         if "emblem" in w and not isinstance(w["emblem"], bool):   # 裁きの紋章だったか（第169弾）
             raise DefError(f"{where}: emblem must be bool")
         if "turn_draw" in w and not isinstance(w["turn_draw"], bool):   # ターンのはじめのドローそのものか（第219弾）
@@ -1316,6 +1337,8 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
             raise DefError(f"{where}: soul_shift needs evolve_from")
     if "free_if" in raw:
         chk.cond(raw["free_if"], where)
+    if "cast_if" in raw:
+        chk.cond(raw["cast_if"], where)
     if "galaxy_shield" in raw:
         gs = raw["galaxy_shield"]
         if not isinstance(gs, dict) or not isinstance(gs.get("cost"), int) or set(gs.get("civs", [])) - CIVS:
@@ -1379,11 +1402,12 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
             raise DefError(f"{where}: launcher must be {{filter}}")
         if "filter" in lc:
             filter(lc["filter"], where)
-    if "evo_base_reduce" in raw:   # 進化元依存の軽減（第234弾）: 選んだ進化元が条件に合えば召喚コストを減らす
+    if "evo_base_reduce" in raw:   # 進化元依存の軽減（第234弾）: 選んだ進化元が条件に合えば召喚コストを減らす。第672弾: per: "base_cards" で進化元に含まれるカード1枚につき amount 軽減
         eb = raw["evo_base_reduce"]
-        if not isinstance(eb, dict) or set(eb) - {"filter", "amount", "min"} \
-                or not isinstance(eb.get("amount"), int) or ("min" in eb and not isinstance(eb["min"], int)):
-            raise DefError(f"{where}: evo_base_reduce must be {{filter?, amount: int, min?: int}}")
+        if not isinstance(eb, dict) or set(eb) - {"filter", "amount", "min", "per"} \
+                or not isinstance(eb.get("amount"), int) or ("min" in eb and not isinstance(eb["min"], int)) \
+                or ("per" in eb and eb["per"] != "base_cards"):
+            raise DefError(f"{where}: evo_base_reduce must be {{filter?, amount: int, min?: int, per?: 'base_cards'}}")
         if "filter" in eb:
             filter(eb["filter"], where)
     if "evolve_total_cost_ge" in raw:   # 超無限進化のコスト合計条件（第236弾）
@@ -1443,7 +1467,7 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 evolve_civs=tuple(raw.get("evolve_civs") or ()), evolve_zones=tuple(raw.get("evolve_zones") or ()),
                 soul_shift=raw.get("soul_shift"),
                 cost_reduce_per_evo=int(raw.get("cost_reduce_per_evo", 0)),
-                free_if=raw.get("free_if"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
+                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
 
 
 def load_rule_table(name: str) -> dict:

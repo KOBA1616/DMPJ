@@ -28,6 +28,7 @@ actions:
   generate:              {default: true,  rule: "303.1, 308.1, 315.1", ja: タマシード・フィールド・クロスギアを実行できる}
   d_switch:              {default: true,  rule: "308.3", ja: Dスイッチを使える（D2フィールド。第151弾）}
   use_ability:           {default: true,  rule: "unverified", ja: 能力を使うことができる（第620弾。タリスマン・リザード「誰も、自分自身のクリーチャーの能力を使うことはできない」）}
+  seal_release:          {default: true,  rule: "unverified", ja: 封印を外せる（第673弾。禁断「クリーチャーは封印を外せない」）}
   evolve_base:           {default: false, rule: "315 シンカライズ", ja: "クリーチャーでなくても進化元にできる（シンカライズ。タマシードがクリーチャーであるかのように）"}
   evolve_base_any:       {default: false, rule: "801.1a", ja: "どんな種族の進化クリーチャーの進化元にもなれる（イノセント形。第232弾）"}
   evolve_civ_any:        {default: false, rule: "801.1a", ja: "どんな文明の進化クロスギアの進化元にもなれる（レオパルド形。第304弾）"}
