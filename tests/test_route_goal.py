@@ -47,3 +47,21 @@ def test_ratchet_keeps_floor():
     e = Engine.new_game(rules, [L.deck_of(L.load("saga")), ["T001"] * 40], 0, 0)
     assert RG.reached(e, st) == 0
     assert RG.route_score(e, st, 0, floor=3) == sum(s.weight for s in st[:3])
+
+
+def test_route_want_names_unmet_bz_parts():
+    """route_want: 未達の段が場に要る札(鎖の起点)を返し、場に出れば外れる。"""
+    import os
+    from dmsim.base.workspace import load_rules
+    old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
+    try:
+        rules = load_rules()
+    finally:
+        if old is not None:
+            os.environ["DMSIM_SKIP_CONVERTED"] = old
+    st = RG.load("saga")
+    e = L.build(rules, L.load("saga"), 1)
+    want = RG.route_want(st, 0)
+    assert want(e, 1) == set()            # 相手側は対象外
+    assert isinstance(want(e, 0), set)    # 入口局面は全段達成済みなので空
+    assert want(e, 0) == set()

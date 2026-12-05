@@ -43,8 +43,58 @@ def pairs(entries: list[str], decks: dict[str, list[str]]) -> list[tuple[str, st
     return out
 
 
-def _proc(rules, entry, cand, seeds, max_turn, budget):
+def auto_entries(path=None) -> dict[str, dict | None]:
+    """登録簿（entries と rejected の両方）から測定対象の入口を自動で拾う（2026-12-05）。{入口名: 証明書 or None}。
+    entries は全部、rejected は証明書つき（段1は成立して段2で棄却された行も手順は有効）だけ。*_v1 は除く。同じ入口は entries 側を優先。"""
+    from ..base import registry
+    reg = registry.load(path) if path else registry.load()
+    out: dict[str, dict | None] = {}
+    for kind in ("entries", "rejected"):
+        for row in reg[kind]:
+            n = registry.entry_name(row)
+            cert = row.get("certificate") or None
+            if not n or n.endswith("_v1") or n in out or (kind == "rejected" and not (cert and cert.get("moves"))):
+                continue
+            out[n] = cert if cert and cert.get("moves") else None
+    return out
+
+
+def order_pairs(prs: list[tuple[str, str]], cost: dict[str, float], *, max_search: int | None = None, max_pairs: int | None = None,
+                search_cost: float = 10.0) -> tuple[list[tuple[str, str]], list[tuple[str, str, str]]]:
+    """予算に収めるための間引きと優先順。戻り: (測る組を安い順, [(入口, デッキ, 理由)])。
+    cost[入口] は手順実行の重さ（証明書あり=再生だけ 1、探索が要る=search_cost）。探索が要る入口は max_search 個まで、
+    部品の署名（parts_of）が同じ入口は安い方だけ残す（重複）。全体は max_pairs 組まで。"""
+    sig_seen: dict[tuple, str] = {}
+    keep_entry: dict[str, bool] = {}
+    dropped: list[tuple[str, str, str]] = []
+    for e in sorted({e for e, _ in prs}, key=lambda x: (cost.get(x, search_cost), x)):
+        sig = tuple(sorted(parts_of(e).items()))
+        if sig in sig_seen:
+            keep_entry[e] = False
+            continue
+        sig_seen[sig] = e
+        keep_entry[e] = True
+    n_search = 0
+    for e in sorted(keep_entry, key=lambda x: (cost.get(x, search_cost), x)):
+        if keep_entry[e] and cost.get(e, search_cost) >= search_cost:
+            n_search += 1
+            if max_search is not None and n_search > max_search:
+                keep_entry[e] = False
+    out = []
+    for e, d in sorted(prs, key=lambda p: (cost.get(p[0], search_cost), p[0], p[1])):
+        if not keep_entry[e]:
+            dropped.append((e, d, "duplicate_or_heavy"))
+        elif max_pairs is not None and len(out) >= max_pairs:
+            dropped.append((e, d, "max_pairs"))
+        else:
+            out.append((e, d))
+    return out, dropped
+
+
+def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
     from ..eval import executor as X
+    if cert and not cand:
+        return X.measure_procedure(rules, entry, seeds, cert=cert, max_turn=max_turn, budget=budget)
     if cand:
         from . import procedure as PR
         r = PR.measure_candidate(rules, cand, seeds, max_turn=max_turn, budget=budget)
@@ -53,7 +103,7 @@ def _proc(rules, entry, cand, seeds, max_turn, budget):
 
 
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
-                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None) -> dict:
+                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None, cert: dict | None = None) -> dict:
     """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。
     入口にループの証明書が自動で見つからない組（サガ等）は、cand（候補の記述、run_candidate の自動証明書を使う）を渡すと discovery/procedure.measure_candidate で測る。"""
     from . import backplan as B
@@ -65,7 +115,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     goal = B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
     if not goal.parts:   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は計画を作れない: 経路なしで到達を測る
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget, allow_small=len(seeds) < SC.MIN_GAMES)
-        proc = proc or _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget)
+        proc = proc or _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
         k = SC.combine(reach["entry_reach"], proc, max_turn)
         return {"entry": entry, "label": label or entry, "plan_turn": None, "unresolved": [], "games": reach["games"], **k, "target": TARGET,
                 "meets_target": k["kill_estimate"] >= TARGET, "proc_error": proc.get("error")}, proc
@@ -81,7 +131,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     finally:
         rp.unlink(missing_ok=True)
     if proc is None:
-        proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget)
+        proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
     return {"entry": entry, "label": label or entry, "plan_turn": plan.turn, "plan_reach_prob": plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
@@ -89,16 +139,22 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
 
 
 def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cands: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
-                 max_turn: int = 4, budget: int = 200, clock=time.time, log=print, measure=None) -> dict:
-    """全(入口, デッキ)の組を予算内で測る。1組の失敗で止めない。入口ごとの手順実行は1回だけ。"""
+                 max_turn: int = 4, budget: int = 200, clock=time.time, log=print, measure=None,
+                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None) -> dict:
+    """全(入口, デッキ)の組を予算内で測る。1組の失敗で止めない。入口ごとの手順実行は1回だけ。
+    certs（入口名→登録簿の証明書）があれば再生だけで測る。安い組から順に測り、重複・重すぎる組は order_pairs で間引いて rows に skipped で残す。"""
     measure = measure or measure_kill
+    certs = certs or {}
     t0, rows, procs = clock(), [], {}
-    for e, dn in pairs(entries, decks):
+    cost = {e: (1.0 if certs.get(e) and not (cands or {}).get(e) else 10.0) for e in entries}
+    todo, dropped = order_pairs(pairs(entries, decks), cost, max_search=max_search, max_pairs=max_pairs)
+    rows += [{"entry": e, "deck": d, "skipped": why} for e, d, why in dropped]
+    for e, dn in todo:
         if clock() - t0 > seconds:
             rows.append({"entry": e, "deck": dn, "skipped": "budget"})
             continue
         try:
-            r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}", cand=(cands or {}).get(e))
+            r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}", cand=(cands or {}).get(e), **({"cert": certs[e]} if certs.get(e) else {}))
             r["deck"] = dn
         except Exception as ex:
             r = {"entry": e, "deck": dn, "error": f"{type(ex).__name__}: {ex}"}

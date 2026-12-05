@@ -148,8 +148,11 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
     opts = dict(route_opts or {})
     ratchet = [0] if opts.pop("ratchet", False) else None   # route_opts={"ratchet": True}: 達成済みの段を下げない
     keep = opts.pop("keep_hand", False)   # route_opts={"keep_hand": True}: 経路に要る札をマナ・捨て札で後回し（§21）
+    want = opts.pop("route_want", False)   # route_opts={"route_want": True}: 未達の段が場に要る札(鎖の起点など)を手の並びの先頭に
     from ..search.api import turn as TS
-    old_keep = TS.KEEP_HAND
+    old_keep, old_want = TS.KEEP_HAND, TS.ROUTE_WANT
+    if want and route:
+        TS.ROUTE_WANT = RG.route_want(stages, me, ratchet)
     if keep and route:
         TS.KEEP_HAND = RG.keep_hand(stages, me, ratchet)
     holder = [eng]
@@ -178,7 +181,7 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
         res.error = f"{type(ex).__name__}: {ex}"
         eng = holder[0]
     finally:
-        TS.KEEP_HAND = old_keep
+        TS.KEEP_HAND, TS.ROUTE_WANT = old_keep, old_want
     rec["entry_unmet"] = [f"{q.zone or '/'.join(q.zones)}:{q.match}{q.op}{q.n}" for q in L.unmet(eng, ls)]   # 終局（打ち切り）時に満たしていない入口の述語
     from collections import Counter
     rec["my_keys"] = dict(Counter(f"{x['kind']}|{k}" for x in eng.log if x["p"] == me for k in x["keys"]))   # 観測用（手の数え上げ）
