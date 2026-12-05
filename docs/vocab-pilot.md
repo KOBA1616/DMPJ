@@ -13965,3 +13965,23 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 ### 再変換ラウンド707（第673弾）: cannot_remove_seal 1件 — 結果（新規登録1件＋alias畳み込み1件、エンジン変更つき）
 
 新規登録1件: dmr18-007 禁断（alias 畳み込み1件: promoy14-027。by_product で同名・同文を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot673_cards.py の FORM_007（T1607 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round707.yaml に保存。reopen は実行していない（submit が登録時に rejects 行を直接除去するため。cmd_submit の rejects.pop による）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,731 → 10,732**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,565 → 1,564**（除去された行は対象1件のみ）。**cannot_remove_seal は完全解消**。センサス（rejects 1,564件）: pure 1,418件 / multi 128件 / 空 gaps 18件。テスト: 第673弾本体 6 passed（parse 1＋スキーマ1＋invalid 1＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、第46弾 6 passed＋test_data_audit 8 passed（別 invocation）。エンジン変更: data/rules/permissions.yaml（seal_release 追加）＋ data/schema/card.schema.json（再生成、差分は seal_release のみ）＋ dmsim/engine/events.py（seal_release push の門番）＋ dmsim/engine/ops.py（op_remove_seal の門番）＋ rust/dmcore/src/engine.rs（push の門番、maturin 再ビルド済み）。スタンプは既に陳腐化のため再記録しない。次の番号: パイロット674 / ラウンド708 / プロト T1608。次の PR 閾値（converted 10,763件）まで残り31件。
+
+### 語彙パイロット第674弾: cast_cost_restriction（相手は、自分の手札の枚数より小さいコストの呪文を唱えられない、pure 1件）
+
+対象: dm24sp1-004《海龍神クリスド》（水・コスト10・パワー15000・ファイブ・オリジン・ドラゴン）。rejects 行は pure 1件（gaps: [cast_cost_restriction]）。by_product（24sp1.jsonl）で公式値を確認（水・コスト10・パワー15000、text は公式全文）。converted・rejects・real*・proto のいずれにも未登録で、canon_id(dm24sp1-004) = dm24sp1-004。同名の別刷りは partial の source.aliases にある dmex18-s05（by_product の ex18.jsonl で同名・同文を確認済み、converted・real*・proto のいずれにも未登録）。partial はジャストダイバー誘発（出た時、自分に deny [be_chosen, be_attacked] を until_next_own_turn_start で付与）と keywords [triple_breaker]（T・ブレイカー）を既に持ち、未解決はドラゴン登場時のドローと唱え制限の2点。
+- 唱え制限は**新語彙なし**。確立形の static affects＋deny [cast]（第182弾 dm25bd2-006 と同型）。「より小さい」は cost_le = 手札枚数-1（`{sum: [{count: {zone: hand, owner: opp}}, -1]}`）。affects フィルタの式値は _subject_match が照合時に発生源の env で eval_expr する（owner: opp＝相手の手札を数える）。dm25bd2-006 の原文は「自分の手札の枚数以下」で cost_le = 手札そのもの、こちらは「より小さい」で手札-1。filter に types: [spell] を付け、deny は [cast] のみ（「唱えられない」は呪文だけ。「実行できない」なら deny [summon, cast]）。
+- 「自分のドラゴンが出た時、カードを５枚まで引く」は repeat 5 + may draw（dm21-040「2枚まで引く」の先例）。trigger の subject は {owner: you, filter: {race_has: ドラゴン}}（自分が出た時にも発火する。race_has は部分一致で「ファイブ・オリジン・ドラゴン」に当たる）。
+- T1608 海龍神クリスド型、踏み台は T003（水・コスト2の呪文＝唱え制限の判別役・水マナ役）・T001（自然素体＝手札枚数のかさ増し役・クリーチャー制限外の対照役）。実挙動: (1) T1608 を出すとジャストダイバー（be_chosen/be_attacked が False）とドラゴン・ドローが発火し、may に全部 yes で手札が 0→5枚になる。may を全部 no にすると 0枚のまま（「まで」の任意性）。(2) 唱え制限の境界を permits で直接照合: 手札3枚でコスト2の呪文は不可、手札2枚でコスト2は可（境界）、手札1枚でコスト2は可。クリーチャー（T001・コスト2）は手札3枚でも召喚可。(3) 行動レベル: 相手の手札5枚では相手のメイン決定で play:T003 が選択肢に出ない。手札1枚なら出て、唱えると墓地へ行き、手札は 1＋ターン開始ドロー1＋呪文の2ドロー＝3枚になる。
+- 回帰: 第182弾（実行制限）の test_t419_hand_size_cap と同型の境界照合を含む。test_data_audit 8 passed（別 invocation、ラウンド708の submit 後に実行）。
+テスト: tests/test_vocab_pilot674.py 8 passed（parse 1＋スキーマ1＋invalid 1＋実挙動5〔ドロー全部・ドロー辞退・permits 境界・main で不可・main で可〕）。
+
+#### 教訓
+
+- may は kind "yes_no" で来る（op_may は ask kind "yes_no"）。may_yes=False の分岐は kind == "may" では拾えない。yes/no の2択を no で答える形にすること。
+- CIP 解決直後の照合は相手の charge 決定で止めること（次の main まで進むと相手ターン開始のドロー等で手札が変わる。今回の初回実行では settle-to-main で手札が 5→10 になり失敗した）。
+- pass だけの main は提示自体が省略される。唱え制限で相手の main が出ない時は、相手の charge 決定時点で e._play_options(1) で照合すること（第182弾の test_t418 と同型）。
+- 攻撃決定には pass 選択肢があるため、bz に攻撃可能なクリーチャーがいても pass で流して相手ターンへ進める。
+
+### 再変換ラウンド708（第674弾）: cast_cost_restriction 1件 — 結果（新規登録1件＋alias畳み込み1件、新語彙なし）
+
+新規登録1件: dm24sp1-004 海龍神クリスド（alias 畳み込み1件: dmex18-s05。by_product で同名・同文を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot674_cards.py の FORM_004（T1608 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round708.yaml に保存。reopen は実行していない（submit が登録時に rejects 行を直接除去するため）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力3件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,732 → 10,733**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,564 → 1,563**（除去された行は対象1件のみ）。**cast_cost_restriction は完全解消**。センサス（rejects 1,563件）: pure 1,417件 / multi 128件 / 空 gaps 18件。テスト: 第674弾本体 8 passed（parse 1＋スキーマ1＋invalid 1＋実挙動5）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット675 / ラウンド709 / プロト T1609。次の PR 閾値（converted 10,763件）まで残り30件。

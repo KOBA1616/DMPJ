@@ -55245,3 +55245,68 @@ cards:
     official: pilot673
     review: synthetic
     notes: '語彙パイロット第673弾の対象型（dmr18-007 禁断、alias promoy14-027）。seal_release は新許可アクション（permissions.yaml に追加、既定 true）。コマンド出現時の seal_release タスクと remove_seal op を発生源の seal_release 許可で門番する。'
+- id: T1608
+  name: 海龍神クリスド型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 10
+  power: 15000
+  mana: 1
+  races:
+  - ファイブ・オリジン・ドラゴン
+  keywords:
+  - triple_breaker
+  text: "ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）\nT・ブレイカー\n自分のドラゴンが出た時、カードを５枚まで引く。\n相手は、自分の手札の枚数より小さいコストの呪文を唱えられない。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: repeat
+      times: 5
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        cost_le:
+          sum:
+          - count:
+              zone: hand
+              owner: opp
+          - -1
+    mod:
+      deny:
+      - cast
+  source:
+    official: pilot674
+    review: synthetic
+    notes: '語彙パイロット第674弾の対象型（dm24sp1-004 海龍神クリスド、alias dmex18-s05）。唱え制限は確立形の static affects＋deny [cast]（第182弾 dm25bd2-006 と同型で、こちらは「より小さい」ため cost_le = 手札-1）。「5枚まで引く」は repeat 5 + may draw。'
