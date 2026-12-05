@@ -14721,3 +14721,7 @@ T1694 神滅海王グラン・ベルゼ型。実挙動: (1) 闇を選ぶと相�
 ### 再変換ラウンド746（第712弾）: dmc44-030 神滅海王グラン・ベルゼ 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
 
 新規登録1件: dmc44-030 神滅海王グラン・ベルゼ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm24-035（同名・同コスト・同パワー・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot712_cards.py の FORM_001（T1694 と同一の attack_unblocked 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round746.yaml に保存。reopen〔declare_civ〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。double_breaker のキーワード展開 static 1件は読み込み時の付与で、登録形の abilities は1件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,771 → 10,772**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,524 → 1,523**（reopen で除去された行は対象1件のみ）。**declare_civ は完全解消**。センサス（rejects 1,523件）: pure 1,377件 / multi 128件 / 空 gaps 18件。テスト: 第712弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット713 / ラウンド747 / プロト T1695。次の PR 閾値（converted 10,813件）まで残り41件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+### 精査メモ（ラウンド747準備）: dmex08-212 王盟合体 サンダイオー — break_replacement は見送り
+
+dmex08-212（火 / コスト10、パワー9000、ジョーカーズ）の break_replacement 句自体は第701弾・第703弾の確立形（kind: replace＋when {event: break}＋Jokers 合計10枚以上の if 条件）で書けるが、登録を見送った。理由: 同カードの「このクリーチャーの攻撃先は変更できない」句に語彙が無く、partial の unsupported にも載っていない（黙って落ちている）。第203弾で dmrp06-s08 が同じ句で attack_target_unchangeable に差し戻された先例がある。JOE 3 の opt_reduce（amount 3＋then deck_bottom_draw）は partial に built 済み。attack_target_unchangeable が解消されれば、break_replacement と合わせて再開できる。
