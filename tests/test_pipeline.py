@@ -47,3 +47,10 @@ def test_pipeline_rejects_hand_spending_laps(tmp_path, monkeypatch):
     rep = P.run_candidate(rules, cand, root=tmp_path, path=tmp_path / "reg", shrink=False,
                           find=dict(laps_max=3, max_nodes=800, tries=2))
     assert rep["stage"] == "none", rep
+
+
+def test_pipeline_passes_deck_to_submit():
+    """候補にデッキがある時、登録（submit_board）の呼び出しにも同じデッキを渡す（渡さないと中核4枚の既定デッキになり、盤面の札が足りず「枚数を超える」で局が落ちる）。"""
+    import inspect
+    src = inspect.getsource(P.run_candidate)
+    assert src.count("S.submit_board(") == 2 and src.count('deck=cand.get("deck")') >= 4
