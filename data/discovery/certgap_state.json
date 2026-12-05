@@ -6,10 +6,13 @@
   "ts": "2026-12-05T06:39:35"
  },
  "akashic_hd2": {
-  "attempts": 2,
-  "seconds": 242.1,
-  "status": "error",
-  "ts": "2026-12-05T06:43:37"
+  "attempts": 1,
+  "moves": 6,
+  "note": null,
+  "seconds": 193.4,
+  "stage": "registered",
+  "status": "done",
+  "ts": "2026-12-05T06:50:17"
  },
  "jashin_abyss": {
   "attempts": 2,

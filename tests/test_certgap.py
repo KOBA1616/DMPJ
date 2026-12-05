@@ -22,6 +22,7 @@ def test_candidate_for_uses_named_minimal_parts():
 
 def test_fill_resumes_and_skips_done(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "gaps", lambda rows: [{"id": "saga"}, {"id": "akashic"}])
+    monkeypatch.setattr(G, "deck_gaps", lambda rows: [])
     calls = []
     def att(cand, sec):
         calls.append(cand["id"])
@@ -32,3 +33,8 @@ def test_fill_resumes_and_skips_done(tmp_path, monkeypatch):
     assert calls == ["saga_cert", "akashic_cert"]
     G.fill(seconds=100, state_path=sp, attempt=att, retry=True)
     assert calls == ["saga_cert", "akashic_cert", "akashic_cert"]
+
+
+def test_deck_gaps_only_user_decks():
+    ids = [d["id"] for d in G.deck_gaps(G.audit())]
+    assert "jashin_abyss_user1" in ids and "akashic" not in ids and not any("fill" in i for i in ids)
