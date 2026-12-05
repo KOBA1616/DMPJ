@@ -37,3 +37,9 @@ def test_execute_normalizes_bare_card_origin():
     """登録簿の証明書には起点が札 ID だけのもの(ジャシン帝の閉路)がある。execute は攻撃の起点キーに直して使う。"""
     import inspect
     assert 'origin_key(cert["origin"])' in inspect.getsource(X.execute)
+
+
+def test_execute_has_wait_and_over_turn_guard():
+    import inspect
+    assert inspect.signature(X.execute).parameters["wait"].default is True   # 引き待ちは既定有効
+    assert 'cause="over_turn"' in inspect.getsource(X.execute)   # max_turn 超えの勝ちは数えない

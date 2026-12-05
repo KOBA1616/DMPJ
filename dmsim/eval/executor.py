@@ -269,7 +269,11 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 break
     r = cur.s.result or {}
     if r.get("winner") == 0:
-        out.update(win=True, procedural=out["cause"] is None, win_turn=own_turn(cur, 0, r.get("turn")))
+        wt = own_turn(cur, 0, r.get("turn"))
+        if wt > max_turn:   # 引き待ちでターンをまたいだ結果 max_turn を超えて勝った局は、3〜4Tキル率に数えない（遅い勝ちとして記録だけ残す）
+            out.update(cause="over_turn", win_turn=wt)
+            return out
+        out.update(win=True, procedural=out["cause"] is None, win_turn=wt)
         return out
     if out["cause"] is None:
         out["cause"] = "opp"
