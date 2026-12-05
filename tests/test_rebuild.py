@@ -73,3 +73,19 @@ def test_finish_rates_from_killrate():
     from dmsim.discovery import autohunt as AH
     kr = {"rows": [{"entry": "a", "finish_within": 0.25}, {"entry": "a", "finish_within": 0.5}, {"entry": "b", "skipped": "budget"}]}
     assert AH.finish_rates(kr) == {"a": 0.5} and AH.finish_rates(None) == {}
+
+
+def test_ensure_route_makes_missing_route_and_measure_deck_uses_it(tmp_path, monkeypatch):
+    """経路が無い入口×デッキでも、測る前に自動経路を作る（ルートは常にある）。"""
+    from dmsim.discovery import killrate as KR
+    from dmsim.eval import scorecard as SC
+    from dmsim.search.api import route_goal as RG
+    monkeypatch.setattr(RG, "ROUTE_DIR", tmp_path)
+    from _conv_cache import full_rules
+    rules = full_rules()
+    deck = ["dm22ex2-021"] * 4 + ["dmrp03-036"] * 4 + ["dm22ex1-007"] * 4
+    assert SC.auto_route_for("saga", deck) is None
+    name = KR.ensure_route(rules, "saga", deck)
+    assert (tmp_path / f"{name}.yaml").exists() and SC.auto_route_for("saga", deck) == name
+    assert KR.ensure_route(rules, "saga", deck) == name   # 2回目は作り直さない
+    assert SC.ROUTE_FACTORY is KR.ensure_route

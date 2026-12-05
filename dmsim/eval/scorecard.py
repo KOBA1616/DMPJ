@@ -34,6 +34,9 @@ def auto_route_name(entry: str, deck) -> str:
     return f"auto_{entry.replace('/', '_')}_{hashlib.md5(','.join(sorted(deck)).encode()).hexdigest()[:8]}"
 
 
+ROUTE_FACTORY = None   # discovery.killrate.ensure_route が登録する（経路が無い組の経路を測る前に作る）
+
+
 def auto_route_for(entry: str, deck) -> str | None:
     """その入口×デッキ向けに書き出された経路があればその名前。"""
     from ..search.api import route_goal as RG
@@ -51,6 +54,11 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")
     if route is None:   # 経路の指定が無ければ、書き出し済みの自動経路(経路帳が選んだもの)を既定で使う
         route = auto_route_for(entry, deck)
+        if route is None and ROUTE_FACTORY is not None:   # ルートは常にある: 無ければ測る前に作る
+            try:
+                route = ROUTE_FACTORY(rules, entry, list(deck))
+            except Exception:
+                route = None
         if route:
             kw.setdefault("route_opts", {"mult": 5.0, "partial": True, "route_want": True})
     rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)
