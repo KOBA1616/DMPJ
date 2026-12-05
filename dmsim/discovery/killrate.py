@@ -112,12 +112,7 @@ def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
     return X.measure_procedure(rules, entry, seeds, max_turn=max_turn, budget=budget)
 
 
-AUTO_ROUTE_KEEP = 40   # data/loops/route の auto_*.yaml の上限（デッキごとに増える。更新が新しい順に残す）
-
-
-def prune_auto_routes(route_dir, keep: int = AUTO_ROUTE_KEEP, protect=()) -> list[str]:
-    from ..base import retention
-    return retention.prune_files(route_dir, "auto_*.yaml", keep, protect=protect)
+from .routefactory import AUTO_ROUTE_KEEP, prune_auto_routes   # noqa: E402,F401
 
 
 def _route_cards(route: dict) -> set:
@@ -134,25 +129,7 @@ def _route_cards(route: dict) -> set:
 RB_DEFAULT = "data/loops/routebook.json"   # 経路帳（毎日の測定で全入口に効く）。None で無効
 
 
-def ensure_route(rules, entry: str, deck: list[str]) -> str:
-    """入口×デッキの自動経路が無ければ作って書き出し、その名前を返す（ルートは常にある: 「経路なし」の測定を起こさない）。
-    入口に場・墓地の部品が無い(サガ等)なら段の経路、あれば逆算の計画の経路。既にあればそのまま。"""
-    from . import backplan as B
-    from ..search.api import route_goal as RG
-    import yaml
-    rname = SC.auto_route_name(entry, deck)
-    rp = RG.ROUTE_DIR / f"{rname}.yaml"
-    if rp.exists():
-        return rname
-    minimal = json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"]
-    goal = B.Goal.from_minimal(minimal, entry)
-    route = B.staged_route(minimal, entry, rname) if not goal.parts else (B.plan(rules, goal, deck)).to_route(entry, rname)
-    rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
-    prune_auto_routes(RG.ROUTE_DIR, protect=(rp.name,))
-    return rname
-
-
-SC.ROUTE_FACTORY = ensure_route   # measure_deck(route=None) が、経路が無い組でも測る前に作れるよう登録（S4 は S5 を import しない）
+from .routefactory import ensure_route   # noqa: E402,F401  （経路の工場は routefactory に分離。measure_deck へは route_factory= で注入する）
 
 
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
@@ -194,7 +171,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     T.ROUTE_WANT = T.KEEP_HAND = None
     try:
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget,
-                                route=rname, route_opts={"mult": mult, "partial": True, "route_want": True}, allow_small=len(seeds) < SC.MIN_GAMES)
+                                route=rname, route_factory=ensure_route, route_opts={"mult": mult, "partial": True, "route_want": True}, allow_small=len(seeds) < SC.MIN_GAMES)
     finally:
         pass
     if plans and book_path:   # この経路で M に届いた局数を書き戻す

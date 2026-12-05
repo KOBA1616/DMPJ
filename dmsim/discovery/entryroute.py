@@ -203,7 +203,7 @@ def build_routes(rules, core: dict, entry: str, targets: list[str], *, seeds=Non
     hz = settings["max_turn"]
 
     def meas(d):
-        rows = measure_assembly(rules, entry, d, seeds, **settings)
+        rows = measure_assembly(rules, entry, d, seeds, route_factory=_factory(), **settings)
         return B.score(rows, hz), B.summary(rows)
     cur, summ = meas(deck)
     b = B.Build(deck, score=cur, measured={"fillers": fill, "candidates": cands, "settings": settings, "seeds": seeds, "summary": summ})
@@ -386,3 +386,8 @@ def enablers(rules, pool: list[str], targets: list[str], raw: dict | None = None
             if e["src"] not in out[e["dst"]][e["kind"]]:
                 out[e["dst"]][e["kind"]].append(e["src"])
     return out
+
+
+def _factory():
+    from .routefactory import ensure_route
+    return ensure_route

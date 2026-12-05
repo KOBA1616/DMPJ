@@ -88,15 +88,12 @@ def test_ensure_route_makes_missing_route_and_measure_deck_uses_it(tmp_path, mon
     name = KR.ensure_route(rules, "saga", deck)
     assert (tmp_path / f"{name}.yaml").exists() and SC.auto_route_for("saga", deck) == name
     assert KR.ensure_route(rules, "saga", deck) == name   # 2回目は作り直さない
-    assert SC.ROUTE_FACTORY is KR.ensure_route
 
 
-def test_measure_deck_registers_route_factory_lazily(monkeypatch):
-    """killrate を先に import していなくても、measure_deck(route=None) が工場を登録して経路を作る。"""
-    import sys
+def test_default_route_uses_injected_factory(tmp_path, monkeypatch):
+    """S4 の default_route は注入された工場でだけ経路を作る（グローバル登録も動的 import も無い）。"""
     from dmsim.eval import scorecard as SC
-    monkeypatch.setattr(SC, "ROUTE_FACTORY", None)
-    sys.modules.pop("dmsim.discovery.killrate", None)
-    import importlib
-    importlib.import_module("dmsim.discovery.killrate")   # 動的な読み込みで ROUTE_FACTORY が入ることを確認
-    assert SC.ROUTE_FACTORY is not None
+    assert not hasattr(SC, "ROUTE_FACTORY")
+    monkeypatch.setattr(SC, "auto_route_for", lambda e, d: None)
+    assert SC.default_route(None, "x", ["a"]) is None
+    assert SC.default_route(None, "x", ["a"], lambda r, e, d: "made") == "made"
