@@ -14677,3 +14677,24 @@ T1692 不屈の使徒チーキ・クーレ型。実挙動: (1) T005 のプレイ
 ### 再変換ラウンド744（第710弾）: dm06-072 不屈の使徒チーキ・クーレ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm06-072 不屈の使徒チーキ・クーレ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot710_cards.py の FORM_001（T1692 と同一の trigger 1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round744.yaml に保存。reopen〔battle_does_not_occur_when_blocking〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。blocker / cannot_attack のキーワード展開 static 2件は読み込み時の付与で、登録形の abilities は1件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,769 → 10,770**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,526 → 1,525**（reopen で除去された行は対象1件のみ）。**battle_does_not_occur_when_blocking は完全解消**。センサス（rejects 1,525件）: pure 1,379件 / multi 128件 / 空 gaps 18件。テスト: 第710弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット711 / ラウンド745 / プロト T1693。次の PR 閾値（converted 10,813件）まで残り43件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第711弾: destroy_replacement_by_own_creature（このクリーチャーまたは自分の進化クリーチャーが破壊される時、かわりに自分の他のクリーチャーを１体破壊してもよい、pure 1件）
+
+対象: dmrp02-s06 マキャベリ・シュバルツ（闇 / コスト6、パワー7000、NEO進化）。同名別刷りなし（by_product rp02.jsonl で確認済み）。partial には NEO攻撃誘発（自分のNEOクリーチャーが攻撃する時、相手の手札を１枚捨てさせる）1件が built 済み。
+
+形: 新語彙なし（dm24bd4-006 の破壊置換の確立形＋subject の除外）。
+- 置換は2個に分ける: (a) subject: self（自身は進化の有無を問わず対象）、(b) subject: {owner: you, filter: {evolution: true}}（他の自分の進化クリーチャー）。1個では表せない理由: NEO進化クリーチャーは通常召喚だと進化クリーチャーとして扱われない（core.py の _chars_calc が、下にカードがある NEO／墓地進化にだけ types へ evolution を足す。カード文の「クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う」と同義）ため、filter {evolution: true} だけでは通常召喚の自身を拾えない。自身が進化している時は両方が一致し、選択肢が2個出る（どちらを選んでも instead は同一）。
+- instead は共通で destroy {select: {zone: bz, owner: you, filter: {types: [creature]}, other: true, exclude: {ref: event.subject}, count: 1}}。other: true は発生源自身を、exclude は破壊される subject を候補から引く。
+
+T1693 マキャベリ・シュバルツ型。実挙動（破壊役は試験用破壊呪文 T056）: (1) 他の自分の進化クリーチャー T077 が破壊される時、置換で T001 を身代わりにし T077 が場に残る。身代わりの選択肢に T077（subject）と T1693（発生源自身）は出ない。(2) 置換を断ると T077 が破壊される。(3) 発生源自身が破壊される時も置換が諮問され、T001 を身代わりにして場に残る。(4) 非進化クリーチャー T001 が破壊される時は置換は諮問されない。
+
+テスト: tests/test_vocab_pilot711.py 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動4：他進化の身代わり／断ると破壊／自身の身代わり／非進化では不発）。
+
+教訓（第711弾で追加）:
+- NEO進化クリーチャーは通常召喚だと進化クリーチャーとして扱われない（下にカードがある時だけ types に evolution が足される）。「このクリーチャーまたは自分の進化クリーチャー」は subject: self の置換と subject フィルタの置換の2個に分けて書くこと。
+- 破壊置換の instead で身代わりを選ぶ時、other: true だけでは破壊される subject 自身が候補に残る（subject が発生源と別カードの時）。exclude: {ref: event.subject} を併記すること（zone 経路の select なので有効）。
+- 唱えた呪文は解決後に唱えた側の墓地へ行く。墓地の照合では呪文自体を忘れないこと。
+
+### 再変換ラウンド745（第711弾）: dmrp02-s06 マキャベリ・シュバルツ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dmrp02-s06 マキャベリ・シュバルツ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot711_cards.py の FORM_001（T1693 と同一の trigger 1件＋replace 2件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round745.yaml に保存。reopen〔destroy_replacement_by_own_creature〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力3件、重複なし。double_breaker のキーワード展開 static 1件は読み込み時の付与で、登録形の abilities は3件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,770 → 10,771**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,525 → 1,524**（reopen で除去された行は対象1件のみ）。**destroy_replacement_by_own_creature は完全解消**。センサス（rejects 1,524件）: pure 1,378件 / multi 128件 / 空 gaps 18件。テスト: 第711弾本体 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動4）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット712 / ラウンド746 / プロト T1694。次の PR 閾値（converted 10,813件）まで残り42件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

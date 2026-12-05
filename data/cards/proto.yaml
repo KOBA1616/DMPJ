@@ -57508,3 +57508,84 @@ cards:
     official: pilot710
     review: synthetic
     notes: '第710弾の検証用プロト（dm06-072型）。'
+- id: T1693
+  name: マキャベリ・シュバルツ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 7000
+  races:
+  - マフィ・ギャング
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - darkness
+  text: "NEO進化：自分の闇のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）W・ブレイカー自分のNEOクリーチャーが攻撃する時、相手の手札を１枚見ないで選び、捨てさせる。このクリーチャーまたは自分の進化クリーチャーが破壊される時、かわりに自分の他のクリーチャーを１体破壊してもよい。"
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        filter:
+          neo: true
+          types:
+          - creature
+        owner: you
+    effect:
+    - op: discard
+      select:
+        count: 1
+        owner: opp
+        zone: hand
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        other: true
+        exclude:
+          ref: event.subject
+        count: 1
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          evolution: true
+    instead:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        other: true
+        exclude:
+          ref: event.subject
+        count: 1
+  source:
+    official: pilot711
+    review: synthetic
+    notes: '第711弾の検証用プロト（dmrp02-s06型）。'
