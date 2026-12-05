@@ -190,13 +190,33 @@ def enumerate_moves_tt(eng, origin_key: str, *, player: int = 0, max_nodes: int 
     return moves, nodes[0]
 
 
+BF_KEEP_ENGINES = 3000   # 最良優先探索の待ち行列に、子の盤面を持たせたままにする最大数。超えた子は盤面を手放し「親＋選択」だけを持つ
+
+
+def _rss_mb() -> float:
+    """このプロセスの常駐メモリ(MB)。取れなければ 0。"""
+    try:
+        with open("/proc/self/status", encoding="ascii") as f:
+            for ln in f:
+                if ln.startswith("VmRSS:"):
+                    return int(ln.split()[1]) / 1024
+    except OSError:
+        pass
+    return 0.0
+
+
 def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 80,
-                       max_subsets: int = 12, session: dict | None = None) -> tuple[list, int]:
+                       max_subsets: int = 12, session: dict | None = None, mem_limit_mb: float | None = None, keep_eng=None) -> tuple[list, int]:
     """置換表つきの最良優先版。展開順は「相手のシールドを割った数が少ない」「山札が多い」「深さが浅い」の順で、
     清潔な周（相手のシールドを割らず資源を保つ周）を深さ優先より早く拾う。札の名前・効果の名前は使わない。戻りは enumerate_moves と同じ形。
     session（空の dict）を渡すと探索の途中状態（待ち行列・置換表・見つけた手）をそこへ残し、同じ session で max_nodes を増やして再び呼ぶと
-    続きから広げる（最初から max_nodes まで回した結果と同じ。予算を段階的に広げる時に前の分を捨てない）。"""
+    続きから広げる（最初から max_nodes まで回した結果と同じ。予算を段階的に広げる時に前の分を捨てない）。
+    待ち行列の子の盤面は最大 BF_KEEP_ENGINES 個まで持ち、超えた子は盤面を手放して「親の盤面＋選択」だけを持つ（取り出した時に
+    もう一度複製して進める）。並び（優先度）は子を進めた正確な指標のままなので、結果は盤面を全部持つ場合と同じ。メモリだけが抑えられる。
+    keep_eng(move)->bool を渡すと、偽になった手の "eng"（終わりの盤面）は None にして手放す（大量の手を持つ時のメモリ節約。core/counts は残る）。
+    mem_limit_mb（既定は環境変数 DMSIM_BF_MEM_MB）を常駐メモリが超えたら、そこまでの結果で止まり session["stopped"]="memory" を残す。"""
     import heapq
+    import os
     from itertools import count
     if session is not None and "heap" in session:
         moves, seen, tie, heap, nodes, sh0 = (session[k] for k in ("moves", "seen", "tie", "heap", "nodes", "sh0"))
@@ -207,14 +227,28 @@ def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int 
         keys0 = [o["key"] for o in d0["options"]]
         start.answer([keys0.index(origin_key)])
         sh0 = len(eng.zlist("shield", 1 - player))
-        heap, nodes = [((0, 0, 0), next(tie), start, [], 0)], 0
+        heap, nodes = [((0, 0, 0), next(tie), start, None, [], 0)], 0
+    if mem_limit_mb is None:
+        mem_limit_mb = float(os.environ.get("DMSIM_BF_MEM_MB") or 0) or None
+    if session is not None:
+        session.pop("stopped", None)
+    kept = sum(1 for h in heap if h[3] is None)   # 待ち行列で盤面を持っている子の数
 
     def score(e, depth):
         return (max(0, sh0 - len(e.zlist("shield", 1 - player))), -depth, -len(e.zlist("deck", player)))
 
     while heap and nodes < max_nodes:
-        _, _, e, keys, depth = heapq.heappop(heap)
+        if mem_limit_mb and nodes % 128 == 0 and _rss_mb() > mem_limit_mb:
+            if session is not None:
+                session["stopped"] = "memory"
+            break
+        _, _, e, a0, keys, depth = heapq.heappop(heap)
         nodes += 1
+        if a0 is not None:   # 盤面を手放していた子: 親の盤面から選択を適用して進め直す
+            e = e.clone()
+            e.answer(a0)
+        else:
+            kept -= 1
         d = e.advance()
         while d is not None and not e.s.result and d["player"] != player:
             e.answer([0]); d = e.advance()
@@ -227,8 +261,11 @@ def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int 
         seen.add(k)
         if d["kind"] in END_KINDS or depth >= max_depth:
             again = origin_key in [o["key"] for o in d["options"]]
-            moves.append({"keys": keys, "end": d["kind"], "again": again, "eng": e,
-                          "core": core(e, player), "counts": counts(e, player)})
+            mv_ = {"keys": keys, "end": d["kind"], "again": again, "eng": e,
+                   "core": core(e, player), "counts": counts(e, player)}
+            if keep_eng is not None and not keep_eng(mv_):
+                mv_["eng"] = None
+            moves.append(mv_)
             continue
         n = len(d["options"]); kk = max(d["min"], 0)
         if d["min"] == d["max"] and d["min"] >= n:
@@ -245,7 +282,12 @@ def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int 
             c = e.clone()
             c.answer(a)
             c.advance()
-            heapq.heappush(heap, (score(c, depth + 1), next(tie), c, keys + [(d["kind"], [d["options"][i]["key"] for i in a])], depth + 1))
+            ks = keys + [(d["kind"], [d["options"][i]["key"] for i in a])]
+            if kept < BF_KEEP_ENGINES:
+                kept += 1
+                heapq.heappush(heap, (score(c, depth + 1), next(tie), c, None, ks, depth + 1))
+            else:   # 並びは正確な指標で決め、盤面は手放す（親は子たちで共有する）
+                heapq.heappush(heap, (score(c, depth + 1), next(tie), e, a, ks, depth + 1))
     if session is not None:
         session.update(moves=moves, seen=seen, tie=tie, heap=heap, nodes=nodes, sh0=sh0)
     return moves, nodes
