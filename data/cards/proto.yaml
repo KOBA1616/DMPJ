@@ -57299,3 +57299,45 @@ cards:
     official: pilot705
     review: synthetic
     notes: '第705弾の検証用プロト（dmrp08-028型）。'
+- id: T1688
+  name: ブルー・メルキス型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 6
+  mana: 1
+  power: 8500
+  races:
+  - ガーディアン
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーが相手のシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに見せる。その中の「S・トリガー」を持つ呪文をすべて、自分がコストを支払わずに唱え、その後持ち主の墓地に置く。それ以外のカードを、持ち主の手札に加える。
+
+    W・ブレイカー'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: play_free
+      select:
+        ref: shield
+        filter:
+          types:
+          - spell
+          keyword: s_trigger
+    - op: move
+      select:
+        ref: shield
+        zone: shield
+      to: hand
+      reason: break
+  source:
+    official: pilot706
+    review: synthetic
+    notes: '第706弾の検証用プロト（dmc66-018型）。'
