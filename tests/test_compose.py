@@ -324,3 +324,18 @@ def test_catalog_cycle_derives_the_note_cycle_on_the_ore_board(monkeypatch):
     r = CY.catalog_cycle(e, f"attack:{S}:player", budgets=(30000, 90000), rounds=1)   # Mにマグナムが入るので、それを墓地に残す回復の周には 90000 が要る
     assert r["classify"] and "loop_deck_out" in r["classify"]["kinds"]
     assert len(r["laps"]) == len(r["plan"]) and r["ok"]
+
+
+def test_enumerate_bf_session_resume_matches_fresh(monkeypatch):
+    """session で予算を段階的に広げた結果は、最初から広い予算で回した結果と同じ（前の探索を捨てない）。"""
+    from dmsim.eval import loop_entry as LE
+    from dmsim.search import compose as C
+    from dmsim.search.origins import auto_origins
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    rules = load_rules(only_approved=False)
+    e0, o = auto_origins(LE.build(rules, LE.load("saga"), 1))[0]
+    sess = {}
+    C.enumerate_moves_bf(e0, o, max_nodes=60, session=sess)
+    mv2, n2 = C.enumerate_moves_bf(e0, o, max_nodes=150, session=sess)
+    mv1, n1 = C.enumerate_moves_bf(e0, o, max_nodes=150)
+    assert n1 == n2 and [m["keys"] for m in mv1] == [m["keys"] for m in mv2]

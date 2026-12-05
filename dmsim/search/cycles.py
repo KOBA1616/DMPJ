@@ -265,12 +265,12 @@ def derive_cycle_any(types: list[dict], start: tuple, names: tuple[str, ...], *,
     return {**r, "classify": classify_total(names, r["total"])}
 
 
-def lap_catalog(eng, origin_key: str, *, player: int = 0, max_nodes: int = 30000, core0=None) -> list[dict]:
+def lap_catalog(eng, origin_key: str, *, player: int = 0, max_nodes: int = 30000, core0=None, session: dict | None = None) -> list[dict]:
     """周の目録: 起点の1周で行ける清潔な周（同じ起点を選び直せる・場が起点を含む）を、全成分の差ごとに1つ（手数の短いもの）にまとめる。
     相手のシールドを割る周も除かない（殴りの勝ち方は後の分類で見る）。各要素: {delta, keys, eng}。"""
     c0 = C.core(eng, player) if core0 is None else core0
     names, v0 = full_vector(eng, player)
-    mv, _ = C.enumerate_moves_bf(eng, origin_key, player=player, max_nodes=max_nodes)
+    mv, _ = C.enumerate_moves_bf(eng, origin_key, player=player, max_nodes=max_nodes, session=session)
     best: dict = {}
     for m in mv:
         if not (m.get("again") and C.superset(m["core"], c0)):
@@ -322,18 +322,32 @@ def m_need(plan_types: list[dict], known: dict, names: tuple[str, ...], start_gy
     return need
 
 
+def staged_budgets(budgets, first: int = 2000) -> list[int]:
+    """予算の列を倍々の細かい段にする（例 (30000, 90000) → 2000, 4000, 8000, 16000, 30000, 60000, 90000）。
+    小さい段で計画が立てば、そこで止まる（必要な節点数が分かり、無駄に大きく回さない）。"""
+    out, b = [], first
+    for top in sorted(set(budgets)):
+        while b < top:
+            out.append(b)
+            b *= 2
+        out.append(top)
+        b = top * 2
+    return out
+
+
 def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 90000), rounds: int = 2, log=None) -> dict:
     """目録からサイクルを決めて、実際の局面で rounds 回まわして確かめる。周ごとに今の局面の目録を引き直し、
     同じ差の周を選ぶ（局面で選択列が変わるため）。戻り: {ok, plan(差の列), laps(選択列), vectors, classify}。"""
     names, start = full_vector(eng, player)
     c0 = C.core(eng, player)
-    cat = []
-    for b in budgets:
-        cat = lap_catalog(eng, origin_key, player=player, max_nodes=b, core0=c0)
+    cat, sess, used = [], {}, None
+    for b in staged_budgets(budgets):   # 予算は段階的（倍々）に広げ、各段で計画が立つか見る。同じ session で続きから探すので前の段の分を捨てない
+        cat = lap_catalog(eng, origin_key, player=player, max_nodes=b, core0=c0, session=sess)
         plan = derive_cycle_any(cat, start, names, keep=m_keep(names))
+        used = sess.get("nodes")
         if plan:
             break
-    out = {"ok": False, "plan": [], "laps": [], "vectors": [start], "classify": None, "result": None, "catalog": [t["delta"] for t in cat]}
+    out = {"nodes_used": used, "ok": False, "plan": [], "laps": [], "vectors": [start], "classify": None, "result": None, "catalog": [t["delta"] for t in cat]}
     if not plan:
         return out
     out["plan"], out["classify"] = [t["delta"] for t in plan["types"]], plan["classify"]
