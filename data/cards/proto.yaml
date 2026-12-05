@@ -57066,3 +57066,34 @@ cards:
     official: pilot700
     review: synthetic
     notes: '第700弾の検証用プロト（dm23ex2-cho011型）。'
+- id: T1683
+  name: 我竜塔第一層 セイント・キャッスル型
+  types:
+  - g_castle
+  civs:
+  - light
+  cost: 1
+  mana: 1
+  text: "（G城は実行したら、表向きでシールド化される。このカードが表向きで自分のシールドゾーンを離れる時、かわりに墓地に置く）\n相手のクリーチャーがシールドを１つ以上ブレイクする時、かわりにこのシールドをブレイクさせてもよい。"
+  abilities:
+  - kind: replace
+    zone: shield
+    when:
+      event: break
+      player: you
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+  source:
+    official: pilot701
+    review: synthetic
+    notes: '第701弾の検証用プロト（dm26rp1-057型）。'

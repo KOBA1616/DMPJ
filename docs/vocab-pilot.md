@@ -14487,3 +14487,25 @@ T1682 神の試練型。実挙動: (1) 山札の上から [T003(2), T004(3), T00
 ### 再変換ラウンド734（第700弾）: dm23ex2-cho011 神の試練 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙 reveal_until の same_cost: N）
 
 新規登録1件: dm23ex2-cho011 神の試練（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm22rp1-tr8 / dmex15-b014（同名・同文明・同コスト・同文を by_product で確認済み、source.aliases に格納。22rp1/ex15 版は「カードが１枚もなくても」の表記だが同一カード）。提出形は tests/test_vocab_pilot700_cards.py の FORM_001（T1682 と同一の spell 4 op。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round734.yaml に保存。reopen〔reveal_until_matching_cost〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。spell 4 op、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,759 → 10,760**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,536 → 1,535**（reopen で除去された行は対象1件のみ）。**reveal_until_matching_cost は完全解消**。センサス（rejects 1,535件）: pure 1,389件 / multi 128件 / 空 gaps 18件。テスト: 第700弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、reveal_until 回帰 34 passed（pilot177 9＋pilot181 10＋pilot503 5＋test_vocab_reveal_binding 5＋pilot686 5、別 invocation）。エンジン変更: reveal_until に same_cost: N を追加（opvocab＋ops＋schema 再生成。same_name 分岐をキー関数で一般化。Rust 側に reveal_until 実装は無くスタンプは再記録しない）。次の番号: パイロット701 / ラウンド735 / プロト T1683。次の PR 閾値（converted 10,763件）まで残り3件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第701弾: shield_break_replacement（相手のクリーチャーがシールドをブレイクする時、かわりにこのシールドをブレイクさせてもよい、pure 1件）
+
+対象: dm26rp1-057 我竜塔第一層 セイント・キャッスル（光 / コスト1、G城）。同名別刷りなし（by_product 26rp1.jsonl で確認済み）。
+
+形: 新語彙なし（第146弾のブレイク置換の確立形。dm23bd7-014「雷光の聖騎士」と同型で、シールドゾーンの発生源は zone 宣言が実ゾーンと一致するものだけが候補になる）。
+- kind: replace＋zone: shield＋when {event: break, player: you, subject: {owner: opp, filter: {types: [creature]}}}＋optional: true（「〜してもよい」）。
+- instead は自分を墓地へ直接移す（move {select: {ref: self}, to: graveyard, reason: put}）: 置換の instead 内の移動は replaced=True の印が付いて再置換されない（events.py ev_task）ため、G城の型ルール（表向きでシールドを離れる時、かわりに墓地に置く）は働かない。最終的な行き先（墓地）を instead に直接書く。手札へ移す形だと城が誤って手札に行く。
+- G城の型ルール自体は _load_face で自動付与される（第176弾）。G城の実行（手札→表向きシールド）は turn.h_play の d.is_castle() 経路。
+
+T1683 我竜塔第一層 セイント・キャッスル型。実挙動: (1) ターン1に実行すると表向きシールド化される（シールド5枚）。ターン2に相手の T001 がプレイヤーへ攻撃して T001 のシールドを1枚ブレイクしようとすると choose_replacement が出る。置換すると選ばれた T001 シールドは残り、城が墓地へ行く（シールド4枚＝T001×4、手札に T1683 は無い）。(2) 置換しないと選ばれた T001 シールドが手札へ、城は表向きのままシールドに残る（シールド4枚＝城＋T001×3）。
+
+テスト: tests/test_vocab_pilot701.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：置換する／置換しない）。
+
+教訓（第701弾で追加）:
+- W・ブレイカーでも break_opts が1通りだけなら choose_breaker は出ない（ask の mn==mx==len(options) 短絡）。ブレイク枚数を1枚に固定したい時は単一ブレイカーの踏み台（T001）を使うこと。T005（W・ブレイカー）は min=2 の choose_shields になる。
+- 置換の instead 内の移動は replaced=True の印が付き再置換されないため、G城の型ルールは働かない。最終的な行き先を instead に直接書くこと。
+- ターン開始ドローは charge 決定の前に起きる（turn.py の step 順: untap→turn_start→draw(502)→charge(503)。自分のターン2の charge 決定時点で手札＋1・山札−1 を実測）。第700弾の「charge 決定時点ではターン開始ドローはまだ起きていない」という留保は誤りで、こちらが正しい（第669弾の逆の留保との矛盾は実測で決着）。手札枚数の照合は特定 cid のゾーンで取ること。
+
+### 再変換ラウンド735（第701弾）: dm26rp1-057 我竜塔第一層 セイント・キャッスル 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dm26rp1-057 我竜塔第一層 セイント・キャッスル（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot701_cards.py の FORM_001（T1683 と同一のブレイク置換1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round735.yaml に保存。reopen〔shield_break_replacement〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。G城の型ルールは _load_face で読み込み時に付与されるため登録形の abilities は1件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,760 → 10,761**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,535 → 1,534**（reopen で除去された行は対象1件のみ）。**shield_break_replacement は完全解消**。センサス（rejects 1,534件）: pure 1,388件 / multi 128件 / 空 gaps 18件。テスト: 第701弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット702 / ラウンド736 / プロト T1684。次の PR 閾値（converted 10,763件）まで残り2件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
