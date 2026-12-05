@@ -54094,3 +54094,27 @@ cards:
       mod: {battle_indestructible: true}
       duration: during_attack
   source: {official: pilot649, review: synthetic}
+- id: T1575
+  name: 戦艦男
+  types: [creature]
+  civs: [darkness]
+  cost: 6
+  power: 5000
+  races: [ヘドリアン]
+  mana: 1
+  text: "このクリーチャーで攻撃するかわりに、タップして次の能力を使ってもよい。\nこのターンが終わるまで、バトルゾーンにある自分の闇のクリーチャーすべてのパワーは+4000され、「W(ダブル)・ブレイカー」を得る。このターンにバトルした自分の闇のクリーチャーは、バトルの後、勝っても自分の墓地に置かれる。"
+  abilities:
+  - kind: activate
+    cost: {tap: self}
+    effect:
+    - op: modify
+      select: {zone: bz, owner: you, filter: {civs: [darkness], types: [creature]}, count: all}
+      mod: {power: 4000, grant: [double_breaker]}
+      duration: end_of_turn
+    - op: delayed_trigger
+      when: {event: battle_end, subject: {owner: you, filter: {civs: [darkness], types: [creature]}}}
+      effect:
+      - op: destroy
+        select: {ref: event.subject}
+      once: false
+  source: {official: pilot650, review: synthetic}

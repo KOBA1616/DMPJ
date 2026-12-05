@@ -13384,3 +13384,65 @@ multi 128件 / 空 gaps 18件。テスト: 第649弾本体 7 passed / cards 側�
 第649弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。
 次の番号: パイロット650 / ラウンド684 / プロト T1575。次の PR 閾値
 （converted 10,713件）まで残り5件。
+
+### 語彙パイロット第650弾: destroy_after_battle
+
+対象: dm07-003《戦艦男》（闇・コスト6・パワー5000・ヘドリアン）。
+partial は起動型の modify（自分の闇クリーチャー全員にパワー+4000＋
+W・ブレイカー、end_of_turn）までで、destroy_after_battle の条項
+だけ unsupported。by_product で公式値を確認（同名別刷りなし）。
+converted・rejects・real*・proto のいずれにも未登録で、canon_id
+(dm07-003) = dm07-003。
+- 新規語彙なし。バトル後の破壊は、起動効果の中に delayed_trigger
+  {when: {event: battle_end, subject: {owner: you,
+  filter: {civs: [darkness], types: [creature]}}},
+  effect: [destroy {select: {ref: event.subject}}], once: false}
+  を置く（duration は既定の end_of_turn。dm07-001 の起動効果内
+  delayed_trigger と同型）。battle_end は両参加者ぶん出るが、
+  subject の owner/filter で自分の闇だけに絞る。
+- destroy はマクロ（move to: graveyard reason: destroy）。負けた側
+  は battle_end 時点で既に墓地にあり ref の世代が進んでいるため、
+  select {ref: event.subject} は alive 判定で空になり何もしない
+  （勝った側だけが破壊される）。dmc44-017（第211弾の battle_end
+  trigger＋move 形）の同型。
+- T1575 戦艦男型。試験用カードは T1445（闇・2000・バニラ）、
+  T1544（闇・3000・バニラ）、対照は T004（光・3000・ブロッカー）、
+  負ける側の相手は T1532（闇・7000。攻撃誘発は守備側では発火しない）。
+- テストの教訓: 起動型能力は攻撃決定の選択肢に出る
+  （activate:{defn}:{gen}。第620弾）。攻撃決定ではまず起動を選び、
+  その後で攻撃する。勝利の証明は相手クリーチャーが墓地にあること
+  （T1445 2000 vs T004 3000 では負けるため、+4000 が無ければ
+  T004 は場に残る）。マナ6枚が同一 defn のため pay_mana 決定自体が
+  出ない（第645弾の教訓と同型）。
+テスト: tests/test_vocab_pilot650.py 8 passed。
+次の番号: パイロット651 / ラウンド685 / プロト T1576。
+
+### 再変換ラウンド684（第650弾）: destroy_after_battle 1件 — 結果（新規登録1件）
+
+新規登録1件: dm07-003 戦艦男（闇・コスト6・パワー5000・ヘドリアン。
+単独印刷・alias なし。by_product で公式値を確認済み。converted・
+rejects・real*・proto のいずれにも未登録で、canon_id(dm07-003) =
+dm07-003）。提出形は tests/test_vocab_pilot650_cards.py の FORM_CARD
+（T1575 と同一の形・同一の名前。text は dm07-003 の公式全文）。
+回答は ~/workspace/DMPJ-work/answers/round684.yaml に保存し、reopen
+〔destroy_after_battle〕は1件（dm07-003。この行は reason: vocab
+あり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source
+以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーン
+アップ0件・差し戻し0件。照合: converted **10,708 → 10,709**
+（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,588 → 1,587**
+（除去された行は対象1件のみ）。**destroy_after_battle は完全解消**
+（pure 1件のみの家族だった）。センサス（rejects 1,587件）: pure 1,441件 /
+multi 128件 / 空 gaps 18件。テスト: 第650弾本体 8 passed / cards 側は
+第650弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。
+次の番号: パイロット651 / ラウンド685 / プロト T1576。次の PR 閾値
+（converted 10,713件）まで残り4件。
+
+#### テスト上の教訓（第650弾で新たに得たもの）
+
+- 召喚ループ（第648弾型）はターン1の攻撃決定に pass で答えたところ
+  で終わるため、実際の起動・攻撃は自分のターン2（turn 3）になる。
+  相手クリーチャーのタップは相手ターン開始のアンタップで消えるため、
+  tap_late（自分のターン2開始時の最初の決定で付け直す）を使うこと。
+  entered_turn = -1 の付け替えはターン2では不要。
+- 勝利の証明は相手クリーチャーが墓地にあること（T1445 2000 vs
+  T004 3000 では負けるため、+4000 が無ければ T004 は場に残る）。
