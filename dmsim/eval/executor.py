@@ -122,7 +122,7 @@ def record_win_moves(rules, ls, cert: dict, seed: int, *, max_turn: int = 4, bud
 
 
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
-            fallback: bool = False, start=None) -> dict:
+            fallback: bool = False, start=None, wait: bool = True) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.api import fair_game
     cert = {**cert, "origin": origin_key(cert["origin"])}   # 札 ID だけの起点は攻撃の起点キーにする（登録簿の証明書はこの形がある）
@@ -227,6 +227,14 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 avail = {tok for h in have for tok in h.replace(",", ":").split(":")}
                 if need - avail:
                     why = "引きで必要な中核の札が無い: " + ",".join(sorted(need - avail))   # 手順の分岐ではなく、この局では引けていない資源
+                if need - avail and d["kind"] in ("main", "attack") and "pass" in have and wait and out.get("waits", 0) < 6:
+                    # 引き待ち: 手順に要る中核の札がまだ無い。パスして次のターンの引きを待つ（ターンをまたいで続ける。max_turn を超えたら打ち切り）
+                    out["waits"] = out.get("waits", 0) + 1
+                    cur.answer([have.index("pass")])
+                    if own_turn(cur, 0) > max_turn:
+                        out.update(cause="need_card", miss={"phase": "win", "why": "引き待ちで max_turn を超えた", "need": sorted(need - avail)})
+                        break
+                    continue
                 out.update(cause="need_card" if need - avail else "win_step", miss={"phase": "win", "step": min(ptr), "why": why, "have": [d["kind"], have[:8]],
                                                    "want": [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])][:2]})
                 break
