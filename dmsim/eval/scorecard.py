@@ -37,6 +37,20 @@ def auto_route_name(entry: str, deck) -> str:
 ROUTE_FACTORY = None   # discovery.killrate.ensure_route が登録する（経路が無い組の経路を測る前に作る）
 
 
+def default_route(rules, entry: str, deck) -> str | None:
+    """入口×デッキの自動経路の名前。無ければ測る前に作る（ルートは常にある）。工場が未登録なら呼ぶ時に動的に読んで登録させる（S4→S5 の静的な import は作らない）。"""
+    route = auto_route_for(entry, deck)
+    if route is None:
+        try:
+            if ROUTE_FACTORY is None:
+                import importlib
+                importlib.import_module("dmsim.discovery.killrate")
+            route = ROUTE_FACTORY(rules, entry, list(deck)) if ROUTE_FACTORY is not None else None
+        except Exception:
+            route = None
+    return route
+
+
 def auto_route_for(entry: str, deck) -> str | None:
     """その入口×デッキ向けに書き出された経路があればその名前。"""
     from ..search.api import route_goal as RG
@@ -53,15 +67,7 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
     if len(seeds) < MIN_GAMES and not allow_small:
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")
     if route is None:   # 経路の指定が無ければ、書き出し済みの自動経路(経路帳が選んだもの)を既定で使う
-        route = auto_route_for(entry, deck)
-        if route is None:   # ルートは常にある: 無ければ測る前に作る（工場が未登録なら、呼ぶ時に動的に読んで登録させる。S4 から S5 への静的な import は作らない）
-            try:
-                if ROUTE_FACTORY is None:
-                    import importlib
-                    importlib.import_module("dmsim.discovery.killrate")   # import すると ROUTE_FACTORY が登録される
-                route = ROUTE_FACTORY(rules, entry, list(deck)) if ROUTE_FACTORY is not None else None
-            except Exception:
-                route = None
+        route = default_route(rules, entry, deck)
         if route:
             kw.setdefault("route_opts", {"mult": 5.0, "partial": True, "route_want": True})
     rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)
