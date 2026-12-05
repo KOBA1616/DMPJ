@@ -167,7 +167,7 @@ def _swap(deck: list[str], fill: list[str], new: str) -> list[str] | None:
     return d if k == COPIES else None
 
 
-ROUTE_OPTS = {"partial": True, "away": 40, "keep_hand": True}   # route を渡したときの探索の設定（測定と同じ）
+ROUTE_OPTS = {"partial": True, "away": 40, "keep_hand": True, "route_want": True}   # route を渡したときの探索の設定（測定と同じ）
 
 
 def build(rules, core: dict, entry: str, *, seeds=None, settings: dict | None = None, max_steps: int = 6, log=None,
