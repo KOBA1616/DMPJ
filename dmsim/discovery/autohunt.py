@@ -144,7 +144,7 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
             decks[ref] = load_deck(ref)
         except Exception:
             continue
-    return KR.run_killrate(rules, entries, decks, games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
+    return KR.run_killrate(rules, entries, decks, cands=cfg.get("killrate_candidates"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
                            max_turn=4, log=log, clock=clock, measure=measure)
 
 
