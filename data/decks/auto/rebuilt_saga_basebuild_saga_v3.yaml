@@ -1,0 +1,45 @@
+name: rebuilt_saga_basebuild_saga_v3
+note: '組み直し: basebuild_saga_v3 から 1 回入れ替え、4T 到達の上限 0.1308 → 0.1578'
+combos:
+- saga
+deck:
+- dm22ex2-021
+- dm22ex2-021
+- dm22ex2-021
+- dm22ex2-021
+- dm14-028
+- dm14-028
+- dm14-028
+- dm14-028
+- dmex10-020
+- dmex10-020
+- dmex10-020
+- dmex10-020
+- dm22ex1-025
+- dm22ex1-025
+- dm22ex1-025
+- dm22ex1-025
+- dmrp03-036
+- dmrp03-036
+- dmrp03-036
+- dmrp03-036
+- dmrp03-s03
+- dmrp03-s03
+- dmrp03-s03
+- dmrp03-s03
+- dm22ex1-cho14
+- dm22ex1-cho14
+- dm22ex1-cho14
+- dm22ex1-cho14
+- dm23ex3-035
+- dm23ex3-035
+- dm23ex3-035
+- dm23ex3-035
+- dm24rp2-041
+- dm24rp2-041
+- dm24rp2-041
+- dm24rp2-041
+- dm20-043
+- dm20-043
+- dm20-043
+- dm20-043
