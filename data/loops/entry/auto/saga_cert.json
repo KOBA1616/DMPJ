@@ -1,0 +1,223 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dmrp03-s03"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex1-025"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp03-036"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm01-027"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26ex2-071"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmd08-015"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "絶望神サガの蘇生ループ（自動証明書）（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 27,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dmrp03-s03"
+    ],
+    "graveyard": [
+     "dm22ex2-021",
+     "dmrp03-036",
+     "dm22ex1-025",
+     "dmrp03-036"
+    ],
+    "hand": [
+     "dm22ex2-021",
+     "dm01-027",
+     "dmd08-015",
+     "dm26ex2-071",
+     "dmrp03-036"
+    ],
+    "mana": [
+     "dm26ex2-071",
+     "dmrp03-s03",
+     "dm22ex1-007",
+     "dm01-027"
+    ],
+    "shield": [
+     "dm22ex1-025",
+     "dm01-083",
+     "dm01-083",
+     "dmrp03-s03",
+     "dm01-090"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm22ex2-021": 4
+     }
+    ],
+    "part": "loop",
+    "role": "エンジン（蘇生）"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-s03": 4
+     }
+    ],
+    "part": "win",
+    "role": "勝ち手段"
+   },
+   {
+    "any": [
+     {
+      "dm22ex1-007": 4
+     }
+    ],
+    "part": "win",
+    "role": "変換（墓地進化でシャコガイルを出す）"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-036": 4
+     }
+    ],
+    "part": "loop",
+    "role": "盤面の札"
+   },
+   {
+    "any": [
+     {
+      "dm22ex1-025": 4
+     }
+    ],
+    "part": "loop",
+    "role": "盤面の札"
+   },
+   {
+    "any": [
+     {
+      "dm01-027": 4
+     }
+    ],
+    "part": "loop",
+    "role": "盤面の札"
+   },
+   {
+    "any": [
+     {
+      "dmd08-015": 4
+     }
+    ],
+    "part": "loop",
+    "role": "盤面の札"
+   },
+   {
+    "any": [
+     {
+      "dm26ex2-071": 4
+     }
+    ],
+    "part": "loop",
+    "role": "盤面の札"
+   }
+  ],
+  "deck": "data/decks/auto/saga_cert.yaml",
+  "note": "saga の入口から certgap が自動で証明書を作った 合成手の証明書: finite、12周（見積り 12）、山札の差分Δ [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]、最小盤面M {'bz': ['dmrp03-s03'], 'graveyard': ['dm22ex1-025', 'dm22ex2-021', 'dmrp03-036', 'dmrp03-036'], 'hand': ['dm01-027', 'dm22ex2-021', 'dm26ex2-071', 'dmd08-015']}、起点 play:dm22ex2-021、seed 1"
+ }
+}
