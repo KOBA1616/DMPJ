@@ -59,3 +59,11 @@ def test_hand_only_entry_is_judged(monkeypatch):
     out = R.run_rebuild(None, ["e"], {"d": DECK}, save=False, log=lambda *_: None)
     row = out["rows"][0]
     assert out["judged"] == 1 and row["reach_ceiling"] == 0.4 and row["needs_rebuild"] is False
+
+
+def test_stop_condition_uses_finish_rate(monkeypatch):
+    monkeypatch.setattr(R, "_goal", lambda e: GOAL)
+    pf = fake_plan_factory({"g1", "g2", "g3", "g4"})   # 上限は 0.05 刻み
+    out = R.run_rebuild(None, ["e"], {"d": DECK}, plan_fn=pf, cands={"prep": ["g1", "g2", "g3", "g4"]}, save=False, log=lambda *_: None, finish={"e": 0.5})
+    row = out["rows"][0]
+    assert row["reach_needed"] == 0.3 and row["needs_rebuild"]
