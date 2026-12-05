@@ -54377,3 +54377,34 @@ cards:
   source:
     official: pilot656
     review: synthetic
+
+- id: T1585
+  name: パラディーン型
+  types: [creature, evolution]
+  civs: [water]
+  cost: 1
+  power: 4000
+  races: [グレートメカオー]
+  mana: 1
+  text: "進化―自分のグレートメカオー１体の上に置く。クリーチャーが、このクリーチャーとのバトルに負けて破壊される時、そのクリーチャーを墓地に置くかわりに持ち主の手札に戻してもよい。"
+  evolve_from:
+    races: [グレートメカオー]
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hand
+      reason: put
+  source:
+    official: pilot657
+    review: synthetic

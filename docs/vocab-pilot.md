@@ -13691,3 +13691,16 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
   文字列形（"nonsense"）で検出する。
 - ブロック決定は no_block を明示的に選ぶこと。汎用ドライバの
   pass フォールバックでは先頭のブロッカーを選んでしまう。
+
+### 語彙パイロット第657弾: battle_result_replacement（「クリーチャーが、このクリーチャーとのバトルに負けて破壊される時、そのクリーチャーを墓地に置くかわりに持ち主の手札に戻してもよい」、pure 1件）
+
+対象: promoy5-036《無敵巨兵パラディーンＳ》（水・コスト1・パワー4000・グレートメカオー・進化）。rejects 行は pure 1件。by_product（promoy5.jsonl）で公式値を確認（同名別刷りなし）。converted・rejects・real*・proto のいずれにも未登録で、canon_id(promoy5-036) = promoy5-036。
+- 新規語彙なし。第639弾 battle_lose_replacement の確立形の転用: kind: replace＋when {event: move, from: bz, to: graveyard, reason: destroy, battle: true}＋instead [move event.subject → hand]。第639弾では subject: self（敗者自身の能力）だったが、本弾は勝者側の能力のため when には opponent: self（バトル相手＝能力の持ち主）を付ける。敗者移動レコードの opponent は第639弾のエンジン変更で載るようになっている。when の opponent キー照合は events.py _match_when（第649弾で battle_start 用に追加、第673弾で move レコードへ伝播）。
+- 「してもよい」があるため optional: true。置換の諮問は choose_replacement で、適用する場合は replace:{defn}:{添字}、辞退する場合は decline を選ぶ（events.py _replacement。候補が全て optional の時だけ decline が付く）。
+- T1585 パラディーン型。踏み台は T1172（光・グレートメカオー・パワー2000＝進化元。ただし static の種族数え上げでパワーが変動する点に注意。進化後は下に回るため挙動に影響しない）、T1482（水マナ役）、相手のバトル相手役は T001（パワー2000）。シナリオは自分のターン1の charge 決定から始まる。自ターン1に手札の T1585 を T1172 の上に進化で出し、相手ターン1に T001 がプレイヤーを攻撃してタップさせ、自ターン2に T1585 が T001 を攻撃して勝つ。置換の諮問で適用／辞退を分け、相手ターン2の最初の決定時点で墓地・手札・バトルゾーンを照合する。
+- 実挙動: 適用すると T001 は墓地へ行かず相手の手札へ戻る。辞退すると通常どおり墓地へ行く。T1585 はバトルゾーンに残る。
+テスト: tests/test_vocab_pilot657.py 5 passed（parse 1＋スキーマ1＋invalid 1＋実挙動2〔適用・辞退〕）、tests/test_vocab_pilot657_cards.py 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。
+
+### 再変換ラウンド691（第657弾）: battle_result_replacement 1件 — 結果（新規登録1件）
+
+新規登録1件: promoy5-036 無敵巨兵パラディーンＳ（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot657_cards.py の FORM_036（T1585 と同一の形・同一の名前・同一の text。ただし text の「進化-」は公式のハイフン表記）。回答は ~/workspace/DMPJ-work/answers/round691.yaml に保存し、reopen〔battle_result_replacement〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,715 → 10,716**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,581 → 1,580**（除去された行は対象1件のみ）。**battle_result_replacement は完全解消**。センサス（rejects 1,580件）: pure 1,434件 / multi 128件 / 空 gaps 18件（範囲外 552件）。次の番号: パイロット658 / ラウンド692 / プロト T1586。次の PR 閾値（converted 10,763件）まで残り47件。

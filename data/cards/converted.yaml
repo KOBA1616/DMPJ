@@ -493979,3 +493979,38 @@ cards:
   source:
     official: dmr20-026
     review: pending
+- id: promoy5-036
+  name: 無敵巨兵パラディーンＳ
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 1
+  power: 4000
+  races:
+  - グレートメカオー
+  mana: 1
+  text: 進化-自分のグレートメカオー１体の上に置く。クリーチャーが、このクリーチャーとのバトルに負けて破壊される時、そのクリーチャーを墓地に置くかわりに持ち主の手札に戻してもよい。
+  evolve_from:
+    races:
+    - グレートメカオー
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hand
+      reason: put
+  source:
+    official: promoy5-036
+    review: pending
