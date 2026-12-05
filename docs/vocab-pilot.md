@@ -13868,3 +13868,18 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 - 攻撃決定は攻撃するたびに再提示される（残りの攻撃者で攻撃するか pass するか）。攻撃者を2体置いたテストでは、1回目で攻撃し2回目以降は pass する形にすること。「攻撃決定が2回出た」は異常ではない。
 - when の subject フィルタは pattern の未知値を検証しない（cost_ge の値も無条件に受理される）。invalid テストの題材には deny の未知アクション（unknown action）や能力の未知キー（unknown ability keys）を使うこと。select フィルタの pattern 未知値は検証される（第666弾）。
 - 攻撃許可の観測には踏み台に能力なしの高コスト・クリーチャーを使うこと（今回は dm01-s06 暗黒の騎士ザガーン＝闇・コスト6・能力なし・W・ブレイカー。軽減の境界対照は dm03-027 腐卵虫ハングワーム＝闇・コスト5・能力なし）。
+
+### 再変換ラウンド703（第669弾）: unblockable_while_condition 1件 — 結果（新規登録1件＋alias畳み込み2件）
+
+新規登録1件: dm23bd4-030 ガルベリアス・ドラゴン（alias 畳み込み2件: dmx22b-085 / promoy2-024。by_product で2件とも同名を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot669_cards.py の FORM_030（T1599 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round703.yaml に保存し、reopen〔unblockable_while_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力4件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,727 → 10,728**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,569 → 1,568**（除去された行は対象1件のみ）。**unblockable_while_condition は完全解消**。センサス（rejects 1,568件）: pure 1,422件 / multi 128件 / 空 gaps 18件。次の番号: パイロット670 / ラウンド704 / プロト T1600。次の PR 閾値（converted 10,763件）まで残り35件。
+
+#### unblockable_while_condition の形（第669弾。新語彙なし・既存語彙の組み合わせ）
+
+相手の文明のクリーチャーの有無で変わる4条項は、条件を `if {exists: {zone: bz, owner: opp, filter: {civs: [...], types: [creature]}}}` で書く。「ブロックされない」は static if（水）＋ mod {deny: [be_blocked]}（dm23rp1-036 の先例。`unblockable_vs_creatures` は攻撃先がクリーチャーの時だけブロック候補を消すため、プレイヤー攻撃には効かない。combat.py の注記に明記あり）。「スレイヤーを与える」は static if（闇）＋ mod {grant: [slayer]}。CIP のマナ置きは trigger（出た時）＋ if（自然）で mana_put。ターン終わりのアンタップは trigger {turn_end, player: you} ＋ if（光）で untap self。mana_put が _simple_effect に無いためこのカードは _is_plain が偽＝Python フォールバックになり、Rust の変更は不要。
+
+#### 教訓
+
+- マナを支払ってもマナゾーンのカードは残る（タップされるだけ）。CIP のマナ置きの照合は「枚数＋タップ状態」で見ること（今回は支払い6枚タップ＋CIP1枚アンタップ＝7枚）。
+- 相手の charge 決定の時点ではターン開始ドローはまだ起きていない。山札枚数の照合はドロー分を見込まないこと（今回は setup 時21枚−CIP1枚＝20枚。第646弾の「ドロー後なら+1」の留保は、停止点がドローの後かどうかで使い分ける）。
+- スレイヤーは負けた側が持っている時に発火する（combat.py: losers のうち slayer を持つ者が勝者を破壊する）。スレイヤー付与の観測は、付与されたクリーチャーがパワーの高い相手に攻撃して負け、相手も墓地へ行く形で行うこと。対照（闇なし）では相手が残る。
+- choose_breaker はブレイカー能力が1種類だけだと選択肢が一意になり決定が出ない（第631弾の教訓の再確認。W・ブレイカー単独の攻撃では choose_breaker は現れない）。

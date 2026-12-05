@@ -54863,3 +54863,94 @@ cards:
   source:
     official: pilot668
     review: synthetic
+
+- id: T1599
+  name: ガルベリアス・ドラゴン型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: スピードアタッカー
+    W・ブレイカー
+    このクリーチャーが出た時、相手の自然のクリーチャーがあれば、自分の山札の上から１枚目をマナゾーンに置く。
+    相手の水のクリーチャーがあれば、このクリーチャーはブロックされない。
+    相手の闇のクリーチャーがあれば、このクリーチャーに「スレイヤー」を与える。
+    相手の光のクリーチャーがあれば、自分のターンの終わりに、このクリーチャーをアンタップする。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - nature
+          types:
+          - creature
+    effect:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - water
+          types:
+          - creature
+    mod:
+      deny:
+      - be_blocked
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - darkness
+          types:
+          - creature
+    mod:
+      grant:
+      - slayer
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - light
+          types:
+          - creature
+    effect:
+    - op: untap
+      select:
+        ref: self
+  source:
+    official: pilot669
+    review: synthetic
