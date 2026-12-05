@@ -14509,3 +14509,26 @@ T1683 我竜塔第一層 セイント・キャッスル型。実挙動: (1) タ�
 ### 再変換ラウンド735（第701弾）: dm26rp1-057 我竜塔第一層 セイント・キャッスル 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm26rp1-057 我竜塔第一層 セイント・キャッスル（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot701_cards.py の FORM_001（T1683 と同一のブレイク置換1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round735.yaml に保存。reopen〔shield_break_replacement〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。G城の型ルールは _load_face で読み込み時に付与されるため登録形の abilities は1件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,760 → 10,761**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,535 → 1,534**（reopen で除去された行は対象1件のみ）。**shield_break_replacement は完全解消**。センサス（rejects 1,534件）: pure 1,388件 / multi 128件 / 空 gaps 18件。テスト: 第701弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット702 / ラウンド736 / プロト T1684。次の PR 閾値（converted 10,763件）まで残り2件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第702弾: evolution_base（進化元であったカードを墓地からバトルゾーンに出す、pure 1件）
+
+対象: dm32-065 大作家シバ（自然 / コスト4 / パワー6000、ドリームメイト進化、W・ブレイカー）。同名別刷りなし（by_product 32.jsonl で確認済み）。partial には abilities が無く、types は [creature] のみ（evolve_from なし）。
+
+形: 新語彙なし。第294弾の event.was_under 参照（離れる時に下にあったカードすべて）を choose の select に使い、zone: graveyard で「墓地から」に絞る。
+- 破壊の誘発は when {event: move, from: bz, to: graveyard, reason: destroy, subject: self}（dmex12-004 と同一形）。
+- 「〜してもよい」は op: may（yes_no 決定、yes=0 / no=1）。
+- body は choose {select: {ref: event.was_under, zone: graveyard, count: 1}, as: base}＋move {select: {ref: base}, to: bz, reason: put}。進化元が1枚だけなら choose は決定が出ず自動適用される。
+- types は [creature, evolution]＋evolve_from {races: [ドリームメイト]} を提出形で足す（partial の types は [creature] のみ）。
+
+T1684 大作家シバ型。実挙動: (1) T613（ドリームメイト）の上に T1684 を進化で出し、ターン1にプレイヤーへ攻撃してタップさせる（W・ブレイカーでシールド2枚ブレイク）。ターン2に相手の T1045（パワー7000）が T1684（パワー6000）に攻撃してバトルで破壊すると may が出る。yes すると進化元 T613 が墓地からバトルゾーンに出る（下は空）。T1045 は場に残る。(2) may で no すると T613 は墓地に残る。
+
+テスト: tests/test_vocab_pilot702.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：may yes／may no）。
+
+教訓（第702弾で追加）:
+- double_breaker 等のキーワード展開は static を先頭に追加するため、parse 後の abilities は提出形の1件ではなく2件になる（trigger は abilities[1]）。declare 添字は展開後の番号で数えること。
+- when の once に文字列を入れても DefError は出ない（when の未知キー／型違いは validator が弾かない）。invalid 題材には when.top の不正値（第699弾と同一）を使うこと。
+- 進化元の選択は候補1枚のため決定が出ず自動適用される（第699弾と同一）。破壊誘発の may の有無は yes_no 決定の出現で判定できる。
+
+### 再変換ラウンド736（第702弾）: dm32-065 大作家シバ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dm32-065 大作家シバ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot702_cards.py の FORM_001（T1684 と同一の破壊誘発1件＋types [creature, evolution]＋evolve_from {races: [ドリームメイト]}。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round736.yaml に保存。reopen〔evolution_base〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。partial の types [creature] のみからの evolve_from 追加も登録形に反映。alias は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,761 → 10,762**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,534 → 1,533**（reopen で除去された行は対象1件のみ）。**evolution_base は完全解消**。センサス（rejects 1,533件）: pure 1,387件 / multi 128件 / 空 gaps 18件。テスト: 第702弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation、701/702 本体と合同で 18 passed）。次の番号: パイロット703 / ラウンド737 / プロト T1685。次の PR 閾値（converted 10,763件）まで残り1件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

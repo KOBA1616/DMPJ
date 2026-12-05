@@ -496482,3 +496482,50 @@ cards:
   source:
     official: dm26rp1-057
     review: pending
+- id: dm32-065
+  name: 大作家シバ
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - ドリームメイト
+  keywords:
+  - double_breaker
+  evolve_from:
+    races:
+    - ドリームメイト
+  text: '進化-自分のドリームメイト１体の上に置く。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    このクリーチャーが破壊された時、このクリーチャーの進化元であったカードを１枚、墓地からバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: event.was_under
+          zone: graveyard
+          count: 1
+        as: base
+      - op: move
+        select:
+          ref: base
+        to: bz
+        reason: put
+  source:
+    official: dm32-065
+    review: pending

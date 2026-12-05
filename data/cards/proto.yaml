@@ -57097,3 +57097,47 @@ cards:
     official: pilot701
     review: synthetic
     notes: '第701弾の検証用プロト（dm26rp1-057型）。'
+- id: T1684
+  name: 大作家シバ型
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - ドリームメイト
+  keywords:
+  - double_breaker
+  evolve_from:
+    races:
+    - ドリームメイト
+  text: "進化-自分のドリームメイト１体の上に置く。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)\nこのクリーチャーが破壊された時、このクリーチャーの進化元であったカードを１枚、墓地からバトルゾーンに出してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: event.was_under
+          zone: graveyard
+          count: 1
+        as: base
+      - op: move
+        select:
+          ref: base
+        to: bz
+        reason: put
+  source:
+    official: pilot702
+    review: synthetic
+    notes: '第702弾の検証用プロト（dm32-065型）。'
