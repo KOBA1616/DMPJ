@@ -128,7 +128,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
         RB.register(book, bkey, plans)
         sig = RB.choose(book, bkey, explore=True)
         plan = next((q for q in plans if q.signature == sig), plan)   # 実測を書き戻した経路帳から、その日に使う経路を選ぶ
-    rname = f"_kr_{entry.replace('/', '_')}_{abs(hash(tuple(deck))) % 10**8}"
+    rname = SC.auto_route_name(entry, deck)   # 書き出して残す（通常の対局・探索の測定が既定で読む）
     rp = RG.ROUTE_DIR / f"{rname}.yaml"
     import yaml
     route = B.staged_route(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry, rname) if no_parts else plan.to_route(entry, rname)
@@ -138,7 +138,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget,
                                 route=rname, route_opts={"mult": mult, "partial": True, "route_want": True}, allow_small=len(seeds) < SC.MIN_GAMES)
     finally:
-        rp.unlink(missing_ok=True)
+        pass
     if plans and book_path:   # この経路で M に届いた局数を書き戻す
         RB.record(book, bkey, plan.signature, round(reach["entry_reach"] * reach["games"]), n=reach["games"])
         RB.save(book, book_path)

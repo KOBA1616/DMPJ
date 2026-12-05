@@ -29,3 +29,12 @@ def test_explore_tries_untried_first():
     assert R.choose(b, "k", explore=True) == "b"
     R.record(b, "k", "b", 0, n=10)
     assert R.choose(b, "k", explore=True) == "a"
+
+
+def test_auto_route_lookup(tmp_path, monkeypatch):
+    from dmsim.eval import scorecard as SC
+    from dmsim.search.api import route_goal as RG
+    monkeypatch.setattr(RG, "ROUTE_DIR", tmp_path)
+    assert SC.auto_route_for("e", ["a", "b"]) is None
+    (tmp_path / f"{SC.auto_route_name('e', ['b', 'a'])}.yaml").write_text("stages: []")
+    assert SC.auto_route_for("e", ["a", "b"]) == SC.auto_route_name("e", ["a", "b"])
