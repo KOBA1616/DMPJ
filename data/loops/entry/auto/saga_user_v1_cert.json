@@ -1,0 +1,166 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dmrp03-s03"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex1-025"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp03-036"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "サガ（saga_user_v1）自動証明書（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 27,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dmrp03-s03"
+    ],
+    "graveyard": [
+     "dm22ex2-021",
+     "dm22ex1-025",
+     "dmrp03-036",
+     "dmrp03-036"
+    ],
+    "hand": [
+     "dm22ex2-021",
+     "dm22ex1-025",
+     "dm26ex2-071",
+     "dm22ex1-007",
+     "dmex10-020"
+    ],
+    "mana": [
+     "dm23ex3-035",
+     "dm22ex1-007",
+     "dmex10-020",
+     "dmrp03-s03"
+    ],
+    "shield": [
+     "dmrp03-036",
+     "dm22rp2x-tf1",
+     "dm22rp2x-tf1",
+     "dm22ex1-007",
+     "dmrp10-053"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm22ex2-021": 4
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm22ex1-025": 4
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-036": 4
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-s03": 4
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm22ex1-007": 4
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/saga_user_v1_cert.yaml",
+  "note": "saga_user_v1 用の自動証明書 合成手の証明書: finite、10周（見積り 10）、山札の差分Δ [-2, -2, -2, -2, -2, -2, -2, -2, -2, -2]、最小盤面M {'bz': ['dmrp03-s03'], 'graveyard': ['dm22ex1-025', 'dm22ex2-021', 'dmrp03-036', 'dmrp03-036'], 'hand': ['dm22ex2-021']}、起点 play:dm22ex2-021、seed 1"
+ }
+}

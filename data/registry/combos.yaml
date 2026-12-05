@@ -10788,6 +10788,1362 @@ entries:
     fingerprint: ed521860ab077516
     commit: eafeff4a
     measured_at: '2026-12-05'
+- id: saga_user_v1_cert
+  name: サガ（saga_user_v1）自動証明書
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22ex2-021
+    name: 絶望神サガ
+    role: 部品
+    part: loop
+  - id: dm22ex1-025
+    name: 蒼狼の大王 イザナギテラス
+    role: 部品
+    part: loop
+  - id: dmrp03-036
+    name: 一なる部隊 イワシン
+    role: 部品
+    part: loop
+  - id: dmrp03-s03
+    name: 水上第九院 シャコガイル
+    role: 部品
+    part: loop
+  - id: dm22ex1-007
+    name: 超神星DOOM・ドラゲリオン
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/saga_user_v1_cert.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: saga_user_v1_cert_chain
+  note: 'saga_user_v1 用の自動証明書 合成手の証明書: finite、10周（見積り 10）、山札の差分Δ [-2, -2, -2, -2, -2, -2, -2, -2, -2, -2]、最小盤面M {''bz'': [''dmrp03-s03''], ''graveyard'': [''dm22ex1-025'', ''dm22ex2-021'', ''dmrp03-036'',
+    ''dmrp03-036''], ''hand'': [''dm22ex2-021'']}、起点 play:dm22ex2-021、seed 1'
+  certificate:
+    kind: finite
+    origin: play:dm22ex2-021
+    seed: 1
+    M:
+      bz:
+      - dmrp03-s03
+      graveyard:
+      - dm22ex1-025
+      - dm22ex2-021
+      - dmrp03-036
+      - dmrp03-036
+      hand:
+      - dm22ex2-021
+    laps: 10
+    est_laps: 10
+    deltas:
+    - -2
+    - -2
+    - -2
+    - -2
+    - -2
+    - -2
+    - -2
+    - -2
+    - -2
+    - -2
+    decks:
+    - 21
+    - 1
+    moves:
+    - - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex1-025:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - choose_cards
+        - - deck:dm22rp2x-tf1:0
+      - - order_cards
+        - - deck:dm23ex3-035:0
+          - deck:dm23ex3-035:0
+          - deck:dm23ex3-035:0
+          - deck:dm22rp2x-tf1:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex1-025:0
+      - - choose_cards
+        - - deck:dm22rp2x-tf1:0
+      - - order_cards
+        - - deck:dm22ex1-007:0
+          - deck:dm23ex3-035:0
+          - deck:dm23ex3-035:0
+          - deck:dm23ex3-035:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'no'
+    inner: true
+  digest: 5091ae5ead392803
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/saga_user_v1_cert.json（サガ（saga_user_v1）自動証明書（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 10/1 周が回帰（山札の差分 [-2, -2, -2, -2, -2, -2, -2, -2, -2, -2]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の 0 周の後から effect で勝ち（入口後のターン 2、入口 None、総ターンの目安 None。0周は勝てる＝探索が自力でループを回す）
+  - name: ruler
+    ok: true
+    detail: '段1 8/8・段2 8/8（基準 0.8）勝ち方 {''loop'': 8}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 10
+      deltas:
+      - -2
+      - -2
+      - -2
+      - -2
+      - -2
+      - -2
+      - -2
+      - -2
+      - -2
+      - -2
+      origin: play:dm22ex2-021
+      detail: 証明書を再生して 10/1 周が回帰（山札の差分 [-2, -2, -2, -2, -2, -2, -2, -2, -2, -2]）
+    stage2_cert:
+      ok: true
+      rows:
+      - laps: 0
+        kind: effect
+        turn: 2
+        win: true
+        lost: null
+        error: null
+        loops: 1
+      beat_laps: []
+      base_win: true
+      entry_turn: null
+      est_turn: null
+      detail: 証明書の 0 周の後から effect で勝ち（入口後のターン 2、入口 None、総ターンの目安 None。0周は勝てる＝探索が自力でループを回す）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 8/8
+    stage2: 8/8
+    stage2_rate: 1.0
+    via:
+      loop: 8
+    win_turns:
+    - 1
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: b8e44cae8dd0
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 2
+      start: d8db18db5310
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 3
+      start: a61fe8d5dea8
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 4
+      start: '335166483705'
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 5
+      start: ef49a30ab5cb
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 6
+      start: 7552cf09d1a8
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 7
+      start: 35f3b34e43c9
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 8
+      start: 4093b354f59e
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    macros:
+    - seed: 1
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+    - seed: 2
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+    - seed: 3
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+    - seed: 4
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+    - seed: 5
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+    - seed: 6
+      win_kind: effect
+      n_steps: 55
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex1-025:0
+      - - choose_cards
+        - - deck:dm22ex1-025:0
+      - - order_cards
+        - - deck:dm22ex1-025:0
+          - deck:dm22ex1-025:0
+          - deck:dm22ex1-007:0
+          - deck:dm22ex1-007:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - choose_cards
+        - - graveyard:dmrp03-036:0
+      - - attack
+        - - pass
+      loop_end: null
+    - seed: 7
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex2-021:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+    - seed: 8
+      win_kind: effect
+      n_steps: 62
+      steps:
+      - - main
+        - - play:dm22ex2-021
+      - - pay_mana
+        - - mana:dm22ex1-007,dm23ex3-035,dmex10-020
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm23ex3-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      loop_end: null
+  version:
+    fingerprint: ef923c539e841fc8
+    commit: 1ccc93f5
+    measured_at: '2026-12-05'
 rejected:
 - id: akashic_cert
   name: アカシック ナウ・オア・ネバー＋ウォカンナ（自動証明書）
