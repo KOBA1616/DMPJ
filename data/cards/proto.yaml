@@ -57341,3 +57341,46 @@ cards:
     official: pilot706
     review: synthetic
     notes: '第706弾の検証用プロト（dmc66-018型）。'
+- id: T1689
+  name: スリリング・ジェット型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  power: 5000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）このクリーチャーをバトルゾーンに出した時、自分の山札の上から３枚を墓地に置く。こうして墓地に置いたドラゴン１体につき、そのターン、このクリーチャーはシールドをさらに１枚ブレイクする。'
+  keywords:
+  - speed_attacker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: mill
+      owner: you
+      count: 3
+      as: m
+    - op: set_var
+      name: n
+      value:
+        count:
+          ref: m
+          filter:
+            race_has: ドラゴン
+    - op: modify
+      select:
+        ref: self
+      mod:
+        breaks_add:
+          var: n
+      duration: end_of_turn
+  source:
+    official: pilot707
+    review: synthetic
+    notes: '第707弾の検証用プロト（dmr16g-028型）。'

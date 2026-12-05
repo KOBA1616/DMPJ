@@ -14590,3 +14590,26 @@ T1686 母なる紋章型。実挙動: (1) may yes: bz の T001 がマナへ、�
 
 新規登録1件: dmc66-018 陽炎の守護者ブルー・メルキス（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm10-s09（同名・同文明・同コスト・同パワー・同種族。text は「表向きにする。それが〜呪文なら〜」と単数形だが、シールド1枚＝1枚のため dmc66-018 版の「すべて」と機械的に同一）。提出形は tests/test_vocab_pilot706_cards.py の FORM_001（T1688 と同一の 1 ability。text は公式行と完全一致）。形は kind: replace＋when {event: break, subject: self}（第146弾の確立形）に、instead = [play_free {select: {ref: shield, filter: {types: [spell], keyword: s_trigger}}}（束の変数 shield は置換の env に入る。play_free は select に合う全員を唱える。_defer の順序により play_free の解決が終わってから次の op が走るため、唱えた呪文は move の対象外になる）, move {select: {ref: shield, zone: shield}, to: hand, reason: break}（zone: shield を併記することで、唱えて墓地へ行った呪文は手札へ動かない。第169弾の ref＋zone 併記）]。「見せる」は情報的な条項で、ガイアール・ベイビー（dmr04-005）の先例と同様に op としては表さない。「マナゾーンに置く時、このカードはタップして置く」は多色カードの既定（core.py _apply_one: to == mana かつ civs が2色以上ならタップ。405.1）で既に満たされるため能力は要らない（charge テストで確認）。W・ブレイカーは partial の keywords: [double_breaker]。テスト上の注意: (1) T960 は S・トリガー光呪文（コスト2。自分のマナゾーンにあるカードをすべてアンタップする）。唱えた効果の観測は、自分のマナのタップ状態で取る。(2) p0 のマナのタップは攻撃決定の回答直前に行う（setup 直後のタップはターン1開始のアンタップで消える）。(3) choose_shields の選択肢は裏向きのため key が全て "shield" で区別できない。options の cid から defn を見て選ぶ。(4) choose_replacement は置換の発生源コントローラー（p0）に諮られる。key は "replace:T1688:0" 形。(5) double_breaker のキーワード展開が static を先頭に追加するため、登録形の abilities は2件（展開 static＋replace）。cards 側の parse 照合は展開後の2件で取る。回答は ~/workspace/DMPJ-work/answers/round740.yaml に保存。reopen〔break_replacement_cast〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source を含む全フィールドで照合済み（text は公式行と完全一致。abilities 1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,765 → 10,766**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,530 → 1,529**（reopen で除去された行は対象1件のみ）。**break_replacement_cast は完全解消**。センサス（rejects 1,529件）: pure 1,383件 / multi 128件 / 空 gaps 18件。テスト: 第706弾本体 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動4）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット707 / ラウンド741 / プロト T1689。次の PR 閾値（converted 10,813件）まで残り47件。
 
+
+## 第707弾: mill_as_breaks（出した時、山札の上から３枚を墓地に置く。こうして墓地に置いたドラゴン１体につき、そのターン、シールドをさらに１枚ブレイクする、pure 1件）
+
+対象: dmr16g-028 熱血龍 スリリング・ジェット(DMR16極 28/54)（火 / コスト6 / パワー5000、ガイアール・コマンド・ドラゴン）。同名別刷りなし（by_product r16g.jsonl で確認済み）。partial には abilities が無く、keywords: [speed_attacker] のみ。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- CIP 誘発は when {event: move, to: bz, subject: self}（dmx26-054 と同一形）。
+- mill {owner: you, count: 3, as: m}（dmx26-054 と同一形）で山札の上から３枚を墓地へ。as: で束縛したカード列は set_var の count で数えられる。
+- set_var {name: n, value: {count: {ref: m, filter: {race_has: ドラゴン}}}}（dmx26-054 の set_var と同一形。race_has は部分一致のため「ドラゴン」を含む種族すべてに当たる）。
+- modify {select: {ref: self}, mod: {breaks_add: {var: n}}, duration: end_of_turn}（dm26ex4-cho021 の第324弾確立形。set_var で数えた値を生成時に焼く）。
+
+T1689 スリリング・ジェット型。実挙動: (1) 山札の上3枚がドラゴン・非ドラゴン・ドラゴン（T532・T001・T598）なら、ミル後に墓地へ3枚行き、ブレイクは 1＋2＝3枚になる（相手シールド5→2、手札はブレイク3枚＋ターン2開始ドロー1枚）。(2) 山札の上3枚がすべて非ドラゴン（T001×3）ならブレイクは1枚のまま（相手シールド5→4）。
+
+テスト: tests/test_vocab_pilot707.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：ドラゴン2枚で3ブレイク／ドラゴン0枚で1ブレイク）。
+
+教訓（第707弾で追加）:
+- main 決定の召喚選択肢の key は "play:<id>" 形（"summon:<id>" ではない）。ドライバは play: 形で拾うこと。
+- speed_attacker は keywords.yaml で static（allow: [attack_summoning_sick]）に展開されるため、登録形の abilities は展開 static＋誘発の2件になる。cards 側の parse 照合は展開後の2件で取る。
+- 山札の指定順序は逆順でトップになる（第677弾）。deck: [T598, T001, T532] と書くと上から T532・T001・T598。
+
+### 再変換ラウンド741（第707弾）: dmr16g-028 熱血龍 スリリング・ジェット 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dmr16g-028 熱血龍 スリリング・ジェット(DMR16極 28/54)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot707_cards.py の FORM_001（T1689 と同一の CIP 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round741.yaml に保存。reopen〔mill_as_breaks〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。mill は読み込み時に move（from_top 3）へ展開されるため、cards 側の parse 照合は展開後の move 形で取った）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,766 → 10,767**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,529 → 1,528**（reopen で除去された行は対象1件のみ）。**mill_as_breaks は完全解消**。センサス（rejects 1,528件）: pure 1,382件 / multi 128件 / 空 gaps 18件。テスト: 第707弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット708 / ラウンド742 / プロト T1690。次の PR 閾値（converted 10,813件）まで残り46件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
