@@ -56270,3 +56270,61 @@ cards:
     official: pilot691
     review: synthetic
     notes: '第691弾の踏み台（ゼロ文明のマナ役。ゼロ文明コストの支払いにゼロ文明マナが1枚要るため）。'
+- id: T1642
+  name: ドクターDr．型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 3000
+  mana: 1
+  races: [ジョーカーズ]
+  keywords: [s_trigger]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          cost_odd: true
+        count: all
+      mod:
+        deny: [attack_player, attack_creature, block]
+      duration: end_of_turn
+  text: "S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）\nこのクリーチャーがバトルゾーンに出た時、そのターン、相手のコストが奇数のクリーチャーは、攻撃もブロックもできない。"
+  source:
+    official: pilot692
+    review: synthetic
+    notes: '語彙パイロット第692弾の対象型（dmrp04m-036 ドクターDr．）。新語彙 cost_odd（フィルタ: コストが奇数か）。CIP で相手の奇数コスト・クリーチャー全てに deny [attack_player, attack_creature, block] を end_of_turn で付与（dm25rp3-025 の確立形。select は count: all）。'
+- id: T1643
+  name: 奇数踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot692
+    review: synthetic
+    notes: '第692弾の踏み台（奇数コストの相手クリーチャー）。'
+- id: T1644
+  name: 偶数踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot692
+    review: synthetic
+    notes: '第692弾の踏み台（偶数コストの相手クリーチャー。対照用）。'

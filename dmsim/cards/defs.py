@@ -44,7 +44,7 @@ SELECTOR_KEYS = {"zone", "owner", "owner_of", "filter", "count", "up_to", "from_
                  "distinct_costs", "distinct_from", "distinct_names", "distinct_races", "exclude", "extremal",
                  "crossed_to", "host_of"}   # crossed_to: 「そのクリーチャーにクロスされているギア」。host_of: 「そのギアをクロスしているクリーチャー」（第170弾）。castle_of: 「その城が要塞化しているシールド」（第178弾）
 FILTER_KEYS = {"any_of", "types", "not_types", "civs", "civs_all", "not_civs", "races", "races_all", "race_has", "not_race_has", "name", "name_has", "not_name",
-               "cost_le", "cost_ge", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_from",
+               "cost_le", "cost_ge", "cost_odd", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_from",
                "spell_cost_le", "spell_cost_ge",   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
                "crossed", "crossed_ge", "crossed_le", "crossed_name", "evo_source_of", "evolves_from", "fortifying", "fortified", "exlife", "sforce", "pattern"}   # クロス状態（第170弾）: crossed はギアがクロスされているか、crossed_ge/le はその枚数、crossed_name はその名前のギアがクロスされているか。evo_source_of（第177弾）: そのクリーチャーの進化元になれるカード（値は "self" / 変数名）。evolves_from（第337弾）: その参照カードから進化できるカード（evo_source_of の鏡像。値は "self" / 変数名）。fortifying（第178弾）: シールドを要塞化している城。fortified（第178弾）: 要塞化されたシールド。exlife（第237弾）: EXライフで紐付いたシールドか。sforce（第509弾）: 「シールド・フォース」能力を持つカードか（定義で判定）。pattern（第528弾）: keyword_patterns の展開形の能力を持つカードか（定義で判定。値は PATTERN_FILTERS の名前）
 PATTERN_FILTERS = {"mach_fighter", "joe", "bad"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）。bad: B・A・D（手札の opt_reduce で then: destroy。第666弾）
@@ -472,6 +472,8 @@ class Checker:
             raise DefError(f"{where}: unknown keyword '{f['keyword']}'")
         if "crossed" in f and not isinstance(f["crossed"], bool):
             raise DefError(f"{where}: crossed must be a bool")
+        if "cost_odd" in f and not isinstance(f["cost_odd"], bool):   # 第692弾: コストが奇数か
+            raise DefError(f"{where}: cost_odd must be a bool")
         if "sforce" in f and not isinstance(f["sforce"], bool):
             raise DefError(f"{where}: sforce must be a bool")
         if "pattern" in f and f["pattern"] not in PATTERN_FILTERS:

@@ -44,7 +44,7 @@ _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", 
 
 _FILTER_LISTS = ("types", "not_types", "civs", "not_civs", "races")
 _FILTER_INTS = ("cost_le", "cost_ge", "power_le", "power_ge")
-_FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution")
+_FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution", "cost_odd")
 
 
 def _simple_filter(f) -> bool:

@@ -14299,3 +14299,22 @@ T1638 ジョリー型（踏み台 T1639 ジョーカーズ踏み台・T1640 火�
 ### 再変換ラウンド725（第691弾）: dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー(DM26RP3 TD3/TD5)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot691_cards.py の FORM_001（T1638 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round725.yaml に保存。reopen〔choose_civilization_effect〕は対象行が reason 無しのため 0件（reason 無し行は submit が登録時に自動で外す。確立した扱いどおり）。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力4件・keywords [g_strike, triple_breaker]、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,750 → 10,751**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,546 → 1,545**（submit が対象行を自動除去）。**choose_civilization_effect は完全解消**。センサス（rejects 1,545件）: pure 1,399件 / multi 128件 / 空 gaps 18件。テスト: 第691弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット692 / ラウンド726 / プロト T1642。次の PR 閾値（converted 10,763件）まで残り12件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第692弾: dmrp04m-036 ドクターDr．（pure 1件）— 新語彙 cost_odd
+
+対象: dmrp04m-036（火 / コスト6 / パワー3000、ジョーカーズ。by_product rp04m.jsonl）。同名別刷りなし。
+
+形: 新語彙フィルタ `cost_odd: true`（コストが奇数か）。エンジン変更: defs.py の FILTER_KEYS＋bool 検証、selectors.py の filter_match（`(cost or 0) % 2 == 1`）、rustcore.py の _FILTER_BOOLS、Rust engine.rs の filter_ok、card.schema.json 再生成（cost_odd の3箇所のみ）。schema.py は FILTER_KEYS から自動生成のため変更なし。cargo check 通過。Rust スタンプは再記録しない（第654弾と同一の扱い）。能力は CIP 誘発＋modify（dm25rp3-025 の確立形。select は count: all、mod deny [attack_player, attack_creature, block]、duration end_of_turn）。
+
+T1642 ドクターDr．型（踏み台 T1643 奇数踏み台・T1644 偶数踏み台）。実挙動: (1) cost_odd フィルタの直接照合（奇数にのみ当たる）。(2) T1642 を召喚すると CIP で相手の奇数コスト・クリーチャーだけに deny [attack_player, attack_creature, block] が付き、偶数には付かない。
+
+テスト: tests/test_vocab_pilot692.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。
+
+教訓（第692弾で追加）:
+- modify の select は count 無しだと既定1枚の選択決定になる。「全て」に及ぼす時は count: all を付けること（412件の先例あり）。
+- 手札が対象カードだけだと召喚後に main が再提示されずターンが終わり、end_of_turn の効果が1回の advance() の中で消えてしまう。手札にもう1枚出せるカードを置き、召喚後の main 再提示で観測すること。
+- マナの文明に注意（T001 は自然のため火コストを払えない）。支払い組み合わせが1通りだと pay_mana 決定は出ない。
+
+### 再変換ラウンド726（第692弾）: dmrp04m-036 ドクターDr． 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 cost_odd）
+
+新規登録1件: dmrp04m-036 ドクターDr．（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot692_cards.py の FORM_001（T1642 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round726.yaml に保存。reopen〔odd_cost_filter〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,751 → 10,752**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,545 → 1,544**（reopen で除去された行は対象1件のみ）。**odd_cost_filter は完全解消**。センサス（rejects 1,544件）: pure 1,398件 / multi 128件 / 空 gaps 18件。テスト: 第692弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_rust_schema_sync＋test_file_schemas 3 passed・1 skipped（別 invocation）。エンジン変更: 新フィルタ cost_odd（defs＋selectors＋rustcore＋Rust engine.rs＋card.schema.json 再生成。cargo check 通過。スタンプは再記録しない）。次の番号: パイロット693 / ラウンド727 / プロト T1645。次の PR 閾値（converted 10,763件）まで残り11件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

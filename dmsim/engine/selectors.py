@@ -528,6 +528,8 @@ class SelectorMixin:
                             ("power_le", "power", int.__le__), ("power_ge", "power", int.__ge__)):
             if k in f and not cmp(ch[key], f[k]):
                 return False
+        if "cost_odd" in f and ((ch["cost"] or 0) % 2 == 1) != bool(f["cost_odd"]):   # 第692弾: コストが奇数か
+            return False
         if "spell_cost_le" in f or "spell_cost_ge" in f:   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
             d = self.cdef(cid)
             sp = next((fc for fc in d.faces if "spell" in fc.types), None)

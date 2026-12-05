@@ -495896,3 +495896,44 @@ cards:
     aliases:
     - dm24bd2-001
     - dm25ex2-003
+- id: dmrp04m-036
+  name: ドクターDr．
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 3000
+  mana: 1
+  races:
+  - ジョーカーズ
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_odd: true
+        count: all
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: end_of_turn
+  text: 'S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）
+
+    このクリーチャーがバトルゾーンに出た時、そのターン、相手のコストが奇数のクリーチャーは、攻撃もブロックもできない。'
+  source:
+    official: dmrp04m-036
+    review: pending
