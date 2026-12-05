@@ -24,7 +24,7 @@ def _board(xs):
 
 
 def _prep_ids(combo, rules, deck, opp, spec):
-    """準備札: combos.yaml の prep_ids があればそれ、無ければプレイログから自動検出（dmsim.autofix.usage）。"""
+    """準備札: combos.yaml の prep_ids があればそれ、無ければプレイログから自動検出（dmsim.eval.usage）。"""
     if combo.get("prep_ids"):
         return tuple(combo["prep_ids"])
     from dmsim.eval.usage import auto_prep_ids

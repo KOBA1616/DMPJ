@@ -34,7 +34,7 @@ def run(eng: Engine, policies, max_decisions: int = 100000) -> dict:
 
 
 def replay(rules, decks, seed, log, first_player=0, scenario=None) -> Engine:
-    """シード＋選択ログから同じ対戦を再現する。scenario（dmsim.scenario の spec）があればその局面から始める。"""
+    """シード＋選択ログから同じ対戦を再現する。scenario（dmsim.engine.scenario の spec）があればその局面から始める。"""
     if scenario is not None:
         from . import scenario as sc
         eng = sc.build(rules, scenario)

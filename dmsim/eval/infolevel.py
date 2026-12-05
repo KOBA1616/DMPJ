@@ -2,7 +2,7 @@
 
 CHEAT = 真の山札順を見る（教師・診断・上限値のみ）。FAIR = 山札は多重集合から決定化（合否判定はこちら）。
 探索側は register_runner(level, fn) で実装を登録する。fn(rules, deck, opp_deck, seed, first_player, max_turn, budget[, start][, opp]) -> GameResult。
-opp は dmsim.opponent.OppModel（None/未指定なら何もしない相手）。ハーネスは opp があるときだけ渡す。
+opp は dmsim.search.opponent.OppModel（None/未指定なら何もしない相手）。ハーネスは opp があるときだけ渡す。
 """
 from __future__ import annotations
 

@@ -4,7 +4,7 @@
     python tools/fetch_cards.py --ids-file ids.txt --out data/cards/raw/official_YYYYMMDD.jsonl
     python tools/fetch_cards.py --set DMRP1 --count 93 --out data/cards/raw/dmrp01.jsonl      # 弾1つ分（dmrp01-001〜093）
 
-- カードIDは公式の形式（dmrp01-001）にそろえる（dmsim.cardid）。"DMRP1-5" "DMRP-03 S3" のような表記も受け付ける。
+- カードIDは公式の形式（dmrp01-001）にそろえる（dmsim.base.cardid）。"DMRP1-5" "DMRP-03 S3" のような表記も受け付ける。
 - --set は通常のカード番号を 1 から --count 件。S1・W1 などの特殊番号は ID を直接渡す。
 - 取得済みのIDは --skip-known で飛ばせる（既存の data/cards/raw/*.jsonl を見る）。
 

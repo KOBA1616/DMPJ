@@ -1,4 +1,4 @@
-"""一括検証ハーネス（dmsim.verify）の検査。"""
+"""一括検証ハーネス（dmsim.engine.verify）の検査。"""
 import pytest
 from dmsim.engine.verify import greedy_policy, verify_all, verify_card
 

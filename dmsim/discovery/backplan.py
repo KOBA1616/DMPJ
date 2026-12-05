@@ -69,6 +69,7 @@ class Plan:
     need_in_hand: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     chosen: dict = field(default_factory=dict)
+    gy_prob: float | None = None   # 墓地に要る札がミルの引きで墓地に落ちる確率の見積もり（要る札が無ければ 1.0）
 
     def to_route(self, entry: str, name: str | None = None, weight: float = 100.0) -> dict:
         """中間目標の列を、大局観が読む経路(data/loops/route 形)にする。段=各ターン終わりに場にあるべき部品、最後が入口。"""
@@ -132,9 +133,17 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
     steps, spent = [], 0
     fill_left, ace_ready = fillers, (0 if fillers else 1)
     roots = {}
+    providers = {o["root"] for o in picks if o["trig"] in ("hand", "gycast")}   # 部品として手札・墓地から出る札
+    rush: set = set()   # アビスラッシュで墓地から出した札は、出したターンに攻撃できる
     for o in picks:
-        if o["trig"] not in ("spell", "gycast"):
-            roots.setdefault(o["root"], o)
+        if o["trig"] in ("spell", "gycast"):
+            continue
+        if o["trig"] in ("enter", "attack") and o["root"] in providers:
+            continue   # 誘発の持ち主が別の方法で部品として出るなら、手札から別に払わない
+        roots.setdefault(o["root"], o)
+
+    def field_turn(r):
+        return cast_turn.get(r, present_at.get(r))
 
     def put(o, at):
         for card, delay in o["effects"]:
@@ -158,16 +167,16 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
             elif tr == "hand" and r in cast_turn:
                 done[i] = True; put(o, cast_turn[r])
             elif tr == "gycast" and present_at.get(o["needs"], 99) <= t and o["cost"] <= mana:
-                mana -= o["cost"]; spent += o["cost"]; cast.append(o["root"] + ":gy"); done[i] = True; put(o, t)
+                mana -= o["cost"]; spent += o["cost"]; cast.append(o["root"] + ":gy"); done[i] = True; put(o, t); rush.add(o["root"])
             elif tr == "spell" and o["cost"] <= mana:
                 mana -= o["cost"]; spent += o["cost"]; cast.append(r); done[i] = True; put(o, t)
-            elif tr == "enter" and r in cast_turn:
+            elif tr == "enter" and field_turn(r) is not None:
                 done[i] = True
-                if (r, cast_turn[r]) not in used:
-                    used.add((r, cast_turn[r])); put(o, cast_turn[r])
+                if (r, field_turn(r)) not in used:
+                    used.add((r, field_turn(r))); put(o, field_turn(r))
                 else:
                     return None, steps, spent   # 出た時の誘発は1回だけ。2枚目の部品は出せない
-            elif tr == "attack" and r in cast_turn and t > cast_turn[r] and not fill_left and (not o.get("ace") or t > ace_ready) and (r, t) not in used:
+            elif tr == "attack" and field_turn(r) is not None and (t > field_turn(r) or r in rush) and not fill_left and (not o.get("ace") or t > ace_ready) and (r, t) not in used:
                 used.add((r, t)); done[i] = True; put(o, t)
         steps.append({"turn": t, "cast": cast, "mana": t - mana, "have": {c for c, a in present_at.items() if a <= t}})
         if all(present_at.get(p.card, 99) <= t for p in parts):
@@ -175,13 +184,58 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
     return None, steps, spent
 
 
-def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int = 5, depth: int = 3) -> Plan:
+def _hyper_any(copies: int, deck: int, n: int) -> float:
+    """山札 deck 枚のうち copies 枚ある札が、上から n 枚に1枚以上入る確率。"""
+    if copies <= 0 or n <= 0:
+        return 0.0
+    if n >= deck:
+        return 1.0
+    miss = 1.0
+    for i in range(n):
+        miss *= max(0, deck - copies - i) / (deck - i)
+    return 1.0 - miss
+
+
+def _gy_prob(rules, combo, aux, pool, deck_size: int = 28, raw=None) -> float:
+    """計画が「墓地にある」と仮定した札（墓地から出す部品・場に出すアビスベル等）の、ミル枚数に対する確率。
+    ミル枚数 = 計画が唱えるミル呪文の数 × その札のミル枚数（効果データから読む）。札ごとの確率の積（独立の近似）。"""
+    from . import basebuild as _B
+    raw = raw if raw is not None else _B._raw_cards(rules)
+
+    def mill_of(card):
+        for op in ER._walk(raw.get(card, {}).get("spell") or []):
+            if op.get("op") == "mill":
+                return int(op.get("count", 0))
+        return 0
+    need, spells = {}, []
+    for o in combo:
+        if o["kind"] == "gycast":
+            need[o["root"]] = 1
+            a = o.get("aux") or {}
+            if a.get("trig") == "spell":
+                need[o["needs"]] = 1
+    for o in list(combo) + list(aux):
+        if o.get("trig") == "spell":
+            spells.append(o["root"])
+    n = sum(mill_of(c) for c in spells)
+    if not need:
+        return 1.0
+    p = 1.0
+    cnt = {c: list(pool).count(c) for c in need}
+    for c in need:
+        p *= _hyper_any(cnt.get(c, 0), deck_size, n)
+    return p
+
+
+def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int = 5, depth: int = 3, by_turn: int | None = None) -> Plan:
     """目標 goal を pool（デッキの札）で最速に組む計画。"""
     edges = ER.chain_edges(rules, pool)
     bz = [p for p in goal.parts if p.zone == "bz"]
     gy = [p for p in goal.parts if p.zone == "graveyard"]
     per = [_options(rules, edges, p, root_cost, depth) for p in bz]
     best = None
+    from . import basebuild as _B2
+    raw_cards = _B2._raw_cards(rules)
     for combo in itertools.product(*per) if per else [()]:
         fillers, fc = 0, 0
         if any(o.get("ace") for o in combo):
@@ -199,13 +253,19 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
         t, steps, spent = _simulate(bz, list(combo) + aux, horizon, fillers, fc)
         if t is None:
             continue
-        key = (t, spent)
+        if by_turn is None:
+            key = (t, spent)
+        else:   # by_turn ターン目までに成立する組のうち、墓地に要る札が落ちる確率が最大のもの（同じなら早く・マナが少ない方）
+            if t > by_turn:
+                continue
+            key = (-round(_gy_prob(rules, combo, aux, pool, raw=raw_cards), 6), t, spent)
         if best is None or key < best[0]:
-            best = (key, combo, steps)
+            best = (key, combo, steps, aux)
     notes, unresolved = [], []
     if best is None:
         return Plan(goal, None, unresolved=[p.card for p in bz], notes=["horizon 内に揃う方法が見つからない"])
-    (t, spent), combo, steps = best
+    combo, steps, aux_all = best[1], best[2], best[3]
+    t, spent = best[0][-2:] if by_turn is not None else best[0]
     out_steps = []
     for s in steps[:t]:
         pres = [{"zone": "bz", "match": {"name": c}, "n": 1} for c in sorted(s["have"])]
@@ -221,4 +281,20 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
     if "graveyardから" in via:
         notes.append("条件(時間に入れていない): 鎖が墓地から出す札は、先に墓地にあること")
     notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
-    return Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen)
+    gp = _gy_prob(rules, combo, aux_all, pool, raw=raw_cards)
+    notes.append(f"墓地に要る札がミルの引きで落ちる確率の見積もり {gp:.2f}（山札28枚の近似・独立と見なす）")
+    return Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen, gp)
+
+
+def plan_hooks(plan: Plan):
+    """計画の手順を優先する口: (want, keep)。want(eng, me) = 今のターンまでの計画が唱える/出す札のうち、まだ場に無いものの定義ID（search.turn.ROUTE_WANT に差す。
+    メインフェイズの手の並びで先頭にするだけで、候補は消さない）。keep = 計画に要る札（search.turn.KEEP_HAND 用: マナに置く並びを後回しにする）。"""
+    by_turn = [(s["turn"], [c.split(":")[0] for c in s["cast"]]) for s in plan.steps]
+    keep = set(plan.need_in_hand)
+
+    def want(eng, me: int) -> set:
+        my_turn = (eng.s.turn + 1) // 2
+        due = {c for t, cs in by_turn if t <= my_turn for c in cs}
+        on_field = {eng.s.cards[c].defn for c in eng.s.zones["bz"][me]}
+        return due - on_field
+    return want, (lambda eng, p: keep)

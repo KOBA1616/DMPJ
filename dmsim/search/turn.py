@@ -68,6 +68,12 @@ def _rank(eng: Engine, d: dict, w: Weights) -> list[int]:
             free_now = set()
 
     dw = _drawout_order(eng, d) if DRAWOUT_ORDER() else None
+    want = set()
+    if ROUTE_WANT is not None and kind == "main":
+        try:
+            want = ROUTE_WANT(eng, p)
+        except Exception:
+            want = set()
 
     def key(i):
         o = opts[i]
@@ -79,7 +85,9 @@ def _rank(eng: Engine, d: dict, w: Weights) -> list[int]:
                 return (0 if len(eng.zlist("mana", p)) >= w.max_mana else 2, 0)
             return (1, kept(o), 1 if "cid" in o and eng.s.cards[o["cid"]].defn in free_now else 0, -cost(o))
         if kind == "main":
-            return (1, 0) if k == "pass" else (0, -cost(o))
+            if k == "pass":
+                return (1, 0, 0)
+            return (0, 0 if want and "cid" in o and eng.s.cards[o["cid"]].defn in want else 1, -cost(o))
         if kind == "attack":
             if k == "pass":
                 return (2, 0)
@@ -139,6 +147,9 @@ ROLLOUT_DEPTH = 60      # 先読みの各候補を貪欲に進める手数の上
 # 経路に要る札を手札に残す口（search.route_goal.keep_hand を eval.assemble が経路つきの測定の間だけ差す）。
 # callable(eng, player) -> その手番の選択で後回しにする札の定義ID の集合。None（既定）は従来どおり
 KEEP_HAND = None
+
+# 経路の次の段に要る札を、メインフェイズで先に使う（plan.blend.route_want）。callable(eng, player) -> 定義IDの集合。None（既定）は従来どおり。
+ROUTE_WANT = None
 
 
 def _from_hand_to_grave(eng, d) -> bool:

@@ -1,7 +1,7 @@
 # converted.yaml を弾別ファイルに移す手順
 
 準備は済んでいる。書き手（convert_cards / agent_convert / rule_register / auto_convert / local_worker の合流処理）は、
-`data/cards/converted/` というディレクトリがあればそちらへ、無ければ従来の `converted.yaml` へ書く（`dmsim.cardstore.converted_path()`）。
+`data/cards/converted/` というディレクトリがあればそちらへ、無ければ従来の `converted.yaml` へ書く（`dmsim.cards.cardstore.converted_path()`）。
 承認（`auto_approve`）と読み込み（`card_files()`）は両方の形を読む。
 
 ## 移行する日の手順（cards-data ブランチ上。変換が一段落してから）
