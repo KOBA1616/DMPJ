@@ -55842,3 +55842,85 @@ cards:
     official: pilot684
     review: synthetic
     notes: '語彙パイロット第684弾の対象型（dm23ex2-051 ロスト・チョイス）。コスト軽減は static zone: hand＋affects: self＋mod cost {amount: -1, count: {max: [0, {sum: [5, {mul: [-1, {count: {zone: shield, owner: you}}]}]}]}}（第679弾の闇鍋男形。count_spec に max/min の経路を足す defs.py 検証のみの変更つき。シールド5枚超えでも軽減が負にならないよう max: 0 で下限を付ける）。モード選択は op: modal（コオニ童子の先例）。モードBは choose {chooser: opp, count: 自分のシールド数}＋break {count: {count: {zone: shield, owner: opp, exclude: {ref: keep}}}}（第492弾の break_all_except 確立形）。モードAの全捨ては op: discard マクロ（move reason: discard へ展開）。'
+- id: T1627
+  name: 漢気の2号 ボスカツ型
+  types: [creature]
+  civs: [light, darkness, fire]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [メガ・コマンド・ドラゴン, 革命軍, ハムカツ団]
+  text: "スピードアタッカー（このクリーチャーは召喚酔いしない）\nこのクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。その捨てたカードと同じ文明を持つ、コスト８以下の多色クリーチャーを１体、自分の手札から出してもよい。"
+  keywords: [speed_attacker]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        chooser: random
+        count: 1
+      as: discarded
+    - op: move
+      select:
+        ref: discarded
+        count: all
+      to: graveyard
+      reason: discard
+      as: gone
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types: [creature]
+            multicolor: true
+            cost_le: 8
+            civs:
+              civs_of:
+                ref: gone
+          count: 1
+        as: pick
+      - op: move
+        select:
+          ref: pick
+          count: all
+        to: bz
+        reason: put
+  source:
+    official: pilot685
+    review: synthetic
+    notes: '語彙パイロット第685弾の対象型（dm26sd1-b010 漢気の2号 ボスカツ）。「見ないで選び」は choose {chooser: random}（第681弾の確立形）。捨てたカードは move {reason: discard, as: gone} で束縛し直す（ゾーン移動を跨ぐ ref は as で取り直す。第629弾の教訓）。「同じ文明を持つ」は filter {civs: {civs_of: {ref: gone}}}（第537弾の civs_of 形。civs は積集合 semantics で、捨てたカードが多色ならいずれか1文明の共有で合う）。「出してもよい」は may＋move {reason: put}（原文に召喚なし）。'
+- id: T1628
+  name: 踏み台・火自然多色型
+  types: [creature]
+  civs: [fire, nature]
+  cost: 5
+  power: 3000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot685
+    review: synthetic
+    notes: '語彙パイロット第685弾の対照役。水を含まない多色のため、水のカードを捨てた時の候補にならない。'
+- id: T1629
+  name: 踏み台・水火多色高コスト型
+  types: [creature]
+  civs: [water, fire]
+  cost: 9
+  power: 5000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot685
+    review: synthetic
+    notes: '語彙パイロット第685弾の対照役。水を含む多色だがコスト9のため、コスト８以下の条件に合わず候補にならない。'

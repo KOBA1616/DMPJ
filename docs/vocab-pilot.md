@@ -14165,3 +14165,21 @@ T1626 ロスト・チョイス型。踏み台は T082（闇マナ）。実挙動
 ### 再変換ラウンド718（第684弾）: cost_reduction_by_missing_shields 1件 — 結果（新規登録1件、alias畳み込み0件、エンジン変更つき・検証のみ）
 
 新規登録1件: dm23ex2-051 ロスト・チョイス（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot684_cards.py の FORM_001（T1626 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round718.yaml に保存。reopen〔cost_reduction_by_missing_shields〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,743 → 10,744**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,553 → 1,552**（reopen で除去された行は対象1件のみ）。**cost_reduction_by_missing_shields は完全解消**。センサス（rejects 1,552件）: pure 1,406件 / multi 128件 / 空 gaps 18件。テスト: 第684弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 4 passed（parse 1＋実挙動3）、test_data_audit 8 passed（別 invocation）。エンジン変更: dmsim/cards/defs.py の count_spec に max/min の経路を追加（検証のみ。スキーマ不変・再生成差分なし、Rust 側に相当検証なし、スタンプ再記録なし）。次の番号: パイロット685 / ラウンド719 / プロト T1627。次の PR 閾値（converted 10,763件）まで残り19件。
+
+## 第685弾: civilization_match_play（捨てたカードと同じ文明を持つ、コスト８以下の多色クリーチャーを１体、自分の手札から出してもよい、pure 1件）— 既存語彙の組み合わせで解消
+
+対象: dm26sd1-b010 漢気の2号 ボスカツ（光・闇・火 / コスト5 / パワー4000、メガ・コマンド・ドラゴン / 革命軍 / ハムカツ団）。text は公式行に一致（by_product 26sd1.jsonl）。同名別刷り4件（dm24bd1-016・dm25ex2-cho036・dm25ex3-tf17・dm25rp4-t06）はいずれも未登録で、同名・同効果（文言のみ微差: 「その捨てた手札」／「その捨てたカード」）。source.aliases に畳み込む。
+
+形: 新語彙なし。「相手の手札を１枚見ないで選び、捨てさせる」は choose {chooser: random}＋move {reason: discard}（第681弾の chooser: random 確立形）。捨てたカードは move {reason: discard, as: gone} で束縛し直す（ゾーン移動を跨ぐ ref は as で取り直す。第629弾の教訓）。「その捨てたカードと同じ文明を持つ」は filter {civs: {civs_of: {ref: gone}}}（第537弾の civs_of 形。civs は積集合 semantics で、捨てたカードが多色ならいずれか1文明の共有で合う）。「コスト８以下の多色クリーチャー」は filter {types: [creature], multicolor: true, cost_le: 8}。「出してもよい」は may＋move {to: bz, reason: put}（原文に召喚なし）。
+
+T1627 漢気の2号 ボスカツ型。踏み台は T030（光・水の多色・コスト2＝合う役）、T1628（火・自然の多色・コスト5＝文明が合わない対照役）、T1629（水・火の多色・コスト9＝コスト超過の対照役）。実挙動: (1) 水（T003）を捨てれば水の多色 T030 が手札から出る。(2) 水を捨てても、文明が合わない T1628 とコスト超過の T1629 は出ない。(3) may を辞退すると合う多色があっても出ない。
+
+テスト: tests/test_vocab_pilot685.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット686 / ラウンド720 / プロト T1630（ラウンド719の結果は下記）。
+
+教訓（本弾で追加）:
+- 乱択で捨てるカードは、相手の手札を同種2枚にして結果を確定させること（捨てたカードの文明がテストの前提になる）。
+- 3色クリーチャーの召喚には各文明のマナが1枚ずつ要る。マナは文明の異なる defn を混ぜ、支払いの組み合わせが1通りになるよう組むこと。
+
+### 再変換ラウンド719（第685弾）: civilization_match_play 1件 — 結果（新規登録1件、alias畳み込み4件、新語彙なし）
+
+新規登録1件: dm26sd1-b010 漢気の2号 ボスカツ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み4件: dm24bd1-016・dm25ex2-cho036・dm25ex3-tf17・dm25rp4-t06（いずれも未登録、同名・同効果。文言のみ微差。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot685_cards.py の FORM_001（T1627 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round719.yaml に保存。reopen〔civilization_match_play〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,744 → 10,745**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,552 → 1,551**（reopen で除去された行は対象1件のみ）。**civilization_match_play は完全解消**。センサス（rejects 1,551件）: pure 1,405件 / multi 128件 / 空 gaps 18件。テスト: 第685弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット686 / ラウンド720 / プロト T1630。次の PR 閾値（converted 10,763件）まで残り18件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

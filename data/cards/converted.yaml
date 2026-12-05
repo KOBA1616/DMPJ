@@ -495483,3 +495483,74 @@ cards:
   source:
     official: dm23ex2-051
     review: pending
+- id: dm26sd1-b010
+  name: 漢気の2号 ボスカツ
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 5
+  power: 4000
+  mana: 1
+  races:
+  - メガ・コマンド・ドラゴン
+  - 革命軍
+  - ハムカツ団
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    このクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。その捨てたカードと同じ文明を持つ、コスト８以下の多色クリーチャーを１体、自分の手札から出してもよい。'
+  keywords:
+  - speed_attacker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        chooser: random
+        count: 1
+      as: discarded
+    - op: move
+      select:
+        ref: discarded
+        count: all
+      to: graveyard
+      reason: discard
+      as: gone
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            multicolor: true
+            cost_le: 8
+            civs:
+              civs_of:
+                ref: gone
+          count: 1
+        as: pick
+      - op: move
+        select:
+          ref: pick
+          count: all
+        to: bz
+        reason: put
+  source:
+    official: dm26sd1-b010
+    review: pending
+    aliases:
+    - dm24bd1-016
+    - dm25ex2-cho036
+    - dm25ex3-tf17
+    - dm25rp4-t06
