@@ -853,10 +853,13 @@ class Checker:
                 raise DefError(f"{where}: must_attack_creature must be true or {{first_only: true}}")
         if "battle_indestructible" in m:
             bi = m["battle_indestructible"]
-            if bi is not True and not (isinstance(bi, dict) and set(bi) == {"opponent_filter"}):
-                raise DefError(f"{where}: battle_indestructible must be true or {{opponent_filter: <filter>}}")
+            if bi is not True and not (isinstance(bi, dict) and set(bi) in ({"opponent_filter"}, {"when"})):
+                raise DefError(f"{where}: battle_indestructible must be true, {{opponent_filter: <filter>}} or {{when: blocking}}")
             if isinstance(bi, dict):
-                self.filter(bi["opponent_filter"], where)
+                if "opponent_filter" in bi:
+                    self.filter(bi["opponent_filter"], where)
+                if "when" in bi and bi["when"] != "blocking":
+                    raise DefError(f"{where}: battle_indestructible.when must be blocking")
         if "win_all_battles" in m and m["win_all_battles"] is not True:
             raise DefError(f"{where}: win_all_battles must be true")
         if "indestructible" in m and m["indestructible"] is not True:

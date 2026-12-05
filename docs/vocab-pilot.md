@@ -14424,3 +14424,25 @@ T1669 晶鎧亜スペクトライト型（踏み台 T1670 光マナ・T1671 水�
 ### 再変換ラウンド731（第697弾）: dm27-018 晶鎧亜スペクトライト 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm27-018 晶鎧亜スペクトライト（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot697_cards.py の FORM_001（T1669 と同一の能力）。回答は ~/workspace/DMPJ-work/answers/round731.yaml に保存。reopen〔tap_each_civilization〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形の照合: 能力・全フィールドは一致するが text が1文字だけ異なる（提出は全角 `）`、登録は公式の半角 `)`。submit が公式生 text へ正規化したもの。FORM_001 の text は登録形（半角）に合わせて修正済み）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,756 → 10,757**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,539 → 1,538**（reopen で除去された行は対象1件のみ）。**tap_each_civilization は完全解消**。センサス（rejects 1,538件）: pure 1,392件 / multi 128件 / 空 gaps 18件。テスト: 第697弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット698 / ラウンド732 / プロト T1677。次の PR 閾値（converted 10,763件）まで残り6件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第698弾: dmrp22-029 大青守星 イマムーソー（pure 1件）— 新語彙 battle_indestructible {when: blocking}
+
+対象: dmrp22-029（光 / コスト5 / パワー4000、メタリカ/レクスターズ。by_product rp22.jsonl）。同名別刷りなし。
+
+形: 新語彙 `battle_indestructible: {when: blocking}`（mod 値の辞書形）。
+- 第2文「自分のタマシードがあれば、このクリーチャーの召喚コストを２少なくする」: partial の static は誤記録（affects の filter に race_has: "タマシードがあればこの" という文面の断片）。dmrp21-066 の確立形に正した: static {zone: hand, affects: self, if: {exists: {zone: bz, owner: you, filter: {types: [tamaseed]}}}, mod: {cost: -2}}（cost_min は付けない。公式文に「0以下にはならない」が無く、pay_cost の既定の下限0で足りる）。
+- 第4文「ブロック中、このクリーチャーは破壊されない」: static {affects: self, mod: {battle_indestructible: {when: blocking}}}。ブロック状態は進行中の攻撃タスク（blocked かつ target がこのカード）で判定する（combat.py _battle_indestructible。power_when の blocking 判定と同型）。
+エンジン変更: defs.py 検証（True / {opponent_filter} / {when: blocking} の3形。when は blocking のみ、opponent_filter との併記は不可）＋schema.py（anyOf: boolean / {opponent_filter, when}）＋card.schema.json 再生成（battle_indestructible の1エントリのみ）＋core.py _chars_calc（新 chars 欄 battle_indestructible_blocking。封印時の早期 return にも追加）＋combat.py _battle_indestructible（ブロック中判定）＋rustcore.py（_self_mods の可否判定に when 形を追加、_self_battle に battle_ind_blocking を追加）＋Rust rules.rs（Def 欄 battle_ind_blocking）＋engine.rs（battle_indestructible にブロック中判定、chars_json に同欄）。cargo check 通過（既存の警告2件のみ）。maturin build --release --offline で再ビルドし wheel を .pylibs へ再インストール済み（dmcore available: True）。Rust スタンプは再記録しない（第654弾と同一の扱い）。なお本カードは cost static に if＋zone: hand があるため _is_plain は偽で Rust へは行かないが、将来の plain な when 形カードのために Rust 側も実装した（_self_battle は plain の時だけ呼ばれるため、when 形のまま _self_mods の可否判定だけ通すと KeyError になる——両方セットで変えること）。
+
+T1677 大青守星 イマムーソー型（踏み台 T1678 タマシード・T1679 強い攻撃者パワー5000・T1680 光マナ）。実挙動: (1) タマシードが場にあれば pay_cost 5→3、無ければ 5。(2) 相手の攻撃をブロックするとパワーで負けても破壊されず、両者とも場に残る。(3) ブロックせず翌ターンに自分から攻撃すると（ブロック中ではないため）パワー負けで破壊される。
+
+テスト: tests/test_vocab_pilot698.py 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3：コスト軽減・ブロック耐性・攻撃側破壊）。回帰 test_engine＋test_engine_api＋test_engine_view＋test_battle_lose＋test_file_schemas＋test_rust_schema_sync は exit 0（別 invocation）。
+
+教訓（第698弾で追加）:
+- submit は partial の abilities を正として merge する。partial の能力を「正す」形で提出しても、partial の旧能力は残ったまま登録される（本弾: 誤記録の static が先頭に残り、能力が3件になった）。提出後に登録形を照合し、不要な旧能力は converted.yaml から直接除去すること（第711弾の rensa 重複除去と同じ扱い。旧能力が no-op であることを確認してから除去すること。本弾の旧 static は race_has が文面断片のためどのカードにも当たらず完全な no-op）。
+- ブロック決定の選択肢 key は `bz:<defn>:0` 形（_card_option）。クリーチャーへの攻撃決定の key は `attack:<attacker_defn>:<target_defn>` 形。
+- setup で bz に置いたクリーチャーは entered_turn が -1 のためターン1から攻撃できる。ブロック側のバトル解決の停止点は「相手のターンが終わり自分の次のターンの charge が来た時」（T1679 がタップ済みであることと合わせる）。攻撃決定の再提示は攻撃役が残っていないと出ないため、停止条件に使えない（第697弾と同じ）。
+
+### 再変換ラウンド732（第698弾）: dmrp22-029 大青守星 イマムーソー 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 battle_indestructible {when: blocking}）
+
+新規登録1件: dmrp22-029 大青守星 イマムーソー（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot698_cards.py の FORM_001（T1677 と同一の能力2件）。回答は ~/workspace/DMPJ-work/answers/round732.yaml に保存。reopen〔indestructible_while_blocking〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形の照合: submit 直後は partial の誤記録 static が先頭に残り能力3件になっていたため、no-op であることを確認して converted.yaml から直接除去し、登録形 == 提出形（能力2件）を確認済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,757 → 10,758**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,538 → 1,537**（reopen で除去された行は対象1件のみ）。**indestructible_while_blocking は完全解消**。センサス（rejects 1,537件）: pure 1,391件 / multi 128件 / 空 gaps 18件。テスト: 第698弾本体 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_engine＋test_engine_api＋test_engine_view＋test_battle_lose＋test_file_schemas＋test_rust_schema_sync は exit 0（別 invocation）。次の番号: パイロット699 / ラウンド733 / プロト T1681。次の PR 閾値（converted 10,763件）まで残り5件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

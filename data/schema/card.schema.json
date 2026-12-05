@@ -3924,6 +3924,27 @@
      ],
      "additionalProperties": false
     },
+    "battle_indestructible": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "opponent_filter": {
+         "$ref": "#/$defs/filter"
+        },
+        "when": {
+         "enum": [
+          "blocking"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
+    },
     "sac_reduce": {
      "anyOf": [
       {
@@ -4168,7 +4189,6 @@
      }
     },
     "add_civs": {},
-    "battle_indestructible": {},
     "break_chooser": {
      "enum": [
       "victim"

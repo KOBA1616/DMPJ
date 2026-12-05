@@ -496269,3 +496269,46 @@ cards:
   source:
     official: dm27-018
     review: pending
+- id: dmrp22-029
+  name: 大青守星 イマムーソー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 4000
+  mana: 1
+  races:
+  - メタリカ
+  - レクスターズ
+  keywords:
+  - g_strike
+  - blocker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - tamaseed
+    mod:
+      cost: -2
+  - kind: static
+    affects: self
+    mod:
+      battle_indestructible:
+        when: blocking
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    自分のタマシードがあれば、このクリーチャーの召喚コストを２少なくする。
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    ブロック中、このクリーチャーは破壊されない。'
+  source:
+    official: dmrp22-029
+    review: pending

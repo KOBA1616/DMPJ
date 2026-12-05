@@ -265,10 +265,15 @@ class CombatMixin:
         return total
 
     def _battle_indestructible(self, ref, opponent) -> bool:
-        """バトルで破壊されないか。無条件（第59弾）と、相手フィルタつき（第122弾）の両方を見る。"""
+        """バトルで破壊されないか。無条件（第59弾）と、相手フィルタつき（第122弾）と、
+        ブロック中だけ（第698弾：進行中の攻撃タスクで blocked かつ target がこのカード）の3種を見る。"""
         ch = self.chars(ref[0])
         if ch["battle_indestructible"] or ch.get("indestructible"):
             return True
+        if ch.get("battle_indestructible_blocking"):
+            for t in self.s.tasks:
+                if t["t"] == "attack" and t.get("blocked") and t.get("target") == ref:
+                    return True
         return any(self.filter_match(opponent[0], f) for f in ch.get("battle_indestructible_filters", []))
 
     def _battle(self, x, y):

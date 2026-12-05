@@ -56888,3 +56888,72 @@ cards:
     official: pilot697
     review: synthetic
     notes: '第697弾の相手クリーチャー踏み台２（タップされる側）。'
+- id: T1677
+  name: 大青守星 イマムーソー型
+  types: [creature]
+  civs: [light]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [メタリカ, レクスターズ]
+  keywords: [g_strike, blocker]
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types: [tamaseed]
+    mod:
+      cost: -2
+  - kind: static
+    affects: self
+    mod:
+      battle_indestructible:
+        when: blocking
+  text: "{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）\n自分のタマシードがあれば、このクリーチャーの召喚コストを２少なくする。\nブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nブロック中、このクリーチャーは破壊されない。"
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾の対象型（dmrp22-029 大青守星 イマムーソー）。新語彙 battle_indestructible {when: blocking}。コスト軽減は partial の誤記録（race_has: "タマシードがあればこの"）を正し、dmrp21-066 の確立形（static＋if exists tamaseed）にした。'
+- id: T1678
+  name: タマシード踏み台
+  types: [tamaseed]
+  civs: [light]
+  cost: 1
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾のタマシード踏み台（コスト軽減の条件役）。'
+- id: T1679
+  name: 強い攻撃者踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 5000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾の攻撃者踏み台（パワー5000・イマムーソーより強い）。'
+- id: T1680
+  name: 光マナ踏み台
+  types: [creature]
+  civs: [light]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾のマナ踏み台（光）。'

@@ -2396,7 +2396,14 @@ impl Engine {
 
     fn battle_indestructible(&self, cid: i64, opp: i64) -> bool {
         let d = self.def(cid);
-        d.battle_ind || d.battle_ind_filters.iter().any(|f| self.opp_ok(f, Some(opp)))
+        d.battle_ind
+            || d.battle_ind_filters.iter().any(|f| self.opp_ok(f, Some(opp)))
+            || (d.battle_ind_blocking
+                && self.s.tasks.iter().any(|t| {
+                    t["t"] == json!("attack")
+                        && t.get("blocked").map_or(false, |b| b == &json!(true))
+                        && t["target"] == self.refv(cid)
+                }))
     }
 
     fn chars_json(&self, cid: i64) -> Value {
@@ -2429,7 +2436,7 @@ impl Engine {
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
-            "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
+            "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "s_back": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
     }
