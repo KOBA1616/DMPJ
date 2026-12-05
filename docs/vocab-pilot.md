@@ -13727,3 +13727,16 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 ### 再変換ラウンド692（第658弾）: cards_under_this_creature 1件 — 結果（新規登録1件）
 
 新規登録1件: dm23-003 九龍騎神ドラン・ギレオス（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot658_cards.py の FORM_003（T1586 と同一の形・同一の能力。ただし text の「進化-」と末尾の「W・ブレイカー」は公式の表記。submit が text を公式生テキストに正規化）。回答は ~/workspace/DMPJ-work/answers/round692.yaml に保存し、submit は直列1回で合格・警告なし（reopen は不要。submit が rejects 行を除去済み）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,716 → 10,717**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,580 → 1,579**（除去された行は対象1件のみ）。**cards_under_this_creature は完全解消**。センサス（rejects 1,579件）: pure 1,433件 / multi 128件 / 空 gaps 18件（範囲外 552件）。次の番号: パイロット659 / ラウンド693 / プロト T1588。次の PR 閾値（converted 10,763件）まで残り46件。
+
+### 語彙パイロット第659弾: change_races_until_end_of_turn（レジェンド・アタッカー、pure 1件）
+
+対象: dm08-017《レジェンド・アタッカー》（火・コスト4・呪文）。rejects 行は pure 1件（gaps: [change_races_until_end_of_turn]）。by_product（8.jsonl）で公式値を確認（火・コスト4・マナ1・呪文、text は rejects 行と同一）。converted・rejects・real*・proto のいずれにも未登録で、canon_id(dm08-017) = dm08-017。同名の別刷りなし。
+- 効果は modify（duration: end_of_turn）で自分のバトルゾーンのドラゴノイド全員へ `mod: {races: [ドラゴン], power: 4000, grant: [double_breaker]}` を与える形。**新語彙 mod.races**（種族置換。「〜はすべてドラゴンになる」。add_races の追加とは別で種族を置き換える）。
+- エンジン変更（第659弾、4点）: (1) `dmsim/cards/defs.py` MOD_KEYS に `races` を追加し、検証を追加（空でない文字列のリストでなければ DefError）。(2) `dmsim/cards/schema.py` の mod プロパティに `races` を追加し `python -m dmsim.cards.schema > data/schema/card.schema.json` を再生成（差分は races の1点のみ）。(3) `dmsim/engine/core.py` _chars_calc で `races` の置換を add_races の追加より先に適用（`ch["races"] = list(m["races"])`）。(4) Rust 変更なし: Rust の chars_json は add_races も適用せず、呪文の modify は Rust 局に現れない（_is_plain の対象外）ため。ability_features の mod_key 語彙は MOD_KEYS から動的に作られるため追随不要。
+- T1588 レジェンド・アタッカー型、踏み台は T764（ドラゴノイド／ビーストフォーク・パワー2000。破壊時誘発は発火しないため安全）、T001（対照）、T962（火マナ役）。シナリオは自分のターン1の charge 決定から始まる。charge は pass（マナは事前配置）、main で T1588 を唱え、自分の攻撃決定で特性を照合する。pay_mana は T962×4 が1通りのため決定が出ない。
+- 実挙動: T764 は races == [ドラゴン]（ビーストフォークも置き換わる＝種族の置換は全置換）、パワー 6000、breaks 2。T001 は races・パワー・breaks とも不変。T764 でプレイヤーを攻撃するとシールド 5→3（choose_breaker は出ない＝有効な breaks 値が1つだけ）。相手ターンの charge 決定時点では T764 は races [ドラゴノイド, ビーストフォーク]・パワー 2000・breaks 1 に戻っている。
+テスト: tests/test_vocab_pilot659.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2〔2枚ブレイク・ターン終了時消滅〕）、tests/test_vocab_pilot659_cards.py 3 passed（parse 1＋実挙動2）。
+
+### 再変換ラウンド693（第659弾）: change_races_until_end_of_turn 1件 — 結果（新規登録1件）
+
+新規登録1件: dm08-017 レジェンド・アタッカー（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot659_cards.py の FORM_017（T1588 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round693.yaml に保存し、reopen〔change_races_until_end_of_turn〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力0件・呪文効果1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,717 → 10,718**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,579 → 1,578**（除去された行は対象1件のみ）。**change_races_until_end_of_turn は完全解消**。センサス（rejects 1,578件）: pure 1,432件 / multi 128件 / 空 gaps 18件（範囲外 552件）。次の番号: パイロット660 / ラウンド694 / プロト T1589。次の PR 閾値（converted 10,763件）まで残り45件。

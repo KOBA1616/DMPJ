@@ -3677,6 +3677,13 @@
       ]
      }
     },
+    "races": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
     "add_names": {
      "type": "array",
      "items": {
@@ -4179,6 +4186,7 @@
      "power",
      "power_set",
      "power_when",
+     "races",
      "require",
      "s_back",
      "sac_reduce",

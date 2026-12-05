@@ -54476,3 +54476,27 @@ cards:
   source:
     official: pilot658
     review: synthetic
+- id: T1588
+  name: レジェンド・アタッカー型
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  mana: 1
+  text: "このターンが終わるまで、バトルゾーンにある自分のドラゴノイドはすべてドラゴンになり、パワーが+4000され、「W(ダブル)・ブレイカー」を得る。"
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        races: [ドラゴノイド]
+        types: [creature]
+      count: all
+    mod:
+      races: [ドラゴン]
+      power: 4000
+      grant: [double_breaker]
+    duration: end_of_turn
+  source:
+    official: pilot659
+    review: synthetic
