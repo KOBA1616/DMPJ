@@ -97,3 +97,10 @@ def test_default_route_uses_injected_factory(tmp_path, monkeypatch):
     monkeypatch.setattr(SC, "auto_route_for", lambda e, d: None)
     assert SC.default_route(None, "x", ["a"]) is None
     assert SC.default_route(None, "x", ["a"], lambda r, e, d: "made") == "made"
+
+
+def test_registry_cert_row_resolves_cert_rows():
+    from dmsim.base import registry as R
+    reg = {"entries": [{"id": "a", "certificate": {}}], "rejected": [{"id": "a_cert", "certificate": {"moves": [1]}}, {"id": "b", "certificate": {"moves": [2]}}]}
+    assert R.cert_id("a") == "a_cert" and R.base_id("a_cert") == "a" and R.base_id("a") == "a"
+    assert R.cert_row("a", reg)["id"] == "a_cert" and R.cert_row("b", reg)["id"] == "b" and R.cert_row("zz", reg) is None

@@ -18,7 +18,7 @@ from ..base.loopspec import LoopSpec
 
 REPO = Path(__file__).resolve().parents[2]
 STATE = REPO / "data" / "discovery" / "certgap_state.json"
-SUFFIX = "_cert"
+SUFFIX = registry.CERT_SUFFIX
 LOOP_TYPES = {"loop"}
 
 
