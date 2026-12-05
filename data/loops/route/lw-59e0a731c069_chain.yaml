@@ -1,0 +1,11 @@
+# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）
+name: lw-59e0a731c069_chain
+via: ''
+generated: entryroute.route_from_chains
+stages:
+- name: M の場の札がすべて場
+  weight: 250
+  all: []
+- name: 入口
+  weight: 300
+  entry: auto/lw-59e0a731c069

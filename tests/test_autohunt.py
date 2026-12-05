@@ -23,8 +23,9 @@ def test_run_hunt_records(rules, tmp_path):
 
 
 def test_budget_stops(rules, tmp_path):
-    t = iter(range(0, 1000, 100))
-    cfg = {**AH.DEFAULTS, "decks": [_deck(rules, tmp_path)], "games_per_deck": 5, "seconds": 150}
+    import itertools
+    t = itertools.count(0, 100)
+    cfg = {**AH.DEFAULTS, "decks": [_deck(rules, tmp_path)], "games_per_deck": 5, "seconds": 150, "certgap": False, "killrate": False, "rebuild": False}
     s = AH.run_hunt(rules, cfg, out_dir=tmp_path, path=tmp_path / "none.yaml", run=lambda *a, **k: {"stage": "none"}, log=lambda *_: None,
                     clock=lambda: next(t))
     assert s["games"] < 5
