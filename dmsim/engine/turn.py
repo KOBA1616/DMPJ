@@ -816,7 +816,20 @@ class TurnMixin:
         out = d.cost if cost is None else cost
         applied = False
         eb = d.evo_base_reduce
-        if eb and any(self.filter_match(c, eb.get("filter") or {},
+        if eb and eb.get("per") == "base_cards":   # 第672弾: 進化元に含まれるカード1枚につき amount 軽減（進化元自身＋下のカードを数える）
+            counts = []
+            for c in srcs:
+                if eb.get("filter") and not self.filter_match(c, eb["filter"],
+                        env={"you": p, "self": self.s.ref(cid), "vars": {}}):
+                    continue
+                counts.append(1 + len(self.s.cards[c].under))
+            if counts:
+                if chosen is None:   # 見積り: 進化元の必要数ぶん、多い順に数える（evo_reduce と同型）
+                    n = (min(len(srcs), d.evolve_max) if d.evolve_max else len(srcs)) if d.evolve_any else max(1, d.evolve_count)
+                    counts = sorted(counts, reverse=True)[:n]
+                out = max(eb.get("min", 0), out - eb["amount"] * sum(counts))
+                applied = True
+        elif eb and any(self.filter_match(c, eb.get("filter") or {},
                                         env={"you": p, "self": self.s.ref(cid), "vars": {}}) for c in srcs):
             out = max(eb.get("min", 0), out - eb["amount"])
             applied = True

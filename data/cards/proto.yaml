@@ -55115,3 +55115,106 @@ cards:
   source:
     official: pilot671
     review: synthetic
+- id: T1605
+  name: 轟䡛合体 ゴルギーオージャー型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 9
+  power: 14500
+  races:
+  - メカ・デル・ディネロ
+  - スーパーカー・ドラゴン
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+  keywords:
+  - blocker
+  - triple_breaker
+  - g_neo
+  evo_base_reduce:
+    amount: 2
+    per: base_cards
+    min: 2
+  text: "このクリーチャーの召喚コストを、進化元に含まれるカード１枚につき２少なくする。ただしコストは２以下にならない。\nG-NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。\nブロッカーマッハファイターT・ブレイカー\nこのクリーチャーが出た時、このクリーチャーに含まれるカードの枚数まで、自分の山札の上からマナゾーンに置く。その後、カードを３枚まで自分のマナゾーンから手札に戻す。\nこのクリーチャーが攻撃する時、このクリーチャーに含まれるカードが10枚以上あれば、自分はゲームに勝つ。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top:
+          sum:
+          - count:
+              under_of: self
+          - 1
+      to: mana
+      reason: put
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count: 3
+        up_to: true
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            under_of: self
+        - 1
+      - '>='
+      - 10
+    effect:
+    - op: win
+      player: you
+  source:
+    official: pilot672
+    review: synthetic
+- id: T1606
+  name: 試験用水獣
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: pilot672
+    review: synthetic

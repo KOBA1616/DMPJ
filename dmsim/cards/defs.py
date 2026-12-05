@@ -119,7 +119,7 @@ class Face:
     crystal_soul: int = 0                                 # 水晶ソウルN: 召喚／唱える時に裏向きマナの数字が N になる（0＝持たない）
     mana_boost: dict | None = None                        # マナブースト（第212弾）: このカードを出す支払いでのみ、条件に合うマナの数字を value にする {filter?, value, optional?}
     launcher: dict | None = None                          # ランチャーE（第233弾）: 唱える時に自分の条件クリーチャーを好きな数タップし、変数 launcher に渡す {filter}
-    evo_base_reduce: dict | None = None                   # 進化元依存の軽減（第234弾）: 選んだ進化元が filter に合えば amount 軽減 {filter, amount, min?}
+    evo_base_reduce: dict | None = None                   # 進化元依存の軽減（第234弾）: 選んだ進化元が filter に合えば amount 軽減 {filter, amount, min?}。第672弾: per: "base_cards" で進化元に含まれるカード1枚につき amount 軽減（選んだ進化元ごとに 1＋下の枚数を数える）
     evolve_total_cost_ge: int | None = None               # 超無限進化のコスト合計条件（第236弾）: 選んだ進化元の合計コストがこの値以上になるまで選ぶ
     resolve_to: str = "graveyard"                         # 呪文の解決後の置き場所（チャージャー等）
     resolve_face_down: bool = False                       # 解決後の置き場所に裏向きで置く（水晶チャージャー。第228弾）
@@ -1387,11 +1387,12 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
             raise DefError(f"{where}: launcher must be {{filter}}")
         if "filter" in lc:
             filter(lc["filter"], where)
-    if "evo_base_reduce" in raw:   # 進化元依存の軽減（第234弾）: 選んだ進化元が条件に合えば召喚コストを減らす
+    if "evo_base_reduce" in raw:   # 進化元依存の軽減（第234弾）: 選んだ進化元が条件に合えば召喚コストを減らす。第672弾: per: "base_cards" で進化元に含まれるカード1枚につき amount 軽減
         eb = raw["evo_base_reduce"]
-        if not isinstance(eb, dict) or set(eb) - {"filter", "amount", "min"} \
-                or not isinstance(eb.get("amount"), int) or ("min" in eb and not isinstance(eb["min"], int)):
-            raise DefError(f"{where}: evo_base_reduce must be {{filter?, amount: int, min?: int}}")
+        if not isinstance(eb, dict) or set(eb) - {"filter", "amount", "min", "per"} \
+                or not isinstance(eb.get("amount"), int) or ("min" in eb and not isinstance(eb["min"], int)) \
+                or ("per" in eb and eb["per"] != "base_cards"):
+            raise DefError(f"{where}: evo_base_reduce must be {{filter?, amount: int, min?: int, per?: 'base_cards'}}")
         if "filter" in eb:
             filter(eb["filter"], where)
     if "evolve_total_cost_ge" in raw:   # 超無限進化のコスト合計条件（第236弾）
