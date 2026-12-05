@@ -54552,3 +54552,47 @@ cards:
   source:
     official: pilot660
     review: synthetic
+- id: T1590
+  name: シュノーク・ラー型
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  races: [ガーディアン]
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  text: "ブロッカー(相手クリーチャーが攻撃するとき、このクリーチャーをタップして、その攻撃を阻止してよい。そのあと、その相手クリーチャーとバトルする)\nこのクリーチャーは、相手プレイヤーを攻撃できない。\nこのクリーチャーがバトルゾーンにある間、相手によって自分のマナゾーンのカードが自分の墓地に置かれるとき、そのカードを自分のマナゾーンに戻してもよい。"
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: mana
+      to: graveyard
+      subject:
+        owner: you
+      by: opp
+    instead: []
+  source:
+    official: pilot661
+    review: synthetic
+- id: T1591
+  name: 自壊マナ呪文型
+  types: [spell]
+  civs: [nature]
+  cost: 1
+  mana: 1
+  text: 自分のマナゾーンのカードを1枚選び、持ち主の墓地に置く。（テスト用）
+  spell:
+  - op: move
+    select:
+      zone: mana
+      owner: you
+      count: 1
+    to: graveyard
+    reason: put
+  source:
+    official: proto
+    review: pending

@@ -494174,3 +494174,36 @@ cards:
   source:
     official: dmrp07-s04
     review: pending
+- id: dm05-007
+  name: 神魂の守護者シュノーク・ラー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 3000
+  races:
+  - ガーディアン
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  text: 'ブロッカー(相手クリーチャーが攻撃するとき、このクリーチャーをタップして、その攻撃を阻止してよい。そのあと、その相手クリーチャーとバトルする)
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    このクリーチャーがバトルゾーンにある間、相手によって自分のマナゾーンのカードが自分の墓地に置かれるとき、そのカードを自分のマナゾーンに戻してもよい。'
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: mana
+      to: graveyard
+      subject:
+        owner: you
+      by: opp
+    instead: []
+  source:
+    official: dm05-007
+    review: pending

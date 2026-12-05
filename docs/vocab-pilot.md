@@ -13755,3 +13755,16 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 - S・トリガー経由の観測はできない: エンジンの S・トリガー宣言は permits "s_trigger" を見て効果を直接実行するため、deny cast はそこに届かない。deny cast が main の play 選択肢を塞ぐことは permits の既定経路で確かめ済み。
 - bz は共有ゾーン: `zlist("bz", p)` は両プレイヤーのカードを返す。相手の場の照合は `bz_tops(p)` で取る（第658弾の教訓の再確認。今回も同じ罠を踏んだ）。
 - 呪文にも races が付くことがある（ゾグジグスは魔導具）。partial の races を見落とさないこと。
+
+### 再変換ラウンド695（第661弾）: replace_only_when_caused_by_opponent 1件 — 結果（新規登録1件）
+
+新規登録1件: dm05-007 神魂の守護者シュノーク・ラー（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot661_cards.py の FORM_017（T1590 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round695.yaml に保存し、reopen〔replace_only_when_caused_by_opponent〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,719 → 10,720**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,577 → 1,576**（除去された行は対象1件のみ）。**replace_only_when_caused_by_opponent は完全解消**。センサス（rejects 1,576件）: pure 1,430件 / multi 128件 / 空 gaps 18件。次の番号: パイロット662 / ラウンド696 / プロト T1592。次の PR 閾値（converted 10,763件）まで残り43件。
+
+#### replace_only_when_caused_by_opponent の形（第661弾。新語彙なし）
+
+「相手によって」は `when: {by: opp}`（移動イベントの解決者を照合する。ev_task が move イベントに by=解決者を刻む。自分の効果・コストによる移動には by が無く照合しない）。任意の置換は `kind: replace` ＋ `optional: true`（諮問に decline が出る。シノビ型の先例）。「戻す」は置換で移動自体を無くす `instead: []` で表す（カードはマナゾーンにとどまる）。対象は `when.subject: {owner: you}`（自分のマナゾーンのカード）で絞る。
+
+#### 教訓
+
+- 攻撃対象が無いと攻撃フェイズ自体が飛ばされる: シュノーク・ラーは cannot_attack_player で相手クリーチャーもアンタップのため、ターン1に攻撃決定が出ない。own 効果の照合点は相手ターン2の charge 決定に取った（第660弾の「停止条件は墓地＋タップ状態だけで決める方が安全」と同趣旨）。
+- 置換の諮問（choose_replacement）は置換の発生源のコントローラーに回る。`replace:` の選択肢は defn＋能力添字のキーなので、添字を決め打ちせず `replace:` 前方一致で選ぶこと。
