@@ -72,3 +72,26 @@ def test_killrate_pairs_and_run(rules, tmp_path):
 
 def test_discover_decks_excludes_fill():
     assert not any("fill" in d for d in AH.discover_decks(exclude=["*fill*"]))
+
+
+def test_killrate_auto_entries_from_registry(tmp_path):
+    from dmsim.discovery import killrate as KR
+    from dmsim.base import registry
+    p = tmp_path / "r.json"
+    cert = {"moves": [1]}
+    p.write_text(__import__("json").dumps({"entries": [{"id": "a", "entry": "data/loops/entry/akashic.json"}, {"id": "b", "entry": "data/loops/entry/x_v1.json"}],
+                                           "rejected": [{"id": "c", "entry": "data/loops/entry/auto/c.json", "certificate": cert}, {"id": "d", "entry": "data/loops/entry/auto/d.json"}]}), encoding="utf-8")
+    out = KR.auto_entries(p)
+    assert set(out) == {"akashic", "auto/c"} and out["auto/c"] == cert and out["akashic"] is None   # _v1・証明書なしの棄却は除く
+
+
+def test_killrate_order_pairs_thins_heavy_and_duplicates(monkeypatch):
+    from dmsim.discovery import killrate as KR
+    monkeypatch.setattr(KR, "parts_of", lambda e: {"same": 1} if e in ("a", "b") else {e: 1})
+    prs = [("a", "d1"), ("b", "d1"), ("c", "d1"), ("e", "d1"), ("f", "d1")]
+    cost = {"a": 1.0, "b": 1.0, "c": 10.0, "e": 10.0, "f": 10.0}
+    todo, dropped = KR.order_pairs(prs, cost, max_search=1)
+    assert todo == [("a", "d1"), ("c", "d1")]   # 重複(b)と探索2つ目以降(e,f)は間引く、安い順
+    assert {e for e, _, _ in dropped} == {"b", "e", "f"}
+    todo, dropped = KR.order_pairs(prs, cost, max_pairs=1)
+    assert todo == [("a", "d1")] and ("c", "d1", "max_pairs") in dropped

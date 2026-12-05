@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "killrate_games": 24, "killrate_seconds": 1200, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -137,14 +137,16 @@ def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
 def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=time.time, measure=None) -> dict:
     """設定のデッキ × 登録簿の入口 の3〜4Tキル率。登録簿に入口が増えれば自動で対象になる。"""
     from . import killrate as KR
-    entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not n.endswith("_v1")})
+    auto = KR.auto_entries(path)   # 登録簿の entries＋証明書つき rejected から自動で拾う。手書きの候補（killrate_candidates）の入口も加える
+    cands = cfg.get("killrate_candidates") or {}
+    entries = sorted(set(auto) | set(cands))
     decks = {}
     for ref in cfg["decks"]:
         try:
             decks[ref] = load_deck(ref)
         except Exception:
             continue
-    return KR.run_killrate(rules, entries, decks, cands=cfg.get("killrate_candidates"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
+    return KR.run_killrate(rules, entries, decks, cands=cands, certs=auto, max_search=cfg.get("killrate_max_search", 2), max_pairs=cfg.get("killrate_max_pairs"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
                            max_turn=4, log=log, clock=clock, measure=measure)
 
 
