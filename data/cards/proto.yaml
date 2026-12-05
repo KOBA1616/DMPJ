@@ -57589,3 +57589,57 @@ cards:
     official: pilot711
     review: synthetic
     notes: '第711弾の検証用プロト（dmrp02-s06型）。'
+- id: T1694
+  name: 神滅海王グラン・ベルゼ型
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - ポセイディア・ドラゴン
+  - ドラゴン・ゾンビ
+  mana: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。\nこのクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、文明をひとつ選ぶ。相手は手札を見せ、選ばれた文明のカードをすべて捨てる。その後、相手が捨てた手札の枚数だけ、自分のシールドを見てもよい。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)"
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack_unblocked
+      subject: self
+    effect:
+    - op: choose_civ
+      as: c
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          civs:
+            declared: c
+        count: all
+      as: d
+    - op: move
+      select:
+        ref: d
+      to: graveyard
+      reason: discard
+      as: d
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: you
+          look: true
+          count:
+            count:
+              ref: d
+        as: s
+  source:
+    official: pilot712
+    review: synthetic
+    notes: '第712弾の検証用プロト（dmc44-030型）。'

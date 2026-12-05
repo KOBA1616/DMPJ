@@ -14698,3 +14698,26 @@ T1693 マキャベリ・シュバルツ型。実挙動（破壊役は試験用�
 ### 再変換ラウンド745（第711弾）: dmrp02-s06 マキャベリ・シュバルツ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dmrp02-s06 マキャベリ・シュバルツ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot711_cards.py の FORM_001（T1693 と同一の trigger 1件＋replace 2件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round745.yaml に保存。reopen〔destroy_replacement_by_own_creature〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力3件、重複なし。double_breaker のキーワード展開 static 1件は読み込み時の付与で、登録形の abilities は3件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,770 → 10,771**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,525 → 1,524**（reopen で除去された行は対象1件のみ）。**destroy_replacement_by_own_creature は完全解消**。センサス（rejects 1,524件）: pure 1,378件 / multi 128件 / 空 gaps 18件。テスト: 第711弾本体 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動4）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット712 / ラウンド746 / プロト T1694。次の PR 閾値（converted 10,813件）まで残り42件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第712弾: declare_civ（相手プレイヤーを攻撃してブロックされなかった時、文明をひとつ選び、相手は選ばれた文明の手札をすべて捨て、その枚数だけ自分のシールドを見てもよい、pure 1件）
+
+対象: dmc44-030 神滅海王グラン・ベルゼ（水／闇 / コスト7、パワー9000）。alias dm24-035 あり（partial 記載、同名別刷り）。「マナゾーンに置く時タップして置く」は多色カードの既定（405.1）で満たされるため能力なし（第731弾と同一）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- attack_unblocked 誘発（when {event: attack_unblocked, subject: self}。第641弾の確立形。ブレイクの前に発火する）。
+- choose_civ {as: c}（宣言プリミティブ。GameState.declares に入る）＋filter {civs: {declared: c}}（第725弾の確立形）。
+- 「選ばれた文明のカードをすべて捨てる」は choose {select: {zone: hand, owner: opp, filter: {civs: {declared: c}}, count: all}, as: d}＋move {select: {ref: d}, to: graveyard, reason: discard, as: d}（「すべて捨てる」の確立形。count: all は決定を出さず全候補を返す）。「手札を見せ」は op としては表さない（第740弾と同一）。
+- 「捨てた枚数だけシールドを見てもよい」は may＋choose {select: {zone: shield, owner: you, look: true, count: {count: {ref: d}}}}（シールドを見る処理は choose（look）の dm26-045 の先例）。
+
+T1694 神滅海王グラン・ベルゼ型。実挙動: (1) 闇を選ぶと相手の闇の手札2枚が捨てられ、シールドを2枚見る。その後 W・ブレイカーで相手のシールドが2枚ブレイクされる（相手の手札は捨て2枚＋ドロー1枚＋ブレイク2枚＝T001×5）。(2) 光を選ぶと捨てる手札は無く、シールドを見る選択も出ない（may には yes と答える）。ブレイク自体は行われる。(3) ブロックされると attack_unblocked 誘発は発火せず、文明選択も捨ても起きない。バトルでブロッカー T004 が破壊される。
+
+テスト: tests/test_vocab_pilot712.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3：闇2枚捨て＋2枚見る／光0枚／ブロックで不発）。
+
+教訓（第712弾で追加）:
+- 移動の後に束縛したカードを数える時は、move に as: を付けて再束縛すること。ゾーン移動で ref の世代が進むため、移動前の束縛は {count: {ref: d}} で 0 になる（第629弾の教訓と同一）。
+- ブレイクされたシールドはシールドの持ち主の手札へ行く。相手のシールドをブレイクした時の相手の手札枚数の照合は、捨て枚数＋ドロー＋ブレイク枚数を合算すること（第709弾の教訓）。
+- 攻撃する側のシールド枚数と攻撃される側のシールド枚数を混同しないこと。T1694 のブレイクで減るのは相手（player 1）のシールド。
+
+### 再変換ラウンド746（第712弾）: dmc44-030 神滅海王グラン・ベルゼ 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dmc44-030 神滅海王グラン・ベルゼ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm24-035（同名・同コスト・同パワー・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot712_cards.py の FORM_001（T1694 と同一の attack_unblocked 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round746.yaml に保存。reopen〔declare_civ〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。double_breaker のキーワード展開 static 1件は読み込み時の付与で、登録形の abilities は1件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,771 → 10,772**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,524 → 1,523**（reopen で除去された行は対象1件のみ）。**declare_civ は完全解消**。センサス（rejects 1,523件）: pure 1,377件 / multi 128件 / 空 gaps 18件。テスト: 第712弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット713 / ラウンド747 / プロト T1695。次の PR 閾値（converted 10,813件）まで残り41件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
