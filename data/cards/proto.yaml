@@ -55582,3 +55582,27 @@ cards:
     official: pilot678
     review: synthetic
     notes: '語彙パイロット第678弾の対象型（dm24ex3-rp1001 回帰の守護者タテフ・エール）。ブレイク置換は kind: replace＋when {event: break, subject: self}（第146弾の諮問はシールド1枚ずつ行うため、W・ブレイカーの2枚分とも置換される）。離脱誘発は when {event: move, from: bz, subject: self}（第551弾）。シールド化は move {from_top: 1} → shield reason: charge（dm22ex2-068 の確立形）。いずれも「してもよい」が無いため may なし。'
+- id: T1619
+  name: コマンダー・テクノバスター型
+  types: [creature]
+  civs: [water]
+  cost: 7
+  power: 6000
+  mana: 1
+  races: [キカイヒーロー]
+  text: "相手がカードを引く時、それと同じ枚数のカードを引いてもよい。\nW・ブレイカー"
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: pilot679
+    review: synthetic
+    notes: '語彙パイロット第679弾の対象型（dmc61-003 コマンダー・テクノバスター）。ドローイベントは1枚ごとのレコードのため、相手のドロー1枚につき誘発1回・mayで1枚引くことで「同じ枚数」を実現する。when {event: draw, player: opp} は登録済みカードの確立形（第219弾の turn_draw 分離とは別物）。'

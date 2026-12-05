@@ -495196,3 +495196,34 @@ cards:
     - dmex03-063
     - dmrp04m-040
     - dmrp04s-057
+- id: dmc61-003
+  name: コマンダー・テクノバスター
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  mana: 1
+  races:
+  - キカイヒーロー
+  text: '相手がカードを引く時、それと同じ枚数のカードを引いてもよい。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmc61-003
+    review: pending
+    aliases:
+    - dm20-002
