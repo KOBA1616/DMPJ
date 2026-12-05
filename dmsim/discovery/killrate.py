@@ -115,6 +115,26 @@ def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
 RB_DEFAULT = "data/loops/routebook.json"   # 経路帳（毎日の測定で全入口に効く）。None で無効
 
 
+def ensure_route(rules, entry: str, deck: list[str]) -> str:
+    """入口×デッキの自動経路が無ければ作って書き出し、その名前を返す（ルートは常にある: 「経路なし」の測定を起こさない）。
+    入口に場・墓地の部品が無い(サガ等)なら段の経路、あれば逆算の計画の経路。既にあればそのまま。"""
+    from . import backplan as B
+    from ..search.api import route_goal as RG
+    import yaml
+    rname = SC.auto_route_name(entry, deck)
+    rp = RG.ROUTE_DIR / f"{rname}.yaml"
+    if rp.exists():
+        return rname
+    minimal = json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"]
+    goal = B.Goal.from_minimal(minimal, entry)
+    route = B.staged_route(minimal, entry, rname) if not goal.parts else (B.plan(rules, goal, deck)).to_route(entry, rname)
+    rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return rname
+
+
+SC.ROUTE_FACTORY = ensure_route   # measure_deck(route=None) が、経路が無い組でも測る前に作れるよう登録（S4 は S5 を import しない）
+
+
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
                  mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None, cert: dict | None = None, book_path: str | None = RB_DEFAULT) -> dict:
     """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。
@@ -161,7 +181,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
             "proc_error": proc.get("error"),
             # 何を測った数字か（入口の定義・経路・デッキ・基準を結果に残す。入口 saga / saga_cert / *_cert や経路の有無で 0/16〜5/16 とばらつくため）
             "basis": {"entry": entry, "entry_digest": hashlib.md5(json.dumps(goal_min, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8],
-                      "route": rname, "route_kind": "staged" if no_parts else "plan", "deck_digest": rname.rsplit("_", 1)[-1],
+                      "route": rname, "route_made_before_measure": True, "route_kind": "staged" if no_parts else "plan", "deck_digest": rname.rsplit("_", 1)[-1],
                       "max_turn": max_turn, "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else [], "opp_level": SC.OPP_LEVEL}}, proc
 
 

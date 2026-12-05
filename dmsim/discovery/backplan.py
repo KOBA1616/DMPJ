@@ -359,6 +359,10 @@ def _finish(rules, goal, bz, gy, pool, edges, best, by_turn, root_cost) -> Plan:
         out_steps.append({"turn": s["turn"], "cast": s["cast"], "mana": s["mana"], "present": pres})
     chosen = {p.card: {"kind": o["kind"], "root": o["root"], "via": o.get("via")} for p, o in zip(bz, combo)}
     need_hand = sorted({o["root"] for o in combo if o["trig"] != "spell"}) + sorted(o["root"] for o in combo if o["trig"] == "spell")   # 呪文は部品の数だけ要る
+    for o in combo:
+        if o["kind"] == "reduce":   # コスト軽減で下がった場合も文明の支払いは要る(112.2b)。コストは1未満にしない（元から0の札だけ支払い不要）
+            civs = "/".join(sorted(rules.cards[o["root"]].civs))
+            notes.append(f"コスト軽減: {o['root']} は軽減後もコスト{o['cost']}、{civs}のマナが1枚以上要る(112.2b)。{o['needs']} が先に場にいる前提")
     for p in gy:
         fills = ER.fill_roots(rules, edges, [p.card], root_cost)
         notes.append(f"墓地の部品 {p.card}×{p.n}: " + (f"墓地置きの起点 {sorted(fills)}" if fills else "墓地へ置く手段は未特定（時間に入れていない）"))
