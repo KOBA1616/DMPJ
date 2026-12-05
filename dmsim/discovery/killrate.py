@@ -56,6 +56,16 @@ def auto_entries(path=None) -> dict[str, dict | None]:
             if not n or n.endswith("_v1") or n in out or (kind == "rejected" and not (cert and cert.get("moves"))):
                 continue
             out[n] = cert if cert and cert.get("moves") else None
+    # 証明書の無い入口は、certgap が作った <id>_cert の行（証明書つき）の入口で測る（id が入口名と違うため id 一致では引けなかった）
+    by_id = {r["id"]: r for kind in ("entries", "rejected") for r in reg[kind]}
+    for kind in ("entries", "rejected"):
+        for row in reg[kind]:
+            n = registry.entry_name(row)
+            alt = by_id.get(row["id"] + "_cert")
+            an = registry.entry_name(alt) if alt else None
+            if n in out and out[n] is None and an and (alt.get("certificate") or {}).get("moves"):
+                del out[n]
+                out[an] = alt["certificate"]
     return out
 
 
