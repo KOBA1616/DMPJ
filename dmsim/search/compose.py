@@ -4,6 +4,7 @@
 骨格は2つに分ける。戻る部分は場の札の名前（タップ・出たターンは見ない。復活した札は未タップで戻るため）。
 進む部分は各ゾーンの枚数で、差分Δとして記録する。"""
 from __future__ import annotations
+import copy
 from collections import Counter
 from itertools import combinations
 
@@ -411,7 +412,27 @@ def restores_minimum(c0, g0, e, player: int = 0) -> bool:
     return restores((c0, g0), fingerprint(e, player, "min"))   # 判定の実体は dmsim.engine.fingerprint.restores
 
 
+INNER_PROBE_NODES = 400   # inner_first の先頭の探りの予算（節点）
+_INNER_CACHE: dict = {}   # (局面の指紋, 起点, 手番, min_repeat) -> (試した max_nodes, 結果)。同じ局面を同じ以下の予算で調べ直さない
+
+
 def inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, min_repeat: int = 3) -> dict | None:
+    """同じ局面・起点は、以前に同じ以上の予算で調べた結果を使い回す（指紋 #633）。実体は _inner_loop。"""
+    try:
+        key = (state_key(eng, player), origin_key, player, min_repeat)
+    except Exception:   # noqa: BLE001  指紋が取れない局面はキャッシュしない
+        return _inner_loop(eng, origin_key, player=player, max_nodes=max_nodes, min_repeat=min_repeat)
+    hit = _INNER_CACHE.get(key)
+    if hit is not None and hit[0] >= max_nodes:
+        return copy.deepcopy(hit[1])
+    r = _inner_loop(eng, origin_key, player=player, max_nodes=max_nodes, min_repeat=min_repeat)
+    if len(_INNER_CACHE) > 256:
+        _INNER_CACHE.clear()
+    _INNER_CACHE[key] = (max_nodes, copy.deepcopy(r))
+    return r
+
+
+def _inner_loop(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, min_repeat: int = 3) -> dict | None:
     """1手の中で回る回帰（出た時の効果が、場と墓地の同じ札を行き来して自分を再び起動する型。サガなど）。
     起点を1回選ぶだけで、同じ形の選択のまとまりが min_repeat 回以上続き、その間に山札が減り、
     場が起点を含み墓地に起点の札の種類が残る手を探す。1周が手の周回に分かれないので chain では見えない。"""
@@ -447,13 +468,15 @@ def find_loop(eng, origin_key: str, *, player: int = 0, laps_max: int = 6, max_n
     kind: none（1周も回帰しない） / finite（山札が毎周減る。見積り周回数つき） / infinite（山札が減らない周が続く）。
     1周でも回帰が見つかれば none にはしない（有限ループも検出する）。"""
     d0 = counts(eng, player)["deck"]
-    if inner_first:   # 1手の中で回る型（サガ）は chain が見つからないまま laps×tries で広がるので、先に安い inner_loop を1回だけ試す
-        inner = inner_loop(eng, origin_key, player=player, max_nodes=max(2 * max_nodes, 3000))
+    full = max(2 * max_nodes, 3000)
+    if inner_first:   # 1手の中で回る型（サガ）は chain が見つからないまま laps×tries で広がるので、先に安い inner_loop を試す。
+        # 先頭は短い予算の探り（サガは300節点・約2秒で見つかる）。見つからなければ周回の探索へ進み、それでも周回が無い時だけ full 予算で調べ直す
+        inner = inner_loop(eng, origin_key, player=player, max_nodes=min(INNER_PROBE_NODES, full))
         if inner is not None:
             return inner
     hist = chain(eng, origin_key, player=player, laps_max=laps_max, max_nodes=max_nodes, tries=tries)
     if not hist:
-        inner = inner_loop(eng, origin_key, player=player, max_nodes=max(2 * max_nodes, 3000))
+        inner = inner_loop(eng, origin_key, player=player, max_nodes=full)
         if inner is not None:
             return inner
         return {"kind": "none", "laps": 0, "deltas": [], "deck_start": d0}

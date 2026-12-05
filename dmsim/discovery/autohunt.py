@@ -171,6 +171,9 @@ def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate
     return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0), finish=finish_rates(killrate))
 
 
+ROTATE_LINES = 1000   # 追記ログ(killrate_runs / hunt_runs)の行数上限
+
+
 def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
     """設定の全デッキを予算内で回し、記録を書く。戻り: 要約。"""
     t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
@@ -208,5 +211,8 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
+    from ..base import retention
+    for nm in ("killrate_runs.jsonl", "hunt_runs.jsonl"):   # 追記だけのログは上限を超えたら古い行を gz に退避
+        retention.rotate_jsonl(out_dir / nm, max_lines=ROTATE_LINES)
     (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     return summary
