@@ -40,6 +40,19 @@ def test_hand_prob_hypergeometric():
     assert B.hand_prob(pool, ["a", "a"], 4) < p4   # 2枚要るなら下がる
 
 
+def test_reduce_option_lowers_cost_and_needs_owner_first():
+    """コスト軽減の辺があると、軽減の持ち主を先に出した上で手札の部品が安く出る選択肢(kind=reduce)が加わる。"""
+    from _conv_cache import full_rules
+    from dmsim.discovery import backplan as BP
+    rules = full_rules()
+    ids = [i for i, c in rules.cards.items() if (c.cost or 0) >= 5][:2]
+    tgt, own = ids[0], ids[1]
+    edges = [{"src": own, "dst": tgt, "kind": "reduce", "via": "hand", "trigger": "static", "amount": -3}]
+    part = BP.Part(tgt, "bz")
+    opts = BP._options(rules, edges, part, root_cost=9, depth=2)
+    red = [o for o in opts if o["kind"] == "reduce"]
+    assert red and red[0]["cost"] == max(1, (rules.cards[tgt].cost or 0) - 3) and red[0]["needs"] == own
+
 def test_staged_route_for_hand_mana_entry():
     import json
     d = json.load(open("data/loops/entry/saga.json", encoding="utf-8"))
