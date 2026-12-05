@@ -57453,3 +57453,32 @@ cards:
     official: pilot708
     review: synthetic
     notes: '第708弾の検証用プロト（dm24ex3-rp1s09型）。'
+- id: T1691
+  name: ブレード・サークル型
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: 次の相手のターンに、攻撃した光以外のクリーチャー１体目を破壊する。
+  spell:
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          not_civs:
+          - light
+    effect:
+    - op: destroy
+      select:
+        ref: event.subject
+    duration: until_next_own_turn_start
+  source:
+    official: pilot709
+    review: synthetic
+    notes: '第709弾の検証用プロト（dm25-039型）。'

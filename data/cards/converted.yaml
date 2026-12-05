@@ -496848,3 +496848,31 @@ cards:
     - dm24ex3-rp1sec07
     - dm24rp1-s09
     - dm24rp1-sec07
+- id: dm25-039
+  name: ブレード・サークル
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: 次の相手のターンに、攻撃した光以外のクリーチャー１体目を破壊する。
+  spell:
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          not_civs:
+          - light
+    effect:
+    - op: destroy
+      select:
+        ref: event.subject
+    duration: until_next_own_turn_start
+  source:
+    official: dm25-039
+    review: pending
