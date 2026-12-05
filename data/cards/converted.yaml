@@ -495015,3 +495015,58 @@ cards:
   source:
     official: dmrp16-062
     review: pending
+- id: dm25ex2-cho019
+  name: シン・ガイギンガ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 9000
+  mana: 1
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - ハムカツ団
+  text: '革命チェンジ：火のドラゴン
+
+    W・ブレイカー
+
+    バトル中、このクリーチャーのパワーを+4000する。
+
+    相手がこのクリーチャーを選んだ時、このターンの後に自分のターンを追加する。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - fire
+          race_has: ドラゴン
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 4000
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: extra_turn
+  source:
+    official: dm25ex2-cho019
+    review: pending
+    aliases:
+    - dmex12-006
+    - promoy15-066

@@ -14001,3 +14001,13 @@ T1609 夜に吹くシト型、踏み台は T004（光・コスト3＝光マナ�
 ### 再変換ラウンド709（第675弾）: shield_swap 1件 — 結果（新規登録1件、新語彙なし）
 
 新規登録1件: dmrp16-062 夜に吹くシト（alias 畳み込み0件・同名別刷りなし、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot675_cards.py の FORM_062（T1609 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round709.yaml に保存。reopen〔shield_swap〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,733 → 10,734**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,563 → 1,562**（除去された行は対象1件のみ）。**shield_swap は完全解消**。センサス（rejects 1,562件）: pure 1,416件 / multi 128件 / 空 gaps 18件。テスト: 第675弾本体 6 passed（parse 1＋スキーマ1＋invalid 1＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット676 / ラウンド710 / プロト T1610。次の PR 閾値（converted 10,763件）まで残り29件。
+
+### 再変換ラウンド710（第676弾）: trigger_when_chosen 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙なし）
+
+新規登録1件: dm25ex2-cho019 シン・ガイギンガ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dmex12-006・promoy15-066（いずれも未登録、同名・同能力。dmex12-006 は革命チェンジの注釈付き全文、promoy15-066 は誤字「攻撃する時とき」・改行なしの by_product text だが同一カード。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot676_cards.py の FORM_019（T1610 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round710.yaml に保存。reopen〔trigger_when_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。YAML ダンプ上の句区切りの空行は表示上のもので、実値は単独 \n）。能力3件（重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,734 → 10,735**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,562 → 1,561**（除去された行は対象1件のみ）。**trigger_when_chosen は完全解消**。センサス（rejects 1,561件）: pure 1,415件 / multi 128件 / 空 gaps 18件。テスト: 第676弾本体 7 passed（parse 1＋スキーマ1＋invalid 1＋実挙動4）、cards 側 4 passed（parse 1＋実挙動3）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット677 / ラウンド711 / プロト T1614。次の PR 閾値（converted 10,763件）まで残り28件。
+
+教訓（本弾で追加）:
+- double_breaker 等のキーワード展開は static を先頭に追加するため、declare 添字は展開後の番号になる（T1610 の declare は生形の0番だが、決定 key は `declare:T1610:1`。第690弾の同趣旨の記録と一致）。
+- choose イベントは相手が choose_cards で自分の bz クリーチャーを選んだ時に収集される（selectors.py の _choose_cards）。判別役には破壊しない選択呪文（T1611: 選んでタップ）を使うと、選ばれたクリーチャーが場に残り誘発が素直に解決する。
+- extra_turn の player 既定は "you"（誘発の env では誘発元の controller）。相手ターン中に自分の誘発で追加ターンを得る形もそのまま動く。
+- alias 畳み込みの検証: partial の source.aliases に既に記載があっても、by_product の全文で同名・同能力であることを自分で確認してから畳み込む（dmex12-006 は注釈付き全文、promoy15-066 は誤字・改行なしでも能力は同一）。

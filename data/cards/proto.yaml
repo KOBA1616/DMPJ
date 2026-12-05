@@ -55361,3 +55361,92 @@ cards:
     official: pilot675
     review: synthetic
     notes: '語彙パイロット第675弾の対象型（dmrp16-062 夜に吹くシト）。CIP で自分のシールド1枚と山札の上1枚を入れ替える。シールドの選択は look: true（「見る」）、山札の上は from_top: 1 で自動束縛。'
+- id: T1610
+  name: シン・ガイギンガ型
+  types: [creature]
+  civs: [fire]
+  cost: 7
+  power: 9000
+  mana: 1
+  races: [ガイアール・コマンド・ドラゴン, ハムカツ団]
+  text: "革命チェンジ：火のドラゴン\nW・ブレイカー\nバトル中、このクリーチャーのパワーを+4000する。\n相手がこのクリーチャーを選んだ時、このターンの後に自分のターンを追加する。"
+  keywords: [double_breaker]
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs: [fire]
+          race_has: ドラゴン
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 4000
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: extra_turn
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の対象型（dm25ex2-cho019 シン・ガイギンガ）。革命チェンジ（declare は partial の構築済み形そのまま）＋バトル中パワー+4000（static battle_power）＋「相手がこのクリーチャーを選んだ時」追加ターン（trigger when choose subject self → extra_turn）。choose イベントは相手が choose_cards で自分の bz クリーチャーを選んだ時に収集される。'
+- id: T1611
+  name: テスト選択タップ呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  text: クリーチャーを１体選び、タップする。（テスト用）
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+      count: 1
+    as: c
+  - op: tap
+    select:
+      ref: c
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の判別役。相手が自分のクリーチャーを選ぶ（choose イベントを発生させる）ための呪文。破壊しないので選ばれたクリーチャーは場に残る。'
+- id: T1612
+  name: テスト火ドラゴン
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 3000
+  mana: 1
+  races: [ドラゴン]
+  text: （テスト用）
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の判別役。革命チェンジの宣言元になる火のドラゴン。'
+- id: T1613
+  name: テストパワー10000クリーチャー
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 10000
+  mana: 1
+  races: [テスト]
+  text: （テスト用）
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の判別役。T1610（9000）のバトル中+4000（13000）が無いと勝てない守備役。'
