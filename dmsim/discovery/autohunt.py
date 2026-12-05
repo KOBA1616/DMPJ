@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "killrate_games": 24, "killrate_seconds": 1200, "policy": "mix", "search_ratio": 0.5, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "killrate_games": 24, "killrate_seconds": 1200, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -89,7 +89,8 @@ def play_game_watched(rules, deck, opp, seed: int, policy: str, w: LW.GameWatche
         rng = random.Random(seed)
         return LW.play_watched(rules, eng, [random_policy(rng)] * 2, w, cfg["max_decisions"])
     from .. import play_api as PA
-    pc = PA.PlayConfig(seed=seed, max_turn=cfg["max_turn"], budget=cfg["budget"], n_det=cfg["n_det"])
+    vf = PA.macro_value_fn(deck) if cfg.get("macro") else None   # 大局観(経路の段・control)を葉の評価に足す。経路が無ければ汎用評価のまま
+    pc = PA.PlayConfig(seed=seed, max_turn=cfg["max_turn"], budget=cfg["budget"], n_det=cfg["n_det"], value_fn=vf)
     end = PA.play_turns(eng, pc, PA.InfoLevel.FAIR, on_turn=lambda e, ot, n: w.observe(e) or False)
     return end.s.result
 

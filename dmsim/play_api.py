@@ -136,6 +136,12 @@ def play(start, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, rules=None
                       actions=list(r.engine.log), log={"log_len": r.log_len}, engine=r.engine, seconds=time.perf_counter() - t0)
 
 
+def macro_value_fn(deck, *, portfolio=None, weights=None):
+    """大局観つきの葉の評価（plan.blend）。経路が無いデッキでも使える（汎用評価＋小さな control/deckout 項）。PlayConfig(value_fn=…) に渡す。"""
+    from .plan.blend import make_value_fn
+    return make_value_fn(list(deck), portfolio=portfolio, weights=weights)
+
+
 def play_cheat(rules, deck, opp_deck, seed: int, **kw):
     """CHEAT の1局を回して (GameResult, 終局の Engine) をそのまま返す軽い口（PlayResult に包まない）。
     S5 発見・S4 評価が search.game.play_game を直接 import せずに済ませるための窓口。引数は play_game と同じ。"""
