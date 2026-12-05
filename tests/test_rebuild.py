@@ -37,3 +37,16 @@ def test_run_rebuild_skips_and_saves(tmp_path, monkeypatch):
     out = R.run_rebuild(None, ["e"], {"d": DECK, "d_fill_a": DECK, "other": ["q"] * 40}, plan_fn=pf, cands={"prep": ["g1", "g2", "g3", "g4"]}, out_dir=tmp_path, log=lambda *_: None)
     assert out["judged"] == 1 and out["need_rebuild"] == 1
     assert (tmp_path / "rebuilt_e_d.yaml").exists()
+
+
+def test_run_rebuild_measures_before_after(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "_goal", lambda e: GOAL)
+    pf = fake_plan_factory({"g1", "g2", "g3", "g4"})
+    calls = []
+
+    def m(rules, e, dk, seeds, max_turn=4, **kw):
+        calls.append(len(list(seeds)))
+        return {"kill_estimate": 0.1 * len(calls)}, None
+    out = R.run_rebuild(None, ["e"], {"d": DECK}, plan_fn=pf, cands={"prep": ["g1", "g2", "g3", "g4"]}, out_dir=tmp_path, log=lambda *_: None, measure_games=8, measure=m)
+    row = out["rows"][0]
+    assert calls == [8, 8] and row["kill_before"] == 0.1 and row["kill_after"] == 0.2

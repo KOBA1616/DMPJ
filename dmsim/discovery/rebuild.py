@@ -46,14 +46,14 @@ def _groups(deck: list[str], keep) -> list[str]:
     return [i for i in dict.fromkeys(deck) if i not in keep]
 
 
-def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None) -> dict:
+def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None, per_role: int = 12) -> dict:
     """上限を上げる貪欲な入れ替え。戻り: {deck, before, after, swaps, keep}。"""
     base = ceiling(rules, goal, deck, by_turn, plan_fn)
     keep = set(base["keep"])
     raw = BB._raw_cards(rules) if cands is None else {}
     if cands is None:
         core = {i: n for i, n in Counter(deck).items() if i in keep}
-        cands = BB.candidates(rules, core, raw)
+        cands = BB.candidates(rules, core, raw, per_role=per_role)
     pool = [i for v in cands.values() for i in v]
     import time
     clock = clock or time.time
@@ -94,7 +94,7 @@ def save_deck(entry: str, src_name: str, r: dict, out_dir: Path = OUT_DIR) -> Pa
 
 
 def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, target: float = TARGET, by_turn: int = BY_TURN, save: bool = True,
-                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0) -> dict:
+                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0, measure_games: int = 0, measure=None) -> dict:
     """全(入口, デッキ)の組の到達上限を判定し、届かない組は組み直す。部品の無い入口（サガ等）は skipped。"""
     rows = []
     for e in entries:
@@ -118,6 +118,10 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
                     r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands)
                     row.update(after=round(r["after"]["reach_prob"], 4), swaps=r["swaps"], plan_turn_after=r["after"]["plan_turn"],
                                rebuilt_meets=r["after"]["reach_prob"] >= target)
+                    if measure_games and r["swaps"]:   # 組み直し後のデッキを小さく実測（8局など）。元との比較用に両方測る
+                        m = measure or KR.measure_kill
+                        for key, dk in (("kill_before", d), ("kill_after", r["deck"])):
+                            row[key] = m(rules, e, dk, range(1, 1 + measure_games), max_turn=by_turn)[0].get("kill_estimate")
                     if save and r["after"]["reach_prob"] - c["reach_prob"] > min_gain and r["swaps"]:
                         row["saved"] = str(save_deck(e, dn, r, out_dir).relative_to(ROOT) if out_dir == OUT_DIR else save_deck(e, dn, r, out_dir))
             except Exception as ex:

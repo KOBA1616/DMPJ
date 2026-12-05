@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "rebuild": False, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "rebuild": False, "rebuild_measure_games": 0, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -159,7 +159,7 @@ def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print) -> dict:
             decks[Path(ref).stem] = load_deck(ref)
         except Exception:
             continue
-    return RB.run_rebuild(rules, entries, decks, log=log)
+    return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0))
 
 
 def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
