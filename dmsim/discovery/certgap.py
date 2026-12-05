@@ -55,7 +55,22 @@ def gaps(rows: list[dict]) -> list[dict]:
     return [r for r in rows if r["status"] in ("no_cert", "empty_moves") and r["id"] not in done and not r["id"].endswith(SUFFIX)]
 
 
-def candidate_for(row: dict, *, full_board: bool = False) -> dict:
+DECK_PATTERNS = ("*_user[0-9]*",)   # ユーザー指定のデッキ（穴埋め・基盤づくり等は対象外）
+
+
+def deck_gaps(rows: list[dict], root: Path = REPO / "data" / "decks", patterns=DECK_PATTERNS) -> list[dict]:
+    """data/decks の yaml に combos: [登録簿のid] と書かれたデッキのうち、<デッキ名>_cert がまだ証明書つきでないもの（指定デッキ用の入口）。"""
+    import yaml
+    done = {r["id"] for r in rows if r["status"] == "ok"}
+    out = []
+    for p in sorted(x for pat in patterns for x in root.glob(pat + ".yaml")):
+        d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        if isinstance(d, dict) and d.get("deck") and d.get("combos") and p.stem + SUFFIX not in done:
+            out.append({"id": p.stem, "combo": d["combos"][0], "deck": list(d["deck"])})
+    return out
+
+
+def candidate_for(row: dict, *, full_board: bool = False, deck_name: str | None = None, deck: list | None = None) -> dict:
     """登録簿の行の入口から run_candidate の候補を作る。盤面は minimal の名前指定の部品（full_board=True なら入口の p0 盤面そのまま）。"""
     ls = LoopSpec.from_json((REPO / row["entry"]).read_text(encoding="utf-8"))
     p0 = (ls.source.get("board") or {}).get("p0") or {}
@@ -73,8 +88,11 @@ def candidate_for(row: dict, *, full_board: bool = False) -> dict:
     core = [{"id": c["id"], "role": c.get("role", "部品"), "part": c.get("part", "loop"), "copies": 4} for c in row["core"]]
     have = {c["id"] for c in core}
     core += [{"id": i, "role": "盤面の札", "part": "loop", "copies": 4} for i in dict.fromkeys(x for z in board.values() for x in z) if i not in have]   # 盤面にある中核以外の札もデッキに入れる
-    return {"id": row["id"] + SUFFIX, "name": row.get("name", row["id"]) + "（自動証明書）", "core": core, "mana": mana,
-            "note": f"{row['id']} の入口から certgap が自動で証明書を作った", **board}
+    cand = {"id": (deck_name or row["id"]) + SUFFIX, "name": row.get("name", row["id"]) + (f"（{deck_name}）" if deck_name else "") + "（自動証明書）", "core": core, "mana": mana,
+            "note": f"{row['id']} の入口から certgap が自動で証明書を作った" + (f"（デッキ {deck_name}）" if deck_name else ""), **board}
+    if deck:
+        cand["deck"] = deck
+    return cand
 
 
 def _work(cand: dict, q) -> None:
@@ -113,7 +131,8 @@ def fill(*, seconds: float = 540, item_seconds: float = 240, only: list[str] | N
     """予算内で証明書のない入口を順に試す。done は飛ばす（retry=True で timeout/no_cert も再試行）。1件ごとに state へ保存。"""
     state = load_state(state_path)
     rows = {r["id"]: r for kind in ("entries", "rejected") for r in registry.load()[kind]}
-    todo = [g for g in gaps(audit()) if not only or g["id"] in only]
+    aud = audit()
+    todo = [g for g in gaps(aud) + [{**d, "deck_gap": True} for d in deck_gaps(aud) if d["combo"] in rows] if not only or g["id"] in only]
     t0 = time.time()
     for g in todo:
         prev = state.get(g["id"], {}).get("status")
@@ -122,10 +141,11 @@ def fill(*, seconds: float = 540, item_seconds: float = 240, only: list[str] | N
         left = seconds - (time.time() - t0)
         if left < 20:
             break
-        res = attempt(candidate_for(rows[g["id"]]), min(item_seconds, left))
+        row, kw = (rows[g["combo"]], {"deck_name": g["id"], "deck": g["deck"]}) if g.get("deck_gap") else (rows[g["id"]], {})
+        res = attempt(candidate_for(row, **kw), min(item_seconds, left))
         left = seconds - (time.time() - t0)
         if res["status"] == "no_cert" and left >= 20:   # 最小部品だけの盤面で証明書が出なければ、入口の盤面そのままで試す
-            res = {**attempt(candidate_for(rows[g["id"]], full_board=True), min(item_seconds, left)), "variant": "full_board"}
+            res = {**attempt(candidate_for(row, full_board=True, **kw), min(item_seconds, left)), "variant": "full_board"}
         state[g["id"]] = {**res, "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "attempts": state.get(g["id"], {}).get("attempts", 0) + 1}
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")

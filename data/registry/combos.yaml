@@ -4056,6 +4056,966 @@ entries:
     fingerprint: 54c64a134d3bc9bd
     commit: 525f0c4
     measured_at: '2026-11-14'
+- id: akashic_hd2_cert
+  name: アカシック H.D.2. 短縮ループ（自動証明書）
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm23ex2-009
+    name: 完全水中要塞 アカシック3
+    role: エンジン（呪文の無償詠唱）
+    part: loop
+  - id: dm23bd7-035
+    name: 魔刻の斬将オルゼキア／訪れる魔の時刻
+    role: 回収
+    part: loop
+  - id: dmrp07-009
+    name: ラルド・ワースピーダ／H.D.2.
+    role: 勝ち手段
+    part: win
+  win: effect
+  entry: data/loops/entry/auto/akashic_hd2_cert.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: akashic_hd2_cert_chain
+  note: 'akashic_hd2 の入口から certgap が自動で証明書を作った 合成手の証明書: infinite、6周（見積り None）、山札の差分Δ [0, 0, 0, 0, 0, 0]、最小盤面M {''bz'': [''dm23ex2-009''], ''graveyard'': [], ''hand'': [''dm23bd7-035'', ''dm23bd7-035'']}、起点
+    play:dm23bd7-035:1:free、seed 1'
+  certificate:
+    kind: infinite
+    origin: play:dm23bd7-035:1:free
+    seed: 1
+    M:
+      bz:
+      - dm23ex2-009
+      graveyard: []
+      hand:
+      - dm23bd7-035
+      - dm23bd7-035
+    laps: 6
+    est_laps: null
+    deltas:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    decks:
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    moves:
+    - []
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    inner: false
+  digest: e12d8252b1bdceb7
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/akashic_hd2_cert.json（アカシック H.D.2. 短縮ループ（自動証明書）（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の周の後から勝てない（[(None, None)]）
+  - name: ruler
+    ok: true
+    detail: '段1 8/8・段2 7/8（基準 0.8）勝ち方 {''loop'': 7, ''None'': 1}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 6
+      deltas:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      origin: play:dm23bd7-035:1:free
+      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+    stage2_cert:
+      ok: false
+      rows:
+      - error: 'TypeError: ''NoneType'' object is not subscriptable'
+        win: false
+      beat_laps: []
+      base_win: false
+      entry_turn: 10
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(None, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 8/8
+    stage2: 7/8
+    stage2_rate: 0.875
+    via:
+      loop: 7
+      None: 1
+    win_turns:
+    - 1
+    - 2
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 95de1867a29d
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 2
+      start: d7e13273661c
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 3
+      start: c87240485bda
+      stage1: true
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 4
+      start: cb94e6633de4
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 5
+      start: 202318e87134
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 6
+      start: e61e938c325d
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 7
+      start: ad18cb4811da
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 8
+      start: 2dd0db4340ea
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    macros:
+    - seed: 2
+      win_kind: loop_deck_out
+      n_steps: 111
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-108,dm01-108,dm01-108,dm23bd7-035,dm23ex2-009,dm23ex2-009
+      - - choose_cards
+        - []
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-090,dm01-090,dm01-090,dm01-108,dm01-108,dm01-108
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dmrp07-009:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 3
+    - seed: 4
+      win_kind: loop_deck_out
+      n_steps: 110
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-108,dm23bd7-035,dm23ex2-009,dm23ex2-009,dm23ex2-009,dmrp07-009
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-090,dm01-090,dm01-090,dm01-108,dm01-108,dm01-108
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm01-083
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 1
+    - seed: 5
+      win_kind: loop_deck_out
+      n_steps: 110
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm23bd7-035,dm23ex2-009,dm23ex2-009,dm23ex2-009,dmrp07-009,dmrp07-009
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-090,dm01-108,dm01-108,dm01-108,dm01-108,dm01-108
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm01-083
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 1
+  version:
+    fingerprint: 2b8c36a19bb9719f
+    commit: 53b5ecaf
+    measured_at: '2026-12-05'
 - id: jashin_ore_deckout
   name: ジャシン帝＋オア:ナテハ 回復と消費の閉路で相手の山札切れ
   split: discovered

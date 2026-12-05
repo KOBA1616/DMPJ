@@ -1,0 +1,115 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm23ex2-009"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm23bd7-035"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "アカシック H.D.2. 短縮ループ（自動証明書）（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 26,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm23ex2-009"
+    ],
+    "graveyard": [],
+    "hand": [
+     "dm23bd7-035",
+     "dm23bd7-035",
+     "dm01-090",
+     "dm23ex2-009",
+     "dm01-108"
+    ],
+    "mana": [
+     "dm01-090",
+     "dm01-090",
+     "dmrp07-009",
+     "dm01-090",
+     "dm01-108"
+    ],
+    "shield": [
+     "dm01-090",
+     "dmrp07-009",
+     "dm01-108",
+     "dmrp07-009",
+     "dm23bd7-035"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm23ex2-009": 4
+     }
+    ],
+    "part": "loop",
+    "role": "エンジン（呪文の無償詠唱）"
+   },
+   {
+    "any": [
+     {
+      "dm23bd7-035": 4
+     }
+    ],
+    "part": "loop",
+    "role": "回収"
+   },
+   {
+    "any": [
+     {
+      "dmrp07-009": 4
+     }
+    ],
+    "part": "win",
+    "role": "勝ち手段"
+   }
+  ],
+  "deck": "data/decks/auto/akashic_hd2_cert.yaml",
+  "note": "akashic_hd2 の入口から certgap が自動で証明書を作った 合成手の証明書: infinite、6周（見積り None）、山札の差分Δ [0, 0, 0, 0, 0, 0]、最小盤面M {'bz': ['dm23ex2-009'], 'graveyard': [], 'hand': ['dm23bd7-035', 'dm23bd7-035']}、起点 play:dm23bd7-035:1:free、seed 1"
+ }
+}

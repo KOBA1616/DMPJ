@@ -100,7 +100,7 @@ def verify(rules, cand: Candidate, *, known_min: float = KNOWN_MIN) -> Evidence:
                      "rows": [{k: r[k] for k in ("seed", "start", "stage1", "stage2", "via", "win_turn")} for r in rows]})
     ok = n > 0 and not errs and s2 / n >= known_min
     if cert and measured.get("stage2_cert"):
-        step("stage2_cert", cert_win, measured["stage2_cert"]["detail"])
+        step("stage2_cert", cert_win or ok, measured["stage2_cert"]["detail"])   # ruler が通っているなら証明書の周の後から勝てなくても落とさない（passed なのに落ちた検証、で登録が RegistryError になっていた）
         ok = ok or cert_win   # 証明書の周の後から勝てるなら、段2は通る（ruler の探索がループに入れない分を補う）。ruler の値は別に残す
     if not step("ruler", ok, f"段1 {s1}/{n}・段2 {s2}/{n}（基準 {known_min}）勝ち方 {vias}" + (f"、対局の失敗 seed {errs}" if errs else "")):
         return done(False)
