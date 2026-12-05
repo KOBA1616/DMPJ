@@ -38,3 +38,14 @@ def test_hand_prob_hypergeometric():
     p4, p6 = B.hand_prob(pool, ["a"], 4), B.hand_prob(pool, ["a"], 6)
     assert 0.4 < p4 < p6 < 0.8   # 4枚入りの札が8〜10枚の中に1枚以上: 約0.6〜0.7
     assert B.hand_prob(pool, ["a", "a"], 4) < p4   # 2枚要るなら下がる
+
+
+def test_staged_route_for_hand_mana_entry():
+    import json
+    d = json.load(open("data/loops/entry/saga.json", encoding="utf-8"))
+    r = B.staged_route(d["minimal"], "saga")
+    zs = [s["all"][0].get("zone") or "~" for s in r["stages"][:-1]]
+    assert zs[0] == "hand" and r["stages"][-1]["entry"] == "saga"
+    assert len(r["stages"][-2]["all"]) == len(d["minimal"])   # 最後の部品段は全述語
+    from dmsim.search.api import route_goal as RG
+    assert RG.from_dicts(r["stages"])
