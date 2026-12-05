@@ -494965,3 +494965,53 @@ cards:
     review: pending
     aliases:
     - dmex18-s05
+- id: dmrp16-062
+  name: 夜に吹くシト
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  mana: 1
+  races:
+  - イニシエート
+  - 月光王国
+  text: このクリーチャーがバトルゾーンに出た時、自分のシールドカードを１枚見る。そのカードと、自分の山札の上から１枚目を入れ替えてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: you
+          count: 1
+          look: true
+        as: s
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          look: true
+        as: d
+      - op: move
+        select:
+          ref: s
+        to: deck
+        reason: put
+        position: top
+      - op: move
+        select:
+          ref: d
+        to: shield
+        reason: charge
+  source:
+    official: dmrp16-062
+    review: pending

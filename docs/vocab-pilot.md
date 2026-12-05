@@ -13985,3 +13985,19 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 ### 再変換ラウンド708（第674弾）: cast_cost_restriction 1件 — 結果（新規登録1件＋alias畳み込み1件、新語彙なし）
 
 新規登録1件: dm24sp1-004 海龍神クリスド（alias 畳み込み1件: dmex18-s05。by_product で同名・同文を確認済み、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot674_cards.py の FORM_004（T1608 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round708.yaml に保存。reopen は実行していない（submit が登録時に rejects 行を直接除去するため）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力3件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,732 → 10,733**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,564 → 1,563**（除去された行は対象1件のみ）。**cast_cost_restriction は完全解消**。センサス（rejects 1,563件）: pure 1,417件 / multi 128件 / 空 gaps 18件。テスト: 第674弾本体 8 passed（parse 1＋スキーマ1＋invalid 1＋実挙動5）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット675 / ラウンド709 / プロト T1609。次の PR 閾値（converted 10,763件）まで残り30件。
+
+## 第675弾: shield_swap（自分のシールド1枚と山札の上1枚を入れ替える、pure 1件）— 既存語彙の組み合わせで解消
+
+対象: dmrp16-062 夜に吹くシト（光 / コスト2 / パワー1000、イニシエート / 月光王国、同名別刷りなし）。text は公式行（by_product rp16.jsonl）に一致。「このクリーチャーがバトルゾーンに出た時、自分のシールドカードを１枚見る。そのカードと、自分の山札の上から１枚目を入れ替えてもよい。」
+
+形: 新語彙なし。CIP 誘発（when move to bz subject self の確立形）＋ may [choose（シールド1枚）＋ choose（山札の上1枚）＋ move シールド→山札の上 ＋ move 山札の上→シールド]。シールドの選択は choose の select に look: true を付ける（selectors が _card_option に look を渡し、決定の選択肢にカード名が出る＝「見る」）。山札の上は select {zone: deck, owner: you, from_top: 1, look: true} で、from_top かつ count 無しのため決定は出ず自動で束縛される（selectors の分岐）。move は to: deck（position: top、既定も top）＋ to: shield（reason: charge）。手札⇔シールドの入れ替え（第514弾）の型を山札の上へ転用したもの。
+
+T1609 夜に吹くシト型、踏み台は T004（光・コスト3＝光マナ役・シールド役）・T001（自然素体＝山札の上役）・T002/T005/T007/T008（シールドの判別役）。実挙動: (1) シールドの選択決定では look: true により "shield:T002:0" など5枚の選択肢がカード名つきで出る。(2) T002 を選ぶと、選んだシールドが山札の一番上に、山札の上だった T001 がシールドへ入り、シールドは5枚のまま、T1609 は場に残る。(3) may を辞退するとシールド・山札とも変化なし。
+
+センサス（rejects 1,563件）: pure 1,417件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot675.py 6 passed（parse 1＋スキーマ1＋invalid 1〔choose の select の未知キー〕＋実挙動3〔選択肢の公開・入れ替え・may 辞退〕）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット676 / ラウンド710 / プロト T1610（ラウンド709の結果は下記）。
+
+### 再変換ラウンド709（第675弾）: shield_swap 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp16-062 夜に吹くシト（alias 畳み込み0件・同名別刷りなし、converted・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot675_cards.py の FORM_062（T1609 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round709.yaml に保存。reopen〔shield_swap〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,733 → 10,734**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,563 → 1,562**（除去された行は対象1件のみ）。**shield_swap は完全解消**。センサス（rejects 1,562件）: pure 1,416件 / multi 128件 / 空 gaps 18件。テスト: 第675弾本体 6 passed（parse 1＋スキーマ1＋invalid 1＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット676 / ラウンド710 / プロト T1610。次の PR 閾値（converted 10,763件）まで残り29件。

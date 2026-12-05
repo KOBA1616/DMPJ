@@ -55310,3 +55310,54 @@ cards:
     official: pilot674
     review: synthetic
     notes: '語彙パイロット第674弾の対象型（dm24sp1-004 海龍神クリスド、alias dmex18-s05）。唱え制限は確立形の static affects＋deny [cast]（第182弾 dm25bd2-006 と同型で、こちらは「より小さい」ため cost_le = 手札-1）。「5枚まで引く」は repeat 5 + may draw。'
+- id: T1609
+  name: 夜に吹くシト型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  mana: 1
+  races:
+  - イニシエート
+  - 月光王国
+  text: "このクリーチャーがバトルゾーンに出た時、自分のシールドカードを１枚見る。そのカードと、自分の山札の上から１枚目を入れ替えてもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: you
+          count: 1
+          look: true
+        as: s
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          look: true
+        as: d
+      - op: move
+        select:
+          ref: s
+        to: deck
+        reason: put
+        position: top
+      - op: move
+        select:
+          ref: d
+        to: shield
+        reason: charge
+  source:
+    official: pilot675
+    review: synthetic
+    notes: '語彙パイロット第675弾の対象型（dmrp16-062 夜に吹くシト）。CIP で自分のシールド1枚と山札の上1枚を入れ替える。シールドの選択は look: true（「見る」）、山札の上は from_top: 1 で自動束縛。'
