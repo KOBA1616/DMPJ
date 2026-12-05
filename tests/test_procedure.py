@@ -40,3 +40,13 @@ def test_reuse_looks_in_rejected_rows(monkeypatch):
     monkeypatch.setattr(PR.LE, "load", lambda name: seen.update(name=name) or "LS")
     monkeypatch.setattr(PR.X, "measure_procedure", lambda *a, **k: {"rate": 1.0})
     assert PR.measure_candidate(None, {"id": "x"}, [1])["stage"] == "reused" and seen["name"] == "auto/x"
+
+
+def test_adapt_entry_to_deck_substitutes_missing_filler():
+    from dmsim.eval import loop_entry as LE
+    ls = LE.load("jashin_abyss")
+    core = set(LE.core_ids(ls))
+    deck = ["dm01-001"] * 4 + [c for c in core for _ in range(4)] + ["dm25rp4-066"] * 8   # dm01-090（穴埋め）は無い
+    ls2 = PR.adapt_entry_to_deck(ls, deck)
+    flat = [c for ids in ls2.source["board"]["p0"].values() for c in ids]
+    assert "dm01-090" not in flat and core <= set(flat) and ls2.source["deck_list"] == deck
