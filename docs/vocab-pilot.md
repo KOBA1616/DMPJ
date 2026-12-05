@@ -14613,3 +14613,24 @@ T1689 スリリング・ジェット型。実挙動: (1) 山札の上3枚がド�
 ### 再変換ラウンド741（第707弾）: dmr16g-028 熱血龍 スリリング・ジェット 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dmr16g-028 熱血龍 スリリング・ジェット(DMR16極 28/54)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot707_cards.py の FORM_001（T1689 と同一の CIP 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round741.yaml に保存。reopen〔mill_as_breaks〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。mill は読み込み時に move（from_top 3）へ展開されるため、cards 側の parse 照合は展開後の move 形で取った）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,766 → 10,767**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,529 → 1,528**（reopen で除去された行は対象1件のみ）。**mill_as_breaks は完全解消**。センサス（rejects 1,528件）: pure 1,382件 / multi 128件 / 空 gaps 18件。テスト: 第707弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット708 / ラウンド742 / プロト T1690。次の PR 閾値（converted 10,813件）まで残り46件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第708弾: grant_mach_fighter_keyword（自分のクリーチャーすべてに「マッハファイター」を与える、pure 1件）
+
+対象: dm24ex3-rp1s09 哀樹の夜 シンベロム（自然 / コスト10 / パワー12000、デーモン・コマンド／超化獣、ハイパー）。同名別刷り dm24ex3-rp1sec07 / dm24rp1-s09 / dm24rp1-sec07（同名・同文明・同コスト・同パワー・同文を by_product で確認済み）。partial にはハイパー差分の3能力（power +6000・quad_breaker 付与・攻撃誘発のマナ出し）が {hyper: true} 条件で既にあり、keywords: [triple_breaker]。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- マッハファイターの機械的実体は allow: [{action: attack_creature, other: {tapped: false}}]（dm01-031 等の自己 static の確立形。第689弾の注記どおり mach_fighter 自体は keywords.yaml に無いため、キーワード名の grant ではなく allow の付与で表す）。
+- 「自分のクリーチャーすべて」への付与は static {affects: {zone: bz, owner: you, filter: {types: [creature]}}, mod: {allow: [...]}}。affects のセレクタ形は dm25-011（第714弾）の確立形。
+- ハイパー面の差分は partial の通り {hyper: true} 条件のまま。マッハファイター付与は基本能力のため条件なし。
+
+T1690 シンベロム型。実挙動: (1) T1690 が場にいると、味方の T001 の攻撃選択肢にアンタップしている T005 への攻撃（attack:T001:T005）が現れる。(2) T1690 がいなければ T001 の攻撃選択肢はプレイヤー攻撃のみで、T005 への攻撃は出ない。
+
+テスト: tests/test_vocab_pilot708.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：付与ありでアンタップ攻撃可／付与なしで不可）。
+
+教訓（第708弾で追加）:
+- キーワード名が keywords.yaml に無い能力（mach_fighter）は grant ではなく、その機械的実体（allow 形）で付与すること。grant の検証は keywords.yaml を見るため、未登録のキーワード名は grant できない。
+- 実カードを使う挙動テストでは conftest の session 規則（converted を含まない）ではなく full_rules() を取り直すこと（第707弾と同一。第706弾の cards ファイルも同じ形）。
+
+### 再変換ラウンド742（第708弾）: dm24ex3-rp1s09 哀樹の夜 シンベロム 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dm24ex3-rp1s09 哀樹の夜 シンベロム（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み3件: dm24ex3-rp1sec07 / dm24rp1-s09 / dm24rp1-sec07（同名・同文明・同コスト・同パワー・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot708_cards.py の FORM_001（T1690 と同一の 4 abilities。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round742.yaml に保存。reopen〔grant_mach_fighter_keyword〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力4件、重複なし。triple_breaker のキーワード展開は読み込み時の static で、登録形の abilities は4件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,767 → 10,768**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,528 → 1,527**（reopen で除去された行は対象1件のみ）。**grant_mach_fighter_keyword は完全解消**。センサス（rejects 1,527件）: pure 1,381件 / multi 128件 / 空 gaps 18件。テスト: 第708弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット709 / ラウンド743 / プロト T1691。次の PR 閾値（converted 10,813件）まで残り45件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

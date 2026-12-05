@@ -496776,3 +496776,75 @@ cards:
   source:
     official: dmr16g-028
     review: pending
+- id: dm24ex3-rp1s09
+  name: 哀樹の夜 シンベロム
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  mana: 1
+  power: 12000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  hyper: true
+  text: 'T・ブレイカー
+
+    自分のクリーチャーすべてに「マッハファイター」を与える。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 6000
+    if:
+      hyper: true
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - quad_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          count: 1
+          filter:
+            types:
+            - creature
+        to: bz
+        reason: put
+    if:
+      hyper: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+  source:
+    official: dm24ex3-rp1s09
+    review: pending
+    aliases:
+    - dm24ex3-rp1sec07
+    - dm24rp1-s09
+    - dm24rp1-sec07
