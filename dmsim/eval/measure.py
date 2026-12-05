@@ -10,9 +10,10 @@ import time
 from collections import Counter
 from dataclasses import asdict
 
+from ..base.workspace import Workspace
 from ..cards.decks import load_deck  # noqa: F401  （デッキ読み込みの窓口。従来の import 先を保つ）
 from ..play_api import play_cheat as play_game
-from ..search.game import GameResult
+from ..search.api import GameResult
 from . import lockcheck  # noqa: F401  （import 時に play_game の既定のロック判定役 lock_probe を登録する）
 
 
@@ -50,12 +51,11 @@ def summarize(results: list[GameResult], max_turn: int) -> dict:
     }
 
 
-W: dict = {}      # ワーカープロセスごとの共有物（rules）
+W = Workspace()      # ワーカープロセスごとの共有物（rules）。base/workspace.Workspace
 
 
 def init_worker(cards_paths):
-    from ..cards.defs import load_rules
-    W["rules"] = load_rules(cards_paths)
+    W.init(cards_paths)
 
 
 _W = W                       # 旧名（互換。同じ dict）
@@ -91,7 +91,7 @@ def main(argv=None):
     import json
     from pathlib import Path
 
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     from ..engine.play import default_decks, make_record
     ap = argparse.ArgumentParser(description="1人回しで N ターン目までのキル率を測る")
     ap.add_argument("--deck", help="自分のデッキ（YAML）。省略時は実カードを繰り返した40枚")
@@ -101,15 +101,15 @@ def main(argv=None):
     ap.add_argument("--first", choices=["first", "second", "both"], default="both")
     ap.add_argument("--turns", type=int, default=4, help="何ターン目までのキルを数えるか")
     ap.add_argument("--budget", type=int, default=200, help="1ターンの探索で展開する局面数（0 で貪欲方策のみ）")
-    ap.add_argument("--opp", default="none", help="相手の妨害モデル: none / shields3 / blockers / strigger / full（dmsim.opponent.PRESETS）")
+    ap.add_argument("--opp", default="none", help="相手の妨害モデル: none / shields3 / blockers / strigger / full（dmsim.search.opponent.PRESETS）")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", help="集計と各局の結果（JSON）の保存先")
-    ap.add_argument("--record", help="最初の1局の対戦記録（JSON）。python -m dmsim.play --replay で再生できる")
+    ap.add_argument("--record", help="最初の1局の対戦記録（JSON）。python -m dmsim.engine.play --replay で再生できる")
     a = ap.parse_args(argv)
     rules = load_rules()
     deck = load_deck(a.deck) if a.deck else default_decks(rules, "dm")[0]
     opp_deck = load_deck(a.opp_deck) if a.opp_deck else ["T001"] * 40
-    from ..search.opponent import PRESETS
+    from ..search.api import PRESETS
     kw = {"max_turn": a.turns, "budget": a.budget, "opp": PRESETS[a.opp]}
     if a.record:
         fp = 1 if a.first == "second" else 0

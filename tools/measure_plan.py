@@ -28,9 +28,16 @@ def main(argv=None):
     rp = RG.ROUTE_DIR / f"{route['name']}.yaml"
     rp.write_text("# measure_plan.py が backplan から生成\n" + yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
     out = {"deck": a.deck, "plan_turn": plan.turn, "notes": plan.notes}
+    from dmsim.search import turn as T
     for arm in a.arm.split(","):
-        kw = {"route": route["name"], "route_opts": {"mult": a.mult, "partial": True}} if arm == "plan" else {}
-        out[arm] = SC.measure_deck(rules, a.entry, deck, range(a.games), label=arm, max_turn=a.max_turn, budget=a.budget, **kw)
+        kw = {"route": route["name"], "route_opts": {"mult": a.mult, "partial": True}} if arm in ("plan", "first") else {}
+        T.ROUTE_WANT = T.KEEP_HAND = None
+        if arm == "first":   # 計画の手順を優先: 計画が唱える札をメインの先頭に、計画に要る札をマナに置かない
+            T.ROUTE_WANT, T.KEEP_HAND = B.plan_hooks(plan)
+        try:
+            out[arm] = SC.measure_deck(rules, a.entry, deck, range(a.games), label=arm, max_turn=a.max_turn, budget=a.budget, **kw)
+        finally:
+            T.ROUTE_WANT = T.KEEP_HAND = None
     print(json.dumps({k: (v if k in ("deck", "plan_turn") else {m: v.get(m) for m in ("games", "cards", "entry_reach", "stage2", "kill_3_4")}) for k, v in out.items() if k != "notes"}, ensure_ascii=False))
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)

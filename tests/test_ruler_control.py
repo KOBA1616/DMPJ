@@ -11,7 +11,7 @@ from dmsim.eval import ruler_control as rc
 def rules():
     """実カード（converted.yaml 含む）が要る。他のテストへ影響しないよう環境変数を戻す（test_loop_entry と同じ）。"""
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()

@@ -5,7 +5,7 @@
 2段目 seek_wins: 見つけたループごとに、周回数を変えてストックした局面（山札を残り何枚にするか、など）から
 勝ちを探索する。周回数がパラメータになるので、「ループ直後に抜ける」「残り1枚まで回す」の2通りに限らない。
 
-  python -m dmsim.loop_first --setup tests/saga_typhoon_setup.yaml --discover-budget 1500 --seek-budget 1500
+  python -m dmsim.search.loop_first --setup tests/saga_typhoon_setup.yaml --discover-budget 1500 --seek-budget 1500
 """
 from __future__ import annotations
 
@@ -94,9 +94,9 @@ def main(argv=None):
     import yaml
 
     from ..engine import scenario
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser(description="ループ発見→勝ち筋探索の2段探索")
-    ap.add_argument("--setup", required=True, help="配置 spec（YAML。dmsim.scenario の形）")
+    ap.add_argument("--setup", required=True, help="配置 spec（YAML。dmsim.engine.scenario の形）")
     ap.add_argument("--discover-budget", type=int, default=1500)
     ap.add_argument("--seek-budget", type=int, default=1500)
     a = ap.parse_args(argv)

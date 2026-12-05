@@ -31,16 +31,19 @@ def _as_list(v):
     return v if isinstance(v, list) else ([] if v is None else [v])
 
 
-def admits(flt: dict | None, card) -> bool:
-    """選択の filter が card を含みうるか。読めない語彙は含む側に倒す。"""
+def admits(flt: dict | None, card, outside_bz: bool = False) -> bool:
+    """選択の filter が card を含みうるか。読めない語彙は含む側に倒す。
+    outside_bz: バトルゾーン以外のゾーンを見る時。クリーチャー/タマシードは場以外ではクリーチャーとタマシードの両方の性質を持つ（koba 裁定）。"""
     if not isinstance(flt, dict):
         return True
     if "any_of" in flt:
-        return any(admits(f, card) for f in _as_list(flt["any_of"]))
+        return any(admits(f, card, outside_bz) for f in _as_list(flt["any_of"]))
     types = set(card.types or [])
+    if outside_bz and (card.is_creature() or "tamaseed" in types):
+        types |= {"creature", "tamaseed"}
     if card.is_creature() or "tamaseed" in types:
         types |= {"creature"} if "tamaseed" in types and flt.get("creature_or_tamaseed") else set()
-    if "types" in flt and not (set(_as_list(flt["types"])) & (types | ({"creature"} if card.is_creature() else set()))):
+    if "types" in flt and not (set(_as_list(flt["types"])) & (types | ({"creature"} if card.is_creature() else set()))):   # types は上で場以外の両性質を足し済み
         return False
     if set(_as_list(flt.get("not_types"))) & types:
         return False
@@ -75,7 +78,7 @@ def _sel_ok(sel, card, zones) -> str | None:
     if not isinstance(sel, dict) or sel.get("owner") not in ("you", "self", None):
         return None
     zs = [z for z in _as_list(sel.get("zone")) if z in zones]
-    if not zs or not admits(sel.get("filter"), card):
+    if not zs or not admits(sel.get("filter"), card, outside_bz=all(z != "bz" for z in zs)):
         return None
     return "/".join(zs)
 
@@ -88,7 +91,10 @@ def _trigger(a) -> str:
 def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
     """1枚の標的 card について、raw（札1枚の生データ）がもつ経路の部品。"""
     out = []
-    for a in raw.get("abilities", []) or []:
+    abil = list(raw.get("abilities", []) or [])
+    if raw.get("spell"):   # 呪文の効果は abilities ではなく spell: に入っている（邪侵入・愛・爆・発など）。唱えた時の効果として同じ形で読む
+        abil.append({"kind": "spell", "effect": raw["spell"]})
+    for a in abil:
         if not isinstance(a, dict):
             continue
         if a.get("kind") == "static":
@@ -96,7 +102,14 @@ def routes_for(raw: dict, card, own_id: str | None = None) -> list[dict]:
             aff = a.get("affects")
             c = m.get("cost")
             neg = (isinstance(c, (int, float)) and c < 0) or (isinstance(c, dict) and (c.get("amount") or 0) < 0)
-            if neg and isinstance(aff, dict) and aff.get("zone") in ("hand", None) and aff.get("owner") in ("you", None) and admits(aff.get("filter"), card):
+            if isinstance(aff, dict) and aff.get("zone") == "graveyard" and aff.get("owner") in ("you", None) and admits(aff.get("filter"), card, outside_bz=True):
+                gr = m.get("grant") or []
+                if "abyss_rush" in gr:   # 墓地のクリーチャーを召喚してよい（アビスラッシュ）。コストは払う
+                    out.append({"kind": "gycast", "via": "graveyard", "trigger": "static", "how": "play"})
+                if neg:   # 墓地のクリーチャーの召喚コストを下げる（cost_min で下限）
+                    amt = c if isinstance(c, (int, float)) else c.get("amount")
+                    out.append({"kind": "gycast_reduce", "via": "graveyard", "trigger": "static", "amount": amt, "min": m.get("cost_min", 0)})
+            if neg and isinstance(aff, dict) and aff.get("zone") in ("hand", None) and aff.get("owner") in ("you", None) and admits(aff.get("filter"), card, outside_bz=True):
                 out.append({"kind": "reduce", "via": "hand", "trigger": "static", "amount": c if isinstance(c, (int, float)) else c.get("amount")})
             continue
         for d in _walk(a):
@@ -242,7 +255,8 @@ def chain_edges(rules, pool: list[str], raw: dict | None = None) -> list[dict]:
                 k = (s, t, rt["kind"], rt["via"], rt["trigger"])
                 if k not in seen:
                     seen.add(k)
-                    out.append({"src": s, "dst": t, "kind": rt["kind"], "via": rt["via"], "trigger": rt["trigger"]})
+                    out.append({"src": s, "dst": t, "kind": rt["kind"], "via": rt["via"], "trigger": rt["trigger"],
+                                **{k: rt[k] for k in ("amount", "min") if k in rt}})
     return out
 
 

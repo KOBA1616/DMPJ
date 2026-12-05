@@ -10,11 +10,11 @@ from ..base.registry import known_loop_names as _known
 KNOWN = _known() + ("jashin_abyss",)   # 登録簿から導く（jashin_abyss は未登録の手作り入口なので足す）。 data/loops/entry の現行の入口（*_v1 は旧定義で除く）
 
 
-from dmsim.search.origins import auto_origins as _origins   # 起点の自動取得は共有（search/origins.py）
+from dmsim.search.api import auto_origins as _origins   # 起点の自動取得は共有（search/origins.py）
 
 
 def measure_one(rules, name: str, seed: int = 1, max_origins: int = 8, **kw) -> dict:
-    from dmsim.search import compose as C
+    from dmsim.search.api import compose as C
     try:
         eng = LE.build(rules, LE.load(name), seed)
     except Exception as x:   # 入口が組めない（例: 盤面を持たない型）
@@ -36,7 +36,7 @@ def measure_one(rules, name: str, seed: int = 1, max_origins: int = 8, **kw) -> 
 
 def measure(rules=None, names=KNOWN, seed: int = 1, **kw) -> dict:
     if rules is None:
-        from dmsim.cards.defs import load_rules
+        from ..base.workspace import load_rules
         rules = load_rules(only_approved=False)
     rows = [measure_one(rules, n, seed, **kw) for n in names]
     hit = sum(r["found"] for r in rows)

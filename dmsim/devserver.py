@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+from dmsim.base.jsonl import iter_jsonl
 import argparse
 from dataclasses import asdict
 import json
@@ -22,7 +23,8 @@ from pathlib import Path
 import yaml
 
 from dmsim.engine import scenario as sc
-from .cards.defs import DATA, load_rules
+from .cards.defs import DATA
+from .base.workspace import load_rules
 from .engine import Engine, IllegalAnswer
 from dmsim.engine.play import deck_lists, make_record, passive_policy, replay
 from dmsim.engine.verify import verify_all
@@ -53,10 +55,8 @@ def _official_texts() -> dict[str, dict]:
         return _OFFICIAL_CACHE["out"]
     out = {}
     for f in files:
-        for line in f.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                row = json.loads(line)
-                out[row["id"]] = row
+        for row in iter_jsonl(f):
+            out[row["id"]] = row
     _OFFICIAL_CACHE.update(key=key, out=out)
     return out
 

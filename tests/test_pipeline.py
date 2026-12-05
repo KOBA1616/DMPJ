@@ -1,5 +1,6 @@
 """候補→最小盤面→証明書→submit→登録 の共通の入口。部品Aを例に、札の決め打ち無しで流れることを見る。"""
-from dmsim.cards.defs import load_rules
+import pytest
+from dmsim.base.workspace import load_rules
 from dmsim.discovery import pipeline as P
 
 CORE = [{"id": i} for i in ("dm25sd1-001", "dm20-013", "dm26ex1-018", "dm25sd1-003", "dm26ex2-pr004", "dm25rp4-066")]
@@ -7,6 +8,7 @@ CAND = dict(id="t_pipe", name="部品A", core=CORE, bz=["dm25sd1-001", "dm20-013
             graveyard=["dm26ex2-pr004", "dm25rp4-066"])
 
 
+@pytest.mark.slow
 def test_pipeline_auto_origin(tmp_path, monkeypatch):
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
     monkeypatch.chdir(tmp_path)
@@ -19,6 +21,7 @@ def test_pipeline_auto_origin(tmp_path, monkeypatch):
     assert rep["minimal"] is not None
 
 
+@pytest.mark.slow
 def test_pipeline_saga_inner_loop(tmp_path, monkeypatch):
     """サガ（1手の中で墓地⇔場を回る inner ループ）の最小入口が、周の目録や縮約を回さず証明書まで届く。"""
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)

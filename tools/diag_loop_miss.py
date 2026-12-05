@@ -3,10 +3,10 @@
 シードごとに、ターン内の勝ちの有無と、ループ検出器の成立数・verify の成否・失敗理由を出す。挙動は変えない（数えるだけ）。
 """
 import sys,collections; sys.path.insert(0,'.')  # noqa
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.eval import loop_entry as le, ruler_control as rc
 from dmsim.engine import scenario
-import dmsim.search.turn as T
+from dmsim.search.api import turn as T
 r=load_rules(); ls=le.load(sys.argv[1] if len(sys.argv)>1 and not sys.argv[1].isdigit() else "saga"); deck=rc._deck(ls)
 stat=collections.Counter()
 ov=T.Detectors.observe

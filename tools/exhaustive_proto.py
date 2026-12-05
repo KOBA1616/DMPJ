@@ -46,7 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 import os  # noqa: E402
 from dmsim.engine import state as _state_mod  # noqa: E402
 
@@ -55,9 +55,9 @@ from dmsim.engine import state as _state_mod  # noqa: E402
 if os.environ.get("DMSIM_COW") != "0":
     _state_mod.COW = True
 from dmsim.engine import scenario as sc  # noqa: E402
-import dmsim.search.turn as turn  # noqa: E402
-import dmsim.search.game as game  # noqa: E402
-from dmsim.search.turn import TurnSearch  # noqa: E402
+from dmsim.search.api import turn as turn  # noqa: E402
+from dmsim.search.api import game as game  # noqa: E402
+from dmsim.search.api import TurnSearch  # noqa: E402
 
 SAGA = "dm22ex2-021"        # 絶望神サガ
 SHAKO = "dmrp03-s03"        # 水上第九院 シャコガイル
@@ -124,7 +124,7 @@ KIND_CAPS = {
 
 def _value_after(eng, choice, w, player) -> float:
     """選択肢を実際に選んだ後の局面の評価値（leaf_eval.evaluate）。順序付け専用。"""
-    from dmsim.search.leaf_eval import evaluate
+    from dmsim.search.api import evaluate
     try:
         e2 = eng.clone()
         e2.answer(list(choice))

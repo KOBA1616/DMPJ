@@ -9,9 +9,9 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.base.registry import load_known_combos  # noqa: E402
 from dmsim.autofix import Knobs, Rule, autofix, harness_measure  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.eval.progress import ProgressSpec  # noqa: E402
-from dmsim.search.leaf_parts import load_specs  # noqa: E402
+from dmsim.search.api import load_specs  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
 
 
@@ -24,7 +24,7 @@ def _board(xs):
 
 
 def _prep_ids(combo, rules, deck, opp, spec):
-    """準備札: combos.yaml の prep_ids があればそれ、無ければプレイログから自動検出（dmsim.autofix.usage）。"""
+    """準備札: combos.yaml の prep_ids があればそれ、無ければプレイログから自動検出（dmsim.eval.usage）。"""
     if combo.get("prep_ids"):
         return tuple(combo["prep_ids"])
     from dmsim.eval.usage import auto_prep_ids

@@ -19,7 +19,7 @@ saga_hidden_setup では、最速キルに届くターン1終了局面が V で�
 """
 from __future__ import annotations
 
-from dmsim.search.leaf_eval import WIN, Weights, evaluate
+from dmsim.search.api import WIN, Weights, evaluate
 
 _W = Weights()
 

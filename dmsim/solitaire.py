@@ -15,7 +15,7 @@
 相手のシールドを 0 にするループ（win_by="shield_zero"）はストックした後の局面から探索を続ける（その後の攻撃を探す）。
 
   python -m dmsim.solitaire --deck deck.yaml --games 1000 --turns 4 --workers 4
-  python -m dmsim.solitaire --deck deck.yaml --games 1 --seed 7 --record g.json   # 1局を記録（python -m dmsim.play --replay g.json）
+  python -m dmsim.solitaire --deck deck.yaml --games 1 --seed 7 --record g.json   # 1局を記録（python -m dmsim.engine.play --replay g.json）
 """
 # P0-3 で責務ごとに分割した。ここは旧名を全て再エクスポートする互換モジュール（CLI の入口も維持）。
 #   探索        dmsim.search.turn      TurnSearch・Detectors・candidates・charge_only_policy・own_turn

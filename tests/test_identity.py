@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import canonicalize  # noqa: E402
 from dmsim.cards import approval as ap  # noqa: E402
 from dmsim.cards import cardstore, identity  # noqa: E402
-from dmsim.cards.defs import DATA, load_rules, load_tables  # noqa: E402
+from dmsim.cards.defs import DATA, load_tables
+from dmsim.base.workspace import load_rules  # noqa: E402
 
 CARD = {"name": "テスト", "types": ["creature"], "civs": ["light"], "cost": 3, "power": 1000, "keywords": ["blocker"],
         "text": "ブロッカー", "source": {"review": "pending"}}

@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.search.opponent import PRESETS  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
+from dmsim.search.api import PRESETS  # noqa: E402
 from dmsim.eval.harness import EvalConfig, run_eval  # noqa: E402
 from dmsim.eval.infolevel import InfoLevel  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
@@ -21,7 +21,7 @@ def main(argv=None):
     ap.add_argument("--budget-mults", type=float, nargs="+", default=[1.0])
     ap.add_argument("--turns", type=int, default=4)
     ap.add_argument("--levels", nargs="+", default=["fair", "cheat"], choices=["fair", "cheat"])
-    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.opponent.PRESETS)。複数で比較")
+    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.search.opponent.PRESETS)。複数で比較")
     ap.add_argument("--opp-deck", help="相手のデッキYAML。省略時は T001×40（bz/blockers/strigger を効かせるには実デッキを指定）")
     ap.add_argument("--out")
     a = ap.parse_args(argv)

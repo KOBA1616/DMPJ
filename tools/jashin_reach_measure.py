@@ -5,9 +5,9 @@ M の部品: 場(bz) ジャシン帝・マグナム・ジャビビルブラッ�
 import argparse, json, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import Engine
-from dmsim.search.reachsearch import reach_target
+from dmsim.search.api import reach_target
 
 JT, MG, JB, JBL, GO, OA, BG = "dm25sd1-001", "dm20-013", "dm26ex1-018", "dm25sd1-003", "dm26ex2-pr004", "dm25rp4-066", "dm01-090"
 FIELD = {JT: 1, MG: 1, JB: 1, JBL: 1}

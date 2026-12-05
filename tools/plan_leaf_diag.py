@@ -20,11 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
-from dmsim import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario as sc  # noqa: E402
 from dmsim.plan.macro import MacroPlanner, load_stage_file, stage_fraction  # noqa: E402
-from dmsim.search import turn  # noqa: E402
-from dmsim.search.leaf_eval import evaluate  # noqa: E402
+from dmsim.search.api import turn  # noqa: E402
+from dmsim.search.api import evaluate  # noqa: E402
 from exhaustive_proto import STAGES, _make_stage_search, stage_candidates  # noqa: E402
 from exhaustive_crossturn import LeafCollector, advance_to_my_turn  # noqa: E402
 from order_fn import ruler_key  # noqa: E402

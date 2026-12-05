@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 @pytest.fixture(scope="module")
 def env():
     # 環境変数は必ず戻す（戻さないと同じワーカーの後のテストが converted.yaml を二重に読み「duplicate card id」になる）
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     import loop_cond as C
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:

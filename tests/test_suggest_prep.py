@@ -1,4 +1,4 @@
-from tools.suggest_prep import prep_sources, scan
+from dmsim.deckplan.prep_scan import prep_sources, scan
 
 
 def test_prep_sources():

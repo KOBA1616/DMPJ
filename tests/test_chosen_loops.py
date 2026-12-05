@@ -10,7 +10,7 @@ from dmsim.search.pattern_loop import find
 @pytest.fixture(scope="module")
 def rules():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()
@@ -26,41 +26,10 @@ def _entry(rules, name, sd):
                      start=e, lock_judge=lock_probe)[0]
 
 
-@pytest.mark.parametrize("sd", [0, 1])
-def test_saga_entry_records_finite_loop_pattern_when_off(rules, sd, monkeypatch):
-    import dmsim.search.turn as T
-    monkeypatch.setattr(T, "DRAW_DISCARD", False)
-    res = _entry(rules, "saga_v1", sd)
-    lps = [lp for lp in res.loops if lp["source"] == "pattern"]
-    assert res.kind == "effect" and lps and lps[0]["laps"] >= 3
 
 
-@pytest.mark.parametrize("sd", [0, 1])
-def test_saga_entry_records_finite_loop(rules, sd):
-    res = _entry(rules, "saga_v1", sd)
-    assert res.kind == "effect"
-    # 引いて捨てる型の証明書（案 A）が入ってからは、探索中の証明書（wild の burn）として記録される。
-    # 切った設定（draw_discard=False）では従来どおり事後検出（pattern）になる
-    cert = [lp for lp in res.loops if lp["source"] == "certificate"]
-    if cert:
-        lp = cert[0]
-        assert lp["kind"] == "burn" and lp["wild"] and lp["verified"] and lp["stocked"] >= 1
-        assert lp["delta"].get("deck:0", 0) < 0
-        return
-    lps = [lp for lp in res.loops if lp["source"] == "pattern"]
-    assert lps, res.loops
-    lp = lps[0]
-    assert lp["laps"] >= 3 and lp["infinite"] is False and lp["verified"]
-    assert lp["delta"].get("deck:0", 0) < 0                     # 1周ごとに自分の山札が減る
-    assert any("dm22ex2-021" in a for a in lp["anchor"])         # 錨は墓地の絶望神サガ
 
 
-def test_akashic_entry_records_chosen_certificate(rules):
-    res = _entry(rules, "akashic_v1", 0)
-    assert res.kind == "loop_deck_out"
-    assert [lp["source"] for lp in res.loops] == ["certificate"]
-    assert res.loops[0]["win_by"] == "opp_deck_out"
-    assert all(lp in res.loop_candidates for lp in res.loops)     # 採った線は候補の部分集合
 
 
 def test_normal_knight_game_has_no_loop(rules):

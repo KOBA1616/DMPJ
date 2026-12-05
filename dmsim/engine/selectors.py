@@ -175,6 +175,8 @@ class SelectorMixin:
                 return sum(len(self.s.cards[c].seals) for c in self.bz_tops(p))
             if "seals_on" in x:   # self に付いている封印の数
                 return len(self.s.cards[env["self"][0]].seals) if env.get("self") else 0
+            if "bazurenda_uses" in x:   # バズレンダの [OL] 能力の使用回数（1＋追加で支払った回数。第516弾）
+                return 1 + self.s.cards[env["self"][0]].bazurenda if env.get("self") else 0
             if "crossed_count" in x:   # そのカードにクロスされているギアの数（第170弾）。破壊された時の LKI 参照（古い gen）にも当たる
                 return sum(len(self.crossed_gears(r)) for r in self._expr_refs(x["crossed_count"], env))
             if "bundles" in x:   # シールドの束の数（束の中身のカードは数えない。113.2）。face_up: true は「表向きのカードを含む束」だけ、false は「表向きのカードを含まない束」だけを数える
@@ -190,9 +192,14 @@ class SelectorMixin:
                            if any(self.s.cards[c].face_up for c in [t] + self.s.cards[t].under) == want)
             if "entered" in x:   # このターン、そのプレイヤーがバトルゾーンに出したクリーチャーの数
                 spec = x["entered"]
-                lst = self.s.turn_counters.get(f"entered:{self._rel(spec.get('owner', 'you'), env)}", [])
+                lst = list(self.s.turn_counters.get(f"entered:{self._rel(spec.get('owner', 'you'), env)}", []))
                 if spec.get("other") and env.get("self"):   # 「自分の他のクリーチャー」: 自分自身は数えない
                     lst = [c for c in lst if c != env["self"][0]]
+                f = spec.get("filter")
+                if f:   # 第515弾: 特性で絞る（「このターン自分の同名が出ていなければ」等。照合は問い合わせ時点の特性）
+                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 return len(lst)
             if "drew" in x:   # このターン、そのプレイヤーがカードを引いた枚数（第142弾）
                 spec = x["drew"]
@@ -237,7 +244,7 @@ class SelectorMixin:
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
                   "crossed_count",
-                  "entered", "drew", "turn_count", "used_count", "prev_shield_added",
+                  "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
@@ -319,10 +326,31 @@ class SelectorMixin:
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]   # フィルタは問い合わせ時点の特性で照合する（バンドA の設計既定）
                 total += len(lst)
             return total
+        if kind == "summon" and spec.get("filter"):   # 第518弾: 召喚したクリーチャーを種類で絞る（cid リスト方式。enter_unpaid と同じ）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"summoned:{p}", []))
+                f = spec["filter"]
+                if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
+                    f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                lst = [c for c in lst if self.filter_match(c, f, env=env)]   # フィルタは問い合わせ時点の特性で照合する（attack と同じ既定）
+                total += len(lst)
+            return total
         if kind == "enter_unpaid":   # 第348弾: cid リスト＋filter 対応（attack と同じ方式）
             total = 0
             for p in players:
                 lst = list(s.turn_counters.get(f"enter_unpaid:{p}", []))
+                f = spec.get("filter")
+                if f:
+                    if any(isinstance(v, dict) for v in f.values()):
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
+                total += len(lst)
+            return total
+        if kind == "shield_to_graveyard":   # 第512弾: このターンにシールドゾーンから墓地に置かれたカード（cid リスト＋filter 対応。enter_unpaid と同じ方式。記録は events の _record_history）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"shield_grave:{p}", []))
                 f = spec.get("filter")
                 if f:
                     if any(isinstance(v, dict) for v in f.values()):
@@ -569,6 +597,11 @@ class SelectorMixin:
             has_p = any(ab.get("kind") == "partner" for ab in self.fdef(cid).abilities)
             if has_p != bool(f["partner"]):
                 return False
+        if "sforce" in f:   # 「『シールド・フォース』能力を持つクリーチャー」（第509弾で追加）: 定義に sforce_link の誘発か sforce 印の能力があるかで判定する（紐付けの有無ではない）
+            has_sf = any(ab.get("sforce") or any(o.get("op") == "sforce_link" for o in ab.get("effect", []))
+                         for ab in self.fdef(cid).abilities)
+            if has_sf != bool(f["sforce"]):
+                return False
         if "vanilla" in f:   # 「カードに能力が書かれていない」: 能力もキーワードも無く、進化・NEO 等の書かれた仕組みも持たない
             d = self.fdef(cid)
             is_v = not d.abilities and not d.keywords and "evolution" not in d.types \
@@ -735,8 +768,10 @@ class SelectorMixin:
                 excluded.update(self.candidates(sub, env))
             out = [c for c in out if c not in excluded]
         if "extremal" in sel and out:   # 「パワーが一番小さい／大きいクリーチャー」（第162弾）: 候補の中で現在パワー（常在型の修整込み）が最小／最大のものだけに絞る。同点はすべて残し、どちらを選ぶかは chooser の選択に委ねる
-            pw = {c: self.chars_ro(c)["power"] for c in out}
-            edge = min(pw.values()) if sel["extremal"] == "min_power" else max(pw.values())
+            # min_cost / max_cost は「コストが一番小さい／大きいカード」（第508弾）: 現在コストで同じ絞り込みをする
+            key = "power" if sel["extremal"].endswith("power") else "cost"
+            pw = {c: self.chars_ro(c)[key] for c in out}
+            edge = min(pw.values()) if sel["extremal"].startswith("min") else max(pw.values())
             out = [c for c in out if pw[c] == edge]
         return out
 

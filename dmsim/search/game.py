@@ -131,13 +131,13 @@ def play_game(rules, deck: list[str], opp_deck: list[str], seed: int, *, first_p
               lock_judge: LockJudge | None = None, pattern_loops: bool = True,
               deck_floor: int | None = None, time_limit: float | None = None, on_turn=None) -> tuple[GameResult, Engine]:
     """自分 = プレイヤー0。自分の max_turn ターン目が終わるまで回す。各ターンの後に判定役 lock_judge（既定 dmsim.eval.lockcheck.lock_probe）でロックを確かめる。
-    start（dmsim.scenario.build で作った局面など）を渡すとそこから始める（deck / opp_deck / seed は使わない）。"""
+    start（dmsim.engine.scenario.build で作った局面など）を渡すとそこから始める（deck / opp_deck / seed は使わない）。"""
     me = 0
     t0 = time.perf_counter()
     res = GameResult(seed=seed, first_player=first_player)
     eng = start.clone() if start is not None else Engine.new_game(rules, [deck, opp_deck], seed, first_player)
     opp_pol = charge_only_policy
-    if opp is not None:                      # 妨害モデル（dmsim.opponent.OppModel）。None なら従来の何もしない相手
+    if opp is not None:                      # 妨害モデル（dmsim.search.opponent.OppModel）。None なら従来の何もしない相手
         opp.setup(eng)                       # 準備の移動は Python の局面に行ってから Rust に包む
         opp_pol = opp.policy
     eng = rustcore.maybe_rust(eng)   # 全札が Rust で動く局は Rust で進める（既定で有効。DMSIM_RUST=0 で無効。未対応に当たれば Python に戻る）

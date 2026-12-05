@@ -86,7 +86,7 @@ def detect_prep_ids(fair: dict, cheat: dict | None = None, **kw) -> tuple[str, .
 
 def auto_prep_ids(rules, deck, opp_deck, parts_spec=None, seeds=range(1, 13), max_turn: int = 3, budget: int = 100) -> tuple[str, ...]:
     """人が prep_ids を指定していないコンボ用: ずるい探索のログから使われない札を検出して返す（約10秒）。"""
-    from ..search.leaf_parts import make_value_fn
+    from ..search.api import make_value_fn
     u = collect_usage(rules, deck, opp_deck, list(seeds), False, max_turn, budget,
                       value_fn=make_value_fn(parts_spec) if parts_spec is not None else None)
     return detect_prep_ids(u)

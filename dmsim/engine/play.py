@@ -34,7 +34,7 @@ def run(eng: Engine, policies, max_decisions: int = 100000) -> dict:
 
 
 def replay(rules, decks, seed, log, first_player=0, scenario=None) -> Engine:
-    """シード＋選択ログから同じ対戦を再現する。scenario（dmsim.scenario の spec）があればその局面から始める。"""
+    """シード＋選択ログから同じ対戦を再現する。scenario（dmsim.engine.scenario の spec）があればその局面から始める。"""
     if scenario is not None:
         from . import scenario as sc
         eng = sc.build(rules, scenario)
@@ -103,7 +103,7 @@ def main(argv=None):
 
     import yaml
 
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser(description="対戦を1局実行して記録を保存する／記録を再生して確かめる")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--decks", help='YAML: {decks: [[id, ...], [id, ...]]}。省略時は実カードを繰り返した40枚')

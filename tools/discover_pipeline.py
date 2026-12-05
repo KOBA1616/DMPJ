@@ -34,10 +34,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # リポジト
 from discover_dig import ME, start as saga_start  # noqa: E402
 from loopcheck_full_chain import policy as script_policy  # noqa: E402
 
-import dmsim.search.turn as sol  # noqa: E402  candidates の定義元（差し替えは定義元に対して行う）
+from dmsim.search.api import turn as sol  # noqa: E402  candidates の定義元（差し替えは定義元に対して行う）
 from dmsim.play_api import InfoLevel, PlayConfig, search_turn  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
-from dmsim.search.loop_first import discover_loops  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
+from dmsim.search.api import discover_loops  # noqa: E402
 from dmsim.engine.zone_graph import find_cycles  # noqa: E402
 from dmsim.engine.view import defn_of, result_of, turn_of, zones_of  # noqa: E402
 

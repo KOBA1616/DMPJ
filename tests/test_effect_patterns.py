@@ -9,7 +9,7 @@ from conftest import answer, setup
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import rule_convert as rc  # noqa: E402
 
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.cards.defs import card_yaml_files  # noqa: E402
 
 BASE = {"card_type": "クリーチャー", "civilization": "自然", "cost": "1", "power": "3000", "race": "テスト", "name": "試験"}

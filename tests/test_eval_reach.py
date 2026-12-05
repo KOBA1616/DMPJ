@@ -13,7 +13,7 @@ def test_reach_monotone_and_bounds():
 
 def test_loop_min_start_wins():
     import yaml
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.engine.scenario import build
     from dmsim.search.game import play_game
     rules = load_rules()

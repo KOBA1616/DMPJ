@@ -28,7 +28,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     import yaml
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.discovery import addon_hunt as A
     rules = load_rules()
     if a.pick_only:

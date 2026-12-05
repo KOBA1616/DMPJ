@@ -252,7 +252,7 @@ def run(rules=None, *, limit: int = 60, seeds: int = 40, opp=1, ref="2b", strong
         out: Path | None = None, write: bool = True, log=print) -> dict:
     """拾う→測る→記録する、を1回で回す。"""
     from ..base.registry import CANDIDATES_PATH, load_candidates_doc
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     rules = rules or load_rules()
     cpath = CANDIDATES_PATH
     y = load_candidates_doc(cpath)

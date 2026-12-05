@@ -6,6 +6,7 @@ Claude の定期実行も、cron など Claude 無しの実行も、同じこの
 """
 from __future__ import annotations
 
+from dmsim.base.jsonl import append_jsonl
 import json
 import random
 import subprocess
@@ -115,7 +116,7 @@ def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
     from ..base.loopspec import LoopSpec
     from ..eval import verify as V
     out = {}
-    for e in registry.load(path)["entries"]:
+    for e in registry.entries(path):
         cert, entry = e.get("certificate"), e.get("entry")
         if not (cert and entry):
             out[e["id"]] = {"skipped": "no_certificate"}
@@ -157,8 +158,6 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
     out_dir.mkdir(parents=True, exist_ok=True)
-    with (out_dir / "hunt_runs.jsonl").open("a", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps({"head": summary["head"], "time": summary["time"], **r}, ensure_ascii=False) + "\n")
+    append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     return summary

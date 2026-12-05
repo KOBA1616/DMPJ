@@ -20,7 +20,7 @@ python -m dmsim.solitaire --deck deck.yaml --games 1000 --turns 4 --workers 4   
 - `dmsim/types.py`  タスク・イベント・Decision などの形（TypedDict）。`DMSIM_CHECK=1` で実行時に検査
 - `dmsim/cards/schema.py` カードDSLの JSON Schema を生成（`data/schema/card.schema.json`。LLM変換に渡す）
 - `dmsim/engine/loop.py`   骨格＋カウンタによるループ／ロック検出とストック証明
-- `dmsim/engine/play.py`   方策・対戦実行・シード付き記録の保存と再生（`python -m dmsim.play --seed 1 --out g.json` / `--replay g.json`）
+- `dmsim/engine/play.py`   方策・対戦実行・シード付き記録の保存と再生（`python -m dmsim.engine.play --seed 1 --out g.json` / `--replay g.json`）
 - `dmsim/solitaire.py` 1人回しAI（自分のターン内を探索、ループはストック、ロックは試し回しで確認）と、
   シード付きの大量試行で「自分の Nターン目までのキル率」（95%信頼区間・キルの種類別）を出すハーネス
 - `dmsim/engine/scenario.py` 配置を指定した局面の作成（テストと開発者モードで共用）
@@ -95,7 +95,7 @@ TCGテキストから変換している。
 - 検出器（`LoopDetector(report_all=True)`）はサガの周回を「山札-1・墓地+1」の骨格回帰として見つけ、再生で確かめる。
 - 1人回しAIは、山札を削るだけのループ（`is_burn`）を山札1枚までストックして続きを探索する。
   シャコガイルが場にいれば自力で置換勝利、手札に《ドラゲリオン》があれば3killルート全体を探索量 `--budget 2500` 程度で見つける。
-- `python -m dmsim.combo_search`: 部品を固定して残りを探す。
+- `python -m dmsim.discovery.combo_search`: 部品を固定して残りを探す。
   - 山札モード: `--fix ID:枚数` を固定し、`--slots` 種類を候補から足してキル率で並べる（1段目→上位を再測定）。
   - 配置モード: `--setup tests/saga_setup.yaml --fill-zone hand --slots 1 --turns 1`（配置を固定して足りない1枚を探す）。
 
@@ -108,20 +108,20 @@ TCGテキストから変換している。
 
 ## ループ発見と勝ち筋探索の分離（2段探索）
 
-`python -m dmsim.loop_first --setup tests/saga_loop_first_setup.yaml`（`dmsim/loop_first.py`）。
+`python -m dmsim.search.loop_first --setup tests/saga_loop_first_setup.yaml`（`dmsim/loop_first.py`）。
 1段目で勝ちを求めずにループ（骨格が戻る行動列＋カウンタ差分）だけを集め、2段目で周回数 n を変えてストックした局面から勝ちを探す。
 1段目の結果は再生で確かめられ、同じ入力から同じ結果になる。山札20枚のサガ構成では、単独の探索(約1800ノード・4秒)より遅い(約15秒)。
 利点は、ループ（資源）と勝ち筋（払い）を別々に調整・キャッシュでき、周回数が探索パラメータになること。
 
 ## ゾーン変換グラフ（ループ候補の静的な列挙）
 
-`python -m dmsim.zone_graph --max-cards 2`（`dmsim/engine/zone_graph.py`）。各カードの効果から「どのゾーンからどのゾーンへ動くか」を取り、
+`python -m dmsim.engine.zone_graph --max-cards 2`（`dmsim/engine/zone_graph.py`）。各カードの効果から「どのゾーンからどのゾーンへ動くか」を取り、
 互いの移動が相手の誘発の前提を満たす閉路をループ候補として列挙する。閉路の差分は動的な検出と一致する（サガ: 山札-1・墓地+1）。
 現在は「ゾーンに入った時」の誘発だけを扱う（唱える・ターン開始・攻撃などで回るループは未対応）。
-候補は実際にループするか確かめるため、`dmsim.loop_first` や `dmsim.combo_search` の部品固定に渡す。
+候補は実際にループするか確かめるため、`dmsim.search.loop_first` や `dmsim.discovery.combo_search` の部品固定に渡す。
 
-`python -m dmsim.combo_search --from-cycles 3 --slots 1`: ゾーン変換グラフのループ候補を固定部品にして残りを探索する。
-`python -m dmsim.pool_metrics --deck deck.yaml`: カードごとの dig（1回で山札から触れる枚数）・speed と、デッキの dig_total（全部絡めば掘れる上限。山札の枚数を超えれば山を掘り切れる当たり）。
+`python -m dmsim.discovery.combo_search --from-cycles 3 --slots 1`: ゾーン変換グラフのループ候補を固定部品にして残りを探索する。
+`python -m dmsim.eval.pool_metrics --deck deck.yaml`: カードごとの dig（1回で山札から触れる枚数）・speed と、デッキの dig_total（全部絡めば掘れる上限。山札の枚数を超えれば山を掘り切れる当たり）。
 
 ### 公式サイトからの取得（確立した方法）
 

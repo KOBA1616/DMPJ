@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 from ..base import registry
-from ..search import cycles as CY
+from ..search.api import cycles as CY
 from .auto import classify_win
 
 
@@ -69,7 +69,7 @@ def signals(snaps: list[dict]) -> list[str]:
 def is_known(board: dict, *, path: Path = registry.PATH) -> str | None:
     """登録簿のどれかの中核が盤面（場・手札・墓地）にすべて揃っていれば、その id。"""
     have = set(board["bz"]) | set(board["hand"]) | set(board["graveyard"])
-    for r in registry.load(path)["entries"]:
+    for r in registry.entries(path):
         core = {c["id"] for c in r["core"] if c.get("id")}
         if core and core <= have:
             return r["id"]

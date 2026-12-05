@@ -386,8 +386,8 @@ def _play_accum(rules, start, *, delta: dict | None, snap0: dict, lap_cap: int,
     停止条件に届かなかったターンはそのまま採用し、次のターンへ進む。"""
     from dmsim.eval.lockcheck import lock_probe
     from dmsim.play_api import play_cheat as play_game
-    from dmsim.search.game import GameResult, finish_result, record_turn_loops
-    from dmsim.search.turn import own_turn
+    from dmsim.search.api import GameResult, finish_result, record_turn_loops
+    from dmsim.search.api import own_turn
     me = 0
     eng = start.clone()
     value_fn = _accum_value_fn(delta, snap0, lap_cap) if delta else _board_value
@@ -517,7 +517,7 @@ def judge_conversion3(rules, core_cards: dict[str, int], conv_cards: list[str], 
     ゲームが段1で決着していた場合は、その結果をそのまま記録する（勝ちなら変換不要で合格）。"""
     from dmsim.eval.lockcheck import lock_probe
     from ..play_api import play_cheat as play_game
-    from dmsim.search.turn import own_turn
+    from dmsim.search.api import own_turn
     by_card = by_card if by_card is not None else bundles_by_card(rules)
     if deck_cards is None or shield_cards is None:
         d2, s2 = default_deck_cards(rules, core_cards, conv_cards)

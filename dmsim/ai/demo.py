@@ -17,8 +17,8 @@ from __future__ import annotations
 import numpy as np
 
 from ..engine.play import run
-from ..search.leaf_eval import Weights, evaluate
-from ..search.turn import TurnSearch, charge_only_policy, greedy_policy
+from ..search.api import Weights, evaluate
+from ..search.api import TurnSearch, charge_only_policy, greedy_policy
 from .encode import OPT_NUM, encode_options, encode_state
 
 _W = Weights()

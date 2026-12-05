@@ -5,7 +5,7 @@
    → 仕込み局面は候補の組から機械的に構築し（setup_from_cards）、開幕検証のデッキは役割補完で組む（build_deck_v2）。
 2. 検証の探索予算200・4ターンでは偽陰性が支配的だった → 予算600〜1500、2段ふるい（仕込み確認→開幕検証）。
 3. カバレッジが候補の 0.002% でスコア指標が近視眼的だった → 循環の種類で層化して抽出する（stratified_sample）。
-4. 陽性対照が壊れたまま本番を回した → 対照（akashic / saga）を通常経路で先に通す（tools/combo_hunt2.py --controls）。
+4. 陽性対照が壊れたまま本番を回した → 対照（akashic / saga）を通常経路で先に通す（旧 combo_hunt2 --controls、削除済み）。
 
 2構造モデル（ユーザーの定義）:
 - エンジン (A): 最小初期盤面 M を維持・回帰しながら、一定のリソース／アドバンテージが増え続ける回帰構造。
@@ -20,7 +20,7 @@ import random
 import time
 from collections import Counter, defaultdict
 
-from dmsim.cards.defs import load_rules
+from ..base.workspace import load_rules
 from dmsim.discovery import loop_cond as C
 from dmsim.discovery import loop_screen as LS
 from dmsim.engine import scenario

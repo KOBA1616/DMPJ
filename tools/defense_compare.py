@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def _deck(name):
     from dmsim.eval.measure import load_deck
-    from dmsim.search.opponent import RESIST_CONTROL, RESIST_TRIGGERS
+    from dmsim.search.api import RESIST_CONTROL, RESIST_TRIGGERS
     if name == "blocker":      # 対照: 相手 2b と同じ光・水のブロッカー中心＋トリガー
         body = list(RESIST_CONTROL) + list(RESIST_TRIGGERS[-2:])
         return sorted(body[i % len(body)] for i in range(40))
@@ -22,9 +22,9 @@ def _deck(name):
 
 def _one(args):
     deck, level, seed, on, budget, n_det = args
-    from dmsim.search import defense
+    from dmsim.search.api import defense
     defense.set_enabled(on)
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval import attack
     rules = load_rules()
     r = attack.run_one(rules, _deck(deck), seed, opp_level=level, max_turn=6, budget=budget, n_det=n_det)

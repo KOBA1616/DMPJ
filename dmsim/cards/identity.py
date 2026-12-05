@@ -1,6 +1,6 @@
 """カード同一性をデータ変換・承認に結びつける（同名は同じカード。最新版の ID と本文を採用し、古い ID は aliases に残す）。
 
-土台は dmsim.canonical。ここでは次を行う。
+土台は dmsim.cards.canonical。ここでは次を行う。
 - canonical_rows: 変換対象を最新版の ID だけに絞る
 - aliases_for: 変換したカードの source.aliases に入れる古い ID
 - AliasDict: 旧 ID で引いても最新版のカードが返る辞書（Rules.cards 用）

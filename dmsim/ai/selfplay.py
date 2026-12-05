@@ -70,10 +70,10 @@ def opponent_policy(name: str, seed: int):
     if name == "random":
         return random_policy(_random.Random(seed))
     if name == "greedy":
-        from ..search.turn import greedy_policy
+        from ..search.api import greedy_policy
         return greedy_policy()
     if name == "charge_only":
-        from ..search.turn import charge_only_policy
+        from ..search.api import charge_only_policy
         return charge_only_policy
     raise ValueError(f"unknown opponent {name}")
 

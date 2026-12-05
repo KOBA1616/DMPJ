@@ -11,8 +11,8 @@ from pathlib import Path
 from ..base import registry
 from ..base.loopspec import LoopSpec
 from ..eval import loop_entry as LE
-from ..search import compose as C
-from ..search.origins import origin_key
+from ..search.api import compose as C
+from ..search.api import origin_key
 from . import submit as S
 
 REPO = S.REPO

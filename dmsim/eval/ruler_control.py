@@ -290,14 +290,14 @@ def run_one(rules, ls, seed: int, max_turn: int = 2, budget: int | None = None, 
     spec = _entry_spec(v, deck, seed)
     opp = None
     if opp_level:
-        from dmsim.search.opponent import resistance
+        from dmsim.search.api import resistance
         opp, odeck = resistance(opp_level)
         spec["p1"] = dict(spec["p1"], shield=random.Random(seed * 104729 + opp_level).sample(odeck, opp.shields))
     e = scenario.build(rules, spec, first_player=0)
     key = start_key(e)
     bud = le.measure_budget(ls, budget)
     # 物差しは探索の力で測る: 登録簿の手（search.macro）は使わない（使うと登録簿が自分自身を検証する）
-    from dmsim.search import macro
+    from dmsim.search.api import macro
     was = macro._ENABLED
     macro.enable(macros)
     try:

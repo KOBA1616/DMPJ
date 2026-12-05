@@ -2,7 +2,7 @@
 
 LoopSpec の source に残した「盤面 board ＋ 勝ちの手順 steps」を再生し、手順の途中のターン頭
 （自分のターン開始・最初の決定がマナチャージ）で局面を書き出す。勝ちまであと何手かが「難しさの段階」。
-書き出した局面は dmsim.scenario.build の spec としてそのまま読め、評価ハーネスの start_spec に使える。
+書き出した局面は dmsim.engine.scenario.build の spec としてそのまま読め、評価ハーネスの start_spec に使える。
 
 - split: 既定は "tuning"（調整用）のみ。検証専用（"validation"）には自動では入れない（探索が見つけた局面で
   同じ探索を測ると自己採点になるため。検証専用は人の提供のみ）。

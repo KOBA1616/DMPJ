@@ -10,7 +10,7 @@ import pytest
 from dmsim.ai.encode import Vocab
 from dmsim.ai.model import Model
 from dmsim.ai.selfplay import collect_games
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from tools.bench_2p import load_deck
 
 

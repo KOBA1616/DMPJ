@@ -3,7 +3,7 @@
 
 人間のデッキビルダーが「手札→盤面と盤面→手札のように、ゾーンの変換を相互にするカードの組が見つかると、
 大体ループになる」と見るのと同じ観点を機械でやる。結果はループ候補（部品の組）で、実際にループするかは
-シミュレーション（dmsim.loop / dmsim.loop_first）で確かめる。
+シミュレーション（dmsim.engine.loop / dmsim.search.loop_first）で確かめる。
 
 - バンドル: 1つの誘発能力（または呪文・クリーチャーを出す行為）。前提（何が起きた時か）と、効果の中のカードの移動の一覧。
   前提の種類: カードの移動（ゾーンに入った時・破壊された時など）、呪文を唱えた時、ドローした時、
@@ -16,12 +16,12 @@
   （そのターンに1回起きる時計であって、ターン内で無限に回るループではない）。攻撃時・バトルに勝った時は
   アンタップを含む効果が循環にあれば自分の判断で何度でもできるので in_turn、なければ1体につき1回で回らない。
 - この有向グラフの閉路がループ候補。閉路に含まれる移動の合計がゾーンごとの収支（差分）になる。
-  動的な検出（dmsim.loop）が出す差分と一致する（サガ: 山札-1・墓地+1）。
+  動的な検出（dmsim.engine.loop）が出す差分と一致する（サガ: 山札-1・墓地+1）。
 - 条件つき（if / may の中）の移動は conditional として印をつける。数えるときは「起きる」前提で足す。
 - 限界: 静的な過大近似。同名の別のコピー・カードが今どのゾーンにあるか・マナや召喚酔い・置換効果・
-  継続的効果・選択肢の有無は見ない。候補は dmsim.loop / loop_first で確かめる。
+  継続的効果・選択肢の有無は見ない。候補は dmsim.engine.loop / loop_first で確かめる。
 
-  python -m dmsim.zone_graph --max-cards 2 --top 20
+  python -m dmsim.engine.zone_graph --max-cards 2 --top 20
 """
 from __future__ import annotations
 
@@ -390,7 +390,7 @@ def find_cycles(rules, max_cards: int = 2, max_len: int = 4) -> list[Cycle]:
 def main(argv=None):
     import argparse
 
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser(description="ゾーン変換の循環（ループ候補）を列挙する")
     ap.add_argument("--max-cards", type=int, default=2)
     ap.add_argument("--max-len", type=int, default=4)

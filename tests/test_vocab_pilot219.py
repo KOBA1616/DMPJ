@@ -16,7 +16,8 @@ dm12-029 型の「自分の一番パワーの大きいクリーチャーが相�
 import pytest
 from conftest import setup
 
-from dmsim.cards.defs import load_rules, load_tables, parse_card
+from dmsim.cards.defs import load_tables, parse_card
+from dmsim.base.workspace import load_rules
 
 TABLES = load_tables()
 IDS = ("T563", "T564", "T565", "T566", "T567", "T568")

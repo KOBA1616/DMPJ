@@ -88,7 +88,7 @@ def _new_engine(rules, cfg: PlayConfig):
     return Engine.new_game(rules, [list(cfg.deck), list(cfg.opp_deck)], cfg.seed, cfg.first_player)
 
 
-from .search.game import fair_game  # noqa: E402,F401  P0-3 で search/game.py へ移した（旧名の互換）
+from .search.api import fair_game  # noqa: E402,F401  P0-3 で search/game.py へ移した（旧名の互換）
 
 
 def _from_game(cfg, info, res, eng, t0) -> PlayResult:
@@ -106,7 +106,7 @@ def play(start, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, rules=None
         if start is None and rules is None:
             raise ValueError("start が None のときは rules が要る")
         if info is InfoLevel.CHEAT:
-            from .search.game import play_game
+            from .search.api import play_game
             res, eng = play_game(rules, list(cfg.deck), list(cfg.opp_deck), cfg.seed, first_player=cfg.first_player,
                                  max_turn=cfg.max_turn, budget=cfg.budget, weights=cfg.weights, lock_rounds=cfg.lock_rounds,
                                  start=start, opp=cfg.opp, value_fn=cfg.value_fn,
@@ -121,7 +121,7 @@ def play(start, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, rules=None
         raise NotImplementedError(f"mode={cfg.mode} は真の山札順を見る探索。FAIR 版は未実装（info=InfoLevel.CHEAT を明示する）")
     eng = start if start is not None else _new_engine(rules, cfg)
     if cfg.mode == "chain":
-        from .search.reachsearch import reach_chain
+        from .search.api import reach_chain
         kw = {"reserve": cfg.reserve} if cfg.reserve else {}
         r = reach_chain(eng, list(cfg.stages), cfg.me, keep_later=cfg.keep_later, lookahead=cfg.chain_lookahead,
                         width=cfg.width, max_depth=cfg.max_depth, max_turn=cfg.max_turn, prio=cfg.prio, **kw)
@@ -129,7 +129,7 @@ def play(start, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, rules=None
         return PlayResult(mode="chain", info=info, won=r["stages"] == len(cfg.stages) and len(cfg.stages) > 0, kill_turn=None,
                           stages=r["stages"], turns=list(r["turns"]), nodes=r["nodes"], actions=list(end.log),
                           log={"stages": r["stages"], "turns": list(r["turns"])}, engine=end, seconds=time.perf_counter() - t0)
-    from .search.bestfirst import beam
+    from .search.api import beam
     from dmsim.engine.view import turn_of
     r = beam(eng, cfg.me, width=cfg.width, max_depth=cfg.max_depth, max_turn=cfg.max_turn, prio=cfg.prio)
     return PlayResult(mode="beam", info=info, won=r.won, kill_turn=turn_of(r.engine) if r.won else None, nodes=r.nodes,
@@ -145,7 +145,7 @@ def macro_value_fn(deck, *, portfolio=None, weights=None):
 def play_cheat(rules, deck, opp_deck, seed: int, **kw):
     """CHEAT の1局を回して (GameResult, 終局の Engine) をそのまま返す軽い口（PlayResult に包まない）。
     S5 発見・S4 評価が search.game.play_game を直接 import せずに済ませるための窓口。引数は play_game と同じ。"""
-    from .search.game import play_game
+    from .search.api import play_game
     return play_game(rules, deck, opp_deck, seed, **kw)
 
 
@@ -161,8 +161,8 @@ def play_turns(eng, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, opp_po
     - holder: 渡すと holder[0] に常に最新の局面を入れる（途中で例外が出ても呼び出し側が最新の局面を見られる）。
     - record: GameResult を渡すと、各ターンのループ（採った手順の証明書、無ければ指した手順のパターン検出）を
       record.loops / loop_candidates に足す（search.game.record_turn_loops。手順は変えない）。"""
-    from .search.game import record_turn_loops, run_turns
-    from .search.turn import TurnSearch, charge_only_policy
+    from .search.api import record_turn_loops, run_turns
+    from .search.api import TurnSearch, charge_only_policy
     info = InfoLevel(info)
     me = cfg.me
     opp_pol = opp_policy or charge_only_policy
@@ -182,7 +182,7 @@ def play_turns(eng, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, opp_po
             e, st = shared[0].run(e)
             nodes, chosen, cands = st.nodes, st.chosen, st.loops
         else:
-            from .search.fair import FairTurnSearch
+            from .search.api import FairTurnSearch
             fs = FairTurnSearch(me, cfg.budget, cfg.n_det, cfg.seed * 7919 + ot, opp_policy=opp_pol,
                                 value_fn=cfg.value_fn, lookahead=cfg.lookahead)
             e = fs.run(e)
@@ -204,7 +204,7 @@ def search_turn(eng, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, opp_p
     - 設定で使う項目: me・budget・weights・value_fn、FAIR は n_det・lookahead・seed（seed はそのまま決定化の種）。
     - opp_policy: 相手の決定 f(eng, d)。None は何もしない相手（charge_only）。
     - burn_stock / stock_offsets: CHEAT の TurnSearch の同名属性（None なら既定のまま）。"""
-    from .search.turn import TurnSearch, charge_only_policy
+    from .search.api import TurnSearch, charge_only_policy
     info = InfoLevel(info)
     opp_pol = opp_policy or charge_only_policy
     if info is InfoLevel.CHEAT:
@@ -217,7 +217,7 @@ def search_turn(eng, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, opp_p
         return out, st.nodes
     if burn_stock is not None or stock_offsets is not None:
         raise NotImplementedError("burn_stock / stock_offsets は CHEAT の TurnSearch のみ")
-    from .search.fair import FairTurnSearch
+    from .search.api import FairTurnSearch
     fs = FairTurnSearch(cfg.me, cfg.budget, cfg.n_det, cfg.seed, weights=cfg.weights, opp_policy=opp_pol,
                         value_fn=cfg.value_fn, lookahead=cfg.lookahead)
     out = fs.run(eng)

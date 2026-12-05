@@ -40,7 +40,7 @@ def main(argv=None) -> int:
     if a.show:
         show()
         return 0
-    from dmsim import load_rules
+    from dmsim.base.workspace import load_rules
     from dmsim.eval.verify import register
     rules = load_rules()
     for c in load_candidates():

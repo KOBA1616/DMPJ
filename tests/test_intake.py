@@ -1,5 +1,6 @@
 """発見側の出力 → 候補 dict の取り込み（札の ID は書かず、入力の行から組み立てる）。"""
-from dmsim.cards.defs import load_rules
+import pytest
+from dmsim.base.workspace import load_rules
 from dmsim.discovery import intake as I
 
 
@@ -9,6 +10,7 @@ def test_cards_of_shapes():
     assert I.cards_of({"base": ["p", "q"], "win": "w"}) == ["p", "q", "w"]
 
 
+@pytest.mark.slow
 def test_candidate_of_zones(monkeypatch):
     monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
     rules = load_rules(only_approved=False)

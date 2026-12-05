@@ -5,7 +5,7 @@
 (2) 同じ種別の別カードに入れ替えても成立するか（名前固有か、クリーチャー一般でよいか）を確かめる。
 統計ではなくエンジン上の再生で確かめるので、結果は決定的に再現できる。
 
-  python -m dmsim.discovery.shrink --setup tests/saga_loop_first_setup.yaml
+  python -m dmsim.eval.shrink --setup tests/saga_loop_first_setup.yaml
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..search import loop_first as lf
+from ..search.api import loop_first as lf
 from ..engine import scenario as sc
 from ..base.loopspec import LoopSpec, Pred, Route
 
@@ -268,7 +268,7 @@ def to_loopspec(rules, name: str, shrunk: Shrunk, delta: dict, alts: dict | None
 def main(argv=None):
     import yaml
 
-    from ..cards.defs import load_rules
+    from ..base.workspace import load_rules
     ap = argparse.ArgumentParser()
     ap.add_argument("--setup", required=True)
     ap.add_argument("--budget", type=int, default=1500)

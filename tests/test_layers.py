@@ -15,42 +15,17 @@ ORDER = ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "APP"]
 LAYER_OF = {
     # S0 共通基盤: 型・ID・記録の形
     "dmsim.base": "S0",                    # 定義元（P1: types・cardid・loopspec をここへ集めた）
-    "dmsim.types": "S0",                   # 旧名の互換（dmsim.base.types と同じモジュール）
-    "dmsim.cardid": "S0",                  # 旧名の互換（dmsim.base.cardid と同じモジュール）
-    "dmsim.discovery.loopspec": "S0",      # 旧名の互換（dmsim.base.loopspec と同じモジュール）
     # S1 カードデータ
     "dmsim.cards": "S1",                   # 定義元（P1: defs・canonical・cardfiles・cardstore・approval・identity・schema・dataaudit）
-    "dmsim.defs": "S1",              # 旧名の互換（dmsim.cards.defs と同じモジュール）
-    "dmsim.canonical": "S1",         # 旧名の互換（dmsim.cards.canonical と同じモジュール）
-    "dmsim.cardfiles": "S1",         # 旧名の互換（dmsim.cards.cardfiles と同じモジュール）
-    "dmsim.cardstore": "S1",         # 旧名の互換（dmsim.cards.cardstore と同じモジュール）
-    "dmsim.approval": "S1",          # 旧名の互換（dmsim.cards.approval と同じモジュール）
-    "dmsim.identity": "S1",          # 旧名の互換（dmsim.cards.identity と同じモジュール）
-    "dmsim.schema": "S1",            # 旧名の互換（dmsim.cards.schema と同じモジュール）
-    "dmsim.dataaudit": "S1",         # 旧名の互換（dmsim.cards.dataaudit と同じモジュール）
     # S2 ゲームエンジン
     "dmsim": "S2",                         # パッケージ直下 __init__（load_rules と Engine の再公開）
     "dmsim.engine": "S2",                  # 定義元（P1: state・view・api・scenario・verify・effectcheck・loop・rustcore・zone_graph・play）
-    "dmsim.state": "S2",             # 旧名の互換（dmsim.engine.state と同じモジュール）
-    "dmsim.engine_view": "S2",       # 旧名の互換（dmsim.engine.view と同じモジュール）
-    "dmsim.engine_api": "S2",        # 旧名の互換（dmsim.engine.api と同じモジュール）
-    "dmsim.scenario": "S2",          # 旧名の互換（dmsim.engine.scenario と同じモジュール）
-    "dmsim.verify": "S2",            # 旧名の互換（dmsim.engine.verify と同じモジュール）
-    "dmsim.effectcheck": "S2",       # 旧名の互換（dmsim.engine.effectcheck と同じモジュール）
-    "dmsim.loop": "S2",              # 旧名の互換（dmsim.engine.loop と同じモジュール）
-    "dmsim.rustcore": "S2",          # 旧名の互換（dmsim.engine.rustcore と同じモジュール）
-    "dmsim.zone_graph": "S2",        # 旧名の互換（dmsim.engine.zone_graph と同じモジュール）
-    "dmsim.play": "S2",              # 旧名の互換（dmsim.engine.play と同じモジュール。1局の最小進行と既定方策）
     # S3 探索・プレイ（大局観を含む）
     "dmsim.play_api": "S3",                # 探索・プレイの窓口 play(局面, 設定, 情報水準)（P0-2）
     "dmsim.search": "S3",                  # 定義元（P1-S3: 1ターン・公平・複数ターン探索、相手役 opponent、loop_first、bestfirst、reachsearch）
     "dmsim.plan": "S3",                    # 大局観
     "dmsim.ai.demo": "S3",                 # 内部AI のうち探索（search）を使う窓口。モデル・符号化（dmsim.ai 他）は S2 のまま（rustcore が使う）
     "dmsim.ai.selfplay": "S3",             # 同上（自己対局は search.turn を使う）
-    "dmsim.opponent": "S3",          # 旧名の互換（dmsim.search.opponent と同じモジュール）
-    "dmsim.loop_first": "S3",        # 旧名の互換（dmsim.search.loop_first と同じモジュール）
-    "dmsim.discovery.bestfirst": "S3",     # 旧名の互換（dmsim.search.bestfirst と同じモジュール）
-    "dmsim.discovery.reachsearch": "S3",   # 旧名の互換（dmsim.search.reachsearch と同じモジュール）
     # S4 評価
     "dmsim.eval": "S4",                    # 定義元（P1-S4: 測定 measure・到達率 reach・構造検証 replay/shrink・再現性・妥当性 validity・開始局面 evalstarts・pool_metrics）
     "dmsim.eval.assemble": "S4",           # 物差しの ① 揃う・④ 速さ（P2 タスク6）
@@ -58,18 +33,8 @@ LAYER_OF = {
     "dmsim.eval.ruler_control": "S4",      # 物差しの陽性対照（校正）（P2 タスク8）
     "dmsim.eval.lockcheck": "S4",          # ロック判定 lock_probe・round_probe・lock_ok（P2 タスク2 で search.game から移動）
     "dmsim.solitaire": "S4",              # 旧名の互換モジュール（search/turn・leaf_eval・game と eval/measure を再エクスポート、P0-3）
-    "dmsim.pool_metrics": "S4",          # 旧名の互換（dmsim.eval.pool_metrics と同じモジュール）
-    "dmsim.validity": "S4",              # 旧名の互換（dmsim.eval.validity と同じモジュール）
-    "dmsim.discovery.replay": "S4",      # 旧名の互換（dmsim.eval.replay と同じモジュール）
-    "dmsim.discovery.shrink": "S4",      # 旧名の互換（dmsim.eval.shrink と同じモジュール）
-    "dmsim.discovery.reproducibility": "S4",  # 旧名の互換（dmsim.eval.reproducibility と同じモジュール）
-    "dmsim.discovery.evalstarts": "S4",  # 旧名の互換（dmsim.eval.evalstarts と同じモジュール）
-    "dmsim.autofix.reach": "S4",         # 旧名の互換（dmsim.eval.reach と同じモジュール）
-    "dmsim.autofix.usage": "S4",         # 旧名の互換（dmsim.eval.usage と同じモジュール、P1-S5）
-    "dmsim.deckplan.evaluate": "S4",     # 旧名の互換（dmsim.eval.deckeval と同じモジュール、P1-S6）
     # S5 発見（デッキ構築を含む）
     "dmsim.discovery": "S5",               # 定義元（P1-S5: ループ発見・候補・監査・combo_search。S0/S3/S4 の旧名は上の個別指定）
-    "dmsim.combo_search": "S5",          # 旧名の互換（dmsim.discovery.combo_search と同じモジュール）
     "dmsim.deckplan": "S5",
     # S6 学習・改善
     "dmsim.autofix": "S6",
@@ -174,19 +139,6 @@ def test_search_plan_import_only_lower_layers():
     assert not bad, bad
 
 
-def test_old_names_are_the_same_module():
-    """旧名は定義元と同一オブジェクト（旧名への monkeypatch が定義元に効く）。"""
-    import importlib
-    for old, new in [("dmsim.types", "dmsim.base.types"), ("dmsim.cardid", "dmsim.base.cardid"),
-                     ("dmsim.discovery.loopspec", "dmsim.base.loopspec")] + \
-            [(f"dmsim.{m}", f"dmsim.cards.{m}") for m in
-             ("defs", "canonical", "cardfiles", "cardstore", "approval", "identity", "schema", "dataaudit")] + \
-            [("dmsim.opponent", "dmsim.search.opponent"), ("dmsim.loop_first", "dmsim.search.loop_first"),
-             ("dmsim.discovery.bestfirst", "dmsim.search.bestfirst"),
-             ("dmsim.discovery.reachsearch", "dmsim.search.reachsearch")]:
-        assert importlib.import_module(old) is importlib.import_module(new)
-
-
 def test_op_vocab_matches_engine_implementations():
     """op 語彙の正本 base/opvocab と engine の実装登録が1対1で、型の宣言も一致する。"""
     from dmsim.base import opvocab
@@ -198,13 +150,13 @@ def test_op_vocab_matches_engine_implementations():
 
 # P1-S4: 旧名 → 定義元（同じモジュールオブジェクトであること）
 S4_ALIASES = {
-    "dmsim.pool_metrics": "dmsim.eval.pool_metrics",
-    "dmsim.validity": "dmsim.eval.validity",
-    "dmsim.discovery.replay": "dmsim.eval.replay",
-    "dmsim.discovery.shrink": "dmsim.eval.shrink",
-    "dmsim.discovery.reproducibility": "dmsim.eval.reproducibility",
-    "dmsim.discovery.evalstarts": "dmsim.eval.evalstarts",
-    "dmsim.autofix.reach": "dmsim.eval.reach",
+    "dmsim.eval.pool_metrics": "dmsim.eval.pool_metrics",
+    "dmsim.eval.validity": "dmsim.eval.validity",
+    "dmsim.eval.replay": "dmsim.eval.replay",
+    "dmsim.eval.shrink": "dmsim.eval.shrink",
+    "dmsim.eval.reproducibility": "dmsim.eval.reproducibility",
+    "dmsim.eval.evalstarts": "dmsim.eval.evalstarts",
+    "dmsim.eval.reach": "dmsim.eval.reach",
 }
 
 
@@ -232,8 +184,8 @@ def test_solitaire_reexports_definitions():
 
 # P1-S5: 旧名 → 定義元
 S5_ALIASES = {
-    "dmsim.combo_search": "dmsim.discovery.combo_search",
-    "dmsim.autofix.usage": "dmsim.eval.usage",
+    "dmsim.discovery.combo_search": "dmsim.discovery.combo_search",
+    "dmsim.eval.usage": "dmsim.eval.usage",
 }
 
 
@@ -262,7 +214,7 @@ def test_play_api_has_single_turn_entry():
 
 # P1-S6: 旧名 → 定義元
 S6_ALIASES = {
-    "dmsim.deckplan.evaluate": "dmsim.eval.deckeval",
+    "dmsim.eval.deckeval": "dmsim.eval.deckeval",
 }
 
 
@@ -316,7 +268,7 @@ def test_no_deep_engine_imports_from_outside():
     pub = {"dmsim.engine", "dmsim.engine.api", "dmsim.engine.view", "dmsim.engine.scenario"}
     bad = []
     for p, mod, pkg in _modules():
-        if mod.startswith("dmsim.engine") or mod in {"dmsim.state", "dmsim.play"}:
+        if mod.startswith("dmsim.engine") or mod in {"dmsim.engine.state", "dmsim.engine.play"}:
             continue
         for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
             if isinstance(n, ast.ImportFrom):
@@ -328,3 +280,37 @@ def test_no_deep_engine_imports_from_outside():
                 if m.startswith("dmsim.engine.") and m not in pub and m.split(".")[2] in {"core", "state", "events", "ops", "selectors", "turn", "combat", "interpreter", "registry"}:
                     bad.append((mod, m))
     assert not bad, f"engine 内部の直接 import: {bad}"
+
+
+# 旧名の互換モジュール（search の内部モジュールを別名で再公開するだけ）は例外
+SEARCH_LEGACY = {"dmsim.solitaire", "dmsim.search.loop_first", "dmsim.search.opponent", "dmsim.search.reachsearch", "dmsim.search.bestfirst",
+                 "dmsim.engine.play", "dmsim.engine.state"}
+
+
+def test_search_internals_only_via_api():
+    """search の外からは dmsim.search.api（と dmsim.search の公開名）だけを import する。内部モジュール直接 import は増やさない。"""
+    bad = []
+    for p, mod, pkg in _modules():
+        if mod.startswith("dmsim.search") or mod in SEARCH_LEGACY:
+            continue
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            for t in _targets(n, pkg):
+                if t.startswith("dmsim.search.") and not t.startswith("dmsim.search.api"):
+                    bad.append((mod, t))
+    # tools は _modules に入らないので別に見る
+    for p in sorted((ROOT.parent / "tools").glob("*.py")):
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            for t in _targets(n, "tools"):
+                if t.startswith("dmsim.search.") and not t.startswith("dmsim.search.api"):
+                    bad.append((p.name, t))
+    allowed_private = {"_fits", "_is_burn", "_is_engine", "_origin"}   # 暫定: 公開名に直すまで残す
+    bad = [b for b in bad if b[1].rsplit(".", 1)[-1] not in allowed_private]
+    assert not bad, f"search 内部の直接 import（dmsim.search.api を使う）: {bad}"
+
+
+def test_dmsim_does_not_import_tools():
+    """dmsim（ライブラリ）は tools（CLI・使い捨て）を import しない。共通の処理は dmsim 側に置き、tools は薄い入口にする。"""
+    bad = [mod for p, mod, pkg in _modules()
+           for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
+           for t in _targets(n, pkg) if t == "tools" or t.startswith("tools.")]
+    assert not bad, f"dmsim が tools を import: {sorted(set(bad))}"

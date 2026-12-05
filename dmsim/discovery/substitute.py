@@ -7,7 +7,7 @@
 """
 from __future__ import annotations
 
-from ..search import compose as C
+from ..search.api import compose as C
 from . import basebuild as B
 from . import minboard as MB
 

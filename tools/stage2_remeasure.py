@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gain_index as G  # noqa: E402
 import loop_cond as C  # noqa: E402
 from dmsim.base.loopspec import LoopSpec, Pred  # noqa: E402
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import basebuild as B  # noqa: E402
 from dmsim.engine import scenario  # noqa: E402
 from dmsim.eval.lockcheck import lock_probe  # noqa: E402

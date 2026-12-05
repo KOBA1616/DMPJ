@@ -4,7 +4,7 @@
 import argparse, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.play import default_decks
 from dmsim.engine import Engine
 from dmsim.play_api import play_cheat as play_game

@@ -1,8 +1,8 @@
-"""エンジン疑似API（dmsim.engine_api）: 従来の Engine の使い方と同じ結果になり、fork・巻き戻し・差分検証が働くこと。"""
+"""エンジン疑似API（dmsim.engine.api）: 従来の Engine の使い方と同じ結果になり、fork・巻き戻し・差分検証が働くこと。"""
 import pytest
 
 from dmsim.engine import api
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine.core import Engine
 
 

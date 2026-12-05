@@ -39,7 +39,7 @@ def _full_cards():
 
 @pytest.fixture(scope="module")
 def rules():
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     return load_rules()
 
 
@@ -60,6 +60,7 @@ def finding(rules):
     return f, max(w["cycles"] for w in f.wins)
 
 
+@pytest.mark.slow
 def test_record_demo_wins_and_teaches(rules, finding):
     f, cycles = finding
     vocab = Vocab(rules)

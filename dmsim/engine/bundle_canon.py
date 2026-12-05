@@ -3,7 +3,7 @@
 束の型は dmsim.engine.zone_graph（Bundle / Premise / Move）が正準だが、束化
 そのものは長く2系統あった: zone_graph.bundles_of（日次経路用）と
 dmsim.discovery.loop_cond.bundles（発見側が独自に作り直し）。二重解釈の
-継ぎ目から、サイクルプローブ（tools/combo_hunt3_cycleprobe.py）で測った穴が
+継ぎ目から、サイクルプローブ（削除済みの combo_hunt3_cycleprobe）で測った穴が
 出ていた:
 
 - play_free の宛先が静的に解決できず '?' になる移動（実測 1,994 件は全て

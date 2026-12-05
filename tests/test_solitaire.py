@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import find_option, setup
 
-from dmsim import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.cards.defs import card_yaml_files  # noqa: E402
 from dmsim.engine.play import make_record, replay_record
 from dmsim.search.turn import TurnSearch
@@ -119,6 +119,7 @@ def test_opp_model_setup_and_blocker_policy(rules):
     assert any(eng.s.cards[c].defn == "T004" for c in eng.zlist("bz", 1))
 
 
+@pytest.mark.slow
 def test_opp_blockers_lower_kill_rate(rules):
     from dmsim.search.opponent import PRESETS
     deck, opp = ["T005"] * 20 + ["T002"] * 20, ["T001"] * 20 + ["T004"] * 20

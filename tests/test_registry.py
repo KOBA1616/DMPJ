@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def full_rules():
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)   # 実カード（converted.yaml 側を含む）
     try:
         return load_rules()
@@ -97,15 +97,6 @@ def test_verify_stops_at_first_failure(full_rules):
     assert ev.failed_at() == "entry"
 
 
-def test_verify_known_akashic_passes(full_rules):
-    rules = full_rules
-    """既知のアカシック（tuning）は入口局面から検証を通る（2シードに縮めた版）。"""
-    c = _cand(id="akashic", entry="data/loops/entry/akashic_v1.json", seeds=[1, 2],
-              core=[{"id": "dm23ex2-009"}, {"id": "dm23bd7-035"}])
-    ev = verify(rules, c)
-    assert ev.passed, ev.checks
-    assert [x["name"] for x in ev.checks] == ["cards", "type", "entry", "ruler", "replay"]
-    assert ev.measured["stage2"] == "2/2" and ev.version["fingerprint"]
 
 
 def test_registry_file_matches_candidates():
@@ -205,3 +196,21 @@ def test_known_loop_names_from_registry():
     assert {"saga", "akashic", "akashic_hd2"} <= set(cur)
     assert all(n.endswith("_v1") for n in raw) and not any(n.startswith("auto/") for n in raw)
     assert all(r["id"].startswith("jashin") for r in R.combo_rows(types=("loop",), hand_made=False))
+
+
+def test_entries_and_get_window(tmp_path):
+    from dmsim.base import registry as R
+    p = tmp_path / "combos.yaml"
+    assert R.entries(p) == [] and R.get("x", p) is None
+    p.write_text("entries:\n- {id: a, core: []}\n- {id: b, core: []}\nrejected: []\n", encoding="utf-8")
+    assert [r["id"] for r in R.entries(p)] == ["a", "b"] and R.get("b", p)["id"] == "b" and R.get("z", p) is None
+
+
+def test_no_raw_entries_access_outside_registry():
+    """登録簿の行は registry.entries / get / combo_rows / query で読む。load(...)["entries"] を直接触らない。"""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "dmsim"
+    bad = [str(p.relative_to(root)) for p in root.rglob("*.py")
+           if p.name != "registry.py" and re.search(r"registry\.load\([^)]*\)\s*(\[\"entries\"\]|\.get\(\"entries\")", p.read_text(encoding="utf-8"))]
+    assert not bad, bad

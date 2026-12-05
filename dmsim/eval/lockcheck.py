@@ -10,8 +10,8 @@ from typing import Callable
 
 from ..engine.loop import LoopCertificate, LoopDetector, abstract, verify
 from ..engine.play import passive_policy
-from ..search.game import set_default_lock_judge
-from ..search.turn import charge_only_policy, own_turn
+from ..search.api import set_default_lock_judge
+from ..search.api import charge_only_policy, own_turn
 
 
 def lock_ok(cert: LoopCertificate, me: int) -> bool:

@@ -50,7 +50,7 @@ def full_rules():
     """converted.yaml 込みの Rules。conftest と他モジュールの setdefault が収集後に
     DMSIM_SKIP_CONVERTED=1 を戻すため、import 時の pop だけでは全体実行で効かない。読む間だけ外して戻す。"""
     import os
-    from dmsim.cards.defs import load_rules
+    from dmsim.base.workspace import load_rules
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
         return load_rules()

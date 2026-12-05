@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules  # noqa: E402
+from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.eval import fair_runner  # noqa: E402
-from dmsim.search.opponent import PRESETS  # noqa: E402
+from dmsim.search.api import PRESETS  # noqa: E402
 from dmsim.eval.harness import EvalConfig, hidden_info_cost, run_eval  # noqa: E402
 from dmsim.engine.play import default_decks  # noqa: E402
 from dmsim.eval.measure import load_deck  # noqa: E402
@@ -23,7 +23,7 @@ def main(argv=None):
     ap.add_argument("--prefix", default="dm")
     ap.add_argument("--deck", nargs="*", help="デッキYAML(load_deck形式)。複数可。省略時は default_decks の1番目")
     ap.add_argument("--setup", help="scenario YAML（キル手前の局面から始める。例 tests/saga_setup.yaml）")
-    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.opponent.PRESETS)。複数で比較")
+    ap.add_argument("--opp", nargs="+", default=["none"], help="相手モデル(dmsim.search.opponent.PRESETS)。複数で比較")
     ap.add_argument("--opp-deck", help="相手のデッキYAML。省略時は T001×40（bz/blockers/strigger を効かせるには実デッキを指定）")
     ap.add_argument("--need", nargs="*", default=[], help="必要カード DEFN[:枚数]（山札・盾以外にそろう最初のターンを測る）")
     ap.add_argument("--board", nargs="*", default=[], help="最小盤面 ゾーン:DEFN[:枚数]（例 graveyard:dm22ex2-021:1）")
@@ -48,7 +48,7 @@ def main(argv=None):
     prog = ProgressSpec(board=board, cards=cards) if (cards or board) else None
     from dmsim.eval.infolevel import InfoLevel
     vfn = None
-    from dmsim.search.leaf_parts import load_specs, make_value_fn, parts_id_for_decks
+    from dmsim.search.api import load_specs, make_value_fn, parts_id_for_decks
     pid = parts_id_for_decks(a.deck, a.parts) if prog else (None if a.parts in ("auto", "none") else a.parts)
     if pid:
         vfn = make_value_fn(load_specs()[pid])

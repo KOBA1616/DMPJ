@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from ..base import registry
-from ..search import route_goal
+from ..search.api import route_goal
 
 PRIOR_N = 4.0          # 事前値の重み（局数相当）
 STAGE_PRIOR = 0.5      # 途中の段を越える事前の確率（測っていない時）
