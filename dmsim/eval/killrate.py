@@ -46,8 +46,8 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
                  mult: float = 5.0, proc: dict | None = None, label: str | None = None) -> dict:
     """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。"""
     from ..discovery import backplan as B
-    from ..search import route_goal as RG
-    from ..search import turn as T
+    from ..search.api import route_goal as RG
+    from ..search.api import turn as T
     from . import executor as X
     seeds = list(seeds)
     ls = L.load(entry)
