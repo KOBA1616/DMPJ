@@ -131,6 +131,12 @@ def _options(rules, edges, part: Part, root_cost: int, depth: int) -> list[dict]
         for a in aux:
             opts.append({"kind": "gycast", "trig": "gycast", "root": part.card, "cost": cost, "effects": [(part.card, 0)], "needs": E, "aux": a,
                          "via": f"{rules.cards[E].name} が場にいる間、墓地の {c.name} をコスト{cost}で召喚（墓地にある前提）"})
+    for e in [e for e in edges if e["kind"] == "reduce" and e["dst"] == part.card and e["src"] != part.card]:
+        # コスト軽減: 軽減の持ち主が先に場に出ていれば手札の部品が安く出る（文明の支払いは軽減後も要る 112.2b。元から0なら不要）
+        E, amt = e["src"], e.get("amount") or 0
+        if amt < 0 and (c.cost or 0) > 0 and (rules.cards[E].cost or 0) <= root_cost:
+            opts.append({"kind": "reduce", "trig": "hand", "root": part.card, "cost": max(1, (c.cost or 0) + amt), "effects": [(part.card, 0)],
+                         "needs": E, "needs_cost": rules.cards[E].cost or 0, "via": f"{rules.cards[E].name} が場にいる間コスト{amt}"})
     if not any(o["kind"] == "hand" for o in opts):
         opts.append({"kind": "hand", "trig": "hand", "root": part.card, "cost": c.cost or 0, "effects": [(part.card, 0)]})
     return opts
@@ -155,6 +161,8 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
         if o["trig"] in ("enter", "attack") and o["root"] in providers:
             continue   # 誘発の持ち主が別の方法で部品として出るなら、手札から別に払わない
         roots.setdefault(o["root"], o)
+        if o.get("needs") and o["kind"] == "reduce":   # 軽減の持ち主も手札から出す根にする
+            roots.setdefault(o["needs"], {"trig": "hand", "root": o["needs"], "cost": o["needs_cost"], "effects": [(o["needs"], 0)]})
 
     def field_turn(r):
         return cast_turn.get(r, present_at.get(r))
@@ -164,8 +172,8 @@ def _simulate(parts, picks, horizon, fillers=0, filler_cost=0):
             present_at[card] = min(present_at.get(card, 99), at + delay)
     for t in range(1, horizon + 1):
         mana, cast = t, []
-        for r, o in sorted(roots.items(), key=lambda x: x[1]["cost"]):
-            if r not in cast_turn and o["cost"] <= mana:
+        for r, o in sorted(roots.items(), key=lambda x: (1 if x[1].get("kind") == "reduce" else 0, x[1]["cost"])):
+            if r not in cast_turn and o["cost"] <= mana and (o.get("kind") != "reduce" or o["needs"] in cast_turn):
                 mana -= o["cost"]; spent += o["cost"]; cast.append(r); cast_turn[r] = t
         while fill_left and filler_cost <= mana:   # 攻撃できる条件(ACE)を満たす穴埋めの札
             mana -= filler_cost; spent += filler_cost; fill_left -= 1; cast.append("filler")
