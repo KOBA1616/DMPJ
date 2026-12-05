@@ -14108,3 +14108,22 @@ T1623 奇天烈 サイコロン型（T1623 は第681弾の旧案 dmex10-041 で�
 - 効果の前後で手札・山札の枚数が変わらない効果では、停止条件に e.s.turn >= 2 のようなターン条件を入れて、効果前の状態で止まらないようにする（本弾では召喚直後のターン1に止まるのを防いだ）。
 - 乱択で選ばれたカードは事前には分からない。フィラーと初期手札を区別できる札にし、効果前の手札の多重集合から効果後の手札を引いた残りを「選ばれたカード」として求め、移動先と多重集合で照合する。
 - 提出前に partial の abilities を必ず確認すること（第681弾の旧案 dmex10-041 の破綻を参照。partial に能力がある家族では、提出形は partial との重複・役割分担を先に確かめる）。
+
+## 第682弾: second_attack_entry（自分のクリーチャーが攻撃する時、それがこのターン２度目の攻撃であれば、攻撃の後、このターン自分の《龍装者 バルチュリス》が出ていなければ、手札から出してもよい、pure 1件）— 既存語彙の組み合わせで解消
+
+対象: dm26sd1-w010 龍装者 バルチュリス（火 / コスト5 / パワー4000、ドラゴンギルド / ビートジョッキー）。text は公式行に一致（by_product 26sd1.jsonl）。同名別刷り13件（dm23bd2-012・dm23ex2-077・dm24bd1-018・dm24ex4-072・dm24ex4-pr032・dm24rp4-sp5・dmbd15-017・dmbd19-014・dmex06-083・dmrp05-049・promoy17-079・promoy19-028・promoy19-031）はいずれも未登録で、同名・同効果（文言のみエラッタ差: 旧刷りは「その攻撃がこのターン２度目のクリーチャーによる攻撃であれば」等）。source.aliases に畳み込む。
+
+形: 新語彙なし。「攻撃の後」は trigger {zone: hand, when: {event: attack_end, subject: {owner: you, filter: {types: [creature]}}}}（第595弾の attack_end 確立形＋第625弾の手札ゾーン攻撃誘発）。「２度目の攻撃」は turn_count {kind: attack} == 2（hist:attackers は攻撃宣言時に記録されるため attack_end 時点で2。第589弾の確立）。「このターン出ていなければ」は entered {owner: you, filter: {name_has: 龍装者 バルチュリス}} == 0（第515弾の特性つき entered。name_has は部分一致のためプロト名「龍装者 バルチュリス型」にも当たる）。「出してもよい」は召喚ではなく move {to: bz, reason: put}（原文に召喚なし。lint の動詞判断）。スピードアタッカーは partial の keywords: [speed_attacker]。
+
+T1624 龍装者 バルチュリス型。踏み台は T001（自然・2000・バニラ）と T004（光・3000・ブロッカー）。実挙動: (1) 2度目の攻撃の終わりに may に yes と答えると手札から出る。(2) 1度目の攻撃の終わりでは誘発せず手札に残る。(3) 2度目の攻撃の終わりに may を辞退すると手札に残る。(4) このターンに同名を通常召喚済みなら2枚目は誘発しない（entered == 1）。(5) 効果で出たバルチュリスはスピードアタッカーでそのターン攻撃でき、シールドが 5→2 になる（T001・T004・T1624 の3攻撃）。
+
+テスト: tests/test_vocab_pilot682.py 8 passed（parse 1＋スキーマ1＋invalid 2＋実挙動5）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット683 / ラウンド717 / プロト T1625（ラウンド716の結果は下記）。
+
+### 再変換ラウンド716（第682弾）: second_attack_entry 1件 — 結果（新規登録1件、alias畳み込み13件、新語彙なし）
+
+新規登録1件: dm26sd1-w010 龍装者 バルチュリス（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み13件: dm23bd2-012・dm23ex2-077・dm24bd1-018・dm24ex4-072・dm24ex4-pr032・dm24rp4-sp5・dmbd15-017・dmbd19-014・dmex06-083・dmrp05-049・promoy17-079・promoy19-028・promoy19-031（いずれも未登録、同名・同効果。旧刷りの文言はエラッタ差のみ。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot682_cards.py の FORM_001（T1624 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round716.yaml に保存。reopen〔second_attack_entry〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,741 → 10,742**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,555 → 1,554**（reopen で除去された行は対象1件のみ）。**second_attack_entry は完全解消**。センサス（rejects 1,554件）: pure 1,408件 / multi 128件 / 空 gaps 18件。テスト: 第682弾本体 8 passed（parse 1＋スキーマ1＋invalid 2＋実挙動5）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット683 / ラウンド717 / プロト T1625。次の PR 閾値（converted 10,763件）まで残り21件。
+
+教訓（本弾で追加）:
+- attack_end 誘発は手札ゾーン（zone: hand）でも発火する（第625弾の手札ゾーン攻撃誘発と同型）。「攻撃の後」は attack_end で直接書ける。
+- turn_count {kind: attack} は攻撃宣言時に記録されるため、attack_end 時点でその攻撃を含んだ数になる（「２度目の攻撃」は attack_end で == 2）。
+- entered の filter に name_has を使うと「このターン同名が出ていなければ」を書ける（第515弾の特性つき entered）。

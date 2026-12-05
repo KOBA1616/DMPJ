@@ -495309,3 +495309,70 @@ cards:
   source:
     official: dmx20-010
     review: pending
+- id: dm26sd1-w010
+  name: 龍装者 バルチュリス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 4000
+  mana: 1
+  races:
+  - ドラゴンギルド
+  - ビートジョッキー
+  text: '自分のクリーチャーが攻撃する時、このクリーチャーが自分の手札にあり、それがこのターン２度目の攻撃であれば、攻撃の後、このターン自分の《龍装者 バルチュリス》が出ていなければ、このクリーチャーを出してもよい。
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）'
+  keywords:
+  - speed_attacker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack_end
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      all:
+      - cmp:
+        - turn_count:
+            kind: attack
+        - ==
+        - 2
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              name_has: 龍装者 バルチュリス
+        - ==
+        - 0
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm26sd1-w010
+    review: pending
+    aliases:
+    - dm23bd2-012
+    - dm23ex2-077
+    - dm24bd1-018
+    - dm24ex4-072
+    - dm24ex4-pr032
+    - dm24rp4-sp5
+    - dmbd15-017
+    - dmbd19-014
+    - dmex06-083
+    - dmrp05-049
+    - promoy17-079
+    - promoy19-028
+    - promoy19-031
