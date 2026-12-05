@@ -49,8 +49,17 @@ def test_pipeline_rejects_hand_spending_laps(tmp_path, monkeypatch):
     assert rep["stage"] == "none", rep
 
 
-def test_pipeline_passes_deck_to_submit():
-    """候補にデッキがある時、登録（submit_board）の呼び出しにも同じデッキを渡す（渡さないと中核4枚の既定デッキになり、盤面の札が足りず「枚数を超える」で局が落ちる）。"""
-    import inspect
-    src = inspect.getsource(P.run_candidate)
-    assert src.count("S.submit_board(") == 2 and src.count('deck=cand.get("deck")') >= 4
+@pytest.mark.slow
+def test_submit_board_uses_given_deck(tmp_path, monkeypatch):
+    """中核以外の札が盤面にある時、渡したデッキから配れる（既定デッキは中核4枚ずつなので足りず「枚数を超える」になる）。検証・登録は差し替え、入口の組み立て（build_entry）は実際に通す。"""
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    from dmsim.discovery import submit as S
+    rules = load_rules(only_approved=False)
+    core, extra = "dm25sd1-001", "dm20-013"
+    deck = [core] * 4 + [extra] * 4 + [core] * 32
+    monkeypatch.setattr(S, "submit_entry", lambda *a, **k: (None, None))
+    monkeypatch.setattr(S, "auto_route", lambda *a, **k: None)
+    with pytest.raises(ValueError, match="枚数を超える"):
+        S.submit_board(rules, id="t_nodeck", name="x", core=[{"id": core}], bz=[core, extra] * 5, root=tmp_path)
+    S.submit_board(rules, id="t_deck", name="x", core=[{"id": core}], bz=[core, extra, extra], deck=deck, root=tmp_path)
+    assert (tmp_path / "data/loops/entry/auto/t_deck.json").exists()
