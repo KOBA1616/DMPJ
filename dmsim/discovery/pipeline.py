@@ -177,7 +177,7 @@ def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, s
             submit_kw = {**submit_kw, "win": "opp_deck_out"}
         ev, row = S.submit_board(rules, id=cid, name=name, core=core, mana=mana,
                                  note=(cand.get("note", "") + " " + Z.certificate_note(cert)).strip(), path=path, root=root,
-                                 certificate=cert, deck=cand.get("deck"), **board, **submit_kw)
+                                 certificate=cert, deck=cand.get("deck"), cert_of=cand.get("cert_of"), **board, **submit_kw)
         rep.update(evidence=ev, row=row, stage="registered")
         for n, (h, core2) in enumerate(win_cores(rules, core, cert, top=cand["wins"]) if cand.get("wins") else [], 1):
             # 勝ちに変換する手が最小盤面に無い組へ、蓄積から引いた勝ち手段を part: win で足して段2を測る（#568）

@@ -120,12 +120,42 @@ def run_eval(rules, cand: Candidate, settings: EvalSettings, games: int | Sequen
                       report=report, cell_key=key)
 
 
+@dataclass(frozen=True)
+class MeasureSettings:
+    """入口からの測定（measure_assembly / measure_deck）の条件を1つにまとめたもの。結果にも同じ辞書（as_dict）を残すので、
+    条件のばらつき・後付けの basis 記録をここへ寄せる。個別の引数も従来どおり使える（settings があればそちらが優先）。"""
+    max_turn: int = 4
+    budget: int = 200
+    n_det: int = 8
+    opp_level: int = 1
+    route_opts: dict | None = None
+    workers: int | None = None
+
+    def as_dict(self) -> dict:
+        return {"max_turn": self.max_turn, "budget": self.budget, "n_det": self.n_det, "opp_level": self.opp_level,
+                "route_opts": dict(self.route_opts) if self.route_opts else None}
+
+    def kwargs(self) -> dict:
+        """measure_assembly へ渡す引数。"""
+        kw = {"max_turn": self.max_turn, "budget": self.budget, "n_det": self.n_det, "opp_level": self.opp_level}
+        if self.route_opts is not None:
+            kw["route_opts"] = dict(self.route_opts)
+        if self.workers is not None:
+            kw["workers"] = self.workers
+        return kw
+
+
 def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budget: int = 200, n_det: int = 8,
                      route: str | None = None, route_log: str | None = None, route_opts: dict | None = None,
-                     workers: int | None = None, opp_level: int = 0, route_factory=None) -> list[dict]:
+                     workers: int | None = None, opp_level: int = 0, route_factory=None, settings: MeasureSettings | None = None) -> list[dict]:
     """「揃う」と入口到達の測定の窓口（eval.assemble.run_one の薄い包み、通常開幕・FAIR）。デッキ構築（S5）がここを通す。
     戻り値は局ごとの {seed, cards_turn（使えるゾーンだけで数える）, cards_turn_any（旧い数え方）, entry_turn, stage_turn,
     stage2, via, kill, beat, win_turn, kind}（未到達は None）。route / route_log / route_opts は assemble.run_one と同じ。"""
+    if settings is not None:   # 条件を1つにまとめた指定が優先
+        k = settings.kwargs()
+        max_turn, budget, n_det, opp_level = k["max_turn"], k["budget"], k["n_det"], k["opp_level"]
+        route_opts = k.get("route_opts", route_opts)
+        workers = k.get("workers", workers)
     from . import assemble
     from . import loop_entry as L
     ls = L.load(entry) if isinstance(entry, str) else entry    # LoopSpec をそのまま渡してもよい（ファイルに無い入口、2026-11-14）

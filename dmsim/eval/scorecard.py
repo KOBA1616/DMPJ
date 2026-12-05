@@ -54,10 +54,14 @@ def auto_route_for(entry: str, deck) -> str | None:
 
 
 def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, route: str | None = None, route_factory=None, max_turn: int = 4,
-                 budget: int = 200, opp_level: int = OPP_LEVEL, allow_small: bool = False, **kw) -> dict:
+                 budget: int = 200, opp_level: int = OPP_LEVEL, allow_small: bool = False, settings=None, **kw) -> dict:
     """共通の物差し: 入口局面 entry（名前）とデッキ deck を、通常開幕で seeds 局測って率にする。登録簿に無いデッキでもよい
     （大局観・デッキ構築の測定はここを通す）。scorecard はこの上の、登録簿の組向けの包み。"""
     from .api import measure_assembly
+    if settings is not None:   # MeasureSettings があれば個別の引数より優先（結果にも同じ条件を残す）
+        max_turn, budget, opp_level = settings.max_turn, settings.budget, settings.opp_level
+        if settings.route_opts is not None:
+            kw.setdefault("route_opts", dict(settings.route_opts))
     seeds = list(seeds)
     if len(seeds) < MIN_GAMES and not allow_small:
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")
@@ -68,6 +72,7 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
             kw.setdefault("route_opts", RG.route_opts())
     rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)  # route_factory は measure_deck でだけ使う
     return {"label": label or entry, "entry": entry, "route": route, "opp_level": opp_level, "max_turn": max_turn, "budget": budget,
+            "settings": {"max_turn": max_turn, "budget": budget, "opp_level": opp_level, "route_opts": kw.get("route_opts")},
             **summarize_rows(rows),
             "reach_rows": [{"entry_turn": r.get("entry_turn"), "stage_turn": r.get("stage_turn")} for r in rows]}   # 経路帳が到達した局の段の順を取り込む用（小さい）
 
