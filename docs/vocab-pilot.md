@@ -13270,3 +13270,46 @@ dmex08-021 の公式全文には無いため登録形には含めない（多色
 ### 再変換ラウンド680（第646弾）: destroy_replaces_to_mana 1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dmex08-021 鎧亜の咆哮キリュー・ジルヴェス（alias 5件を source.aliases に畳み込み: dm25-035／dmbd01-014／dmc61-059／dmx08-024／dmx22b-108。by_product で同名・同コスト／パワー／種族／文明を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot646_cards.py の FORM_CARD（T1571 の効果を実カード名に置き換えたもの。text は dmex08-021 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round680.yaml に保存し、reopen〔destroy_replaces_to_mana〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,704 → 10,705**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,592 → 1,591**（除去された行は対象1件のみ）。**destroy_replaces_to_mana は完全解消**。テスト: 第646弾本体 6 passed / cards 側は第646弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット647 / ラウンド681 / プロト T1572。次の PR 閾値（converted 10,713件）まで残り8件。
+
+### 語彙パイロット第647弾: reveal_until（count 3）
+
+対象: dm24ex2-chog03《エンペラー・キリコ》（水・コスト8・パ
+ワー13000・サイバーロード／オリジン、進化クリーチャー）。partial
+は無く、rejects 行には gaps と公式全文のみ。by_product で同名
+別刷り3件を確認（dm32-s03／dmex17-cho15／promoy25-019。いずれ
+もコスト8・パワー13000・同種族・同文明）。converted・rejects・
+real*・proto のいずれにも未登録。
+- 新規語彙なし。進化元は evolve_from {any_of: [{race_has:
+  サイバー}, {races: [オリジン]}]}（同じ「サイバーまたはオリ
+  ジン」文面の既存カードと同型）。
+- 「自分の他のクリーチャーすべて」は move の select に
+  exclude: {ref: self} を付けた count: all（dm24bd6-035 の
+  modify と同型）。行き先は to: deck position: bottom order:
+  choose reason: put（好きな順序で山札の下に置く。order_cards
+  の諮問が出る）。
+- 3体までの公開は reveal_until {filter: {types: [creature],
+  evolution: false}, count: 3, as: hit, rest_as: rest}（第644
+  弾の reveal_until と同型で count だけ 3。公開したカードは山
+  札に残る）。hit は move {ref: hit, count: all} to: bz
+  reason: put で出し、rest は山札に残したまま op: shuffle で
+  山札をシャッフルする。
+- T1572 キリコ型。試験用カードは T552（オリジン、能力なし＝
+  進化元）、T001・T053（能力なし＝戻す側の他のクリーチャー）、
+  T1062・T004・T1482（能力なし／ブロッカーのみ＝山札の上の公
+  開対象）。rest 役は T003（呪文）。山札の指定順序は逆順でトッ
+  プになる（第643弾の教訓と同型）。マナは水の T1482×8（コス
+  ト8の支払いは1通りしかないため pay_mana 決定自体が出ない）。
+- テストの教訓: text の改行は Python 側も YAML 側も「\n」
+  1個で書くこと（テストファイルに `\\n` と書くと Python 文字
+  列はリテラルのバックスラッシュ＋n になり、proto の実改行と
+  合わない）。出せるカードが無いと main 決定自体が省略される
+  ため（第635弾の教訓）、「出せない」対照は main 決定の不在
+  で確認すること（attack 決定まで main が一度も出ない）。指定
+  した山札カードは filler の deck_size 枚に上乗せされる（指
+  定4枚＋filler 20枚＝初期24枚）。
+テスト: tests/test_vocab_pilot647.py 6 passed。
+次の番号: パイロット648 / ラウンド682 / プロト T1573。
+
+### 再変換ラウンド681（第647弾）: reveal_until（count 3）1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex2-chog03 エンペラー・キリコ（alias 3件を source.aliases に畳み込み: dm32-s03／dmex17-cho15／promoy25-019。by_product で同名・同コスト／パワー／種族／文明を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot647_cards.py の FORM_CARD（T1572 の効果を実カード名に置き換えたもの。text は dm24ex2-chog03 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round681.yaml に保存し、reopen〔reveal_until〕は0件（この行は reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,705 → 10,706**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,591 → 1,590**（除去された行は対象1件のみ）。reveal_until の pure 1件（dm24ex2-chog03）は解消。なお reveal_until を含む行は他に8件残るため、家族全体の完全解消ではない。センサス（rejects 1,590件）: pure 1,444件 / multi 128件 / 空 gaps 18件。テスト: 第647弾本体 6 passed / cards 側は第647弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット648 / ラウンド682 / プロト T1573。次の PR 閾値（converted 10,713件）まで残り7件。

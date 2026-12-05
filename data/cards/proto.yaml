@@ -53990,3 +53990,61 @@ cards:
             reason: put
       duration: end_of_turn
   source: {official: pilot646, review: synthetic}
+- id: T1572
+  name: T1572 キリコ型
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 8
+  power: 13000
+  races:
+  - サイバーロード
+  - オリジン
+  mana: 1
+  text: "進化：サイバーまたはオリジンの、クリーチャー１体の上に置く。\nT・ブレイカー\nこのクリーチャーが出た時、自分の他のクリーチャーをすべて、好きな順序で山札の下に置く。その後、自分の山札の上から、進化ではないクリーチャーが３体出るまでカードを表向きにする。その３体を出し、山札をシャッフルする。"
+  keywords:
+  - triple_breaker
+  evolve_from:
+    any_of:
+    - race_has: サイバー
+    - races:
+      - オリジン
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        exclude:
+          ref: self
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    - op: reveal_until
+      filter:
+        types:
+        - creature
+        evolution: false
+      count: 3
+      as: hit
+      rest_as: rest
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: bz
+      reason: put
+    - op: shuffle
+  source: {official: pilot647, review: synthetic}
