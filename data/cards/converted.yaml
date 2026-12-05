@@ -494628,3 +494628,69 @@ cards:
     aliases:
     - dmx22b-085
     - promoy2-024
+- id: dm25ex2-031
+  name: 神化計画完遂
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 10
+  power: 23000
+  races:
+  - メカ・ゴッド
+  - アンノウン
+  mana: 1
+  keywords:
+  - quad_breaker
+  text: 'シンパシー：メカ（自分のメカ１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない）
+
+    Q・ブレイカー
+
+    このクリーチャーが出た時、メカではないクリーチャーをすべて破壊する。
+
+    メカではないクリーチャーはアンタップしない。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: メカ
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          not_race_has: メカ
+        count: all
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        not_race_has: メカ
+    mod:
+      deny:
+      - untap_at_start
+  source:
+    official: dm25ex2-031
+    review: pending
