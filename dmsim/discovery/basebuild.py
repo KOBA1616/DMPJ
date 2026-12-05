@@ -76,7 +76,8 @@ def core_civs(rules, core: dict) -> set[str]:
     return {v for i in core for v in rules.cards[i].civs} - {"zero"}
 
 
-def candidates(rules, core: dict, raw: dict | None = None) -> dict[str, list[str]]:
+def candidates(rules, core: dict, raw: dict | None = None, per_role: int | None = None) -> dict[str, list[str]]:
+    per_role = PER_ROLE if per_role is None else per_role
     raw = raw if raw is not None else _raw_cards(rules)
     civs = core_civs(rules, core)
     names = {rules.cards[i].name for i in core}
@@ -90,7 +91,7 @@ def candidates(rules, core: dict, raw: dict | None = None) -> dict[str, list[str
             continue
         roles = roles_of(raw[i])
         for r in ROLES:
-            if r in roles and len(out[r]) < PER_ROLE:
+            if r in roles and len(out[r]) < per_role:
                 out[r].append(i)
                 seen.add(c.name)
                 break
