@@ -495937,3 +495937,36 @@ cards:
   source:
     official: dmrp04m-036
     review: pending
+- id: dmx21-021
+  name: ゴッド・オブ・ゼット
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 8
+  mana: 1
+  spell:
+  - op: choose
+    select:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        any_of:
+        - name: 龍神ヘヴィ
+        - name: 龍神メタル
+        - name: 破壊神デス
+      count: 2
+      up_to: true
+    as: chosen
+  - op: move
+    select:
+      ref: chosen
+      count: all
+    to: bz
+    reason: put
+  text: 名前に《龍神ヘヴィ》《龍神メタル》または《破壊神デス》を持つクリーチャーを２体まで、自分の手札からバトルゾーンに出す。
+  source:
+    official: dmx21-021
+    review: pending

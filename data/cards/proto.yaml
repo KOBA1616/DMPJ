@@ -56328,3 +56328,86 @@ cards:
     official: pilot692
     review: synthetic
     notes: '第692弾の踏み台（偶数コストの相手クリーチャー。対照用）。'
+- id: T1645
+  name: ゴッド・オブ・ゼット型
+  types: [spell]
+  civs: [darkness]
+  cost: 8
+  mana: 1
+  spell:
+  - op: choose
+    select:
+      zone: hand
+      owner: you
+      filter:
+        types: [creature]
+        any_of:
+        - name: 龍神ヘヴィ
+        - name: 龍神メタル
+        - name: 破壊神デス
+      count: 2
+      up_to: true
+    as: chosen
+  - op: move
+    select:
+      ref: chosen
+      count: all
+    to: bz
+    reason: put
+  text: "名前に《龍神ヘヴィ》《龍神メタル》または《破壊神デス》を持つクリーチャーを２体まで、自分の手札からバトルゾーンに出す。"
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '語彙パイロット第693弾の対象型（dmx21-021 ゴッド・オブ・ゼット）。新語彙なし。名前リストは filter の any_of＋name（第617弾の or_filter の確立形）。choose（count 2＋up_to）＋move {ref: chosen, count: all} で手札から bz へ reason: put。'
+- id: T1646
+  name: 龍神ヘヴィ
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 5000
+  mana: 1
+  races: [ゴッド, ドラゴン・ゾンビ]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（龍神ヘヴィ。dmc40-002 と同値）。'
+- id: T1647
+  name: 龍神メタル
+  types: [creature]
+  civs: [fire]
+  cost: 7
+  power: 7000
+  mana: 1
+  races: [ゴッド, アーマード・ドラゴン]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（龍神メタル。dmc40-006 と同値）。'
+- id: T1648
+  name: 破壊神デス
+  types: [creature]
+  civs: [darkness, fire]
+  cost: 10
+  power: 11000
+  mana: 1
+  races: [ゴッド]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（破壊神デス。dmc40-008 と同値）。'
+- id: T1649
+  name: 非対象踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（名前リストに無いクリーチャー。対照用）。'

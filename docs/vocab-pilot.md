@@ -14318,3 +14318,21 @@ T1642 ドクターDr．型（踏み台 T1643 奇数踏み台・T1644 偶数踏�
 ### 再変換ラウンド726（第692弾）: dmrp04m-036 ドクターDr． 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 cost_odd）
 
 新規登録1件: dmrp04m-036 ドクターDr．（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot692_cards.py の FORM_001（T1642 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round726.yaml に保存。reopen〔odd_cost_filter〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,751 → 10,752**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,545 → 1,544**（reopen で除去された行は対象1件のみ）。**odd_cost_filter は完全解消**。センサス（rejects 1,544件）: pure 1,398件 / multi 128件 / 空 gaps 18件。テスト: 第692弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_rust_schema_sync＋test_file_schemas 3 passed・1 skipped（別 invocation）。エンジン変更: 新フィルタ cost_odd（defs＋selectors＋rustcore＋Rust engine.rs＋card.schema.json 再生成。cargo check 通過。スタンプは再記録しない）。次の番号: パイロット693 / ラウンド727 / プロト T1645。次の PR 閾値（converted 10,763件）まで残り11件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第693弾: dmx21-021 ゴッド・オブ・ゼット（pure 1件）— 新語彙なし
+
+対象: dmx21-021（闇 / コスト8、呪文。by_product x21.jsonl）。同名別刷りなし。3神（龍神ヘヴィ / 龍神メタル / 破壊神デス）はいずれも公式に存在する（by_product）。
+
+形: 新語彙なし。名前リストは filter の any_of＋name（第617弾の or_filter の確立形）。choose（count 2＋up_to）＋move {ref: chosen, count: all} で手札から bz へ reason: put（dm25rp3-025 の系列の move 形）。
+
+T1645 ゴッド・オブ・ゼット型（踏み台 T1646 龍神ヘヴィ・T1647 龍神メタル・T1648 破壊神デス・T1649 非対象踏み台。3神は dmc40-002/006/008 と同値）。実挙動: (1) 3神のうち2体を選ぶと、その2体が bz に出て、残りの1体と名前リストに無い T1649 は手札に残る。呪文は墓地へ。(2) 対象が1体だけでも up_to で唱えられ、その1体が出る。
+
+テスト: tests/test_vocab_pilot693.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。
+
+教訓（第693弾で追加）:
+- セレクタの count に文字列を入れても parse は DefError を出さない。invalid 題材には count の型ではなく move の reason 不正など別の検証を使うこと。
+- 呪文の唱えも main の play:<id> キー（クリーチャーの召喚と同じ）。
+
+### 再変換ラウンド727（第693弾）: dmx21-021 ゴッド・オブ・ゼット 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dmx21-021 ゴッド・オブ・ゼット（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot693_cards.py の FORM_001（T1645 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round727.yaml に保存。reopen〔name_list_selection〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。spell 2 ops、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,752 → 10,753**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,544 → 1,543**（reopen で除去された行は対象1件のみ）。**name_list_selection は完全解消**。センサス（rejects 1,543件）: pure 1,397件 / multi 128件 / 空 gaps 18件。テスト: 第693弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット694 / ラウンド728 / プロト T1650。次の PR 閾値（converted 10,763件）まで残り10件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
