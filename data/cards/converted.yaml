@@ -495159,3 +495159,40 @@ cards:
     review: pending
     aliases:
     - dm24rp1-001
+- id: dmex08-128
+  name: はずれポンの助
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 1
+  power: 820
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'このクリーチャーはシールドをブレイクできない。
+
+    自分は「S・トリガー」能力を使えない。
+
+    このカードは、４枚より多くデッキに入れることができる。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      breaks: 0
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+    mod:
+      deny:
+      - s_trigger
+  source:
+    official: dmex08-128
+    review: pending
+    notes: 原文が同じ dmex03-061 の変換結果を写した（モデル不使用）。能力は元カードの確認に従う
+    aliases:
+    - dmex03-062
+    - dmex03-063
+    - dmrp04m-040
+    - dmrp04s-057
