@@ -143,14 +143,20 @@ def base_id(combo_id: str) -> str:
     return combo_id[: -len(CERT_SUFFIX)] if combo_id.endswith(CERT_SUFFIX) else combo_id
 
 
+def cert_of(row: dict) -> str | None:
+    """証明書だけを足した行なら、その元の id（行に cert_of があればそれ、無ければ <id>_cert の名前から）。そうでなければ None。"""
+    return row.get("cert_of") or (base_id(row["id"]) if row.get("id", "").endswith(CERT_SUFFIX) else None)
+
+
 def cert_row(combo_id: str, reg: dict | None = None, *, path: Path = PATH) -> dict | None:
     """combo_id の証明書（moves あり）を持つ行。元の行を先、無ければ <id>_cert の行。登録済み(entries)を先、無ければ棄却側(rejected)。
     段1は成立して段2で棄却された行の手順も有効なので棄却側も見る（登録簿の判定は変えない）。無ければ None。"""
     reg = reg or (load() if path == PATH else load(path))
-    for cid in (combo_id, cert_id(combo_id)):
+    has = lambda r: bool((r.get("certificate") or {}).get("moves"))   # noqa: E731
+    for want in (lambda r: r.get("id") == combo_id, lambda r: cert_of(r) == combo_id):   # 元の行を先、次に cert_of が元 id を指す行
         for kind in ("entries", "rejected"):
-            row = next((r for r in reg[kind] if r.get("id") == cid), None)
-            if row and (row.get("certificate") or {}).get("moves"):
+            row = next((r for r in reg[kind] if want(r) and has(r)), None)
+            if row:
                 return row
     return None
 

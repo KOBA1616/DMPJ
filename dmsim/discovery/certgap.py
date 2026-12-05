@@ -47,7 +47,7 @@ def audit(path=None) -> list[dict]:
 def covered(rows: list[dict]) -> set[str]:
     """すでに「<id>_cert」の行が証明書つきである元 id。"""
     ok = {r["id"] for r in rows if r["status"] == "ok"}
-    return {r["id"][: -len(SUFFIX)] for r in rows if r["id"].endswith(SUFFIX) and r["id"] in ok}
+    return {registry.cert_of(r) for r in rows if registry.cert_of(r) and r["id"] in ok}
 
 
 def gaps(rows: list[dict]) -> list[dict]:

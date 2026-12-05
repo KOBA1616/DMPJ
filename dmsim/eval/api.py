@@ -91,8 +91,7 @@ def run_eval(rules, cand: Candidate, settings: EvalSettings, games: int | Sequen
         from ..search.api import route_goal as RG
         rname = settings.route or default_route(rules, settings.route_entry, cand.deck, settings.route_factory)
         if rname:
-            o = {"mult": 5.0, "partial": True, **(settings.route_opts or {})}
-            value_fn = RG.make_value_fn(RG.load(rname), **{k: v for k, v in o.items() if k in ("mult", "partial", "elsewhere", "away")})
+            value_fn = RG.make_value_fn(RG.load(rname), **RG.value_kwargs(settings.route_opts))
     kw: dict = {}
     for k in ("opps", "level_mult", "known_combos"):
         v = getattr(settings, k)
@@ -133,9 +132,10 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
     from ..base.parallel import map_ordered
     if route is None and route_log is None and isinstance(entry, str):   # 経路の指定が無ければ、書き出し済みの自動経路（経路帳が選んだもの）を既定で使う
         from .scorecard import default_route
+        from ..search.api import route_goal as RG
         route = default_route(rules, entry, deck, route_factory)   # 無ければ route_factory（S5 が注入）で作る
         if route and route_opts is None:
-            route_opts = {"mult": 5.0, "partial": True, "route_want": True}
+            route_opts = RG.route_opts()
 
     def one(s):
         r = assemble.run_one(rules, ls, s, deck=list(deck), max_turn=max_turn, budget=budget, n_det=n_det,

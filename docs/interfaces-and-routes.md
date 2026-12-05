@@ -27,3 +27,5 @@
 - #721: 工場の引数注入。
 - 次PR: 証明書の行の引き方を registry.cert_row/cert_id に一本化。EvalSettings.route/route_entry/route_factory で run_eval に経路を接続（progress 指定時のみ効く）。
 - 未了: 測定条件の1設定化、play_api 側の接続、入口 saga/saga_cert/saga_user_v1_cert の名前の統合（登録簿の cert_of フィールド）。
+- 3本目: play_api に PlayConfig.route/route_opts と route_value_fn。経路つきの既定設定は search.route_goal.DEFAULT_OPTS/route_opts/value_kwargs が唯一の正本（measure_deck・run_eval・play_api・killrate が共用）。registry.cert_of で `<id>_cert` の名前規則 or 明示の cert_of フィールドのどちらでも元 id を引ける。
+- 未了: 入口名 saga/saga_cert/saga_user_v1_cert の実データの統合（登録簿の行へ cert_of を書く移行）。

@@ -64,7 +64,8 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
     if route is None:   # 経路の指定が無ければ、書き出し済みの自動経路(経路帳が選んだもの)を既定で使う
         route = default_route(rules, entry, deck, route_factory)
         if route:
-            kw.setdefault("route_opts", {"mult": 5.0, "partial": True, "route_want": True})
+            from ..search.api import route_goal as RG
+            kw.setdefault("route_opts", RG.route_opts())
     rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)  # route_factory は measure_deck でだけ使う
     return {"label": label or entry, "entry": entry, "route": route, "opp_level": opp_level, "max_turn": max_turn, "budget": budget,
             **summarize_rows(rows),
