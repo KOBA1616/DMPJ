@@ -31,3 +31,9 @@ def test_execute_accepts_start_engine():
 def test_roles_treat_filler_tokens_as_cards():
     from dmsim.search import roles as R
     assert R.pick(["hand:win:0"], ["hand:T001:0"], {"core"}, {"core", "win"}) == [0]   # 引いた札が filler に変わっても役割で当てはまる
+
+
+def test_execute_normalizes_bare_card_origin():
+    """登録簿の証明書には起点が札 ID だけのもの(ジャシン帝の閉路)がある。execute は攻撃の起点キーに直して使う。"""
+    import inspect
+    assert 'origin_key(cert["origin"])' in inspect.getsource(X.execute)

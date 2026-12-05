@@ -125,6 +125,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             fallback: bool = False, start=None) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.api import fair_game
+    cert = {**cert, "origin": origin_key(cert["origin"])}   # 札 ID だけの起点は攻撃の起点キーにする（登録簿の証明書はこの形がある）
     e, deck, opp = build_start(rules, ls, seed, opp_level)
     if start is not None:   # 通常開幕から M に着いた局面（reach_bound.replay_game など）をそのまま使う。入口から作り直さない
         e = start.clone()
