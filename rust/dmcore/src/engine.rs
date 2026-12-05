@@ -2201,6 +2201,13 @@ impl Engine {
                 }
             }
         }
+        if let Some(we) = w.get("was_evolution").and_then(|v| v.as_bool()) {
+            // 移動直前に進化クリーチャーだったか（第695弾。Python 版 _match_when と対）: was_under の有無で判定
+            let has = rec.get("was_under").map_or(false, |u| u.as_array().map_or(false, |a| !a.is_empty()));
+            if has != we {
+                return false;
+            }
+        }
         true
     }
 

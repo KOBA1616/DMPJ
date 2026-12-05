@@ -56516,3 +56516,72 @@ cards:
     official: pilot694
     review: synthetic
     notes: '第694弾のマナ踏み台（火）。'
+- id: T1660
+  name: ジャババ・ハット型
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 7000
+  mana: 1
+  races: [マフィ・ギャング]
+  neo: true
+  evolve_from:
+    civs: [darkness]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+      duration: during_attack
+      effect:
+      - op: destroy
+        select:
+          ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject: self
+      was_evolution: true
+    effect:
+    - op: move
+      select:
+        ref: self_moved
+      to: bz
+      reason: put
+  text: "NEO進化：自分の闇のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）W・ブレイカーこのクリーチャーが攻撃する時、攻撃の後、このクリーチャーを破壊する。このクリーチャーが墓地に置かれた時、それが墓地に置かれる直前に進化クリーチャーだったら、このカードをバトルゾーンに戻す。"
+  source:
+    official: pilot695
+    review: synthetic
+    notes: '第695弾の対象型（dmrp03-006 ジャババ・ハット）。新語彙 when.was_evolution（移動直前に進化クリーチャーだったか。was_under の有無で判定）。攻撃誘発は partial の形（attack → delayed attack_end destroy）。'
+- id: T1661
+  name: 闇の進化元踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [マフィ・ギャング]
+  text: ''
+  source:
+    official: pilot695
+    review: synthetic
+    notes: '第695弾の進化元踏み台（闇）。'
+- id: T1662
+  name: 闇マナ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot695
+    review: synthetic
+    notes: '第695弾のマナ踏み台（闇）。'

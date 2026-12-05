@@ -4602,6 +4602,9 @@
     "attacking": {
      "type": "boolean"
     },
+    "was_evolution": {
+     "type": "boolean"
+    },
     "vivid": {},
     "emblem": {
      "type": "boolean"

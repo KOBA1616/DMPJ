@@ -14356,3 +14356,24 @@ T1655 バーチカル・ワイバーン型（踏み台 T1656 最小パワー・T
 ### 再変換ラウンド728（第694弾）: dm23rp2x-021 バーチカル・ワイバーン 1件＋stale 1件 — 結果（新規登録1件、alias畳み込み1件、stale除去1件、新語彙なし）
 
 新規登録1件: dm23rp2x-021 バーチカル・ワイバーン（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm23rp2-021（同名・同文明・同コスト・同パワー、未登録）。提出形は tests/test_vocab_pilot694_cards.py の FORM_001（T1655 と同一の形・同一の能力。partial の stp 誘発は merge_split で先頭に置かれ重複は除去される）。回答は ~/workspace/DMPJ-work/answers/round728.yaml に保存。reopen〔select_min_power〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source を含む全フィールドで照合済み（text は行 text と完全一致。能力2件、重複なし）。stale クリーンアップ1件: graveyard_entered_attack_player（dm26ex1-018 邪魂龍 ジャビビルブラッド）は real_zone.yaml に既登録だった（PR #545、コミット 37e3a777。rules.cards に含まれ動作可能）。reopen で行を除去。差し戻し0件。照合: converted **10,753 → 10,754**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,543 → 1,541**（reopen で除去された行は対象1件＋stale 1件）。**select_min_power は完全解消**。センサス（rejects 1,541件）: pure 1,395件 / multi 128件 / 空 gaps 18件。テスト: 第694弾本体 4 passed（parse 1＋スキーマ1＋invalid 2＋実挙動1）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット695 / ラウンド729 / プロト T1660。次の PR 閾値（converted 10,763件）まで残り9件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第695弾: dmrp03-006 ジャババ・ハット（pure 1件）— 新語彙 when.was_evolution
+
+対象: dmrp03-006（闇 / コスト5 / パワー7000、NEOクリーチャー、マフィ・ギャング。by_product rp03.jsonl）。同名別刷りなし。
+
+形: 新語彙 `was_evolution: bool`（when キー）。移動レコードの was_under（移動直前に下にあったカード）の有無で「移動直前に進化クリーチャーだったか」を判定する。エンジン変更: events.py _match_when＋defs.py when() の bool 検証＋schema.py＋card.schema.json 再生成（was_evolution の3行のみ）＋Rust engine.rs when_match（was_under の有無で照合。Rust 側の move レコードにも was_under が載る）。cargo check 通過。maturin build --release --offline で再ビルドし wheel を .pylibs へ再インストール済み。Rust スタンプは再記録しない（第654弾と同一の扱い）。
+
+能力: 攻撃誘発は partial の形（attack → delayed_trigger attack_end・duration during_attack → destroy self）。新誘発は move to: graveyard, subject: self, was_evolution: true → move {ref: self_moved} to: bz, reason: put（墓地から場へ戻す。self_moved は離れた後の姿）。
+
+T1660 ジャババ・ハット型（踏み台 T1661 闇の進化元・T1662 闇マナ）。実挙動: (1) NEO進化（play:T1660:neo）で出して攻撃すると attack_end に自壊し、進化クリーチャーだったため墓地から場へ戻る（下の T1661 は墓地に残る）。(2) 通常召喚（play:T1660）で出して攻撃すると自壊するが、進化クリーチャーではなかったため墓地に残る（ターン2の攻撃で自壊）。
+
+テスト: tests/test_vocab_pilot695.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。
+
+教訓（第695弾で追加）:
+- setup の第2引数は相手側のゾーン。自分の bz に置く踏み台は第1引数に書くこと（T1661 を相手側に置いて play:neo が出ずにハマった）。
+- NEO進化の選択肢は play:<id>:neo、通常召喚は play:<id>。進化元が1体だけだと choose_evo_source 決定は出ない。
+- 進化クリーチャーは進化で出たターンに攻撃できる（_stack が召喚酔いを消す）。通常召喚ではターン1に攻撃できない。
+
+### 再変換ラウンド729（第695弾）: dmrp03-006 ジャババ・ハット 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 when.was_evolution）
+
+新規登録1件: dmrp03-006 ジャババ・ハット（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot695_cards.py の FORM_001（T1660 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round729.yaml に保存。reopen〔was_evolution_before_move_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,754 → 10,755**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,541 → 1,540**（reopen で除去された行は対象1件のみ）。**was_evolution_before_move_condition は完全解消**。センサス（rejects 1,540件）: pure 1,394件 / multi 128件 / 空 gaps 18件。テスト: 第695弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_vocab_pilot658＋test_vocab_pilot688＋test_data_audit 20 passed・test_rust_schema_sync＋test_file_schemas 3 passed（別 invocation）。エンジン変更: 新 when キー was_evolution（events＋defs＋schema＋card.schema.json 再生成＋Rust engine.rs when_match。cargo check 通過、maturin 再ビルド＋再インストール済み。スタンプは再記録せず）。次の番号: パイロット696 / ラウンド730 / プロト T1663。次の PR 閾値（converted 10,763件）まで残り8件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

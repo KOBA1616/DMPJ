@@ -1133,6 +1133,8 @@ class EventMixin:
             return False
         if "attacking" in when and bool(rec.get("attacking")) != when["attacking"]:   # 勝者が攻撃側か（battle_win レコードのみが持つ。「攻撃してバトルに勝った時」用。第626弾）
             return False
+        if "was_evolution" in when and bool(rec.get("was_under")) != when["was_evolution"]:   # 移動直前に進化クリーチャーだったか（第695弾）: was_under（下にあったカード）の有無で判定
+            return False
         if "turn_draw" in when and bool(rec.get("turn_draw")) != when["turn_draw"]:   # ターンのはじめのドローそのものか（draw レコードのみが持つ。第219弾）
             return False
         if "face_up" in when and bool(rec.get("face_up")) != when["face_up"]:   # 表向きで置かれたか（ギャラクシールド）
