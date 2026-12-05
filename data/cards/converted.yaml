@@ -495070,3 +495070,43 @@ cards:
     aliases:
     - dmex12-006
     - promoy15-066
+- id: dmx16-059
+  name: アクア・ジェスタールーペ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  mana: 1
+  races:
+  - リキッド・ピープル
+  text: 連鎖（このクリーチャーをバトルゾーンに出した時、自分の山札の上から１枚目を見る。そのカードが、このクリーチャーよりコストが小さいクリーチャーであれば、バトルゾーンに出してもよい）自分のターン中、このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、それがそのターンに出した２体目のクリーチャーであれば、カードを１枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+      ord:
+        kind: enter
+        eq: 2
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmx16-059
+    review: pending
+    aliases:
+    - dm36-049
+    - dmx12a-016
+  keywords:
+  - rensa

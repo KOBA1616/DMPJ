@@ -55450,3 +55450,95 @@ cards:
     official: pilot676
     review: synthetic
     notes: '語彙パイロット第676弾の判別役。T1610（9000）のバトル中+4000（13000）が無いと勝てない守備役。'
+- id: T1614
+  name: アクア・ジェスタールーペ型
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 2000
+  mana: 1
+  races: [リキッド・ピープル]
+  text: "連鎖（このクリーチャーをバトルゾーンに出した時、自分の山札の上から１枚目を見る。そのカードが、このクリーチャーよりコストが小さいクリーチャーであれば、バトルゾーンに出してもよい）自分のターン中、このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、それがそのターンに出した２体目のクリーチャーであれば、カードを１枚引いてもよい。"
+  keywords: [rensa]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+      ord:
+        kind: enter
+        eq: 2
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の対象型（dmx16-059 アクア・ジェスタールーペ）。連鎖はキーワード rensa の展開（バンドB U2）が提供するため提出形には書かない。2体目の条項は when ord {kind: enter, eq: 2}＋if {is_turn: you}＋may draw。reveal_until limit: 1 形も動作確認済みだが、キーワードと重複するため登録形には使わない。'
+- id: T1615
+  name: テスト水クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: （テスト用）
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の判別役。マナ役＋2体目の出場役。'
+- id: T1616
+  name: テスト水呪文
+  types: [spell]
+  civs: [water]
+  cost: 1
+  text: （テスト用）
+  spell:
+  - op: draw
+    count: 1
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の判別役。クリーチャーでない山札の上（連鎖の不発対照）。'
+- id: T1617
+  name: 連鎖コスト2型
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: （テスト用。T1614 と同じ連鎖＋2体目条項でコスト2）
+  keywords: [rensa]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+      ord:
+        kind: enter
+        eq: 2
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の判別役。T1614 と同じ能力でコスト2。山札の上 T001（コスト2）は「より小さい」ではないため連鎖が不発になる対照。連鎖はキーワード rensa の展開が提供する。'

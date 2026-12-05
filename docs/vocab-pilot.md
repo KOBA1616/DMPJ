@@ -14011,3 +14011,22 @@ T1609 夜に吹くシト型、踏み台は T004（光・コスト3＝光マナ�
 - choose イベントは相手が choose_cards で自分の bz クリーチャーを選んだ時に収集される（selectors.py の _choose_cards）。判別役には破壊しない選択呪文（T1611: 選んでタップ）を使うと、選ばれたクリーチャーが場に残り誘発が素直に解決する。
 - extra_turn の player 既定は "you"（誘発の env では誘発元の controller）。相手ターン中に自分の誘発で追加ターンを得る形もそのまま動く。
 - alias 畳み込みの検証: partial の source.aliases に既に記載があっても、by_product の全文で同名・同能力であることを自分で確認してから畳み込む（dmex12-006 は注釈付き全文、promoy15-066 は誤字・改行なしでも能力は同一）。
+
+### 再変換ラウンド711（第677弾）: chain 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙なし）
+
+新規登録1件: dmx16-059 アクア・ジェスタールーペ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm36-049・dmx12a-016（いずれも未登録、同名・同能力。dm36-049 は by_product text の括弧が半角・句読点が異なるが能力は同一。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot677_cards.py の FORM_059。回答は ~/workspace/DMPJ-work/answers/round711.yaml に保存。reopen〔chain〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。**提出直後に登録形の重複を検出して修正**: 提出形には連鎖の誘発（reveal_until 形）を書いたが、submit 時の live split が keywords: [rensa] を付与し、rensa のキーワード展開（バンドB U2、may → play_free）が同じ連鎖誘発をもう1件足すため、登録形は連鎖誘発が2件の重複になっていた（CIP で2枚出る誤挙動）。登録済みの7枚の rensa カードはすべて能力欄に連鎖誘発を書かずキーワードだけにしているのが確立形。修正として converted.yaml の当該エントリから reveal_until 形の連鎖誘発を除去し、keywords: [rensa]＋2体目条項の誘発だけを残した（第540弾の stale 修正と同型の直接修正。cardstore.write による書き戻しで他エントリの差分は出ていないことを git diff で確認）。登録形 == 提出形は、連鎖誘発の除去を除けば一致（text は行 text と完全一致、aliases 2件あり）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,735 → 10,736**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,561 → 1,560**（除去された行は対象1件のみ）。**chain は完全解消**。センサス（rejects 1,560件）: pure 1,414件 / multi 128件 / 空 gaps 18件。テスト: 第677弾本体 8 passed（parse 1＋スキーマ1＋invalid 1＋実挙動5）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット678 / ラウンド712 / プロト T1618。次の PR 閾値（converted 10,763件）まで残り27件。
+
+教訓（本弾で追加）:
+- キーワードに能力展開があるカードは、提出形にその能力を書いてはいけない。submit は live split で keywords を付与するため、提出形の同能力と展開が重複する。連鎖は keywords: [rensa] だけにし、誘発は書かない（rensa 持ち7枚の登録先例と一致）。提出前に keywords.yaml に該当キーワードの展開が無いか確認すること。
+- reveal_until limit: 1＋cost_le {cost_of: event.subject}-1＋if exists → may [move → bz reason: put] 形は単体で動作確認済み（第632弾の運命の境界線と同型の代替形）。ただし連鎖にはキーワードがあるため登録形には使わない。
+- 2体目条項は when ord {kind: enter, eq: 2}＋if {is_turn: you}＋may draw が確立形。ord は出場通し番号のため1体目の誘発が後から2体目と数えられる二重発火は起きない。
+- 同名の ord 誘発カードが2枚場にあると、2体目の出場で両方の誘発が発火して2枚引く（正しい挙動。テストの期待値を誤って2枚と書いたのを、トレースで確認して修正）。
+- 同時誘発が複数あると kind order_pending の決定が出る（pending:normal:<defn>:<ab>）。ドライバは既定回答（min 枚）で処理できる。
+
+### 精査記録（ラウンド712選定時・2026-12-05）: 見送り5家族
+
+- activate_when_can_attack（dmc60-011）: 「アンタップされているナイト、サムライ、シノビを攻撃できる」「攻撃できる時、他のクリーチャーを破壊してもよい。そうした場合、このターン、アンタップされている進化ではないクリーチャーを攻撃できる」「相手プレイヤーを攻撃できない」。攻撃対象の変更（アンタップ生物への攻撃許可・進化でない条件）＋攻撃できる時の起動能力＋プレイヤー攻撃禁止の複合で、攻撃対象語彙の拡張が要る。見送り。なお rejects 行に name が無い（text のみ）。
+- battle_power_external_count（dmex08-208 デュエプリンス ノエル）: 「バトル中、コロコロチャンネルのチャンネル登録者数をそのパワーに追加する」。実世界の外部値（チャンネル登録者数・QRコード）に依存し、ゲーム内で決定できない。変換対象外に近い。見送り。
+- break_count_double（dmx14-004 紫電城 バルザーク）: 城の残り条項は partial 構築済み（castle_link＋break 置換）。不足は「自分のクリーチャーがブレイクするシールドの数を２倍にする」だけで、breaks には {amount, count, base}／breaks_add しかなく倍率形が無い。倍率語彙の新設が要るため見送り。
+- cast_from_shield（dm24ex2-cho023 ラッキー・ダーツ）: 「自分のシールドを１つ相手に選ばせ、見る。その中から、呪文を好きな数、コストを支払わずに唱えてもよい」。相手に自分のシールドを選ばせる選択＋シールドからの唱え（play_free の zone shield 対応）＋好きな数の反復が要る。見送り。
+- choose_civ_addition（dm25-042）: 「このクリーチャーで攻撃するかわりに、タップして次の能力を使ってもよい。バトルゾーンにある自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーに、好きな文明をひとつ追加する」。攻撃するかわりのタップ起動＋文明追加の mod が要る。見送り。なお rejects 行に name が無い（text のみ）。
