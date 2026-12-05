@@ -53,6 +53,7 @@ def main(argv=None):
     ap.add_argument("entry")
     ap.add_argument("--deck")
     ap.add_argument("--games", type=int, default=40)
+    ap.add_argument("--start", type=int, default=1)
     ap.add_argument("--by", type=int, default=4, help="揃ったターンの上限（これ以内に揃った局を分類）")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
@@ -64,7 +65,7 @@ def main(argv=None):
     deck = load_deck(a.deck) if a.deck else None
     names = sorted({p.match["name"] for p in ls.minimal if "name" in p.match} | {"dm22ex1-007"})
     rows, reasons = [], Counter()
-    for seed in range(1, a.games + 1):
+    for seed in range(a.start, a.start + a.games):
         snaps = []
 
         def tr(e, t):
