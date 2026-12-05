@@ -496312,3 +496312,87 @@ cards:
   source:
     official: dmrp22-029
     review: pending
+- id: dmc56-014
+  name: 超竜騎神ボルガウルジャック
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  mana: 1
+  races:
+  - アーマード・ドラゴン
+  - ティラノ・ドレイク
+  evolve_from:
+    races:
+    - ドラゴン
+    - ティラノ・ドレイク
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject:
+        filter:
+          races:
+          - ティラノ・ドレイク
+      top: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 4000
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            under_of:
+              ref: self
+            filter:
+              races:
+              - ドラゴン
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              power_le:
+                sum:
+                - power_of:
+                    ref: self
+                - -1
+              not_race_has:
+              - アーマード・ドラゴン
+              - ティラノ・ドレイク
+            count: 1
+  text: '進化-自分のドラゴンまたはティラノ・ドレイク１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、ティラノ・ドレイクの上に置いた場合、相手のパワー4000以下のクリーチャーを１体破壊する。
+
+    このクリーチャーが攻撃する時、このクリーチャーの下にあるカードをすべて見せてもよい。その中にドラゴンがあれば、アーマード・ドラゴンかティラノ・ドレイク以外の、このクリーチャーよりパワーが小さい相手のクリーチャーを１体破壊する。
+
+    W・ブレイカー'
+  source:
+    official: dmc56-014
+    review: pending
+    aliases:
+    - dm22-004
+    - dmc47-007
+    - dmc53-017

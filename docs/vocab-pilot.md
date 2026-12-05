@@ -14446,3 +14446,23 @@ T1677 大青守星 イマムーソー型（踏み台 T1678 タマシード・T16
 ### 再変換ラウンド732（第698弾）: dmrp22-029 大青守星 イマムーソー 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 battle_indestructible {when: blocking}）
 
 新規登録1件: dmrp22-029 大青守星 イマムーソー（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot698_cards.py の FORM_001（T1677 と同一の能力2件）。回答は ~/workspace/DMPJ-work/answers/round732.yaml に保存。reopen〔indestructible_while_blocking〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形の照合: submit 直後は partial の誤記録 static が先頭に残り能力3件になっていたため、no-op であることを確認して converted.yaml から直接除去し、登録形 == 提出形（能力2件）を確認済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,757 → 10,758**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,538 → 1,537**（reopen で除去された行は対象1件のみ）。**indestructible_while_blocking は完全解消**。センサス（rejects 1,537件）: pure 1,391件 / multi 128件 / 空 gaps 18件。テスト: 第698弾本体 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_engine＋test_engine_api＋test_engine_view＋test_battle_lose＋test_file_schemas＋test_rust_schema_sync は exit 0（別 invocation）。次の番号: パイロット699 / ラウンド733 / プロト T1681。次の PR 閾値（converted 10,763件）まで残り5件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+## 第699弾: dmc56-014 超竜騎神ボルガウルジャック（pure 1件）— 新語彙なし
+
+対象: dmc56-014（火 / コスト7 / パワー8000、アーマード・ドラゴン/ティラノ・ドレイク。by_product c56.jsonl）。同名別刷り dm22-004 / dmc47-007 / dmc53-017（同名・同文明・同コスト・同パワー・同種族・同文を by_product で確認済み）。
+
+形: 新語彙なし（第658弾の when.top 形＋既存の式フィルタ）。
+- 第2文「出した時、ティラノ・ドレイクの上に置いた場合、相手のパワー4000以下のクリーチャーを１体破壊する」: when {event: evolve_base, subject: {filter: {races: [ティラノ・ドレイク]}}, top: self}（第658弾と同一形。subject だけではスタック深部のティラノ・ドレイクにも発火するため top による判定が必須）＋ destroy {power_le: 4000}。
+- 第3文「攻撃する時、下のカードをすべて見せてもよい。その中にドラゴンがあれば、アーマード・ドラゴンかティラノ・ドレイク以外の、このクリーチャーよりパワーが小さい相手のクリーチャーを１体破壊する」: attack 誘発＋may＋if {exists: {under_of: {ref: self}, filter: {races: [ドラゴン]}}}（第658弾と同一形。races は積集合判定）＋ destroy {power_le: {sum: [{power_of: {ref: self}}, -1]}, not_race_has: [アーマード・ドラゴン, ティラノ・ドレイク]}（式フィルタは第640弾形、not_race_has のリスト値は selectors.py が対応済みでスキーマも無制約）。
+
+T1681 超竜騎神ボルガウルジャック型（踏み台 T615 ティラノ・ドレイク・T532 純粋なドラゴン・T1587 中間進化層・T277 アーマード・ドラゴン）。実挙動: (1) T615 の上に置くと CIP で相手の T001（パワー2000）を破壊し、T619 は残る。(2) T532（ドラゴン）の上に置くと CIP は不発。(3) T532→T1587→T1681 の中間層ありで攻撃すると、T619（パワー1000＜8000）を破壊し、相手シールドは 5-2=3。(4) T615 直下で攻撃するとドラゴンが下に無いため破壊しない。(5) 中間層ありで攻撃しても、アーマード・ドラゴン T277（パワー1000）は破壊されない。
+
+テスト: tests/test_vocab_pilot699.py 8 passed（parse 1＋スキーマ1＋invalid 2＋実挙動5：CIP 発火／CIP 不発／攻撃時破壊／攻撃時不発／種族除外）。
+
+教訓（第699弾で追加）:
+- 進化クリーチャーのテストで中間層を使う時は、マナを両文明の混合にすること（T1587 は闇コスト2、T1681 は火コスト7。単一文明のマナ9枚では中間層の支払いができず進化が失敗し、T1681 が直接 T532 の上に重なって under の照合が崩れる）。
+- 進化元の選択は候補1枚のため決定が出ず自動適用される（ask の mn==mx==len(options) 短絡）。CIP の破壊対象のように候補が複数ある選択だけが choose_cards で出るため、select_queue にはその対象だけを入れること。
+- evolve_from の races は完全一致の積集合判定。「ドラゴンまたはティラノ・ドレイク」の進化元にドラゴン・ゾンビは当たらない（「ドラゴン・ゾンビ」≠「ドラゴン」）。CIP 不発の対照には純粋なドラゴン T532 を使うこと。
+
+### 再変換ラウンド733（第699弾）: dmc56-014 超竜騎神ボルガウルジャック 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dmc56-014 超竜騎神ボルガウルジャック（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み3件: dm22-004 / dmc47-007 / dmc53-017（同名・同文明・同コスト・同パワー・同種族・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot699_cards.py の FORM_001（T1681 と同一の能力2件。text は登録形に合わせて「進化-」のハイフンに修正）。回答は ~/workspace/DMPJ-work/answers/round733.yaml に保存。reopen〔evolution_base_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は submit が公式生 text へ正規化した「進化-」で一致。能力2件、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,758 → 10,759**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,537 → 1,536**（reopen で除去された行は対象1件のみ）。**evolution_base_condition は完全解消**。センサス（rejects 1,536件）: pure 1,390件 / multi 128件 / 空 gaps 18件。テスト: 第699弾本体 8 passed（parse 1＋スキーマ1＋invalid 2＋実挙動5）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット700 / ラウンド734 / プロト T1682。次の PR 閾値（converted 10,763件）まで残り4件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
