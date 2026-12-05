@@ -57482,3 +57482,29 @@ cards:
     official: pilot709
     review: synthetic
     notes: '第709弾の検証用プロト（dm25-039型）。'
+- id: T1692
+  name: 不屈の使徒チーキ・クーレ型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 1000
+  races:
+  - イニシエート
+  mana: 1
+  text: "ブロッカー\nこのクリーチャーが攻撃をブロックしたとき、バトルは行われない。ただし、両クリーチャーはタップしたままである。\nこのクリーチャーは攻撃することができない。"
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      subject: self
+    effect:
+    - op: cancel_attack
+  source:
+    official: pilot710
+    review: synthetic
+    notes: '第710弾の検証用プロト（dm06-072型）。'

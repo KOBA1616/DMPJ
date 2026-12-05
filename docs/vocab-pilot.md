@@ -14657,3 +14657,23 @@ T1691 ブレード・サークル型。実挙動: (1) 光以外の T005 が最�
 ### 再変換ラウンド743（第709弾）: dm25-039 ブレード・サークル 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm25-039 ブレード・サークル（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot709_cards.py の FORM_001（T1691 と同一の spell 1 op。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round743.yaml に保存。reopen〔first_attacker_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。spell 1 op、重複なし。destroy は読み込み時に move へ展開されるため、cards 側の parse 照合は展開後の move 形で取った）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,768 → 10,769**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,527 → 1,526**（reopen で除去された行は対象1件のみ）。**first_attacker_destroy は完全解消**。センサス（rejects 1,526件）: pure 1,380件 / multi 128件 / 空 gaps 18件。テスト: 第709弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット710 / ラウンド744 / プロト T1692。次の PR 閾値（converted 10,813件）まで残り44件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第710弾: battle_does_not_occur_when_blocking（このクリーチャーが攻撃をブロックしたとき、バトルは行われない、pure 1件）
+
+対象: dm06-072 不屈の使徒チーキ・クーレ（光 / コスト5、パワー1000）。同名別刷りなし（by_product 06.jsonl で確認済み）。partial には keywords [blocker, cannot_attack] のみで abilities は無い。
+
+形: 新語彙なし（第280弾の確立形。dm06-032 ピーカプ・リザードの攻撃側版の登録先例そのもの）。
+- trigger {when: {event: block, subject: self}, effect: [{op: cancel_attack}]}。block レコードの subject はブロッカーの ref（combat.py の block 宣言で t["target"]＝選ばれたブロッカーが subject になる。attacker は攻撃クリーチャー）。攻撃側版は when {event: block, attacker: self}（dm06-032 / dm06-101）。
+- ブロック宣言がブロッカーをタップし（to_tap）、攻撃者は攻撃宣言でタップ済みのため、「両クリーチャーはタップしたまま」は追加の能力なしで満たされる。cancel_attack は第682弾の battle_run の cancelled 判定でバトル自体を止める。
+
+T1692 不屈の使徒チーキ・クーレ型。実挙動: (1) T005 のプレイヤー攻撃を T1692 がブロックするとバトルは行われず、両クリーチャーがタップしたまま場に残り、シールドは5枚のまま。(2) ブロックしないと T005 が W・ブレイカーでシールドを2枚ブレイクする（シールド5→3）。(3) T004 がブロックすると subject: self の誘発は発火せず、3000 同士の相打ちで両方墓地へ行く。
+
+テスト: tests/test_vocab_pilot710.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3：ブロックでバトル不発生／ブロックなしでブレイク／別クリーチャーのブロックではバトル発生）。
+
+教訓（第710弾で追加）:
+- ブロック回答の直後の最初の決定が自分のターン2の charge だと、ターン開始アンタップで自分のクリーチャーのタップ状態が消えてしまう。タップ状態の観測には攻撃者を2体置き、ブロック回答の直後に2体目の攻撃決定がターン2のまま来るようにすること。
+- bz は共有ゾーンのため、プレイヤー別の列挙は e.bz_tops(p) で取ること（e.zlist("bz", p) は両プレイヤー共通のリストを返す。第694弾までの教訓と同一）。
+
+### 再変換ラウンド744（第710弾）: dm06-072 不屈の使徒チーキ・クーレ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dm06-072 不屈の使徒チーキ・クーレ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot710_cards.py の FORM_001（T1692 と同一の trigger 1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round744.yaml に保存。reopen〔battle_does_not_occur_when_blocking〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。blocker / cannot_attack のキーワード展開 static 2件は読み込み時の付与で、登録形の abilities は1件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,769 → 10,770**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,526 → 1,525**（reopen で除去された行は対象1件のみ）。**battle_does_not_occur_when_blocking は完全解消**。センサス（rejects 1,525件）: pure 1,379件 / multi 128件 / 空 gaps 18件。テスト: 第710弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット711 / ラウンド745 / プロト T1693。次の PR 閾値（converted 10,813件）まで残り43件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

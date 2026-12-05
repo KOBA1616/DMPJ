@@ -496876,3 +496876,32 @@ cards:
   source:
     official: dm25-039
     review: pending
+- id: dm06-072
+  name: 不屈の使徒チーキ・クーレ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 1000
+  races:
+  - イニシエート
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーが攻撃をブロックしたとき、バトルは行われない。ただし、両クリーチャーはタップしたままである。
+
+    このクリーチャーは攻撃することができない。'
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      subject: self
+    effect:
+    - op: cancel_attack
+  source:
+    official: dm06-072
+    review: pending
