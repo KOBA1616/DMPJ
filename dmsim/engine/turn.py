@@ -962,16 +962,21 @@ class TurnMixin:
         # _mb_defns / _mac_defns はルールだけに依存する集合で、_mana_choices が
         # 「用意済み」前提で参照する。キャッシュヒットで早期 return すると
         # このインスタンス（複製等）に用意されないままになるため、先に用意する。
-        mb_defns = getattr(self, "_mb_defns", None)
-        if mb_defns is None:
-            mb_defns = self._mb_defns = {dn for dn, cd in self.rules.cards.items()
-                                         if any(ab.get("mana_boost") for f in (cd.faces or [cd])
-                                                for ab in f.abilities if ab.get("kind") == "static")}
-        mac_defns = getattr(self, "_mac_defns", None)
-        if mac_defns is None:
-            mac_defns = self._mac_defns = {dn for dn, cd in self.rules.cards.items()
-                                           if any(ab.get("mana_all_civs") for f in (cd.faces or [cd])
-                                                  for ab in f.abilities if ab.get("kind") == "static")}
+        rc = self.rules.__dict__.get("_defn_sets")
+        if rc is None:   # ルールだけに依存するので rules 側に1回だけ作る（複製のたびの全カード走査が律速だった）
+            rc = {
+                "mb": {dn for dn, cd in self.rules.cards.items()
+                       if any(ab.get("mana_boost") for f in (cd.faces or [cd])
+                              for ab in f.abilities if ab.get("kind") == "static")},
+                "mac": {dn for dn, cd in self.rules.cards.items()
+                        if any(ab.get("mana_all_civs") for f in (cd.faces or [cd])
+                               for ab in f.abilities if ab.get("kind") == "static")}}
+            try:
+                self.rules._defn_sets = rc
+            except AttributeError:
+                pass
+        mb_defns = self._mb_defns = rc["mb"]
+        mac_defns = self._mac_defns = rc["mac"]
         key = ("mb_src", self._gtoken, p, self._board_sig())
         hit = self._xcache.get(key)
         if hit is not None and not self.check:
