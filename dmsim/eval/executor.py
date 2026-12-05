@@ -267,6 +267,7 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
     n = len(rows) or 1
     return {"entry": name, "ref_seeds": ref, "scripts": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
             "rate": round(sum(r["procedural"] for r in rows) / n, 4),
-            "rate_exact": round(sum(r["procedural"] and not r.get("approx") for r in rows) / n, 4),   # 札の選び直し（approx）なしで勝った割合 "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
+            "rate_exact": round(sum(r["procedural"] and not r.get("approx") for r in rows) / n, 4),   # 札の選び直し（approx）なしで勝った割合
+            "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
             "win_turns": dict(sorted(Counter(r["win_turn"] for r in rows if r["win"]).items())),
             "causes": dict(Counter(r["cause"] for r in rows if r["cause"])), "rows": rows}
