@@ -56585,3 +56585,139 @@ cards:
     official: pilot695
     review: synthetic
     notes: '第695弾のマナ踏み台（闇）。'
+- id: T1663
+  name: 禁断のモモキングダム型
+  types: [creature, evolution]
+  civs: [darkness, fire]
+  cost: 4
+  power: 9999
+  mana: 1
+  races: [ジョーカーズ, 禁断, レクスターズ]
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs: [darkness]
+    - civs: [fire]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          race_has: レクスターズ
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          count: 1
+          from_top: 1
+        onto:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      deny: [attack_player, attack_creature, be_chosen]
+    if:
+      not:
+        cmp:
+        - count:
+            under_of: self
+        - '>='
+        - 3
+  - kind: trigger
+    when:
+      event: evolve_base
+      top: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - ==
+      - 3
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          cost_le: 9
+        count: 1
+  text: "スター進化：レクスターズ、闇のクリーチャー、または火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）\n自分の他のレクスターズが出た時、自分の山札の上から１枚目を表向きにしてこのクリーチャーの下に置いてもよい。\nこのクリーチャーは、カードが４枚以上含まれていなければ、攻撃できず、相手に選ばれない。\nこのクリーチャーに含まれるカードが４枚になった時、相手のコスト９以下のクリーチャーを１体破壊する。\nW・ブレイカー"
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾の対象型（dm22ex1-cho17 禁断のモモキングダム）。新語彙なし。第3能力は evolve_base＋top: self＋if count under_of self == 3（下が3枚＝合計4枚になった時）。'
+- id: T1664
+  name: レクスターズ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 2000
+  mana: 1
+  races: [レクスターズ]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾のレクスターズ踏み台（進化元＋出た時の誘発役）。'
+- id: T1665
+  name: 破壊対象踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 9
+  power: 9000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾の破壊対象踏み台（コスト9）。'
+- id: T1666
+  name: 非対象踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 10
+  power: 10000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾の非対象踏み台（コスト10・破壊されない）。'
+- id: T1667
+  name: 闇マナ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾のマナ踏み台（闇）。'
+- id: T1668
+  name: 火マナ踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾のマナ踏み台（火）。'

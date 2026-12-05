@@ -496081,3 +496081,97 @@ cards:
   source:
     official: dmrp03-006
     review: pending
+- id: dm22ex1-cho17
+  name: 禁断のモモキングダム
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  - fire
+  cost: 4
+  power: 9999
+  mana: 1
+  races:
+  - ジョーカーズ
+  - 禁断
+  - レクスターズ
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - darkness
+    - civs:
+      - fire
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          race_has: レクスターズ
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          count: 1
+          from_top: 1
+        onto:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - be_chosen
+    if:
+      not:
+        cmp:
+        - count:
+            under_of: self
+        - '>='
+        - 3
+  - kind: trigger
+    when:
+      event: evolve_base
+      top: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - ==
+      - 3
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le: 9
+        count: 1
+  text: 'スター進化：レクスターズ、闇のクリーチャー、または火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    自分の他のレクスターズが出た時、自分の山札の上から１枚目を表向きにしてこのクリーチャーの下に置いてもよい。
+
+    このクリーチャーは、カードが４枚以上含まれていなければ、攻撃できず、相手に選ばれない。
+
+    このクリーチャーに含まれるカードが４枚になった時、相手のコスト９以下のクリーチャーを１体破壊する。
+
+    W・ブレイカー'
+  source:
+    official: dm22ex1-cho17
+    review: pending
+    aliases:
+    - promoy20-cp08

@@ -14377,3 +14377,26 @@ T1660 ジャババ・ハット型（踏み台 T1661 闇の進化元・T1662 闇�
 ### 再変換ラウンド729（第695弾）: dmrp03-006 ジャババ・ハット 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 when.was_evolution）
 
 新規登録1件: dmrp03-006 ジャババ・ハット（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot695_cards.py の FORM_001（T1660 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round729.yaml に保存。reopen〔was_evolution_before_move_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,754 → 10,755**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,541 → 1,540**（reopen で除去された行は対象1件のみ）。**was_evolution_before_move_condition は完全解消**。センサス（rejects 1,540件）: pure 1,394件 / multi 128件 / 空 gaps 18件。テスト: 第695弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_vocab_pilot658＋test_vocab_pilot688＋test_data_audit 20 passed・test_rust_schema_sync＋test_file_schemas 3 passed（別 invocation）。エンジン変更: 新 when キー was_evolution（events＋defs＋schema＋card.schema.json 再生成＋Rust engine.rs when_match。cargo check 通過、maturin 再ビルド＋再インストール済み。スタンプは再記録せず）。次の番号: パイロット696 / ラウンド730 / プロト T1663。次の PR 閾値（converted 10,763件）まで残り8件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第696弾: dm22ex1-cho17 禁断のモモキングダム（pure 1件）— 新語彙なし
+
+対象: dm22ex1-cho17（闇/火 / コスト4 / パワー9999、スター進化、ジョーカーズ/禁断/レクスターズ。by_product 22ex1.jsonl）。alias promoy20-cp08（同名・同文明・同コスト・同パワー・同種族・同文を by_product promoy20.jsonl で確認）。
+
+形: 新語彙なし。既存の evolve_base＋when.top: self＋under_of＋cost_le の組み合わせ。
+第3能力: `when {event: evolve_base, top: self}` ＋ `if {cmp: [{count: {under_of: self}}, ==, 3]}` ＋ destroy {select: {zone: bz, owner: opp, filter: {types: [creature], cost_le: 9}, count: 1}}。
+「含まれるカードが４枚になった時」＝自分＋下3枚＝under_of の数が3になった時。put_under は h_put_under が下へ追加した直後に evolve_base イベントを立て（進化クリーチャーの時だけ）、trigger の if は _collect_triggers の収集時に評価されるため、3枚目の put_under 直後に count==3 が成立する。スター進化で出した時点では下は進化元1枚だけ（count 1）なので誤発火しない。
+第1・第2能力は partial の形をそのまま載せる（put_under の may＋第2能力の deny [attack_player, attack_creature, be_chosen]＋if not count>=3）。
+
+T1663 禁断のモモキングダム型（踏み台 T1664 レクスターズ・T1665 破壊対象コスト9・T1666 非対象コスト10・T1667 闇マナ・T1668 火マナ）。実挙動: (1) スター進化で出してレクスターズを2体出すと、2回目の put_under で下が3枚になり破壊誘発が発火し、相手のコスト9クリーチャー（T1665）が破壊される。選択肢にコスト10の T1666 は出ない。(2) レクスターズを1体だけ出すと下は2枚で誘発は起きず、T1665・T1666 ともに場に残る。
+
+テスト: tests/test_vocab_pilot696.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。
+
+教訓（第696弾で追加）:
+- pay_mana の選択肢は組み合わせ（mana:defn,... 形）で各選択肢自体が有効な支払い。ドライバは先頭の組み合わせを選ぶだけで多色支払いも通る。
+- may は kind "yes_no" で来て options は [yes, no]（index 0 が yes）。
+- キーワード展開は static を先頭に追加するため、登録済み defn の abilities の添字は展開後の番号になる。parse 済み defn の能力照合は添字ではなく when/event で探すこと（cards 側の parse テストでハマった）。
+- full_rules() は Rules オブジェクト（dict ではない）。カードの有無は rules.cards で見ること（`"id" in rules` は TypeError）。
+
+### 再変換ラウンド730（第696弾）: dm22ex1-cho17 禁断のモモキングダム 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dm22ex1-cho17 禁断のモモキングダム（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: promoy20-cp08（同名・同文明・同コスト・同パワー・同種族・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot696_cards.py の FORM_001（T1663 と同一の能力3件）。回答は ~/workspace/DMPJ-work/answers/round730.yaml に保存。reopen〔under_count_reached_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力3件、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,755 → 10,756**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,540 → 1,539**（reopen で除去された行は対象1件のみ）。**under_count_reached_trigger は完全解消**。センサス（rejects 1,539件）: pure 1,393件 / multi 128件 / 空 gaps 18件。テスト: 第696弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット697 / ラウンド731 / プロト T1669。次の PR 閾値（converted 10,763件）まで残り7件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
