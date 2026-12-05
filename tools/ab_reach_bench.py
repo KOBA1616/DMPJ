@@ -9,8 +9,7 @@ from dmsim.base.workspace import load_rules
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn
-from dmsim.search.reachsearch import reach_target
-from dmsim.search.abreach import reach_target_ab
+from dmsim.search.api import reach_target, reach_target_ab
 
 
 def _one(a):

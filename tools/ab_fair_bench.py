@@ -8,7 +8,7 @@ from dmsim.base.workspace import load_rules
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn
-from dmsim.search.abreach import fair_reach
+from dmsim.search.api import fair_reach
 
 def _one(a):
     entry, deckp, sd, mt, fill, n_det, nodes, width, hz = a
