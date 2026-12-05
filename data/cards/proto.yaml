@@ -54710,3 +54710,50 @@ cards:
   source:
     official: pilot665
     review: synthetic
+- id: T1596
+  name: バッドラマー型
+  types: [creature]
+  civs: [fire]
+  cost: 8
+  power: 8000
+  races: [ビートジョッキー]
+  mana: 1
+  keywords: [speed_attacker, double_breaker]
+  text: "B・A・D ２（このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりにこのクリーチャーを破壊する）\nスピードアタッカー　W・ブレイカー\nこのクリーチャーがバトルに勝った時、カードを１枚引く。その後、「B・A・D」を持つビートジョッキーを１体、自分の手札から出してもよい。このターンの終わりに、そのビートジョッキーを破壊する。"
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types: [creature]
+            races: [ビートジョッキー]
+            pattern: bad
+          count: 1
+        as: played
+      - op: delayed_trigger
+        when:
+          event: turn_end
+        effect:
+        - op: destroy
+          select:
+            ref: played
+  source:
+    official: pilot666
+    review: synthetic

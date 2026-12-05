@@ -20,10 +20,15 @@ def _pattern_of(d, name: str) -> bool:
     mach_fighter: 「出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる」の
     誘発形（move→bz・subject: self で自分に attack_creature の other {tapped: false} を許可）。
     静的な同許可（「タップされていないクリーチャーを攻撃できる」）は誘発でないので当たらない。
-    joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。"""
+    joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。
+    bad: B・A・D（手札の常在型 opt_reduce で then: destroy。第666弾）。"""
     if name == "joe":
         return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
                    and ab["mod"]["opt_reduce"].get("then") == "deck_bottom_draw"
+                   for ab in d.abilities)
+    if name == "bad":
+        return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
+                   and ab["mod"]["opt_reduce"].get("then") == "destroy"
                    for ab in d.abilities)
     if name == "mach_fighter":
         for ab in d.abilities:

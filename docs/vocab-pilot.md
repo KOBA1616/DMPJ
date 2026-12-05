@@ -13826,3 +13826,17 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 - `mana` 欄の無いプロト（T001・T012 など）はマナ値0扱いで支払いに使えない。マナ役には `mana: 1` のある札（T1065・T342・T362 など）を選ぶこと。T012 をマナに置いた第663弾は唱える場面が無かったため気づかなかった。
 - 山札からの選択の決定は選択肢が隠れた札のため key は `deck` ばかりで defn を含まない。cid 経由で defn を見ること。
 - `cost_of` の値は検証で無条件に受理される（`{"cost_of": 12345}` でも DefError にならない）。invalid テストの題材には使えない。
+
+### 再変換ラウンド700（第666弾）: bad_filter 1件 — 結果（新規登録1件）
+
+新規登録1件: dm22ex1-031 "麗片禅"戦車 バッドラマー（alias なし。by_product に同名は dm22ex1-031 のみ。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot666_cards.py の FORM_031（T1596 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round700.yaml に保存し、reopen〔bad_filter〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力3件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,724 → 10,725**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,572 → 1,571**（除去された行は対象1件のみ）。**bad_filter は完全解消**。センサス（rejects 1,571件）: pure 1,425件 / multi 128件 / 空 gaps 18件。次の番号: パイロット667 / ラウンド701 / プロト T1597。次の PR 閾値（converted 10,763件）まで残り38件。
+
+#### bad_filter の形（第666弾。新語彙 pattern: bad）
+
+「B・A・D を持つ」は pattern フィルタの新値 `bad` で表す（opt_reduce の then: destroy を持つ定義。J・O・E の `joe`＝ then: deck_bottom_draw と同型の定義判定。第528弾の pattern フィルタの拡張）。変更は `dmsim/cards/defs.py` の PATTERN_FILTERS、`dmsim/engine/selectors.py` の `_pattern_of`、`rust/dmcore/src/engine.rs` の pattern 照合の3点（schema.py に pattern の列挙は無く変更不要）。出したカードは play_free の `as: played` で束縛し、delayed_trigger {event: turn_end} で破壊する（ニンジャの「出してターンの終わりに山札の下へ」と同型。dm23ex1-057 の先例）。Rust は cargo check 通過・maturin build --release --offline で wheel を再ビルドし `--target /home/hatch/workspace/.pylibs` へ pip install、dmcore available: True を確認。rust_stamp は parity が通っていない現状では再記録しない（第654弾・第696/697弾と同一の扱い）。
+
+#### 教訓
+
+- 候補が1枚だけの選択は決定が出ず自動適用される（第658弾の教訓の再確認）。候補集合を観測したい場合は B・A・D を2枚入れておくこと（今回は dm24bd1-013／dmex04-043）。
+- 候補が0枚の select は決定を出さず空で返るため、may に「はい」と答えても B・A・D が無ければ何も起きない（遅延誘発だけが空の束縛で登録され、ターンの終わりの破壊も空振りする）。
+- setup でバトルゾーンに置いたクリーチャーの出た時誘発は発火する。実カードテストでは出た時の may に「いいえ」と答えてから攻撃すること（攻撃前後で may の意味が変わるため、ドライバは攻撃済みフラグで振り分ける）。

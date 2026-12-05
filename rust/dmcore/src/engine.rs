@@ -815,6 +815,7 @@ impl Engine {
                 // pattern（第528弾）: keyword_patterns の展開形を定義に持つか（Python 版 _pattern_of と同判定）
                 "pattern" => match v.as_str() {
                     Some("joe") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("deck_bottom_draw")),
+                    Some("bad") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("destroy")),
                     Some("mach_fighter") => d.abil.iter().any(|ab| {
                         ab.get("kind").and_then(|x| x.as_str()) == Some("trigger")
                             && ab.get("when").map(|w| w.get("event").and_then(|x| x.as_str()) == Some("move")
