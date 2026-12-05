@@ -20,3 +20,12 @@ def test_save_load(tmp_path):
     f = str(tmp_path / "rb.json")
     R.save(b, f)
     assert R.load(f) == b
+
+
+def test_explore_tries_untried_first():
+    b = {}
+    R.register(b, "k", [P("a", 0.3), P("b", 0.1)])
+    R.record(b, "k", "a", 3, n=10)
+    assert R.choose(b, "k", explore=True) == "b"
+    R.record(b, "k", "b", 0, n=10)
+    assert R.choose(b, "k", explore=True) == "a"
