@@ -47,6 +47,8 @@ class PlayConfig:
     weights: Any = None                    # search.leaf_eval.Weights
     value_fn: Callable | None = None       # 葉の評価の差し替え f(eng, me)（CHEAT のみ）
     opp: Any = None                        # dmsim.search.opponent.OppModel（None は何もしない相手）
+    route: str | None = None               # 経路名(data/loops/route/)。value_fn が None の CHEAT game で、経路の段の点を葉の評価にする（作るのは S5 の routefactory。ここは名前を受けるだけ）
+    route_opts: Any = None                 # make_value_fn の切り替え（mult / partial / elsewhere / away）
     lock_judge: Callable | None = None     # CHEAT のロック判定役 f(eng, me, rounds)（None は登録済みの既定 = eval.lockcheck.lock_probe）
     # chain / beam
     stages: tuple = ()                     # chain: 段階目標（dict）の並び
@@ -109,7 +111,7 @@ def play(start, cfg: PlayConfig, info: InfoLevel = InfoLevel.FAIR, *, rules=None
             from .search.api import play_game
             res, eng = play_game(rules, list(cfg.deck), list(cfg.opp_deck), cfg.seed, first_player=cfg.first_player,
                                  max_turn=cfg.max_turn, budget=cfg.budget, weights=cfg.weights, lock_rounds=cfg.lock_rounds,
-                                 start=start, opp=cfg.opp, value_fn=cfg.value_fn,
+                                 start=start, opp=cfg.opp, value_fn=cfg.value_fn or (route_value_fn(cfg.route, **dict(cfg.route_opts or {})) if cfg.route else None),
                                  lock_judge=cfg.lock_judge)
         else:
             if cfg.value_fn is not None or cfg.weights is not None:
@@ -140,6 +142,12 @@ def macro_value_fn(deck, *, portfolio=None, weights=None):
     """大局観つきの葉の評価（plan.blend）。経路が無いデッキでも使える（汎用評価＋小さな control/deckout 項）。PlayConfig(value_fn=…) に渡す。"""
     from .plan.blend import make_value_fn
     return make_value_fn(list(deck), portfolio=portfolio, weights=weights)
+
+
+def route_value_fn(route: str, **opts):
+    """経路の段の点つきの葉の評価（search.route_goal.make_value_fn）。PlayConfig(value_fn=…) に渡すか PlayConfig(route=…) で自動。"""
+    from .search.api import route_goal as RG
+    return RG.make_value_fn(RG.load(route), **RG.value_kwargs(opts))
 
 
 def play_cheat(rules, deck, opp_deck, seed: int, **kw):

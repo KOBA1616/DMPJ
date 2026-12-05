@@ -189,7 +189,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     T.ROUTE_WANT = T.KEEP_HAND = None
     try:
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget,
-                                route=rname, route_factory=ensure_route, route_opts={"mult": mult, "partial": True, "route_want": True}, allow_small=len(seeds) < SC.MIN_GAMES)
+                                route=rname, route_factory=ensure_route, route_opts=RG.route_opts({"mult": mult}), allow_small=len(seeds) < SC.MIN_GAMES)
     finally:
         pass
     if plans and book_path:   # この経路で M に届いた局数を書き戻す

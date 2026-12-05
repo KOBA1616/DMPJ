@@ -17,6 +17,18 @@ from ..engine.view import result_of
 from .leaf_eval import Weights, evaluate
 
 ROUTE_DIR = REPO / "data" / "loops" / "route"
+DEFAULT_OPTS = {"mult": 5.0, "partial": True, "route_want": True}   # 経路つきの測定・対局の既定の切り替え（measure_deck / run_eval / play_api / killrate が共通で使う唯一の正本）
+VALUE_KEYS = ("mult", "partial", "elsewhere", "away")               # make_value_fn が受ける項目（route_want 等は探索側の項目）
+
+
+def route_opts(opts: dict | None = None) -> dict:
+    """既定 DEFAULT_OPTS に opts を重ねた、経路つき測定の切り替え。"""
+    return {**DEFAULT_OPTS, **(opts or {})}
+
+
+def value_kwargs(opts: dict | None = None) -> dict:
+    """route_opts のうち make_value_fn に渡す項目だけ。"""
+    return {k: v for k, v in route_opts(opts).items() if k in VALUE_KEYS}
 ENTRY_DIR = REPO / "data" / "loops" / "entry"
 OPS = {">=": lambda k, n: k >= n, "<=": lambda k, n: k <= n, "==": lambda k, n: k == n}
 
