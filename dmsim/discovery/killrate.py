@@ -112,6 +112,25 @@ def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
     return X.measure_procedure(rules, entry, seeds, max_turn=max_turn, budget=budget)
 
 
+AUTO_ROUTE_KEEP = 40   # data/loops/route の auto_*.yaml の上限（デッキごとに増える。更新が新しい順に残す）
+
+
+def prune_auto_routes(route_dir, keep: int = AUTO_ROUTE_KEEP, protect=()) -> list[str]:
+    from ..base import retention
+    return retention.prune_files(route_dir, "auto_*.yaml", keep, protect=protect)
+
+
+def _route_cards(route: dict) -> set:
+    """経路の段の述語が名指しする札名の集合（デッキに無い札を要る経路は使えない）。"""
+    out = set()
+    for st in route.get("stages", []):
+        for p in st.get("all", []) or []:
+            n = (p.get("match") or {}).get("name")
+            if n:
+                out.add(n)
+    return out
+
+
 RB_DEFAULT = "data/loops/routebook.json"   # 経路帳（毎日の測定で全入口に効く）。None で無効
 
 
@@ -129,6 +148,7 @@ def ensure_route(rules, entry: str, deck: list[str]) -> str:
     goal = B.Goal.from_minimal(minimal, entry)
     route = B.staged_route(minimal, entry, rname) if not goal.parts else (B.plan(rules, goal, deck)).to_route(entry, rname)
     rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    prune_auto_routes(RG.ROUTE_DIR, protect=(rp.name,))
     return rname
 
 
@@ -152,18 +172,25 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     plans = [] if no_parts else B.plan_all(rules, goal, deck, top=4)
     plan = None if no_parts else (plans[0] if plans else B.plan(rules, goal, deck))
     import hashlib
-    bkey = f"{entry}@{hashlib.md5(','.join(sorted(deck)).encode()).hexdigest()[:8]}"   # 乱数化されない鍵
+    bkey = RB.entry_key(entry)   # 鍵は入口だけ（デッキのハッシュを持たない: 別デッキ・近いレシピへ経験が引き継がれる）
     book_path = str(ROOT / book_path) if book_path and not Path(book_path).is_absolute() else book_path
     book = RB.load(book_path) if book_path else {}
+    obs_route = used = None
     if plans:
+        plans = RB.dedupe(plans)   # 同じ役割の組の計画は1本に
         RB.register(book, bkey, plans)
         sig = RB.choose(book, bkey, explore=True)
-        plan = next((q for q in plans if q.signature == sig), plan)   # 実測を書き戻した経路帳から、その日に使う経路を選ぶ
+        plan = next((q for q in plans if RB.sig_of(q) == sig), plan)   # 実測を書き戻した経路帳から、その日に使う経路を選ぶ
+        if sig and sig.startswith("obs:"):   # 対局で実際に届いた段の順（デッキの札で満たせる時だけ）
+            cand_route = RB.obs_route(book, bkey, sig, entry, SC.auto_route_name(entry, deck))
+            if cand_route and _route_cards(cand_route) <= set(deck):
+                obs_route, used = cand_route, sig
     rname = SC.auto_route_name(entry, deck)   # 書き出して残す（通常の対局・探索の測定が既定で読む）
     rp = RG.ROUTE_DIR / f"{rname}.yaml"
     import yaml
-    route = B.staged_route(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry, rname) if no_parts else plan.to_route(entry, rname)
+    route = obs_route or (B.staged_route(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry, rname) if no_parts else plan.to_route(entry, rname))
     rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    prune_auto_routes(RG.ROUTE_DIR, protect=(rp.name,))
     T.ROUTE_WANT = T.KEEP_HAND = None
     try:
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget,
@@ -171,7 +198,10 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     finally:
         pass
     if plans and book_path:   # この経路で M に届いた局数を書き戻す
-        RB.record(book, bkey, plan.signature, round(reach["entry_reach"] * reach["games"]), n=reach["games"])
+        used = used or RB.sig_of(plan)
+        RB.record(book, bkey, used, round(reach["entry_reach"] * reach["games"]), n=reach["games"])
+        RB.ingest(book, bkey, reach.get("reach_rows") or [], route.get("stages") or [])   # 届いた局の段の順を新しい経路として育てる
+        RB.prune(book)
         RB.save(book, book_path)
     if proc is None:
         proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
