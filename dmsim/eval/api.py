@@ -120,8 +120,8 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
     ls = L.load(entry) if isinstance(entry, str) else entry    # LoopSpec をそのまま渡してもよい（ファイルに無い入口、2026-11-14）
     from ..base.parallel import map_ordered
     if route is None and route_log is None and isinstance(entry, str):   # 経路の指定が無ければ、書き出し済みの自動経路（経路帳が選んだもの）を既定で使う
-        from .scorecard import auto_route_for
-        route = auto_route_for(entry, deck)
+        from .scorecard import default_route
+        route = default_route(rules, entry, deck)   # 無ければ測る前に作る（ルートは常にある）
         if route and route_opts is None:
             route_opts = {"mult": 5.0, "partial": True, "route_want": True}
 
