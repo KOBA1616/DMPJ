@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "tail": 3, "max_decisions": 20000,
-            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "regression": True, "exclude_decks": ["*fill*"], "killrate": False, "rebuild": False, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -150,6 +150,18 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
                            max_turn=4, log=log, clock=clock, measure=measure)
 
 
+def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print) -> dict:
+    from . import rebuild as RB
+    entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not n.endswith("_v1")})
+    decks = {}
+    for ref in cfg["decks"]:
+        try:
+            decks[Path(ref).stem] = load_deck(ref)
+        except Exception:
+            continue
+    return RB.run_rebuild(rules, entries, decks, log=log)
+
+
 def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
     """設定の全デッキを予算内で回し、記録を書く。戻り: 要約。"""
     t0, seen, stages, skipped = clock(), set(), Counter(), Counter()
@@ -180,6 +192,8 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         summary["killrate"] = run_killrate_for(rules, cfg, path=path, log=log, clock=clock)
         out_dir.mkdir(parents=True, exist_ok=True)
         append_jsonl(out_dir / "killrate_runs.jsonl", [{"head": summary["head"], **summary["killrate"]}])
+    if cfg.get("rebuild"):   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
+        summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log)
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")

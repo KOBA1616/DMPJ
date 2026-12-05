@@ -1,0 +1,39 @@
+"""届かない組の判定と組み直し（dmsim.discovery.rebuild）。計画は偽物で差し替え、解析だけ確かめる。"""
+from types import SimpleNamespace
+
+from dmsim.discovery import backplan as B
+from dmsim.discovery import rebuild as R
+
+
+def fake_plan_factory(good: set):
+    def plan(rules, goal, pool, by_turn=None):
+        n = sum(1 for c in pool if c in good)
+        turn = 4 if n >= 4 else 6
+        return SimpleNamespace(turn=turn, reach_prob=min(0.05 * n, 1.0), need_in_hand=["core"], steps=[{"cast": ["core:1"]}], unresolved=[])
+    return plan
+
+
+GOAL = B.Goal([B.Part("core", "bz", 1)])
+DECK = ["core"] * 4 + ["x"] * 4 + ["y"] * 4 + ["z"] * 28
+
+
+def test_needs_rebuild_by_ceiling():
+    pf = fake_plan_factory({"g"})
+    c = R.ceiling(None, GOAL, DECK, plan_fn=pf)
+    assert c["reach_prob"] == 0.0 and c["plan_turn"] == 6 and R.needs_rebuild(c)
+    assert "core" in c["keep"]
+
+
+def test_rebuild_swaps_noncore_and_keeps_core():
+    pf = fake_plan_factory({"g1", "g2", "g3"})
+    r = R.rebuild(None, GOAL, DECK, plan_fn=pf, cands={"prep": ["g1", "g2", "g3"]}, max_steps=3)
+    assert r["deck"].count("core") == 4 and len(r["deck"]) == 40
+    assert r["after"]["reach_prob"] > r["before"]["reach_prob"] and r["swaps"]
+
+
+def test_run_rebuild_skips_and_saves(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "_goal", lambda e: GOAL)
+    pf = fake_plan_factory({"g1", "g2", "g3", "g4"})
+    out = R.run_rebuild(None, ["e"], {"d": DECK, "d_fill_a": DECK, "other": ["q"] * 40}, plan_fn=pf, cands={"prep": ["g1", "g2", "g3", "g4"]}, out_dir=tmp_path, log=lambda *_: None)
+    assert out["judged"] == 1 and out["need_rebuild"] == 1
+    assert (tmp_path / "rebuilt_e_d.yaml").exists()
