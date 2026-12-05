@@ -44,7 +44,7 @@ def _key(cur, d):
 
 def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 20000, max_sec: float | None = None,
                     max_turn: int = 6, w: Weights | None = None, opp_policy=None, prio=None, settled: bool = False,
-                    goal=None, seed: int = 0, sigma: float = 0.25, max_cand: int = 6) -> ReachResult:
+                    goal=None, seed: int = 0, sigma: float = 0.25, max_cand: int = 6, best_out: list | None = None) -> ReachResult:
     """reach_target と同じ戻り値。nodes は子を作った回数（reach_target の nodes と同じ数え方）。"""
     w = w or Weights()
     prio = prio or priority
@@ -96,6 +96,10 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
                 break
             fr = frac(child)
             best_fr = max(best_fr, fr)
+            if best_out is not None and cd is not None:
+                sc0 = prio(child, me, w) + GOAL_W * fr
+                if not best_out or sc0 > best_out[0][0]:
+                    best_out[:] = [(sc0, child)]
             if cd is None:       # 打ち切り（ターン超過など）: 展開はしないが充足率は記録（reach_target と同じ）
                 break
             sc = prio(child, me, w) + GOAL_W * fr
@@ -119,3 +123,52 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
             if not p.pend and all(c.dead for c in p.kids):
                 p.dead = True
     return ReachResult(False, nodes, None, None, best_fr)
+
+
+def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: int = 300, width: int = 8, horizon: int = 2,
+               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=()) -> dict:
+    """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
+    各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
+    strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
+    戻り値 {"reached", "turn", "nodes"}。"""
+    from collections import Counter
+    from ..engine.view import active_of, inject_state, state_of
+    from .infoset import determinize
+    from .reachsearch import reach_target
+    opp_policy = opp_policy or charge_only_policy
+    ts = _Settler(me, opp_policy, max_turn)
+    eng = eng.clone()
+    used, k = 0, 0
+    while True:
+        d = ts._settle(eng)
+        if goal.met(eng):
+            return {"reached": True, "turn": turn_of(eng), "nodes": used}
+        if d is None or result_of(eng) is not None:
+            return {"reached": False, "turn": None, "nodes": used}
+        votes: Counter = Counter()
+        avail = {o["key"] for o in d["options"]}
+        base = len(eng.log)
+        for i in range(n_det):
+            e = eng.clone()
+            inject_state(e, determinize(state_of(eng), me, seed * 1_000_003 + k * 1009 + i, known))
+            out: list = []
+            hz = min(turn_of(e) + horizon, max_turn)
+            if strategy == "ab":
+                r = reach_target_ab(e, {}, me, max_nodes=nodes, max_turn=hz, goal=goal, seed=seed + i, best_out=out)
+            else:
+                r = reach_target(e, {}, me, width=width, max_turn=hz, goal=goal, best_out=out)
+            used += r.nodes
+            fin = r.engine if r.reached else (out[0][1] if out else None)
+            if fin is None:
+                continue
+            for ent in fin.log[base:]:
+                if ent["p"] == me:
+                    votes[tuple(ent["keys"])] += 1
+                    break
+        for keys, _ in votes.most_common():
+            if all(x in avail for x in keys):
+                eng.answer_by_keys(list(keys))
+                break
+        else:
+            eng.answer(list(range(d["min"])) if d["min"] else [0])
+        k += 1
