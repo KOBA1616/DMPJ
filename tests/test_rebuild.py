@@ -55,6 +55,7 @@ def test_run_rebuild_measures_before_after(tmp_path, monkeypatch):
 def test_hand_only_entry_is_judged(monkeypatch):
     monkeypatch.setattr(R, "_goal", lambda e: B.Goal([]))
     monkeypatch.setattr(R.KR, "parts_of", lambda e: {"core": 1})
+    monkeypatch.setattr(R, "hand_sim_ceiling", lambda rules, e, d, by_turn=4, **kw: {"plan_turn": None, "reach_prob": 0.4, "keep": ["core"]})
     out = R.run_rebuild(None, ["e"], {"d": DECK}, save=False, log=lambda *_: None)
     row = out["rows"][0]
-    assert out["judged"] == 1 and 0 < row["reach_ceiling"] < 1 and row["needs_rebuild"] is False
+    assert out["judged"] == 1 and row["reach_ceiling"] == 0.4 and row["needs_rebuild"] is False

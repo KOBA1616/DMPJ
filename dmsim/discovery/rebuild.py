@@ -15,6 +15,8 @@ import yaml
 from . import backplan as B
 from . import basebuild as BB
 from . import killrate as KR
+from ..eval import loop_entry as L
+import random
 
 TARGET = KR.TARGET
 BY_TURN = 4
@@ -37,6 +39,50 @@ def ceiling(rules, goal, deck: list[str], by_turn: int = BY_TURN, plan_fn=None) 
     return {"plan_turn": pl.turn, "reach_prob": float(pl.reach_prob or 0.0) if ok else 0.0, "keep": sorted(keep), "unresolved": list(pl.unresolved)}
 
 
+def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN, trials: int = 20000, seed: int = 1, raw: dict | None = None) -> dict:
+    """手札・マナ中心の入口の同時到達上限(モンテカルロ、山札を見ない引きだけ。理想の手の選択を仮定): 先攻で 5+(by_turn-1) 枚を引いた中に、
+    入口の部品がすべて同時に揃うか。部品ごとの要件: 名前指定=その札の枚数>=n(手札・墓地とも引いた分から)、墓地の「種類指定」(クリーチャー等)=
+    墓地へ送る札(prep の役割)を引いた枚数>=n(送る手段の枚数、1枚で1体の近似)、マナの文明指定=その文明の札を引いた枚数(他の要件の札と別の札)の合計>=n。
+    サーチ・ドロー・回収は数えない(下限寄り)。"""
+    import random
+    ls = L.load(entry)
+    raw = raw if raw is not None else BB._raw_cards(rules)
+    sender = {i for i in set(deck) if i in raw and "prep" in BB.roles_of(raw[i])}
+    named, gy_types, mana_civs = {}, [], []
+    for p in ls.minimal:
+        if getattr(p, "owner", 0) != 0:
+            continue
+        m, n = p.match or {}, getattr(p, "n", 1) or 1
+        zs = [p.zone] if p.zone else list(p.zones or [])
+        if m.get("name") and set(zs) & {"hand", "graveyard", "bz"}:
+            named[m["name"]] = max(named.get(m["name"], 0), n)
+        elif "graveyard" in zs:
+            gy_types.append(n)
+        elif "mana" in zs and m.get("civs"):
+            mana_civs.append((set(m["civs"]), n))
+    if not (named or gy_types or mana_civs):
+        return {"plan_turn": None, "reach_prob": 0.0, "keep": [], "unresolved": [], "hand_only": True, "sim": True}
+    rng = random.Random(seed)
+    k, ok = 5 + max(0, by_turn - 1), 0
+    for _ in range(trials):
+        seen = rng.sample(deck, k)
+        cnt = Counter(seen)
+        if any(cnt[c] < n for c, n in named.items()):
+            continue
+        rest = list(seen)
+        for c, n in named.items():   # 要件の札は別の用途に使わない
+            for _i in range(n):
+                rest.remove(c)
+        if gy_types and sum(1 for c in rest if c in sender) < max(gy_types):
+            continue
+        used = max(gy_types) if gy_types else 0
+        for c in [c for c in rest if c in sender][:used]:
+            rest.remove(c)
+        if all(sum(1 for c in rest if set(rules.cards[c].civs) & civs) >= n for civs, n in mana_civs) and len(rest) >= sum(n for _, n in mana_civs[-1:]):
+            ok += 1
+    return {"plan_turn": None, "reach_prob": ok / trials, "keep": sorted(named), "unresolved": [], "hand_only": True, "sim": True}
+
+
 def hand_ceiling(entry: str, deck: list[str], by_turn: int = BY_TURN) -> dict:
     """場・墓地に部品が無い入口(サガ等、手札・マナ中心)の上限: 入口の部品の札が by_turn までの引きで手札にそろう確率(山札を見ない解析、サーチ・ドローは数えない=下限寄り)。"""
     need = KR.parts_of(entry)
@@ -53,9 +99,10 @@ def _groups(deck: list[str], keep) -> list[str]:
     return [i for i in dict.fromkeys(deck) if i not in keep]
 
 
-def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None, per_role: int = 12) -> dict:
+def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, ceil_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None, per_role: int = 12) -> dict:
     """上限を上げる貪欲な入れ替え。戻り: {deck, before, after, swaps, keep}。"""
-    base = ceiling(rules, goal, deck, by_turn, plan_fn)
+    ceiling_ = ceil_fn or (lambda d: ceiling(rules, goal, d, by_turn, plan_fn))
+    base = ceiling_(deck)
     keep = set(base["keep"])
     raw = BB._raw_cards(rules) if cands is None else {}
     if cands is None:
@@ -77,7 +124,7 @@ def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: 
                 if clock() - t0 > seconds:   # 予算切れ: ここまでの最良で止める
                     break
                 d2 = [new if x == g else x for x in cur_deck]
-                c2 = ceiling(rules, goal, d2, by_turn, plan_fn)
+                c2 = ceiling_(d2)
                 if c2["reach_prob"] > cur["reach_prob"] and (best is None or c2["reach_prob"] > best[0]["reach_prob"]):
                     best = (c2, g, new, d2)
         if best is None:
@@ -120,12 +167,11 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
             if not any(c in d for c in ([p.card for p in goal.parts] or list(KR.parts_of(e)))):
                 continue   # 入口の部品を1枚も持たない組は対象外
             try:
-                c = hand_ceiling(e, d, by_turn) if hand_only else ceiling(rules, goal, d, by_turn, plan_fn)
+                c = hand_sim_ceiling(rules, e, d, by_turn) if hand_only else ceiling(rules, goal, d, by_turn, plan_fn)
                 row = {"entry": e, "deck": dn, "plan_turn": c["plan_turn"], "reach_ceiling": round(c["reach_prob"], 4), "needs_rebuild": needs_rebuild(c, target)}
-                if row["needs_rebuild"] and hand_only:
-                    row["note"] = "手札・マナ中心の入口は組み直し未対応(サーチ・ドローを数える計画が要る)。判定のみ"
-                elif row["needs_rebuild"]:
-                    r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands)
+                if row["needs_rebuild"]:
+                    fn = (lambda dk: hand_sim_ceiling(rules, e, dk, by_turn, trials=4000)) if hand_only else None
+                    r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands, ceil_fn=fn)
                     row.update(after=round(r["after"]["reach_prob"], 4), swaps=r["swaps"], plan_turn_after=r["after"]["plan_turn"],
                                rebuilt_meets=r["after"]["reach_prob"] >= target)
                     if measure_games and r["swaps"]:   # 組み直し後のデッキを小さく実測（8局など）。元との比較用に両方測る
