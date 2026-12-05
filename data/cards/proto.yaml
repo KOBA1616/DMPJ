@@ -56721,3 +56721,170 @@ cards:
     official: pilot696
     review: synthetic
     notes: '第696弾のマナ踏み台（火）。'
+- id: T1669
+  name: 晶鎧亜スペクトライト型
+  types: [creature]
+  civs: [light, water, darkness, fire, nature]
+  cost: 7
+  power: 11000
+  mana: 1
+  races: [スピリット・クォーツ, ロスト・クルセイダー]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [light]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [water]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [darkness]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [fire]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [nature]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types: [creature]
+          count: all
+      - op: move
+        select:
+          zone: shield
+          owner: opp
+          count: 1
+        to: graveyard
+        reason: put
+  text: "マナゾーンに置く時、このカードはタップして置く。\nこのクリーチャーが攻撃する時、自分のマナゾーンにある光、水、闇、火、自然のカードをそれぞれ１枚ずつタップしてもよい。そうした場合、バトルゾーンにある相手のクリーチャーをすべてタップし、相手のシールドを１枚選んで墓地に置く。(まず何を攻撃するか選んでから、タップするクリーチャーを選ぶ)\nW・ブレイカー"
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾の対象型（dm27-018 晶鎧亜スペクトライト）。新語彙なし。1文目は多色カードのマナ配置 405.1（_raw_move が civs>1 をタップして置く）で既に再現されるため能力は不要。攻撃誘発は may の body に文明別タップ5件＋相手全タップ＋相手シールド1枚墓地。'
+- id: T1670
+  name: 光マナ踏み台
+  types: [creature]
+  civs: [light]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（光）。'
+- id: T1671
+  name: 水マナ踏み台
+  types: [creature]
+  civs: [water]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（水）。'
+- id: T1672
+  name: 闇マナ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（闇）。'
+- id: T1673
+  name: 火マナ踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（火）。'
+- id: T1674
+  name: 自然マナ踏み台
+  types: [creature]
+  civs: [nature]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（自然）。'
+- id: T1675
+  name: 相手クリーチャー踏み台
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾の相手クリーチャー踏み台（タップされる側）。'
+- id: T1676
+  name: 相手クリーチャー踏み台２
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾の相手クリーチャー踏み台２（タップされる側）。'

@@ -14400,3 +14400,27 @@ T1663 禁断のモモキングダム型（踏み台 T1664 レクスターズ・T
 ### 再変換ラウンド730（第696弾）: dm22ex1-cho17 禁断のモモキングダム 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
 
 新規登録1件: dm22ex1-cho17 禁断のモモキングダム（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: promoy20-cp08（同名・同文明・同コスト・同パワー・同種族・同文を by_product で確認済み、source.aliases に格納）。提出形は tests/test_vocab_pilot696_cards.py の FORM_001（T1663 と同一の能力3件）。回答は ~/workspace/DMPJ-work/answers/round730.yaml に保存。reopen〔under_count_reached_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力3件、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,755 → 10,756**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,540 → 1,539**（reopen で除去された行は対象1件のみ）。**under_count_reached_trigger は完全解消**。センサス（rejects 1,539件）: pure 1,393件 / multi 128件 / 空 gaps 18件。テスト: 第696弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット697 / ラウンド731 / プロト T1669。次の PR 閾値（converted 10,763件）まで残り7件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第697弾: dm27-018 晶鎧亜スペクトライト（pure 1件）— 新語彙なし
+
+対象: dm27-018（光/水/闇/火/自然 / コスト7 / パワー11000、スピリット・クォーツ/ロスト・クルセイダー。by_product 27.jsonl）。同名別刷りなし。
+
+形: 新語彙なし。攻撃誘発＋may＋文明別タップ5件＋相手全タップ＋相手シールド1枚墓地。
+`when {event: attack, subject: self}` ＋ effect `[{op: may, body: [tap {zone: mana, owner: you, filter: {civs: [X], tapped: false}, count: 1} ×5文明, tap {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, move {select: {zone: shield, owner: opp, count: 1}, to: graveyard, reason: put}]}]`。
+第1文「マナゾーンに置く時、このカードはタップして置く」は能力不要: 多色カードのマナ配置 405.1（_raw_move が civs>1 をタップして置く）で既に再現される（charge テストで実測）。
+「そうした場合」は may の body の継続で表す。tap の select は候補0なら決定を出さず不発する（文明が無い時はその文明分だけ空振りする）。シールド→墓地は move reason: put の確立形（dm24-009 等）。tap の filter に tapped: false を入れると既にタップ済みのマナは候補から外れる（filter_match が tapped を見る）。
+
+T1669 晶鎧亜スペクトライト型（踏み台 T1670 光マナ・T1671 水マナ・T1672 闇マナ・T1673 火マナ・T1674 自然マナ・T1675/T1676 相手クリーチャー）。実挙動: (1) may=yes: ターン2の攻撃で各文明のマナが1枚ずつタップされ、相手クリーチャー全てがタップされ、相手シールド1枚が墓地へ（盾5→4、ブレイク2枚で最終2枚）。(2) may=no: 何も起きず盾はブレイク2枚のみ（5→3）。(3) 多色カードをチャージするとタップして置かれる。
+
+テスト: tests/test_vocab_pilot697.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）。
+
+教訓（第697弾で追加）:
+- 攻撃決定は攻撃役が残っていないと再提示されない。攻撃解決直後の状態照合は、攻撃決定の再提示ではなくブレイクの choose_shields 提示時点で止めて採取すること（その時点ではシールド移動済み・ブレイク未解決・相手ターン開始のアンタップ前）。choose_shields への回答は次の advance() で消費される。
+- bz は共有ゾーン: e.zlist("bz", p) は両プレイヤー分を返す。相手のクリーチャーは e.bz_tops(p) で取ること（第694弾までの教訓の再確認。zlist("bz", 1) で自分の攻撃済みクリーチャーを相手分に混ぜて誤判定した）。
+- ブレイカー能力が1つだけの時は choose_breaker は出ない（有効な breaks 値が1つだけの時は決定が省略される）。choose_shields に直行する。
+- 決定への回答は次の advance() で消費される（charge 回答直後に break するとチャージ自体が未実行のままになる。回答後に advance() を1回進めてから照合すること。第724弾の留保と同じ）。
+- 公式 text の括弧は全角とは限らない。by_product の生 text を codepoint まで確認すること（dm27-018 は `選ぶ)` が半角 U+0029。提出時に全角 `）` と書いたため submit が公式形へ正規化し、登録形と提出形が1文字だけ食い違った。FORM_001 は登録形に合わせること）。
+
+### 再変換ラウンド731（第697弾）: dm27-018 晶鎧亜スペクトライト 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dm27-018 晶鎧亜スペクトライト（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot697_cards.py の FORM_001（T1669 と同一の能力）。回答は ~/workspace/DMPJ-work/answers/round731.yaml に保存。reopen〔tap_each_civilization〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形の照合: 能力・全フィールドは一致するが text が1文字だけ異なる（提出は全角 `）`、登録は公式の半角 `)`。submit が公式生 text へ正規化したもの。FORM_001 の text は登録形（半角）に合わせて修正済み）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,756 → 10,757**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,539 → 1,538**（reopen で除去された行は対象1件のみ）。**tap_each_civilization は完全解消**。センサス（rejects 1,538件）: pure 1,392件 / multi 128件 / 空 gaps 18件。テスト: 第697弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット698 / ラウンド732 / プロト T1677。次の PR 閾値（converted 10,763件）まで残り6件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
