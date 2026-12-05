@@ -69,6 +69,8 @@ class Plan:
     need_in_hand: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     chosen: dict = field(default_factory=dict)
+    hand_prob: float | None = None   # 手札に要る札が最速ターンまでの引きで全部そろう確率の見積もり（先攻、独立と見なす）
+    reach_prob: float | None = None  # 最速ターンまでに M へ届く確率の上限の見積もり = hand_prob × gy_prob（理想の手の選択でも引きで決まる上限）
     gy_prob: float | None = None   # 墓地に要る札がミルの引きで墓地に落ちる確率の見積もり（要る札が無ければ 1.0）
 
     def to_route(self, entry: str, name: str | None = None, weight: float = 100.0) -> dict:
@@ -207,6 +209,26 @@ def _hyper_any(copies: int, deck: int, n: int) -> float:
     return 1.0 - miss
 
 
+def _hyper_at_least(copies: int, deck: int, n: int, k: int) -> float:
+    """山札 deck 枚のうち copies 枚ある札が、上から n 枚に k 枚以上入る確率（超幾何分布）。"""
+    from math import comb
+    if k <= 0:
+        return 1.0
+    n = min(n, deck)
+    tot = comb(deck, n)
+    return sum(comb(copies, j) * comb(deck - copies, n - j) for j in range(k, min(copies, n) + 1)) / tot if tot else 0.0
+
+
+def hand_prob(pool: list[str], need_hand: list[str], turn: int, deck_size: int = 40, hand0: int = 5) -> float:
+    """手札に要る札 need_hand が、turn 目までに引けている確率（先攻: 初手 hand0 枚＋毎ターン1枚、札ごとは独立と見なす近似）。"""
+    from collections import Counter
+    n = hand0 + max(turn - 1, 0)
+    p = 1.0
+    for c, k in Counter(need_hand).items():
+        p *= _hyper_at_least(pool.count(c), deck_size, n, k)
+    return p
+
+
 def _gy_prob(rules, combo, aux, pool, deck_size: int = 28, raw=None) -> float:
     """計画が「墓地にある」と仮定した札（墓地から出す部品・場に出すアビスベル等）の、ミル枚数に対する確率。
     ミル枚数 = 計画が唱えるミル呪文の数 × その札のミル枚数（効果データから読む）。札ごとの確率の積（独立の近似）。"""
@@ -294,7 +316,11 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
     notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
     gp = _gy_prob(rules, combo, aux_all, pool, raw=raw_cards)
     notes.append(f"墓地に要る札がミルの引きで落ちる確率の見積もり {gp:.2f}（山札28枚の近似・独立と見なす）")
-    return Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen, gp)
+    hp = hand_prob(pool, need_hand, t, deck_size=len(pool) or 40)
+    notes.append(f"最速 {t} ターン目までに M へ届く確率の上限の見積もり {hp * gp:.3f}（手札に要る札が引ける {hp:.3f} × 墓地 {gp:.2f}、理想の手の選択でも引きで決まる分）")
+    pl = Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen, gy_prob=gp)
+    pl.hand_prob, pl.reach_prob = hp, round(hp * gp, 4)
+    return pl
 
 
 def plan_hooks(plan: Plan):

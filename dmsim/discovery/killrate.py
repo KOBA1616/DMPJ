@@ -73,7 +73,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     if proc is None:
         proc = X.measure_procedure(rules, entry, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn=max_turn, budget=budget)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
-    return {"entry": entry, "label": label or entry, "plan_turn": plan.turn, "unresolved": getattr(plan, "unresolved", []),
+    return {"entry": entry, "label": label or entry, "plan_turn": plan.turn, "plan_reach_prob": plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
             "proc_error": proc.get("error")}, proc
 

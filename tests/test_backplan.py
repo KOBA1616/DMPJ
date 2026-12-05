@@ -30,3 +30,11 @@ def test_jashin_plan_reaches_in_4_turns_with_spell_and_graveyard_rush(rules):
         pytest.skip("変換済みカードがテスト環境(DMSIM_SKIP_CONVERTED)に無い")
     p = B.plan(rules, B.Goal.from_minimal(d["minimal"]), deck)
     assert p.turn == 4
+
+
+def test_hand_prob_hypergeometric():
+    pool = ["a"] * 4 + ["x"] * 36
+    assert B.hand_prob(pool, [], 4) == 1.0
+    p4, p6 = B.hand_prob(pool, ["a"], 4), B.hand_prob(pool, ["a"], 6)
+    assert 0.4 < p4 < p6 < 0.8   # 4枚入りの札が8〜10枚の中に1枚以上: 約0.6〜0.7
+    assert B.hand_prob(pool, ["a", "a"], 4) < p4   # 2枚要るなら下がる
