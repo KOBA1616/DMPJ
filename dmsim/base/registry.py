@@ -130,6 +130,31 @@ def get(combo_id: str, path: Path = PATH) -> dict | None:
     return next((r for r in entries(path) if r.get("id") == combo_id), None)
 
 
+CERT_SUFFIX = "_cert"   # certgap が証明書だけを足した行の id 接尾辞。この名前規則に触れてよいのはここだけ（他は cert_id / cert_row を使う）
+
+
+def cert_id(combo_id: str) -> str:
+    """元の id に対する「証明書つき行」の id。"""
+    return combo_id + CERT_SUFFIX
+
+
+def base_id(combo_id: str) -> str:
+    """cert_id の逆（接尾辞が無ければそのまま）。"""
+    return combo_id[: -len(CERT_SUFFIX)] if combo_id.endswith(CERT_SUFFIX) else combo_id
+
+
+def cert_row(combo_id: str, reg: dict | None = None, *, path: Path = PATH) -> dict | None:
+    """combo_id の証明書（moves あり）を持つ行。元の行を先、無ければ <id>_cert の行。登録済み(entries)を先、無ければ棄却側(rejected)。
+    段1は成立して段2で棄却された行の手順も有効なので棄却側も見る（登録簿の判定は変えない）。無ければ None。"""
+    reg = reg or (load() if path == PATH else load(path))
+    for cid in (combo_id, cert_id(combo_id)):
+        for kind in ("entries", "rejected"):
+            row = next((r for r in reg[kind] if r.get("id") == cid), None)
+            if row and (row.get("certificate") or {}).get("moves"):
+                return row
+    return None
+
+
 def entry_name(row: dict) -> str | None:
     """登録簿の行の入口局面の名前（data/loops/entry/ からの相対、拡張子なし。auto/ 配下は "auto/<id>"）。入口が無ければ None。"""
     e = row.get("entry")

@@ -47,6 +47,10 @@ class EvalSettings:
     match_nodes: bool = False
     explog: Any = None
     known_combos: dict | None = None
+    route: str | None = None               # 経路名(data/loops/route/)。value_fn が無ければ経路の段の点を葉の評価にする（progress 指定時のみ効く、harness と同じ）
+    route_entry: str | None = None         # route が無い時、この入口×デッキの自動経路を default_route で引く（無ければ route_factory で作る）
+    route_factory: Callable | None = None  # S5 が注入する経路の工場(rules, entry, deck)->名前。S4 は S5 を import しない
+    route_opts: dict | None = None         # make_value_fn の切り替え（mult / partial / elsewhere / away）
     version: int = API_VERSION
 
 
@@ -81,6 +85,14 @@ def run_eval(rules, cand: Candidate, settings: EvalSettings, games: int | Sequen
     from .harness import run_eval as _harness_run
     if settings.register_fair:
         fair_runner.register(settings.n_det, settings.lookahead if settings.fair_lookahead is None else settings.fair_lookahead)
+    value_fn = settings.value_fn
+    if value_fn is None and (settings.route or settings.route_entry):   # デッキ全体の評価にも経路をつなぐ（measure_assembly と同じ引き方）
+        from .scorecard import default_route
+        from ..search.api import route_goal as RG
+        rname = settings.route or default_route(rules, settings.route_entry, cand.deck, settings.route_factory)
+        if rname:
+            o = {"mult": 5.0, "partial": True, **(settings.route_opts or {})}
+            value_fn = RG.make_value_fn(RG.load(rname), **{k: v for k, v in o.items() if k in ("mult", "partial", "elsewhere", "away")})
     kw: dict = {}
     for k in ("opps", "level_mult", "known_combos"):
         v = getattr(settings, k)
@@ -90,7 +102,7 @@ def run_eval(rules, cand: Candidate, settings: EvalSettings, games: int | Sequen
                      levels=tuple(settings.levels), budget_mults=tuple(settings.budget_mults), base_budget=settings.base_budget,
                      max_turn=settings.max_turn, first=settings.first, start_spec=cand.start_spec, progress=settings.progress,
                      match_nodes=settings.match_nodes, lookahead=settings.lookahead, n_det=settings.n_det,
-                     value_fn=settings.value_fn, explog=settings.explog, **kw)
+                     value_fn=value_fn, explog=settings.explog, **kw)
     report = _harness_run(rules, cfg)
     key = cell_key(cand.name, InfoLevel.FAIR, settings.budget_mults[0]) if InfoLevel.FAIR in tuple(map(InfoLevel, settings.levels)) else None
     cell = report["cells"].get(key) if key else None
