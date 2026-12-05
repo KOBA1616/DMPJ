@@ -32,7 +32,9 @@ def entry_for_certificate(rules, cand, cert: dict, root: Path) -> LoopSpec:
 def measure_candidate(rules, cand, seeds, *, run_kw: dict | None = None, certificate: dict | None = None, entry_ls=None, reuse: bool = True, **measure_kw) -> dict:
     """候補 → 証明書（run_candidate、登録なし）→ 手順実行の成功率。戻り: run_candidate の rep に "procedure" を足したもの。
     証明書が無ければ procedure は None。certificate（と entry_ls）を渡すか、登録簿に同じ id の証明書（moves あり）があれば、run_candidate を回さず再利用する（stage="reused"）。reuse=False で常に探索し直す。measure_kw は measure_procedure へ（max_turn, opp_level, fallback, n_scripts など）。"""
-    row = registry.get(cand["id"]) if reuse else None
+    row = None
+    if reuse:   # 登録済みの行、無ければ棄却側（段1は成立して段2で棄却された行も手順は有効）。登録簿の判定は変えない
+        row = registry.get(cand["id"]) or next((r for r in registry.load()["rejected"] if r.get("id") == cand["id"]), None)
     cert = certificate or ((row or {}).get("certificate") or None)
     if cert and cert.get("moves"):
         # 既存の証明書（引数、または登録簿の同じ id の行）があれば探索を飛ばし、その入口と証明書で手順実行だけ測る
