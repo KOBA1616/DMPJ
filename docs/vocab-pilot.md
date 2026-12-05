@@ -14798,3 +14798,40 @@ T1697 逆転の使徒エストール型。実挙動: (1) CIP で相手のシー�
 ### 再変換ラウンド749（第715弾）: dm24ex3-001 逆転の使徒エストール 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
 
 新規登録1件: dm24ex3-001 逆転の使徒エストール（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm24rp3-013（submit が自動追加。同名・同文明・同コスト・同パワー・同種族・同一 text を by_product で確認済みのため source.aliases に格納）。提出形は tests/test_vocab_pilot715_cards.py の FORM_001（T1697 と同一の CIP 誘発1件＋ブレイク置換1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round749.yaml に保存。reopen〔per_player_shield_comparison〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力2件、重複なし。第713弾と異なり split 生成の重複は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,774 → 10,775**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,521 → 1,520**（除去された行は対象1件のみ）。**per_player_shield_comparison は完全解消**。センサス（rejects 1,520件）: pure 1,374件 / multi 128件 / 空 gaps 18件。テスト: 第715弾本体 7 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット716 / ラウンド750 / プロト T1698。次の PR 閾値（converted 10,813件）まで残り38件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第716弾: declare_race（このクリーチャーが出た時、メカ・デル・ソル以外の種族を１つ選ぶ。その種族を持つクリーチャーすべてのパワーを+4000する。相手がクリーチャーを選ぶ時、このクリーチャーは選べない。pure 1件）
+
+対象: dm22ex1-073 光器ペトローバ / ソーラー・コミューン（ツインパクト。クリーチャー面: 光 / コスト5、パワー3500、メカ・デル・ソル。呪文面: 光 / コスト2、S・トリガー）。rejects 行は thin 行（id・gaps・text のみ。partial・name 無し。text はクリーチャー面の文のみ）。by_product（22ex1.jsonl）で公式値を確認済み。text は公式行に一致。同名の単面刷り dm09-s01 / dmc34-s01 / dmc43-008 / dmc66-005 / dmd26-004 は converted・real*・proto のいずれにも未登録（submit 時の alias 自動追加を確認すること）。
+
+形: 新語彙2点（エンジン変更。パイロットと同セット）。
+- choose_race に exclude 引き数（選べない種族名の列。文字列1つでも可。`choose_race: {as: str, exclude: any?}`）。opvocab.py と ops.py の @op デコレータの両方に書くこと（第720弾と同一。片方だけだと registry 照合で ValueError）。
+- choose_race は選んだ種族を env["races"] に加え GameState.declares[as] にも入れる（`_init_declares` に declares: {} を追加）。static の race_has {declared: 名前} で CIP で選んだ種族を読む。
+- filter_match（selectors.py）の race_has / not_race_has は値が文字列でない時「一致しない」として扱う（ガード。未宣言の {declared:} は 0 を返すため、CIP 解決前に特性計算が走っても TypeError にならない）。
+- card.schema.json を再生成（差分は choose_race の exclude 追加2行のみ）。
+- Rust 変更なし: engine.rs の race_has は既に非文字列を不一致として扱う。choose_race は Rust 未対応の上、誘発持ちは _is_plain を通らないため Rust 対局には到達しない。rust_stamp は再記録しない（parity 未達のため。第654弾と同一）。
+
+設計（B 案を採用）: パンプ部分は誘発ではなく常在型として扱う。デュエマ Wiki の光器ペトローバの裁定で確認済み: 「このクリーチャーがバトルゾーンにある限り、+4000の継続的効果は持続する」「一度指定した種族名は、バトルゾーンから離れない限り変更できない」。後から出たクリーチャーにも及び、ペトローバが離れれば消える。相手のクリーチャーも対象。種族カテゴリのルール: 宣言した「ドラゴン」はアース・ドラゴン等、種族名に「ドラゴン」を含むクリーチャー全てに及ぶため、フィルタは races（積集合）でなく race_has（部分一致）を使う。A 案（誘発が生成する modify {dynamic: true, duration: permanent}）は、エンジンに常在効果の発生源離脱時のクリーンアップが無く、ペトローバが離れた後もパンプが残るため不採用。
+- CIP 誘発: choose_race {as: petro_race, exclude: [メカ・デル・ソル]}。
+- 常在: static {affects: {zone: bz, owner: any, filter: {types: [creature], race_has: {declared: petro_race}}}, mod: {power: 4000}}。
+- 「選べない」: static self {mod: {deny: [be_chosen]}}（確立形）。
+- 呪文面は dm19-016《ソーラー・コミューン》の確立形をそのまま使う（choose_race as: kind → 自分の宣言種族クリーチャー1体につき相手クリーチャーを1体選んでタップ。count は {count: {filter: {races: {race: kind}, types: [creature]}, owner: you, zone: bz}}）。
+- 既知の制限: declares は名前だけのグローバルな辞書のため、ペトローバが2体並ぶと宣言キーを共有する（{declared:} 機構の既存の制限と同じ類）。呪文面の choose_race との干渉を避けるため、CIP 側のキーは petro_race、呪文面は kind のまま面ごとに分けている（同じキーだと、別コピーの呪文面を唱えた時に CIP の宣言が上書きされてパンプ対象が変わる）。
+
+T1698 光器ペトローバ型。実挙動: (1) CIP の choose_race の選択肢にメカ・デル・ソルが出ない。「ドラゴン」を選ぶと、自分の T532（ドラゴン 1000→5000）と dm23rp1-066（アーマード・ドラゴン 6000→10000）、相手の dm23rp1-066（6000→10000）が +4000 される。T001（テスト種族）とペトローバ自身は変わらない。(2) 選択後に召喚したドラゴンにも即座に +4000 が付く（常在型）。(3) CIP 前（bz 配置直後）は未宣言で何も起きず、特性計算も落ちない（race_has の非文字列ガード）。
+
+テスト: tests/test_vocab_pilot716.py 7 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3：両面パンプ／後から出たドラゴン／未宣言・選ばれない）。test_data_audit 8 passed（別 invocation）。第136弾（choose_race 既存利用）2 passed。
+
+教訓（第716弾で追加）:
+- declares のキーは面ごとに分けること。同一カードの両面に choose_race がある場合、同じキーだと片方の選択がもう片方の宣言を上書きする（declares は名前だけのグローバルな辞書）。dm26ex4-cho023 の {declared: n}（choose_number as: n）が既存の先例。
+- choose_race の exclude は文字列1つでも可（op 実装で list 化する）。schema 上は any? のため型の invalid 題材には使えない。
+- race_has / not_race_has の dict 値は filter() の検証対象外（FILTER_EXPR_KEYS に無い）のため、{declared: 123} のような不正値は parse では弾かれない。invalid 題材は once: "yes" のような別手段で取ること（第664弾・第700弾と同一）。
+- ツインパクトの main 選択肢は面ごとに `play:<id>:0`（面0）/ `play:<id>:1`（面1）で出る（turn.py _play_options。810.3）。
+- ツインパクトの登録形は convert_twin の生成形に合わせること（faces: 面ごとの定義（mana・text・source は除く）＋ top-level mana ＋ text は「面名: 面 text（面内の改行は " / "）」を " ／ " で結合＋ source: {official, review: pending}）。submit の r は by_product の全文行（faces あり）のため rule_convert.split は None を返し、merge_split は呼ばれない（提出 text はそのまま登録される）。
+
+### 再変換ラウンド750（第716弾）: dm22ex1-073 光器ペトローバ / ソーラー・コミューン 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙2点）
+
+新規登録1件: dm22ex1-073 光器ペトローバ / ソーラー・コミューン（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件: 同名の単面刷り dm09-s01 / dmc34-s01 / dmc43-008 / dmc66-005 / dmd26-004 はいずれも未登録だが submit は自動追加しなかった（単面刷りのため。rejects 行も無いため別途の作業は発生しない）。提出形は tests/test_vocab_pilot716_cards.py の FORM_001（faces 形。クリーチャー面は T1698 と同一の CIP 誘発1件＋常在2件、呪文面は dm19-016 の確立形の spell 3 ops。text は convert_twin の生成形に一致）。回答は ~/workspace/DMPJ-work/answers/round750.yaml に保存。reopen〔declare_race〕の出力は0件（rejects 行が thin 行で reason: vocab が無いため。正常。submit が登録時に自動除去。第713弾と同一）。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は提出形と完全一致。能力3件＋spell 3 ops、重複なし。第713弾と異なり split 生成の重複は無し。rule_convert.split は faces ありの行で None を返すため merge_split は呼ばれない）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,775 → 10,776**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,520 → 1,519**（除去された行は対象1件のみ）。**declare_race は完全解消**。センサス（rejects 1,519件）: pure 1,373件 / multi 128件 / 空 gaps 18件。テスト: 第716弾本体 7 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2：クリーチャー面のパンプ／呪文面のタップ）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット717 / ラウンド751 / プロト T1699。次の PR 閾値（converted 10,813件）まで残り37件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+教訓（第716弾の実カード側で追加）:
+- 呪文面を唱えた後、手札に残りが無いと main 決定自体が省略され攻撃決定が来る（第635弾と同一）。呪文解決後の照合は攻撃決定で止めて行うこと。
+- 支払いの組み合わせが1通りしかないと pay_mana 決定自体が出ない（第679弾と同一）。マナが同一 defn 2枚だけの呪文面では pay_mana は出ない。

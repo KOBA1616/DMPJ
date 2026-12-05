@@ -490,10 +490,15 @@ class SelectorMixin:
             return False
         if "not_types" in f and set(f["not_types"]) & set(ch["types"]):
             return False
-        if "race_has" in f and not any(f["race_has"] in r for r in ch["races"]):
-            return False
+        if "race_has" in f:
+            # 第716弾: 値が式の評価結果（未宣言の {declared:} は 0）など文字列でない時は一致しない
+            # （「一致しない」側に倒れる declares の既定値と同義。文字列以外を in で照合すると TypeError）。
+            rh = f["race_has"]
+            if not isinstance(rh, str) or not any(rh in r for r in ch["races"]):
+                return False
         if "not_race_has" in f:
             pats = f["not_race_has"] if isinstance(f["not_race_has"], list) else [f["not_race_has"]]
+            pats = [p for p in pats if isinstance(p, str)]   # 第716弾: race_has と同型のガード
             if any(p in r for p in pats for r in ch["races"]):
                 return False
         if "name_has" in f and not any(f["name_has"] in nm for nm in names):

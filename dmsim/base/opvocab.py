@@ -74,7 +74,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'choose_player': {'as': 'str'},
     'choose': {'select': 'selector', 'reveal': 'bool?', 'as': 'str'},
     'strigger': {'select': 'selector', 'mode': 'str'},
-    'choose_race': {'as': 'str'},
+    'choose_race': {'as': 'str', 'exclude': 'any?'},
     'choose_number': {'min': 'int?', 'max': 'int?', 'as': 'str'},
     'choose_name': {'as': 'str'},
     'choose_civ': {'as': 'str'},

@@ -57820,3 +57820,42 @@ cards:
           types:
           - creature
         count: 1
+- id: T1698
+  name: 光器ペトローバ型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 3500
+  races:
+  - メカ・デル・ソル
+  mana: 1
+  text: "このクリーチャーが出た時、メカ・デル・ソル以外の種族を１つ選ぶ。その種族を持つクリーチャーすべてのパワーを+4000する。\n相手がクリーチャーを選ぶ時、このクリーチャーは選べない。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_race
+      as: petro_race
+      exclude:
+      - メカ・デル・ソル
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        race_has:
+          declared: petro_race
+    mod:
+      power: 4000
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen

@@ -497240,3 +497240,81 @@ cards:
     review: pending
     aliases:
     - dm24rp3-013
+- id: dm22ex1-073
+  faces:
+  - name: 光器ペトローバ
+    types:
+    - creature
+    civs:
+    - light
+    cost: 5
+    power: 3500
+    races:
+    - メカ・デル・ソル
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: choose_race
+        as: petro_race
+        exclude:
+        - メカ・デル・ソル
+    - kind: static
+      affects:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          race_has:
+            declared: petro_race
+      mod:
+        power: 4000
+    - kind: static
+      affects: self
+      mod:
+        deny:
+        - be_chosen
+  - name: ソーラー・コミューン
+    types:
+    - spell
+    civs:
+    - light
+    cost: 2
+    keywords:
+    - s_trigger
+    spell:
+    - op: choose_race
+      as: kind
+    - op: choose
+      as: t
+      select:
+        count:
+          count:
+            filter:
+              races:
+                race: kind
+              types:
+              - creature
+            owner: you
+            zone: bz
+        filter:
+          types:
+          - creature
+        owner: opp
+        up_to: true
+        zone: bz
+    - op: tap
+      select:
+        count: all
+        ref: t
+  mana: 1
+  text: '光器ペトローバ: このクリーチャーが出た時、メカ・デル・ソル以外の種族を１つ選ぶ。その種族を持つクリーチャーすべてのパワーを+4000する。 /
+    相手がクリーチャーを選ぶ時、このクリーチャーは選べない。 ／ ソーラー・コミューン: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+    / 種族を１つ選ぶ。選んだ種族の自分のクリーチャー１体につき、相手のクリーチャーを１体選び、タップしてもよい。'
+  source:
+    official: dm22ex1-073
+    review: pending

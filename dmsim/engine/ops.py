@@ -1683,15 +1683,21 @@ def op_strigger(eng, t, op, env):
     return None
 
 
-@op("choose_race", **{"as": "str"})
+@op("choose_race", **{"as": "str", "exclude": "any?"})
 def op_choose_race(eng, t, op, env):
-    """「種族をひとつ選ぶ」: ゲームに出てくるカードの種族名（「/」で区切られた1種族ずつ）から1つ選び、変数に入れる。"""
-    names = sorted({r for d in {c.defn for c in eng.s.cards} for r in eng.rules.cards[d].races})
+    """「種族をひとつ選ぶ」: ゲームに出てくるカードの種族名（「/」で区切られた1種族ずつ）から1つ選び、変数に入れる。
+    exclude（第716弾: 「メカ・デル・ソル以外の種族」のように選べない種族名の列。文字列1つでも可）で指定した種族は選択肢から外す。
+    選んだ種族は GameState.declares にも入れ、後段は式 {declared: 名前} で読む（ペトローバ型: CIP で選んだ種族への常在型パンプは static の race_has {declared:} で読む）。"""
+    excl = op.get("exclude") or []
+    if isinstance(excl, str):
+        excl = [excl]
+    names = sorted({r for d in {c.defn for c in eng.s.cards} for r in eng.rules.cards[d].races} - set(excl))
     opts = [{"key": f"race:{r}", "name": r} for r in names]
     a, d = eng.ask(t, env["you"], "choose_race", opts, 1, 1)
     if d:
         return d
     env.setdefault("races", {})[op["as"]] = names[a[0]]
+    eng.s.declares[op["as"]] = names[a[0]]
     return None
 
 
