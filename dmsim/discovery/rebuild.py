@@ -45,7 +45,7 @@ def roles_dig(card: dict) -> bool:
 
 
 def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN, trials: int = 20000, seed: int = 1, raw: dict | None = None) -> dict:
-    """手札・マナ中心の入口の同時到達上限(モンテカルロ、山札を見ない引きだけ。理想の手の選択を仮定): 先攻で 5+(by_turn-1) 枚を引いた中に、
+    """手札・マナ中心の入口の同時到達上限(モンテカルロ、山札を見ない引きだけ。理想の手の選択を仮定): 先攻は 5+(by_turn-1) 枚・後攻は+1枚（試行を半々で平均）を引いた中に、
     入口の部品がすべて同時に揃うか。部品ごとの要件: 名前指定=その札の枚数>=n(手札・墓地とも引いた分から)、墓地の「種類指定」(クリーチャー等)=
     墓地へ送る札(prep の役割)を引いた枚数>=n(送る手段の枚数、1枚で1体の近似)、マナの文明指定=その文明の札を引いた枚数(他の要件の札と別の札)の合計>=n。
     サーチ・ドロー・回収は数えない(下限寄り)。"""
@@ -72,13 +72,15 @@ def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN,
     if not (named or gy_types or mana_civs):
         return {"plan_turn": None, "reach_prob": 0.0, "keep": [], "unresolved": [], "hand_only": True, "sim": True}
     rng = random.Random(seed)
-    k, ok = 5 + max(0, by_turn - 1), 0
+    ok = 0
+    k0 = 5 + max(0, by_turn - 1)   # 先攻: 初手5枚＋(by_turn-1)回引く。後攻は1ターン目から引くので +1 枚（通常開幕は先後ランダム、試行を半々で平均する）
     digger = {i for i in set(deck) if i in raw and roles_dig(raw[i]) and 0 < (rules.cards[i].cost or 0) <= by_turn}   # サーチ・ドロー・回収（マナが足りる軽さ）
     if named:   # 名前指定の部品を手札へ加える札（entryroute の tutor 辺。役割に出ない札も効果データから）も掘る札に数える
         for e in edges:
             if e["kind"] == "tutor" and e["dst"] in named and e["src"] != e["dst"] and 0 < (rules.cards[e["src"]].cost or 0) <= by_turn:
                 digger.add(e["src"])
-    for _ in range(trials):
+    for tr in range(trials):
+        k = k0 + (tr % 2)
         order = rng.sample(deck, len(deck))
         seen, extra, nxt = order[:k], 0, k
         # 引いた掘る札を1枚ずつ使う: マナは by_turn ターン合計 by_turn*(by_turn+1)/2 を超えない範囲、1枚につき1枚多く見る（効果データの枚数ではなく1の近似）
