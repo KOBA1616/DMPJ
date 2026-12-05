@@ -14203,3 +14203,24 @@ T1630 エンペラー・ニュロン型。実挙動: (1) 山札の上から [T00
 ### 再変換ラウンド720（第686弾）: reveal_until_two_same_name 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 reveal_until の same_name: N）
 
 新規登録1件: dm32-018 エンペラー・ニュロン（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot686_cards.py の FORM_001（T1630 と同一の形・同一の能力・同一の text。evolve_zone: hand＋evolve_from {civs: [water]} を含む）。回答は ~/workspace/DMPJ-work/answers/round720.yaml に保存。reopen〔reveal_until_two_same_name〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,745 → 10,746**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,551 → 1,550**（reopen で除去された行は対象1件のみ）。**reveal_until_two_same_name は完全解消**。センサス（rejects 1,550件）: pure 1,404件 / multi 128件 / 空 gaps 18件。テスト: 第686弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、reveal_until 回帰 29 passed（pilot177 9＋pilot181 10＋pilot503 5＋test_vocab_reveal_binding 5、別 invocation）。エンジン変更: reveal_until に same_name: N を追加（opvocab＋ops＋schema 再生成。filter を任意化。Rust 側に reveal_until 実装は無くスタンプは再記録しない）。次の番号: パイロット687 / ラウンド721 / プロト T1631。次の PR 閾値（converted 10,763件）まで残り17件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第687弾: conditional_tapped_state（自身のタップ状態による条件分岐、pure 1件）— エンジン変更（新 cond {tapped: bool}）
+
+対象: dmrp01-008 ブロック・キング（火 / コスト6 / パワー7000、ビートジョッキー/スペシャルズ。W・ブレイカー）。text は公式行に一致（by_product rp01.jsonl）。同名別刷りなし。
+
+形: 新語彙は cond `{tapped: bool}`（このカード自身がタップしているか）。第1条項は dmc52-007（第340弾）の「相手クリーチャーはタップされた状態で出る」static grant [enters_tapped] に if {tapped: false} を付けた形。第2条項は other: true で自身を除く自分のクリーチャーへのパワー修整＋if {tapped: true}（other は _subject_match の分岐）。
+
+エンジン変更（本弾）: dmsim/cards/defs.py（cond() に tapped を追加。bool 検証）＋dmsim/engine/selectors.py（eval_cond に tapped 分岐。face_up と同形で env["self"] のタップ状態を直接読む）＋dmsim/cards/schema.py（cond properties に tapped を追加）＋data/schema/card.schema.json 再生成（tapped 3行の差分のみ）＋dmsim/engine/rustcore.py（_simple_cond に tapped を追加）＋rust/dmcore/src/engine.rs（eval_cond に tapped 分岐。cargo check 通過）。Rust スタンプは再記録しない（第654弾と同一の扱い。_self_mods は affects が self でない static を弾くため、このカードは _is_plain から外れて Python フォールバックになる）。
+
+T1631 ブロック・キング型。実挙動: (1) アンタップ時、相手の T009 はタップして出る。自分の T001 のパワーは 2000 のまま。T1631 自身も 7000。(2) ターン1に T1631 でプレイヤー攻撃してタップさせると、相手の T009 はアンタップで出る。自分の T001 のパワーは 9000。T1631 自身は 7000 のまま（other: true で除外）。
+
+テスト: tests/test_vocab_pilot687.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。回帰: 第339弾（enters_tapped）passed、test_rust_schema_sync＋test_file_schemas passed、test_data_audit 8 passed（別 invocation）。
+
+教訓（本弾で追加）:
+- eval_cond の self 系 cond は `self.s.alive(env["self"])`（参照全体）で見ること。`env["self"][0]`（cid の int）を alive に渡すと TypeError になる（face_up / hyper / power_ge の行と同形にすること）。
+- 支払いの組み合わせが1通りしかないと pay_mana 決定自体が出ず、召喚は advance の中で解決して次の自分のターン開始（アンタップ）まで進んでしまう。召喚直後の状態を観測したい時は、相手 bz にスピードアタッカー等の攻撃役を置き、召喚直後の相手の攻撃決定で止めること。回答直後の状態はタスク未解決のため、停止照合は advance 直後に行うこと。
+- setup の bz クリーチャーはターン1から攻撃できる（第600弾の _battle と同じ）。
+
+### 再変換ラウンド721（第687弾）: conditional_tapped_state 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 cond {tapped: bool}）
+
+新規登録1件: dmrp01-008 ブロック・キング（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot687_cards.py の FORM_001（T1631 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round721.yaml に保存。reopen〔conditional_tapped_state〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,746 → 10,747**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,550 → 1,549**（reopen で除去された行は対象1件のみ）。**conditional_tapped_state は完全解消**。センサス（rejects 1,549件）: pure 1,403件 / multi 128件 / 空 gaps 18件。テスト: 第687弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰: 第339弾（enters_tapped）passed、test_rust_schema_sync＋test_file_schemas passed。エンジン変更: 新 cond {tapped: bool}（defs＋selectors＋schema＋card.schema.json 再生成＋rustcore._simple_cond＋Rust engine.rs eval_cond。cargo check 通過。スタンプは再記録しない）。次の番号: パイロット688 / ラウンド722 / プロト T1632。次の PR 閾値（converted 10,763件）まで残り16件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

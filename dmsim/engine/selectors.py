@@ -462,6 +462,8 @@ class SelectorMixin:
         if "subject_tapped" in c:   # イベントの対象が移動直前にタップしていたか（第330弾。「破壊された時、これがタップされていれば」: 対象自身の lki を読む）
             lki = (env.get("event") or {}).get("lki") or {}
             return bool(lki.get("tapped")) == bool(c["subject_tapped"])
+        if "tapped" in c:   # このカード自身がタップしているか（第687弾。常在型の条件用。face_up と同形）
+            return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].tapped == c["tapped"]
         raise ValueError(f"bad cond {c}")
 
     def filter_match(self, cid: int, f: dict, lki: dict | None = None, base: bool = False,

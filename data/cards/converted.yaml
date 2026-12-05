@@ -495594,3 +495594,46 @@ cards:
   source:
     official: dm32-018
     review: pending
+- id: dmrp01-008
+  name: ブロック・キング
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  mana: 1
+  races:
+  - ビートジョッキー
+  - スペシャルズ
+  keywords:
+  - double_breaker
+  text: W・ブレイカーこのクリーチャーがアンタップしていれば、相手のクリーチャーはタップしてバトルゾーンに出る。このクリーチャーがタップしていれば、自分の他のクリーチャーのパワーを+7000する。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+    if:
+      tapped: false
+    mod:
+      grant:
+      - enters_tapped
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+    if:
+      tapped: true
+    mod:
+      power: 7000
+  source:
+    official: dmrp01-008
+    review: pending

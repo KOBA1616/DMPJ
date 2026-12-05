@@ -666,6 +666,10 @@ class Checker:
             if not isinstance(v, bool):
                 raise DefError(f"{where}: subject_tapped must be bool")
             return
+        if k == "tapped":   # このカード自身がタップしているか（第687弾。常在型の条件用）
+            if not isinstance(v, bool):
+                raise DefError(f"{where}: tapped must be bool")
+            return
         if k == "power_ge":
             if not isinstance(v, int) or isinstance(v, bool):
                 raise DefError(f"{where}: power_ge must be an int")

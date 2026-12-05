@@ -3248,6 +3248,9 @@
     "subject_tapped": {
      "type": "boolean"
     },
+    "tapped": {
+     "type": "boolean"
+    },
     "hyper": {
      "type": "boolean"
     },

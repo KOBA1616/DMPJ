@@ -55955,3 +55955,36 @@ cards:
     official: pilot686
     review: synthetic
     notes: '語彙パイロット第686弾の対象型（dm32-018 エンペラー・ニュロン）。reveal_until に same_name: N を追加するエンジン変更（第686弾）。「同じ名前のカードが２枚出るまで」が新語彙。手札進化は対象カード側で evolve_zone: hand＋evolve_from {civs: [water]}（dm32-003 の確立形）。「その２枚を自分の手札に加え」は move {to: hand, reason: put}（手札加えの put は123件の前例）。「その後山札をシャッフルする」は op: shuffle（dm26ex4-030 の確立形）。'
+- id: T1631
+  name: ブロック・キング型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 7000
+  mana: 1
+  races: [ビートジョッキー, スペシャルズ]
+  keywords: [double_breaker]
+  text: "W・ブレイカーこのクリーチャーがアンタップしていれば、相手のクリーチャーはタップしてバトルゾーンに出る。このクリーチャーがタップしていれば、自分の他のクリーチャーのパワーを+7000する。"
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+    if: {tapped: false}
+    mod:
+      grant: [enters_tapped]
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types: [creature]
+    if: {tapped: true}
+    mod: {power: 7000}
+  source:
+    official: pilot687
+    review: synthetic
+    notes: '語彙パイロット第687弾の対象型（dmrp01-008 ブロック・キング）。新語彙 cond {tapped: bool}（このカード自身のタップ状態。第687弾）。第1条項は dmc52-007（第340弾）の「相手クリーチャーはタップされた状態で出る」static grant [enters_tapped] に if {tapped: false} を付けた形。第2条項は other: true で自身を除く自分のクリーチャーへのパワー修整＋if {tapped: true}。'

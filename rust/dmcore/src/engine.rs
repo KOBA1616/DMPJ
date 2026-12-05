@@ -622,6 +622,13 @@ impl Engine {
                 Ok(self.s.active == p)
             }
             "extra_turn" => Ok(self.s.extra_turn == v.as_bool().unwrap_or(false)),   // 第263弾
+            "tapped" => {   // 第687弾: このカード自身がタップしているか
+                let me = env["self"].clone();
+                if !self.alive(&me) {
+                    return Ok(false);
+                }
+                Ok(self.s.cards[me[0].as_i64().unwrap() as usize].tapped == v.as_bool().unwrap_or(false))
+            }
             _ => uns(format!("cond {}", k)),
         }
     }

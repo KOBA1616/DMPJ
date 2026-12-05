@@ -148,6 +148,8 @@ def _simple_cond(c) -> bool:
         return isinstance(v, list) and all(_simple_cond(x) for x in v)
     if k == "is_turn":
         return v in ("you", "opp")
+    if k == "tapped":
+        return isinstance(v, bool)
     return False
 
 
