@@ -2051,5 +2051,16 @@ def h_battle_run(eng, t):
     """バトルの勝敗の判定。「バトルが始まる時」の誘発を解決し終えてから、その時点のパワーで行う（701.13）。"""
     eng._pop(t)
     if eng.s.alive(t["att"]) and eng.s.alive(t["tgt"]):
-        eng._push(*eng._battle(t["att"], t["tgt"]))
+        # 第682弾: battle_start の置換で攻撃が中止された場合（cancel_attack）、
+        # バトルは行わない。置換の instead は battle_run の直前に実行されるため、
+        # ここで攻撃タスクの cancelled 印を見る。置換でバトラー以外を戻す
+        # 場合（《宇宙 ロケットマン》）も、生存判定だけではバトルが
+        # 止まらないためこの判定が要る。
+        cancelled = False
+        for task in reversed(eng.s.tasks):
+            if task.get("t") == "attack" and task.get("attacker") == t["att"]:
+                cancelled = bool(task.get("cancelled"))
+                break
+        if not cancelled:
+            eng._push(*eng._battle(t["att"], t["tgt"]))
     return None

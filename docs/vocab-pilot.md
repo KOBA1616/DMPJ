@@ -13313,3 +13313,20 @@ real*・proto のいずれにも未登録。
 ### 再変換ラウンド681（第647弾）: reveal_until（count 3）1件 — 結果（新規登録1件、ファミリー完全解消）
 
 新規登録1件: dm24ex2-chog03 エンペラー・キリコ（alias 3件を source.aliases に畳み込み: dm32-s03／dmex17-cho15／promoy25-019。by_product で同名・同コスト／パワー／種族／文明を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot647_cards.py の FORM_CARD（T1572 の効果を実カード名に置き換えたもの。text は dm24ex2-chog03 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round681.yaml に保存し、reopen〔reveal_until〕は0件（この行は reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,705 → 10,706**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,591 → 1,590**（除去された行は対象1件のみ）。reveal_until の pure 1件（dm24ex2-chog03）は解消。なお reveal_until を含む行は他に8件残るため、家族全体の完全解消ではない。センサス（rejects 1,590件）: pure 1,444件 / multi 128件 / 空 gaps 18件。テスト: 第647弾本体 6 passed / cards 側は第647弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット648 / ラウンド682 / プロト T1573。次の PR 閾値（converted 10,713件）まで残り7件。
+
+### 再変換ラウンド682（第648弾）: battle_replacement 1件 — 結果（新規登録1件、エンジン変更1件）
+
+新規登録1件: dmr19-032 宇宙 ロケットマン（水・コスト2・パワー4000・リキッド・ピープル閃／侵略者。単独印刷・alias なし。by_product で公式値を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot648_cards.py の FORM_CARD（T1573 と同一の形・同一の名前）。回答は ~/workspace/DMPJ-work/answers/round682.yaml に保存し、reopen〔battle_replacement〕は0件（この行は reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,706 → 10,707**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,590 → 1,589**（除去された行は対象1件のみ）。**battle_replacement は完全解消**（pure 1件のみの家族だった）。センサス（rejects 1,589件）: pure 1,443件 / multi 128件 / 空 gaps 18件。テスト: 第648弾本体 7 passed / cards 側は第648弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット649 / ラウンド683 / プロト T1574。次の PR 閾値（converted 10,713件）まで残り6件。
+
+#### エンジン変更（第682弾。パイロットと同セット）: battle_run が攻撃中止を見る
+
+- 変更: `dmsim/engine/events.py` の `h_battle_run` に、攻撃タスクの `cancelled` 印の判定を追加した。従来は battle_run がバトラーの生存だけを見ていたため、battle_start の置換でバトラー以外を戻すとバトルが実行されてしまった（S・マネーキ dmx22b-106 はジャンケンでバトラーを破壊するため従来形でも止まっていた）。
+- 登録形: battle_start の replace 2つ（subject: self / opponent: self。S・マネーキの登録先例と同型）。instead は「自分のクリーチャー1体を手札に戻す move（reason: return）＋ op: cancel_attack（第251弾の登録済み op）」。cancel_attack が置換の instead 実行時に攻撃タスクへ印を付け、battle_run がその印を見てバトルを止め、h_attack の再開時に attack_end が出て攻撃が終わる。
+- Rust 側: battle_start の置換経路は Rust には無く（S・マネーキの先例と同じ）、Python エンジンのみの変更。cargo が無いため再ビルドなし。schema・defs の変更は不要（新規語彙なし）。
+- 回帰: 第280弾・第442弾（cancel_attack）21 passed / 第271弾（ジャンケン battle_start 置換）＋第626〜630弾（バトル系）36 passed / test_engine・test_engine_api・test_engine_view・test_battle_lose・test_file_schemas 26 passed＋1 skipped。
+
+#### テスト上の教訓（第648弾で新たに得たもの）
+
+- 自分のクリーチャーへの tapped 設定は setup 直後だと自分のターン1開始のアンタップで消える。相手ターン開始後に付け直すこと（tap_late としてドライバに組み込んだ。第650弾の教訓と同型。相手のアンタップは相手のクリーチャーだけが対象）。
+- 停止条件に「手札に T001 があること」を使う時は、ターン開始ドローで引いたフィラーの T001 と区別が付かない。場の特定の cid が手札にあることで取ること（cards テストで実測して修正）。
+- 攻撃決定の key は攻撃側の defn を使う（実カードでは `attack:dmr19-032:T001`）。プロトの T 番号と実カードの id を混同しないこと。

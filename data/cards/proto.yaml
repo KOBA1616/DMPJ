@@ -54048,3 +54048,30 @@ cards:
       reason: put
     - op: shuffle
   source: {official: pilot647, review: synthetic}
+- id: T1573
+  name: 宇宙 ロケットマン
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 4000
+  races: [リキッド・ピープル閃, 侵略者]
+  mana: 1
+  text: "このクリーチャーがバトルする時、かわりに自分のクリーチャーを１体手札に戻す。"
+  abilities:
+  - kind: replace
+    when: {event: battle_start, subject: self}
+    instead:
+    - op: move
+      select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+      to: hand
+      reason: return
+    - op: cancel_attack
+  - kind: replace
+    when: {event: battle_start, opponent: self}
+    instead:
+    - op: move
+      select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+      to: hand
+      reason: return
+    - op: cancel_attack
+  source: {official: pilot648, review: synthetic}
