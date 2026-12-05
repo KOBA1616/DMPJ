@@ -53,6 +53,10 @@ def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN,
     ls = L.load(entry)
     raw = raw if raw is not None else BB._raw_cards(rules)
     sender = {i for i in set(deck) if i in raw and "prep" in BB.roles_of(raw[i])}
+    from . import entryroute as ER
+    edges = ER.chain_edges(rules, sorted(set(deck)), raw)
+    # 墓地へ送る札は役割(prep)だけでなく、効果データの fill 辺（捨てる・ミル・墓地へ置く）を持つ札も数える（サガの上限が実測31%を下回った 2026-12-05 の直し）
+    sender |= {e["src"] for e in edges if e["kind"] == "fill" and e["src"] in set(deck)}
     named, gy_types, mana_civs = {}, [], []
     for p in ls.minimal:
         if getattr(p, "owner", 0) != 0:
@@ -71,8 +75,7 @@ def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN,
     k, ok = 5 + max(0, by_turn - 1), 0
     digger = {i for i in set(deck) if i in raw and roles_dig(raw[i]) and 0 < (rules.cards[i].cost or 0) <= by_turn}   # サーチ・ドロー・回収（マナが足りる軽さ）
     if named:   # 名前指定の部品を手札へ加える札（entryroute の tutor 辺。役割に出ない札も効果データから）も掘る札に数える
-        from . import entryroute as ER
-        for e in ER.chain_edges(rules, sorted(set(deck)), raw):
+        for e in edges:
             if e["kind"] == "tutor" and e["dst"] in named and e["src"] != e["dst"] and 0 < (rules.cards[e["src"]].cost or 0) <= by_turn:
                 digger.add(e["src"])
     for _ in range(trials):
@@ -80,14 +83,16 @@ def hand_sim_ceiling(rules, entry: str, deck: list[str], by_turn: int = BY_TURN,
         seen, extra, nxt = order[:k], 0, k
         # 引いた掘る札を1枚ずつ使う: マナは by_turn ターン合計 by_turn*(by_turn+1)/2 を超えない範囲、1枚につき1枚多く見る（効果データの枚数ではなく1の近似）
         mana = by_turn * (by_turn + 1) // 2
-        i = 0
-        while i < len(seen):
-            c = seen[i]
-            i += 1
-            if c in digger and rules.cards[c].cost <= mana and nxt < len(order):
-                mana -= rules.cards[c].cost
-                seen.append(order[nxt])
-                nxt += 1
+        used_dig = set()   # 理想の手の選択: 見えた掘る札のうち安いものから順に使う（使った札の位置は印で管理）
+        while nxt < len(order):
+            cands = [j for j, c in enumerate(seen) if c in digger and j not in used_dig and rules.cards[c].cost <= mana]
+            if not cands:
+                break
+            j = min(cands, key=lambda j: rules.cards[seen[j]].cost)
+            used_dig.add(j)
+            mana -= rules.cards[seen[j]].cost
+            seen.append(order[nxt])
+            nxt += 1
         cnt = Counter(seen)
         if any(cnt[c] < n for c, n in named.items()):
             continue
