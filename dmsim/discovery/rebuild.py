@@ -1,0 +1,129 @@
+"""届かない組の判定とデッキの組み直し（S5 発見、2026-12-05。目的③ 新規デッキ創出の土台）。
+
+判定 ceiling(): 逆算の計画(backplan.plan)の「最速ターンまでに M へ届く確率の上限」reach_prob。計画の最速が by_turn(4)より遅ければ 0。
+  上限がキル率の目標 TARGET(15%) を下回る組は、手の選び方をどう直しても届かない = 組み直し対象（needs_rebuild）。
+組み直し rebuild(): 中核（入口の部品・計画に要る札）は残し、残りの枠を変換済みの札（basebuild.candidates）から、上限が上がる順に4枚単位で入れ替える（貪欲）。
+  評価は計画の見積もり（解析、対局なし）なので速い。最終の実測（measure_kill）は呼び出し側（run_rebuild_for）が上限を超えた新デッキにだけ行う。
+元のデッキは書き換えない。新デッキは data/decks/auto/rebuilt_<入口>_<元>.yaml（名前に fill を含めない）。"""
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+from . import backplan as B
+from . import basebuild as BB
+from . import killrate as KR
+
+TARGET = KR.TARGET
+BY_TURN = 4
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / "data" / "decks" / "auto"
+
+
+def _goal(entry: str):
+    import json
+    return B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
+
+
+def ceiling(rules, goal, deck: list[str], by_turn: int = BY_TURN, plan_fn=None) -> dict:
+    """{'plan_turn', 'reach_prob'(by_turn までに届く上限), 'keep'(計画に要る札)}。計画が立たない/遅いなら reach_prob=0。"""
+    pl = (plan_fn or B.plan)(rules, goal, deck, by_turn=by_turn)
+    if pl.turn is None:   # by_turn 内で組めない時は制限なしの最速を見て、遅さを記録する
+        pl = (plan_fn or B.plan)(rules, goal, deck)
+    keep = set(pl.need_in_hand) | {p.card for p in goal.parts} | {c.split(":")[0] for s in pl.steps for c in s["cast"]}
+    ok = pl.turn is not None and pl.turn <= by_turn
+    return {"plan_turn": pl.turn, "reach_prob": float(pl.reach_prob or 0.0) if ok else 0.0, "keep": sorted(keep), "unresolved": list(pl.unresolved)}
+
+
+def needs_rebuild(c: dict, target: float = TARGET) -> bool:
+    """上限が目標を下回る = 引きの確率だけで目標に届かない。"""
+    return c["reach_prob"] < target
+
+
+def _groups(deck: list[str], keep) -> list[str]:
+    return [i for i in dict.fromkeys(deck) if i not in keep]
+
+
+def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None) -> dict:
+    """上限を上げる貪欲な入れ替え。戻り: {deck, before, after, swaps, keep}。"""
+    base = ceiling(rules, goal, deck, by_turn, plan_fn)
+    keep = set(base["keep"])
+    raw = BB._raw_cards(rules) if cands is None else {}
+    if cands is None:
+        core = {i: n for i, n in Counter(deck).items() if i in keep}
+        cands = BB.candidates(rules, core, raw)
+    pool = [i for v in cands.values() for i in v]
+    import time
+    clock = clock or time.time
+    t0 = clock()
+    cur, cur_deck, swaps = base, list(deck), []
+    for _ in range(max_steps):
+        best = None
+        if clock() - t0 > seconds:
+            break
+        for g in _groups(cur_deck, keep):
+            for new in pool:
+                if new in cur_deck or new == g:
+                    continue
+                if clock() - t0 > seconds:   # 予算切れ: ここまでの最良で止める
+                    break
+                d2 = [new if x == g else x for x in cur_deck]
+                c2 = ceiling(rules, goal, d2, by_turn, plan_fn)
+                if c2["reach_prob"] > cur["reach_prob"] and (best is None or c2["reach_prob"] > best[0]["reach_prob"]):
+                    best = (c2, g, new, d2)
+        if best is None:
+            break
+        c2, g, new, d2 = best
+        swaps.append({"out": g, "in": new, "n": cur_deck.count(g), "reach_before": round(cur["reach_prob"], 4), "reach_after": round(c2["reach_prob"], 4)})
+        if log:
+            log(f"  入れ替え {g}→{new}: {cur['reach_prob']:.4f} → {c2['reach_prob']:.4f}")
+        cur, cur_deck = c2, d2
+        keep |= set(c2["keep"])
+    return {"deck": cur_deck, "before": base, "after": cur, "swaps": swaps, "keep": sorted(keep)}
+
+
+def save_deck(entry: str, src_name: str, r: dict, out_dir: Path = OUT_DIR) -> Path:
+    name = f"rebuilt_{entry}_{src_name}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    p = out_dir / f"{name}.yaml"
+    note = f"組み直し: {src_name} から {len(r['swaps'])} 回入れ替え、{BY_TURN}T 到達の上限 {r['before']['reach_prob']:.4f} → {r['after']['reach_prob']:.4f}"
+    p.write_text(yaml.safe_dump({"name": name, "note": note, "combos": [entry], "deck": r["deck"]}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return p
+
+
+def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, target: float = TARGET, by_turn: int = BY_TURN, save: bool = True,
+                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0) -> dict:
+    """全(入口, デッキ)の組の到達上限を判定し、届かない組は組み直す。部品の無い入口（サガ等）は skipped。"""
+    rows = []
+    for e in entries:
+        try:
+            goal = _goal(e)
+        except Exception as ex:
+            rows.append({"entry": e, "error": f"{type(ex).__name__}: {ex}"})
+            continue
+        if not goal.parts:
+            rows.append({"entry": e, "skipped": "no_parts"})
+            continue
+        for dn, d in decks.items():
+            if dn.startswith("rebuilt_") or "fill" in dn:
+                continue   # 組み直し済み・無能力の穴埋め入りは対象外
+            if not any(p.card in d for p in goal.parts):
+                continue   # 入口の部品を1枚も持たない組は対象外
+            try:
+                c = ceiling(rules, goal, d, by_turn, plan_fn)
+                row = {"entry": e, "deck": dn, "plan_turn": c["plan_turn"], "reach_ceiling": round(c["reach_prob"], 4), "needs_rebuild": needs_rebuild(c, target)}
+                if row["needs_rebuild"]:
+                    r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands)
+                    row.update(after=round(r["after"]["reach_prob"], 4), swaps=r["swaps"], plan_turn_after=r["after"]["plan_turn"],
+                               rebuilt_meets=r["after"]["reach_prob"] >= target)
+                    if save and r["after"]["reach_prob"] - c["reach_prob"] > min_gain and r["swaps"]:
+                        row["saved"] = str(save_deck(e, dn, r, out_dir).relative_to(ROOT) if out_dir == OUT_DIR else save_deck(e, dn, r, out_dir))
+            except Exception as ex:
+                row = {"entry": e, "deck": dn, "error": f"{type(ex).__name__}: {ex}"}
+            rows.append(row)
+            log(f"rebuild {e}@{dn}: {row.get('reach_ceiling', row.get('error'))} → {row.get('after', '-')}")
+    judged = [r for r in rows if "reach_ceiling" in r]
+    return {"target": target, "by_turn": by_turn, "judged": len(judged), "need_rebuild": sum(r["needs_rebuild"] for r in judged),
+            "rebuilt_meets": sum(bool(r.get("rebuilt_meets")) for r in judged), "errors": sum("error" in r for r in rows), "rows": rows}
