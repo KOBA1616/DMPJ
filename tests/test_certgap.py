@@ -38,3 +38,12 @@ def test_fill_resumes_and_skips_done(tmp_path, monkeypatch):
 def test_deck_gaps_only_user_decks():
     ids = [d["id"] for d in G.deck_gaps(G.audit())]
     assert "jashin_abyss_user1" in ids and "akashic" not in ids and not any("fill" in i for i in ids)
+
+
+def test_killrate_picks_up_cert_rows_and_procedure_reuses_id_cert():
+    from dmsim.discovery import killrate as K
+    ents = K.auto_entries()
+    assert all(v for v in ents.values())   # 登録簿の入口は全て証明書つきで引ける
+    assert "auto/saga_cert" in ents
+    from dmsim.discovery import procedure as PR
+    assert PR.registry.get("saga_cert")["certificate"]["moves"]
