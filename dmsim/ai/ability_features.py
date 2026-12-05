@@ -331,6 +331,7 @@ BASE_VOCABULARIES = {
   "distinct_costs",
   "distinct_from",
   "distinct_names",
+  "distinct_races",
   "exclude",
   "exlife_of",
   "extremal",

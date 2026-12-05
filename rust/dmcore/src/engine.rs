@@ -812,6 +812,25 @@ impl Engine {
                 "exlife" => c.exlife_of.is_some() == v.as_bool().unwrap_or(false),
                 "sforce" => d.abil.iter().any(|ab| ab.get("sforce").and_then(|x| x.as_bool()).unwrap_or(false)
                     || ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| o.get("op").and_then(|x| x.as_str()) == Some("sforce_link"))).unwrap_or(false)) == v.as_bool().unwrap_or(false),
+                // pattern（第528弾）: keyword_patterns の展開形を定義に持つか（Python 版 _pattern_of と同判定）
+                "pattern" => match v.as_str() {
+                    Some("joe") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("deck_bottom_draw")),
+                    Some("mach_fighter") => d.abil.iter().any(|ab| {
+                        ab.get("kind").and_then(|x| x.as_str()) == Some("trigger")
+                            && ab.get("when").map(|w| w.get("event").and_then(|x| x.as_str()) == Some("move")
+                                && w.get("to").and_then(|x| x.as_str()) == Some("bz")
+                                && w.get("subject").and_then(|x| x.as_str()) == Some("self")).unwrap_or(false)
+                            && ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| {
+                                o.get("op").and_then(|x| x.as_str()) == Some("modify")
+                                    && o.get("select").and_then(|s| s.get("ref")).and_then(|x| x.as_str()) == Some("self")
+                                    && o.get("mod").and_then(|m| m.get("allow")).and_then(|a| a.as_array()).map(|al| al.iter().any(|x| {
+                                        x.get("action").and_then(|y| y.as_str()) == Some("attack_creature")
+                                            && x.get("other").and_then(|ot| ot.get("tapped")).and_then(|t| t.as_bool()) == Some(false)
+                                    })).unwrap_or(false)
+                            })).unwrap_or(false)
+                    }),
+                    _ => return uns("pattern value".into()),
+                },
                 "any_of" => {
                     let mut hit = false;
                     for sub in v.as_array().unwrap() {
@@ -2269,7 +2288,7 @@ impl Engine {
         }
     }
 
-    /// 攻撃中／ブロック中だけのパワー修整（Python の _power_when。count 無し）
+    /// 攻撃中／ブロック中／攻撃されている間だけのパワー修整（Python の _power_when。count 無し）
     fn power_when_amount(&self, pw: &Value, me: &Value) -> i64 {
         let when = pw["when"].as_str().unwrap_or("");
         let amount = pw["amount"].as_i64().unwrap_or(0);
@@ -2291,6 +2310,12 @@ impl Engine {
                     continue;
                 }
                 t["target"].as_array().and_then(|a| a[0].as_i64())
+            } else if when == "attacked" {
+                // 攻撃対象のクリーチャーである間だけ。相手は攻撃クリーチャー
+                if t["target"] != *me {
+                    continue;
+                }
+                t["attacker"].as_array().and_then(|a| a[0].as_i64())
             } else {
                 if !(t.get("blocked").map_or(false, |b| b == &json!(true)) && t["target"] == *me) {
                     continue;
@@ -2396,7 +2421,8 @@ impl Engine {
         for r in [x, y] {
             if !by_power.contains(&r) {
                 let c = self.s.cards[r[0].as_i64().unwrap() as usize].controller;
-                evs.push(json!({"ev": "battle_win", "subject": r, "opponent": if r == x { y } else { x }, "controller": c}));
+                // 第626弾（Python combat.py と同じ）: 勝者が攻撃側かどうかを attacking に載せる
+                evs.push(json!({"ev": "battle_win", "subject": r, "opponent": if r == x { y } else { x }, "controller": c, "attacking": r == x}));
             }
         }
         // 「バトルに負けた時」（Python #463）: 破壊の移動より前に拾い、同じ窓の終わりに解決する
@@ -3031,7 +3057,16 @@ impl Engine {
                 }
                 "block" => { self.hist_bump("block", rec["controller"].as_i64().unwrap(), 1); }
                 "battle_win" => { self.hist_bump("battle_win", rec["controller"].as_i64().unwrap(), 1); }   // 第382弾: Python 版 _record_history の battle_win 集約のミラー
-                "tap" => { self.hist_bump("tap", rec["controller"].as_i64().unwrap(), 1); }
+                "tap" => {
+                    // 第575弾: Python 版 _record_history の tap 集約のミラー（attack_by と同じ方式のクリーチャー単位の数え＋ord 刻印）
+                    let p = rec["controller"].as_i64().unwrap();
+                    self.hist_bump("tap", p, 1);
+                    let tp = rec["subject"][0].as_i64().unwrap();
+                    let k = format!("hist:tap_by:{}", tp);
+                    let v = self.s.turn_counters.get(&k).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
+                    self.s.turn_counters.insert(k, json!(v));
+                    rec["ord"] = json!({"tap_by": v});
+                }
                 "untap" => {
                     // 状態が実際に変わったアンタップだけ。場のクリーチャーは untap_creature も数える（マナのアンタップを除く）
                     let p = rec["controller"].as_i64().unwrap();

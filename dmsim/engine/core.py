@@ -29,7 +29,7 @@ from .turn import TurnMixin
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
 _MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
-                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
+                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
 class IllegalAnswer(ValueError):
@@ -260,12 +260,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         return out
 
     def _power_when(self, pw: dict, ref, env_self) -> int:
-        """攻撃中／ブロック中だけのパワー修整（mod power_when）。攻撃クリーチャーに指定されてから攻撃の終わりまで、
+        """攻撃中／ブロック中／攻撃されている間だけのパワー修整（mod power_when）。攻撃クリーチャーに指定されてから攻撃の終わりまで、
         ブロッククリーチャーはブロックの宣言からその攻撃の終わりまでが対象（バトルをしていない間も含む）。
         not_attacking（第280弾）は attacking の否定: 進行中の攻撃の攻撃クリーチャーでない間ずっと付く
         （ブロック中・攻撃されている間・どの攻撃も無い間を含む）。
+        attacked（第654弾）は攻撃対象のクリーチャーである間だけ: 攻撃の宣言からその攻撃の終わりまで。
         opponent_filter（第364弾）: バトルの相手（blocking では攻撃クリーチャー、attacking では
-        攻撃対象のクリーチャー）がフィルタに合う時だけ付く。相手がプレイヤー（クリーチャーでない）
+        攻撃対象のクリーチャー、attacked では攻撃クリーチャー）がフィルタに合う時だけ付く。相手がプレイヤー（クリーチャーでない）
         の時や not_attacking では付かない。"""
         hit = False
         for t in self.s.tasks:
@@ -282,6 +283,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if t["attacker"] != ref:
                     continue
                 opp = t["target"] if isinstance(t.get("target"), list) else None
+            elif pw["when"] == "attacked":   # 攻撃対象のクリーチャーである間だけ。相手は攻撃クリーチャー
+                if t.get("target") != ref:
+                    continue
+                opp = t["attacker"]
             else:   # blocking: ブロック宣言から攻撃の終わりまで。相手は攻撃クリーチャー
                 if not (t.get("blocked") and t["target"] == ref):
                     continue
@@ -403,6 +408,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                         k += 1
                         out.append((-k, ab))
         if out and self.s.cards[cid].zone == "bz":
+            # 第620弾: deny: [use_ability] の間、そのクリーチャーの「使う」能力（誘発・起動・宣言・
+            # サイレント・[P]）は出ない。常在型・置換効果・state は「使う」ものではないので残す。
+            # permits は chars_ro（キャッシュあり）経由で、常在型の収集は kind="static" なので再帰しない
+            # （d_switch のゲートと同じ構造）。得た能力（負の添字）も同じ列で絞る。
+            if any(ab["kind"] in ("trigger", "activate", "declare", "silent", "partner")
+                   for _, ab in out) and not self.permits(cid, "use_ability"):
+                out = [(i, ab) for i, ab in out
+                       if ab["kind"] not in ("trigger", "activate", "declare", "silent", "partner")]
             ign = self._ignored().get(cid)
             if ign:
                 out = [(i, ab) for i, ab in out if not ({"all", ab["kind"]} & ign)]
@@ -577,7 +590,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         out = self.chars_ro(cid, face).copy()
         for k2 in _MUTABLE_CHARS:
             v = out.get(k2)
-            if v is not None:
+            if isinstance(v, (dict, list, set)):   # s_back のように文字列のこともある（第534弾）
                 out[k2] = v.copy()
         return out
 
@@ -700,13 +713,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None}
+                    "battle_indestructible": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
+                    "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_filters": [], "win_all_battles": False,
-              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None}
+              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
             t = self._xcache.get(tkey)
@@ -912,6 +926,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["indestructible"] = True
             if m.get("crystal_soul"):   # 水晶ソウルの付与（第154弾）: 自前宣言と競合したら大きい方
                 ch["crystal_soul"] = max(ch["crystal_soul"], m["crystal_soul"])
+            if "s_back" in m:   # S・バックの付与（第534弾）: 印刷値（cdef の s_back）より優先する。重なったら後に現れたものを採る
+                ch["s_back"] = m["s_back"]
             if "mana_number" in m:   # マナの数字の変更（第212弾）: 「Nにする」置換。重なったら大きい方を採る。0への置換もありうる（第236弾: 未設定は None で区別）
                 cur = ch["mana_number"]
                 ch["mana_number"] = m["mana_number"] if cur is None else max(cur, m["mana_number"])

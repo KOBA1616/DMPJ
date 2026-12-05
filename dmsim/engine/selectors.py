@@ -15,6 +15,34 @@ def _civ_list(v) -> list:
     return []
 
 
+def _pattern_of(d, name: str) -> bool:
+    """keyword_patterns の定型能力をカード定義が持つか（pattern フィルタの判定。第528弾）。
+    mach_fighter: 「出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる」の
+    誘発形（move→bz・subject: self で自分に attack_creature の other {tapped: false} を許可）。
+    静的な同許可（「タップされていないクリーチャーを攻撃できる」）は誘発でないので当たらない。
+    joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。"""
+    if name == "joe":
+        return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
+                   and ab["mod"]["opt_reduce"].get("then") == "deck_bottom_draw"
+                   for ab in d.abilities)
+    if name == "mach_fighter":
+        for ab in d.abilities:
+            if ab.get("kind") != "trigger":
+                continue
+            w = ab.get("when") or {}
+            if w.get("event") != "move" or w.get("to") != "bz" or w.get("subject") != "self":
+                continue
+            for o in ab.get("effect") or []:
+                if o.get("op") != "modify" or (o.get("select") or {}).get("ref") != "self":
+                    continue
+                for a in (o.get("mod") or {}).get("allow") or []:
+                    if isinstance(a, dict) and a.get("action") == "attack_creature" \
+                            and (a.get("other") or {}).get("tapped") is False:
+                        return True
+        return False
+    return False
+
+
 def _requires_evolution(ef: dict) -> bool:
     """進化元フィルタが進化クリーチャーを要求するか（究極進化の述語。第265弾）。
     types に evolution を含む場合に真。any_of は全分岐が要求する場合に真。"""
@@ -231,7 +259,10 @@ class SelectorMixin:
             if "races_of" in x:   # 変数に束縛したカードの種族（「種族をひとつ選ぶ」の代わりに、場のカード1体を選んでその種族とする）。"self" / "crossed"（このギアをクロスしているクリーチャー。第170弾）も可
                 return sorted({r for c in self._expr_refs(x["races_of"], env) for r in self._chars_val(c[0], "races")})
             if "civs_of" in x:   # 参照カードの文明（「そのカードと同じ文明の〜」フィルタ用、races_of の対。第288弾）。複数なら和集合
-                return sorted({cv for c in self._expr_refs(x["civs_of"], env) for cv in self._chars_val(c[0], "civs")})
+                v = x["civs_of"]
+                if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（第537弾）: ゾーン内のカード群の文明の和集合（「自分のクリーチャーと同じ文明」）
+                    return sorted({cv for c in self.candidates(v, env) for cv in self._chars_val(c, "civs")})
+                return sorted({cv for c in self._expr_refs(v, env) for cv in self._chars_val(c[0], "civs")})
             if "sum" in x:
                 return sum(self.eval_expr(v, env) for v in x["sum"])
             if "mul" in x:
@@ -239,13 +270,17 @@ class SelectorMixin:
                 for v in x["mul"]:
                     r *= self.eval_expr(v, env)
                 return r
+            if "min" in x:   # 第545弾: 小さい方（「召喚していれば」の二値化など、上限で抑える用）
+                return min(self.eval_expr(v, env) for v in x["min"])
+            if "max" in x:   # 第545弾: 大きい方（min の対）
+                return max(self.eval_expr(v, env) for v in x["max"])
         raise ValueError(f"bad expr {x}")
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "bundles", "declared",
+                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "min", "max", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
@@ -293,10 +328,10 @@ class SelectorMixin:
         """式 {turn_count: spec} の評価。記録は events の _record_history が turn_counters の hist: キーに集約する。
         kind: attack は攻撃クリーチャーの cid リスト（hist:attackers）から数える（other / filter 対応のため）。
         distinct: true（第387弾）はリストを cid で重複排除してから数える（体数読み）。
-        attack_by / attack_on はクリーチャー単位（ref で指す）。broke_by_self は env の self 固定（owner を持たない）。"""
+        attack_by / attack_on / tap_by はクリーチャー単位（ref で指す）。broke_by_self は env の self 固定（owner を持たない）。"""
         s = self.s
         kind = spec["kind"]
-        if kind in ("attack_by", "attack_on"):
+        if kind in ("attack_by", "attack_on", "tap_by"):
             return sum(s.turn_counters.get(f"hist:{kind}:{r[0]}", 0)
                        for r in self._expr_refs(spec.get("ref"), env))
         if kind == "broke_by_self":
@@ -602,6 +637,8 @@ class SelectorMixin:
                          for ab in self.fdef(cid).abilities)
             if has_sf != bool(f["sforce"]):
                 return False
+        if "pattern" in f and not _pattern_of(self.fdef(cid), f["pattern"]):
+            return False   # 「『マッハファイター』を持つ」「『J・O・E』能力を持つ」（第528弾）: keyword_patterns の展開形を定義に持つかで判定する（sforce と同型の定義判定）
         if "vanilla" in f:   # 「カードに能力が書かれていない」: 能力もキーワードも無く、進化・NEO 等の書かれた仕組みも持たない
             d = self.fdef(cid)
             is_v = not d.abilities and not d.keywords and "evolution" not in d.types \
@@ -841,7 +878,7 @@ class SelectorMixin:
             t.setdefault("os", {})["chosen"] = picked
             return picked, None
         if "total_cost_le" in sel or "total_cost_ge" in sel or "total_power_le" in sel or "total_power_ge" in sel \
-                or sel.get("distinct_costs") or sel.get("distinct_names"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）
+                or sel.get("distinct_costs") or sel.get("distinct_names") or sel.get("distinct_races"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）。distinct_races は「種族が異なる」制約の同型（第633弾）
             # 軸ごとの (特性キー, 上限, 下限)。パワーは chars の現在パワー（常在型の修整込み）を使う
             limits = []
             if "total_cost_le" in sel or "total_cost_ge" in sel:
@@ -858,12 +895,20 @@ class SelectorMixin:
 
             distinct = bool(sel.get("distinct_costs"))
             distinct_names = bool(sel.get("distinct_names"))
+            distinct_races = bool(sel.get("distinct_races"))
 
             def _fits(picked, c, totals=None):
                 if distinct and self.chars_ro(c)["cost"] in {self.chars_ro(x)["cost"] for x in picked}:
                     return False   # 「コストが異なる」: 既に選んだカードと同じコストは選べない（ハイパーエナジー支払いの used 述語と同じ形）
                 if distinct_names and self.chars_ro(c)["name"] in {self.chars_ro(x)["name"] for x in picked}:
                     return False   # 「名前が異なる」: 既に選んだカードと同じ名前は選べない（第263弾。龍マナ武装の Jack-Pot）
+                if distinct_races:
+                    # 「種族が異なる」: 既に選んだカードと種族を1つでも共有するカードは選べない（第633弾。種族選別。多重種族はすべて数える）
+                    picked_races = set()
+                    for x in picked:
+                        picked_races.update(self.chars_ro(x).get("races") or [])
+                    if set(self.chars_ro(c).get("races") or []) & picked_races:
+                        return False
                 totals = totals if totals is not None else _totals(picked)
                 return all(le is None or totals[k] + self.chars_ro(c)[k] <= le for k, le, _ in limits)
 

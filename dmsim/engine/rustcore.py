@@ -321,8 +321,8 @@ def _ok_amount(v, keys, extra) -> bool:
 
 
 def _ok_power_when(v) -> bool:
-    """自身への attacking / blocking / not_attacking の修整（count 無し）。opponent_filter つきも可。"""
-    return _ok_amount(v, {"amount", "when", "opponent_filter"}, lambda x: x.get("when") in ("attacking", "blocking", "not_attacking"))
+    """自身への attacking / blocking / not_attacking / attacked の修整（count 無し）。opponent_filter つきも可。"""
+    return _ok_amount(v, {"amount", "when", "opponent_filter"}, lambda x: x.get("when") in ("attacking", "blocking", "not_attacking", "attacked"))
 
 
 def _ok_battle_power(v) -> bool:

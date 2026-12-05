@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..base.types import GachaTask, JankenTask
+from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import op, task
 
 
@@ -46,7 +47,7 @@ def op_cross_free(eng, t, op, env):
 
 
 @op("move", select="selector", to="zone", reason="reason", position="position?", card_only="bool?",
-    order="str?", tapped="bool?", face_up="bool?", face_down="bool?", seal="int?", stack_on="selector?",
+    order="str?", tapped="bool?", untapped="bool?", face_up="bool?", face_down="bool?", seal="int?", stack_on="selector?",
     stack_evo="bool?", evo_source="selector?", strigger="str?", no_trigger="bool?", **{"as": "str?"})
 def op_move(eng, t, op, env):
     """ゾーン移動。as を付けると、移動した後のカード（新しいオブジェクト）を変数に入れる（「その〜」で使う）。
@@ -149,6 +150,9 @@ def op_move(eng, t, op, env):
     if op.get("tapped"):
         for e in evs:
             e["tapped"] = True
+    if op.get("untapped"):
+        for e in evs:
+            e["untapped"] = True   # 「かわりにアンタップして置く」: 移動に焼き付いたタップ（多色マナ等）を置かれた時点で外す
     if op.get("face_up"):
         for e in evs:
             e["face_up"] = True
@@ -261,6 +265,22 @@ def op_flip_down(eng, t, op, env):
             card.face_down = True
         elif card.zone == "shield":
             card.face_up = False
+    return None
+
+
+@op("freeze", select="selector")
+def op_freeze(eng, t, op, env):
+    """タップさせずに「次の持ち主のターンのはじめにアンタップしない」印を付ける（第539弾）。
+    tap の no_untap_next と同じ印（Card.no_untap_next）を、タップのイベントなしで付ける
+    （hyper_release／flip_down と同じ旗立て型）。対象がタップしているかどうかは問わない。
+    印は持ち主のターン開始のアンタップステップで消費される（turn.py）。
+    「相手のクリーチャーは次の相手のターンのはじめにアンタップしない」のような、
+    タップを伴わない全体・選択の凍結に使う。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        eng.s.mut_card(c).no_untap_next = True
     return None
 
 
@@ -435,9 +455,22 @@ def op_modify(eng, t, op, env):
         sel = op["select"]
         ce["affected"] = None
         # dynamic の範囲フィルタは特性計算のたびに env なしで照合されるため、宣言・変数の参照は生成時にベイクする（基盤B4）
+        _f = _bake_refs(sel.get("filter", {}), eng, env)
+        # 第523弾: 算術式の値（{sum: [{power_of: self}, -1]} 等）は _bake_refs では参照だけが
+        # 焼かれて辞書のまま残り、env なしの filter_match が数値と比較できずに落ちる。
+        # 式の値は生成時点の env で畳んでから格納する（参照式のベイクと同じ「生成時固定」の意味論）
+        for _k in list(_f):
+            _v = _f[_k]
+            if _k in FILTER_EXPR_KEYS and isinstance(_v, dict) and _v \
+                    and (any(k in _v for k in eng._LEGACY_EXPR_KEYS)
+                         or (len(_v) == 1 and next(iter(_v)) in eng._EXPR_KEYS)):
+                try:
+                    _f[_k] = eng.eval_expr(_v, env)
+                except Exception:
+                    pass
         ce["filter"] = {"zone": sel.get("zone", "bz"), "owner": eng._rel(sel["owner"], env)
                         if sel.get("owner", "you") != "any" else "any",
-                        "filter": _bake_refs(sel.get("filter", {}), eng, env)}
+                        "filter": _f}
     else:
         cids, d = eng.select(t, op["select"], env)
         if d:
@@ -552,11 +585,12 @@ def op_pay_or_lose(eng, t, op, env):
     return None
 
 
-@op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?")
+@op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?", non_attack_only="bool?")
 def op_no_lose(eng, t, op, env):
     """敗北の防止（第188弾）: player は duration の間ゲームに負けない（＝相手はゲームに勝てない）。
     once: 一度だけ（敗北を防いだら消費する。「このターン中に一度、自分がゲームに負ける時、かわりに負けない」）。
     deck_out_only: 山札切れによる敗北だけを防ぐ（「自分の山札にカードがなくても、自分はゲームに負けない」）。
+    non_attack_only: クリーチャーの攻撃による敗北（direct_attack）だけは防がない（第533弾）。
     継続的効果として s.continuous に載せ、duration の期限切れ（end_of_turn / until_next_own_turn_start /
     permanent）は既存の仕組みに任せる。mod は空で affected は空集合（特性には影響しない）。"""
     s = eng.s
@@ -568,7 +602,8 @@ def op_no_lose(eng, t, op, env):
                              "controller": env["you"], "src": env["self"][0] if env.get("self") else None,
                              "affected": [],
                              "no_lose": {"player": p, "once": bool(op.get("once", False)),
-                                         "deck_out_only": bool(op.get("deck_out_only", False))}})
+                                         "deck_out_only": bool(op.get("deck_out_only", False)),
+                                         "non_attack_only": bool(op.get("non_attack_only", False))}})
     return None
 
 
@@ -694,10 +729,13 @@ def op_play_free(eng, t, op, env):
     return None
 
 
-@op("mekurade", filter="filter?", cost_le="int?", look="int?")
+@op("mekurade", filter="filter?", cost_le="int?", look="int?", count="int?")
 def op_mekurade(eng, t, op, env):
-    """メクレイド: 自分の山札の上からN枚（既定3）を見て、条件に合う1枚をコストを支払わずに使ってもよい。
-    残りは好きな順序で山札の下に置く。条件は filter と cost_le（「コストN以下」）。"""
+    """メクレイド: 自分の山札の上からN枚（既定3）を見て、条件に合うカードを count 枚まで
+    （既定1）コストを支払わずに使ってもよい。残りは好きな順序で山札の下に置く。
+    条件は filter と cost_le（「コストN以下」）。W・メクレイドは look: 6, count: 2（第536弾）。
+    2枚目の諮問にまたがるため、進行は t の os に持つ（shield_plus と同じ作法）。
+    選んだ順に実行する（play_task を選んだ順に積む）。"""
     s = eng.s
     p = env["you"]
     os_ = t.setdefault("os", {})
@@ -709,17 +747,22 @@ def op_mekurade(eng, t, op, env):
     f = dict(op.get("filter") or {})
     if "cost_le" in op:
         f["cost_le"] = op["cost_le"]
-    cands = [c for c in looked if s.cards[c].zone == "deck" and eng.filter_match(c, f, env=env)]
-    if cands and "picked" not in os_:
+    picks = os_.setdefault("picks", [])
+    while len(picks) < op.get("count", 1):
+        cands = [c for c in looked if c not in picks and s.cards[c].zone == "deck"
+                 and eng.filter_match(c, f, env=env)]
+        if not cands:
+            break
         ans, d = eng.ask(t, p, "choose_cards", [eng._card_option(c, True) for c in cands], 0, 1)
         if d:
             return d
-        os_["picked"] = cands[ans[0]] if ans else None
-    pick = os_.get("picked")
-    rest = [c for c in looked if c != pick and s.cards[c].zone == "deck"]
+        if not ans:
+            break
+        picks.append(cands[ans[0]])
+    rest = [c for c in looked if c not in picks and s.cards[c].zone == "deck"]
     tasks = []
-    if pick is not None:
-        want = (op.get("filter") or {}).get("types")
+    want = (op.get("filter") or {}).get("types")
+    for pick in picks:
         tasks.append(eng.play_task(pick, p, True, _free_face(eng, pick, want)))
     if rest:
         env.setdefault("vars", {})["mek_rest"] = [s.ref(c) for c in rest]

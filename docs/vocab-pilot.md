@@ -9386,3 +9386,4224 @@ proto: T1398（BRELLA型）/ T1399（グラッサ型）。テスト: tests/test_
 ### ラウンド557への申し送り（次候補）
 
 - 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) when の否定は reason（not_reason・第256弾）と from（not_from・第522弾）の両方が揃った。gap の「〜以外のどこからでも」はまず not_from を疑うこと。(2) 無色（civs: [zero]）のコスト支払いには無色マナが1枚要る（第521弾）。(3) 「選べない」の発生源制限は deny be_chosen の辞書形 {action, other} で表せる（第200弾・第522弾）。見送り確定候補群（過去の申し送り記録分に加え、enters_replacement の残り dmex18-009〔ウエポン／装備〕）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第523弾: player_attack_protection（「自分は相手のパワーX以下のクリーチャーに攻撃されない」、pure 2件）— dynamic modify の範囲フィルタの式畳み込み（エンジン変更1点）
+
+partial の注記は2件とも「プレイヤー保護を継続効果として表す語彙が無い」こと。不足は2点に分かれた:
+
+- 形そのものは既存部品で足りる: 攻撃側クリーチャー全体への modify {deny: [attack_player]} を dynamic: true でクラス全体に及ぼし、duration: until_next_own_turn_start を付ける（登録先例 dm25ex1-mc001 の dynamic deny 形）。プレイヤーへの攻撃だけを奪い、クリーチャーへの攻撃は奪わないため、「〜に攻撃されない」の範囲と一致する。バラギアラ型は battle_win 誘発（第499弾）＋閾値リテラル power_le: 6000、首領竜型は CIP 誘発＋閾値 {sum: [{power_of: {ref: self}}, -1]}（第116弾のイディオム）。
+- ただし首領竜型の閾値式は dynamic の範囲フィルタでは従来動かなかった: dynamic の照合は特性計算のたびに env なしで行われ（core._ce_applies）、_bake_refs は {power_of: ...} の参照だけを焼いて {sum: [...]} を辞書のまま残すため、filter_match が数値と辞書を比較して落ちる。本弾のエンジン変更は ops.py の op_modify（dynamic 分岐）1点: _bake_refs の後、FILTER_EXPR_KEYS の値が式辞書（_EXPR_KEYS / _LEGACY_EXPR_KEYS の形）なら生成時点の env で eval_expr して畳んでから格納する（参照式のベイクと同じ「生成時固定」の意味論。第263弾の {cost_of: 変数} ベイクの一般化）。畳めない形は従来どおり残す。defs/schema の変更なし（power_le の式値は FILTER_EXPR_KEYS で検証・スキーマとも既存）。
+
+対象: dmrp21-7a バラギアラ-MAX（partial の骨格＋不足能力1件の追加。alias dmrp21-9b / dmrp21-s7 は partial の source.aliases に既存）と dm23rp1-2b 首領竜 ゴルファンタジスタ（partial 無し、公式行から全面構築）。対象とも real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測、canon_id 照合も含む）。text は公式行（by_product 21.jsonl / 23rp1.jsonl）と一致。
+
+センサス（rejects 1,736件）: pure 1,590件 / multi 128件 / 空 gaps 18件。
+
+テスト: tests/test_vocab_pilot523.py（parse 照合2〔T1400／T1401〕＋JSONスキーマ照合1＋不正形2〔deny の未知アクション／power_le の未知式〕＋実挙動7〔首領竜型: CIP で保護生成＋閾値が 8999 に畳まれる／期限切れで再び攻撃できる／後から出たスピードアタッカーにも及ぶ（dynamic）／バラギアラ型: ブロッカーを倒してバトル勝利後に保護生成／首領竜型: ブロックされた時に3ブレイク／離れる時の置換（マナ4枚→墓地で残る）／置換を断れば墓地へ〕）= 11 passed。教訓: (1) ブロック決定の選択肢キーは `bz:<defn>:<n>` 形式（block:<defn> の時もある）——接頭辞で照合すること。(2) 保護中に選択肢が pass だけになる攻撃決定は提示自体が省略される——期限切れの判別には提示される対照役を置くこと。エンジン変更: dmsim/engine/ops.py のみ（defs/schema 変更なし）。converted/rejects は不変（10,563 / 1,736）。次の番号: パイロット524 / ラウンド558 / プロト T1402（ラウンド557の結果は下記）。
+
+### 再変換ラウンド557: player_attack_protection（第523弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmrp21-7a バラギアラ-MAX、dm23rp1-2b 首領竜 ゴルファンタジスタ。提出形は tests/test_vocab_pilot523_cards.py の FORM_BARA / FORM_GOLF（バラギアラは partial の骨格＋不足能力1件の追加、ゴルフは公式行から全面構築。text は公式行と一致）。回答は ~/workspace/DMPJ-work/answers/round557.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件: バラギアラの alias 2件（dmrp21-9b / dmrp21-s7）は partial の source.aliases に既存、ゴルフの alias 2件（dm23rp1-2s / dm23rp1-or2）は submit 時に自動付与、いずれも独立 rejects 行なし。差し戻し0件・stale クリーンアップ0件。照合: converted **10,563 → 10,565**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,736 → 1,734**（除去された行は対象2件のみ）。**player_attack_protection は解消**。センサス（rejects 1,734件）: pure 1,588件 / multi 128件 / 空 gaps 18件。テスト: 第523弾 cards 7 passed＋test_data_audit 8 passed ＝ cards 側 15 passed、proto 側は第523弾本体 11 passed＋関連回帰（第263弾・第522弾・第520弾本体＋test_rust_schema_sync＋test_file_schemas）46 passed, 1 skipped（混在させない別 invocation）。エンジン変更は ops.py（op_modify の dynamic フィルタ式畳み込み）のみ。次の番号: パイロット524 / ラウンド558 / プロト T1402。次の PR 閾値（converted 10,613件）まで残り48件。備考: dm23rp1-2b の rejects 行は reason 欄が無く reopen の対象外だったため、行を手作業で除去した（reopen と等価の操作として記録する）。
+
+### ラウンド558への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「自分は〜に攻撃されない」はプレイヤーに mod を付けるのではなく、攻撃側への dynamic modify {deny: [attack_player]} で表す（第523弾）。閾値が「自分より小さい」形なら power_le の式を dynamic フィルタに書けば生成時に畳まれる。(2) 保護中に選択肢が pass だけになる決定は提示自体が省略される——実挙動の観測は「決定が提示されないこと」自体を証拠に使うか、提示される対照役を置くこと（第523弾）。(3) ブロック決定の選択肢キーは `bz:<defn>:<n>` 形式のことがある（第523弾）。(4) rejects 行に reason が無い行は reopen で外れない——手作業除去で対処し、その旨を記録すること（第523弾）。見送り確定候補群（過去の申し送り記録分）と、過去の見送り確定候補・範囲外の大規模系には手を付けない。
+
+## 第524弾 name_restriction（選んだクリーチャーと同じ名前への制限）
+
+対象家族: name_restriction（pure 2件）。dmex15-b024「殺した人間の名くらい、おぼえているよ!!」（闇・コスト7の呪文、partial あり）と dmrp21-032 シャッフの海幻（水・コスト3のタマシード、partial あり）。どちらも「相手のクリーチャーを1体選び（破壊／手札に戻す）→ 次の自分のターンのはじめまで、相手はそのクリーチャーと同じ名前のクリーチャーを出せない」を中核に持ち、呪文側は「同じ名前のクリーチャーで攻撃もブロックもできない」、タマシード側は「戻したのが多色の時だけ」という条件が付く。
+
+### 設計（新規語彙なし・既存部品の組み合わせ）
+
+- 名前の固定: フィルタ `{name: {name_of: {ref: t}}}`。name_of は第140弾の「同じ名前の〜」フィルタ用 expr で、参照先の gen を見ないため破壊・バウンス後でも名前が取れる。dynamic modify の生成時に `_bake_refs` が name_of を実文字列へ畳む（実測: 継続効果の filter は `{types: [creature], name: 迎撃の盾兵}` になった）。
+- 出すことの禁止: dynamic modify を手札・山札・墓地・マナの4ゾーンに張り `{deny: [summon, enter_bz]}`。summon は turn.py の許可判定、enter_bz は events.py の着地判定で deny が効く。
+- 攻撃・ブロックの禁止（呪文側）: バトルゾーンへの dynamic modify で `{deny: [attack_player, attack_creature, block]}`。block は既定 false だが deny は許可より優先される（101.2）。
+- 期間はどちらも until_next_own_turn_start。
+- タマシード側の多色条件: バウンスの move に `as: bounced` を付けて移動後の参照を再束縛し、`if {exists: {ref: bounced, filter: {multicolor: true}}}` で判定する。**教訓: move の後に元の変数で exists を見ると、移動で gen が進んで候補から落ち、条件が静かに偽になる**（第517弾の civ_count と同根）。move の `as:` による再束縛が確立形（第519弾）。
+
+### プロト（T1402–T1403）
+
+- T1402 名札呪文型（dmex15-b024 の写し、闇・コスト7）: choose → destroy → 出す禁止 modify → 攻撃・ブロック禁止 modify。
+- T1403 海幻型（dmrp21-032 の写し、水・コスト3のタマシード）: CIP で choose → 手札へ戻す（as: bounced）→ 多色なら出す禁止 modify。
+
+### テスト（tests/test_vocab_pilot524.py、6件）
+
+parse（T1402/T1403）／ JSON スキーマ照合 ／ 不正形2件（未知の expr キー・未知の deny 動作で DefError）／ 実挙動3件: 呪文型（T004 を破壊→同名は main に出ず・攻撃決定もブロック決定も提示されず、名前フィルタが実名に畳まれること、期限切れ後は出せてブロックも戻ること）／ タマシード多色（T030 を戻すと同名が出せず、期限切れ後は出せる）／ タマシード単色（T001 を戻しても制限は付かない）。**観測上の注意: 制限で選択肢が pass だけになる決定（main・攻撃・ブロック）は提示自体が省略されるため、「提示されないこと」を証拠に使うか、提示される対照役（出せる別カード）を置くこと**（第523弾の教訓の再確認）。また多色カードのマナ支払いは、文明を別々のマナカードで賄う配置にした（T030 をマナに置く形では支払い判定を通らなかったため、判別役のマナは光 T339＋水 T487 の単色で組んだ）。
+
+### 再変換ラウンド558: name_restriction（第524弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmex15-b024「殺した人間の名くらい、おぼえているよ!!」、dmrp21-032 シャッフの海幻。提出形は tests/test_vocab_pilot524_cards.py の FORM_B024 / FORM_SHUF（どちらも partial の骨格が基礎。海幻の partial の text は「シンカライズ」だけの切り詰めだったため公式行の全文に差し替え、誘発は choose で対象を束縛してから move する形に再構成した）。回答は ~/workspace/DMPJ-work/answers/round558.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（両カードとも alias なし）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,565 → 10,567**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,734 → 1,732**（除去された行は対象2件のみ）。**name_restriction は解消**。センサス（rejects 1,732件）: pure 1,586件 / multi 128件 / 空 gaps 18件。テスト: 第524弾 cards 6 passed＋test_data_audit 8 passed ＝ cards 側 14 passed、proto 側は第524弾本体 6 passed＋関連回帰（第519弾・第523弾・第524弾の再掲含む 25 passed、第140弾も通過。混在させない別 invocation）。エンジン変更なし（第523弾の基盤のみで充足）。次の番号: パイロット525 / ラウンド559 / プロト T1404。次の PR 閾値（converted 10,613件）まで残り46件。
+
+### ラウンド559への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「同じ名前の〜」制限はフィルタ `{name: {name_of: {ref: t}}}`＋dynamic modify で表せる。出す禁止は4ゾーン（hand/deck/graveyard/mana）への `{deny: [summon, enter_bz]}`、攻撃・ブロック禁止は bz への `{deny: [attack_player, attack_creature, block]}`（第524弾）。(2) move の後に元の変数で exists／civ_count 等を見ると移動で gen が進んで静かに偽になる。move の `as:` で再束縛するのが確立形（第519弾・第524弾）。(3) 制限で選択肢が pass だけになる決定は提示自体が省略される——観測は「提示されないこと」自体か対照役で（第523弾・第524弾）。(4) 多色カードのマナ支払いは文明を別々の単色マナで賄う配置が確実（多色カード自体をマナに置く形は支払い判定を通らなかった。第524弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
+
+## 第525弾 grant_sasageru（ササゲールの付与）
+
+対象家族: grant_sasageru（pure 2件）。dm26rp3-051 邪鬼 コオニ-4（闇/火・コスト2、partial あり）と dm23bd1-se010 星魂接続 パーフェクト・ワールド（光/闇/自然・コスト7、partial あり）。どちらも「ササゲールNを与える」が未対応で残っていた。
+
+### 設計（新規語彙なし・既存部品の組み合わせ）
+
+- ササゲール本体は第201弾で確立済み: mod `{sac_reduce: N}` を持つ自分の場のカードが、ディスペクター召喚時の生贄プールになる（turn.py の _sac_pool / _sac_applicable。int 形はディスペクター専用）。「与える」は付与先を affects にした static で同じ mod を載せればよい——chars の集約（core.py）は affects 経由で届いた mod の sac_reduce も合計するため、付与されたクリーチャーが生贄プールに入る。
+  - コオニ型: 鬼タイムは両プレイヤーのシールド合計 ≤6 の常在 if（dmrp13-s03 型の `{cmp: [{sum: [{count: shield you}, {count: shield opp}]}, "<=", 6]}`）＋ affects: self ＋ `{sac_reduce: 4}`。
+  - パーフェクト型: affects `{owner: you, filter: {types: [creature]}, other: true}` ＋ `{sac_reduce: 2}`（「自分の他の」は selector の other: true。dm23bd5-032 ヒドラサマルのブロッカー付与と同型）。
+- パーフェクトの誘発（シールド→墓地）: when `{event: move, from: shield, to: graveyard, subject: {owner: you}}`、対象は `{ref: event.subject}`。条件は `exists {ref: event.subject, filter}` で、種族は any_of の races 形（第201弾 T507 と同型）、コスト上限は cost_le に `{count: {zone: mana, owner: you}}`（dm23ex2-055 の先例）。出すは move reason: put（第536弾の教訓どおり「出す」は put）、手札へは move reason: return。分岐は op: if の cond/then/else。
+- コオニのターン終わりのシールド手札化は partial の形（move reason: break）をそのまま採用（dm24ex3-tf43 ハナコの先例。「S・トリガー」は使えない）。
+
+### プロト（T1404–T1405）
+
+- T1404 コオニ型（dm26rp3-051 の写し、闇/火・コスト2）: slayer＋ターン終わり誘発＋鬼タイム常在。
+- T1405 パーフェクト型（dm23bd1-se010 の写し、光/闇/自然・コスト7）: EXライフ＋W・ブレイカー＋シールド→墓地誘発＋ササゲール付与常在。
+
+### テスト（tests/test_vocab_pilot525.py、11件）
+
+parse（T1404/T1405）／ JSON スキーマ照合 ／ 不正形2件（sac_reduce の未知 dict 形・exists フィルタの未知キーで DefError）／ 実挙動7件: コオニ型（シールド合計6で T1014〔水/火/自然・コスト8のディスペクター〕をマナ4＋生贄で召喚でき、生贄は墓地へ／シールド合計8では召喚不可／ターン終わりにシールドが1つ手札へ）／ パーフェクト型（T001 が生贄プールに入り T1014 をマナ6＋2軽減で召喚／判別2件: 本体がいなければ T001 は生贄にならない、本体自身は other: true で生贄にならない／ T177 のブレイク置換でシールド→墓地を作り、ディスタス T1308〔コスト3 ≤ マナ3〕は場に出る／ディスペクター T1033〔コスト10 > マナ3〕は手札へ／ディスタスでない T004 は手札へ）。**教訓: 多色カードの支払いは「1文明につき別々のマナ1枚」で満たす実装（turn.py _mana_choices の 112.2a）のため、軽減後のコストが文明数未満だと支払えない。召喚先は文明数 ≤ 軽減後コストの札で検証すること**（4文明の T397 は sac 4 でコスト3になっても払えなかった）。
+
+### 再変換ラウンド559: grant_sasageru（第525弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm26rp3-051 邪鬼 コオニ-4、dm23bd1-se010 星魂接続 パーフェクト・ワールド。提出形は tests/test_vocab_pilot525_cards.py の FORM_KOONI / FORM_PERFECT（どちらも partial の骨格＋不足能力の追加）。回答は ~/workspace/DMPJ-work/answers/round559.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（コオニは alias なし、パーフェクトの alias dm22ex2-011 は submit 時に自動付与され独立 rejects 行なし）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,567 → 10,569**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,732 → 1,730**（除去された行は対象2件のみ）。**grant_sasageru は解消**。センサス（rejects 1,730件）: pure 1,584件 / multi 128件 / 空 gaps 18件。テスト: 第525弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第525弾本体 11 passed＋関連回帰（第201弾・第292弾・第475弾＝25 passed。混在させない別 invocation）。エンジン変更なし（付与は affects 経由の mod 集約で充足）。次の番号: パイロット526 / ラウンド560 / プロト T1406。次の PR 閾値（converted 10,613件）まで残り44件。
+
+## 第526弾 source_restriction（効果の発生源による選択制限）
+
+対象家族: source_restriction（pure 2件）。dm39-022 滅炎の精霊イロハス（光・コスト4、partial あり）と dm36-s08 ディープ・パープルドラゴン（火・コスト7、partial あり）。どちらも「（文明・種別）の効果によって、相手が選ぶ時、このクリーチャーを選ぶことはできない」が未対応で残っていた。
+
+### 設計（新規語彙なし・既存部品の組み合わせ）
+
+- 発生源で範囲を絞る「選ばれない」は第164弾の確立形: deny `{action: be_chosen, other: <発生源フィルタ>}`。other は選択の発生源（解決中のカード＝env の self）に対して照合される（selectors.py の permits 呼び出し。第164弾の先例は {types: [spell], multicolor: false} 等）。
+  - イロハス: other `{types: [spell], civs: [fire]}`（火の呪文だけを拒む。火のクリーチャーの能力では選べる）。「火のクリーチャーに攻撃されない」は同じ other の仕組みで `{action: be_attacked, other: {civs: [fire]}}`（第538弾 attacker_restriction と同型）。
+  - パープル: other `{types: [spell, creature], civs: [water]}`（水の呪文または水のクリーチャーの能力）。
+- パープルのバウンス誘発: when `{event: move, from: bz, to: hand, subject: {owner: you, filter: {types: [creature]}}}`（subject は自分自身の退場も含む）。山札の上1枚は choose `{from_top: 1, look: true, count: 1}` で束縛し、may＋move `{ref: t, filter: {civs: [fire], types: [creature]}, count: all, to: bz, reason: put}` で出す（choose＋look の骨格は dm23bd4-025 バルガライザーの先例。当初 play_free で組んだが、submit の reason 警告——「出す」は召喚ではない——と第536弾の教訓に従い、proto・提出形とも move reason: put に統一した。出さなければ山札の上に残る）。
+
+### プロト（T1406–T1407）
+
+- T1406 イロハス型（dm39-022 の写し、光・コスト4）: S・トリガー＋発生源制限2件。
+- T1407 パープル型（dm36-s08 の写し、火・コスト7）: W・ブレイカー＋発生源制限＋バウンス誘発。
+
+### テスト（tests/test_vocab_pilot526.py、8件）
+
+parse（T1406/T1407）／ JSON スキーマ照合 ／ 不正形2件（other の未知キー・未知の deny アクションで DefError）／ 実挙動5件: イロハス型（permits で火からは攻撃されず水からは攻撃される／火の呪文 T006 の対象から外れ、水の呪文 T453 では破壊される）／ パープル型（水のバウンス T140 の対象から外れ、闇の破壊 T056 では破壊される／バウンス誘発で山札の上の火の T277 が出る／上が火でない場合は何も出ない）。**教訓: 判別テストで「山札の上に残る」ことを見る時は、ターン開始ドローでトップが手札へ移ることに注意し、場の構成で判別すること。**
+
+### 再変換ラウンド560: source_restriction（第526弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm39-022 滅炎の精霊イロハス、dm36-s08 ディープ・パープルドラゴン。提出形は tests/test_vocab_pilot526_cards.py の FORM_IROHAS / FORM_PURPLE（どちらも partial の骨格＋不足能力の追加）。回答は ~/workspace/DMPJ-work/answers/round560.yaml に保存し、submit は直列1回で合格。dm36-s08 に reason 警告1件（play_free は召喚扱い、「出す」なら move reason: put）が出たため、第536弾の教訓に従い proto・提出形・登録形の3箇所を move reason: put に統一し直した（回答ファイルも同形に更新）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（両カードとも alias なし）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,569 → 10,571**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,730 → 1,728**（除去された行は対象2件のみ）。**source_restriction は解消**。センサス（rejects 1,728件）: pure 1,582件 / multi 128件 / 空 gaps 18件。テスト: 第526弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第526弾本体 8 passed＋関連回帰（第164弾・第504弾＝13 passed。混在させない別 invocation）。エンジン変更なし（第164弾の基盤のみで充足）。次の番号: パイロット527 / ラウンド561 / プロト T1408。次の PR 閾値（converted 10,613件）まで残り42件。
+
+### ラウンド561への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「（発生源）によって選ばれない」は第164弾の deny {action: be_chosen, other: <発生源フィルタ>} が確立形で、other は解決中のカードに対して照合される。攻撃されない側も {action: be_attacked, other: ...} で同型（第525・526弾）。(2) 「出す」は play_free でなく move reason: put——submit の reason 警告は原文の動詞で判断し、「出す／置く」なら警告が正しい（第536弾・第526弾）。バルガライザー等の旧登録に play_free の同型文面があっても、新規は put に統一する。(3) ササゲールの付与は affects 経由の mod {sac_reduce} で表せる（第525弾）。(4) 多色カードの支払いは1文明につき別々のマナ1枚が要るため、軽減後コスト ≥ 文明数でないと払えない（第525弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
+
+## 第527弾 dg_field（DGフィールド）＋ enter_limit/cast_limit の both 拡張
+
+対象家族: dg_field（pure 2件）。dm26ex3-041 DG-パルテノン ～龍の創り出される地～（ゼロ・コスト2、partial は types [field] 済み・alias 4件: dm23ex2-041 / dm25ex2-cho024 / dmex12-023 / dmex17-048。dmex17-048 は by_product 公式データでもパルテノンの同名別刷りと確認）と dmrp02-002 プランDG（ゼロ・コスト6、partial の types は [] で未解決）。どちらも「DGフィールドというタイプ自体が語彙に無い」として残っていた。
+
+### 設計
+
+- フィールドは既存の types: [field] で足りる（D2フィールド／ヒストリック・フィールドの登録先例 dm23ex2-056 等。場に残る永続物として扱われる）。プランDG の partial の types [] は [field] にそろえる。
+- パルテノンの出場／詠唱制限は既存の常在型キー enter_limit（第452弾）／cast_limit（第261弾）だが、どちらも「相手は」型（相手のバトルゾーンの常在型だけを読む）専用だった。パルテノンは「プレイヤーは」型で両プレイヤーにかかるため、**エンジン拡張**: 両 dict に任意キー `both: true` を追加した。
+  - defs.py: cast_limit / enter_limit の検証を {count: int, both?: bool} に拡張（both が bool でなければ DefError）。
+  - turn.py: _cast_limit / _enter_limit は自陣営の常在型でも both のものだけを併せて読む（_enter_limit は相手側と同じく ability の if を発生源側で評価）。相手型の既存挙動は不変。
+  - schema.py / card.schema.json: 両キーの値は無型（{}）のため変更なし。再生成して差分ゼロを確認済み。
+- パルテノンの残りは CIP ドロー（when {event: move, to: bz, subject: self} → draw 1）。
+- プランDG のターン終了誘発: when {event: turn_end}＋if {is_turn: you}（確立形）。山札の上1枚は choose {from_top: 1, look: true, count: 1} で束縛 → move {to: hand, reason: put, as: t} で加え（移動後の再束縛）、「そのカードよりコストが小さい」は filter の cost_le に {sum: [{cost_of: t}, {mul: [-1, 1]}]}（= cost_of − 1）を渡す。出す側は may＋move {zone: hand, filter, count: 1, to: bz, reason: put, as: played}、「出さなければ」は if {not: {exists: {ref: played}}} で自分のシールド1枚を move {to: graveyard, reason: put}。
+
+### プロト（T1408–T1409）
+
+- T1408 パルテノン型（dm26ex3-041 の写し）: CIP ドロー＋ enter_limit {count: 3, both: true} ＋ cast_limit {count: 3, both: true}。
+- T1409 プラン型（dmrp02-002 の写し）: ターン終了誘発（上記）。
+
+### テスト（tests/test_vocab_pilot527.py、7件）
+
+parse＋JSON スキーマ照合 ／ both の検証（bool 以外・負の count で DefError、両キー）／ リーダー確認（両プレイヤーに cast_limit 3、自ターンに enter_limit 3 が自分へも効く。フィールド無しでは制限なし）／ 実挙動: 置いた側自身が1ターン3体まで（マナが足りるのに4体目が出せず手札に残る）／ CIP で1枚引く ／ プラン型（上の高コスト札を加えて安いクリーチャーを出す・シールド不変／出せる札が無ければシールド1枚が墓地へ）。関連回帰: 第261弾・第452弾・第453弾・第461弾（cast_limit / enter_limit の既存挙動）29 passed。
+
+### 再変換ラウンド561: dg_field（第527弾）— 結果（新規登録2件・alias畳み込み4件・家族解消）
+
+新規登録2件: dm26ex3-041 DG-パルテノン ～龍の創り出される地～、dmrp02-002 プランDG。提出形は tests/test_vocab_pilot527_cards.py の FORM_PARTHENON / FORM_PLAN。回答は ~/workspace/DMPJ-work/answers/round561.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込み4件: パルテノンの同名別刷り dm23ex2-041 / dm25ex2-cho024 / dmex12-023 / dmex17-048 が source.aliases に自動で畳み込まれた（dmex17-048 は by_product 公式データでもパルテノンの同名別刷りと確認済み）。差し戻し0件・stale クリーンアップ0件。**注意（データの落とし穴）**: 両カードとも partial の text が実テキストでなく 'DGフィールド' という退化値だったため、提出形の text は rejects 行の text（公式テキストと一致）から取り直し、登録後に converted.yaml と回答ファイルの両方を実テキストへ修正した上で FORM 照合を通した。partial の text は鵜呑みにせず行の text と突き合わせること。登録形 == 提出形（text 修正後の回答ファイル）を source 以外の全フィールドで照合済み。照合: converted **10,571 → 10,573**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,728 → 1,726**（除去された行は対象2件のみ）。**dg_field は解消**。センサス（rejects 1,726件）: pure 1,580件 / multi 128件 / 空 gaps 18件。テスト: 第527弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第527弾本体 7 passed＋関連回帰（第261弾・第452弾・第453弾・第461弾＝29 passed。混在させない別 invocation）。エンジン変更あり: defs.py（cast_limit / enter_limit に both?: bool を追加）と turn.py（_cast_limit / _enter_limit が自陣営の both 常在型も読む）。schema.py / card.schema.json は両キーの値が無型のため変更なし（再生成で差分ゼロを確認）。次の番号: パイロット528 / ラウンド562 / プロト T1410。次の PR 閾値（converted 10,613件）まで残り40件。
+
+### ラウンド562への申し送り（次候補）
+
+- 未精査の pure 2件家族から個別精査して選ぶ。本バッチの教訓: (1) 「プレイヤーは〜までしか出せない／唱えられない」は enter_limit / cast_limit の both: true（第527弾）。相手型は従来どおり both 無し。(2) partial の text が退化値（カードタイプ文字列だけ等）のことがある——提出前に rejects 行の text と突き合わせる（第527弾）。(3) 「（発生源）によって選ばれない」は deny {action: be_chosen, other: <発生源フィルタ>}（第526弾）。(4) ササゲールの付与は affects 経由の mod {sac_reduce}（第525弾）。見送り確定候補群（過去の申し送り記録分）と範囲外の大規模系には手を付けない。
+
+## 第528弾 filter_keyword_pattern_keywords（定型能力のフィルタ）＋ pattern フィルタ新設
+
+対象家族: filter_keyword_pattern_keywords（pure 2件）。dm22bd2-004 その子供、可憐につき（光/水/火・コスト3・パワー3500、ヒューマノイド/チルドレン。行は素行で partial 無し）と dmex03-g03 ビギニング・ザ・メラビート（火・コスト6・パワー5000、ジョーカーズ。素行）。どちらも「『〜』能力を持つクリーチャー」をフィルタで指す条項が残っていた。
+
+### 設計
+
+- 「スピードアタッカー」を持つは既存の filter {keyword: speed_attacker}（実効キーワード＝付与分を含む特性値で判定）、進化クリーチャーは {evolution: true} で足りる。しかしマッハファイターと J・O・E は keywords.yaml のキーワードではなく keyword_patterns.yaml の定型能力で、展開形がカード定義に直接書かれる（マッハファイター＝move→bz・subject: self の誘発で自分に attack_creature の other {tapped: false} を許可する形、J・O・E＝手札の常在型 opt_reduce で then: deck_bottom_draw の形）ため、keyword フィルタでは指せない。
+- **エンジン拡張**: filter に新キー `pattern`（値＝定型能力名）を追加した。判定は sforce（第509弾）・partner と同型にカード定義を見る。
+  - defs.py: FILTER_KEYS に "pattern" を追加し、PATTERN_FILTERS = {"mach_fighter", "joe"} を新設。Checker.filter は値がこの集合に無ければ DefError。
+  - schema.py / card.schema.json: filter のプロパティは FILTER_KEYS から自動生成されるため、再生成で "pattern" の3箇所追加のみの差分。
+  - selectors.py: filter_match に pattern 判定（モジュール関数 _pattern_of）。mach_fighter の判定は誘発形だけを見る——静的な同許可（「タップされていないクリーチャーを攻撃できる」attack_untapped_creatures 定型）は誘発でないので当たらない。
+  - Rust（rust/dmcore/src/engine.rs の filter_ok）に同判定をソース同期（再ビルドは環境に cargo が無いため未実施。rustcore.py の plain 判定は sforce と同様に未対応のまま＝Python 経路で処理される）。
+- その子供の第1文は static {affects: {zone: bz, owner: you, filter: {types: [creature], cost_ge: 4}}, mod: {grant: [speed_attacker]}}。第2文は dmex19-m20 の先例（static・affects {zone: bz, owner: opp, filter}＋mod {grant: [enters_tapped]}）に filter {any_of: [{evolution: true}, {keyword: speed_attacker}, {pattern: mach_fighter}]} を組み合わせる。
+- メラビートは keywords: [speed_attacker]＋誘発 {when: {event: move, to: bz, subject: self, reason: summon}}。効果は may の body に move {zone: hand, filter: {types: [creature], races: [ジョーカーズ], pattern: joe}, count: 1, to: bz, reason: put, as: mera}（「出す」は move reason: put。第536弾の教訓）と、ninja_strike 定型の delayed_trigger {when: {event: turn_end}}（山札の一番下に置く move {ref: mera, to: deck, position: bottom, as: putback}＋「下に置いたら引く」を if {exists: {ref: putback}} → draw 1）。
+
+### プロト（T1410–T1411）
+
+- T1410 その子供型（dm22bd2-004 の写し）: 上記2常在型。
+- T1411 メラビート型（dmex03-g03 の写し）: 上記の召喚誘発。
+
+### テスト（tests/test_vocab_pilot528.py、10件）
+
+parse＋JSON スキーマ照合 ／ pattern の検証（未知の定型名で DefError）／ 定義判定の単体確認（T1092＝マッハファイター定型・T1346＝J・O・E 定型・T005＝素のスピードアタッカー・T017＝進化・T001＝無地で、pattern 2種と any_of フィルタの当たり外れ）／ その子供型の付与（コスト4の T092 にだけスピードアタッカー）／ 実挙動: 相手のスピードアタッカー・マッハファイター・進化クリーチャーはタップして出て、無地のクリーチャーはアンタップで出る ／ メラビート型（J・O・E ジョーカーズの T1346 を出せる→ターン終わりに山札の一番下へ＋1ドロー。J・O・E を持たないジョーカーズ T408 は対象にならない）。
+
+### 再変換ラウンド562: filter_keyword_pattern_keywords（第528弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm22bd2-004 その子供、可憐につき、dmex03-g03 ビギニング・ザ・メラビート。提出形は tests/test_vocab_pilot528_cards.py の FORM_KODOM / FORM_MERA。回答は ~/workspace/DMPJ-work/answers/round562.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込みは rejects 行の除去としては0件（除去された行は対象2件のみ）だが、source.aliases への自動付与は その子供に4件（dmart07-001 / dmbd15-be7 / dmbd15-se4 / dmex08-046）、メラビートに2件（dmbd03-003 / promoy16-053）。差し戻し0件・stale クリーンアップ0件。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数は その子供2・メラビート1で重複なし）。照合: converted **10,573 → 10,575**（`^-` 行数で実測、新規 id は対象2件のみ）/ rejects **1,726 → 1,724**。**filter_keyword_pattern_keywords は解消**。センサス（rejects 1,724件）: pure 1,578件 / multi 128件 / 空 gaps 18件。テスト: 第528弾 cards 5 passed＋test_data_audit 8 passed ＝ cards 側 13 passed、proto 側は第528弾本体 10 passed＋関連回帰（第509弾 sforce・第473弾 enters_tapped・第262弾 ninja・第527弾＋colorless フィルタ修正＋rust_schema_sync＋file_schemas＝31 passed, 1 skipped。混在させない別 invocation）。エンジン変更あり: defs.py（FILTER_KEYS に pattern 追加＋PATTERN_FILTERS 新設＋Checker 検証）、selectors.py（filter_match に _pattern_of 判定）、card.schema.json 再生成（pattern の3箇所追加のみ）、Rust engine.rs の filter_ok に同判定をソース同期（再ビルド未実施）。次の番号: パイロット529 / ラウンド563 / プロト T1412。次の PR 閾値（converted 10,613件）まで残り38件。
+
+### 第529弾 evolve_onto_self_from_hand（手札からこの上に進化を置く）
+
+対象（pure gap 2件）: dm26ex2-034 一王二命三眼槍の封、dm25ex3-005 ウルの天宝。**エンジン変更なし**（ドリフト解消）: 「手札からこの上に進化クリーチャーを置く」は第337弾の確立形（choose＋move の stack_evo: true／evo_source: {ref: self}、フィルタ evolves_from: self。登録先例 dm25rp1-018 至高の邪騎 スベルニル＝墓地から）で発生源ゾーンが hand でもそのまま書ける。残りの条項も全て既存形: 鬼エンドの手札無料実行は declare {zone: hand, when: {event: attack, subject: {owner: any}}}＋if（シールド0のプレイヤーの存在 any＋マナ文明 exists の all）＋play_free（登録先例 dm25ex2-037）、敗北置換は replace {optional: true, when: {event: lose}}（第283弾 S-MAX 形）、超魂X のブロッカー付与は choukon: true の static grant（第 dm25ex3-071 深淵の記念碑形。partial の keywords に混ざっていた blocker は付与先ではなく本体のキーワードではないので登録形には入れない）、シンカライズはキーワード shinka_rise（タマシードを進化元にする許可はこのキーワードが担い、stack_evo の evo_source 検査を通る）。gap 名が2件で異なる（evolve_onto_self_from_hand／dm25ex3-005 側は evolve 名称なしの独自 gap だったが同一機構）点に注意。あわせて pure 1件の evolve_from_hand_onto_self（dm22bd2-003 エヴォ・ルピア）も同機構（CIP で手札の進化をこの上に置く）で書ける見込みだが、本弾の対象外（次弾候補として記録）。
+
+プロト: T1412 ウルの天宝型（タマシード。超魂X ブロッカー＋CIP で手札の NEO（cost≤6・evolves_from: self）を上に重ねる）、T1413 一王二命三眼槍の封型（タマシード。鬼エンド declare＋CIP 相手1体破壊＋敗北置換で手札のデモニオ進化（cost≤5）を上に重ねる）。
+
+テスト（tests/test_vocab_pilot529.py）: parse＋検証（stack_evo の evo_source 必須・lose replace の形）、T1412 の上に手札の NEO（T792 試験用三文明NEO獣、evolve_from 文明光）が重なる／進化できない NEO（T057、evolve_from 闇のみ）は候補に出ない、T1413 の鬼エンド提示と無料実行／マナ文明不足では提示なし、CIP 破壊、敗北置換の提示と decline で敗北確定。
+
+### 再変換ラウンド563: evolve_onto_self_from_hand（第529弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm25ex3-005 ウルの天宝、dm26ex2-034 一王二命三眼槍の封。提出形は tests/test_vocab_pilot529_cards.py の FORM_URU / FORM_FUU。回答は ~/workspace/DMPJ-work/answers/round563.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込みは rejects 行の除去としては0件（除去された行は対象2件のみ）だが、source.aliases への自動付与は ウルの天宝に2件（dm25rp4-013 / promoy25-082）。差し戻し0件・stale クリーンアップ0件。登録形の照合: 一王二命三眼槍の封は提出形と完全一致。ウルの天宝は登録時に pipeline が超魂X の付与キーワード blocker を keywords へ取り込み [s_trigger, shinka_rise, blocker] になった（partial の keywords と一致する正規化。付与自体は choukon static が担い、本体のキーワード展開はタマシード単体ではクリーチャーでないため実害なし）ため、cards テストの FORM は登録形に合わせた。能力数は ウル2・封3で重複なし。照合: converted **10,575 → 10,577** / rejects **1,724 → 1,722**。**evolve_onto_self_from_hand は解消**（なお dm25ex3-005 側の gap 名は evolve_from_hand_onto_self ではなく独自名だったが同一機構。pure 1件で同名の evolve_from_hand_onto_self（dm22bd2-003 エヴォ・ルピア）は未解消のまま残る）。センサス（rejects 1,722件）: pure 1,576件 / multi 128件 / 空 gaps 18件。テスト: 第529弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第529弾本体 7 passed＋関連回帰（第337弾 stack_evo・第283弾／第287弾 敗北置換・第173弾 deck_evolution・第262弾 declare group＝48 passed。混在させない別 invocation）。エンジン変更なし。次の番号: パイロット530 / ラウンド564 / プロト T1414。次の PR 閾値（converted 10,613件）まで残り36件。
+
+### 第530弾 evolve_from_hand_onto_self（手札からこの上に進化を置く・単独1件）
+
+対象（pure gap 1件）: dm22bd2-003 エヴォ・ルピア。第529弾と同一機構（第337弾の choose＋move stack_evo／evolves_from: self）の発生源 hand 版で、**エンジン変更なし**。条項は CIP の1ドロー＋任意の重ね置きのみで、対象フィルタは「このクリーチャーから進化できるコスト５以下のクリーチャー」＝ {types: [creature], cost_le: 5, evolves_from: self}（evolve_from を持たない通常クリーチャーは evolves_from 判定で自動的に外れるため、evolution／NEO の列挙は不要）。プロト: T1414 エヴォ・ルピア型。テスト（tests/test_vocab_pilot530.py）: parse、1ドロー後に手札の NEO（T792、evolve_from 文明光）が上に重なる／進化できない NEO（T057）は候補に出ない。
+
+### 再変換ラウンド564: evolve_from_hand_onto_self（第530弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22bd2-003 エヴォ・ルピア。提出形は tests/test_vocab_pilot530_cards.py の FORM_LUPIA。回答は ~/workspace/DMPJ-work/answers/round564.yaml に保存し、submit は直列1回で合格・警告なし。alias 畳み込みは rejects 行の除去としては0件（除去された行は対象1件のみ）だが、source.aliases への自動付与は4件（dm22ex1-cho18 / dmbd15-008 / dmrp19-a17 / dmrp19-b17）。差し戻し0件・stale クリーンアップ0件。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数1で重複なし）。照合: converted **10,577 → 10,578** / rejects **1,722 → 1,721**。**evolve_from_hand_onto_self は解消**。センサス（rejects 1,721件）: pure 1,575件 / multi 128件 / 空 gaps 18件。テスト: 第530弾 cards 3 passed＋test_data_audit 8 passed ＝ cards 側 11 passed、proto 側は第530弾本体 3 passed（第529弾の関連回帰 48 passed を同機構の根拠として併記）。エンジン変更なし。次の番号: パイロット531 / ラウンド565 / プロト T1415。次の PR 閾値（converted 10,613件）まで残り35件。
+
+## 第531弾 j_o_e（J・O・E の付与形）
+
+対象家族: j_o_e（pure 2件）。dm25ex2-009 ドンドド・ドラ息子（火・コスト4・パワー2000、ジョーカーズ。partial あり）と promoy16-090 ドッカン！ ゴートッQ（火・コスト7・パワー8000、ジョーカーズ。partial あり）。
+
+### 設計
+
+- 自身の J・O・E は確立形がある: static {affects: self, zone: hand, mod: {opt_reduce: {amount: 2, then: deck_bottom_draw}}}（dmex02-037 等多数）。第528弾で pattern: joe の判定もこの形を見ている。
+- 本弾の新規点は付与形: 「自分の手札にある火のジョーカーズ・クリーチャーすべてに『J・O・E ２』を与える」は static {affects: {zone: hand, owner: you, filter: {types: [creature], civs: [fire], race_has: ジョーカーズ}}, mod: {opt_reduce: {amount: 2, then: deck_bottom_draw}}}。chars 集約（core.py）は affects 経由の mod も対象カードの特性値に合算し、opt_reduce もその1つ（第525弾の sac_reduce 付与と同型）なので、**エンジン変更なし**で付与が効くはずという設計を実挙動で検証した。
+- ドラ息子の CIP「山札の上から4枚を表向きにし、ジョーカーズを1枚手札に加えてもよく、残りを好きな順序で山札の下に置く」は dm23ex2-cho038 の確立形（choose {zone: deck, from_top: 4, look: true, count: all} as: pile → may（choose {ref: pile, filter} → move to: hand）→ move {ref: pile, count: all} to: deck, reason: put）。
+- promoy16-090 は dmex02-037 ドッカン！ ゴートッＱ の同名別刷り（能力・コスト・パワー同一。by_product の文明は火だが、同製品の promoy16-030 も火表記で dmex02-037（無色）の alias に畳み込まれている先例に従う）。新規登録ではなく alias 畳み込みとして処理する。
+
+### プロト（T1415–T1416）
+
+- T1415 ドンドド・ドラ息子型（dm25ex2-009 の写し）: 上記の付与 static＋CIP 誘発。
+- T1416 ゴートッＱ型（promoy16-090 の写し）: 自身 J・O・E 2＋スピードアタッカー＋W・ブレイカー＋攻撃時に相手のブロッカーを破壊。
+
+### テスト（tests/test_vocab_pilot531.py、6件）
+
+parse（付与 static の affects/filter/mod と CIP の op 列、T1416 の自身 J・O・E）／ chars 検証: 付与者が場にいると手札の T519（火・ジョーカーズ・素の試験獣）の opt_reduce に {amount: 2, then: deck_bottom_draw} が入り、対象外の T001 には入らない。付与者がいなければ入らず、T1416 の自身 J・O・E は単独で効く ／ 実挙動: 付与された T519（コスト3）がマナ1枚で召喚でき（軽減2）、ターン終わりに山札の一番下へ置かれて1ドロー ／ CIP: 山札がすべてジョーカーズ（filler=T1416）のとき1枚が手札に加わり、ジョーカーズが無い山札では何も加わらず4枚とも山札へ戻る。
+
+### 再変換ラウンド565: j_o_e（第531弾）— 結果（新規登録1件・alias畳み込み1件・家族解消）
+
+新規登録1件: dm25ex2-009 ドンドド・ドラ息子。提出形は tests/test_vocab_pilot531_cards.py の FORM_DONDO。回答は ~/workspace/DMPJ-work/answers/round565.yaml に保存し、submit は直列1回で合格・警告なし。alias 2件（dmex02-036 / dmex08-084）は partial の source.aliases から自動付与。登録形 == 提出形を source 以外の全フィールドで照合済み（能力数2で重複なし）。alias 畳み込み1件: promoy16-090 ドッカン！ ゴートッQ は dmex02-037 の同名別刷りのため、converted.yaml の source.aliases に手作業で追加し rejects 行を除去した（promoy16-030 の先例どおり。by_product の文明表記は火だが本体は無色登録で、別刷りの畳み込みは製品内の先例に従う）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,578 → 10,579**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,721 → 1,719**（除去された行は対象2件のみ）。**j_o_e は解消**。センサス（rejects 1,719件）: pure 1,573件 / multi 128件 / 空 gaps 18件。テスト: 第531弾 cards 4 passed＋test_data_audit 8 passed ＝ cards 側 12 passed、proto 側は第531弾本体 6 passed＋関連回帰（第528弾 pattern・第13弾 opt_reduce・test_cost・rust_schema_sync・file_schemas＝30 passed。混在させない別 invocation）。エンジン変更なし。次の番号: パイロット532 / ラウンド566 / プロト T1417。次の PR 閾値（converted 10,613件）まで残り34件。
+
+## 第532弾 saver_race_grant（種族セイバーの付与）
+
+対象家族: saver_race_grant（pure 1件）。dm24ex4-020 守護地龍 ザノウハウ（水/自然・コスト8・パワー12000、ジャイアント・ドラゴン/スノーフェアリー。partial あり）。
+
+### 設計
+
+- 「自分のスノーフェアリー・クリーチャーすべてに『セイバー：スノーフェアリー』を与える」は、第240弾で確立した static の mod gain（能力の付与）に、セイバーの置換形を載せて書く。セイバー形は dm20-038 の登録先例（replace {optional: true, when: {event: move, to: graveyard, reason: destroy, subject: {owner: you, filter, other: true}}, instead: destroy self}）。**エンジン変更なし**。
+- 注意点（実測で判明）: gain で与える能力の中では op マクロ（destroy 等）が展開されず Checker が KeyError になるため、instead は第240弾 T650 の先例どおり move {to: graveyard, reason: destroy} の形で書く。フィルタは部分一致の race_has ではなく完全一致の races: [スノーフェアリー]（スノーフェアリー風を巻き込まないため。dm20-038 と同じ）。
+- 残りの条項はすべて確立形: シンパシー：スノーフェアリーは static {affects: self, zone: hand, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {races: [スノーフェアリー]}}}}}（dmex02-043 の先例。下限0は既定なので cost_min は付けない）、マッハファイターは partial の誘発形そのまま、「カードを3枚まで引く」は repeat 3＋may draw（登録先例の notes どおり）。
+
+### プロト（T1417–T1418）
+
+- T1417 ザノウハウ型（dm24ex4-020 の写し）: 上記4能力。
+- T1418 試験用スノーフェアリー（小型の素スノーフェアリー。守られる側の実挙動確認用）。
+
+### テスト（tests/test_vocab_pilot532.py、5件）
+
+parse（シンパシー static・付与 static の gain 置換形）／ シンパシーの chars（場のスノーフェアリー2体で pay_cost 8→6、0体では8）／ 実挙動: 相手の T006 で T1418 が破壊される時、choose_replacement で T1417 が身代わりになって墓地へ行き T1418 が残る。付与者がいなければ T1418 はそのまま破壊される ／ CIP で may ドローを3回引き切る。
+
+### 再変換ラウンド566: saver_race_grant（第532弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex4-020 守護地龍 ザノウハウ。提出形は tests/test_vocab_pilot532_cards.py の FORM_ZANOHAU。回答は ~/workspace/DMPJ-work/answers/round566.yaml に保存し、submit は直列1回で合格・警告なし。alias 2件（dm24ex4-chosec007 / dm24ex4-sec007）は partial の source.aliases から自動付与。差し戻し0件・alias畳み込み（rejects 行の除去としては）0件・stale クリーンアップ0件。登録形の照合: 能力の順序が提出形と異なる（partial の既存能力＝マッハファイター誘発が先頭に来る pipeline の並び）ため、cards テストの FORM は登録形の順序に合わせた。能力数は展開前4で重複なし。照合: converted **10,579 → 10,580**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,719 → 1,718**（除去された行は対象1件のみ）。**saver_race_grant は解消**。センサス（rejects 1,718件）: pure 1,572件 / multi 128件 / 空 gaps 18件。テスト: 第532弾 cards 3 passed＋test_data_audit 8 passed ＝ cards 側 11 passed、proto 側は第532弾本体 5 passed＋関連回帰（第240弾 gain・第531弾・rust_schema_sync・file_schemas＝16 passed。混在させない別 invocation）。エンジン変更なし。次の番号: パイロット533 / ラウンド567 / プロト T1419。次の PR 閾値（converted 10,613件）まで残り33件。
+
+### ラウンド567への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) gain で与える能力の中では op マクロ（destroy 等）が展開されない——instead 等は move の形で書く（第532弾。第240弾 T650 の先例）。(2) 種族フィルタは部分一致の race_has と完全一致の races で意味が違う（スノーフェアリー風のような派生種族を巻き込むか否か。第532弾）。(3) 登録形の能力順序は partial の既存能力が先頭に来ることがある——FORM は登録形に合わせる（第532弾）。
+
+## 第533弾 lose_protection（敗北の防止と置換）
+
+対象家族: lose_protection（pure 2件）。dm24ex3-tf01 ジャッジCREWニー（ゼロ・コスト3・パワー3000、ジョーカーズ。partial あり）／ dm25-003 剛勇王機フルメタル・レモン（光/水/自然・コスト3・パワー1000、グレートメカオー/ワイルド・ベジーズ。partial あり）。両件とも再変換ラウンド274（第238弾）で「静的な敗北防止の対象外（勝敗の無効化／勝利の置換）」として残されていた。
+
+### 設計
+
+- ジャッジCREWニー「すべてのプレイヤーは、クリーチャーで攻撃する以外の方法でゲームに勝たず、負けない」: 第188弾の常在型 no_lose は全面防止か deck_out_only（山札切れだけ）しか無く、「攻撃による敗北だけは防がない」形が無かった。本弾で no_lose の辞書に {non_attack_only: bool} を追加する（defs.py の検証＋events.py の Engine._lose_immune の両経路（常在型・op 継続効果）＋ops.py の op no_lose の同名引数と base/opvocab.py の宣言を同期。card.schema.json は no_lose が自由形のため変更なし）。両プレイヤーを守る形は static 2つ（自陣用 {non_attack_only: true} と相手用 {non_attack_only: true, player: opp}）。敗北 reason は direct_attack / deck_out / state / effect の4種で、non_attack_only は direct_attack 以外すべてを防ぐため、特殊勝利（state）・効果敗北・山札切れがすべて止まり、攻撃敗北だけが通る。「勝たない」は2人戦では「相手が負けない」と同値（第188弾・第521弾の一元化どおり。常在勝利も _lose_immune(state) で止まることを対照テストで確認）。
+- フルメタル・レモン「相手のクリーチャーの攻撃によって、相手がゲームに勝つ時、かわりに自分の山札の上から10枚を墓地に置いてもよい。そうした場合、相手はゲームに勝たない」: kind: replace {optional: true, when: {event: lose, reason: direct_attack}, instead: [move {select: {zone: deck, owner: you, from_top: 10}, to: graveyard, reason: put}]} の既存語彙（第188弾の敗北置換）で組める。エンジン変更なし。「マナゾーンに置く時、このカードはタップして置く」は面項目 tap_entry: true（既存）。partial の text は後半が欠けていたため、提出形の text は by_product の公式行どおり全文にした（教訓: partial の text が退化・欠落していることがある）。
+
+### プロト（T1419–T1420）
+
+- T1419 ジャッジCREWニー型（dm24ex3-tf01 の写し）: no_lose static 2つ。
+- T1420 フルメタル・レモン型（dm25-003 の写し）: tap_entry＋敗北置換。
+
+### テスト（tests/test_vocab_pilot533.py、12件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（non_attack_only の非 bool・未知キー・trigger への no_lose）／ 実挙動: T1419 は相手・自分両方の山札切れ敗北を防ぎ、常在勝利（T457）も止めるが、ダイレクトアタックの敗北は防がない（対照: 無ければ山札切れで負ける）。T1420 はダイレクトアタック敗北を山札10枚の墓地置きで置換でき（墓地+10・敗北なし）、断れば敗北が確定し、山札切れ敗北は reason 不一致で置換が出ない。
+
+### 再変換ラウンド567: lose_protection（第533弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm24ex3-tf01 ジャッジCREWニー / dm25-003 剛勇王機フルメタル・レモン。提出形は tests/test_vocab_pilot533_cards.py の FORM_CREW / FORM_LEMON。回答は ~/workspace/DMPJ-work/answers/round567.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 2件（dm24rp3-t01 / dmex08-098）は CREWニーへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数 CREWニー2・レモン1、重複なし）。照合: converted **10,580 → 10,582**（`^-` 行数で実測）/ rejects **1,718 → 1,716**（除去された行は対象2件のみ）。**lose_protection は解消**。センサス（rejects 1,716件）: pure 1,570件 / multi 128件 / 空 gaps 18件。テスト: 第533弾本体 12 passed、cards 側は第533弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed、proto 側の関連回帰は第521弾＋rust_schema_sync＋file_schemas 16 passed, 1 skipped、第188弾＋第533弾本体 25 passed（混在させない別 invocation）。次の番号: パイロット534 / ラウンド568 / プロト T1421。次の PR 閾値（converted 10,613件）まで残り31件。
+
+## 第534弾 s_back_grant（S・バックの付与）
+
+対象家族: s_back_grant（pure 2件）。dmr16s-s02 龍素記号 Sb リュウイーソウ（水・コスト6・パワー7000、クリスタル・コマンド・ドラゴン。partial あり）／ dm23rp2x-02a マジック・H・コレクター / ♪マジソンを 集めて早し ストリーム（ツインパクト。partial あり）。両件とも「手札のカードに S・バックを与える」常在型で、S・バック自体は第52弾で面項目として実装済みだったが、combat の宣言判定は印刷値（cdef）しか見ておらず、他のカードから与える受け口が無かった。
+
+### 設計（エンジン変更あり）
+
+- mod キー `s_back` を新設する（セット変更: defs.py の MOD_KEYS＋Checker.mod の検証（値域は面項目と同じ＝文明名／filter に、付与専用の "same"（このカードと共通の文明を持つカードを捨てる）を追加）／ schema.py の mods 型上書き＋card.schema.json 再生成／ core.py の chars 集約（新規キー s_back、既定 None、mod があれば後に現れたものを採る。_MUTABLE_CHARS に追加）／ combat.py の宣言判定は chars の付与値を印刷値より優先し、"same" の照合を追加）。card.schema.json の再生成では、第533弾で ops に追加した non_attack_only の op 引数もあわせて反映された（第533弾時点で生成物が未同期だった分）。Rust は S・バック自体を実装していないため同期対象なし。
+- 実装上の注意（実測で判明）: chars() のコピーループは _MUTABLE_CHARS の値を一律 .copy() していたため、s_back が文字列（"same"／文明名）の時に落ちた。コピーは dict/list/set の時だけ行うよう修正した。
+- リュウイーソウ: 「自分の手札にある呪文はすべて『S・バック-同文明』を得る」= static {affects: {zone: hand, owner: you, filter: {types: [spell]}}, mod: {s_back: "same"}}。「自分が呪文を唱えた時、カードを1枚引いてもよい」は cast 誘発の確立形（when {event: cast, subject: {owner: you, filter: {types: [spell]}}}＋may draw）。
+- コレクター: 「自分の手札にあるツインパクトカードに『S・バック：ツインパクト』を与える」= static {affects: {zone: hand, owner: you, filter: {twinpact: true}}, mod: {s_back: {twinpact: true}}}（クリーチャー面に追加）。ジャストダイバーと呪文面は partial の確立形そのまま。
+
+### プロト（T1421–T1422）
+
+- T1421 リュウイーソウ型（dmr16s-s02 の写し）: cast 誘発＋付与 static。
+- T1422 コレクター型（dm23rp2x-02a の写し）: ジャストダイバー誘発＋付与 static＋呪文面。
+
+### テスト（tests/test_vocab_pilot534.py、10件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（未知の文明名・数値・未知フィルタキー）／ chars: T1421 がいる間は手札の呪文が s_back: same を得て、付与者がいなければ得ない。T1422 がいる間は手札のツインパクトだけが s_back: {twinpact: true} を得る ／ 実挙動: T1421＋水呪文（T003）＋水シールド（T003）が割れると、シールドを捨てて呪文を無料で唱えられる（墓地に T003 が2枚）。割れたシールドが水でなければ宣言できない（対照）。T1422＋手札ツインパクト（T430）＋ツインパクトシールド（T431）が割れると、シールドを捨てて T430 を無料で使える。
+
+### 再変換ラウンド568: s_back_grant（第534弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmr16s-s02 龍素記号 Sb リュウイーソウ / dm23rp2x-02a マジック・H・コレクター / ♪マジソンを 集めて早し ストリーム。提出形は tests/test_vocab_pilot534_cards.py の FORM_RYU / FORM_COL。回答は ~/workspace/DMPJ-work/answers/round568.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 6件（dm23rp2-02a / dm23rp2-04b / dm23rp2-s02 / dm23rp2x-04b / dm23rp2x-s02 / dm23rp2x-s02x）はコレクターへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致。照合: converted **10,582 → 10,584**（`^-` 行数で実測）/ rejects **1,716 → 1,714**（除去された行は対象2件のみ）。**s_back_grant は解消**。センサス（rejects 1,714件）: pure 1,568件 / multi 128件 / 空 gaps 18件。テスト: 第534弾本体 10 passed、cards 側は第534弾 cards 4 passed＋test_data_audit 8 passed（別 invocation の合算で 12 passed 相当）、proto 側の関連回帰は test_vocab_s_back＋第52弾＋第505弾＋rust_schema_sync＋file_schemas 18 passed, 1 skipped（混在させない別 invocation）。次の番号: パイロット535 / ラウンド569 / プロト T1423。次の PR 閾値（converted 10,613件）まで残り29件。
+
+### ラウンド569への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) chars に新しいキーを足す時は、値が文字列になりうるなら chars() のコピーループ（_MUTABLE_CHARS の .copy()）が落ちないか確認する（第534弾）。(2) op の引数を追加したら card.schema.json の再生成も同じセットに含める——第533弾の non_attack_only は生成物への反映が漏れていた（第534弾で解消）。
+
+## 第535弾 w_sympathy（W・シンパシー）
+
+対象家族: w_sympathy（pure 2件）。dm26sd1-p001 天風のゲイル・ヴェスパー（自然・コスト10・パワー12000、グランセクト。partial あり、alias 3件）／ dm26rp3-006 煌風逆夢 サヴェスヴァーク（光/自然・コスト9・パワー12000、ディスペクター/マスター・ドラゴン/メタリカ/グランセクト。partial あり）。両件とも「W・シンパシー：〜」を持ち、「自分の手札にあるクリーチャーすべてに『W・シンパシー：〜』を与える」常在型を併せ持つ。
+
+### 設計
+
+- W・シンパシー本体は通常シンパシーと同じ mod cost {amount, count} の形（第532弾ザノウハウの先例: static {affects: self, zone: hand, mod: {cost: {amount: -N, count: セレクタ}}})。**エンジン変更なし**。新規の組み合わせは次の3点で、いずれも既存基盤の実測で確認した。
+  - 付与形: affects {zone: hand, owner: you, filter: {types: [creature]}} の static から同じ cost mod を与える。chars 集約は affects 経由の mod の cost も合算する（core の pay_cost 集約。第565弾の opt_reduce 付与と同じ受け口）。発生源が手札にある間は _aff_sources（bz/シールドの発生源のみ）に入らないため、自己シンパシー（zone: hand の affects: self）と二重に効くことはない。発生源が場に出れば自身は手札にいないので、付与が自分に重なることもない。
+  - 数え方: ゲイルは count {zone: bz, owner: you, filter: {types: [creature], power_ge: 12000}}（「自分のパワー12000以上のクリーチャー」。付与の数えには発生源自身も入る）。サヴェスヴァークは count {bundle_of: {zone: shield, owner: you}, filter: {face_up: true}}（「自分のシールドゾーンにある表向きのカード」。覆われた表向きカードも数える＝第148弾 bundle_of の読み（2026-11-08 のユーザー決定）。素の zone: shield セレクタは束のトップしか返さないため不可）。
+  - 下限: サヴェスヴァークの「コストは1以下にならない」は mod の cost_min: 1（pay_cost = max(cost_min, 合計)）。ゲイルの下限0は既定。
+- サヴェスヴァークの残りはすべて確立形: EXライフ・マッハファイター・T・ブレイカーは partial のキーワード／誘発そのまま。攻撃誘発「山札の上から2枚を表向きにする。その中から1枚を表向きでシールド化し、もう1枚をマナゾーンに置く」は choose {select: {zone: deck, owner: you, from_top: 2, look: true, count: all}, as: pile} → choose {select: {ref: pile, count: 1}, as: a} → move {select: {ref: a, count: all}, to: shield, reason: put, face_up: true} → move {select: {ref: pile, count: all}, to: mana, reason: put}（choose＋look は第565弾ドンドドの先例、表向きシールド化は dm26rp2-022 の move face_up 先例）。「カードが表向きで自分のシールドゾーンに置かれた時、カードを1枚引いてもよい」は trigger {when: {event: move, subject: {owner: you}, to: shield, face_up: true}, effect: [may draw]}（when の face_up 照合は T052 の先例。subject {owner: you} は dmrp14-087 の先例）。
+
+### プロト（T1423–T1425）
+
+- T1423 ゲイル・ヴェスパー型（dm26sd1-p001 の写し）: 自己シンパシー static＋付与 static。
+- T1424 サヴェスヴァーク型（dm26rp3-006 の写し）: 自己シンパシー static（cost_min 1）＋マッハファイター誘発＋攻撃誘発＋表向きシールド到着ドロー誘発＋付与 static。
+- T1425 試験用大兵（パワー12000の素クリーチャー。ゲイルの数え用）。
+
+### テスト（tests/test_vocab_pilot535.py、11件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（amount の文字列・cost_min の文字列・未知ゾーンの bundle_of）／ chars: T1423 は場のパワー12000以上 2体で pay_cost 10→6、1体で8、0体で10。T1423 が場にいる間は手札の T1425 が 5→3（発生源自身も数える）、場に T1425 がもう1体で 5→1、付与者がいなければ5のまま ／ T1424 は表向きシールド 0枚で9、2枚で5、5枚で下限1。覆われた表向きカード（束の下）も数えて 9→7。T1424 が場＋表向き2枚で手札の T1425 が 5→1（下限つき）、表向きでなければ5 ／ 実挙動: T1424 が攻撃すると上2枚から選んだ T004 が表向きでシールド化され（face_up=true を確認）、残りの T005 がマナへ行き、表向き到着のドロー誘発が解決する（引く＝手札1枚／引かない＝手札0枚の両分岐）。
+
+### 再変換ラウンド569: w_sympathy（第535弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm26sd1-p001 天風のゲイル・ヴェスパー / dm26rp3-006 煌風逆夢 サヴェスヴァーク。提出形は tests/test_vocab_pilot535_cards.py の FORM_GAIL / FORM_VARK。回答は ~/workspace/DMPJ-work/answers/round569.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 3件（dm26sd1-p001star / dmrp03-s09 / dmrp22-tr5）はゲイルへ自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形の照合: ゲイルは提出形と一致（能力数2）。サヴェスヴァークは partial の既存能力（マッハファイター誘発）が先頭に来る pipeline の並びで能力数5、重複なし。text は解析値では単一 \n 区切り（提出形＝rejects 原文どおり）。照合: converted **10,584 → 10,586**（`^-` 行数で実測）/ rejects **1,714 → 1,712**（除去された行は対象2件のみ）。**w_sympathy は解消**。センサス（rejects 1,712件）: pure 1,566件 / multi 128件 / 空 gaps 18件。テスト: 第535弾本体 11 passed、cards 側は第535弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed、proto 側の関連回帰は第532・531・528・534弾＋test_vocab_bundles＋rust_schema_sync＋file_schemas 50 passed, 1 skipped（混在させない別 invocation）。エンジン変更なし。次の番号: パイロット536 / ラウンド570 / プロト T1426。次の PR 閾値（converted 10,613件）まで残り27件。
+
+### ラウンド570への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) 手札への付与形（affects {zone: hand}）は発生源が手札にある間は _aff_sources に入らず、自己シンパシーと二重に効かない（第535弾）。(2) 表向きシールドを数える時は素の zone: shield セレクタでは束のトップしか返さないため bundle_of を使う（第535弾。第148弾の読み）。(3) 登録形の能力順序は partial の既存能力が先頭に来ることがある——FORM は登録形に合わせる（第535弾。第532弾と同じ）。
+
+## 第536弾 w_mekurade（W・メクレイド）
+
+対象家族: w_mekurade（pure 2件）。dm26sd1-l001 「勝利」の頂カイザー「刃鬼」（水/火/自然・コスト11・パワー17000、レッド・コマンド・ドラゴン/ジャイアント・ハンター/ゼニス。partial あり、alias 4件）／ dm26sd1-m003f 邪闘 シス（闇・コスト6・パワー9000、アビスキマイラ。partial あり、alias 8件）。両件とも山札の上から6枚を見て指定種族・指定コスト以下のカードを2枚まで実行する「W・メクレイド」を持ち、既存の op mekurade（第8弾。通常メクレイド＝3枚見て1枚まで）では2枚目が表せなかった（第466弾でも精査済み）。
+
+### 設計（エンジン変更あり）
+
+- op mekurade に引数 `count`（実行できる枚数の上限、既定1）を追加する（セット変更: dmsim/engine/ops.py の @op 宣言＋実装／ dmsim/base/opvocab.py の mekurade 項目／ data/schema/card.schema.json 再生成＝mekurade の count 追加のみ）。実装は picks を t の os に持つ while ループに変え、条件に合う候補から1枚ずつ諮問して選ばれた順に play_task を積む（shield_plus と同じ作法。断れば／候補が尽きれば打ち切り、残りは従来どおり好きな順序で山札の下）。count 無し・1 の既存形は従来と同一挙動（第8弾・第353弾のテストで回帰確認）。bundle_canon の mekurade 分類は枚数に依存しないため変更なし。Rust に mekurade の実装は無いため同期対象なし。
+- 刃鬼「このクリーチャーが召喚によって出た時または攻撃する時、ハンター・W・メクレイド10する」: 誘発2つに分解——when {event: move, to: bz, subject: self, reason: summon}（「召喚によって出た」は第282弾の確立形）と when {event: attack, subject: self}、効果はどちらも {op: mekurade, filter: {types: [creature], race_has: ハンター}, cost_le: 10, look: 6, count: 2}。メクレイド自体が「実行してもよい」を内包する（choose は min 0）ため外側の may は付けない。残り（シンパシー：ハンター、ジャストダイバー、相手シールド5つ以上でスピードアタッカー付与）は partial の確立形そのまま。
+- シス「このクリーチャーが攻撃する時、アビス・W・メクレイド5してもよい」: when {event: attack, subject: self}＋op may の中に {op: mekurade, filter: {types: [creature], race_has: アビス}, cost_le: 5, look: 6, count: 2}。残り（アビスラッシュ、W・ブレイカー、CIP のパワー −∞）は partial のキーワード／確立形そのまま。
+- 両カードとも公式のリマインダーは実行対象を「クリーチャー」に限定している（「ハンターであり、コスト10以下のクリーチャーを２体まで…召喚する」）ため、filter に types: [creature] を含める。
+
+### プロト（T1426–T1427）
+
+- T1426 刃鬼型（dm26sd1-l001 の写し）: シンパシー static＋ジャストダイバー誘発＋召喚誘発 W・メクレイド＋攻撃誘発 W・メクレイド＋SA付与 static。
+- T1427 シス型（dm26sd1-m003f の写し）: CIP パワー−∞誘発＋攻撃誘発 may W・メクレイド。
+
+### テスト（tests/test_vocab_pilot536.py、9件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（count の文字列・look の文字列）／ 実挙動: T1427 が攻撃すると上6枚からアビス2枚（T858・T860）を選んで両方とも場に出し、非アビス（T859）と残りは山札の下へ。2枚目を断れば1枚だけ出て残りは山札へ ／ T1426 を召喚すると召喚誘発でハンター2枚（T1246・T1248）が場に出て、見た残り4枚は山札の下へ。
+
+### 第570弾の結果（w_mekurade 家族、pure 2件 → 新規登録2件）
+
+- dm26sd1-l001 「勝利」の頂カイザー「刃鬼」／ dm26sd1-m003f 邪闘 シス の2件を登録（answers/round570.yaml、警告なし）。alias は刃鬼4件（dm23ex1-007 ほか）・シス8件（dm23rp2-02b ほか）が source.aliases に自動付着（converted の行数には数えない）。差し戻し・stale はなし。converted 10,586 → 10,588件、rejects 1,712 → 1,710件。
+- テスト: tests/test_vocab_pilot536_cards.py（登録形の完全一致2件）＋ test_data_audit 10 passed。回帰: 第8弾・第353弾（既存メクレイド）6 passed、第442弾＋rust_schema_sync＋file_schemas 12 passed・1 skipped、第535弾系＋第536弾 23 passed、bundle_canon＋bundles 33 passed。
+- 申し送り: op の引数追加は ops.py の @op 宣言・base/opvocab.py・card.schema.json 再生成の3点セットで、bundle_canon は引数名で分岐しない限り触らない。op 内の複数回諮問は picks を os に持つ while ループ（shield_plus と同じ作法）で安全に書ける。
+- 次の番号: パイロット537 / ラウンド571 / プロト T1428。次の PR 閾値まで残り25件（converted 10,613）。
+
+### 第571弾候補の精査記録（flying / placeholder_name は見送り）
+
+第570弾の後に pure 2件家族を追加精査したが、どちらも gap ラベル以外の未実装要素を含むため見送った（家族としては未解消のまま）。
+
+- flying（dm26ex2-pr001 エムラクール／dm26sd1-v007 極楽鳥）: 両件とも partial に能力が無く、飛行以外の要素が残る。エムラクールは追加ターン（op extra_turn は既存）とエターナル・Ω（キーワード既存）に加え、攻撃時に「相手が自身のバトルゾーン／シールドゾーン／マナゾーンから表向きのカードを合計6枚選んで墓地に置く」3ゾーン横断の相手選択・生贄が要り、こちらが本丸。極楽鳥は「シールドをブレイクできない」（mod breaks: 0 の先例あり）と「マナゾーンで全文明扱い」（mod mana_all_civs、第260弾）はいずれも既存だが、飛行そのもの（飛行を持たないクリーチャーから攻撃もブロックもされない）は攻撃先／ブロック可否の判定にキーワード条件を入れるエンジン変更が要る。実施するなら飛行のエンジン変更＋エムラクールの3ゾーン選択を1つのパイロットにまとめること。
+- placeholder_name（dm36-097 チャイ・アイニー／dm38-048 チェン・アイニー XX）: 名前フィルタ自体は filter の name_has（部分一致）が既存で、dm38-048 の「名前に《XX》とある自分のクリーチャーは攻撃されない」は deny be_attacked の付与形で書ける見込み。ただし dm36-097 は partial の text が退化値（「名前に《XX》とあるクリーチャー」の断片のみ）で、セイバー：ドラゴンと「破壊された時、そのターン自分のドラゴンはアンタップされているクリーチャーを攻撃できる」の付与が未検証のため、家族としては足並みが揃わない。
+
+## 第537弾 civilization_protection（文明の一致で決まる保護）
+
+対象家族: civilization_protection（pure 2件）。dm25-031 霊王機ブルファリオン（光/水/自然・コスト6・パワー6000、アーク・セラフィム/グレートメカオー/グランド・デビル。partial あり）／ dm25-041 封魔カメレオス（水・コスト3・パワー1000、グランド・デビル。partial あり）。両件とも partial の注記で「文明で決まる保護を表す語彙が無い」として残されていた。
+
+### 設計（エンジン変更あり: civs_of のセレクタ形）
+
+- ブルファリオン「このクリーチャーは、このクリーチャーと同じ文明を持つクリーチャーに攻撃またはブロックされない」: 第538弾グラリスの確立形 deny be_attacked {other: {civs: {civs_of: self}}} に、be_blocked を同じ other で対称に並べるだけ（追加語彙なし）。「マナゾーンに置く時タップして置く」は面項目 tap_entry: true、W・ブレイカーは keyword double_breaker。
+- カメレオス「バトルゾーンにある自分のクリーチャーと同じ文明を持つクリーチャーから、攻撃またはブロックされない」: 攻撃側の文明を「自分のバトルゾーンのクリーチャー全体の文明の和集合」と照合する必要があるが、式 civs_of（第288弾）の参照先は self / 変数名 / {ref} の単一参照しか無く、ゾーン内のカード群を指せなかった。本弾で civs_of にセレクタ形を追加する（セット変更: defs.py の expr 検証で {ref} 以外の辞書値を selector として検証／ engine/selectors.py の評価で candidates の文明の和集合を返す／ cards/schema.py の civs_of を anyOf [文字列, {ref}, selector] に拡張し card.schema.json を再生成＝差分は civs_of のみ）。形は {civs_of: {zone: bz, owner: you, filter: {types: [creature]}}}。deny の other フィルタは対象側を基準に前評価される（第126弾）ため、owner: you は保護される側（カメレオスのコントローラー）で解決される。Rust は civs_of を評価しない（グラリス等の既存使用と同じく Python 経路に落ちる）ため同期対象なし。
+- 注意: カメレオス自身も「自分のクリーチャー」に含まれるため、和集合には常に自身の文明（水）が入る（文面どおり）。
+
+### プロト（T1428–T1429）
+
+- T1428 ブルファリオン型（dm25-031 の写し）: tap_entry＋W・ブレイカー＋保護 static。
+- T1429 カメレオス型（dm25-041 の写し）: 保護 static（セレクタ形 civs_of）。
+
+### テスト（tests/test_vocab_pilot537.py、7件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（セレクタ形の未知ゾーン・未知キー。参照形は従来どおり受理される回帰も確認）／ 実挙動（permits 照合）: ブルファリオン型は光・自然の攻撃側から攻撃されず（火からは攻撃される）、光ではブロックされず火ではブロックされる。カメレオス型は味方の火クリーチャーがいる時は和集合 {水, 火} で火・水から攻撃されず自然からは攻撃され、味方がいなければ水だけが一致する（対照）。
+
+### 再変換ラウンド571: civilization_protection（第537弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm25-031 霊王機ブルファリオン / dm25-041 封魔カメレオス。提出形は tests/test_vocab_pilot537_cards.py の FORM_BULFARION / FORM_KAMELEOS。回答は ~/workspace/DMPJ-work/answers/round571.yaml に保存し、submit は直列1回で両件合格・警告なし。alias は両件ともなし（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数 各1、重複なし）。照合: converted **10,588 → 10,590**（`^-` 行数で実測）/ rejects **1,710 → 1,708**（除去された行は対象2件のみ）。**civilization_protection は解消**。センサス（rejects 1,708件）: pure 1,562件 / multi 128件 / 空 gaps 18件。テスト: 第537弾本体 7 passed、cards 側は第537弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第288弾（civs_of）＋第504弾＋rust_schema_sync＋file_schemas 25 passed（混在させない別 invocation）。次の番号: パイロット538 / ラウンド572 / プロト T1430。次の PR 閾値（converted 10,613件）まで残り23件。
+
+## 第538弾 only_from_hand_play_restriction（手札からしか出せない）
+
+対象家族: only_from_hand_play_restriction（pure 2件）。dm23ex1-008 反逆龍 5000typeR / 無法頂上会談（ツインパクト。クリーチャー面: 火・コスト12・パワー12000、アウトレイジMAX。partial あり、alias 2件）／ dm25ex2-022 真聖霊王アルカヴァイン（光・コスト5・パワー9500、エンジェル・コマンド、G-NEO。partial あり、alias 1件）。両件とも partial の注記で「手札からしか出せない全体制限を表す語彙が無い」として残されていた。
+
+### 設計（追加語彙なし: 絶十のゾーン列挙形の適用範囲拡張）
+
+- 「手札以外から出せない」は行き先ではなく元のゾーンで絞る制限で、登録済み dmrp19-s01（絶十）が「相手は手札以外からカードを出せない／呪文を唱えられない」を、手札以外のゾーン（deck / graveyard / mana / shield / hyper）を列挙した static {affects: {zone: Z, owner: opp}, mod: {deny: [enter_bz, cast]}} の組で表現している。本弾はその形を (1) owner を you/opp 両方へ（「すべてのプレイヤー」「プレイヤーは」）、(2) dm23ex1-008 では affects に filter {types: [creature]} を付けてクリーチャーだけへ、拡張して適用する。行動は「出す」だけなので deny は enter_bz のみ（絶十の cast は「唱えられない」条項に対応する分）。
+- 実測で確認した制約: affects の zone は単一文字列しか取れない（リストは defs の検証で落ちる）。そのためゾーンごとに static を分ける（両プレイヤー分で10個）。
+- dm23ex1-008 の残りは確立形: 墓地のクリーチャー数による自己コスト軽減は static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: graveyard, owner: you, filter: {types: [creature]}}}}}（シンパシー形）。CIP「パワー5000以下のクリーチャーをすべて破壊」は destroy {select: {zone: bz, owner: any, filter: {types: [creature], power_le: 5000}, count: all}}。呪文面「カードを３枚引き、自分の手札を２枚捨てる」は draw 3＋discard {select: {zone: hand, owner: you, count: 2}}。
+- dm25ex2-022 の残りは partial 構築済み（G-NEO の面項目＋光クリーチャーのコスト−1 static）。
+
+### プロト（T1430–T1431）
+
+- T1430 5000typeR型（dm23ex1-008 の写し）: 軽減 static＋CIP 破壊誘発＋制限 static 10個＋呪文面。
+- T1431 アルカヴァイン型（dm25ex2-022 の写し）: コスト−1 static＋制限 static 10個。
+
+### テスト（tests/test_vocab_pilot538.py、7件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形2件（affects の未知ゾーン・未知の deny 行動）／ 実挙動（permits 照合）: アルカヴァイン型が場にいる間は両プレイヤーとも墓地・マナから出せず、手札からは出せる（発生源なしの対照では墓地から出せる）。5000typeR型では墓地のクリーチャーは両プレイヤーとも出せないが、墓地の呪文は制限を受けない（フィルタがクリーチャー限定）。
+
+### 再変換ラウンド572: only_from_hand_play_restriction（第538弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm23ex1-008 反逆龍 5000typeR / 無法頂上会談 / dm25ex2-022 真聖霊王アルカヴァイン。提出形は tests/test_vocab_pilot538_cards.py の FORM_5000TYPER / FORM_ARCAVINE。回答は ~/workspace/DMPJ-work/answers/round572.yaml に保存し、submit は直列1回で両件合格・警告なし。alias 3件（dmex16-006 / dmrp22-tr1 は 5000typeR へ、dm25ex2-chog11 はアルカヴァインへ）は自動付与（独立 rejects 行なし。選定時に canon_id でも照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。登録形は提出形と完全一致（能力数: 5000typeR のクリーチャー面12・アルカヴァイン11、重複なし）。照合: converted **10,590 → 10,592**（`^-` 行数で実測）/ rejects **1,708 → 1,706**（除去された行は対象2件のみ）。**only_from_hand_play_restriction は解消**。センサス（rejects 1,706件）: pure 1,560件 / multi 128件 / 空 gaps 18件。テスト: 第538弾本体 7 passed、cards 側は第538弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第182弾＋第537弾 16 passed（混在させない別 invocation）。エンジン変更なし。次の番号: パイロット539 / ラウンド573 / プロト T1432。次の PR 閾値（converted 10,613件）まで残り21件。
+
+### ラウンド573への申し送り（次候補・教訓）
+
+- 未精査の pure 2件家族（pure 1件家族も可）から個別精査して選ぶ。
+- 教訓: (1) 式 civs_of はセレクタ形（{zone, owner, filter}）でゾーン内のカード群の文明の和集合が取れる（第537弾）。deny の other は対象側基準の前評価なので、owner: you は保護される側で解決される。(2) affects の zone は単一文字列のみ（リスト不可）。ゾーン列挙の制限は static をゾーン×所有者で分ける（第538弾。絶十の先例）。(3) proto.yaml への追記は末尾へのテキスト追記が安全（全体を yaml.dump し直すと既存の notes の折り返し・引用符が変わって大きな差分になる。第537弾で実測し差し戻した）。
+
+## 第539弾 no_untap_next_without_tap（タップを伴わない凍結）
+
+### 設計（新規 op freeze）
+
+- 不足は「タップさせずに『次の相手のターンのはじめにアンタップしない』の印だけを付ける」形。既存の凍結は tap の no_untap_next（第1弾・第10弾の型）でタップと一体のため、タップしていないクリーチャー全体や、選んだエレメント／マナカードには使えなかった。
+- 新規 op `freeze` {select: selector}: 選んだカードに Card.no_untap_next の印を付けるだけの旗立て型 op（hyper_release／flip_down と同じ直操作でイベントは作らない）。印は持ち主のターン開始のアンタップステップで消費される（turn.py の既存処理）。対象がタップしているかどうかは問わない。
+- セット変更: dmsim/base/opvocab.py の OP_ARGS に 'freeze' を追加、dmsim/engine/ops.py に op_freeze を実装、data/schema/card.schema.json を再生成（差分は freeze の追加のみ）。Card の状態フィールドは既存の no_untap_next を使うため Rust 側の状態同期は不要。freeze を使うカードは Rust の plain ゲートを通らないため Python 経路になる（sforce の先例どおり）。
+
+### プロト（T1432–T1433）
+
+- T1432 初不型（dm23bd5-013 のツインパクト写し）: クリーチャー面はブロッカー＋W・ブレイカー＋誘発2つ（出た時／自分が名前に《スパーク》とある呪文を唱えた時＝ when {event: cast, subject: {owner: you, filter: {types: [spell], name_has: スパーク}}}）で、どちらも freeze {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}}。呪文面は S・トリガー＋全体タップの既存形。
+- T1433 ルベル型（dm23rp4x-040 の写し）: 革命チェンジは declare＋swap の確立形（filter {cost_ge: 5, race_has: メカ}）。出た時は freeze {select: {zone: bz, owner: opp, count: 1}}＋freeze {select: {zone: mana, owner: opp, count: 1}}。
+
+### テスト（tests/test_vocab_pilot539.py、7件）
+
+parse・骨格照合（両型）／ JSON スキーマ照合 ／ 不正形3件（未知の引数・select 欠落・未知ゾーン）／ 実挙動3件: (1) 初不型の出た時で相手クリーチャー全員に印が付き、タップ状態は変わらない（印は自分の攻撃フェイズの決定時点で観測。相手ターン開始で消費されるため）。(2) 次の相手ターン開始で、タップした凍結クリーチャーは起きず印は消費され、凍結されていない相手マナは通常通りアンタップする。(3) ルベル型の出た時では、選んだエレメントにだけ印が付き（2番目の選択の決定時点で観測）、選んだタップ済みマナだけが次の相手ターン開始で起きない。
+- 実挙動の観測上の注意: bz は共有ゾーンなので zlist("bz", p) は全カードを返す。controller で絞って観測すること。ツインパクトの再生キーは play:<id>:<面番号>。
+
+### 再変換ラウンド573: no_untap_next_without_tap（第539弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm23bd5-013 龍装の調べ 初不 / ホーリー・スパーク / dm23rp4x-040 ルベル・ゴル・ゲルス。提出形は tests/test_vocab_pilot539_cards.py の FORM_SHOHATSU / FORM_RUBEL。回答は ~/workspace/DMPJ-work/answers/round573.yaml に保存し、submit は直列1回で両件合格・警告なし。登録形は提出形と完全一致（能力数: 初不のクリーチャー面2・呪文面1、ルベル2、重複なし）。alias は自動付与（dm23bd5-013 ← dmbd14-008 / dmrp06-s02、dm23rp4x-040 ← dm23rp4-040。いずれも独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。なお rejects の2行は reason 欄が無いため reopen の対象外で、submit の登録成功時の除去で外れた。照合: converted **10,592 → 10,594**（`^-` 行数で実測）/ rejects **1,706 → 1,704**（除去された行は対象2件のみ）。**no_untap_next_without_tap は解消**。センサス（rejects 1,704件）: pure 1,558件 / multi 128件 / 空 gaps 18件。テスト: 第539弾本体 7 passed、cards 側は第539弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、proto 側の関連回帰は第291弾＋第312弾＋rust_schema_sync＋file_schemas 17 passed（混在させない別 invocation）。エンジン変更は op freeze の追加（opvocab／ops／card.schema.json の3点セット）。次の番号: パイロット540 / ラウンド574 / プロト T1434。次の PR 閾値（converted 10,613件）まで残り19件。
+
+## 第540弾: same_name_bounce（選んだクリーチャーと同じ名前をすべて戻す）— ドリフト解消
+
+rejects の gap `same_name_bounce` は純粋1件（dmrp04m-048 蓄積された魔力の渦）。精査の結果、不足は機構ではなく語彙名のドリフトだった: 「クリーチャーを1体選ぶ。そのクリーチャーと、同じ名前を持つ他のクリーチャーをすべて、バトルゾーンから持ち主の手札に戻す」は、第140弾の name_of 式と bounce の組み合わせで表せる。ただし登録済みの同型カード連弾スパイラル（dmr09-055）の登録形には2点の実害ある不整合が残っていた: (1) filter の name 値が `{ref: first}` で、実行時の式評価（selectors.eval_expr）が `bad expr` で落ちる（正形は `{name_of: {ref: first}}`）、(2) select に owner の指定が無く既定の you になるため、相手の同名クリーチャーが対象から漏れる。本弾の形では owner: any を両段に明示し、name は name_of 形にした。**dmr09-055 の登録形は要是正候補として申し送る**（本弾では触らない）。
+
+### 設計（proto T1434 = 蓄積された魔力の渦型）
+
+水の呪文・コスト4・S・トリガー。spell は2段: (1) bounce {select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}, as: first} で1体選んで戻し束縛、(2) bounce {select: {zone: bz, owner: any, filter: {types: [creature], name: {name_of: {ref: first}}}, count: all} で同名の残りすべてを持ち主の手札へ。エンジン変更・新語彙なし。
+
+### テスト（tests/test_vocab_pilot540.py、5件）
+
+骨格照合（proto の実物 == FORM_UZU、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（未知フィルタキー・未知 op）/ 実挙動1件: 両軍に同名 T001 と異名を置き、渦を唱えて T001 を選ぶと両軍の T001 がそれぞれ持ち主の手札に戻り、異名だけが場に残り、唱えた渦は墓地へ行く。
+
+### 再変換ラウンド574: same_name_bounce（第540弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp04m-048 蓄積された魔力の渦。提出形は tests/test_vocab_pilot540_cards.py の FORM_UZU。回答は ~/workspace/DMPJ-work/answers/round574.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致、alias の自動付与なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,594 → 10,595** / rejects **1,704 → 1,703**。**same_name_bounce は解消**。センサス（rejects 1,703件）: pure 1,557件 / multi 128件 / 空 gaps 18件。テスト: 第540弾本体 5 passed、cards 側は第540弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）。エンジン変更なし。申し送り: 連弾スパイラル（dmr09-055）の登録形は (1) filter name 値が `{ref: first}` で実行時に bad expr、(2) owner 未指定で相手の同名が漏れる、の2点で実害があるため要是正候補（第540弾の形が正形）。次の番号: パイロット541 / ラウンド575 / プロト T1435。次の PR 閾値（converted 10,613件）まで残り18件。
+
+### ラウンド575への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチで評価して見送った候補: victory_trait（pure 2。ビクトリー特性はカードデータにもエンジンにも表現が無く、特性フィールドの新設＋データ規模の同定が要る＝rarity_filter と同型の保留）/ attack_payment（攻撃宣言時の支払い機構が無く、require は攻撃強制の意味で別物。第450〜471弾・第472弾の見送り記録とも一致）/ ignore_cannot_attack_abilities・ignore_restriction_effects・override_cannot_attack_restrictions（いずれも deny（制限効果）の取消し機構が permits 層に無く、mod ignore は能力種別の無視で別物。対象範囲も効果／能力・自軍常在／ターン付与で3家族ばらばら）/ battle_conditional_power（pure 2。dmrp17-084 は evolve_base 誘発＋重ね先へのバトル中パワー付与で event.top 参照と power_when の攻撃／ブロック両対応の検証が要り、dm22rp1-sp4 はバトル開始誘発（event: battle は battle_substitute 置換専用で誘発収集に届かない）＋バトル相手への during 系付与で、2件の機構が別）/ cannot_be_tapped_by_opponent（pure 1。deny の action に be_tapped が無く、op tap 側に permits 照合も無いため原因帰属つきのエンジン変更が要る）/ shield_face_up_spell（pure 2。唱えた後の行き先置換＋表向きシールドからの誘発で、行き先置換の機構確認が先）。
+- 本バッチの教訓: (1) 既存の登録形を「確立形」と決めつけず、実行時の式評価まで通るか実挙動で確かめること（dmr09-055 の `{name: {ref:}}` は parse を通るが実行時に落ちた）。(2) select の owner 既定は you ——「バトルゾーンにある〜すべて」系は owner: any の明示が要る。(3) 同名参照の正形は filter {name: {name_of: {ref: <束縛>}}}（第140弾・第282弾）。
+
+## 第541弾: cannot_lose_game_grant（バトル勝利で期限つき敗北防止を付与）— ドリフト解消
+
+rejects の gap `cannot_lose_game_grant` は純粋1件（dm23bd4-016 リュウセイ・天下五剣カイザー）。不足は「このクリーチャーがバトルに勝った時、次の自分のターンのはじめまで、自分はゲームに負けない」という期限つき敗北防止の付与で、第188弾の op no_lose（player / duration つき）が既にある。ability キーの no_lose は static 専用（defs が弾く）だが、誘発の effect 側は {op: no_lose, player: you, duration: until_next_own_turn_start} の確立形（dm25ex3-rp4s08 の duration: end_of_turn が先例）。マッハファイターはキーワードではなく keyword_patterns の展開形（出た時誘発で allow attack_creature {other: {tapped: false}} を end_of_turn 付与）で登録する。新語彙・エンジン変更なし。
+
+### 設計（proto T1435 = リュウセイ・天下五剣カイザー型）
+
+火/自然のクリーチャー・コスト8・パワー14000・種族 レッド・コマンド・ドラゴン/ハンター。キーワードは speed_attacker / triple_breaker。能力は2つ: (1) マッハファイターの展開形（出た時 modify で allow を付与）、(2) battle_win 誘発 {subject: self} → {op: no_lose, player: you, duration: until_next_own_turn_start}。
+
+### テスト（tests/test_vocab_pilot541.py、5件）
+
+骨格照合（proto の実物 == FORM_KAISER、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（no_lose op への未知引数・未知 duration）/ 実挙動1件: T1435 がタップ状態の T001 とのバトルに勝つと自分の no_lose が継続的効果に載り、相手のターン中も残り、次の自分のターンのはじめには落ちていることを3時点で観測。
+
+### 再変換ラウンド575: cannot_lose_game_grant（第541弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23bd4-016 リュウセイ・天下五剣カイザー。提出形は tests/test_vocab_pilot541_cards.py の FORM_KAISER。回答は ~/workspace/DMPJ-work/answers/round575.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（能力2つ、重複なし）。alias は自動付与（dm23bd4-016 ← dmbd09-004 / dmex09-s03。いずれも独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,595 → 10,596** / rejects **1,703 → 1,702**。**cannot_lose_game_grant は解消**。センサス（rejects 1,702件）: pure 1,556件 / multi 128件 / 空 gaps 18件。テスト: 第541弾本体 5 passed、cards 側は第541弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）。エンジン変更なし。次の番号: パイロット542 / ラウンド576 / プロト T1436。次の PR 閾値（converted 10,613件）まで残り17件。
+
+### ラウンド576への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド573〜575）で評価して見送った候補: victory_trait（ビクトリー特性の表現が無く特性フィールド新設が要る）/ attack_payment（攻撃宣言時の支払い機構なし。第450〜471弾の見送り記録と一致）/ ignore_cannot_attack_abilities・ignore_restriction_effects・override_cannot_attack_restrictions（deny 取消し機構が permits 層に無く、mod ignore は能力種別の無視で別物）/ battle_conditional_power（dmrp17-084 は evolve_base 誘発＋重ね先への付与で event.top 参照の検証が要り、dm22rp1-sp4 はバトル開始誘発が誘発収集に届かず、2件の機構が別）/ cannot_be_tapped_by_opponent（deny action に be_tapped が無く op tap に permits 照合も無い）/ shield_face_up_spell（唱えた後の行き先置換の機構確認が先）。
+- 本バッチの教訓: (1) 既存の登録形を「確立形」と決めつけず実行時の式評価まで通るか実挙動で確かめること（dmr09-055 連弾スパイラルの `{name: {ref:}}` は parse を通るが実行時に bad expr で落ち、owner 未指定で相手の同名も漏れる——要是正候補）。(2) select の owner 既定は you。「バトルゾーンにある〜すべて」系は owner: any を明示。(3) 同名参照の正形は filter {name: {name_of: {ref: <束縛>}}}。(4) キーワードに見えても keyword_patterns の展開形のものがある（マッハファイター＝出た時誘発の allow 付与）。keywords 列挙に入れる前に schema の enum と patterns を確認すること。(5) op freeze（第539弾）: タップさせずに「次の相手のターンのはじめにアンタップしない」印だけを付ける形。既存の tap＋modify {deny: [untap]}（第291弾）とは「タップさせるか」で使い分ける。
+
+### stale 是正: 連弾スパイラル（dmr09-055）の登録形を第540弾の正形へ（ラウンド576の前段）
+
+第540弾・第541弾の申し送りにあった要是正候補を実施した。新規登録ではなく stale 修正1件として数える。converted.yaml の dmr09-055 エントリの spell を2点是正: (1) 第2段 filter の name 値を `{ref: first}` → `{name_of: {ref: first}}`（旧形は実行時の式評価 selectors.eval_expr が bad expr で落ちた）、(2) 両段の select に `owner: any` を明示（旧形は既定 you で相手の同名クリーチャーが対象から漏れた）。文面（「そのクリーチャーと、バトルゾーンにある同じ名前を持つクリーチャーをすべて」）は第1段で選んだ1体を先に戻し、第2段で残りの同名すべてを戻す形で等価。回帰テストは tests/test_vocab_pilot540_cards.py に追加: FORM_SPIRAL との完全一致＋実挙動1件（full_rules で実カードを唱え、相手の同名 T001 も持ち主の手札に戻ることを確認。旧形では式評価で落ちる）。テスト: 第540弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed。照合: converted 10,596（件数不変）/ rejects 1,702（不変）。
+
+## 第542弾: enter_without_summon_trigger（相手の非召喚の出場に誘発して手札から出す）— ドリフト解消
+
+rejects の gap `enter_without_summon_trigger` は純粋1件（dm22rp2x-030 星姫械 デネビア）。不足は誘発条件「相手のクリーチャーが召喚以外の方法で持ち主の手札から出た時」で、新語彙・エンジン変更なしに既存部品の組み合わせで足りる: when は第256弾の not_reason: summon ＋ from: hand ＋ subject {owner: opp, filter: {types: [creature]}}（第520弾の replace と同じ when 形を trigger で使う）。「そのクリーチャーのコスト以下」は filter の cost_le に式 {cost_of: {ref: event.subject}}（第499弾の power_of {ref: event.*} と同系。FILTER_EXPR_KEYS のため解決時に計算される）。対象の「光のクリーチャー1体または光のタマシード1枚」は filter {civs: [light], any_of: [{types: [creature]}, {types: [tamaseed]}]}。「自分の手札から出してもよい」は第536弾の確立形 move reason: put（play_free は召喚扱いになるため不可）を may で包む。
+
+### 設計（proto T1436 = 星姫械デネビア型）
+
+光のクリーチャー・コスト2・パワー2000・種族 メカ・デル・ステラ。能力は1つ: 上記 when の trigger → may {move（手札→bz、reason: put、上限フィルタつき select）}。
+
+### テスト（tests/test_vocab_pilot542.py、8件）
+
+骨格照合（proto の実物 == FORM_DENEBIA、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（未知 reason の not_reason、cost_le の未知式）/ 実挙動4件: (1) 相手が T102 でコスト4の T706 を手札から出すと誘発し、コスト3の光クリーチャー T103 を出せる（コスト5の T157 は対象外で手札に残る）、(2) コスト4の光タマシード T404 も出せる、(3) 対照: 相手の通常召喚では誘発しない、(4) 対照: 自分のクリーチャーが手札から出ても誘発しない（subject owner: opp）。
+
+### 再変換ラウンド576: enter_without_summon_trigger（第542弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22rp2x-030 星姫械 デネビア。提出形は tests/test_vocab_pilot542_cards.py の FORM_DENEBIA。回答は ~/workspace/DMPJ-work/answers/round576.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（能力1つ、重複なし）。alias は自動付与（dm22rp2x-030 ← dm22rp2-030。独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件（本ラウンド前段の dmr09-055 是正は stale 修正1件として別コミット）。照合: converted **10,596 → 10,597** / rejects **1,702 → 1,701**。**enter_without_summon_trigger は解消**。センサス（rejects 1,701件）: pure 1,555件 / multi 128件 / 空 gaps 18件。テスト: 第542弾本体 8 passed、cards 側は第542弾 cards 1 passed＋test_data_audit 8 passed ＝ 9 passed（proto 側と混在させない別 invocation）、関連回帰（第520弾・第256弾＋rust_schema_sync＋file_schemas）15 passed, 1 skipped。エンジン変更なし。次の番号: パイロット543 / ラウンド577 / プロト T1437。次の PR 閾値（converted 10,613件）まで残り16件。
+
+## 第543弾: self_break_own_shield（効果で相手と自分のシールドをブレイクする）— ドリフト解消
+
+rejects の gap `self_break_own_shield` は純粋1件（dmrp06-007 龍装車 マグマジゴク/地獄スクラッパー、ツインパクト）。不足とされた「自分のシールドを1つブレイクする」は既存の op break {player: you, count: 1} で表せる（登録済みの自分のシールドブレイクと同形。ブレイクの帰属はエンジンの _breaker が効果の発生源クリーチャーに自動で付けるため、「このクリーチャーは〜ブレイクする」の帰属も正しくなる）。相手分は {player: opp, count: 1}。残りの条項もすべて確立形: 出た時誘発は when {event: move, to: bz, subject: self}、「自分が名前に《スクラッパー》とある呪文を唱えた時」は when {event: cast, subject: {owner: you, filter: {types: [spell], name_has: スクラッパー}}}（dm22-036 の cast 誘発と同型）、呪文面「パワーの合計が5000以下になるように好きな数選び、破壊する」は select の total_power_le（dmd20-017 スーパー炎獄スクラッパーと同型）。新語彙・エンジン変更なし。
+
+### 設計（proto T1437 = 龍装車マグマジゴク型〔クリーチャー面〕/ T1438 = 地獄スクラッパー型〔呪文面〕）
+
+クリーチャー面: 火・コスト7・パワー6000・種族 ドラゴンギルド/ビートジョッキー、speed_attacker / double_breaker。能力は2つ: (1) 出た時誘発 → break {player: opp, count: 1} の後 break {player: you, count: 1}、(2) スクラッパー呪文を唱えた時誘発 → 同じ効果。呪文面: 火・コスト7・S・トリガー、destroy（total_power_le: 5000）。
+
+### テスト（tests/test_vocab_pilot543.py、7件）
+
+骨格照合2件（proto の実物 == FORM_MAGMA / FORM_JIGOKU、source を除く）/ parse / JSON スキーマ照合 / 不正形2件（break の player に不正値、total_power_le に文字列）/ 実挙動2件: (1) 出た時、相手のシールドが1つブレイクされ（持ち主の手札へ）、その後自分のシールドも1つブレイクされる（自分の手札へ）、(2) 呪文面で合計パワー5000以下の選択（2000＋1000）を破壊し、3000の1体は残る。合計パワー制約つき選択は1枚ずつ反復して諮問されることも実挙動で確認。唱えた時誘発の実挙動は実カード側（cards テスト）で固定する。
+
+### 再変換ラウンド577: self_break_own_shield（第543弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp06-007 龍装車 マグマジゴク/地獄スクラッパー。提出形は tests/test_vocab_pilot543_cards.py の FORM_MAGMAJIGOKU。回答は ~/workspace/DMPJ-work/answers/round577.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（ツインパクト2面、能力2つ＋呪文1つ、重複なし。text は YAML 折り畳み後の値が提出形と一致）。alias の自動付与なし（同名別刷りなし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,597 → 10,598** / rejects **1,701 → 1,700**。**self_break_own_shield は解消**。センサス（rejects 1,700件）: pure 1,554件 / multi 128件 / 空 gaps 18件。テスト: 第543弾本体 7 passed、cards 側は第543弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と混在させない別 invocation）。cards 側の実挙動では、在場の実カード マグマジゴクが実カード dmd20-017 スーパー炎獄スクラッパーの詠唱に誘発して両者のシールドをブレイクすることも確認。エンジン変更なし。次の番号: パイロット544 / ラウンド578 / プロト T1439。次の PR 閾値（converted 10,613件）まで残り15件。
+
+### ラウンド578への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド576・577）で解消したのは enter_without_summon_trigger / self_break_own_shield の2家族（いずれも pure 1件・ドリフト解消）。候補の例: mana_enters_untapped（pure 1。マナ配置の置換で「かわりにアンタップして置く」の先例確認が先）/ next_shield_grant（pure 1。「次に手札に加えるシールド」への1回限りの付与で、タイミングの検証が要る）/ end_of_turn_bounce_total_cost_play_self（pure 2。同一カードの2刷り。合計コスト条件つき選択の可否が焦点）/ opponent_hand_play_limit_once_per_turn（pure 2。gap ラベルと文面の対応確認が先）。
+- 本バッチの教訓: (1) 「このクリーチャーはシールドをブレイクする」は op break でよく、帰属は _breaker が発生源クリーチャーに自動で付ける。(2) 合計パワー/コスト制約つきの「好きな数」選択は1枚ずつ反復して諮問される（複数同時選択の答えは IllegalAnswer）。(3) ツインパクトの登録 text は YAML 折り畳み後の値で照合する（ファイル上の空行は \n、改行のみは空白に折られる）。
+
+## 第544弾: mana_enters_untapped（多色カードをマナゾーンに置く時、かわりにアンタップして置く）— 置換＋move op の untapped フラグ新設
+
+rejects の gap `mana_enters_untapped` は純粋1件（dm25-028 幻獣妖精ユキゴン）。文面は置換効果: 「多色カードをタップして自分のマナゾーンに置く時、かわりにアンタップして置く」。when は {event: move, to: mana, subject: {owner: you, filter: {multicolor: true}}} で照合できる（filter の multicolor は civs の数が2以上かで判定される既存キー）。問題は instead の実現方法だった。多色カードのマナ配置時タップは _raw_move が移動そのものに焼き付ける（405.1）ため、instead で [move → untap op] と並べても、instead 内のイベントは capture されて元の束の最後にまとめて適用される（609.9）一方、untap のような非イベント op は即時実行されるので、untap が移動前のカードに空転して効かない（実測で確認）。
+
+### エンジン変更（本弾のセット）
+
+move op に `untapped` フラグ（既存の `tapped` フラグの対）を新設した。op_move がイベントに untapped を載せ、_apply_move が _raw_move の直後（tapped 適用と同じ場所）で `c.tapped = False` にする。変更点: dmsim/base/opvocab.py の move 引数に 'untapped': 'bool?' / dmsim/engine/ops.py の @op("move") 宣言と op_move のイベント生成 / dmsim/engine/events.py の _apply_move / data/schema/card.schema.json 再生成（差分は move op への untapped プロパティ追加のみ）。instead は単一の move で書ける: [move {select: {ref: event.subject}, to: mana, reason: charge, untapped: true}]。
+
+### 設計（proto T1439 = 幻獣妖精ユキゴン型 / T1440 = 多色フィラー）
+
+T1439: 自然・コスト3・パワー2000・種族 スノーフェアリー/ドリームメイト。能力は上記の kind: replace 1つ（任意ではない＝常時置換）。proto には多色カードが1枚も無かったため、光/水のバニラ T1440 をフィラーとして追加した。
+
+### テスト（tests/test_vocab_pilot544.py、8件）
+
+骨格照合 / parse / JSON スキーマ照合 / 不正形2件（存在しないゾーン・イベント）/ 実挙動4件: (1) ユキゴン型がいる時、多色カード（T1440）のチャージはアンタップで置かれる、(2) 対照: いなければタップして置かれる、(3) 相手の多色チャージには影響しない（subject owner: you）、(4) 単色カードのチャージは通常どおり。回帰: test_file_schemas＋test_rust_schema_sync＋test_engine 15 passed 1 skipped、第520・494・542・543弾 32 passed。
+
+### 再変換ラウンド578: mana_enters_untapped（第544弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm25-028 幻獣妖精ユキゴン。提出形は tests/test_vocab_pilot544_cards.py の FORM_YUKIGON。回答は ~/workspace/DMPJ-work/answers/round578.yaml に保存し、reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（重複なし）。alias の自動付与なし（同名別刷りなし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,598 → 10,599** / rejects **1,700 → 1,699**。**mana_enters_untapped は解消**。センサス（rejects 1,699件）: pure 1,553件 / multi 128件 / 空 gaps 18件。テスト: 第544弾本体 8 passed、cards 側は第544弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と混在させない別 invocation）。cards 側の実挙動では、実カードのユキゴン在場で実在の多色カード dm26ex3-dcr013 龍仙ロマネスクのチャージがアンタップで置かれることを確認。本弾はエンジン変更を含む（move op の untapped フラグ新設。opvocab / ops.py / events.py / card.schema.json 再生成の4点セット）。回帰: test_file_schemas＋test_rust_schema_sync＋test_engine 15 passed 1 skipped、第520・494・542・543弾 32 passed。次の番号: パイロット545 / ラウンド579 / プロト T1441。次の PR 閾値（converted 10,613件）まで残り14件。
+
+### ラウンド579への申し送り
+
+- 未精査の pure 家族から個別精査して選ぶ。本バッチ（ラウンド576–578）で解消したのは enter_without_summon_trigger / self_break_own_shield / mana_enters_untapped の3家族。候補の例: next_shield_grant（pure 1。「次に手札に加えるシールド」への1回限りの付与で、タイミングの検証が要る）/ end_of_turn_bounce_total_cost_play_self（pure 2。同一カードの2刷り。合計コスト条件つき選択の可否が焦点）/ opponent_hand_play_limit_once_per_turn（pure 2。gap ラベルと文面の対応確認が先）。
+- 本バッチの教訓: (1) 置換の instead 内で起こすイベントは capture されて束の最後に適用されるため、instead 内の非イベント op（untap 等）はイベントより先に実行される。移動そのものに付随する状態変更は、op のフラグ（tapped / untapped / face_up / face_down）でイベントに載せるのが正しい形。(2) proto には多色カードが無かった（多色の実在カードは converted 側にのみ存在）。多色が要るテストはフィラーを追加するか実カードを使う。(3) チャージ後にやることが無いとメイン決定自体が出ず、次のターンのアンタップステップまで進んでしまう。チャージ直後の状態を見るテストは、チャージに答えた直後の advance() で止める。
+
+## 第545弾: opponent_hand_play_limit_once_per_turn 家族の再精査（gap ラベルの誤記録を是正）＋式 min/max と opt_reduce.then: attack_destroy の追加
+
+rejects の pure 2件（dmsd20-007 オヴ・シディア ＜サザン.Star＞／promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞）は、partial の unsupported に「各ターン、相手が自身の手札からカードを出すのは、１枚だけ」と記録されていたが、by_product の公式全文を確認すると**両カードともその条項を持たない**（gap ラベルの誤記録。第578弾申し送りの「gap ラベルと文面の対応確認が先」が的中）。実際の未表現条項は2件で別々だった:
+
+- dmsd20-007: 攻撃時ドロー「このクリーチャーが攻撃する時、自分のコスト４以下のクリーチャー１体につき、カードを１枚引く」。dm24ex4-006 パルフェル・トリセラティの確立形（op repeat {times: {count: {zone: bz, owner: you, filter: {types: [creature], cost_le: 4}}}} ＋ draw）で書ける（本カードは「引いてもよい」でなく強制なので may は付けない）。新規語彙なし。
+- promoy20-cp04: コスト軽減条項（マスターB・A・D の変種）「コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない」。下記の2点の拡張で opt_reduce に載せた。
+
+### エンジン変更（本弾のセット）
+
+1. **式 min / max の追加**: defs.py の expr 検証（要素は式のリスト、非空）／ selectors.py の eval_expr（min は最小値、max は最大値）＋ _EXPR_KEYS ／ schema.py の expr ／ card.schema.json 再生成（差分は expr への min/max 追加と then enum の2箇所のみ）。追加軽減の条件は「召喚していれば」の二値であり、turn_count の回数を比例させると2体以上で過剰軽減になるため、min で上限1に抑える: amount = {sum: [3, {mul: [3, {min: [{turn_count: {kind: summon, owner: you, filter: {types: [creature], civs: [fire]}}}, 1]}]}]}。「自分の他の」は評価時点で自身が未召喚のため自然に満たす（第518弾と同じ）。turn_count kind: summon の filter は第518弾で対応済み。
+2. **opt_reduce.then に "attack_destroy" を追加**: defs.py の許可値／ schema.py の enum／ card.schema.json 再生成／ turn.py の then 処理に分岐追加。減らして実行したら delayed_trigger {when: {event: attack_end, subject: self}, effect: [move {ref: self_entered} → graveyard, reason: destroy]} を積む（第319弾の形A）。注意: effect は実行時に組み立てるため、マクロの op destroy は使えない（KeyError になる。dm26-055 の登録形は定義側でマクロ展開されるため destroy で書けている）。既存の then: destroy（ターンの終わりに自身を破壊）とは意味が違う。Rust は opt_reduce を評価しないため変更なし（test_rust_schema_sync で確認）。
+
+### 設計（proto T1441 = ブランド型 / T1442 = 火フィラー / T1443 = ブランド型SA）
+
+T1441: 火・コスト10・パワー8000・種族 ビートジョッキー/レクスターズ、keywords [double_breaker]、static {affects: self, zone: hand, mod: {opt_reduce: {amount: 上記式, then: attack_destroy, floor: 0}}}。スター進化は語彙検証の対象外のため proto では除いた（実カードの提出形には partial の star/evolve_from が入る）。T1442 は召喚履歴用の火フィラー（SA 持ち。SA が無いと同一ターン内に攻撃フェイズの決定が出ず、turn_counters のリセットを跨いでしまうため）。T1443 は T1441 に speed_attacker を足した型で、攻撃後破壊の実挙動検証用（実カードのブランドは SA を持たず、出したターンに攻撃できない限り delayed は不発のまま消えるのが仕様どおり）。
+
+### テスト（tests/test_vocab_pilot545.py、8件）
+
+骨格照合＋parse（T1441–T1443）／ JSON スキーマ照合 ／ 不正形3件（then の未知値、min の空リスト、min の非リスト）／ 式 min/max の単体評価 ／ 軽減額の二値化（火1体の実召喚で _opt_amount 3→6。2体目は同一ターンに実駆動で召喚できない〔main のプレイは1ターン1枚〕ため履歴カウンタへの直接加算で turn_count=2 でも 6 のままを確認）／ 実挙動3件（reduce 召喚→同ターン攻撃→攻撃後に自身が墓地／ normal 召喚→攻撃しても残る／ reduce 召喚→攻撃しなければターン終わりでも残る）。回帰: 第518・544・516弾＋test_rust_schema_sync＋test_file_schemas 24 passed 1 skipped、test_repair_delayed_attack_end 11 passed（別 invocation。proto テストと混ぜると汚染で落ちる）、第541・531弾 11 passed。
+
+### 再変換ラウンド579: opponent_hand_play_limit_once_per_turn（第545弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dmsd20-007 オヴ・シディア ＜サザン.Star＞／promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞。回答は ~/workspace/DMPJ-work/answers/round579.yaml に保存し、reopen で rejects から外してから submit（直列1回で2件とも合格・警告なし）。**登録形の注意**: submit は rule_convert.split の partial を正として merge_split し、validate で正規化するため、登録形は提出形と一致しない。実測の登録形は tests/test_vocab_pilot545_cards.py の FORM_OV／FORM_BRAND のとおり（types に evolution、star: true、evolve_from はトップレベルの {any_of: [{race_has: レクスターズ}, {civs: [...]}]} 形、repeat の本文キーは body、draw は count 形、text は partial の公式全文）。提出時に書いた star の static mod 形や概略値は partial 側で置き換えられる。alias: dmsd20-007 に dmrp17-012／dmrp17-coro06 の2件が自動付与（いずれも同名別刷りで独立 rejects 行は無し）。promoy20-cp04 は alias なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,599 → 10,601** / rejects **1,699 → 1,697**。**opponent_hand_play_limit_once_per_turn は解消**（ラベル自体が誤記録で、2件はそれぞれの実条項で解決）。テスト: cards 側は第545弾 cards 5 passed＋test_data_audit 8 passed（proto 側と別 invocation）。cards 実挙動: オヴ・シディアの攻撃で自分のコスト4以下クリーチャー3体（自身＋実カード dm24ex3-tf44×2）につき3枚引くこと（コスト5の dm24ex4-006 は数えない）、ブランドが火マナ7つで軽減召喚でき6つでは選択肢に出ないこと（進化元として場の火クリーチャーが要る点、プレイ不可だと main 決定自体が省略される点に注意）。本弾はエンジン変更を含む（式 min/max 追加＋opt_reduce.then: attack_destroy 追加。defs.py／schema.py／selectors.py／turn.py／card.schema.json 再生成のセット）。次の番号: パイロット546 / ラウンド580 / プロト T1444。次の PR 閾値（converted 10,613件）まで残り12件。
+
+## 第546弾: conditional_require_attack の個別精査（対象指定の遅延付与型のみ確立形で解決）＋ next_shield_grant の再精査（見送り）
+
+### next_shield_grant（pure 1、dm39-007 ピュアガゼルスター）— 再精査のうえ見送り
+
+過去の見送り（第392・409・445弾系統）を覆す材料があるか技術的に再精査した。S・トリガーの印（card.strigger_on／move op の strigger フラグ／op strigger）はいずれも既存で、「シールドから手札に加わる移動に印を付ける」自体は書ける。しかし本条項は「そのターン、**次に**自分の手札に加えるシールド」への待ち構えであり、S・トリガーの宣言判定はブレイク処理の phase 1（カードが手札へ移動する前の待機状態）で行われるため、move イベントへの反応（delayed_trigger 等）では原理的に間に合わない。ブレイク置換の諮問（_break_consult）は置換専用で、適用するとブレイク自体が取り消されるため流用できない。実現には「次のシールド追加への付与フラグ」を宣言判定側（combat.py の phase 1 と効果による手札追加の経路、および Rust 側の shield_allow 判定）が参照する新機構が要り、パイロットの範囲を超える。**見送り確定**（宣言判定側の状態参照機構が入るまでは再提案しない）。
+
+### conditional_require_attack（pure 2）— 2件で機構が違うため個別精査
+
+- dmr05-042 偽りの名オラオラ・レオーネ: **見送り**。常在型「相手のターンに、クリーチャーがそのターンまだ一度も攻撃していなければ、相手のクリーチャーは可能であれば攻撃する」は、対象ごとの攻撃履歴条件（このターン攻撃したか）を表すフィルタ／条件が無い（FILTER_KEYS に攻撃履歴系が無く、static の if は発生源基準で対象ごとに評価できない）。攻撃済みクリーチャーは通常タップして攻撃対象から外れるため近似は可能だが、原文との厳密一致を欠く（攻撃後にアンタップするクリーチャー等で差異が出る）ため登録しない。rejects に残置（gaps は conditional_require_attack のまま）。
+- dmr01-025 催眠鎌カマン・カマーン: **確立形で解決**。誘発で選んだ相手クリーチャーへの「可能であれば攻撃する」の付与は、観測型 trigger（when {event: move, to: bz, subject: {owner: you, filter: {types: [creature], civs: [darkness], races: [ハンター]}}}）＋ op choose（up_to: true で「選んでもよい」）＋ op modify {mod: {require: [attack]}, duration: until_next_opp_turn_end} で書ける。require [attack] 自体と modify での付与には先例がある（dm10-094 魂縛は duration: until_next_own_turn_start の形）。duration の意味論は第276弾の確立どおり（生成ターンより後の相手ターンの終了時に切れる）。ハンティングはキーワード hunting の確立形。新規語彙・エンジン変更なし。
+
+### 設計（proto T1444 = カマン型 / T1445 = 闇ハンター / T1446 = 光ハンター）
+
+T1444: 闇・コスト4・パワー3000・種族 ダークロード/ハンター、keywords [hunting]、上記の trigger。T1445／T1446 は観測型誘発の判別役（闇ハンターは誘発する／光ハンターは文明が違い誘発しない）。
+
+### テスト（tests/test_vocab_pilot546.py、6件）
+
+骨格照合＋parse（T1444–T1446）／自身が出た時に誘発し選んだ相手クリーチャーが require: attack を得る／選ばなければ付かない／次の相手のターンに対象が実際に攻撃を強制される（攻撃対象がプレイヤーのみだと選択肢が1つで attack 決定自体が省略され自動実行されるため、タップとシールドのブレイクで判定）／他の闇のハンターが出た時も誘発する／光のハンターでは誘発しない。
+
+### 再変換ラウンド580: conditional_require_attack（第546弾）— 結果（新規登録1件・家族は残置1件）
+
+新規登録1件: dmr01-025 催眠鎌カマン・カマーン。回答は ~/workspace/DMPJ-work/answers/round580.yaml に保存。対象行は reason キーの無い古い形式で reopen の対象にならなかったため、reopen なしで直接 submit（submit は登録分を rejects から pop する。直列1回で合格・警告なし）。登録形は提出形と完全一致（partial の無い行のため）。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。dmr05-042 は見送りのため rejects に残置し、**conditional_require_attack は残置1件（dmr05-042）として未解消**。照合: converted **10,601 → 10,602** / rejects **1,697 → 1,696**。テスト: cards 側は第546弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（proto 側と別 invocation）。cards 実挙動では、実カードのカマン・カマーンが出た時に実カード dm24ex3-tf44（相手）を選んで require を付け、次の相手のターンに実際に攻撃が強制されることを確認。本弾はエンジン変更なし。次の番号: パイロット547 / ラウンド581 / プロト T1447。次の PR 閾値（converted 10,613件）まで残り11件。
+
+## 第547弾: multi_zone_selection（複数ゾーンにまたがる選択）— zone 配列指定の確立形で解消
+
+rejects の pure 2件（dm26ex4-cho018 戦国接続 ギャラクテスト・シデンシーザー／dm26ex3-008 ジュラ子・リューバー＜LOVEですわ＞）は複数ゾーンにまたがる選択が gap とされていたが、selector の zone は配列指定が正式にサポートされていた（defs の selector 検証が配列を許し、selectors.zones_of が名前／配列／any を処理。「複数ゾーン指定の from_top」等の処理も既存）。新規語彙・エンジン変更なし:
+
+- dm26ex4-cho018: CIP「カードを３枚まで、自分の墓地またはマナゾーンから手札に戻す」= op move {select: {zone: [graveyard, mana], owner: you, count: 3, up_to: true}, to: hand, reason: return}。常在「自分の、ディスタス・クリーチャーとディスペクター・クリーチャーの召喚コストを２少なくする。ただしコストは０以下にならない」= static {affects: {zone: hand, owner: you, filter: {types: [creature], races: [ディスタス, ディスペクター]}}, mod: {cost: -2, cost_min: 0}}（他者のコスト軽減の affects は対象のゾーン＝ hand が確立形）。
+- dm26ex3-008: 攻撃時「相手はバトルゾーンまたはマナゾーンにある自身の表向きのカードを合計３枚選び、墓地に置く」= op move {select: {zone: [bz, mana], owner: opp, chooser: opp, filter: {face_up: true}, count: 3}, to: graveyard, reason: put}。
+
+### 設計（proto T1447 = シデンシーザー型 / T1448 = ジュラ子型 / T1449・T1450 = 種族判別役）
+
+T1447 は実カードと同形（EXライフ・W・ブレイカーのキーワード込み）。T1449（ディスタス）／T1450（ディスペクター）はコスト軽減の対象判別役。
+
+### テスト（tests/test_vocab_pilot547.py、4件）
+
+骨格照合＋parse（T1447–T1450）／ CIP で墓地2枚＋マナ1枚の合計3枚を手札に戻せる／ 在場でディスタスとディスペクターの pay_cost が2下がり対象外は不変／ ジュラ子型の攻撃時に相手が bz とマナから合計3枚選んで墓地に置く。
+
+### 再変換ラウンド581: multi_zone_selection（第547弾）— 結果（新規登録2件・家族解消）
+
+新規登録2件: dm26ex4-cho018 戦国接続 ギャラクテスト・シデンシーザー／dm26ex3-008 ジュラ子・リューバー＜LOVEですわ＞。回答は ~/workspace/DMPJ-work/answers/round581.yaml に保存し、reopen で rejects から外してから submit（直列1回で2件とも合格・警告なし）。登録形は提出形と一致（text は公式全文の単一改行形）。alias: dm26ex4-cho018 に dmrp20-s09、dm26ex3-008 に dm26ex3-sec003／dm26ex3-sec003cho が自動付与（いずれも同名別刷りで独立 rejects 行は無し）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,602 → 10,604** / rejects **1,696 → 1,694**。**multi_zone_selection は解消**。テスト: cards 側は第547弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（proto 側と別 invocation）。cards 実挙動では、実カードのシデンシーザーの CIP で墓地の実カード2枚とマナの1枚を手札に戻せること、実カードのジュラ子の攻撃時に相手が bz とマナから合計3枚を選んで墓地に置くことを確認。本弾はエンジン変更なし。次の番号: パイロット548 / ラウンド582 / プロト T1451。次の PR 閾値（converted 10,613件）まで残り9件。
+
+### dual_zone_cost_reduction（pure 2）— 本バッチでは見送り（精査記録）
+
+dm24ex2-001 切札勝舞&ボルメテウス と dm25ex2-003 王道の弾丸 ジョリー・ザ・ジョニー。コスト軽減の中核は、cost mod が {amount, count} の単一ゾーン仕様のため、ゾーンごとに率が違う前者は2つの static への分割、2ゾーン合算の後者は bz 分とマナ分の2 static 分割が前提になる（合算の意味論の検証が要る）。さらに両件とも付随条項が重い: 前者は「自分のシールドゾーンから手札に加えるドラゴンすべてに『S・トリガー』を与える」（常在型の allow 付与がシールド側の chars に届くかの検証が要る）と攻撃時のシールド化＋自シールドブレイク、後者は canonical が同名の dm24bd2-001 側にあり（dm25ex2-003 は canonical_rows から外れるため alias 畳み込みの流れになる）、「出たターン、相手プレイヤーを攻撃できる」と CIP の文明選択＋文明指定の呪文キャスト deny が同居する。単一パイロットで安全に完遂できる範囲を超えるため本バッチでは見送り、次回以降に分割して扱う。
+
+## 第548弾: end_of_turn_bounce_total_cost_play_self（手札ゾーンのターン終了時誘発＋合計コスト条件）— 既存語彙の組み合わせで解消
+
+rejects の pure 2件（dm26rp3-s003 / dm26rp3-sec004 《Dr.富士山ッピング》、同名別刷りで canonical は dm26rp3-s003）は、ターン終了時に手札から誘発する能力が gap とされていたが、4能力すべて既存語彙で表現でき、新規語彙・エンジン変更なし:
+
+- ターン終了時（手札）: ability に zone: hand ＋ when {event: turn_end, player: you}（dm26ex4-004 等の確立形）。合計コスト7以上の事前判定は op if の cond に total_cost 式（selector の合計コスト。pilot38 の total_cost_ge 機構と同系）を使い、到達可能性が無い場合は may の諮問自体を出さない。バウンスは move {select: {zone: bz, owner: you, filter: {types: [creature], race_has: ジョーカーズ}, total_cost_ge: 7}, to: hand, reason: return}、自身の登場は move {select: {ref: self}, to: bz, reason: put}（原文「出す」は召喚ではないため reason: put。ラウンド536・560 の教訓どおり）。
+- ジャストダイバー: partial の既存形（move→bz self 誘発で modify self deny [be_chosen, be_attacked] until_next_own_turn_start）をそのまま採用。
+- CIP「山札の上から3枚を表向きにし、ジョーカーズを好きな枚数手札へ、残りを下へ」: choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile} → move {select: {ref: pile, filter: {race_has: ジョーカーズ}, count: any}, to: hand, reason: draw} → move {select: {ref: pile, count: all}, to: deck, reason: put, position: bottom}（dm22rp2x-034 竪琴魚の確立形）。
+- 「各ターンに1度、自分の他のジョーカーズが離れた時、それの CIP を使ってもよい」: ability に once_per_turn: true ＋ when {event: move, from: bz, subject: {owner: you, other: true, filter: {race_has: ジョーカーズ}}} ＋ op use_cip {select: {ref: event.subject}, optional: true}（use_cip の docstring が本カードを用途として明記。原文は「ジョーカーズ」とだけ言うため types: [creature] は付けない＝第547弾以前のケントナーク節の教訓どおり）。
+
+### 設計（proto T1451 = 富士山ッピング型 / T1452 = ジョーカーズCIP役 / T1453 = ジョーカーズ通常役）
+
+T1451 は実カードと同形（4能力込み）。T1452（コスト4・CIPドロー）はバウンス素材兼 use_cip の対象、T1453（コスト3）は合計7（4＋3）の素材役。
+
+### テスト（tests/test_vocab_pilot548.py、5件）
+
+parse＋スケルトン照合（T1451–T1453）。実挙動: (1) 手札の T1451 がターン終わりに合計7の2体を手札に戻して自身が出る（may の諮問は1度だけ。合計到達後の残り選択は強制として自動解決される）、(2) 合計7未満では may 自体が出ず何も起きない、(3) 通常召喚の CIP で山札の上3枚からジョーカーズ2枚を手札に加え残りが山札の一番下に行く、(4) 他のジョーカーズがブロックで破壊され離れた時に use_cip の諮問が出て、その CIP（1ドロー）が使える。
+
+### 再変換ラウンド582: end_of_turn_bounce_total_cost_play_self（第548弾）— 結果（新規登録1件・alias畳み込み1件・家族解消）
+
+新規登録1件: dm26rp3-s003 Dr.富士山ッピング。回答は ~/workspace/DMPJ-work/answers/round582.yaml に保存。reopen で家族2件を rejects から外してから submit（直列1回で合格・警告なし）。登録形は partial 既存能力（ジャストダイバー）が先頭に来る順序で、text は公式全文（全角数字・全角スペース形）に正規化された。alias: dm26rp3-sec004 が自動付与され、その rejects 行は reopen で外れた分が alias 畳み込み1件として解消（独立した登録は作らない）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,604 → 10,605** / rejects **1,694 → 1,692**。**end_of_turn_bounce_total_cost_play_self は解消**。テスト: proto 側 第548弾 5 passed、cards 側は第548弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードの富士山ッピングが手札から proto 素材役2体（合計コスト7）を手札に戻して自身が出ることを確認。本弾はエンジン変更なし。次の番号: パイロット549 / ラウンド583 / プロト T1454。次の PR 閾値（converted 10,613件）まで残り8件。
+
+## 第549弾: double_freeze（ダブル・フリーズ）— キーワードパターンの新設
+
+rejects の pure 1件（dm37-019 海王聖霊ウナ・アラーナ）はキーワード「ダブル・フリーズ」を表す語彙が無く gap になっていた。既存キーワード freeze の2体版として keywords.yaml にパターンを新設した（エンジン本体の変更なし。あわせて card.schema.json を再生成し、差分は double_freeze の列挙追加3箇所のみ）:
+
+- double_freeze: trigger {when: {event: break, subject: self}} の may [choose {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 2, up_to: true}, as: frozen} → tap {select: {ref: frozen}, no_untap_next: true}]。freeze との差分は choose の count: 1 → count: 2, up_to: true（「２体まで」）のみ。「ブロックされなかった」判定は freeze と同じく break イベントで代用する。
+
+### 設計（proto T1454 = ダブル・フリーズ型）
+
+T1454 は実カード dm37-019 と同形（tap_entry ＋ W・ブレイカー併記、光/水・コスト7・パワー6500）。
+
+### テスト（tests/test_vocab_pilot549.py、3件）
+
+parse＋スケルトン照合。実挙動: (1) ブロックされなかった攻撃で相手のクリーチャー2体をタップでき、次の相手ターン開始時にはアンタップされず、その次の相手ターン開始時にアンタップされる、(2) may を断れば何もタップされない。既存 freeze の回帰として tests/test_vocab_pilot3.py も同時実行し合格。
+
+### 再変換ラウンド583: double_freeze（第549弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm37-019 海王聖霊ウナ・アラーナ。回答は ~/workspace/DMPJ-work/answers/round583.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形の keywords は原文順に [double_freeze, double_breaker] へ正規化され、tap_entry: true は partial に無かった分を原文どおり補った。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,605 → 10,606** / rejects **1,692 → 1,691**。**double_freeze は解消**。テスト: proto 側 第549弾 3 passed（＋既存 freeze の第3弾も同時実行し合格）、cards 側は第549弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed、キーワード追加の回帰として test_file_schemas／test_rust_schema_sync／test_tools ＝ 31 passed・1 skipped（いずれも別 invocation）。cards 実挙動では、実カードのウナ・アラーナのブロックされなかった攻撃で相手の proto 役2体がタップされることを確認。本弾は keywords.yaml へのキーワードパターン追加＋card.schema.json 再生成のみで、エンジン本体の変更なし。次の番号: パイロット550 / ラウンド584 / プロト T1455。次の PR 閾値（converted 10,613件）まで残り7件。
+
+## 第550弾: draw_up_to（「カードをN枚まで引いてもよい」）— 既存語彙の組み合わせで解消
+
+rejects の pure 1件（dmr09-v01 《神人類 ヨミ》）は「カードを３枚まで引いてもよい」の draw 数式（upto）が無いとして gap になっていたが、新規語彙は不要だった:
+
+- 「N枚まで引く」: op repeat {times: N} の body に op may＋op draw {count: 1} を入れる確立形（第532弾ザノウハウ dm24ex4-020 の登録形が同型）。1枚ずつ諮問が出るため途中で止める選択もそのまま表せる。
+- 召喚CIP: when {event: move, to: bz, reason: summon, subject: self}（dm37-011 の確立形。原文が「召喚してバトルゾーンに出した時」のため reason: summon を付ける）。
+- シールド保護「このクリーチャーがカード３枚でリンクしていれば、自分のシールドはブレイクされない」: 第146弾の統一形 kind: replace＋when {event: break, player: you}＋if {cmp: [{link_count: self}, ">=", 3]}＋instead: []。partial に残っていた when {event: move, from: shield, reason: break, subject: {owner: you}} の形は、ブレイクの置換諮問（events._break_candidates）が event: break しか拾わないため不発になる。partial の形は採用せず第146弾形に差し替えた。
+- 置換候補が単独・必須の場合、ask は選択肢が一意として決定を出さず自動適用する（「候補1枚の選択では決定が出ない」の教訓どおり）。実挙動の検証は諮問の有無ではなくシールドの実体（cid）が残るかで判定する。
+
+### 設計（proto T1455 = 神人類型）
+
+T1455 は実カードと同形（コスト8・ゼロ・パワー12000・ゴッド・ノヴァ/オラクル・T・ブレイカー・中央G・リンク）。リンク相手は既存 proto の T203（左）/ T205（右）を使う。なおゼロ文明のカードの支払いにはゼロ文明のマナが1枚要る（112.2a の文明照合）ため、テストのマナには T1455 自身を含める。
+
+### テスト（tests/test_vocab_pilot550.py、5件）
+
+parse＋スケルトン照合。実挙動: (1) 召喚時の may ドロー諮問が3回出て、yes/yes/no で2枚だけ引ける、(2) 3回とも yes で3枚引ける、(3) T203＋T205 と3枚リンクした状態で相手の W・ブレイカーに攻撃されてもシールドが1枚も手札に来ず全て残る、(4) リンクしていない状態では通常どおり2枚ブレイクされて手札に来る。
+
+### 再変換ラウンド584: draw_up_to（第550弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmr09-v01 神人類 ヨミ。回答は ~/workspace/DMPJ-work/answers/round584.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。alias: dmart13-001 が source.aliases に自動付与（独立 rejects 行は無く、alias畳み込みとしては数えない）。登録形の text は段落区切りが単一の改行に正規化された（cards の FORM は登録形で照合）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,606 → 10,607** / rejects **1,691 → 1,690**。**draw_up_to は解消**。テスト: proto 側 第550弾 5 passed、cards 側は第550弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。cards 実挙動では、実カードのヨミを T203/T205 と3枚リンクした状態で相手の W・ブレイカーに攻撃されてもシールドが全て残ることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット551 / ラウンド585 / プロト T1456。次の PR 閾値（converted 10,613件）まで残り6件。
+
+## 第551弾 leave_trigger: 「相手のクリーチャーがバトルゾーンを離れた時」は when {event: move, from: bz} の既存処理で表せる（2026-12-04）
+
+結論: **新規語彙なしで解消**。dm37-045 《ヤミノドーベル》の残条項「自分のターン中に相手のクリーチャーがバトルゾーンを離れた時、自分の山札の上から3枚をすべてのプレイヤーに見せてもよい。そうした場合、その中から、名前に「Z」とあるクリーチャーを好きな数自分の手札に加え、その後、残りを自分の墓地に置く」は、誘発条件を when {event: move, from: bz, subject: {owner: opp, filter: {types: [creature]}}} ＋ if {is_turn: you} で表す。エンジンの _match_when は from: bz 指定時に to を問わず「離れた」を拾い、bz 内移動（進化等）を除外する処理を第183弾から持つ。効果側は第548弾の確立形（choose {zone: deck, from_top: 3, look: true, count: all} で pile に束縛→filter {types: [creature], name_has: "Z"} ＋ count: any の move で好きな数を手札へ→ref: pile の残りを move）で、残りの行き先だけ墓地に変えたもの。
+
+検証（tests/test_vocab_pilot551.py、4 tests）: T1456 ヤミノ型（実カードと同形）＋T1457 試験用Zビースト（名前に「Z」を含む役）。自分のターンに T006 で相手クリーチャーを破壊すると誘発し、山札の上3枚 [Z, 非Z, Z] から Z を1枚だけ選んで手札に加え、残りの Z と非Z が墓地へ行くこと（破壊された相手クリーチャーは相手の墓地）。may を断れば山札は不変。相手のターンにブロックで相手クリーチャーを破壊しても誘発の諮問が出ないこと（is_turn: you の対照）。
+
+**教訓**: 破壊されたカードは所有者の墓地に行く（テストの墓地内訳は所有者別に数える）。setup フィクスチャは山札を指定枚数に補充するため、山札の消費は開始時枚数との差で測る。
+
+### 再変換ラウンド585: leave_trigger（第551弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm37-045 ヤミノドーベル。回答は ~/workspace/DMPJ-work/answers/round585.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。alias なし。登録形では text のブロッカー注釈が短縮形「ブロッカー」に正規化された（cards の FORM は登録形で照合）。差し戻し0件・stale クリーンアップ0件。照合: converted **10,607 → 10,608** / rejects **1,690 → 1,689**。**leave_trigger は解消**。テスト: proto 側 第551弾 4 passed、cards 側は第551弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。cards 実挙動では、実カードのヤミノドーベルが自分のターンに相手クリーチャーの破壊で誘発し、上3枚から Z クリーチャー2枚を手札に加え残りが墓地へ行くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット552 / ラウンド586 / プロト T1458。次の PR 閾値（converted 10,613件）まで残り5件。
+
+### 候補精査メモ（2026-12-04、ラウンド584〜585の選定時）: same_name_count は見送り
+
+dm28-006 《黒神龍アマデウス》の残条項「自分のマナゾーンと自分の墓地に、同じ名前を持つカードが1枚ずつ以上あれば、このクリーチャーを破壊する」は、「自分のマナゾーンと墓地の両方に同名カードが存在する」という2ゾーン横断の名前重複条件を常時（static/destroy）条件として表す語彙が無く、既存の filter・条件式では構成できない。新規の条件プリミティブ（ゾーン横断の名前重複判定）と、それを常時破壊に接続する仕組みの設計が要るため、今回は見送る。新しい根拠（該当プリミティブの導入等）が出るまで再提案しない。
+
+## 第552弾: entered_count_with_filter（このターン中に出した○のクリーチャーの数）— entered の filter 追加済みで解消
+
+rejects の pure 1件（dm23ex2-038 魔神頂上 ”密愛流”9th / 「パーフェクト！パーフェクト!!」）は「このターン中に自分の火のクリーチャーを５体以上出していれば」が gap とされていたが、第515弾で式 entered に filter が追加済み（{owner, other?, filter?}、照合は問い合わせ時点の特性）のため、新規語彙・エンジン変更なしで解消できた:
+
+- 誘発条件: trigger に first_time: true（「各ターンはじめて攻撃する時」。dmr09-008 の登録先例）＋ when {event: attack, subject: self} ＋ if {cmp: [{entered: {owner: you, filter: {civs: [fire], types: [creature]}}}, ">=", 5]}。entered の記録は理由を問わず bz へ出たクリーチャー全般（events.py の着地記録）が対象で、原文「出していれば」と一致する。
+- 効果: op untap {select: {zone: bz, owner: you, filter: {types: [creature]}, count: all}}（自分のクリーチャーすべて。攻撃した自身も含む）。
+- シンパシーと呪文面は partial の既存形をそのまま採用。
+
+### 設計（proto T1458 = 密愛流型 / T1459 = 火のクリーチャー役 / T1460 = 水のクリーチャー役）
+
+T1458 は実カードのクリーチャー面と同形。T1459（火・コスト2）は「出した数え」の素材役、T1460（水・コスト2）は文明が違い数えから外れることの対照役。
+
+### テスト（tests/test_vocab_pilot552.py、3件）
+
+parse＋スケルトン照合（T1458–T1460）。実挙動: (1) 火のクリーチャーを5体出したターンに、T005 が攻撃してタップした後に T1458 がはじめて攻撃すると、T005 と T1458 自身を含む自分のクリーチャーすべてがアンタップする、(2) 火4体＋水1体では火の数えが4にとどまり誘発せず、T005 と T1458 はタップしたまま。
+
+### 再変換ラウンド586: entered_count_with_filter（第552弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23ex2-038 魔神頂上 ”密愛流”9th / 「パーフェクト！パーフェクト!!」。回答は ~/workspace/DMPJ-work/answers/round586.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致（text は段落区切りが単一改行に正規化された。cards の FORM は登録形で照合）。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,608 → 10,609** / rejects **1,689 → 1,688**。**entered_count_with_filter は解消**。テスト: proto 側 第552弾 3 passed、cards 側は第552弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第515・549・550・551弾＋rust_schema_sync＋file_schemas）24 passed・1 skipped。cards 実挙動では、実カードが火のクリーチャー（proto 役）を5体出したターンにはじめて攻撃し、先に攻撃した T005 と自身がアンタップすることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット553 / ラウンド587 / プロト T1461。次の PR 閾値（converted 10,613件）まで残り4件。
+
+## 第553弾: count_cards_drawn_this_turn（このターンに引いた枚数の条件）
+
+対象家族: count_cards_drawn_this_turn（pure 1件）。
+
+- dm12-010 《ギガブランド》: 「相手プレイヤーは、カードを２枚以上引いたターンの終わりに、自分自身の手札をすべて捨てる。」（公式全文を data/cards/raw/by_product/12.jsonl で確認。partial の能力は空で、本文のみが手掛かり）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「カードを２枚以上引いたターン」= 履歴式 `drew: {owner: opp}`（第142弾。カード単位で数える＝「２枚以上引いた」と一致）。「そのターンの終わりに」= 誘発 when {event: turn_end}（どちらのターンでも発火し、条件はそのターンの相手の引き枚数で判定する）。established な turn_end 誘発＋ if 形で足りる。
+- 「自分自身の手札をすべて捨てる」= choose {select: {zone: hand, owner: opp, count: all}, as: d} → move {select: {ref: d, count: all}, to: graveyard, reason: discard}（dm23bd7-046 《「この城塞から水色の扉が開かれる」》の確立形と同一）。
+- 選定時に dm12-010 と同名カードを converted / real / real_vocab / real_zone / proto の全体で照合し、登録なし・同名別刷りなしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1461 ギガブランド型（闇・コスト6・パワー3000・キマイラ）: turn_end 誘発＋ drew 条件＋全手札 discard。
+- T1462 試験用ドロー呪文（水・コスト3）: {op: draw, count: 2}（自分が引く側の検証用）。
+- T1463 試験用相手ドロー呪文（水・コスト3）: {op: draw, player: opp, count: 2}（相手に引かせる側の検証用。draw op の player キーは既存）。
+
+テスト（tests/test_vocab_pilot553.py、4件）:
+
+- parse＋骨格照合（T1461〜T1463）。
+- 相手ターン: 相手がターン引き1＋T1462 で2枚（計3枚）引くと、そのターンの終わりに相手の手札がすべて墓地へ（手札0・墓地6＝捨てた5＋唱えた呪文1）。
+- 対照: 相手がターン引き1枚だけなら捨てない（手札3・墓地0）。
+- 自分のターン: 自分が T1463 で相手に2枚引かせると、自分のターンの終わりに相手は手札をすべて捨てる（墓地4＝初期2＋引かされた2）。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド587: count_cards_drawn_this_turn（第553弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm12-010 ギガブランド。回答は ~/workspace/DMPJ-work/answers/round587.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,609 → 10,610** / rejects **1,688 → 1,687**。**count_cards_drawn_this_turn は解消**。テスト: proto 側 第553弾 4 passed、cards 側は第553弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第552・515弾＋rust_schema_sync＋file_schemas）15 passed・1 skipped。cards 実挙動では、実カードが場にある状態で相手が自分のターンにターン引き＋ドロー呪文で計3枚引くと、そのターンの終わりに相手の手札がすべて墓地へ送られることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット554 / ラウンド588 / プロト T1464。次の PR 閾値（converted 10,613件）まで残り3件。
+
+申し送り: submit の回答形式は dict 形ではなく **cards: のリスト形（完全なカードエントリ）**。dict 形で渡すと「cards: のリストになっていない」で弾かれる（reopen は先に通るため、形式ミス時は rejects だけ減った状態になる点に注意）。
+
+## 第554弾: turn_attack_count（そのターンの攻撃回数条件）
+
+対象家族: turn_attack_count（pure 1件）。
+
+- dm25rp3-020 《黒魔誕ダーク・ジオス》: 「自分のクリーチャーが攻撃する時、そのターン２度目のクリーチャーの攻撃で、自分の《黒魔誕ダーク・ジオス》がなければ、このクリーチャーを自分のマナゾーンから出してもよい。」（partial の残り＝G・ストライク＋マッハファイターの確立形は既存）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- マナゾーンで機能する誘発は kind: trigger ＋ zone: mana（zone trigger 基盤。_collect_triggers が zone_trigger_defs のゾーンから発生源を集める）。
+- 「自分のクリーチャーが攻撃する時」は when {event: attack, subject: {owner: you}}（相手の攻撃を見る declare の subject: {owner: opp} と対の形）。
+- 「そのターン２度目の攻撃」は履歴式 turn_count {kind: attack, owner: you} == 2。攻撃はイベント記録後に誘発条件を評価するため、現在の攻撃を含んで数える（proto 実挙動で実証: 1度目では提示されず、2度目でのみ提示される）。
+- 「自分の同名がなければ」は count {zone: bz, owner: you, filter: {name: 黒魔誕ダーク・ジオス}} == 0。条件の結合子は all（and ではない。defs の cond 検証で確認）。
+- 「マナゾーンから出してもよい」は may ＋ move {select: {ref: self}, to: bz, reason: put}。
+- 選定時に dm25rp3-020 と同名カードを converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なし・同名別刷りなしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1464 ダーク・ジオス型（自然・コスト5・パワー5000・デーモン・コマンド、G・ストライク）: マッハファイターの確立形＋ zone: mana の攻撃誘発。
+
+テスト（tests/test_vocab_pilot554.py、4件）:
+
+- parse＋骨格照合（T1464）。
+- 2度目の攻撃で may が1度だけ提示され、了承するとマナから場に出る（1度目の攻撃では提示されない）。
+- 対照: 1度目の攻撃だけでは提示されずマナに残る。
+- 対照: 場に同名が既にいると2度目の攻撃でも提示されない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド588: turn_attack_count（第554弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm25rp3-020 黒魔誕ダーク・ジオス。回答は ~/workspace/DMPJ-work/answers/round588.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,610 → 10,611** / rejects **1,687 → 1,686**。**turn_attack_count は解消**。テスト: proto 側 第554弾 4 passed、cards 側は第554弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第553・552弾＋rust_schema_sync＋file_schemas）10 passed・1 skipped。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット555 / ラウンド589 / プロト T1465。次の PR 閾値（converted 10,613件）まで残り2件。
+
+申し送り: 条件の結合子は `all` / `any`（`and` は defs の cond 検証で unknown cond になる）。turn_count {kind: attack} は現在の攻撃を含んで数える（攻撃イベント記録後に誘発条件を評価するため）—「そのターンN度目の攻撃」は == N で書ける。
+
+## 第555弾: attack_count_this_turn_condition（そのターンにクリーチャーが攻撃した回数の条件）
+
+対象家族: attack_count_this_turn_condition（pure 1件）。
+
+- dm25ex3-014 《轟速 ジャッカー》: 「自分のターンの終わりに、このターン、クリーチャーが２回以上攻撃していれば、このクリーチャーを自分の墓地からタップして出してもよい。」（partial の残り＝出た時の mill と超魂X のスレイヤー付与は変換済み。ただし partial は mill 誘発が重複して2つ入っているため、提出形では1つに整理する）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 墓地ゾーンで機能する誘発は kind: trigger ＋ zone: graveyard（zone: mana の第554弾・zone: hand の第548弾と同基盤）。
+- 「自分のターンの終わりに」は when {event: turn_end, player: you}（第548弾の確立形）。
+- 「このターン、クリーチャーが２回以上攻撃していれば」は履歴式 turn_count {kind: attack, owner: you} >= 2（第554弾で確立。自分のターン中は自分のクリーチャーしか攻撃しないため owner: you で原文と一致する。ターン終了時点ではそのターンの攻撃はすべて記録済み）。
+- 「タップして出す」は may ＋ move {select: {ref: self}, to: bz, reason: put, tapped: true}（move の tapped フラグは既存。第578弾の untapped と対）。
+- 選定時に dm25ex3-014 と alias dm25rp3-017 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1465 ジャッカー型（闇・コスト2・パワー1000・ヒューマノイド／フュージョナー、スレイヤー）: 出た時 mill＋墓地の turn_end 誘発＋超魂X スレイヤー付与。
+
+テスト（tests/test_vocab_pilot555.py、4件）:
+
+- parse＋骨格照合（T1465）。
+- 2回攻撃するとターン終わりに may が1度だけ提示され、了承すると墓地からタップして出る（出た時の mill で山札の上1枚が墓地へ）。
+- 対照: 1回しか攻撃していないと提示されず、墓地に残る。
+- 対照: 2回攻撃しても may を断れば墓地に残る。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+## 第556弾: turn_destroyed_count（そのターンに破壊されたクリーチャー数の条件）
+
+対象家族: turn_destroyed_count（pure 1件）。
+
+- dm26rp2-std008 《禁断竜王 Vol-Val-8》: 「自分のターンの終わりに、このターン、クリーチャーが４体以上破壊されていれば、このターンの後に自分のターンを追加する。」（追加ターンを伴うため要注意とされていた家族。partial の残り＝EXライフ／スピードアタッカーはキーワード変換済み）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「クリーチャーが４体以上破壊されていれば」は履歴式 turn_count {kind: destroyed, owner: any} >= 4。destroyed の記録は bz から墓地へ reason: destroy で離れた数（下にあったカードは除く）を両プレイヤー分で数え、登録先例（dmrp09-044 の owner: any 等）でも「破壊されたクリーチャー数」の読みで使われている。
+- 「このターンの後に自分のターンを追加する」は op extra_turn（dm26ex4-037 等の登録先例あり）。
+- 攻撃誘発「自分の山札の上から５枚を見て、その中から２枚まで手札に加える。残りを好きな順序で山札の下に置く」は choose {from_top: 5, look: true, count: all} as pile → move {ref: pile, count: 2, up_to: true} to: hand reason: draw → move {ref: pile, count: all} to: deck reason: put（dm23bd1-006／dm24bd4-008 の確立形）。
+- 「その後、パワー6000以下のクリーチャーをすべて破壊してもよい」は may ＋ destroy {select: {zone: bz, owner: any, filter: {types: [creature], power_le: 6000}, count: all}}（dm23rp4x-045 の確立形）。
+- ジャストダイバーは出た時の modify {deny: [be_chosen, be_attacked]} duration: until_next_own_turn_start（登録先例の確立形）。T・ブレイカーは triple_breaker キーワード。
+- 選定時に dm26rp2-std008 と alias 11件（dm22rp2-sp1 ほか）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1466 Vol-Val-8型（水／火／自然・コスト9・パワー54321、EXライフ／スピードアタッカー／ triple_breaker）: ジャストダイバー誘発＋攻撃誘発（上5枚→2枚手札＋残り下＋任意の全体破壊）＋ turn_end の追加ターン誘発。
+
+テスト（tests/test_vocab_pilot556.py、5件）:
+
+- parse＋骨格照合（T1466）。
+- 攻撃時: 上5枚から2枚を手札に加え（手札+2・山札-2）、may で自他のパワー6000以下をすべて破壊する（T007 の身代わり置換は decline して破壊を通す）。
+- 対照: may を断れば小型クリーチャーは破壊されない。
+- 自他の小型を計4体破壊したターン終わりには追加ターンが入り、次に現れる charge は自分のものになる（シナリオは自分のターン1の攻撃フェイズから始まるため、最初の charge のプレイヤーが次のターンを示す）。
+- 対照: 3体だけでは追加ターンは入らず、最初の charge は相手のものになる。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: シナリオ（scenario.build）は先攻ターン1の攻撃フェイズから始まり、最初の charge 決定は通常は相手のものになる。追加ターンの有無は「最初に現れる charge のプレイヤー」で判定できる。手札・山札の枚数照合は、ターン開始時のドローより前（＝最初の charge 決定時点）で行うこと。
+
+### 再変換ラウンド589: attack_count_this_turn_condition（第555弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm25ex3-014 轟速 ジャッカー。回答は ~/workspace/DMPJ-work/answers/round589.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は3つで重複なし（partial の重複していた mill 誘発は提出形で1つに整理済み）。alias dm25rp3-017 は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,611 → 10,612** / rejects **1,686 → 1,685**。**attack_count_this_turn_condition は解消**。テスト: proto 側 第555弾 4 passed、cards 側は第555弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、墓地にある実カードが2回攻撃したターンの終わりに提示され、タップして場に出ること（出た時の mill も解決）を確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット556 / ラウンド590 / プロト T1466。次の PR 閾値（converted 10,613件）まで残り1件。
+
+### 再変換ラウンド590: turn_destroyed_count（第556弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26rp2-std008 禁断竜王 Vol-Val-8。回答は ~/workspace/DMPJ-work/answers/round590.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は3つで重複なし。alias 11件（dm22rp2-sp1 / dm22rp2x-sp1 / dm23bd1-se002 / dm24ex2-cho008 / dm24sp1-003 / dm26ex1-006 / dm26rp2-stdchosec008 / dm26rp2-stdsec008 / dmex19-m16 / dmrp19-b02 / dmrp19-km2）は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,612 → 10,613** / rejects **1,685 → 1,684**。**turn_destroyed_count は解消**。テスト: proto 側 第556弾 5 passed、cards 側は第556弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）、関連回帰（第554・553・548・512・518弾＋rust_schema_sync＋file_schemas）31 passed・1 skipped、cards 回帰（第555・554弾 cards 含む）14 passed。cards 実挙動では、実カードの攻撃で上5枚から2枚を手札に加え、自他の小型4体を破壊するとターン終わりに追加ターンが入ることを確認（手札の照合は追加ターンの開始時ドローを含めて行う）。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット557 / ラウンド591 / プロト T1467。**次の PR 閾値（converted 10,613件）に到達**（PR 作成は親側）。
+
+### 候補精査メモ: turn_entry_count（dm26rp2-tr007）は見送り
+
+dm26rp2-tr007 《真気楼と誠偽感の決断》は、前バッチの精査どおり手をつけない。条件部「そのターン、クリーチャーが３体以上出ていれば」自体は turn_count 系で書ける見込みだが、残りの能力全体（次の中から２回選ぶモード選択の反復、墓地からの S・トリガー無料実行＋唱えた後の山札下置換、クリーチャーのシールド化）が大きく、条件だけでは家族を解消できないため見送りとして記録する。
+
+## 第557弾: reveal_count_draw（見せた呪文の枚数に応じた各プレイヤーのドロー）
+
+対象家族: reveal_count_draw（pure 1件）。
+
+- dm29-010 《氷牙バブル・ヘルマー公》: 「このクリーチャーをバトルゾーンに出した時、自分の手札から好きな枚数の呪文を見せてもよい。見せた呪文１枚につきカードを１枚、各プレイヤーは引いてもよい。」（partial は能力ゼロで text も後半のみだった）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「自分の手札から好きな枚数の呪文を見せてもよい」は may で包んだ choose {zone: hand, owner: you, filter: {types: [spell]}, count: any, reveal: true} ＋ as: shown。reveal: true は束縛したカードを全プレイヤーに公開する既存フラグ（公開集合の保持）。count: any は0枚も選べる（第551弾の choose look と同基盤）。
+- 「見せた呪文１枚につきカードを１枚」は draw の count に式 {var: shown}（束縛したカードの枚数。dm05-032 サイクロン・パニックの確立形）。
+- 「各プレイヤーは引いてもよい」は自分の may {draw} と相手の opp_may {draw} を並べる（opp_may は第29弾で確立。内部の you は相手を指す）。解決順は効果のコントローラー側から。
+- CIP は when {event: move, to: bz, subject: self}（「出した時」の標準形。reason: summon は付けない）。
+- 選定時に dm29-010 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（同名別刷り・canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1467 ヘルマー公型（水・コスト5・パワー4000）: 実カードと同形の CIP 誘発のみ。
+
+テスト（tests/test_vocab_pilot557.py、4件）:
+
+- parse＋骨格照合（T1467）。
+- 呪文2枚を見せると、自分も相手も2枚引く。見せた呪文は手札に残る（手札・山札の照合はトリガー解決直後の最初の決定時点で行い、相手分はターン開始ドロー1枚を含む）。
+- 対照: 見せることを断れば選択もドローも起きない。
+- 対照: 自分が引くのを断っても相手は引いてよい（自分の山札は減らない）。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド591: reveal_count_draw（第557弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm29-010 氷牙バブル・ヘルマー公。回答は ~/workspace/DMPJ-work/answers/round591.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は1つで重複なし。alias の自動付与なし（同名別刷りなし。全ファイルで ID 照合済み）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,615 → 10,616** / rejects **1,684 → 1,683**。**reveal_count_draw は解消**。テスト: proto 側 第557弾 4 passed、cards 側は第557弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードが手札の呪文2枚を見せて自他ともに2枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット558 / ラウンド592 / プロト T1468。次の PR 閾値（converted 10,663件）まで残り47件。
+
+## 第558弾: discard_equal_to_drawn_count（引いた枚数と同じ数を相手が選んで捨てる）
+
+対象家族: discard_equal_to_drawn_count（pure 1件）。
+
+- dm24-021 《外道神カイカイ》: 「このクリーチャーがリンクしていて、自分がカードを引いた時、引いた枚数と同じ数の手札を相手は選んで捨てる。」（partial は G・リンクと相手詠唱時ドローまで登録済みで、この条項だけ unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「自分がカードを引いた時」は誘発 when {event: draw, player: you}（dmr22-008 マルヴァーツの「相手がカードを引いた時」when {event: draw, player: opp} と対の確立形）。
+- ドローは1枚ずつイベント化される（op draw は1枚ごとに ev_task を積む）ため、引いた枚数ぶん誘発が積まれ、各解決で相手が1枚捨てれば合計が「引いた枚数と同じ数」に一致する。ターン開始のドローでも同様に誘発する（原文どおり）。
+- 「リンクしていて」は if {cmp: [link_count: self, >=, 2]}（第550弾・dmc58-001 の確立形。リンクしていなければ link_count は1）。
+- 「相手は選んで捨てる」は discard {select: {zone: hand, owner: opp, chooser: opp, count: 1}}（keyword_patterns の opp_self_discard と同形）。相手の手札が無い時は選択が空で何も起きない。
+- 選定時に dm24-021 と alias dm24-021cc を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1468 カイカイ型（闇・コスト5・パワー4000、右G・リンク）: 実カードと同形（相手詠唱時ドロー誘発＋リンク時ドロー誘発）。
+- T1469 キキ型（闇・コスト4、左G・リンク、能力なし）: リンク相手役。
+- T1470 試験用ドロー呪文（闇・コスト2）: カードを2枚引く。
+
+テスト（tests/test_vocab_pilot558.py、3件）:
+
+- parse＋骨格照合（T1468／T1469／T1470）。
+- リンク中にドロー呪文で2枚引くと、相手の捨て札決定が2回あり、相手の手札が4→2・墓地に2枚行く。
+- 対照: リンクしていなければ、引いても相手は捨てない。
+
+結果: **3 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: ゴッド召喚時の pay_mana はタップするマナの組み合わせが選択肢になる。後続の支払い（文明指定あり）まで見越す場合は、支払い回数で分岐して「必要な文明のマナを残す組み合わせ」を選ぶこと（テスト内 _run の payments 分岐）。
+
+### 再変換ラウンド592: discard_equal_to_drawn_count（第558弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24-021 外道神カイカイ。回答は ~/workspace/DMPJ-work/answers/round592.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は2つで重複なし。alias dm24-021cc は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,616 → 10,617** / rejects **1,683 → 1,682**。**discard_equal_to_drawn_count は解消**。テスト: proto 側 第558弾 3 passed、cards 側は第558弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、関連回帰（第550・557弾 proto）9 passed。cards 実挙動では、実カードが T1469 キキ型とリンクした状態でドロー呪文により2枚引くと、相手が2枚選んで捨てることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット559 / ラウンド593 / プロト T1471。次の PR 閾値（converted 10,663件）まで残り46件。
+
+## 第559弾: draw_until_count（N枚になるまで引く）
+
+対象家族: draw_until_count（pure 1件）。
+
+- dm24ex3-rp1s03 《楽識の夜 フミビロム》: ハイパー面の条項「このクリーチャーが攻撃する時、自分の手札が５枚より少なければ、５枚になるまでカードを引いてもよい。」（partial は静的3件が構築済みで、この攻撃誘発だけ unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（第405・415弾の見送り判断を更新する drift 解消）。
+
+- 旧見送り理由は「draw 数＝5−手札枚数の算術式が要る」だったが、現在は差分式 {sum: [5, {mul: [-1, {count: {zone: hand, owner: you}}]}]} が確立形（defs の検証コメントに「mul は『2 - X』を sum:[2, mul:[-1, X]] と書くため」と明記。第545弾の min/max 追加と同時期に整備された）。
+- 「自分の手札が５枚より少なければ」は誘発の if {cmp: [count {zone: hand, owner: you}, <, 5]}、「ハイパー面限定」は条件 {hyper: true}（self のハイパー状態を見る確立形）を all で結ぶ。
+- 「引いてもよい」は may {draw count: 差分式}。if の下限保証により差分は常に1以上。
+- 攻撃誘発は when {event: attack, subject: self}（第556弾の確立形）。
+- text・keywords は partial のまま補完なし（ハイパー面の差分は {hyper: true} 条件群で表現する確立形。第443弾付近の先例どおり）。
+- 選定時に dm24ex3-rp1s03 と alias 3件（dm24ex3-rp1sec04 / dm24rp1-s03 / dm24rp1-sec04）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1471 フミビロム型（水・コスト3・パワー3000、超化獣）: 実カードと同形（静的3件＋本弾の攻撃誘発）。
+
+テスト（tests/test_vocab_pilot559.py、4件）:
+
+- parse＋骨格照合（T1471）。
+- ハイパー解放して攻撃すると、手札1枚から5枚になるまで引く（山札−4）。
+- 対照: 手札が5枚あればハイパー攻撃でも誘発しない。
+- 対照: ハイパー解放しなければ手札が少なくても誘発しない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド593: draw_until_count（第559弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex3-rp1s03 楽識の夜 フミビロム。回答は ~/workspace/DMPJ-work/answers/round593.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は4つで重複なし（partial の静的3件＋攻撃誘発1件）。alias 3件（dm24ex3-rp1sec04 / dm24rp1-s03 / dm24rp1-sec04）は source.aliases に自動付与。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,617 → 10,618** / rejects **1,682 → 1,681**。**draw_until_count は解消**。テスト: proto 側 第559弾 4 passed、cards 側は第559弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードがハイパー解放して攻撃すると手札1枚から5枚になるまで引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット560 / ラウンド594 / プロト T1472。次の PR 閾値（converted 10,663件）まで残り45件。
+
+申し送り: data_audit の kw_line_missing は、text の独立行がキーワード名（例「W・ブレイカー」）そのものだと keywords 欄への記載を求める。ハイパー条件つき grant で持つキーワードは行として書かないのが実カード登録形の慣例（本弾の実カード text もハイパー面のキーワード行を含まない）。proto の text にキーワード行を書く場合は keywords 欄と揃えること。
+
+## 第560弾: reveal_count_effect（見せた進化クリーチャーの枚数に応じたパワー低下）
+
+対象家族: reveal_count_effect（pure 1件）。
+
+- dm32-025 《死神獣ヤミノゼキア》: ブロッカー＋CIP「自分の手札にある進化クリーチャーを好きな数見せる。こうして見せたクリーチャー１体につき、相手のクリーチャーを１体バトルゾーンから選ぶ。選んだ相手クリーチャーのパワーは、ターンの終わりまで-2000される。同じクリーチャーを２回以上選んでもよい。」（partial はブロッカーのみ構築済みで、この CIP が unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「好きな数見せる」は choose {zone: hand, owner: you, filter: {types: [creature], evolution: true}, count: any, reveal: true} ＋ as: shown（第557弾 reveal_count_draw と同基盤。進化フィルタは types creature ＋ evolution: true の確立形）。
+- 「見せた１体につき１体選ぶ」は op repeat の over: shown 形（第233弾: 束縛したカード1枚ずつに body を適用）。各反復で独立に選び直すため「同じクリーチャーを２回以上選んでもよい」も自然に満たす。{var: shown} の回数指定（times）でも同等だが、over 形が原文の「１体につき」に正確に対応する。
+- パワー低下は modify {select: 相手クリーチャー1体, mod: {power: -2000}, duration: end_of_turn} の確立形。
+- CIP の when は原文「バトルゾーンに出した時」（「召喚して」の明記なし）なので reason: summon を付けない {event: move, to: bz, subject: self}（第557弾と同形。第550弾ヨミは原文に「召喚してバトルゾーンに出した時」とあるため reason: summon で区別される）。
+- 選定時に dm32-025 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（同名別刷り・canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1472 ヤミノゼキア型（闇・コスト5・パワー3000、ブロッカー）: 実カードと同形。
+- T1473 進化役（闇・進化・コスト5・パワー3000）: 手札に置く進化クリーチャーの踏み台。
+
+テスト（tests/test_vocab_pilot560.py、4件）:
+
+- parse＋骨格照合（T1472）。
+- 進化2枚を見せ、同じ相手（T017・パワー6000）を2回選ぶと 6000→2000、もう1体は不変。見せた進化は手札に残る。
+- 進化2枚を見せ、別々の相手を選ぶとそれぞれ 6000→4000。
+- 対照: 1枚も見せなければ対象選択は起きずパワーも変わらない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: bz は共有ゾーンのため e.zlist("bz", p) は両プレイヤーのカードを返す。相手のクリーチャーの cid は e.bz_tops(1)（controller 絞り）で取ること。また end_of_turn の mod は、対象選択に答えた直後の advance でターンが終わると観察できない。パワー照合は CIP 解決直後の自分の攻撃決定の時点で行う（攻撃できる味方を置いて攻撃決定を残す）。
+
+### 再変換ラウンド594: reveal_count_effect（第560弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm32-025 死神獣ヤミノゼキア。回答は ~/workspace/DMPJ-work/answers/round594.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は1つで重複なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,618 → 10,619** / rejects **1,681 → 1,680**。**reveal_count_effect は解消**。テスト: proto 側 第560弾 4 passed、cards 側は第560弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードを召喚して進化2枚を見せ、同じ相手を2回選ぶとパワー 6000→2000 になることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット561 / ラウンド595 / プロト T1474。次の PR 閾値（converted 10,663件）まで残り44件。
+
+## 第561弾: deck_top_return（山札の上への退避と即時復帰＋ブレイク）
+
+対象家族: deck_top_return（pure 1件）。
+
+- dmrp02-029 《テキサス・ストーム》: 呪文「自分の進化ではないクリーチャーを１体、表向きのまま山札の上に置く。その後、それを山札の上からバトルゾーンに戻す。そのクリーチャーは、相手のシールドを１つブレイクする。」（partial は text が「山札の上に置いて戻す」に退化し、能力ゼロで unsupported。公式全文で補った）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「進化ではないクリーチャー１体」は move の select {zone: bz, owner: you, filter: {types: [creature], not_types: [evolution]}, count: 1}（not_types の確立形）。
+- 「表向きのまま山札の上に置く」は move {to: deck, position: top, face_up: true, reason: put}（position: top と face_up フラグは既存）。持ち主の山札に置くのが move の既定。
+- 「その後、それを山札の上からバトルゾーンに戻す」は as: moved で束縛した参照への move {select: {ref: moved}, to: bz, reason: put}。復帰したクリーチャーは新規参入として扱われ、CIP が再誘発し召喚酔いもする（ルールどおりで、テストで観察）。
+- 「そのクリーチャーは相手のシールドを１つブレイクする」は op break {player: opp, count: 1} の確立形（効果ブレイクの先例どおり、ブレイク主体の指定は持たない）。
+- 対象が１体も選べなかった場合（自分の非進化クリーチャーがいない）に復帰とブレイクが空転しないよう、後続2 op は op if {cond: {cmp: [{var: moved}, >, 0]}} の then に入れる（dmex07-044 の手札0枚時ガードと同型）。
+- 支払いの注意: ゼロ文明のコストはゼロ文明のマナが1枚要る（エンジンの支払い判定は need = カードの civs で、zero も文明として数える。実ルールどおり）。テストのマナは対象カード自身で揃える。
+- 選定時に dmrp02-029 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（同名別刷り・canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1474 テキサス型（ゼロ・コスト5呪文、ジョーカーズ）: 実カードと同形。
+- T1475 CIP役（自然・コスト2・パワー1000、CIP で1枚引く）: 退避→復帰で CIP が再誘発することの観察用。
+
+テスト（tests/test_vocab_pilot561.py、3件）:
+
+- parse＋骨格照合（T1474）。
+- 非進化2体＋進化1体の盤面で唱えると、退避候補は非進化2体だけ。T1475 を選ぶと復帰時の CIP で1枚引き（手札0→1、山札−1）、相手シールド 5→4（割れた盾は相手の手札へ）。復帰した T1475 は召喚酔いで攻撃候補に出ない。
+- 対照: 進化しかいなければ退避の選択自体が出ず、復帰もブレイクも起きない。
+
+結果: **3 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: 選択候補が1枚だけの時は選択の決定自体が提示されない（既知の確立挙動）。候補集合そのものをテストで観察したい場合は、同カテゴリの踏み台をもう1枚置いて候補を2件以上にすること。また効果ブレイクのシールド選択は choose_cards でなく choose_shields という決定種別で来る。
+
+### 再変換ラウンド595: deck_top_return（第561弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp02-029 テキサス・ストーム。回答は ~/workspace/DMPJ-work/answers/round595.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、spell は2 op で重複なし。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,619 → 10,620** / rejects **1,680 → 1,679**。**deck_top_return は解消**。テスト: proto 側 第561弾 3 passed、cards 側は第561弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードで T1475 を退避→復帰させ CIP の再誘発とシールドブレイクを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット562 / ラウンド596 / プロト T1476。次の PR 閾値（converted 10,663件）まで残り43件。
+
+## 第562弾: last_shield_trigger（自分の最後のシールドがブレイクされた時の誘発）
+
+対象家族: last_shield_trigger（pure 1件）。
+
+- dmx26-v01 《聖霊龍王 バラディオス》: 進化（光のコマンド）・ブロッカー・T・ブレイカー＋「このクリーチャーがバトルゾーンに出た時、または自分のシールドの最後の１枚がブレイクされた時、バトルゾーンにある相手のクリーチャーをすべてタップする。次の相手のターンのはじめに、そのクリーチャーはアンタップされない。」（partial は text が条項断片に退化し能力ゼロ。evolve_from は {races: [エンジェル・コマンド]} と原文より狭かったため公式全文で補正した）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「最後の１枚がブレイクされた時」は trigger {when: {event: break, player: you}, if: {cmp: [{count: {zone: shield, owner: you}}, ==, 0]}}。break 誘発自体は確立形で、ブレイクされた盾が手札へ移った後に誘発の条件照合が走るため、残り0の照合が「最後の１枚」を正確に拾う（2枚同時ブレイクでも、0になったブレイクでのみ誘発する）。対照テスト（盾2枚→1枚のブレイクでは誘発しない）で確認。
+- 効果は op tap {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, no_untap_next: true}（tap の no_untap_next は第539弾フリーズと同機構で、複数対象にも効く）。CIP と最終シールドで同じ効果を2つの trigger に並べる。
+- 進化元「自分の光のコマンド１体」は evolve_from {civs: [light], race_has: コマンド}（dmr19-s08 の race_has: コマンドの確立形に文明制限を足したもの）。partial の races: [エンジェル・コマンド] は原文の「コマンド」一般より狭いため採らない。
+- キーワードは blocker / triple_breaker を補完（partial は未記載）。
+- 選定時に dmx26-v01 と alias dmx16-008 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1476 バラディオス型（光・進化・コスト8・パワー12000、ブロッカー＋T・ブレイカー）: 実カードと同形。
+- T1477 進化元役（光・エンジェル・コマンド・コスト3）。
+
+テスト（tests/test_vocab_pilot562.py、4件）:
+
+- parse＋骨格照合（T1476）。
+- 進化で出すと相手全員がタップし、次の相手のターンのはじめ（アンタップステップ後）もタップしたまま。
+- 最後の１枚がブレイクされると、攻撃していない相手もタップする。
+- 対照: シールドが残るブレイク（2枚→1枚）では誘発せず、タップは攻撃した1体だけ。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド596: last_shield_trigger（第562弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmx26-v01 聖霊龍王 バラディオス。回答は ~/workspace/DMPJ-work/answers/round596.yaml に保存。reopen で rejects から外してから submit（直列1回で合格・警告なし）。登録形は提出形と完全一致し、能力は2つで重複なし。alias dmx16-008 は source.aliases に自動付与（独立 rejects 行なし）。差し戻し0件・alias畳み込み0件・stale クリーンアップ0件。照合: converted **10,620 → 10,621** / rejects **1,679 → 1,678**。**last_shield_trigger は解消**。テスト: proto 側 第562弾 4 passed、cards 側は第562弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの最終シールド誘発と進化時の CIP の両方で相手全員のタップ＋フリーズを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット563 / ラウンド597 / プロト T1478。次の PR 閾値（converted 10,663件）まで残り42件。
+
+## 第563弾: sasageru（ササゲール本体、pure 1件）— 第201弾イディオムのドリフト解消
+
+対象家族: sasageru（pure 1件）。
+
+- dmex18-054 《Disマスター /「己の弱さが敗北させるのだよ！」》（ツインパクト）: クリーチャー面はササゲール１＋ラスト・バースト、呪文面は S・トリガー＋「相手のシールドを１つ見てもよい。カードを１枚引く。」（partial は faces が placeholder の stub に退化していたため、公式データ行の面情報で全面構築した）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- ササゲール本体は第201弾で確認済みのイディオム static {affects: self, mod: {sac_reduce: 1}}（int 形はディスペクター召喚専用で、コストの下限0はエンジンの _sac_reduced が担う）。gap は split がこの static を組まなかっただけ。
+- ラスト・バーストは keywords.yaml の last_burst キーワードそのもの。
+- 呪文面の「相手のシールドを１つ見てもよい」は may で包んだ choose {select: {zone: shield, owner: opp, look: true, count: 1}}（dm26-045／dm26-047 の「シールドを見る処理は choose（look）」の先例に may を足した形）。ドローは無条件に続く。
+- 選定時に dmex18-054 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id は対象自身、aliases_for は空）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1478 Disマスター型（ツインパクト、水・コスト2・パワー1000）: 実カードと同形。
+- T1479 ディスペクター役（水・コスト3、種族にディスペクターを含む）: 生贄召喚の召喚先。
+
+テスト（tests/test_vocab_pilot563.py、3件）:
+
+- parse＋骨格照合（T1478／T1479）。
+- T1478 を生贄に T1479（コスト3）を水マナ2枚で召喚でき、破壊された T1478 のラスト・バーストで呪文面を唱えて相手のシールドを見て1枚引く（シールドは動かない）。
+- 対照: 生贄が居なければコスト3は水マナ2枚では召喚できない。
+
+結果: **3 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド597: sasageru（第563弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex18-054 Disマスター /「己の弱さが敗北させるのだよ！」。提出形は tests/test_vocab_pilot563_cards.py の FORM（公式データ行の面情報で全面構築）。回答は ~/workspace/DMPJ-work/answers/round597.yaml に保存し、reopen〔sasageru〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面 spell 2 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身、aliases_for は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,621 → 10,622** / rejects **1,678 → 1,677**。**sasageru は解消**。テスト: proto 側 第563弾 3 passed、cards 側は第563弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カード Disマスターを生贄にディスペクター（proto T1479、コスト3）を水マナ2枚で召喚し、ラスト・バーストで呪文面を唱えて相手のシールドを見て1枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット564 / ラウンド598 / プロト T1480。次の PR 閾値（converted 10,663件）まで残り41件。
+
+## 第564弾: draw_until_equal（相手と同じ枚数になるまで引く、pure 1件）— 差分式ドローの基準側 count 化（ドリフト解消）
+
+対象家族: draw_until_equal（pure 1件）。
+
+- dm24bd6-005 《シダン教皇 バラモン / 「我が言葉のみを信じるのだ！」》（ツインパクト）: クリーチャー面はブロッカー＋「出た時、相手の手札が自分のより多ければ、同じ枚数になるまでカードを引く」、呪文面は S・トリガー＋「相手のマナゾーンにあるカードが自分のより多ければ、自分の山札の上から２枚を裏向きのままマナゾーンに置く」（partial はクリーチャー面の骨格のみで、呪文面は公式データ行の面情報で補った）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「同じ枚数になるまで引く」は第559弾の差分式ドローの基準側を固定値5から相手の手札数に替えた形: draw count {sum: [{count: {zone: hand, owner: opp}}, {mul: [-1, {count: {zone: hand, owner: you}}]}]}。条件「相手のほうが多ければ」は op if {cond: {cmp: [相手の手札数, >, 自分の手札数]}, then: [...]}。
+- 呪文面は op if（マナ数の cmp）＋ move {select: {zone: deck, owner: you, from_top: 2}, to: mana, reason: put, face_down: true} で、dm24sp2-009 の同文面の登録形そのまま。
+- 選定時に dm24bd6-005 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id は対象自身、aliases_for は空）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1480 バラモン型（ツインパクト、光・コスト6・パワー5500／呪文面コスト4）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot564.py、5件）:
+
+- parse＋骨格照合（T1480）。
+- CIP: 相手の手札4枚 > 自分0枚（召喚後）で、ちょうど4枚引いて同数になる（測定時点の相手の手札は相手のターン開始ドロー込みで5枚）。
+- 対照: 自分の手札が多い時は引かない。
+- 呪文面: 相手のマナ6枚 > 自分4枚で、山札の上2枚が裏向きのままマナゾーンに置かれる。
+- 対照: 相手のマナが少ない時は置かない。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド598: draw_until_equal（第564弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24bd6-005 シダン教皇 バラモン / 「我が言葉のみを信じるのだ！」。提出形は tests/test_vocab_pilot564_cards.py の FORM（partial の骨格＋公式データ行の面情報で呪文面を補った全面構築）。回答は ~/workspace/DMPJ-work/answers/round598.yaml に保存し、reopen〔draw_until_equal〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面 spell 1 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身、aliases_for は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,622 → 10,623** / rejects **1,677 → 1,676**。**draw_until_equal は解消**。テスト: proto 側 第564弾 5 passed、cards 側は第564弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）、関連回帰（第559弾・第563弾・第201弾の proto 本体）10 passed（別 invocation）。cards 実挙動では、実カード バラモンの CIP で相手の手札4枚に合わせてちょうど4枚引くこと、呪文面で山札の上2枚が裏向きのままマナゾーンに置かれることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット565 / ラウンド599 / プロト T1481。次の PR 閾値（converted 10,663件）まで残り40件。
+
+## 第565弾: shield_count_tiers（シールド枚数で段階的に変わる効果、pure 1件）— op if の cmp 連鎖によるドリフト解消
+
+対象家族: shield_count_tiers（pure 1件）。
+
+- dm32-079 《アストラル・ラッシュ》: 進化クリーチャー（水・コスト4・パワー5000、サイバー・ウイルス）。「進化-自分の『サイバー』と種族にあるクリーチャー1体の上に置く。出た時、自分のシールドが1枚もなければ3枚引き、1枚だけあれば2枚引き、2枚ちょうどあれば1枚引く。その後、バトルゾーンのクリーチャーを1体選び、持ち主の手札に戻してもよい」（partial は text が退化値で能力なしの骨格のみ）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 段階ドローは op if の cmp 連鎖: {cmp: [{count: {zone: shield, owner: you}}, ==, 0]} → draw 3、== 1 → draw 2、== 2 → draw 1（3枚以上では引かない）。第562弾の shield count 照合と同系。
+- 進化は evolve_from {race_has: サイバー}（dm24ex1-002 の先例形）。
+- その後のバウンスは op may の body に op bounce {select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}}（確立形）。
+- 誘発の when は原文が「バトルゾーンに出した時」で「召喚によって」ではないため reason: summon を付けない。submit の lint 助言（reason: summon の示唆）もこの読みで不採用とし、提出後に登録形から reason を外して cards テストで固定した。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1481 アストラル型: 実カードと同形。
+- T1482 進化元役（サイバー）: 水・サイバー・ウイルスのダミー。
+
+テスト（tests/test_vocab_pilot565.py、5件）:
+
+- parse＋骨格照合（T1481）。
+- シールド0枚で3ドロー、1枚で2ドロー、2枚で1ドロー（いずれも CIP の may 時点の手札数で照合）。
+- シールド5枚では引かず、バウンスで相手のクリーチャーを持ち主の手札に戻せる。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド599: shield_count_tiers（第565弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm32-079 アストラル・ラッシュ。提出形は tests/test_vocab_pilot565_cards.py の FORM（partial の骨格＋公式全文で全面構築）。回答は ~/workspace/DMPJ-work/answers/round599.yaml に保存し、submit は直列1回で合格（lint 助言1件: reason: summon の示唆。前記の読みで不採用とし登録形から reason を除去）。登録形 == 提出形（reason 除去後）を source 以外の全フィールドで照合済み（能力1件で重複なし）。alias 畳み込み0件（dm32-079hc は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,623 → 10,624** / rejects **1,676 → 1,675**。**shield_count_tiers は解消**。テスト: proto 側 第565弾 5 passed、cards 側は第565弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードを進化で出し、シールド0枚で3枚・2枚で1枚引くことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット566 / ラウンド600 / プロト T1483。次の PR 閾値（converted 10,663件）まで残り39件。
+
+## 第566弾: arithmetic_count（差し引きの枚数計算、pure 1件）— 差分式の discard count 化（ドリフト解消）
+
+対象家族: arithmetic_count（pure 1件）。
+
+- dmex17-087 《イビルアイ・アドバンテージ》: 呪文（闇・コスト6）。「自分のシールドを1つ手札に加える。ただし、その『S・トリガー』は使えない。自分のシールドの数を5から引く。その枚数、相手の手札を見ないで選び、捨てさせる」（partial は text が退化値で能力なしの骨格のみ）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「5から引く」枚数は差分式 {sum: [5, {mul: [-1, {count: {zone: shield, owner: you}}]}]} を discard の count に使う形（第559・598弾の差分式ドローの応用）。式は実行時に評価されるため、先にシールドを手札に加えた後のシールド数で引く原文の順序がそのまま再現される。
+- 「シールドを手札に加える。ただし、その『S・トリガー』は使えない」は move {select: {zone: shield, owner: you, count: 1}, to: hand, reason: break}（dm24ex3-tf26 コダマダンス・チャージャーの同文面の登録形。S・トリガーの宣言はブレイクの流れでしか起きないため「使えない」は自動的に満たされる。第296弾の記録と同旨）。
+- 「見ないで選び、捨てさせる」は discard {select: {zone: hand, owner: opp, chooser: random}} の確立形。
+- 申し送りの懸念（「そのS・トリガーを使えない」の扱い）は上記の先例で解消済みだった。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1483 イビルアイ型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot566.py、4件）:
+
+- parse＋骨格照合（T1483）。
+- シールド5枚: 1枚を手札に加え（残り4枚）、5-4=1枚ハンデス。
+- シールド2枚: 1枚を手札に加え（残り1枚）、5-1=4枚ハンデス。
+- シールド0枚: 加えるものはなく、5-0=5枚ハンデス。
+- ハンデス枚数の主検証は相手の墓地枚数（観測時点が相手のターン開始ドローを含むため、手札はドロー分を差し引いて照合）。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド600: arithmetic_count（第566弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex17-087 イビルアイ・アドバンテージ。提出形は tests/test_vocab_pilot566_cards.py の FORM（partial の骨格＋公式全文で全面構築）。回答は ~/workspace/DMPJ-work/answers/round600.yaml に保存し、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 2 op で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,624 → 10,625** / rejects **1,675 → 1,674**。**arithmetic_count は解消**。テスト: proto 側 第566弾 4 passed、cards 側は第566弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードでシールド5枚→1枚ハンデス、2枚→4枚ハンデスを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット567 / ラウンド601 / プロト T1484。次の PR 閾値（converted 10,663件）まで残り38件。
+
+## 候補精査メモ: from_hand_trigger（dmrp01-044 凶鬼33号 ブスート）— 見送り継続（障害は選択者のみと特定）
+
+過去の精査（第469弾系の記録）で「破壊を跨ぐと ref の gen が進んで name_of が引けなくなる」＋「持ち主動的の選択者が要る」の2点で対象外とされていた家族を再精査した。
+
+- 誘発条件「自分の手札からバトルゾーンに出た時」自体は when {event: move, from: hand, to: bz, subject: self} で書ける（from: mana の先例と同系）。
+- **新知見**: 破壊側の障害は回避可能だった。destroy op を跨ぐと束縛した ref は世代が進んで alive でなくなり、exists {ref: victim, zone: graveyard} のゲートが常に false になる（実測）。代わりに破壊を move {select: {ref: victim}, to: graveyard, reason: destroy, as: dead} と書いて移動後の参照を取り直せば、exists {ref: dead, zone: graveyard} のゲートも、後段の select {zone: graveyard, owner_of: dead, filter: {name: {name_of: {ref: dead}}}} も実挙動で機能することを確認した（実験 proto は検証後に除去）。
+- **残る障害**: 後段「そのクリーチャーの持ち主は、それと同じ名前のクリーチャーを1体、自身の墓地から出す」の選択主体が持ち主である点。select の chooser は you / opp / random / {var} のみで owner_of 対応がなく、move に player 引数もない。modal の player: {owner_of: ...} は持ち主指定ができるが、modal は2モード以上が必須（defs で検証）で単一処理のラッパーには流用できない。候補が1枚だけなら決定自体が出ず等価になるが、同名が墓地に2枚以上ある場合は選択者が原文と異なるため、原文厳密一致の原則により登録しない。
+- 結論: **見送りを継続**。解消には chooser / move への owner_of 対応（エンジン変更）が要る。次にこの機構が入った時点で、上記の move＋as 取り直しの形で再挑戦できる。
+
+## 第567弾: summon_from_mana_once（自分のターンに一度のマナゾーン召喚許可、pure 1件）— allow {summon_from_mana, once: true} の確立形によるドリフト解消
+
+対象家族: summon_from_mana_once（pure 1件）。
+
+- dm24ex3-037 《ルナコバルト アサギ》: クリーチャー（自然・コスト4・パワー3000・ジャイアント・スノーフェアリー）。「このクリーチャーが出た時、自分の山札の上から2枚を見る。そのうちの1枚をマナゾーンに置き、もう1枚を手札に加える。自分のターンに一度、超化獣クリーチャーを1体、自分のマナゾーンから召喚してもよい」（partial は出た時能力が構築済みで、未解決は召喚許可のみ。partial の注記は「回数制限（ターン1回）の消費をエンジンが追跡しないため unsupported」）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。partial の注記の障害は第510弾で解消済みだった:
+
+- 第50弾で allow {action: summon_from_mana} の許可形が、第510弾で once: true の消費追跡（召喚完了時に summon_once:{src} へ印を付ける既存経路）が入っており、「自分のターンに一度」は常在型の if {is_turn: you}（第510弾アクア・ブラザーズの条件形と同系）で表せる。
+- 対象の絞りは affects の filter {types: [creature], race_has: 超化獣}（race_has は部分一致。第510弾ベンの free フィルタと同系の絞り込み）。
+- 出た時能力は partial の確立形（choose look→1枚 mana→残り hand、dm24bd5-050 と同型）をそのまま使う。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1484 アサギ型: 実カードと同形。
+- T1485 超化獣役: マナゾーンから召喚する対象役（自然・コスト3・種族 超化獣の素体）。
+
+テスト（tests/test_vocab_pilot567.py、5件）:
+
+- parse＋骨格照合（T1484）。
+- 出た時: 山札の上2枚を見て1枚をマナゾーン、もう1枚を手札に加える。
+- マナ召喚: バトルゾーンに T1484 がいれば、マナゾーンの超化獣（T1485）をコストを支払って召喚できる。
+- 回数制限: 召喚後は同じターンに2体目の超化獣のマナ召喚の選択肢が出ない。
+- フィルタ: 超化獣でないクリーチャー（T001）にはマナ召喚の選択肢が出ない。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド601: summon_from_mana_once（第567弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex3-037 ルナコバルト アサギ。提出形は tests/test_vocab_pilot567_cards.py の FORM（partial の骨格に常在型の許可を追加して全面構築）。回答は ~/workspace/DMPJ-work/answers/round601.yaml に保存し、reopen〔summon_from_mana_once〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm24rp2-025 / promoy23-032 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,625 → 10,626** / rejects **1,674 → 1,673**。**summon_from_mana_once は解消**。テスト: proto 側 第567弾 5 passed＋関連回帰（第510弾）9 passed ＝ 14 passed、cards 側は第567弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの出た時（2枚見て1枚マナ・1枚手札）と、マナゾーンの実カード超化獣（dm24rp2-049 森翠月 ダイダイ）の召喚を確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット568 / ラウンド602 / プロト T1486。次の PR 閾値（converted 10,663件）まで残り37件。
+
+## 第568弾: draw_until_hand_equal（相手と同じ枚数になるまで引いてもよい、pure 1件）— 差分式ドロー＋odrive 印の確立形によるドリフト解消
+
+対象家族: draw_until_hand_equal（pure 1件）。
+
+- dm27-013 《機械提督デリンダー》: クリーチャー（光/水・コスト2・パワー3000・グレートメカオー/キカイヒーロー）。ブロッカー＋相手プレイヤーを攻撃できない＋O・ドライブ-闇x1と火x1と自然x1で得る能力「このクリーチャーをバトルゾーンに出した時、相手の手札のほうが自分より多い場合、同じ枚数になるようにカードを引いてもよい」（partial は o_drive 宣言・キーワードまで構築済みで、未解決は得る能力のみ。partial の注記は「差分を表す式が無いため条項ごと unsupported」）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。partial の注記の障害は第559・598弾で解消済みだった:
+
+- 「同じ枚数になるように引く」は差分式 {sum: [{count: {zone: hand, owner: opp}}, {mul: [-1, {count: {zone: hand, owner: you}}]}]} のドロー（第598弾バラモンの登録形）。バラモンとの差は「引いてもよい」の任意性だけで、op if の then に op may を挟む。
+- 条件「相手の手札のほうが自分より多い場合」は op if の cmp（第598弾と同形）。
+- 得る能力は odrive: true 印の出た時誘発（第47弾の確立形）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1486 デリンダー型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot568.py、5件）:
+
+- parse＋骨格照合（T1486）。
+- O・ドライブを払い、相手の手札4枚 > 自分0枚なら、may を受けて4枚引いて同数になる。
+- O・ドライブを払っても may を断れば引かない。
+- O・ドライブを払わなければ能力自体が無く引かない。
+- 相手の手札が自分以下なら引かない（may の諮問自体が出ない）。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド602: draw_until_hand_equal（第568弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm27-013 機械提督デリンダー。提出形は tests/test_vocab_pilot568_cards.py の FORM（partial の骨格に odrive 誘発を追加して全面構築）。回答は ~/workspace/DMPJ-work/answers/round602.yaml に保存し、reopen〔draw_until_hand_equal〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm27-013cc は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,626 → 10,627** / rejects **1,673 → 1,672**。**draw_until_hand_equal は解消**。テスト: proto 側 第568弾 5 passed＋関連回帰（第47弾・第564弾）9 passed ＝ 14 passed、cards 側は第568弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードで O・ドライブを払って相手の手札4枚に合わせて4枚引くこと、払わなければ引かないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット569 / ラウンド603 / プロト T1487。次の PR 閾値（converted 10,663件）まで残り36件。
+## 第569弾: tap_all_weaker_than_chosen（タップした自分のクリーチャーよりパワーが小さい相手をすべてタップ、pure 1件）— power_of 参照フィルタの確立形によるドリフト解消
+
+対象家族: tap_all_weaker_than_chosen（pure 1件）。
+
+- dm22ex1-059 《偽りの名 iFormula X / クリスティナ・フォール》: ツインパクト。クリーチャー面（水・コスト7・パワー6000・グレートメカオー/アンノウン）＝W・ブレイカー＋「自分のターンの終わりに、このクリーチャーがタップしていて、自分の手札が10枚以上あれば、自分はゲームに勝つ」。呪文面（光・コスト1）＝「自分のクリーチャーを1体、タップする。その後、それよりパワーが小さい相手のクリーチャーをすべてタップする」（partial はクリーチャー面の骨格のみで、呪文面の動的パワー参照が書けないとしてツインパクトごと unsupported。クリーチャー面の勝利条件も未構築だった）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）:
+
+- 呪文面は choose で対象を変数に束縛し（tap op には as が無い＝第184629行 notes の確立手順）、tap {ref: chosen} の後、filter の power_le: {sum: [{power_of: {ref: chosen}}, -1]} ＋ count: all で「それよりパワーが小さいすべて」を表す。dm25bd1-014《インビンシブル・サンバースト》の破壊版（出したクリーチャーよりパワーが小さい相手をすべて破壊）が登録先例で、power_of は複数参照で最大値を返す（core.py のフォートE 解説）。
+- 勝利条件は trigger {when: {event: turn_end, player: you}, if: {all: [exists {ref: self, filter: {tapped: true}}, cmp [{count: {zone: hand, owner: you}}, ">=", 10]]}, effect: [op: win]}。exists＋tapped フィルタは dmrp12-046 の登録先例、turn_end＋player: you は第589弾ジャッカーと同形。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1487 iFormula型: 実カードと同形（ツインパクト）。
+
+テスト（tests/test_vocab_pilot569.py、5件）:
+
+- parse＋骨格照合（T1487）。
+- 呪文面: 自分のパワー6000（T1251）を選んでタップすると、相手のパワー2000（T001）だけがタップし、同パワー6000・大パワー7000（T1250）はタップしない。選ばなかった自分の T001 も無事。
+- クリーチャー面: 攻撃してタップした状態＋手札10枚で、自分のターンの終わりに勝つ（winner 0 / reason effect）。
+- 対照: 手札9枚ではタップしていても勝たない。手札10枚でもタップしていなければ勝たない。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド603: tap_all_weaker_than_chosen（第569弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22ex1-059 偽りの名 iFormula X / クリスティナ・フォール。提出形は tests/test_vocab_pilot569_cards.py の FORM（partial の骨格はクリーチャー面のみだったため、公式 faces の値でツインパクト全体を構築）。回答は ~/workspace/DMPJ-work/answers/round603.yaml に保存し、reopen〔tap_all_weaker_than_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（faces 2面で重複なし）。alias 畳み込み0件（alias は無い。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,627 → 10,628** / rejects **1,672 → 1,671**。**tap_all_weaker_than_chosen は解消**。テスト: proto 側 第569弾 5 passed、cards 側は第569弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カード呪文面で自分のパワー6000をタップし相手のパワー2000だけがタップすること、攻撃してタップした状態＋手札10枚でターン終了時に勝つことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット570 / ラウンド604 / プロト T1488。次の PR 閾値（converted 10,663件）まで残り35件。
+
+## 第570弾: each_player_mana_put（各プレイヤーが山札の上をマナに置いてもよく、置いた相手の数だけ自分も置く、pure 1件）— may＋opp_may＋var 照合の確立形によるドリフト解消
+
+対象家族: each_player_mana_put（pure 1件）。
+
+- dm24bd5-040 《Disミン》: 自然・コスト4・パワー2000・スノーフェアリー/ディスタス。出た時「各プレイヤーは自身の山札の上から1枚目を、それぞれのマナゾーンにタップして置いてもよい。その後、こうしてマナゾーンにカードを置いた相手1人につき、自分の山札の上から1枚目をタップしてマナゾーンに置く」（partial は骨格のみで、各プレイヤーの選択と人数に応じた処理を表す語彙が無いとして unsupported）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）:
+
+- 「各プレイヤーは〜置いてもよい」は自分の may と相手の opp_may（第29弾）を並べ、中身は move {select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put, tapped: true}（opp_may 内の you は相手を指す）。
+- 「置いた相手1人につき」は opp_may 内の move に as: opp_put を付け、後段で op if {cmp: [{var: opp_put}, ">", 0]} の then で自分の追加の置きを行う。env の vars は opp_may の子 env（dict(env) の浅いコピー）と共有されるため束縛が後段で読める。2人戦では相手は1人なので人数は 0/1 に縮退し、cmp で足りる。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1488 Disミン型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot570.py、5件）:
+
+- parse＋骨格照合（T1488）。
+- 両者が置く: 自分は自分の分＋相手の分の2枚（タップして置く）、相手は1枚。
+- 相手が置かない: 自分は自分の分1枚だけ。
+- 自分が置かず相手が置く: 追加分で自分も1枚置く。
+- 両者が置かない: 何も起きない。
+- 観測上の注意: CIP 解決後に決定が無いと相手ターン開始（アンタップ＋ドロー）まで進んでしまうため、自分の場の踏み台（T001）の攻撃決定で止めてタップ状態と山札枚数を照合した。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド604: each_player_mana_put（第570弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24bd5-040 Disミン。提出形は tests/test_vocab_pilot570_cards.py の FORM（partial の骨格に CIP 誘発を全面構築）。回答は ~/workspace/DMPJ-work/answers/round604.yaml に保存し、reopen〔each_player_mana_put〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm23bd5-008 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,628 → 10,629** / rejects **1,671 → 1,670**。**each_player_mana_put は解消**。テスト: proto 側 第570弾 5 passed、cards 側は第570弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードで両者が置くと自分2枚・相手1枚がタップしてマナに置かれること、相手が断ると追加分が出ないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット571 / ラウンド605 / プロト T1489。次の PR 閾値（converted 10,663件）まで残り34件。
+
+## 第571弾: smallest_cost_all_destroy（タマシードから進化していれば、相手は自身のコストが一番小さいクリーチャーとタマシードをすべて破壊する、pure 1件）— under_of exists＋extremal min_cost の確立形によるドリフト解消
+
+対象家族: smallest_cost_all_destroy（pure 1件）。
+
+- dmrp21-005 《センメツ邪鬼 ＜ソルフェニ.鬼＞》: スター進化クリーチャー（火・コスト4・パワー6000・フェニックス/鬼レクスターズ）。W・ブレイカー＋出た時「タマシードから進化していれば、相手は自身のコストが一番小さい、クリーチャーとタマシードをすべて破壊する」＋攻撃時／離脱時の手札交換（partial は手札交換の2誘発まで構築済みで、未解決は CIP の条件と破壊のみ）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）:
+
+- 「タマシードから進化していれば」は op if の cond {exists: {under_of: self, filter: {types: [tamaseed]}}}（dm25sd2-007・dm23ex2-099 の登録先例）。
+- 「コストが一番小さい〜をすべて破壊する」は destroy {select: {zone: bz, owner: opp, filter: {types: [creature, tamaseed]}, extremal: min_cost, count: all}}。extremal（第508弾）は候補を端値のものだけに絞り同点はすべて残すため、最小コストのクリーチャーとタマシードがまとめて対象になる。原文は相手が自身のを破壊するが、対象は全数で選択が入らないため owner: opp の destroy で等価。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1489 ソルフェニ型: 実カードと同形。
+
+テスト（tests/test_vocab_pilot571.py、5件）:
+
+- parse＋骨格照合（T1489）。
+- タマシード（T1055）から進化: 相手の最小コスト2のクリーチャー T001 とタマシード T811 が破壊され、コスト3の T633・コスト7の T142 は残る。
+- 対照: クリーチャー（T941）から進化では何も破壊されない。
+- 攻撃時: 手札を1枚捨てて2枚引く（手札 2→3）。
+- 離脱時: 相手の T142 に攻撃させてタップさせ、返しに攻撃してバトルに負けると、攻撃時分と合わせて手札交換が2回働く。
+
+結果: **5 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド605: smallest_cost_all_destroy（第571弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp21-005 センメツ邪鬼 ＜ソルフェニ.鬼＞。提出形は tests/test_vocab_pilot571_cards.py の FORM（partial の骨格＝手札交換の2誘発に CIP 誘発を加えて全面構築）。回答は ~/workspace/DMPJ-work/answers/round605.yaml に保存し、reopen〔smallest_cost_all_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（dmrp21-10a は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,629 → 10,630** / rejects **1,670 → 1,669**。**smallest_cost_all_destroy は解消**。テスト: proto 側 第571弾 5 passed、cards 側は第571弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードをタマシード（T1055）から進化させると相手の最小コストのクリーチャーとタマシードが破壊されること、クリーチャー（T941）から進化では破壊されないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット572 / ラウンド606 / プロト T1490。次の PR 閾値（converted 10,663件）まで残り33件。
+
+## 第572弾: turn_history_entry（そのターン中に出していなければ、ターンの終わりに破壊）— entered の filter 数えで解消
+
+対象家族: turn_history_entry（pure 1件）。
+
+- dmc55-061 《ホップステップ・バッタン》: 「自分のターン中に自分のドリームメイトかビークル・ビーをバトルゾーンに出していなければ、そのターンの終わりに、このクリーチャーを破壊する。」（partial の注記は「ターンの履歴を判定する語彙が無い」）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「出していなければ」は履歴式 entered の filter 数え（第515弾で filter 追加済み、第552弾の確立形）。種族ごとに cmp [{entered: {owner: you, filter: {race_has: ドリームメイト}}}, "==", 0] と cmp [{entered: {owner: you, filter: {race_has: ビークル・ビー}}}, "==", 0] を all で結ぶ。entered の記録は理由を問わず bz へ出たクリーチャー全般が対象で、自身（ビークル・ビー）を出したターンも数えに含まれる＝原文「出していれば」と一致する。
+- 「そのターンの終わりに」は trigger の when {event: turn_end, player: you}（第555弾の確立形）。破壊は op destroy {select: {ref: self, count: 1}}。
+- 選定時に dmc55-061 と alias 2件（dm20-034 / dmc41-009）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1490 バッタン型（自然・コスト4・パワー7000・ビークル・ビー・W・ブレイカー）: 実カードと同形。
+- T1491 ドリームメイト役（自然・コスト2）: 数えの対象（ドリームメイト側）の素材役。
+
+テスト（tests/test_vocab_pilot572.py、4件）:
+
+- parse＋骨格照合（T1490・T1491）。
+- 場に出たまま何も出さないターン: 終わりに自身が破壊される。
+- 出したターン（自身がビークル・ビー）は残り、次のターンに何も出さなければ破壊される。
+- ドリームメイト（T1491）だけを出したターンも残り（ドリームメイト側の数えが効く）、その次のターンに何も出さなければ破壊される。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+申し送り: テストの leg 切り替えで「相手の charge 決定」を終端に使う場合、leg 先頭に残っている未回答の相手 charge は前 leg の終端そのものなので、最初の1回は消費してから終端判定すること（消費しないと leg が即座に終わり、ターンが進んだように見える）。
+
+### 再変換ラウンド606: turn_history_entry（第572弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmc55-061 ホップステップ・バッタン。提出形は tests/test_vocab_pilot572_cards.py の FORM（partial の骨格に turn_end 誘発を加えて構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round606.yaml に保存し、reopen〔turn_history_entry〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（dm20-034 / dmc41-009 は source.aliases に自動付与、独立 rejects 行なし。canon_id は対象自身）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,630 → 10,631** / rejects **1,669 → 1,668**。**turn_history_entry は解消**。テスト: proto 側 第572弾 4 passed、cards 側は第572弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが何も出さないターンの終わりに破壊されること、出したターンは残り次のターンに破壊されることを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット573 / ラウンド607 / プロト T1492。次の PR 閾値（converted 10,663件）まで残り32件。
+
+## 第573弾: destroyed_this_turn_condition（そのターン自分のクリーチャーが破壊されていれば、手札から無料で唱える）— turn_count destroyed＋手札ゾーン誘発で解消
+
+対象家族: destroyed_this_turn_condition（pure 1件）。
+
+- dm26ex2-mc012 《「ちくしょおおおおおおっー!!」》: 「相手のターンの終わりに、そのターン自分のクリーチャーが破壊されていて、自分のマナゾーンに闇と火文明があれば、この呪文をコストを支払わずに唱えてもよい。」（rejects は id / gaps / text のみの短縮行。公式全文は data/cards/raw/by_product/26ex2.jsonl で確認）
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。
+
+- 「そのターン自分のクリーチャーが破壊されていて」は履歴式 turn_count {kind: destroyed, owner: you} >= 1（第556弾で kind: destroyed の数えが確立。記録は bz から墓地へ reason: destroy で離れた数）。
+- 手札からの無料詠唱は手札ゾーン誘発（zone: hand。第515弾の確立形）＋ when {event: turn_end, player: opp} ＋ may [play_free {select: {ref: self}}]。
+- 「自分のマナゾーンに闇と火文明があれば」は exists {zone: mana, owner: you, filter: {civs: [darkness]}} と exists {zone: mana, owner: you, filter: {civs: [fire]}} の2つを all で結ぶ（第515弾の確立形）。
+- 呪文本体: 「相手のクリーチャーを1体選び、破壊する」= op destroy {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}}。「自分の手札をすべて捨ててもよい。そうしたら、カードを3枚引く」= may の中に choose {select: {zone: hand, owner: you, count: all}, as: d} → move {select: {ref: d, count: all}, to: graveyard, reason: discard}（第553弾の全手札 discard の確立形）＋ draw {count: 3}。
+- 選定時に dm26ex2-mc012 と同名カードを converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なし・同名別刷りなしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1492 ちくしょお型（闇／火・コスト6呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot573.py、4件）:
+
+- parse＋骨格照合（T1492）。
+- 相手ターンに自分の T001 が T142 とのバトルで破壊され、闇＋火マナがある: 相手ターン終わりに提示され、唱えると T142 が破壊され、手札をすべて捨てて3枚引く（自分の墓地＝バトルの T001＋捨てた2枚＋呪文自身、相手の墓地＝T142）。
+- 対照: 相手が攻撃してこなければ（破壊なし）提示されず、呪文は手札に残る。
+- 対照: 破壊されても火マナが無ければ提示されず、呪文は手札に残る。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド607: destroyed_this_turn_condition（第573弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26ex2-mc012 「ちくしょおおおおおおっー!!」。提出形は tests/test_vocab_pilot573_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round607.yaml に保存。reopen〔destroyed_this_turn_condition〕は短縮行のため0件を返したが、submit 時に rejects 行は除去された（差分で確認）。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件＋spell で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,631 → 10,632** / rejects **1,668 → 1,667**。**destroyed_this_turn_condition は解消**。テスト: proto 側 第573弾 4 passed、cards 側は第573弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが相手ターン終わりに提示され、相手の巨獣を破壊し手札全捨て＋3ドローまで解決すること、破壊が無ければ提示されないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット574 / ラウンド608 / プロト T1493。次の PR 閾値（converted 10,663件）まで残り31件。
+
+申し送り: シナリオは自分のターン1の charge 決定から始まる（攻撃フェイズからではない）。「自分の次の charge まで進める」型のドライバは、先頭の charge を終端と誤認すると何も進まないまま通ってしまう（対照テストが空転する）。終端は自分の charge の2回目（＝次の自分のターン開始）に取ること。
+
+## 第574弾: turn_history_discard（各ターンの終わりに、このターン相手が手札を捨てていればマナを裏向きに、pure 1件）— ドリフト（turn_count discard＋flip_down の確立形）
+
+対象家族: turn_history_discard（pure 1件）。
+
+- dm23ex3-040 《終斗なる牙 パラノーマル》: 「各ターンの終わりに、このターン、相手が自身の手札を捨てていれば、自分のマナゾーンのカードを１枚、裏向きにしてもよい。」公式全文は data/cards/raw/by_product/23ex3.jsonl で確認し、partial の text と一致。
+
+精査の結論: **新規語彙なし・エンジン変更なしで表現可能**（drift 解消）。本家族は過去に「第3条項のマナ裏向き化（face_down 系）が未確立」として見送られたが、第494弾で face_down 系が確立したため見送り理由は消えている。
+
+- 「このターン、相手が自身の手札を捨てていれば」は履歴式 turn_count {kind: discard, owner: opp} >= 1（kind: discard は convert_cards.py の履歴 kind 列挙にあり、登録先例でも使われている確立形。turn_history_* の語彙は作らない）。
+- 「各ターンの終わりに」は when {event: turn_end}（player を付けない形が登録先例にある）。
+- 「自分のマナゾーンのカードを１枚、裏向きにしてもよい」は may [flip_down {select: {zone: mana, owner: you, count: 1}}]（dm23ex3-055 の登録形と同形。既にマナにあるカードを裏向きにするのは flip_down op）。
+- 出た時の「相手の手札を１枚見ないで選び、捨てさせる」は discard {select: {zone: hand, owner: opp, count: 1, chooser: random}}（第566弾の確立形）。partial には chooser 無しと random 付きの重複した CIP 誘発が2件あったため、提出形で random 付き1件に整理した。
+- 選定時に dm23ex3-040 と同名カードを converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なし・同名別刷りなしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1493 パラノーマル型（闇・コスト3・パワー2000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot574.py、4件）:
+
+- parse＋骨格照合（T1493）。
+- 出した時のランダムハンデスで相手がこのターン手札を捨てたため、ターン終わりに自分のマナを１枚裏向きにできる（相手の墓地1枚・マナの裏向き1枚）。
+- 対照: may を断れば裏向きにならない。
+- 対照: 場に出た状態で始まり、相手がこのターン手札を捨てていなければ、ターン終わりに諮問自体が出ず裏向きにならない。
+
+結果: **4 passed**。本弾は新規語彙なし・エンジン変更なし。
+
+### 再変換ラウンド608: turn_history_discard（第574弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23ex3-040 終斗なる牙 パラノーマル。提出形は tests/test_vocab_pilot574_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round608.yaml に保存。reopen〔turn_history_discard〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし。partial の重複 CIP は提出形で1件に整理）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,632 → 10,633** / rejects **1,667 → 1,666**。**turn_history_discard は解消**。テスト: proto 側 第574弾 4 passed、cards 側は第574弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードの出した時のハンデス→ターン終わりの裏向き化と、相手が捨てていなければ裏向き化しないことを確認。本弾はエンジン変更なし（新規語彙もなし）。次の番号: パイロット575 / ラウンド609 / プロト T1494。次の PR 閾値（converted 10,663件）まで残り30件。
+
+申し送り: 同バッチで再精査した2件は見送り継続。shield_added_condition（dmrp03-048）は「そのターン、シールドが２つ以上手札に加えられていたら」の数えが既存の履歴 kind では正確に表せない（shield_left は行き先を問わず数え、broken は S・トリガーで唱えた場合と一致しない）ため、近似になる。after_battle_trigger の残り dmrp09-074 は第466弾の「勝者参照が要る」を再確認した（battle_end は場を離れた参加者の誘発を拾わない設計で、event.winner 参照も無い）。
+
+## 第575弾: tap_event_count（はじめてまたは２度目にタップした時、アンタップする、pure 1件）— 新語彙 tap_by（履歴カウンタのクリーチャー単位 kind、attack_by の鏡像）
+
+対象家族: tap_event_count（pure 1件）。
+
+- dmex09-003 《伝説の決闘者》: 「各ターン、このクリーチャーがはじめてまたは２度目にタップした時、アンタップする。」公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 本体は trigger {when: {event: tap, subject: self, ord: {kind: tap_by, le: 2}}, effect: [untap {select: {ref: self}}]} で表せるが、tap には attack_by に相当するクリーチャー単位の履歴が無かった（プレイヤー単位の hist:tap のみで、ord の刻印も無い）。過去の見送り（「tap への ord 参照は first_time_tap と同じ未確立機構」）はこの基盤不足が理由で、attack_by の鏡像として最小の基盤追加で正確に表せるため、本弾で語彙 tap_by を新設した。
+
+- エンジン変更（パイロットと同セット）: events.py の _record_history の tap 分岐で hist:tap_by:{cid} を数え、レコードに ord {tap_by: n} を刻む（attack_by と同じ方式）。defs.py の TURN_COUNT_KINDS と ORD_KINDS に tap_by を追加し、turn_count の ref 検証（attack_by / attack_on と同じ {kind, ref} 必須）に含めた。selectors.py の _turn_count の ref 読みに tap_by を追加。card.schema.json には kind 列挙が無いため再生成なし。Rust engine.rs の tap 分岐にも同内容をソース同期（再ビルドはしない。第543弾の先例どおり）。
+- 「はじめてまたは２度目」は ord の le: 2（_match_when の ord 比較は eq/ge/gt/le/lt が確立）。
+- シンパシーは static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {races: [ヒューマノイド, アウトレイジ, ジョーカーズ]}}}, cost_min: 0}}（dm21-020 の確立形。cost_min は mod のキーで、能力直下に置くと unknown ability keys で落ちる）。
+- 選定時に dmex09-003 と alias（dmex03-017 / promoy16-069）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（canon_id 照合含む）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1494 決闘者型（火・コスト15・パワー15000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot575.py、5件）:
+
+- parse＋骨格照合（T1494）。
+- 不正形2件: turn_count {kind: tap_by, owner: you}（ref 無し）は DefError、ord {kind: tap}（ORD_KINDS 外）は DefError。
+- 実挙動: 攻撃でタップするたび、1度目と2度目はアンタップして同じターンに3回攻撃でき、3度目のタップではアンタップせずタップ状態で残る。
+- シンパシー: 対象種族3体で 15−3＝12 となり12マナで召喚できる。対照: 2体では13で、11マナ（charge しても12）では召喚できない。
+
+結果: **5 passed**。回帰: 第574・573・572・322弾 proto＋test_rust_schema_sync＋test_file_schemas ＝ 22 passed・1 skipped（別 invocation）。
+
+### 再変換ラウンド609: tap_event_count（第575弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex09-003 伝説の決闘者。提出形は tests/test_vocab_pilot575_cards.py の FORM（公式データから全面構築。公式 text との一致を assert）。回答は ~/workspace/DMPJ-work/answers/round609.yaml に保存。reopen〔tap_event_count〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dmex03-017 / promoy16-069 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,633 → 10,634** / rejects **1,666 → 1,665**。**tap_event_count は解消**。テスト: proto 側 第575弾 5 passed、cards 側は第575弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードが攻撃の1・2度目のタップでアンタップし3度目では残ること、シンパシーで12マナ召喚できることを確認。本弾はエンジン変更あり（上記 tap_by 基盤。defs/schema の変更は defs.py のみで card.schema.json の再生成なし）。次の番号: パイロット576 / ラウンド610 / プロト T1495。次の PR 閾値（converted 10,663件）まで残り29件。
+
+## 第576弾: untap_trigger（アンタップされた時、山札を下2枚残してすべて引き、S・トリガー付きを好きな数だけ無料で使う、pure 1件）— 既存語彙の組み合わせ（新規語彙なし）
+
+対象家族: untap_trigger（pure 1件）。
+
+- dmr02-s01 《聖霊王ガガ・ラスト・ミステリカ》: 「このクリーチャーがアンタップされた時、自分の山札を一番下の２枚を残してすべて引く。その後、「S・トリガー」付き呪文を好きな枚数コストを支払わずに唱え、「S・トリガー」付きクリーチャーを好きな数コストを支払わずに召喚してもよい。」公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「アンタップされた時」は when {event: untap, subject: self}（登録済み dm24ex3-070 の先例。アンタップは状態が実際に変わったものだけがレコードになるため、タップしていないターン開始では発火しない）。
+- 「一番下の２枚を残してすべて引く」は draw の count に差分式 {sum: [{count: {zone: deck, owner: you}}, {mul: [-1, 2]}]}（第559・564弾の差分式と同型。山札が2枚以下では count が 0 以下になり引かない＝残す2枚を引くことはない）。
+- 「好きな枚数唱える／好きな数召喚してもよい」は呪文・クリーチャーそれぞれ choose {zone: hand, owner: you, filter: {types: [spell／creature], keyword: s_trigger}, count: any} で束縛し play_free {ref, count: all}（dm22ex1-068 の choose＋play_free 形。count: any は 0 枚選択を含むため may は重ねない。候補が無い場合は決定自体が出ず、play_free は空のまま解決する）。
+- 選定時に dmr02-s01 と canon（canon_id = dmr02-s01 自身）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1495 ガガ型（光・進化・コスト9・パワー13000）: 実カードと同形。
+- T1496 盾呪役（光・コスト3・S・トリガー呪文）: 無料詠唱の判別役。効果は相手クリーチャー1体タップ（ドロー効果だと残り山札2枚と合わせてターン開始ドローで山札切れ判定に触れるため、山札に触れない効果にした）。
+
+テスト（tests/test_vocab_pilot576.py、4件）:
+
+- parse＋骨格照合（T1495、T1496 の parse）。
+- 実挙動: ターン1に攻撃してタップ → ターン2のはじめにアンタップして誘発。山札20枚から下2枚を残して18枚引き、T1496 を無料で唱えて相手クリーチャーをタップし、T207 を無料で召喚。ターン開始ドロー後の charge 時点で手札19・山札1。
+- 対照: 攻撃せずタップしなければ誘発せず、手札はターン開始ドローの +1 のみ。
+- choose で 0 枚選べばドローだけが起き、呪文もクリーチャーも手札に残る。
+
+結果: **4 passed**。
+
+### 再変換ラウンド610: untap_trigger（第576弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmr02-s01 聖霊王ガガ・ラスト・ミステリカ。提出形は tests/test_vocab_pilot576_cards.py の FORM（公式データから全面構築）。回答は ~/workspace/DMPJ-work/answers/round610.yaml に保存。reopen〔untap_trigger〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,634 → 10,635** / rejects **1,665 → 1,664**。**untap_trigger は解消**。テスト: proto 側 第576弾 4 passed、cards 側は第576弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。cards 実挙動では、実カードが攻撃でタップ→次のターンのはじめのアンタップで誘発し、18枚ドロー＋S・トリガー呪文の無料詠唱＋S・トリガー付きクリーチャーの無料召喚を確認。エンジン/defs/schema の変更なし。次の番号: パイロット577 / ラウンド611 / プロト T1497。次の PR 閾値（converted 10,663件）まで残り28件。
+
+## 第577弾: destroy_self_after_attacking_player（相手プレイヤーを攻撃したあと墓地に置かれる、pure 1件）— 正本登録済みの stale（新規語彙なし）
+
+対象家族: destroy_self_after_attacking_player（pure 1件）。
+
+- dm02-046 《ねじれる者ボーン・スライム》: 「このクリーチャーは相手プレイヤーを攻撃したあと、持ち主の墓地に置かれる。」（ブロッカー付き）
+
+精査の結論: 対象は新規登録ではなく stale。canon_id(dm02-046) = **dmsd16-013** で、正本は converted に登録済み、その source.aliases に dm02-046（ほか dmc27-046 / dmc42-072 / dmx22b-139）を含む（実測）。ラウンド421の注記が言及する「dm02-046 型 stale」の実物で、rejects 行だけが残っていた。能力の形は正本の登録形そのもの: trigger {when: {event: attack_end, subject: self, target: player}, effect: [move {ref: self} to graveyard reason: put]}（第319弾の形A。「破壊する」と「持ち主の墓地に置かれる」は同じ帰結）。submit の skip 判定は converted のエントリ id との完全一致のみで alias カバーは検出しないため、本件は submit せず reopen で行を除去するのが正しい経路（ラウンド531の alias 行 stale 処理と同じ）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1497 ボーン・スライム型（闇・コスト1・パワー1000）: 正本 dmsd16-013 と同形。
+
+テスト（tests/test_vocab_pilot577.py、3件）:
+
+- parse＋骨格照合（T1497）。
+- 実挙動: プレイヤーを攻撃すると攻撃の後に墓地に置かれる。
+- 対照: クリーチャー（T667、パワー500）を攻撃してバトルに勝った場合は置かれない（target: player の限定）。
+
+結果: **3 passed**。
+
+### 再変換ラウンド611: destroy_self_after_attacking_player（第577弾）— 結果（stale クリーンアップ1件・家族解消）
+
+stale クリーンアップ1件: dm02-046 ねじれる者ボーン・スライム。新規登録は行わない（対象は正本 dmsd16-013 の同名別刷りで、正本が登録済み・source.aliases に dm02-046 を含むことを実測。submit は alias カバーを検出しないため submit せず、reopen〔destroy_self_after_attacking_player〕で rejects 行を除去。出力は対象1件ちょうど＝巻き込みなし）。alias 畳み込み0件・差し戻し0件・新規登録0件。照合: converted **10,635 → 10,635**（不変）/ rejects **1,664 → 1,663**。**destroy_self_after_attacking_player は解消**（家族の唯一の行が正本カバー済みだった）。センサス（rejects 1,663件）: pure 1,517件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第577弾 3 passed、cards 側は第577弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards では正本の登録形・dm02-046 のカバレッジ（canon_id・aliases・独立エントリと rejects 行の不在）・実カードの挙動（プレイヤー攻撃後に墓地へ）を固定。エンジン/defs/schema の変更なし。次の番号: パイロット578 / ラウンド612 / プロト T1498。次の PR 閾値（converted 10,663件）まで残り28件。
+
+## 第578弾: trigger_when_drawn（引いた時、手札がこのカードだけなら表向きにして相手クリーチャーを破壊、pure 1件）— 既存語彙の組み合わせ（新規語彙なし）
+
+対象家族: trigger_when_drawn（pure 1件）。
+
+- dm22rp2x-tr4 《知識の破壊者デストルツィオーネ》: 「このカードを引いた時、このカード以外に自分の手札が１枚もなければ、表向きにしてもよい。そうしたら、相手のクリーチャーを１体破壊する。」＋ CIP「相手は自身の手札をすべて捨てる」。公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 引いたカード自身の誘発は zone: hand の trigger {when: {event: draw, subject: self}}。draw の実行レコードは引いたカードを subject に持つ（events の drec 生成）ため、subject: self で本カードのドローだけに一致する。手札ゾーン誘発は第573弾の確立形。
+- 「このカード以外に手札が１枚もない」は解決時の if {cmp: [{count: {zone: hand, owner: you}}, ==, 1]}（引いたカード自身を含む数え。複数枚ドローの場合は各ドローが1枚ずつレコード化され、その時点の手札で判定される）。
+- 「表向きにしてもよい。そうしたら〜破壊する」は may の中に choose {select: {ref: self}, reveal: true}（choose の reveal は束縛したカードを全プレイヤーに公開する。バンドC1 U39）と destroy を入れる形。公開自体は公開集合への記録のみで、効果の本体は破壊。
+- CIP は choose {zone: hand, owner: opp, count: all} → move reason: discard（dm23rp4x-tr01 の確立形）。
+- 選定時に dm22rp2x-tr4 と alias（dm22rp2-tr4 / dmx19-s22 / promoy12-047）・canon（canon_id = dm22rp2x-tr4 自身）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1498 デストルツィオーネ型（闇・コスト10・パワー17000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot578.py、4件）:
+
+- parse＋骨格照合（T1498）。
+- 実挙動（引いた時）: 山札をすべて T1498（filler）にし、手札0枚からターン2のドローで引くと誘発し、相手のクリーチャーを破壊する。相手は手札1枚持ちで自分のドロー誘発は出ない配置。
+- 対照: 手札に他のカードがある状態で引くと、手札が2枚になるため誘発しない。
+- 実挙動（CIP）: 召喚すると相手は手札をすべて捨てる（相手の手札に残るのは相手のターン開始ドローの1枚だけ）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド612: trigger_when_drawn（第578弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22rp2x-tr4 知識の破壊者デストルツィオーネ。提出形は tests/test_vocab_pilot578_cards.py の FORM（公式データから全面構築）。回答は ~/workspace/DMPJ-work/answers/round612.yaml に保存。reopen〔trigger_when_drawn〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm22rp2-tr4 / dmx19-s22 / promoy12-047 は独立した rejects 行が無く、source.aliases に自動付与された分のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,635 → 10,636** / rejects **1,663 → 1,662**。**trigger_when_drawn は解消**。センサス（rejects 1,662件）: pure 1,516件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第578弾 4 passed、cards 側は第578弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。cards 実挙動では、実カードを山札一色（filler）にして手札0枚から引いた時の誘発（相手クリーチャー破壊）と CIP の全手札ハンデスを確認。エンジン/defs/schema の変更なし。次の番号: パイロット579 / ラウンド613 / プロト T1499。次の PR 閾値（converted 10,663件）まで残り27件。
+
+## 第579弾: entered_turn_attack（バトルゾーンに出たターン、相手プレイヤーを攻撃できる、pure 1件）— player_rush の self 形（新規語彙なし）
+
+対象家族: entered_turn_attack（pure 1件）。
+
+- dmbd11-d05 《バーバーパパ》: 「バトルゾーンに出たターン、相手プレイヤーを攻撃できる」。公式全文は rejects 行の text（partial の text と一致）で確認。
+
+精査の結論: 残る条項は第261弾の mod **player_rush** の self 形そのもので、新規語彙なしに正確に表せる。第407弾時点の見送り理由（「J・O・E 2 と攻撃時誘発のバトル条項が partial に未構築で登録形が定まらない」）は、その後の split で partial に両条項が構築されたため解消している（本弾で partial の現行形を実測）。
+
+- 「出たターン、相手プレイヤーを攻撃できる」= static {affects: self, if: {exists: {ref: self, filter: {entered_this_turn: true}}}, mod: {player_rush: true}}（登録済み promoy17-sp4d01 と同一文面・同形。第407弾もこの self 形を明記）。
+- J・O・E 2 は partial 構築済み: static {affects: self, zone: hand, mod: {opt_reduce: {amount: 2, then: deck_bottom_draw}}}。
+- 攻撃時バトルは partial 構築済み: trigger {when: {event: attack, subject: self}} の may + force_battle {a: {ref: self}, b: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}}（dm24bd1-002 の登録形と同型）。
+- W・ブレイカーは known キーワード（double_breaker。partial の注記どおり）。
+- 選定時に dmbd11-d05 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し、登録なしを確認（converted のヒットは dmex02-011 の notes 内の言及のみ）。alias は行に無し。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1499 バーバーパパ型（火・コスト7・パワー7000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot579.py、5件）:
+
+- parse＋骨格照合（T1499）。
+- 実挙動（player_rush）: 召喚したターンに attack:T1499:player が提示され、クリーチャーへの攻撃は提示されない。
+- 対照: 通常のクリーチャー（T001）は出たターンにプレイヤー攻撃が一切提示されない。
+- 実挙動（J・O・E）: 5マナで召喚でき、ターンの終わりに山札の一番下へ置かれ、1枚引く。
+- 実挙動（攻撃時バトル）: 攻撃時に may で相手クリーチャーとバトルさせ、バトルした1体が墓地へ行き、もう1体は場に残り、T1499 も場に残る。
+
+結果: **5 passed**。
+
+### 再変換ラウンド613: entered_turn_attack（第579弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmbd11-d05 バーバーパパ。提出形は tests/test_vocab_pilot579_cards.py の FORM（partial の骨格＋player_rush の self 形 static の追加。partial の abilities 2件〔J・O・E／攻撃時バトル〕と keywords [double_breaker] はそのまま）。回答は ~/workspace/DMPJ-work/answers/round613.yaml に保存し、reopen〔entered_turn_attack〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（dmbd03-013 / dmrp03-047 / promoy16-029 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,636 → 10,637**（`^-` 行数で実測）/ rejects **1,662 → 1,661**（除去された行は対象1行のみ）。**entered_turn_attack は解消**。センサス（rejects 1,661件）: pure 1,515件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第579弾 5 passed、cards 側は第579弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。関連回帰（第261弾・第531弾本体）も別 invocation で実行済み。エンジン/defs/schema の変更なし。次の番号: パイロット580 / ラウンド614 / プロト T1500。次の PR 閾値（converted 10,663件）まで残り26件。
+
+## 第580弾: graveyard_summon_permission（バトルゾーンに自分のフィールドがあれば、自分の墓地から召喚してもよい、pure 1件）— 自己許可 static＋exists 条件（新規語彙なし）
+
+対象家族: graveyard_summon_permission（pure 1件）。
+
+- promoy15-078 《終断デルタ ドルハカバ》: 「バトルゾーンに自分のフィールドがあれば、このクリーチャーを自分の墓地から召喚してもよい」。公式全文は rejects 行の text で確認（partial の text は条項の断片）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 墓地からの自己召喚許可は static {zone: graveyard, affects: self, mod: {allow: [summon_from_graveyard]}}（dm26sd1-y005 《神羅ケンジ・キングダム》の登録形）。
+- 条件「バトルゾーンに自分のフィールドがあれば」は同じ static の if {exists: {zone: bz, owner: you, filter: {types: [field]}}}（exists の selector 形は登録先例あり。types: [field] は D2フィールド／ドラゴニック・フィールドの併記型で両方を指す）。
+- スピードアタッカーは keyword speed_attacker。
+- 「マナゾーンに置く時、このカードはタップして置く」は多色カードのルール（405.1。エンジン core が civs 2つ以上のカードをマナに置く時にタップさせる）で、変換済みカード（dm10-037 / dm10-041 / dm10-064 等）では一貫して text のみで表すため能力は足さない。
+- 選定時に promoy15-078 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity 実測で canon_id は対象自身、aliases_for は空（同名別刷りなし）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1500 ドルハカバ型（闇／火・コスト5・パワー3000）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot580.py、3件）:
+
+- parse＋骨格照合（T1500）。
+- 実挙動: 自分の D2フィールド（T193）がある局面で、墓地の T1500 に play:T1500:rush が提示され、5マナ（闇3＋火2）を払って召喚でき、出たターンにプレイヤー攻撃が提示される（スピードアタッカー）。
+- 対照: フィールドがなければ墓地召喚は提示されず、T1500 は墓地に残る。
+
+結果: **3 passed**。
+
+### 再変換ラウンド614: graveyard_summon_permission（第580弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: promoy15-078 終断デルタ ドルハカバ。提出形は tests/test_vocab_pilot580_cards.py の FORM（partial の骨格＋static 1件＋keyword speed_attacker。partial の text は断片のため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round614.yaml に保存し、reopen〔graveyard_summon_permission〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,637 → 10,638**（`^-` 行数で実測）/ rejects **1,661 → 1,660**（除去された行は対象1行のみ）。**graveyard_summon_permission は解消**。センサス（rejects 1,660件）: pure 1,514件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第580弾 3 passed、cards 側は第580弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット581 / ラウンド615 / プロト T1501。次の PR 閾値（converted 10,663件）まで残り25件。
+
+## 第581弾: hand_summon_condition（相手のターンの終わりに、そのターン相手がクリーチャーを３体以上召喚していれば、手札から出してもよい、pure 1件）— 手札ゾーン誘発＋turn_count summon（新規語彙なし）
+
+対象家族: hand_summon_condition（pure 1件）。
+
+- dmrp02-s01 《バレット・ザ・シルバー》: 「相手のターンの終わりに、そのターン相手がクリーチャーを３体以上召喚していれば、このクリーチャーを手札からバトルゾーンに出してもよい」。公式全文は rejects 行の text で確認（partial の text は条項の断片「３体以上召喚していれば」のみ）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 手札ゾーン誘発＋ when {event: turn_end, player: opp} ＋ may [play_free {ref: self}] は第573弾（dm26ex2-mc012）の確立形。
+- 条件「そのターン相手がクリーチャーを３体以上召喚していれば」は履歴式 turn_count {kind: summon, owner: opp} >= 3。kind: summon は reason: summon の出場だけを数える既存の履歴カウンタで、「召喚していれば」の原文と一致する（効果で出した分は数えない）。
+- 出た時／攻撃する時の「自分の山札の上から１枚目を表向きにする。それがジョーカーズ・クリーチャーなら、バトルゾーンに出す。それ以外なら、手札に加える」は choose {zone: deck, from_top: 1, look: true, count: 1} → as 束縛 → op if {exists {ref: t, filter: {types: [creature], race_has: ジョーカーズ}}} の確立形（dm22rp2x-071 ポッピン・マメスレーの登録形。出た時）。出す側は play_free {ref: t, count: all}（dm23bd4-031 紅神龍バルガゲイザーの登録形。攻撃する時）、手札側は move {ref: t, to: hand, reason: draw}。公開は任意でないため may は重ねない。誘発は「出た時または攻撃する時」で2つの trigger に同じ effect を書く。
+- W・ブレイカーは keyword double_breaker。
+- 選定時に dmrp02-s01 と alias promoy17-099 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1501 バレット型（ゼロ・コスト8・パワー8000・ジョーカーズ）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot581.py、5件）:
+
+- parse＋骨格照合（T1501）。
+- 実挙動: 相手が T001 を3体召喚したターン、その終わりに may が提示され、受けると T1501 が手札から出て、CIP で山札の上のジョーカーズ（T068）も出る。
+- 対照2件: 相手の召喚が2体なら提示されず手札に残る。3体召喚されても may を断れば手札に残る。
+- 実挙動: 通常召喚（ゼロマナ T423＋他7マナ）でも CIP が働き、山札の上がジョーカーズでなければ手札に加える。次の自分のターンに攻撃すると攻撃時誘発でもう1枚手札に加える。
+
+結果: **5 passed**。
+
+### 再変換ラウンド615: hand_summon_condition（第581弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp02-s01 バレット・ザ・シルバー。提出形は tests/test_vocab_pilot581_cards.py の FORM（partial の骨格＋手札ゾーン誘発1件＋出た時／攻撃時誘発2件＋keyword double_breaker。partial の text は断片のため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round615.yaml に保存し、reopen〔hand_summon_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 3件で重複なし）。alias 畳み込み0件（promoy17-099 は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,638 → 10,639**（`^-` 行数で実測）/ rejects **1,660 → 1,659**（除去された行は対象1行のみ）。**hand_summon_condition は解消**。センサス（rejects 1,659件）: pure 1,513件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第581弾 5 passed、cards 側は第581弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット582 / ラウンド616 / プロト T1502。次の PR 閾値（converted 10,663件）まで残り24件。
+
+## 第582弾: largest_power_condition（バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、pure 1件）— max_power 式＋同点排除の count（新規語彙なし）
+
+対象家族: largest_power_condition（pure 1件）。
+
+- dmr08-018 《ビッグ・パン・ダディ》: 「自分のターンのはじめに、バトルゾーンに他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがあれば、自分の山札の上から２枚を見て、そのうちの１枚を自分の手札に加え、もう１枚をマナゾーンに置いてもよい」。公式全文は rejects 行の text／partial で確認。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「自分のターンのはじめに」は trigger {when: {event: turn_start}, if: {is_turn: you}} の確立形（turn_start に subject: self は付けない）。
+- 条件「他のどのクリーチャーよりもパワーが大きい自分のクリーチャーがいる」は2つの cmp の all で表す: (1) max_power {zone: bz, owner: you, filter: {types: [creature]}} > max_power {zone: bz, owner: opp, ...}（第219弾の max_power 式。対象が無ければ0）。(2) count {zone: bz, owner: any, filter: {types: [creature], power_ge: {max_power: 自分の最大}}} == 1。(1)だけでは自分のクリーチャー同士の同点を落とせないため、自分の最大パワー以上のクリーチャーが場に1体だけであることを (2) で担保する。フィルタの power_ge は FILTER_EXPR_KEYS で式値を取れ、解決時に畳み込まれる。
+- 「上から２枚を見て１枚を手札、もう１枚をマナ」は choose {zone: deck, from_top: 2, look: true, count: all} → as 束縛 → move {ref, count: 1} to hand (reason: draw) → move {ref, count: all} to mana (reason: put) の確立形（dm24ex3-037 ルナコバルト アサギの登録形は手札／マナが逆の順）。全体が任意なので op may で包む。
+- W・ブレイカーは keyword double_breaker。
+- 選定時に dmr08-018 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（alias なし）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1502 パンダディ型（自然・コスト7・パワー7000・ドリームメイト）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot582.py、4件）:
+
+- parse＋骨格照合（T1502）。
+- 実挙動: 自分の T1502（7000）＋T001、相手は T068（5000）の局面で、ターンのはじめに提示され、山札の上2枚が手札1・マナ1に分かれる（先攻1ターン目はドローがないため手札の増加は効果分のみ、山札は効果の2枚だけ減ることで照合）。
+- 対照2件: T1502 が2体（同点）では自分の2ターン目のはじめでも提示されない。相手に T142（13000）がいても提示されない。
+
+結果: **4 passed**。
+
+### 再変換ラウンド616: largest_power_condition（第582弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmr08-018 ビッグ・パン・ダディ。提出形は tests/test_vocab_pilot582_cards.py の FORM（partial の骨格＋turn_start 誘発1件＋keyword double_breaker。text は submit の merge で partial の原文〔W・ブレイカーの注記は半角括弧・「２枚」〕が正として残ったため、登録形の text はそちらに合わせた）。回答は ~/workspace/DMPJ-work/answers/round616.yaml に保存し、reopen〔largest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールド（text を除く）で照合済み（abilities 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,639 → 10,640**（`^-` 行数で実測）/ rejects **1,659 → 1,658**（除去された行は対象1行のみ）。**largest_power_condition は解消**。センサス（rejects 1,658件）: pure 1,512件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第582弾 4 passed、cards 側は第582弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット583 / ラウンド617 / プロト T1503。次の PR 閾値（converted 10,663件）まで残り23件。
+
+## 第583弾: highest_power_condition（自分のターンの終わりに、自分のクリーチャーのパワーが一番大きければ、pure 1件）— 第582弾の max_power 条件＋hyper＋turn_end 誘発（新規語彙なし）
+
+対象家族: highest_power_condition（pure 1件）。
+
+- dm26rp1-021 《武神のF オルメガス》: ハイパー面の「自分のターンの終わりに、自分のクリーチャーのパワーが一番大きければ、カードを２枚引く」。公式全文は rejects 行の faces で確認。partial にはハイパー静的3件（power +8000／T・ブレイカー付与／ブロック制限）と出場時 modify が構築済みで、不足はこの誘発のみ。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「自分のクリーチャーのパワーが一番大きければ」は第582弾の確立形そのもの: (1) max_power {zone: bz, owner: you} > max_power {zone: bz, owner: opp}、(2) count {zone: bz, owner: any, filter: {power_ge: {max_power: 自分の最大}}} == 1（同点排除）。
+- ハイパー面限定は条件 {hyper: true} を all で結ぶ（第559弾の確立形）。解放はキーワード z_rush（partial 記載済み。シールドが離れた時点で場の Zラッシュ持ち全員の hyper 旗が立つ＝events.py の常在処理で、def の hyper フィールドは要らない）。
+- 「自分のターンの終わりに」は trigger {when: {event: turn_end, player: you}}（第573・607弾の player 指定の確立形）。効果は op draw {count: 2}（任意でないため may は重ねない）。
+- 選定時に dm26rp1-021 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（alias なし・canon_id は対象自身）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1503 オルメガス型（自然・コスト4・パワー4000・ゴッド/超化獣）: 実カードと同形（partial の骨格＋本弾の誘発）。
+
+テスト（tests/test_vocab_pilot583.py、5件）:
+
+- parse＋骨格照合（T1503）。
+- 実挙動: 自分の T1503＋T001、相手 T068（5000）の局面で、T1503 が相手プレイヤーを攻撃してシールドをブレイク → Zラッシュでハイパー解放（12000）→ 自分のターンの終わりに2枚引く。
+- 対照3件: 攻撃しない（ハイパー未解放。4000で最大でも引かない）／T1503 が2体（ブレイクで両方解放され 12000 同点 → 引かない）／相手に T142（13000）がいる（解放しても最大でない → 引かない）。
+
+
+結果: **5 passed**。
+
+### 再変換ラウンド617: highest_power_condition（第583弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26rp1-021 武神のF オルメガス。提出形は tests/test_vocab_pilot583_cards.py の FORM（partial の骨格＋turn_end 誘発1件。text は submit の merge で partial の原文が正として残り、登録形では改行が単一 \n に正規化された）。回答は ~/workspace/DMPJ-work/answers/round617.yaml に保存し、reopen〔highest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 5件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,640 → 10,641**（`^-` 行数で実測）/ rejects **1,658 → 1,657**（除去された行は対象1行のみ）。**highest_power_condition は解消**。センサス（rejects 1,657件）: pure 1,511件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第583弾 5 passed、cards 側は第583弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。付記: proto T1503 の text に独立行「T・ブレイカー」を置くと data_audit の kw_line_missing（proto も監査対象）に触れたため注記つきの1行に直した（実カードの登録形 text は partial 原文で独立行なし）。エンジン/defs/schema の変更なし。次の番号: パイロット584 / ラウンド618 / プロト T1504。次の PR 閾値（converted 10,663件）まで残り22件。
+
+## 第584弾: own_creature_highest_power_condition（各ターンの終わりに、すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ、pure 1件）— 第582弾の max_power 条件＋flip_down（新規語彙なし）
+
+対象家族: own_creature_highest_power_condition（pure 1件）。
+
+- dm23ex3-049 《聖域の終斗 ベルセルク》: 「各ターンの終わりに、すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ、自分のマナゾーンのカードを１枚、裏向きにしてもよい」。公式全文は rejects 行の text／partial で確認。partial には攻撃制限の静的（裏向きマナ2枚未満では攻撃できない）が構築済みで、不足はこの誘発のみ。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「すべてのクリーチャーの中で自分のクリーチャーのパワーが一番大きければ」は第582弾の確立形（max_power の大小比較＋同点排除の count == 1）。
+- 「各ターンの終わりに」は when {event: turn_end}（player を付けない形。第574弾 dm23ex3-040 の登録形）。
+- 「マナゾーンのカードを１枚、裏向きにしてもよい」は may [flip_down {select: {zone: mana, owner: you, count: 1}}]（第574弾の登録形と同形）。
+- 選定時に dm23ex3-049 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（alias なし・canon_id は対象自身）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1504 ベルセルク型（自然・コスト3・パワー8000・オラクル・セレス/ガイア・コマンド）: 実カードと同形（partial の骨格＋本弾の誘発）。
+
+テスト（tests/test_vocab_pilot584.py、6件）:
+
+- parse＋骨格照合（T1504）。
+- 実挙動: 自分の T1504（8000）、相手 T068（5000）の局面で、自分のターンの終わりに諮問され、yes でマナ1枚が裏向きになる。相手のターンの終わりにも諮問される（各ターン）。
+- 対照3件: may を断れば裏向きにならない／T1504 が2体（8000 同点）では諮問自体が出ない／相手に T142（13000）がいても諮問は出ない。
+
+
+結果: **6 passed**。
+
+### 再変換ラウンド618: own_creature_highest_power_condition（第584弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23ex3-049 聖域の終斗 ベルセルク。提出形は tests/test_vocab_pilot584_cards.py の FORM（partial の骨格＋turn_end 誘発1件。text は submit の merge で partial の原文が正として残り、登録形では改行が単一 \n に正規化された）。回答は ~/workspace/DMPJ-work/answers/round618.yaml に保存し、reopen〔own_creature_highest_power_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,641 → 10,642**（`^-` 行数で実測）/ rejects **1,657 → 1,656**（除去された行は対象1行のみ）。**own_creature_highest_power_condition は解消**。センサス（rejects 1,656件）: pure 1,510件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第584弾 6 passed、cards 側は第584弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。関連回帰（第582・583・574弾 proto）19 passed。エンジン/defs/schema の変更なし。次の番号: パイロット585 / ラウンド619 / プロト T1505。次の PR 閾値（converted 10,663件）まで残り21件。申し送り: 手札が空のターンでは pass のみの決定が提示されず最初の決定がターン終わりの諮問になる（テストの停止条件は charge の回数でなく諮問の解決で取る）。flip_down の選択候補には既に裏向きのカードも出るため、複数回裏向き化するテストでは表向きのカードを選ぶこと。
+
+## 第585弾: same_cost_bounce（表向きにしたカードと同じコストの相手のクリーチャーを手札に戻す、pure 1件）— cost_le/cost_ge の同値対＋{cost_of} 式（新規語彙なし）
+
+対象家族: same_cost_bounce（pure 1件）。
+
+- dm26sd1-q003 《五番龍 レイクポーチャー ParZero》: 「このクリーチャーが出た時、自分の山札の上から６枚を見る。その中から２枚を手札に加え、残りを好きな順序で山札の下に置く。その後、自分の手札を１枚表向きにしてもよい。そうしたら、その表向きにしたカードと同じコストの相手のクリーチャーを１体選び、持ち主の手札に戻す」。公式全文は rejects 行の text で確認（partial の text も全文一致）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「上から６枚を見る→２枚を手札→残りを好きな順序で山札の下」は choose {zone: deck, owner: you, from_top: 6, look: true, count: all} as pile → move {ref: pile, count: 2} to hand（reason: draw）→ move {ref: pile, count: all} to deck（reason: put, position: bottom, order: choose）の確立形（第548弾の竪琴魚形＋dm23rp1-071 の order: choose）。
+- 「自分の手札を１枚表向きにしてもよい。そうしたら」は may [choose {zone: hand, owner: you, count: 1, reveal: true} as shown → …]（第557弾の reveal choose。reveal は op 側のキー）。
+- 「その表向きにしたカードと同じコスト」はフィルタの cost_le / cost_ge（FILTER_EXPR_KEYS で式値を取る）に {cost_of: shown} を同値で対に書く。同値フィルタの先例は第569弾の power_le {sum: [{power_of}, -1]}（小さい側のみ）で、本弾は le/ge の対で等号を作る形。
+- ジャストダイバーは partial 構築済みの modify deny（be_chosen / be_attacked、until_next_own_turn_start）。ブロッカー／W・ブレイカーは keywords の blocker / double_breaker（partial 記載済み）。
+- 選定時に dm26sd1-q003 と alias 6件（dm23rp3-02a / dm23rp3-04b / dm23rp3-s02 / dm24ex2-cho013 / dm24rp4-sp2 / dm25sp1-002）を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1505 レイクポーチャー型（水・コスト5・パワー8000・ジャイアント・ドラゴン）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot585.py、4件）:
+
+- parse＋骨格照合（T1505）。
+- 実挙動: 召喚して CIP を処理し、コスト3の T068 を公開すると同じコスト3の相手の T068 だけが手札に戻り、コスト7の T142 は残る。手札は公開役＋引いた2枚、山札は20−2＝18（残り4枚は山札の下）。
+- 対照2件: コスト2の T001 を公開すると相手に同コストのクリーチャーがおらず何も戻らない／may を断れば公開もバウンスも起きない（引きだけは起きる）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド619: same_cost_bounce（第585弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm26sd1-q003 五番龍 レイクポーチャー ParZero。提出形は tests/test_vocab_pilot585_cards.py の FORM（partial の骨格＋CIP 誘発1件追加。text は partial の原文がそのまま残った）。回答は ~/workspace/DMPJ-work/answers/round619.yaml に保存し、reopen〔same_cost_bounce〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（alias 6件は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,642 → 10,643**（`^-` 行数で実測）/ rejects **1,656 → 1,655**（除去された行は対象1行のみ）。**same_cost_bounce は解消**。センサス（rejects 1,655件）: pure 1,509件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第585弾 4 passed、cards 側は第585弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット586 / ラウンド620 / プロト T1506。次の PR 閾値（converted 10,663件）まで残り20件。
+
+## 第586弾: same_power_destroy（出したクリーチャーと同じパワーの相手のクリーチャーを破壊する／唱えた呪文と同じコストの呪文を捨てさせる、pure 1件）— power_le/power_ge・cost_le/cost_ge の同値対＋event.subject 式（新規語彙なし）
+
+対象家族: same_power_destroy（pure 1件）。
+
+- dm29-013 《邪眼皇弟アウグストIII世》: 「このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、そのクリーチャーとパワーが同じ相手のクリーチャーを１体破壊する。／自分が呪文を唱えた時、相手の手札を見てその中から自分が唱えた呪文とコストが同じ呪文を１枚選んでもよい。相手はそれを捨てる」。公式全文は rejects 行の text で確認（partial の text は第1条項の断片のみのため公式全文で補う）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「そのクリーチャーとパワーが同じ」は第585弾の同値対のパワー版: 出たクリーチャーを choose {ref: event.subject} as ent で束縛し、destroy のフィルタに power_le / power_ge {power_of: ent} を対に書く。誘発は when {event: move, to: bz, subject: {owner: you, filter: {types: [creature]}}}（自分・自分の他の両方を含む原文どおり）。
+- 「自分が唱えた呪文とコストが同じ呪文」は cast 誘発（dm22-036 の subject {owner: you, filter: {types: [spell]}}）＋ may [discard {zone: hand, owner: opp, look: true, filter: {types: [spell], cost_le / cost_ge {cost_of: event.subject}}}]（dm22-012 の may＋discard look 形に同値フィルタ）。
+- **申し送り: cast 誘発では choose {ref: event.subject} の変数束縛が効かない**（実測: 束縛した変数を cost_of で引くと候補が空になり捨てさせが不発。解決時点で呪文が場を離れているため）。式の中で {cost_of: event.subject} と直接参照する形（_expr_refs の event.<キー> 参照）では正しく動く。move 誘発側の choose 束縛は従来どおり有効。
+- 選定時に dm29-013 と alias dm29-013hc を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1506 アウグスト型（闇・コスト6・パワー5000・ダークロード/ナイト）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot586.py、6件）:
+
+- parse＋骨格照合（T1506）。
+- 実挙動（出場破壊）: T1506（5000）が出ると同じ5000の相手の T068 だけが破壊される（2000・13000 は残る）。自分の他の T001（2000）が出た時も誘発し、相手の T001（2000）が破壊される。対照: 同じパワーがいなければ何も破壊されない。
+- 実挙動（唱えた呪文）: コスト3の T006 を唱えると相手の手札から同じコスト3の T006 だけが捨てられ、コスト2の T003 は残る。対照: may を断れば手札は減らない。
+
+結果: **6 passed**。
+
+### 再変換ラウンド620: same_power_destroy（第586弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm29-013 邪眼皇弟アウグストIII世。提出形は tests/test_vocab_pilot586_cards.py の FORM（partial の骨格に誘発2件を構築。partial の text は断片のみのため公式全文を使用）。回答は ~/workspace/DMPJ-work/answers/round620.yaml に保存し、reopen〔same_power_destroy〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 2件で重複なし）。alias 畳み込み0件（dm29-013hc は独立 rejects 行なし。source.aliases への自動付与のみ）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,643 → 10,644**（`^-` 行数で実測）/ rejects **1,655 → 1,654**（除去された行は対象1行のみ）。**same_power_destroy は解消**。センサス（rejects 1,654件）: pure 1,508件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第586弾 6 passed、cards 側は第586弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット587 / ラウンド621 / プロト T1507。次の PR 閾値（converted 10,663件）まで残り19件。
+
+## 第587弾: cost_comparison_with_milled_card（選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ破壊する、pure 1件）— choose/move の as 束縛＋cost_of の cmp（新規語彙なし）
+
+対象家族: cost_comparison_with_milled_card（pure 1件）。
+
+- dm17-032 《鳥速火炎弾》: 「バトルゾーンにある相手のクリーチャーを１体選ぶ。その後、自分の山札の上から１枚目を墓地に置く。選んだクリーチャーのコストが、墓地に置いたカードのコストより小さければ、そのクリーチャーを破壊する」。公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 対象は choose {zone: bz, owner: opp, filter: {types: [creature]}, count: 1} as target で束縛する。
+- 「自分の山札の上から１枚目を墓地に置く」は move {select: {zone: deck, owner: you, from_top: 1}, to: graveyard, reason: put} as milled（move の as で移動したカードを束縛する dmrp02-029 の確立形）。
+- 比較は op if の cond {cmp: [{cost_of: target}, '<', {cost_of: milled}]} → then [destroy {ref: target}]（dm24ex3-030 の「move as putc＋cost_of の cmp」と同型）。原文は「その後」であり「そうしたら」ではないため、ミルは無条件に行い、破壊だけを条件にする。
+- 選定時に dm17-032 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1507 鳥速火炎弾型（火・コスト4・呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot587.py、4件）:
+
+- parse＋骨格照合（T1507）。
+- 実挙動: 山札を filler で一色にしてミルするカードのコストを固定する。ミルした T142（コスト7）より対象 T068（コスト3）が小さい → 破壊される（ミル自体は常に行われ、自分の墓地に T142 が入る）。対照: 対象 T142（コスト7）＝ミルと同コストでは「より小さい」にならず残る。ミルした T001（コスト2）より対象 T068（コスト3）が大きい場合も残る。
+
+結果: **4 passed**。
+
+### 再変換ラウンド621: cost_comparison_with_milled_card（第587弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm17-032 鳥速火炎弾。提出形は tests/test_vocab_pilot587_cards.py の FORM（partial の骨格に spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round621.yaml に保存し、reopen〔cost_comparison_with_milled_card〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,644 → 10,645**（`^-` 行数で実測）/ rejects **1,654 → 1,653**（除去された行は対象1行のみ）。**cost_comparison_with_milled_card は解消**。センサス（rejects 1,653件）: pure 1,507件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第587弾 4 passed、cards 側は第587弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット588 / ラウンド622 / プロト T1508。次の PR 閾値（converted 10,663件）まで残り18件。
+
+## 第588弾: compare_cost_to_chosen（選んだクリーチャーよりコストが小さいジャイアント・インセクトを自分のマナゾーンから出す、pure 1件）— cost_le に {sum: [{cost_of: chosen}, -1]} の式（新規語彙なし）
+
+対象家族: compare_cost_to_chosen（pure 1件）。
+
+- dmex15-b031 《だべべ村の大昆虫ギガマンティス /「虫虫大行進!!」》: 呪文面「S・トリガー / 相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。そのクリーチャーよりコストが小さいジャイアント・インセクトを１体、自分のマナゾーンから出す」。公式全文は rejects 行の faces で確認（partial の text は公式全文と一致）。クリーチャー面の破壊置換は partial 構築済み（kind: replace の確立形）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 対象は choose {zone: bz, owner: opp, filter: {types: [creature]}, count: 1} as chosen で束縛し、move {ref: chosen, to: mana, reason: put} で持ち主のマナゾーンに置く（move 後も chosen の束縛は生きており、後段の式で参照できる）。
+- 「そのクリーチャーよりコストが小さい」は第117弾 cost_lt_count の確立形: 出す側の choose のフィルタに cost_le {sum: [{cost_of: chosen}, -1]} を書く（フィルタ値は FILTER_EXPR_KEYS で式を取る。第585・586弾の同値対と同じ仕組み）。種族は races [ジャイアント・インセクト] の完全一致、「出す」は move reason: put（召喚ではない）。
+- 選定時に dmex15-b031 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1508 ギガマンティス型 /「虫虫大行進!!」型（ツインパクト）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot588.py、5件）:
+
+- parse＋骨格照合（T1508）。
+- 実挙動（呪文面）: 相手の T068（コスト3）を持ち主のマナに置き、それより小さい T1010（コスト2・ジャイアント・インセクト）を自分のマナから出す。対照: 対象 T001（コスト2）では T1010（コスト2）は「より小さい」を満たさず出ない（対象はマナに置かれる）。マナに昆虫がいない場合も何も出ない。
+- 実挙動（クリーチャー面）: 自分の自然のクリーチャー T1010 が相手の T1507（第587弾）で破壊される時、墓地ではなく自分のマナゾーンに置かれる。
+
+結果: **5 passed**。
+
+### 再変換ラウンド622: compare_cost_to_chosen（第588弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmex15-b031 だべべ村の大昆虫ギガマンティス /「虫虫大行進!!」。提出形は tests/test_vocab_pilot588_cards.py の FORM（partial の骨格＋呪文面の spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round622.yaml に保存し、reopen〔compare_cost_to_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（クリーチャー面の能力1件＋呪文面で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,645 → 10,646**（`^-` 行数で実測）/ rejects **1,653 → 1,652**（除去された行は対象1行のみ）。**compare_cost_to_chosen は解消**。センサス（rejects 1,652件）: pure 1,506件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第588弾 5 passed、cards 側は第588弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット589 / ラウンド623 / プロト T1509。次の PR 閾値（converted 10,663件）まで残り17件。
+
+## 第589弾: cost_less_than_destroyed（自分のファイアー・バードが破壊された時、それよりコストが小さいファイアー・バードを墓地から出す、pure 1件）— cost_le に {sum: [{cost_of: event.subject}, -1]} の式（新規語彙なし）
+
+対象家族: cost_less_than_destroyed（pure 1件）。
+
+- dm24ex1-031 《凰翔竜機マーチ・ルピア》: 「自分のファイアー・バード・クリーチャーが破壊された時、それよりコストが小さいファイアー・バード・クリーチャーを１体、自分の墓地から出してもよい」。公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。革命チェンジ（declare＋swap）・スピードアタッカー・スレイヤー・W・ブレイカーは partial 構築済み。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 誘発は when {event: move, from: bz, to: graveyard, reason: destroy, subject: {owner: you, filter: {types: [creature], race_has: ファイアー・バード}}}。自分自身が破壊された時も誘発する（実挙動で確認。自分自身はコスト6で候補フィルタ（≤5）から外れる）。
+- 「それよりコストが小さい」は dm24ex3-rp1010 の確立形: 墓地からの move {select: {zone: graveyard, owner: you, filter: {types: [creature], race_has: ファイアー・バード, cost_le: {sum: [{cost_of: event.subject}, -1]}}, count: 1}, to: bz, reason: put} を may で包む（第149弾の cost_of: event.subject の先例＋dmrp16-014 の -1 式）。「出す」は move reason: put（召喚ではない）。
+- 選定時に dm24ex1-031 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1509 マーチ・ルピア型（闇/火・コスト6・パワー6000・アーマード・ドラゴン/ファイアー・バード）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot589.py、5件）:
+
+- parse＋骨格照合（T1509）。
+- 実挙動: 相手の T1507（第587弾。ミルは filler の T142・コスト7で固定）で自分の T650（コスト3）を破壊 → 小さい T624（コスト2・能力なし）を墓地から出す。T1509 自身（コスト6）が破壊された時も誘発し T624 を出す。対照: 墓地のファイアー・バードが同コスト3では出ない。may を断れば出ない。
+
+結果: **5 passed**。
+
+### 再変換ラウンド623: cost_less_than_destroyed（第589弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex1-031 凰翔竜機マーチ・ルピア。提出形は tests/test_vocab_pilot589_cards.py の FORM（partial の骨格＋破壊誘発1件を追加。partial の text は公式全文と一致し、登録形の text は提出形の単一改行のまま）。回答は ~/workspace/DMPJ-work/answers/round623.yaml に保存し、reopen〔cost_less_than_destroyed〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,646 → 10,647**（`^-` 行数で実測）/ rejects **1,652 → 1,651**（除去された行は対象1行のみ）。**cost_less_than_destroyed は解消**。センサス（rejects 1,651件）: pure 1,505件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第589弾 5 passed、cards 側は第589弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット590 / ラウンド624 / プロト T1510。次の PR 閾値（converted 10,663件）まで残り16件。
+
+## 第590弾: filter_by_chosen_card_cost（手札を1枚表向きにし、そのカードのコスト以下の相手のクリーチャーをすべてタップする。見せたカードがゼニス・クリーチャーなら次の相手のターンのはじめにアンタップしない、pure 1件）— cost_le に {cost_of: shown} の式＋op if の else（新規語彙なし）
+
+対象家族: filter_by_chosen_card_cost（pure 1件）。
+
+- dm23ex3-t04 《創世と終焉のゼニスパーク》: 「カードを１枚引く。その後、自分の手札を１枚表向きにする。そのカードのコスト以下の相手のクリーチャーをすべてタップする。見せたカードがゼニス・クリーチャーなら、タップしたクリーチャーは次の相手のターンのはじめにアンタップしない」。公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。S・トリガーは partial 構築済み（keywords [s_trigger]）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「自分の手札を１枚表向きにする」は choose {zone: hand, owner: you, count: 1, reveal: true} as shown（第585弾の確立形。本カードは「てもよい」が無いため may で包まない）。
+- 「そのカードのコスト以下」は tap の select フィルタに cost_le {cost_of: shown}（第585・586・588・589弾で確立した式値フィルタ）。
+- 「見せたカードがゼニス・クリーチャーなら」は op if {cond: {exists: {ref: shown, filter: {types: [creature], race_has: ゼニス}}}, then: [tap {no_untap_next: true}], else: [tap]}。op if は else を持つ（ops.py の @op("if")。バルガザルムス dm23bd4-036 の登録先例）。「次の相手のターンのはじめにアンタップしない」は tap の no_untap_next: true（第596弾バラディオスの確立形）。
+- 選定時に dm23ex3-t04 と alias dmbd06-015 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は [dmbd06-015]（partial の source.aliases 由来）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1510 ゼニスパーク型（光・コスト6・呪文・S・トリガー）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot590.py、4件）:
+
+- parse＋骨格照合（T1510）。
+- 実挙動: ゼニス（T787・コスト3）を公開するとコスト2の T001 だけがタップし、相手ターン開始でもアンタップしない（フリーズ）。対照: 非ゼニス（T068・コスト3）では T001 はタップするが相手ターン開始でアンタップする。境界: コスト5（T112）を公開すると T001 と T112 がタップしコスト7の T142 はタップしない。ドロー1枚と公開カードの手札残留、呪文の墓地行きも確認。
+- 申し送り: 相手の charge 決定は相手ターン開始のアンタップ処理の後に来るため、タップ直後の状態照合は自分の攻撃決定（場の踏み台で発生させる）で止めて行う。アンタップ可否の照合は相手の charge 決定で取る（フリーズ旗はアンタップ処理で消費され False に戻る）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド624: filter_by_chosen_card_cost（第590弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23ex3-t04 創世と終焉のゼニスパーク。提出形は tests/test_vocab_pilot590_cards.py の FORM（partial の骨格＋spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round624.yaml に保存し、reopen〔filter_by_chosen_card_cost〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（dmbd06-015 は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,647 → 10,648**（`^-` 行数で実測）/ rejects **1,651 → 1,650**（除去された行は対象1行のみ）。**filter_by_chosen_card_cost は解消**。センサス（rejects 1,650件）: pure 1,504件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第590弾 4 passed、cards 側は第590弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット591 / ラウンド625 / プロト T1511。次の PR 閾値（converted 10,663件）まで残り15件。
+
+## 第591弾: compare_card_cost_to_attacker（自分のクリーチャーが攻撃する時、山札の上から1枚目を表向きにし、攻撃クリーチャーと同じコストのクリーチャーまたはタマシードなら出す。そうでなければ手札に加える、pure 1件）— exists の同値対フィルタに {cost_of: event.subject}（新規語彙なし）
+
+対象家族: compare_card_cost_to_attacker（pure 1件）。
+
+- dm22rp1-021 《暴竜爵の爪》: 「自分のクリーチャーが攻撃する時、自分の山札の上から１枚目を表向きにする。それが攻撃しているクリーチャーと同じコストの、クリーチャーまたはタマシードなら出す。そうでなければ、手札に加える。」公式全文は rejects 行の text で確認（partial の text は公式全文と一致）。partial に能力・キーワードは無く、誘発1件を構築する。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 誘発は when {event: attack, subject: {owner: you, filter: {types: [creature]}}} の第三者観測形（dm23bd4-036 バルガザルムスの確立形。attack レコードの subject は攻撃クリーチャー＝dm22ex2-003 の先例で cost_of: event.subject が攻撃者コストを引く）。
+- 公開は choose {zone: deck, owner: you, from_top: 1, look: true, count: 1} as t（バルガライザー dm23bd4-025 の確立形。本カードは「てもよい」が無いため may で包まない）。
+- 「攻撃しているクリーチャーと同じコストの、クリーチャーまたはタマシード」は op if {cond: {exists: {ref: t, filter: {types: [creature, tamaseed], cost_le: {cost_of: event.subject}, cost_ge: {cost_of: event.subject}}}}（第619・620弾の同値対を exists の中に入れた形）。
+- 「出す」は move {ref: t, count: all, to: bz, reason: put}。当初は山札上から表向き→出す の登録先例 dm23bd4-031 / dm23bd4-041 と同形の play_free で提出したが、submit の lint が「play_free は召喚・唱えるの意味。原文に召喚・唱えるが無い。出す・置くなら move to bz reason: put」と警告した。play_free は 112.3g で召喚したことになり本カードの「出す」は召喚ではないため、原文の動詞で判断する申し送りに従って登録後に proto・登録形とも move reason: put へ修正し、cards テストで固定した。「そうでなければ、手札に加える」は else の move {ref: t, count: all, to: hand, reason: draw}（バルガザルムスの else と同形）。
+- 選定時に dm22rp1-021 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。identity では canon は本人・aliases は空。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1511 暴竜爵の爪型（火・コスト5・タマシード）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot591.py、5件）:
+
+- parse＋骨格照合（T1511）。
+- 実挙動: コスト3の T068 の攻撃で公開されたコスト3の T202（クリーチャー）が出る。コスト5の T112 の攻撃で公開されたコスト5の T1511（タマシード）が出る。対照: コスト不一致（T001・コスト2）は手札へ、同コストでも呪文（T1510・コスト6）は手札へ（種類の条件）。山札は各ケースで1枚減る。
+
+結果: **5 passed**。
+
+### 再変換ラウンド625: compare_card_cost_to_attacker（第591弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm22rp1-021 暴竜爵の爪。提出形は当初 play_free でしたが、submit の lint 警告（play_free は召喚扱い・原文に召喚なし）を受けて登録後に move reason: put へ修正し、最終形は tests/test_vocab_pilot591_cards.py の FORM で固定（partial の骨格＋攻撃誘発1件を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round625.yaml に保存（提出時の play_free 形のまま。登録形との差分は then の1 op のみ）、reopen〔compare_card_cost_to_attacker〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（上記 lint 警告1件のみ）。登録形は修正後の提出形と source 以外の全フィールドで一致を照合済み（能力1件で重複なし）。alias 畳み込み0件（identity で aliases は空）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,648 → 10,649**（`^-` 行数で実測）/ rejects **1,650 → 1,649**（除去された行は対象1行のみ）。**compare_card_cost_to_attacker は解消**。センサス（rejects 1,649件）: pure 1,503件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第591弾 5 passed（修正形で再実行）、cards 側は第591弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット592 / ラウンド626 / プロト T1512。次の PR 閾値（converted 10,663件）まで残り14件。
+
+## 第592弾: cost_comparison_with_variable（このクリーチャーがアンタップした時、自分の手札を１枚捨ててもよい。そうしたら、その捨てた手札よりコストが小さい相手のクリーチャーを１体選び、破壊する、pure 1件）— discard の as 束縛＋cost_le に {sum: [{cost_of: d}, -1]}（新規語彙なし）
+
+対象家族: cost_comparison_with_variable（pure 1件）。
+
+- dm24ex3-029 《ケンスケのツールボックス》: 「このクリーチャーが出た時、自分のシールドを１つ手札に加える。ただし、その「S・トリガー」は使えない。このクリーチャーがアンタップした時、自分の手札を１枚捨ててもよい。そうしたら、その捨てた手札よりコストが小さい相手のクリーチャーを１体選び、破壊する。」公式全文は rejects 行の text で確認（partial の text はアンタップ誘発の文のみで CIP の文が欠けているため、公式全文で補う。partial にはアンタップ誘発の unsupported だけが残り、CIP は構築する）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- CIP は move {select: {zone: shield, owner: you, count: 1}, to: hand, reason: break}（dm24ex3-070 の登録形。「S・トリガー」はブレイクの流れでしか宣言が起きないため自動的に満たされる。第600弾と同文面）。誘発の when は {event: move, to: bz, subject: self}（dm24rp3-069 の CIP と同形）。
+- 「アンタップした時」は when {event: untap, subject: self}（dm24ex3-070 の先例。第576弾）。
+- 「手札を１枚捨ててもよい。そうしたら」は may の中に discard {select: {zone: hand, owner: you, count: 1}, as: d} を置く形（dm24rp3-069 コアゲの確立形。捨てたカードは discard の as で変数に保持できる）。
+- 「その捨てた手札よりコストが小さい」は destroy の select の filter に cost_le: {sum: [{cost_of: d}, -1]}（第589弾の cost_le の cost_of 式と同型。cost_of に discard で束縛した変数 d を渡す形は登録先例あり）。捨てなかった場合に destroy が走らないよう、destroy は op: if {cond: {exists: {ref: d}}} の then に置く（コアゲの exists {ref: d} 分岐と同型）。
+- 選定時に dm24ex3-029 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。partial の aliases は dm24rp2-022（同名別刷り）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1512 ケンスケ型（火・コスト2・パワー3000・ゼノパーツ）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot592.py、5件）:
+
+- parse＋骨格照合（T1512）。
+- 実挙動: 召喚時の CIP でシールドが５→４になり盾のカードが手札へ。ターン１に攻撃してタップ→ターン２のはじめにアンタップ誘発が提示され、コスト3の T068 を捨てると、それより小さい相手の T001（コスト2）だけが破壊でき、同コストの相手 T068 は破壊できない。対照: may を断れば捨てず破壊もしない。捨てても対象がいない（相手はコスト5のみ）場合は破壊が起きない。
+
+結果: **5 passed**。
+
+### 再変換ラウンド626: cost_comparison_with_variable（第592弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm24ex3-029 ケンスケのツールボックス。提出形は tests/test_vocab_pilot592_cards.py の FORM（partial の骨格＋CIP とアンタップ誘発の2能力を構築。partial の text はアンタップ誘発の文のみだったため公式全文で補った）。回答は ~/workspace/DMPJ-work/answers/round626.yaml に保存し、reopen〔cost_comparison_with_variable〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（dm24rp2-022 は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,649 → 10,650**（`^-` 行数で実測）/ rejects **1,649 → 1,648**（除去された行は対象1行のみ）。**cost_comparison_with_variable は解消**。センサス（rejects 1,648件）: pure 1,502件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第592弾 5 passed、cards 側は第592弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット593 / ラウンド627 / プロト T1513。次の PR 閾値（converted 10,663件）まで残り13件。
+
+## 第593弾: compare_mana_count_with_opponents（マナゾーンのカードが自分のより多い相手１人につき１枚、自分の山札の上から１枚目をタップしてマナゾーンに置く、pure 1件）— cmp の両辺に count 式＋move from_top → mana tapped（新規語彙なし）
+
+対象家族: compare_mana_count_with_opponents（pure 1件）。
+
+- dm23bd7-007 《記憶の霧消》: 「S・トリガー。マナゾーンのカードが自分のより多い相手１人につき１枚、自分の山札の上から１枚目をタップしてマナゾーンに置く。」公式全文は rejects 行の text で確認（partial の text は公式全文と一致。partial には spell 本体が無く、効果１件を構築する）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「相手１人につき」は２人戦では「相手のマナが自分より多いか」の０/１に縮退する（第570弾 Disミンの「こうしてマナゾーンにカードを置いた相手１人につき」と同じ縮退の扱い。エンジンは２人戦専用）。条件は op: if {cond: {cmp: [{count: {zone: mana, owner: opp}}, '>', {count: {zone: mana, owner: you}}]}}（cmp に count 式を書く形は登録先例あり、本弾は両辺とも式にした形）。
+- 「自分の山札の上から１枚目をタップしてマナゾーンに置く」は move {select: {zone: deck, owner: you, from_top: 1}, to: mana, reason: put, tapped: true}（第570弾の登録形）。
+- S・トリガーは keywords の s_trigger（partial 記載どおり）。
+- 選定時に dm23bd7-007 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認。同名別刷りなし（identity で aliases は空）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1513 霧消型（光・コスト3・呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot593.py、4件）:
+
+- parse＋骨格照合（T1513）。
+- 実挙動: 相手のマナ４枚＞自分の３枚なら山札の上から１枚がタップしてマナゾーンに置かれる（マナ３→４・山札20→19・置かれたカードはタップ状態）。対照: 相手のマナが同じ３枚／少ない２枚なら置かない（「より多い」場合だけ）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド627: compare_mana_count_with_opponents（第593弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm23bd7-007 記憶の霧消。提出形は tests/test_vocab_pilot593_cards.py の FORM（partial の骨格＋spell を構築。partial の text は公式全文と一致）。回答は ~/workspace/DMPJ-work/answers/round627.yaml に保存し、reopen〔compare_mana_count_with_opponents〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,650 → 10,651**（`^-` 行数で実測）/ rejects **1,648 → 1,647**（除去された行は対象1行のみ）。**compare_mana_count_with_opponents は解消**。センサス（rejects 1,647件）: pure 1,501件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第593弾 4 passed、cards 側は第593弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット594 / ラウンド628 / プロト T1514。次の PR 閾値（converted 10,663件）まで残り12件。
+
+## 第594弾: bakushin_double（次のうちいずれかひとつを選ぶ。自分のクリーチャーを２体まで選び、このターン、ブロックされない／このターンの終わりに、自分のクリーチャーを２体まで選んでアンタップする。爆進ダブル＝自分の進化クリーチャーがあれば両方選んでもよい、pure 1件）— if＋modal の爆進ダブル型＋modify grant unblockable＋delayed_trigger untap（新規語彙なし）
+
+対象家族: bakushin_double（pure 1件）。
+
+- dm32-016 《爆進レーザー・ネット》: 「次のうちいずれかひとつを選ぶ。バトルゾーンにある自分のクリーチャーを２体まで選ぶ。このターン、そのクリーチャーはブロックされない。このターンの終わりに、バトルゾーンにある自分のクリーチャーを２体まで選んでアンタップする。爆進ダブル(バトルゾーンに自分の進化クリーチャーがあれば、この効果を両方とも選んでもよい)」公式全文は rejects 行の text で確認（partial の text は「爆進ダブル」の１行に退化し、本体は未構築だったため公式全文で補う）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 爆進ダブルは if（自分の進化クリーチャーがあれば両方、なければ modal で1つ）の型（dm25ex3-tf08 爆進イントゥ・ザ・ワイルドの登録形。条件は exists {zone: bz, owner: you, filter: {types: [creature], evolution: true}}、else の modal の modes に両効果を YAML アンカーで再掲）。
+- 「ブロックされない」は modify {select: {zone: bz, owner: you, filter: {types: [creature]}, count: 2, up_to: true}, mod: {grant: [unblockable]}, duration: end_of_turn}（grant でキーワードを与える形は dm20-030 の登録形。unblockable は keywords.yaml で deny be_blocked に展開される）。
+- 「このターンの終わりに、…選んでアンタップする」は op: delayed_trigger {when: {event: turn_end}, effect: [untap {select: {zone: bz, owner: you, filter: {types: [creature]}, count: 2, up_to: true}}]}（dm22bd1-017 の delayed_trigger の確立形。選択はターン終わりに行うため untap の select は遅延効果の中に置く）。
+- 選定時に dm32-016 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（canon は対象自身）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1514 レーザー・ネット型（光・コスト4・呪文）: 実カードと同形。
+
+テスト（tests/test_vocab_pilot594.py、4件）:
+
+- parse＋骨格照合（T1514）。
+- 実挙動: 進化なしでは modal になり、モード１では選んだ T001 だけが相手ブロッカー（T004）がいてもブロック決定が出ずにシールドを割り、選ばなかった T068 の攻撃ではブロック決定が出る（対照）。モード２では攻撃してタップした２体がターンの終わりの遅延誘発で選んでアンタップできる。自分の進化クリーチャー（T017）があれば modal にならず両方の効果が働く（T001 はブロックされず、攻撃した２体は終わりにアンタップ。T017 は W・ブレイカー持ちでシールドは計３枚割れる）。
+
+結果: **4 passed**。
+
+### 再変換ラウンド628: bakushin_double（第594弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dm32-016 爆進レーザー・ネット。提出形は tests/test_vocab_pilot594_cards.py の FORM（partial の骨格＋spell を構築。partial の text は「爆進ダブル」の１行に退化していたため公式全文で補った）。回答は ~/workspace/DMPJ-work/answers/round628.yaml に保存し、reopen〔bakushin_double〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 1件で重複なし）。alias 畳み込み0件（同名別刷りなし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,651 → 10,652**（`^-` 行数で実測）/ rejects **1,647 → 1,646**（除去された行は対象1行のみ）。**bakushin_double は解消**。センサス（rejects 1,646件）: pure 1,500件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第594弾 4 passed、cards 側は第594弾 cards 4 passed＋test_data_audit 8 passed ＝ 12 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット595 / ラウンド629 / プロト T1515。次の PR 閾値（converted 10,663件）まで残り11件。
+
+## 第595弾: attack_end_trigger（このクリーチャーの攻撃の終わりに、このクリーチャーを手札に戻してもよい。そうしたら、このクリーチャーを自分のアンタップしているタマシード１枚の上に置いてもよい、pure 1件）— attack_end 誘発＋may バウンス＋stack_evo 重ね置き（新規語彙なし）
+
+対象家族: attack_end_trigger（pure 1件）。
+
+- dmrp21-002 《神ナル機カイ「亜堕無」》: スター進化・ブロッカー。CIP の数字の条項は解けた形で partial に構築済み（ラウンド246の差し戻しで残った形）で、未構築は攻撃の終わりの自己退場＋タマシードへの重ね置きだけ。partial の text は公式全文と一致（補完なし）。
+
+精査の結論: 部品はすべて確立済みで、新規語彙なしに正確に表せる。
+
+- 「攻撃の終わりに」は trigger {when: {event: attack_end, subject: self}}（dmsd16-013 ボーン・スライムの登録形。あちらは「プレイヤーを攻撃した時」のため target: player が付くが、本カードは対象の限定が無いため付けない）。
+- 「手札に戻してもよい」は may [move {select: {ref: self}, to: hand, reason: return, as: bounced}]（戻すは reason: return）。
+- 「そうしたら」は op: if {cond: {exists: {ref: bounced}}} のゲート（第592弾と同じ exists {ref} 分岐）。
+- 「アンタップしているタマシード１枚の上に置いてもよい」は may [choose {select: {zone: bz, owner: you, filter: {types: [tamaseed], tapped: false}, count: 1}, as: base} → move {select: {ref: bounced}, to: bz, reason: put, stack_evo: true, evo_source: {ref: base}}]（第563・564弾の stack_evo 確立形）。動かす側は ref: self ではなくバウンスで束縛した bounced を使う: 手札への移動で ref の世代が進み、self のままでは後段の move が引けなくなる（初版で実証。第580弾の「破壊を跨ぐ ref は as で取り直す」と同じ世代の話で、ゾーン移動一般に及ぶ）。
+- 選定時に dmrp21-002 を converted / real / real_vocab / real_zone / real_akashic / proto の全体で照合し登録なしを確認（canon は対象自身、alias は dmrp21-9a）。
+
+プロト（proto.yaml 末尾にテキスト追記）:
+
+- T1515 亜堕無型（水・コスト4・スター進化）: 実カードと同形（CIP の数字の条項を含む）。
+
+テスト（tests/test_vocab_pilot595.py、5件）:
+
+- parse＋骨格照合（T1515）。
+- 実挙動: 攻撃の終わりに戻してアンタップしているタマシード（T721）の上に置くと、T1515 は T721 を下敷きにして場に戻る（下敷き候補が１枚だけの時は選択の決定自体が出ず自動で決まる）。対照: 戻すことを断れば場に残り重ね置きの諮問は出ない／戻すが重ね置きを断れば手札に残る／タマシードが無ければ戻したまま手札に残る。
+
+結果: **5 passed**。
+
+### 再変換ラウンド629: attack_end_trigger（第595弾）— 結果（新規登録1件・家族解消）
+
+新規登録1件: dmrp21-002 神ナル機カイ「亜堕無」。提出形は tests/test_vocab_pilot595_cards.py の FORM（partial の骨格〔CIP の数字の条項は構築済み〕に攻撃の終わりの誘発1件を追加。partial の text は公式全文と一致、補完なし）。回答は ~/workspace/DMPJ-work/answers/round629.yaml に保存し、reopen〔attack_end_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件で重複なし）。alias 畳み込み0件（dmrp21-9a は source.aliases に自動付与、独立 rejects 行なし）・stale クリーンアップ0件・差し戻し0件。照合: converted **10,652 → 10,653**（`^-` 行数で実測）/ rejects **1,646 → 1,645**（除去された行は対象1行のみ）。**attack_end_trigger は解消**。センサス（rejects 1,645件）: pure 1,499件 / multi 128件 / 空 gaps 18件。テスト: proto 側 第595弾 5 passed、cards 側は第595弾 cards 5 passed＋test_data_audit 8 passed ＝ 13 passed（別 invocation）、関連回帰（第594・595・563・564弾 proto）17 passed。エンジン/defs/schema の変更なし。次の番号: パイロット596 / ラウンド630 / プロト T1516。次の PR 閾値（converted 10,663件）まで残り10件。
+
+## 第596弾: trigger_when_entered_without_tapping_mana（相手のターン中、相手のクリーチャーがマナゾーンのカードをタップせずに出た時、そのクリーチャーを破壊する、pure 1件）
+
+対象: dm23bd6-005《アカシック・A / 「アサルト！やっちまいな！」》（ツインパクト。partial はクリーチャー面の素体だけで能力未構築、呪文面は欠落）。
+
+精査の結論（新規語彙なし。エンジン変更なし）:
+- 「マナゾーンのカードをタップせずに出た」は when の `unpaid: true` で判定できる（第345弾で新設、第353弾で相手ターン中＋ subject filter の形が確立。代表登録 dm26ex2-022 は「コストを支払わずに出た時」を同じ unpaid で判定）。unpaid はコストを支払わずに出た場合と、効果で出された（reason が summon でない）場合の両方に立つ（第257弾の設計）。原文は「マナゾーンのカードをタップせずに」だが、支払わずに出る経路はこの2通りで尽きるため同値。
+- 「相手のターン中」は誘発の `if: {is_turn: opp}`（第353弾 T1060 と同形）。
+- 破壊対象は移動したクリーチャー自身なので `destroy {select: {ref: event.subject}}`（dm26ex2-022 と同形）。subject には原文どおり `filter: {types: [creature]}` を付ける（第353弾の形）。
+- ツインパクト呪文面「S・トリガー／各相手のクリーチャーを、相手1人につきパワーの合計が9000以下になるよう、それぞれ2体まで選び、破壊する」は `destroy` の select に `count: 2, up_to: true, total_power_le: 9000`（dm25ex3-042 の total_cost_le 版と同型。「相手1人につき」は2人対戦では相手1人分に退化＝第627弾の先例）。partial に呪文面が無いため公式データ（by_product の faces）で補った。faces の公式値: クリーチャー面 火/コスト4/パワー3000/アーマード・ワイバーン＋ヒューマノイド、呪文面 火/コスト7/S・トリガー。
+
+プロト:
+- T1516 アカシック・A型: dm23bd6-005 と同形（ツインパクト）。
+
+テスト（tests/test_vocab_pilot596.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合（登録形との完全一致、source 除く）。
+- 実挙動（ラクリマ・クロウラー dm22rp1-002 が相手ターン終わりに無償で出る局面＝第353弾の検証系譜）: 無償で出たラクリマは破壊され相手の墓地に置かれる／対照（相手がコストを支払って召喚した T001 は破壊されない）／呪文面（パワー5000を先に選ぶと残り予算4000になり2体目の5000は候補に出ず3000だけが選べる。選んだ2体が破壊され残りの5000は場に残る）。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot596_cards.py。
+
+### 再変換ラウンド630（第596弾）: trigger_when_entered_without_tapping_mana 1件
+
+新規登録1件:
+- dm23bd6-005《アカシック・A / 「アサルト！やっちまいな！」》: 上記の形。提出形＝登録形（変換なし）。text は faces の公式文を「<面名>： <本文>／<面名>： <本文>」で連結した形で登録された。
+
+reopen は trigger_when_entered_without_tapping_mana で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,653→10,654 / rejects 1,645→1,644。
+センサス（rejects 1,644件）: pure 1,498件・837家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot596.py 4 passed / tests/test_vocab_pilot596_cards.py 3 passed（別 invocation）。
+次の番号: パイロット597 / ラウンド631 / プロト T1517。次の PR まで新規あと9件（converted 10,663 で作成）。
+
+## 第597弾: distinct_civ_count（自分のマナゾーンにある文明ひとつにつき〜、pure 1件）
+
+対象: dmx19-s45《邪帝類強欲目 カリグラーティ》（自然/コスト9/パワー14000/ジュラシック・コマンド・ドラゴン/T・ブレイカー。partial の text は「文明ひとつにつき」の断片に退化し、能力は未構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: 本カードは過去に「3条項の複合」として見送られたが、文明数そのものが数えられないという判断ではなかった。3条項とも確立済みの部品で表せる:
+- 「自分のマナゾーンにある文明ひとつにつき1枚、カードを引いてもよい」は `may [draw {count: {civ_count: {zone: mana, owner: you}}}]`。civ_count は文明の種類数を数える式（第79弾。多色は各文明を数える）。draw の count に式を渡す形は var/sum の先例がある。
+- 「文明ひとつにつき、このクリーチャーのパワーは+2000される」は `static {affects: self, mod: {power: {amount: 2000, count: {civ_count: {zone: mana, owner: you}}}}}`（dm23bd5-029《遊戯の超人》と同形）。
+- 「自分のマナゾーンにすべての文明があれば、このクリーチャーは「ワールド・ブレイカー」を得る」は文明ごとの `count {filter: {civs: [X]}} >= 1` を `all` で結ぶ if＋`mod: {grant: [world_breaker]}`（dmex06-043《一面 エニク＝アーク》と同形。civ_count >= 5 でなく文明別に数えるのは同先例に従う）。
+- 検証で判明: T・ブレイカーとワールド・ブレイカーを併せ持つと、攻撃のブレイク時に 509.2c の choose_breaker（使うブレイカー能力の選択）が発生する。テストドライバは breaks:99 を選ぶこと（自動で先頭＝3を選ぶと全ブレイクにならない）。
+
+プロト:
+- T1517 カリグラーティ型: dmx19-s45 と同形。
+
+テスト（tests/test_vocab_pilot597.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 文明4種のマナから召喚→CIP で4枚ドロー＋パワー22000／文明5種→パワー24000＋ワールド・ブレイカーで全ブレイク（choose_breaker で breaks:99 を選択）／対照（文明4種では T・ブレイカーの3枚のみブレイク）。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot597_cards.py。
+
+### 再変換ラウンド631（第597弾）: distinct_civ_count 1件
+
+新規登録1件:
+- dmx19-s45《邪帝類強欲目 カリグラーティ》: 上記の形。提出形＝登録形（変換なし）。text は partial の退化値（「文明ひとつにつき」のみ）を公式全文で補い、T・ブレイカーの keywords も補った。
+
+reopen は distinct_civ_count で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,654→10,655 / rejects 1,644→1,643。
+センサス（rejects 1,643件）: pure 1,497件・836家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot597.py 4 passed / tests/test_vocab_pilot597_cards.py 3 passed（別 invocation）。
+次の番号: パイロット598 / ラウンド632 / プロト T1518。次の PR まで新規あと8件（converted 10,663 で作成）。
+
+## 精査記録（第596・597弾の選定時に見送った家族）
+
+- name_exists_condition（dmr20-016《天才のビッグアンサー》、pure 1件）: 公式データ（by_product）自体に「自分の???かジ・アンサー」という欠落があり、「???」という名のカードはデータ内に存在しない。名前条件の一方の分岐がデータから検証不能なため、推測で実装しない。データ側の欠落が解消されるまで見送り。
+- trigger_when_played_free（dm25ex4-t01《全員集合！アクア・三兄弟 / 超次元ジェイシーエイ・ホール》、pure 1件）: クリーチャー面は when {unpaid: true}＋may バウンス＋if {is_turn: opp} で表せるが、呪文面（超次元ジェイシーエイ・ホール）が超次元ゾーンからサイキック・クリーチャーを出す内容を含み、範囲外（hyperdimensional 系）のため対象外。
+- turn_history_noncreature_played_count（dm25rp4-029）/ summon_condition_cast_history（dm25rp3-034）: 「クリーチャーではないカードを実行した数」を数える単一の history kind がない（cast は呪文のみ、enter は filter 不可）ため、現行語彙では正確に表せない。
+
+## 第598弾: name_summon（自分の山札またはマナゾーンから指定名のクリーチャーを合計2体まで選び、バトルゾーンに出す、pure 1件）
+
+対象: dmrp02-026《ブブンド・タンク》（自然/コスト8/パワー13000/グランセクト/T・ブレイカー。partial は素体のみで能力未構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「指定名＋複数ゾーン＋山札サーチ」の組み合わせで、部品はすべて確立済み:
+- 指定名のフィルタは `filter: {name: ドドンブブ}`（完全一致。FILTER_KEYS の確立キー）。
+- 複数ゾーンにまたがる選択は select の `zone: [deck, mana]` 配列（第547弾 multi_zone_selection で確立）。
+- 山札からの選択は `look: true`（dm22ex2-058 の choose {zone: deck, look: true} と同形）。選んだカードの移動は `move {select: {ref: picks, count: all}, to: bz, reason: put}`、締めは `op: shuffle`（同カードと同形）。
+- 「合計2体まで」は `count: 2, up_to: true`。「バトルゾーンに出す」は原文に召喚が無いため reason: put。
+- 検証で判明: 合計N体までの選択は、合計パワー/コスト制約つき選択（1枚ずつ反復諮問）と違い、単一の複数選択決定（min 0 / max N、両ゾーンの候補が同時提示）で来る。テストドライバは欲しい体数を一括で答えること。
+- 指定先の《ドドンブブ》は dmrp02-092 として登録済み（セイバー持ち）。
+
+プロト:
+- T1518 ブブンド・タンク型: dmrp02-026 と同形。
+
+テスト（tests/test_vocab_pilot598.py、proto 形と登録形は別 invocation。実カード dmrp02-092 を踏み台に使うため scenario.build を直接包む）:
+- parse＋骨格照合。
+- 実挙動: 山札1体＋マナ1体を両方選んで出せる／山札のみ1体／対象が無ければ何も出ずゲームが進む。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot598_cards.py。
+
+### 再変換ラウンド632（第598弾）: name_summon 1件
+
+新規登録1件:
+- dmrp02-026《ブブンド・タンク》: 上記の形。提出形＝登録形（変換なし）。
+
+reopen は name_summon で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,655→10,656 / rejects 1,643→1,642。
+センサス（rejects 1,642件）: pure 1,496件・835家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot598.py 4 passed / tests/test_vocab_pilot598_cards.py 3 passed（別 invocation）。
+次の番号: パイロット599 / ラウンド633 / プロト T1519。次の PR まで新規あと7件（converted 10,663 で作成）。
+
+## 第599弾: opponent_choice_discard（相手の手札を見て1枚選び、相手がそのカードを捨てるかどうかを選び、捨てない場合は残りの手札をすべて捨てさせる、pure 1件）
+
+対象: dm33-015《ファイナル・アンサー》（闇/コスト3呪文。partial は「相手の手札を見て、その中から1枚選ぶ。相手は」を文頭に残した断片で能力未構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「相手の手札の公開選択＋相手の may＋else 分岐」の組み合わせで、部品はすべて確立済み:
+- 相手の手札を見て選ぶのは `choose {select: {zone: hand, owner: opp, look: true, count: 1}, as: chosen}`（dm24-053 のハンデスと同形）。
+- 「相手はそのカードを捨ててもよい。もしそのカードを捨てない場合」は第96弾の `may {player: opp, body, else}`（op_may の player 引数で相手に諮問し、no の時は else を実行する）。
+- 「残りの手札をすべて捨てさせる」は discard（move reason: discard のマクロ）に `select: {zone: hand, owner: opp, count: all, exclude: {ref: chosen}}`（exclude は zone 経路の候補に効く。第482弾の selector exclude、除外部は {ref: 変数} でよい）。
+- 検証で判明: クリーチャーが場にいないと唱えた後の攻撃フェイズ決定自体が出ず、相手のターン開始ドローが先に混ざる。手札枚数の照合は、場に踏み台クリーチャーを置いて自分の攻撃決定で止めて行うこと。
+
+プロト:
+- T1519 ファイナル・アンサー型: dm33-015 と同形。
+
+テスト（tests/test_vocab_pilot599.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 相手が選ばれたカードを捨てる→その1枚だけが墓地に落ち残りは手札に残る／相手が捨てない→残りの手札がすべて墓地に落ち選ばれたカードは手札に残る。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot599_cards.py。
+
+### 再変換ラウンド633（第599弾）: opponent_choice_discard 1件
+
+新規登録1件:
+- dm33-015《ファイナル・アンサー》: 上記の形。提出形＝登録形（変換なし）。
+
+reopen は opponent_choice_discard で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,656→10,657 / rejects 1,642→1,641。
+センサス（rejects 1,641件）: pure 1,495件・834家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot599.py 3 passed / tests/test_vocab_pilot599_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット600 / ラウンド634 / プロト T1520。次の PR まで新規あと6件（converted 10,663 で作成）。
+
+## 第600弾: next_summon_cost_reduction（「このターン中、次に自分のクリーチャーを召喚する時、その召喚コストを１少なくしてもよい」を含むツインパクト、pure 1件）
+
+対象: dmrp09-011《奇石 スタジェム/マッハ・ナックル》（ツインパクト。partial の faces は x/y のスタブで両面とも未構築のため、公式 faces データから両面を構築）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap は呪文面の1条項だけが対象で、部品はすべて確立済み:
+- 呪文面《マッハ・ナックル》（自然/コスト1）: 次回召喚コスト軽減は dmex14-060 の確立形 `may [modify {select: {zone: hand, owner: you, filter: {types: [creature]}}, mod: {cost_may: {amount: 1, min: 0, once: true}}, duration: end_of_turn, dynamic: true}]`（第91弾）。マッハファイター付与は `delayed_trigger {when: {event: move, reason: summon, subject: {owner: you}, to: bz}, effect: [modify {select: {ref: subject}, mod: {allow: [{action: attack_creature, other: {tapped: false}}]}, duration: end_of_turn}]}`（同カード・第50弾と同形）。
+- クリーチャー面《奇石 スタジェム》（光/コスト7/パワー6500/メタリカ/W・ブレイカー）: シンパシーは dm21-020 の確立形 `static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {types: [creature]}}}, cost_min: 0}}`（下限は原文どおり0。dm21-020 は下限1の別原文）。
+- 攻撃時能力「自分の他のクリーチャーを2体タップしてもよい。そうしたら、このターン、このクリーチャーはすべてのバトルに勝つ」: 候補が2体未満では発動自体ができないため、`if {cond: {cmp: [{count: <候補 selector>}, ">=", 2]}}` で全体をガードしてから `may [choose {select: <候補>, count: 2, as: t} → tap {select: {ref: t, count: all}} → if {exists: {ref: t}} then [modify {select: {ref: self}, mod: {win_all_battles: true}, duration: end_of_turn}]]`。候補 selector は `{zone: bz, owner: you, filter: {types: [creature], tapped: false}, other: true}`（other は select 階層に置く）。win_all_battles は dmr09-050 の mod。choose の count: 2 は候補不足時に min(2, 候補数) へ丸まる（selectors.select）ため、ガードなしでは1体タップでも付与が起きてしまう。
+- ツインパクトの登録構造は dmex15-b031 の形（top に id/name/faces/mana/text/source、face ごとに name/types/civs/cost/power/races/keywords/abilities|spell。face に text は付けない）。
+
+プロト:
+- T1520 スタジェム型/マッハ・ナックル型: dmrp09-011 と同形。
+
+テスト（tests/test_vocab_pilot600.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: シンパシー（クリーチャー2体でコスト7→5、マナ5枚で召喚できる／クリーチャー0体では選択肢自体が出ない）、攻撃誘発（2体タップでパワー13000に勝つ／断れば負ける／他のクリーチャー1体だけでは may 自体が出ず負ける）、呪文面（軽減を受ければ残りマナ1枚でコスト2を召喚でき、出たターンにアンタップのクリーチャーを攻撃できる／断れば召喚できない）。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot600_cards.py。
+
+### 再変換ラウンド634（第600弾）: next_summon_cost_reduction 1件
+
+新規登録1件:
+- dmrp09-011《奇石 スタジェム/マッハ・ナックル》: 上記の形。提出形＝登録形（変換なし。partial の x/y スタブ faces の混入なしを登録形で全項目確認済み）。
+
+reopen は next_summon_cost_reduction で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・alias畳み込み0件・stale 0件。
+converted 10,657→10,658 / rejects 1,641→1,640。
+センサス（rejects 1,640件）: pure 1,494件・833家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot600.py 8 passed / tests/test_vocab_pilot600_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット601 / ラウンド635 / プロト T1521。次の PR まで新規あと5件（converted 10,663 で作成）。
+
+なお cost_reduction_with_opponent_shield（dmbd15-005《聖霊龍騎サンブレード・NEX》）は本バッチで精査したが見送り: 軽減の対価「相手はシールドを1つ加えてもよい」は、opt_reduce.then が固定列挙（destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy、いずれもターン終了時の自己対象の帰結）で相手の任意行動を表せず、`do` の燃料機構も召喚したプレイヤー本人のみが担うため、既存語彙では表せない。opt_reduce のエンジン拡張が要る家族として記録する。
+
+## 第601弾: civ_all_present（バトルゾーンに5文明すべてのカードが揃っていることを条件にする、pure 1件）
+
+対象: dmex08-252《五連の精霊オファニス》（光/コスト5/パワー5000/エンジェル・コマンド。partial は text が「５文明すべてのカードが揃っていれば」の断片で能力未構築のため、公式全文で補った。aliases: dm16-s01 / dmx19-s12）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「文明の種類数を数える条件」で、部品はすべて確立済み:
+- 条件は civ_count 式（第79弾・第597弾）で `{cmp: [{civ_count: {zone: bz, owner: any}}, "==", 5]}`。バトルゾーンは共有ゾーンで原文もどちらのカードか限定しないため owner: any で両者を横断する。
+- G・ゼロは top-level の `free_if`（dm23ex1-075 の確立形。free_if は cond を取り cmp も書ける）。
+- 破壊置換は `kind: replace`＋`when {event: move, from: bz, to: graveyard, reason: destroy, subject: {owner: you, filter: {types: [creature]}}}`＋ability の `if`（置換の諮問でも if が評価される。シャコガイルの先例が events.py に明記）＋`instead: [move {select: {ref: event.subject}, to: hand, reason: return}]`（破壊→手札の置換は reason: return が確立形）。原文に「よい」が無いため optional は付けない（必須置換）。
+- 検証で判明: 出せるカードが手札に無いと main 決定自体が省略される（対照テストでは出せる踏み台とマナを用意して main を出す）。T1507 は「ミルしたカードよりコストが小さい対象を破壊」で素の破壊呪文ではないため、破壊の検証はバトル（攻撃でタップ→相手の大型で攻撃）で行った。犠牲役はターン開始ドロー（フィラー）と混ざらない defn にすること。
+
+プロト:
+- T1521 オファニス型: dmex08-252 と同形。
+
+テスト（tests/test_vocab_pilot601.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 5文明（相手の場も数える）でマナなし無料召喚できる／4文明では無料の選択肢が出ない／5文明で破壊が手札への置換になる／4文明では通常どおり墓地に置かれる。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot601_cards.py。
+
+### 再変換ラウンド635（第601弾）: civ_all_present 1件
+
+新規登録1件:
+- dmex08-252《五連の精霊オファニス》: 上記の形。提出形＝登録形（変換なし）。
+
+alias畳み込み2件: dm16-s01 / dmx19-s12（partial の source.aliases が登録形に引き継がれた。同名別刷りで個別の rejects 行は無い）。
+reopen は civ_all_present で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,658→10,659 / rejects 1,640→1,639。
+センサス（rejects 1,639件）: pure 1,493件・832家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot601.py 5 passed / tests/test_vocab_pilot601_cards.py＋test_data_audit.py 12 passed（別 invocation。cards 側の破壊置換テストは初回1件失敗→原因は実挙動でなくテスト側の前提で、単一候補・必須の置換は諮問が出ず自動適用されるため、諮問フラグでなくゾーン状態で照合するよう修正して 4 passed）。
+次の番号: パイロット602 / ラウンド636 / プロト T1522。次の PR まで新規あと4件（converted 10,663 で作成）。
+
+## 第602弾: genius_sympathy（天才シンパシー＋召喚時CIPの全バウンス＆6体以上で勝利、pure 1件）
+
+対象: dm26ex2-mc003《伝説の正体 ギュウジン丸》（水/コスト71/パワー71000/ジ・アンサー、ワールド・ブレイカー。aliases: dmex15-a008 / dmr20-l02 / dmrp10-g01）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「文明フィルタつきシンパシー（1体につき10軽減）」と「召喚時CIPの相手全バウンス＋戻した枚数での勝利条件」で、部品はすべて確立済み:
+- 天才シンパシーは通常のシンパシーと同じ static（zone: hand）の cost 形（dm21-020・dmex09-003 の確立形）で、count の filter に `{types: [creature], civs: [water]}`、amount: -10、cost_min: 0（原文「０以下にならない」）。
+- 「召喚によって出た時」は `when {event: move, to: bz, reason: summon, subject: self}`（第584弾の確立形。原文に「召喚によって」とあるため reason: summon を付ける）。
+- 「相手は自身のクリーチャーをすべて山札に加えてシャッフルする」は `move {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: all}, to: deck, reason: return, as: returned}`＋`shuffle {player: opp}`。すべて戻すため選択の余地はなく、戻した枚数は move の as 束縛を `{var: returned}` で数える（第570弾の var 照合と同じ作法）。
+- 「６体以上加えたら、自分はゲームに勝つ」は `op if {cond: {cmp: [{var: returned}, ">=", 6]}, then: [op win]}`（op if の条件キーは cond、win は第569弾の確立形）。
+- 検証で判明: 水文明のコストは水マナが1枚要るため、シンパシーの提示確認ではマナに水を混ぜること（pay_cost が軽減されていても文明マナが無いと play が提示されない）。相手の山札枚数の照合は相手ターン開始ドローの前に止めるため、CIP 解決後の自分の attack 決定で停止すること。
+
+プロト:
+- T1522 ギュウジン丸型: dm26ex2-mc003 と同形（コストだけ 71→25 に縮小し、水クリーチャー2体で5・3体で0になる形で検証）。
+
+テスト（tests/test_vocab_pilot602.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 水クリーチャー2体で 25-20=5 になりマナ5枚（水1枚含む）で召喚できる／水でないクリーチャーでは軽減されない／召喚時CIPで相手の6体を山札に戻すと勝利する／5体では勝たず相手の場が空になり山札が5枚増える。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot602_cards.py。
+
+### 再変換ラウンド636（第602弾）: genius_sympathy 1件
+
+新規登録1件:
+- dm26ex2-mc003《伝説の正体 ギュウジン丸》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（aliases 3件 dmex15-a008 / dmr20-l02 / dmrp10-g01 は partial の source.aliases が登録形に引き継がれた。同名別刷りで個別の rejects 行は無い）。
+reopen は genius_sympathy で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,659→10,660 / rejects 1,639→1,638。
+センサス（rejects 1,638件）: pure 1,492件・831家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot602.py 5 passed / tests/test_vocab_pilot602_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット603 / ラウンド637 / プロト T1523。次の PR まで新規あと3件（converted 10,663 で作成）。
+
+## 第603弾: same_cost_condition（見た3枚がすべて同じコストかどうかで分岐する、pure 1件）
+
+対象: dmr04-007《ミセス・アクア》（水/コスト3/パワー3000/リキッド・ピープル/ハンター。同名別刷りなし）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「束縛した3枚のコスト種類数が1かどうか」の条件で、部品はすべて確立済み:
+- 「すべて同じコスト」は distinct_cost_count 式（第145弾）で `{cmp: [{distinct_cost_count: {ref: pile}}, "==", 1]}`。束縛した束への ref 指定は第587〜589弾の cost_of 式と同じ作法。
+- 「自分の山札の上から３枚を見る」は `choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile}`。
+- 「すべてのプレイヤーに見せてから自分の手札に加えてもよい」は may の body で `choose {select: {ref: pile, count: all}, as: shown, reveal: true}`（reveal は choose op の引数で、束縛したカードを全プレイヤーに公開する。select のキーではない）→ `move {select: {ref: shown, count: all}, to: hand, reason: return}`。
+- 「同じコストでなければ、好きな順序で山札の上に戻す」は `move {select: {ref: pile, count: all}, to: deck, position: top, order: choose, reason: return}`（order: choose は異なる defn が2種以上の時だけ順序の諮問 order_cards が出る）。
+- may を拒否した場合は pile が移動せず山札の上に残る（look の束は移動しなければ元の位置に戻るエンジンの作法で検証済み）。
+- 検証で判明: scenario の deck 指定は実際の山札に逆順に積まれる（指定リストの末尾が一番上）。攻撃誘発の may の諮問は kind: yes_no で来る。
+
+プロト:
+- T1523 ミセス・アクア型: dmr04-007 と同形。
+
+テスト（tests/test_vocab_pilot603.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 上3枚がすべて同じコストなら見せて手札に加える諮問が出て yes で3枚が手札に加わる／may 拒否では手札に加わらず3枚は山札の上に残る／コストがすべて異なれば順序の諮問が出て3枚は山札の上に戻る。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot603_cards.py。
+
+### 再変換ラウンド637（第603弾）: same_cost_condition 1件
+
+新規登録1件:
+- dmr04-007《ミセス・アクア》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は same_cost_condition で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,660→10,661 / rejects 1,638→1,637。
+センサス（rejects 1,637件）: pure 1,491件・830家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot603.py 4 passed / tests/test_vocab_pilot603_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット604 / ラウンド638 / プロト T1524。次の PR まで新規あと2件（converted 10,663 で作成）。
+
+## 第604弾: distinct_cost_condition（見た3枚のコストがすべて異なる場合に無料実行＋残りをマナへ、pure 1件）
+
+対象: dm26sd1-u001《五輪の求道者 清永》（光/水/自然/コスト6/パワー8500、ブロッカー/W・ブレイカー。aliases: dm24ex3-rp4s11 / dm24ex3-rp4sec12 / dm24rp4-s11 / dm24rp4-sec12 / dm26sd1-u001star）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は攻撃時能力の後段で、部品はすべて確立済み。partial に構築済みの2能力（マッハファイターの attack_creature modify／ジャストダイバーの deny modify）はそのまま引き継いだ:
+- 「自分の山札の上から３枚を表向きにする」は `choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile, reveal: true}`（reveal は choose op の引数）。
+- 「それらがすべて異なるコストなら」は distinct_cost_count 式（第145弾・第603弾）で `{cmp: [{distinct_cost_count: {ref: pile}}, "==", 3]}`。
+- 「その中からコスト９以下のエレメントを好きな数、コストを支払わずに実行してもよい」は `choose {select: {ref: pile, filter: {cost_le: 9}, count: any}, as: picks}` → `play_free {select: {ref: picks, count: all}}`（play_free の複数実行は第576弾の確立形。エレメントはタイプを限定しない）。
+- 「残りをすべてマナゾーンに置く」は `move {select: {ref: pile, count: all, exclude: {ref: picks}}, to: mana, reason: put}`（exclude は第633弾の確立形。実行されなかった分だけが残る。実行しなかったコスト10以上のカードも残りとしてマナに置かれることを検証済み）。
+- 条件不成立なら pile は移動せず山札の上に残る（マナにも置かれない）。
+- 検証で判明: 無料実行の選択諮問（choose_cards）の options の key はすべて "deck" で defn が区別できないため、候補の特定は options の cid から defn を引くこと。
+
+プロト:
+- T1524 清永型: dm26sd1-u001 と同形（partial の2能力を含む）。
+
+テスト（tests/test_vocab_pilot604.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: コストがすべて異なれば好きな数を無料実行でき残りはマナに置かれる／1枚も実行しなければ3枚すべてがマナに置かれる／コストに重なりがあれば何も起きず3枚は山札の上に残る／コスト10以上（T1522）は無料実行の候補に入らず残りとしてマナに置かれる。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot604_cards.py。
+
+### 再変換ラウンド638（第604弾）: distinct_cost_condition 1件
+
+新規登録1件:
+- dm26sd1-u001《五輪の求道者 清永》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み。text は partial の改行付き正式テキストに正規化）。
+
+alias畳み込み0件（aliases 5件は partial の source.aliases が登録形に引き継がれた。同名別刷りで個別の rejects 行は無い）。
+reopen は distinct_cost_condition で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,661→10,662 / rejects 1,637→1,636。
+センサス（rejects 1,636件）: pure 1,490件・829家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot604.py 5 passed / tests/test_vocab_pilot604_cards.py＋test_data_audit.py 12 passed（別 invocation。初回は aliases 断言のみ失敗し実態に合わせて修正後に全通過）。
+次の番号: パイロット605 / ラウンド639 / プロト T1525。次の PR まで新規あと1件（converted 10,663 で作成）。
+
+## 第605弾: triple_sympathy（文明＋種族フィルタのシンパシーと、出たドラゴンと相手クリーチャーをバトルさせる誘発、pure 1件）
+
+対象: dmr15-s04《熱血龍 三代目DソウルB》（火/コスト12/パワー13000/ガイアール・コマンド・ドラゴン、T・ブレイカー。同名別刷りなし）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「1体につき3軽減・下限1・火のドラゴン数」というシンパシーの変種と、出たドラゴンのバトル誘発で、部品はすべて確立済み:
+- トリプル・シンパシーは通常のシンパシーと同じ static（zone: hand）の cost 形で、count の filter に `{types: [creature], civs: [fire], race_has: ドラゴン}`、amount: -3、cost_min: 1（原文「１より少なくならない」）。race_has は部分一致（第591弾の申し送り）。
+- 「このクリーチャーまたは自分の他のドラゴンをバトルゾーンに出した時」は `when {event: move, to: bz, subject: {owner: you, filter: {race_has: ドラゴン}}}`（subject フィルタつき誘発は登録形に多数の先例あり。自分自身が出た時も subject に一致して誘発する）。
+- 「相手のクリーチャーを１体選んでもよい。選んだクリーチャーとそのドラゴンをバトルさせる」は `may [choose {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, as: foe} → force_battle {a: {ref: event.subject}, b: {ref: foe}}]`。
+- 検証で判明: シナリオのターン1には main が無く main はターン2から来る。コスト支払いには対象文明のマナが1枚要る（第602弾と同じ。第605弾では T001（自然）だけのマナでは火マナ不足で提示されなかった）。
+
+プロト:
+- T1525 三代目DソウルB型: dmr15-s04 と同形。
+
+テスト（tests/test_vocab_pilot605.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 火のドラゴン2体で 12-6=6 になり召喚でき、自分が出た時にも誘発して選んだ相手クリーチャーとバトルして破壊する／自然のドラゴンでは軽減されずマナ6枚では召喚が提示されない／場にいる状態で他のドラゴンを出すと誘発し、ドラゴンでないカードを出しても誘発しない。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot605_cards.py。
+
+### 再変換ラウンド639（第605弾）: triple_sympathy 1件
+
+新規登録1件:
+- dmr15-s04《熱血龍 三代目DソウルB》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は triple_sympathy で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,662→10,663 / rejects 1,636→1,635。**converted 10,663 で次の PR 作成閾値（watermark 10,613＋50）に到達**。
+センサス（rejects 1,635件）: pure 1,489件・828家族（在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot605.py 4 passed / tests/test_vocab_pilot605_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット606 / ラウンド640 / プロト T1526。
+
+## 第606弾: cost_eq_card（相手が唱えた呪文と同じコストの非進化クリーチャーを手札から出す、pure 1件）
+
+対象: dmr05-039《式神ヒズラシィ》（自然/コスト4/パワー4000/ワンダー・トリック/アンノイズ。同名別刷りなし）。
+
+精査の結論（新規語彙なし。エンジン変更なし）: gap の実体は「唱えた呪文のコスト参照」で、第585・586弾で確立した同値フィルタ対がそのまま使えるドリフト:
+- 「相手が呪文を唱えた時」は cast 誘発の `when {event: cast, subject: {owner: opp, filter: {types: [spell]}}}`。
+- 「その呪文と同じコストを持つ」はフィルタの `cost_le / cost_ge` に `{cost_of: event.subject}` を対に書く形。cast 誘発では choose {ref: event.subject} の束縛が効かないため式の中で event.subject を直接参照する（第586弾の申し送りどおり）。
+- 「進化ではないクリーチャー」は filter の `{types: [creature], evolution: false}`（登録先例多数）。
+- 「自分の手札からバトルゾーンに出してもよい」は `may [move {select: {zone: hand, owner: you, filter: …, count: 1}, to: bz, reason: put}]`。原文に召喚が無いため play_free でなく move reason: put（第591・599弾の lint 基準）。
+- 検証で判明: 候補が1枚だけの時は選択の決定自体が提示されず自動で決まる（既知の仕様どおり）。候補が無い場合でも may の諮問自体は提示され、yes と答えても何も起きない（move の対象が空で不発）。
+
+プロト:
+- T1526 ヒズラシィ型: dmr05-039 と同形。
+
+テスト（tests/test_vocab_pilot606.py、proto 形と登録形は別 invocation）:
+- parse＋骨格照合。
+- 実挙動: 相手がコスト3の呪文を唱えると同じコスト3の非進化クリーチャーが出る（同コストの進化クリーチャーとコスト2は候補にならない）／コスト2の呪文ではコスト2が出る／手札が進化だけの時は出ない／may を断れば出ない／自分が唱えても誘発しない。
+- 実カード parse＋登録形照合＋実挙動再確認は tests/test_vocab_pilot606_cards.py。
+
+### 再変換ラウンド640（第606弾）: cost_eq_card 1件
+
+新規登録1件:
+- dmr05-039《式神ヒズラシィ》: 上記の形。提出形＝登録形（source 以外の全フィールドで照合済み）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は cost_eq_card で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,663→10,664 / rejects 1,635→1,634。
+センサス（rejects 1,634件）: pure 1,488件・827家族（最大は範囲外の gr_summon 147件。在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot606.py 6 passed / tests/test_vocab_pilot606_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット607 / ラウンド641 / プロト T1527。
+
+## 第607弾 same_race_condition（pure 1件）
+
+対象: dm25-018《龍神 タウロス》1件（水/火・コスト6・パワー5000、種族 ゴッド/リキッド・ピープル/ティラノ・ドレイク）。「このクリーチャーと同じ種族を持つ自分の他のクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、そのターン、そのクリーチャーはシールドをさらに1枚ブレイクする」。同名別刷り・再録なし（変換済み4ファイル・proto とも照合済み）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「相手プレイヤーを攻撃してブロックされなかった時」= 第229弾の attack_unblocked イディオム: `when {event: attack_unblocked, subject: {...}, target: player}`（バイオ・K 群の登録形）。
+- 「このクリーチャーと同じ種族を持つ」= subject の filter に `races: {races_of: self}`。式フィルタは _subject_match が照合時に eval_expr で評価する（FILTER_EXPR_KEYS に races が含まれる）。第170弾 dm16-026 が affects / trigger の両方で `races: {races_of: crossed}` を使用した先例あり。本弾は参照が self の形。
+- 「自分の他の」= subject の `other: true`（_subject_match が env の self と同一 cid を除外）。
+- 「シールドをさらに1枚ブレイクする」= `modify {select: {ref: event.subject}, mod: {breaks_add: 1}, duration: end_of_turn}`。第229弾 dm23-028 が同じ attack_unblocked の時点で double_breaker を付与する形（同時点・同 select）で、breaks_add は数値加算なので既にブレイカーを持つ攻撃クリーチャーにも正しく +1 される。
+
+### プロト（T1527 タウロス型）
+
+partial 既存分（G・リンク right_g_link、「リンクしている時パワーアタッカー+4000」の静的 = link_count >= 2 の power_when attacking）はそのまま引き継ぎ、誘発を1件追加。多色の「マナゾーンに置く時タップして置く」はルール処理（第599弾）で text のみ。partial の text は「G・リンク」の断片だったため公式全文（4行）に差し替えた。
+
+検証（tests/test_vocab_pilot607.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- ゴッドの T531（種族共有・バニラ）が攻撃 → シールド 5→3（1+1ブレイク）。
+- T1527 単体での自身の攻撃 → 5→4（other: true で自己除外）。なお T1527 を2体並べると互いに「他のクリーチャー」となり誘発するのが正しい挙動（テスト初期版で2体配置にして失敗し切り分けた）。
+- 種族を共有しない T001 の攻撃 → 5→4（ボーナスなし）。
+
+提出時の能力順序は partial 既存の静的が先頭（静的→誘発の順で提出）。
+
+### 再変換ラウンド641（第607弾）: same_race_condition 1件
+
+新規登録1件:
+- dm25-018《闘神タウロス》: 上記の形。能力は提出形＝登録形で照合済み。
+
+名前の訂正: rejects / partial 側の名前は「龍神 タウロス」だったが、公式データ（by_product）が「闘神タウロス」で、submit の表示もそちらだったため、登録名を公式の「闘神タウロス」に訂正した（converted.yaml の当該行のみを直接修正し、cards テストの FORM で固定）。partial 側のカード名は公式と食い違うことがある、という一般教訓。
+なお登録 text は提出 text と同一（段落区切りは単一の改行。YAML の見た目上の空行は引用スカラーの折り畳み表示で、解析値は \n 区切り）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は same_race_condition で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,664→10,665 / rejects 1,634→1,633。
+センサス（rejects 1,633件）: pure 1,487件・826家族（最大は範囲外の gr_summon 147件。在範囲は最大4件）/ multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot607.py 4 passed / tests/test_vocab_pilot607_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット608 / ラウンド642 / プロト T1528。
+
+### 精査記録（ラウンド641後）: double_power（dmex19-m5）は見送り
+
+対象: dmex19-m5《剛力羅王 ゴリオ・ブゴリ》pure 1件。第1文（マッハファイター）と第2文（自身のアバレチェーン: このターン最初の攻撃なら攻撃クリーチャーのパワーを2倍にし「パワード・ブレイカー」を与える）自体は double_power mod / breaks_per_power 等の既存部品で組める見込みだが、第3文「自分のクリーチャーの『アバレチェーン』のテキストにある『それがこのターン最初の攻撃なら』を、『それがこのターン最初または２度目の攻撃なら』に変える」が他カードの能力条件そのものを書き換える継続的効果で、現行エンジンに受け口がない。アバレチェーンは登録先例（dm26rp3-048 等）でもカードごとに条件を構造として埋め込む形で、コントローラー全体で条件パラメータを差し替える機構（グローバルな条件改変）は存在しない。新規エンジン機構の設計が前提になるため、変換ラウンドの範囲では見送る（エンジン課題として分離が妥当）。
+
+## 第608弾 cast_event_trigger（pure 1件）
+
+対象: dmr23-006《賢犬の精霊龍 ロイヤルワン》1件（光/水・コスト5・パワー5000、種族 エンジェル・ドラゴン/革命軍）。「光または水の呪文を自分の手札から唱えた時、その呪文よりコストが小さいクリーチャーを1体、自分の手札からバトルゾーンに出してもよい」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「自分の手札から唱えた時」= `when {event: cast, from: hand}`（第226弾。dmex18-s06 の登録形。cast イベントの from は唱えた元のゾーンで照合される）。
+- subject `{owner: you, filter: {types: [spell], civs: [light, water]}}`。cast 誘発の subject フィルタに civs を書く形は dm22-036（光のみ）の先例があり、本弾は複数文明（光または水）。
+- 「その呪文よりコストが小さい」= move の選択フィルタに `cost_le: {sum: [{cost_of: event.subject}, -1]}`。第606弾が cast 誘発の選択フィルタで `{cost_of: event.subject}` を使う形（同値対）を実証済みで、本弾はそれを厳密な小なりに変えたもの。sum に -1 を含む式は第126弾 dmrp22-023 の `power_le: {sum: [{power_of: {ref: self}}, -1]}` の先例どおり。
+- 「出してもよい」= `may [move {select: {zone: hand, owner: you, count: 1}, to: bz, reason: put}]`（原文に召喚が無いため play_free でなく move reason: put。第606弾）。
+- 経緯: cast_event_trigger は第359・432弾で「唱えた呪文のコスト参照が要り最小でない／selector フィルタへの cost 比較が未検証の複合」として見送られたが、第606弾（ラウンド640）がその複合を実証したため前提が解消し、本弾で完遂した。
+
+### プロト（T1528 ロイヤルワン型）
+
+実カードと同形。partial の text は「呪文を唱えた時」の断片だったため公式全文に差し替えた。多色の「マナゾーンに置く時タップして置く」はルール処理（第599弾）で text のみ。
+
+検証（tests/test_vocab_pilot608.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- 光のコスト3呪文 T1513 を唱える → コスト2の T001 を出す（コスト3の T068 は「より小さい」でないため候補外。候補1枚のため選択決定は出ず自動決定）。
+- 水のコスト2呪文 T003 を唱える → コスト1の T1497 を出す（コスト2の T001 は候補外。ドローで増えた T001 も同コストで候補外）。
+- 対照: 火の呪文 T523 では誘発しない（civs フィルタ）。相手が水の呪文を唱えても誘発しない（owner: you）。may を断れば何も出ない。
+
+### 再変換ラウンド642（第608弾）: cast_event_trigger 1件
+
+新規登録1件:
+- dmr23-006《賢犬の精霊龍 ロイヤルワン》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は cast_event_trigger で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,665→10,666 / rejects 1,633→1,632。
+テスト: tests/test_vocab_pilot608.py 6 passed / tests/test_vocab_pilot608_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット609 / ラウンド643 / プロト T1529。
+
+## 第609弾 shield_force（pure 1件）
+
+対象: dmex16-080《密林の総督ハックル・キリンソーヤ》1件（自然・進化クリーチャー・コスト3・パワー5000、種族 ドリームメイト）。「マナ進化：自然のクリーチャー1体」「シールド・フォースで得る能力: 自分のクリーチャーは、それよりパワーの小さいクリーチャーにブロックされない」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。rejects 行は partial を持たない旧形式（{id, gaps, text} のみ）のため、面の値は by_product の公式値で構築した。公式 text の「次の l 能力」「l 自分の…」の「l」は箇条書き記号の混入で、登録先例（dm28-026 等）どおり落とした。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- マナ進化 = `evolve_from {civs: [nature], types: [creature]}` ＋ `evolve_zone: mana`（第95弾）。
+- シールド・フォース = 出す時の `trigger {when: {event: move, subject: self, to: bz}, effect: [sforce_link]}` と、得る能力への `sforce: true` 印（第166弾）。得る能力が常在型でもゲートされることは第166弾の設計（core.abilities のゲート）どおりで、本弾は常在型の全体付与に初めて適用した。
+- 得る能力 = dmrp22-023 の登録形そのまま: `static {sforce: true, affects: {zone: bz, owner: you, filter: {types: [creature]}}, mod: {deny: [{action: be_blocked, other: {power_le: {sum: [{power_of: {ref: self}}, -1]}}}]}}`。ref: self は affects の対象（攻撃クリーチャー）ごとに評価される。
+
+### プロト（T1529 キリンソーヤ型）
+
+実カードと同形。
+
+検証（tests/test_vocab_pilot609.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 紐付けあり: パワー5000の攻撃に対し、パワー4000のブロッカーはブロック決定自体が提示されず、攻撃が通ってシールドが割れる（「ブロックされない」の観測はブロック決定の不在＋シールド減少で取る）。
+- 対照: 紐付けなしではブロック決定が提示される。紐付けがあってもパワー6000のブロッカー（攻撃役以上）はブロックできる。
+- 紐付いたシールドがシールドゾーンを離れると、小さいブロッカーでもブロックできるようになる。
+- 実測の申し送り: マナ進化の召喚フローは choose_evo_source（進化元）→ choose_cards（紐付け、min 0）。コスト支払いのマナは進化元とは別に要る（コスト3なら進化元＋3枚。進化元込み3枚では play が打ち切られ main に戻る）。
+
+### 再変換ラウンド643（第609弾）: shield_force 1件
+
+新規登録1件:
+- dmex16-080《密林の総督ハックル・キリンソーヤ》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は reason を持たない旧形式行には効かない（reopen の対象は reason: vocab の行のみ。全 rejects 中 108件が reason 無し）。本件は submit が登録時に rejects 行を自動で外した（agent_convert.py の登録時 pop）。差し戻し0件・stale 0件。
+converted 10,666→10,667 / rejects 1,632→1,631。
+センサス（rejects 1,631件）: pure 1,485件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot609.py 5 passed / tests/test_vocab_pilot609_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット610 / ラウンド644 / プロト T1530。
+
+## 第610弾 eternal_omega（pure 1件）
+
+対象: dmx15-s01《聖忌祭 レイヴ・ディアボロス》1件（ゼロ・進化クリーチャー・コスト10・パワー23000、種族 オラクリオン/ワールド・コマンド）。「進化：自分のオラクリオン1体」「攻撃する時、相手の各文明のクリーチャーを1体ずつ破壊する」「Q・ブレイカー」「エターナル・Ω」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。
+
+### 新規語彙なし（gap ラベルは stale）
+
+- エターナル・Ωは既存キーワード `eternal_omega`（keywords.yaml。バトルゾーンを離れる時、かわりに手札に戻す強制置換。登録先例あり）。partial の「表す語彙が無い」は誤りで、keywords に2件（quad_breaker / eternal_omega）を書くだけで足りた。登録形の keywords 順序は submit の正規化で [eternal_omega, quad_breaker]。
+- 進化は partial 既存の `evolve_from {races: [オラクリオン]}` を引き継ぎ。
+- 「各文明1体ずつ破壊」は dmex01-042 の登録形: attack 誘発に civs フィルタ（light / water / darkness / fire / nature）の destroy を5つ並べる。
+
+### プロト（T1530 ディアボロス型）
+
+実カードと同形。
+
+検証（tests/test_vocab_pilot610.py、3 passed）:
+- parse＋スケルトン照合（提出形）。
+- 攻撃誘発で各文明1体ずつ破壊（光は2体いても1体だけ。候補1枚の破壊選択は決定が出ず自動決定）、Q・ブレイカーでシールド 5→1。
+- 破壊呪文 T710 で破壊される時、エターナル・Ωで墓地でなく手札に戻る。なお破壊対象が単一候補のため選択決定は出ず、離脱後は攻撃役がいないため攻撃決定も出ない（停止は相手の charge 決定で取った）。
+
+### 再変換ラウンド644（第610弾）: eternal_omega 1件
+
+新規登録1件:
+- dmx15-s01《聖忌祭 レイヴ・ディアボロス》: 上記の形。能力は提出形＝登録形で照合済み（keywords の順序のみ submit が正規化）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は eternal_omega で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,667→10,668 / rejects 1,631→1,630。
+センサス（rejects 1,630件）: pure 1,484件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot610.py 3 passed / tests/test_vocab_pilot610_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット611 / ラウンド645 / プロト T1531。
+
+## 第611弾 attack_event_trigger（pure 1件）
+
+対象: dmrp07-026《The ガッツリ漢》1件（自然・コスト7・パワー9000、種族 ジョーカーズ）。「シンパシー：《漢》と名前にあるクリーチャー」「自分の他の《漢》はすべてパワー+4000され、シールドをさらに1つブレイク」「自分の《漢》が攻撃する時、《漢》を1体、自分のマナゾーンから出してもよい」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 他者の攻撃イベントの観測は第三者観測形 `when {event: attack, subject: {owner: you, filter: {types: [creature], name_has: 漢}}}`（dm30-041／dm24rp1-066 先例、第319弾形A）。partial の「他者の攻撃イベントを表す語彙が無い」は古い判定で、subject フィルタ形で足りた。名前の部分一致はフィルタキー `name_has`。
+- シンパシーは第605弾の race_has フィルタ形と同じ static {zone: hand, affects: self, mod: {cost: {amount: -1, count: {zone: bz, owner: you, filter: {name_has: 漢}}}, cost_min: 0}}。
+- 「自分の他の《漢》すべて」は static {affects: {owner: you, filter: {name_has: 漢}, other: true}, mod: {power: 4000, breaks_add: 1}}（dm22ex2-061 の「他のコマンド」＝ other: true 先例）。
+- マナゾーンから出すのは may [move {select: {zone: mana, owner: you, filter: {name_has: 漢}, count: 1}, to: bz, reason: put}]（dm05-005 先例。原文に召喚が無いため put）。
+
+### プロト（T1531 ガッツリ漢型）
+
+実カードと同形。名前に《漢》を含む必要があるためプロト名は「T1531 ガッツリ漢型」（name_has はカード名への部分一致で、型名だけでは自己が照合対象にならない）。
+
+検証（tests/test_vocab_pilot611.py、8 passed）:
+- parse＋スケルトン照合（提出形）。
+- シンパシー: 踏み台の実カード dmex08-130《The タンタン漢》2体で 7-2=5 になりマナ5枚で召喚できる。対照: 《漢》でない T001 では軽減されずマナ6枚でも召喚が提示されない。
+- 他の《漢》は breaks_add でシールドを2つブレイク（5→3）。対照: 自分自身は付与を受けず W・ブレイカーの2つのまま（5→3）。
+- 攻撃誘発: 自分の《漢》の攻撃時にマナゾーンの《漢》を1体出せる（候補1枚のため選択決定は出ず自動決定）。
+- パワー+4000 の観測はバトルで取る: 先に相手の T1263（7000）を攻撃させてタップさせ、タンタン漢（5000）で攻撃すると +4000 で勝つ。対照（T1531 なし）では負ける。バトル後の停止は相手の charge 決定で取る（対照側は攻撃役が残らず attack 決定自体が出ないため）。
+- 申し送り: 実カードを踏み台にするプロトテストでは `tests.conftest` の再 import で DMSIM_SKIP_CONVERTED が戻るため、rules は `full_rules()`（tests._conv_cache）で取る（import 時の pop では足りない。第598弾は conftest を import せず scenario.build を直接使って回避していた）。
+
+### 再変換ラウンド645（第611弾）: attack_event_trigger 1件
+
+新規登録1件:
+- dmrp07-026《The ガッツリ漢》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は attack_event_trigger で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,668→10,669 / rejects 1,630→1,629。
+センサス（rejects 1,629件）: pure 1,483件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot611.py 8 passed / tests/test_vocab_pilot611_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット612 / ラウンド646 / プロト T1532。
+
+## 第612弾 destroy_fallback（pure 1件）
+
+対象: dmrp15-s03《恒河沙 ベゴマ壊ン》1件（闇・コスト5・パワー7000、種族 デーモン・コマンド/チーム零）。「ムゲンクライム 3」「W・ブレイカー」「攻撃する時、相手のクリーチャーを1体破壊する。それができなければ、相手は自身の山札の上から5枚を墓地に置く」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み。converted の dmr15-s03 は別カード《渇望の悪魔龍 アスモシス》で、本件は dmrp15-s03）。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「それができなければ」の分岐は、行為を `as` で束縛して `if {not: {exists: {ref: d}}}` で受けるイディオム（dm24sd1-007《クミタテ・チュリス》の discard 版が先例）。destroy の `as` 束縛は dmr15-s03《アスモシス》の登録形が先例で、束縛は実際に移動したカードを指すため、対象がいない（選択が空）場合にだけ分岐が発火する。partial の「『破壊が実際に起きたか』を条件にする語彙が無い」は、この束縛で足りた。
+- ミルはマクロ {op: mill, owner: opp, count: 5}。
+- ムゲンクライムは面の宣言 mugen_climb {tap: 3, cost: 3, civs: [darkness]}（partial 既存のまま）。
+
+### プロト（T1532 ベゴマ型）
+
+実カードと同形。
+
+検証（tests/test_vocab_pilot612.py、3 passed）:
+- parse＋スケルトン照合（提出形。mugen_climb 宣言を含む）。
+- 対象あり: 相手のクリーチャーを選んで破壊し、ミルは起きない（相手の墓地は破壊した1体だけ）。
+- 対象なし: 破壊できず、相手の山札の上から5枚が墓地に置かれる。山札の減少量は停止点（相手の charge 決定）がターン開始ドローの後にあるため 5＋1=6 で観測する。
+
+### 再変換ラウンド646（第612弾）: destroy_fallback 1件
+
+新規登録1件:
+- dmrp15-s03《恒河沙 ベゴマ壊ン》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は destroy_fallback で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,669→10,670 / rejects 1,629→1,628。
+センサス（rejects 1,628件）: pure 1,482件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot612.py 3 passed / tests/test_vocab_pilot612_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット613 / ラウンド647 / プロト T1533。
+
+## 第613弾 cost_eq_count（pure 1件）
+
+対象: dmex08-135《お届け！スタートデッキ》1件（水・呪文・コスト1）。「自分の山札の上から3枚を見る。その中から、自分のマナゾーンにあるカードの枚数よりコストが1大きいカードを1枚選び、相手に見せてから自分の手札に加えてもよい。残りを好きな順序で山札の一番下に置く」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial の text は gap 条項だけの退化値だったため公式全文で補った。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 山札の上3枚を見るのは choose {zone: deck, owner: you, from_top: 3, look: true, count: all, as: pile}（第603弾 dmr04-007 の登録形）。
+- 「枚数より1大きいコスト」は同値フィルタの対 cost_le / cost_ge に式 {sum: [{count: {zone: mana, owner: you}}, 1]} を書く形（FILTER_EXPR_KEYS で cost_le / cost_ge は式を値に取れる。第608弾の cost_of 式フィルタと同系）。partial の「枚数に連動するコスト指定を表す語彙が無い」は式フィルタで足りた。
+- 「選んでもよい」は choose {ref: pile, filter: ..., count: 1, up_to: true, as: pick, reveal: true}（reveal が「相手に見せてから」）。
+- 残りは move {select: {ref: pile, count: all, exclude: {ref: pick}}, to: deck, position: bottom, order: choose, reason: return}（第603弾は position: top の同形。pick が空でも exclude は壊れない）。
+
+### プロト（T1533 スタートデッキ型）
+
+実カードと同形（呪文は spell: に op 列を書く）。
+
+検証（tests/test_vocab_pilot613.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- マナ3枚→対象コスト4: 上3枚（scenario の deck 指定は逆順に積まれるため、実際は上からタンタン漢／T001／T1263）のうちコスト4の実カード dmex08-130 を手札に加え、残り2枚は山札の下へ（山札の先頭はフィラーのまま）。
+- 対照2件: 選ばなければ3枚とも下へ／対象コストのカードが無ければ何も加わらず3枚とも下へ。
+- 申し送り: 攻撃役がいない局面で呪文を唱えた後の停止は相手の charge 決定で取る（自分の attack 決定は出ず、そのまま進めるとデッキアウトで対戦が終わる）。
+
+### 再変換ラウンド647（第613弾）: cost_eq_count 1件
+
+新規登録1件:
+- dmex08-135《お届け！スタートデッキ》: 上記の形。能力は提出形＝登録形で照合済み（text は公式全文で補完）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は cost_eq_count で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,670→10,671 / rejects 1,628→1,627。
+センサス（rejects 1,627件）: pure 1,481件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot613.py 4 passed / tests/test_vocab_pilot613_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット614 / ラウンド648 / プロト T1534。
+
+## 第614弾 battle_win_grant（pure 1件）
+
+対象: dmc67-016《トッパ・ルピア》1件（火・クリーチャー・コスト4・パワー3000・ファイアー・バード）。「名前に《NEX》とある自分のクリーチャーがバトルする時、このクリーチャーを破壊してもよい。そうした場合、そのクリーチャーをアンタップし、バトルに勝たせる」。同名別刷り dm33-049 / dm33-049hc は converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合し未登録（rejects に独自行なし。登録エントリの source.aliases は validate が自動付与）。partial の text は gap 条項だけの退化値だったため公式全文で補った。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「バトルする時」は battle_start の両面誘発（第75弾）: 攻撃側は trigger {when: {event: battle_start, subject: {owner: you, filter: {types: [creature], name_has: NEX}}}、守備側（ブロック側）は when の opponent キーに同型の辞書を書く。バトル相手は攻撃側では ref: event.subject ではなく攻撃側の自分のクリーチャーが event.subject、守備側では event.opponent が自分のクリーチャー。
+- 「名前に《NEX》とある」は filter の name_has: NEX（部分一致。第611弾の name_has: 漢 と同形）。
+- 「破壊してもよい。そうした場合」は may の body に destroy {select: {ref: self}, as: d} ＋ if {exists: {ref: d}} → [untap, modify] を置く形（destroy の as 束縛＋exists 分岐は第612弾の登録形イディオム）。
+- 「バトルに勝たせる」は modify {select: <そのクリーチャー>, mod: {win_all_battles: true}, duration: during_attack}。win_all_battles は第600弾の登録済み mod。duration は during_attack（攻撃の終わり＝510.2 で失効）にするのが原義どおり: end_of_turn だとアンタップされたクリーチャーが同じターンの別のバトルまで勝ってしまう。during_attack の modify は battle_start の窓（攻撃タスク内）で付与すれば、その攻撃中のバトルに効く。
+
+### プロト（T1534 ルピア型 / T1535 ボルシャック・NEX型）
+
+T1534 は実カードと同形。T1535 は名前に NEX を含む踏み台バニラ（ブロッカー付き。ブロックには blocker キーワードが要るため、相手役にもブロッカー持ちが要る: 相手役は T1085 試験用強ブロッカー・パワー6000）。
+
+検証（tests/test_vocab_pilot614.py、6 passed）:
+- parse＋スケルトン照合（T1534 の提出形、T1535 の parse）。
+- 攻撃側: 自分の NEX（パワー3000）がプレイヤー攻撃→相手の強ブロッカー（パワー6000）がブロック→ may を受け入れるとルピアは墓地へ、NEX はアンタップされて場に残り、ブロッカーは破壊される（シールド無傷）。
+- 攻撃側の対照: may を拒否すると NEX は通常どおりパワー負けで破壊され、ルピアは場に残る。
+- 守備側: 相手の強ブロッカーがプレイヤー攻撃→自分の NEX がブロック→ may を受け入れると攻撃クリーチャーは破壊され、NEX とシールドは無事。
+- 守備側の対照: ルピアがいなければブロックした NEX はパワー負けで破壊される（may 自体が出ない）。
+- 範囲の対照: NEX でない自分のクリーチャー（T001）のバトルでは誘発しない（may が提示されない）。
+
+### 再変換ラウンド648（第614弾）: battle_win_grant 1件
+
+新規登録1件:
+- dmc67-016《トッパ・ルピア》: 上記の形。能力は提出形＝登録形で照合済み（text は公式全文で補完）。
+
+alias畳み込み0件（aliases 2件は rejects に独自行が無く、登録エントリへ自動付与された分のみ）。
+reopen は battle_win_grant で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,671→10,672 / rejects 1,627→1,626。
+センサス（rejects 1,626件）: pure 1,480件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot614.py 6 passed / tests/test_vocab_pilot614_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット615 / ラウンド649 / プロト T1536。
+
+## 第615弾 attack_count_limit_next_turn（pure 1件）
+
+対象: dmrp11-040《トアミ入道》1件（水・NEOクリーチャー・コスト3・パワー2000・ジョーカーズ）。「このクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、次のターン、相手は１度しかクリーチャーで攻撃できない」。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。Jトルネード節（攻撃誘発の if exists → may [move {to: hand, reason: put, as: jtornado}]）は partial 構築済みで、未解決は成功分岐の制限節だけ。
+
+### 新規語彙なし（既存 op の action_limit で完結）
+
+- 「次のターン、相手は1度しかクリーチャーで攻撃できない」は {op: action_limit, player: opp, attack: 1, until: opp_next_turn}（第254弾の op）。呪文 dm24rp3-061《♪2×2-4×5+17=1》のテキスト「次の相手のターン中、相手は一度しかクリーチャーで攻撃できない」と同義で登録形もこの op そのもの。誘発内での使用先例は dmrp22-014《チェンジの海幻》（CIP 誘発）。
+- 追加分は may の body 内、move の直後の成功分岐 if {exists: {ref: jtornado}} → [action_limit] の1節だけ（「そうしたら」の接続は第612弾の exists 分岐イディオム）。
+- 過去の見送り記録（センサス時の評価）は「相手プレイヤー全体への modify の当て方（dynamic modify で新規参入を覆えるか）が未検証」という modify 経由の検討だった。action_limit はプレイヤー単位の保留（s.action_limits）として第254弾で実装済みで、攻撃選択肢の生成時に atk_decl カウンタと照合されるため、新規参入も含めて覆える。本弾で前提が解消したため着手した。
+
+### プロト（T1536 トアミ型）
+
+実カードと同形（partial の構築済み節＋成功分岐）。
+
+検証（tests/test_vocab_pilot615.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- Jトルネード成功: 次の相手ターンの攻撃宣言は1回まで（相手の攻撃役2体でも2回目の攻撃選択肢が出ない）、その次の相手ターンでは制限が切れて2回攻撃できる。戻したジョーカーズ（T1531）は手札にある。
+- 対照: Jトルネードを拒否すると制限は付かず、次の相手ターンは2回攻撃できる（ジョーカーズは場に残る）。
+- 対照: 他のジョーカーズがいなければ may 自体が提示されず、制限も付かない。
+- 申し送り: 相手ターンの数えは charge 決定（player 1）の出現回数で取ること。相手の攻撃役にブレイカー持ち（T005）を使うとシールドが尽きて対戦が先に終わるため、攻撃回数の検証にはブレイカーなしの攻撃役（T001）を使うこと。
+
+### 再変換ラウンド649（第615弾）: attack_count_limit_next_turn 1件
+
+新規登録1件:
+- dmrp11-040《トアミ入道》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は attack_count_limit_next_turn で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,672→10,673 / rejects 1,626→1,625。
+センサス（rejects 1,625件）: pure 1,479件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot615.py 4 passed / tests/test_vocab_pilot615_cards.py＋test_data_audit.py 11 passed（別 invocation）。回帰: 第254弾＋第336弾 本体 10 passed。
+次の番号: パイロット616 / ラウンド650 / プロト T1537。
+
+## 第616弾 battle_lose_stay（pure 1件）
+
+対象: dmr02-004《マザー・エイリアン》1件（光/水・クリーチャー・コスト5・パワー5000・エイリアン）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial は gap 条項（第3条項）の text だけの退化値で、他条項も未構築だったため公式全文で補い全条項を構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 第1条項「マナゾーンに置く時、このカードはタップして置く」は多色カードの一般ルール（405.1。_raw_move がマナ配置時に焼き込む）で text のみ。
+- 第2条項「自分のハンターはブロックされない」は常在型 static {affects: {owner: you, filter: {types: [creature], races: [ハンター]}}, mod: {grant: [unblockable]}}（grant unblockable は第628弾の登録済み形）。
+- 第3条項（本 gap）「自分のハンターがバトルに負けて破壊される時、墓地に置くかわりにバトルゾーンにとどまる」は、とどまる型の置換（第34弾）: kind: replace ＋ when {event: move, from: bz, to: graveyard, reason: destroy, battle: true, subject: {owner: you, filter: {types: [creature], races: [ハンター]}}} ＋ instead: []。battle フラグはバトル敗者の移動レコードに載る（第332弾）。置換の発生源走査は自分の bz 全体を見るため、対象でないこのクリーチャー自身が宿主でも発火する。必須の置換で候補1件のため諮問は出ず自動適用される。
+- 第4条項「相手の呪文の効果または相手のクリーチャーの能力によって、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりに自分のマナゾーンに置いてもよい」は、zone: hand の任意置換（dm21-006 の登録形）＋ when の cause {by: opp, kind: [spell, ability]}（第290弾の「呪文の効果またはクリーチャーの能力によって」）＋ instead [move {select: {ref: self, count: 1}, to: mana, reason: put}]。マナに置かれる時は 405.1 でタップして置かれる。
+
+### プロト（T1537 マザー型）
+
+実カードと同形（全4条項。第1条項は text のみ）。
+
+検証（tests/test_vocab_pilot616.py、7 passed）:
+- parse＋スケルトン照合（提出形）。
+- バトル敗北の滞留: ハンター（T1446・パワー2000）がタップ済みの強ブロッカー（T1085・パワー6000）を攻撃してバトルに負けても破壊されず場にとどまる。対照（マザーなし）では通常どおり破壊される。申し送り: マザーがいる局面ではハンターは第2条項でブロック自体されないため、バトル敗北の検証はブロック経由ではなくタップ済みクリーチャーへの攻撃で取ること。
+- ブロックされない: ハンターの攻撃にブロック決定自体が提示されずシールドをブレイクする。対照（マザーなし）ではブロック決定が提示される。
+- 手札破壊の置換: 相手の呪文（T686）で捨てられる時、置換を受け入れるとマナゾーンにタップして置かれる。対照: 断れば墓地に置かれる。申し送り: マナのタップ状態の照合は、自分のターン開始のアンタップより前に取ること（相手ターン内の決定で止める。相手の場に攻撃役を置いて攻撃決定を出す）。
+
+### 再変換ラウンド650（第616弾）: battle_lose_stay 1件
+
+新規登録1件:
+- dmr02-004《マザー・エイリアン》: 上記の形。能力は提出形＝登録形で照合済み（text は公式全文で補完）。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は battle_lose_stay で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,673→10,674 / rejects 1,625→1,624。
+センサス（rejects 1,624件）: pure 1,478件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot616.py 7 passed / tests/test_vocab_pilot616_cards.py＋test_data_audit.py 13 passed（別 invocation）。
+次の番号: パイロット617 / ラウンド651 / プロト T1538。
+
+## 第617弾 or_filter（pure 1件）
+
+対象: dmr08-sec02《誇り高き破壊者 ムスタング》1件（火・クリーチャー・コスト6・パワー6000・アウトレイジ）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial はベースデータのみで能力は未構築だったため、公式全文どおりに構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- gap の実体「相手の『ブロッカー』を持つクリーチャーまたは相手のパワー5000以下のクリーチャー」は、フィルタの OR を表す既存の any_of（defs の FILTER_KEYS にあり、selectors.filter_match が実装済み）で足りた。destroy の select filter に {any_of: [{keyword: blocker}, {power_le: 5000}]} と書く。keyword フィルタ・power_le（式フィルタ）も既存。
+- 誘発「自分の他のクリーチャーがどこからでも自分の墓地に置かれた時」は第三者観測形の move 誘発 {event: move, to: graveyard, subject: {owner: you, other: true, filter: {types: [creature]}}}。from を書かないのが「どこからでも」に対応し、other: true で自身の移動を数えない。
+
+### プロト（T1538 ムスタング型）
+
+実カードと同形。踏み台として T1539 強バニラ型（パワー7000・非ブロッカー）を追加した。
+
+検証（tests/test_vocab_pilot617.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- キーワード分岐: 自分の T001 が T1085（ブロッカー・6000）にブロックされて破壊されると誘発し、パワー6000でもブロッカーであれば破壊できる。
+- パワー分岐と除外: パワー7000の非ブロッカー（T1539）は対象にならず、パワー2000の非ブロッカーだけが選べて破壊される。
+- 候補なし: 相手が T1539 だけなら誘発しても何も破壊されない。
+- 自己除外: ムスタング自身が墓地に置かれても誘発しない。
+- どこからでも: 手札から捨てられた場合（相手の T686）も誘発する。
+
+### 再変換ラウンド651（第617弾）: or_filter 1件
+
+新規登録1件:
+- dmr08-sec02《誇り高き破壊者 ムスタング》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は or_filter で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,674→10,675 / rejects 1,624→1,623。
+センサス（rejects 1,623件）: pure 1,477件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot617.py 6 passed / tests/test_vocab_pilot617_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット618 / ラウンド652 / プロト T1540。
+
+## 第618弾 races_all_filter（pure 1件）
+
+対象: dm23ex3-t08《天頂開戦ゼニス》1件（闇・呪文・コスト11）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み。dmx08-008 は同名だが文面が異なる別カードで、本対象の alias ではない）。rejects 行は partial 無しの旧形式のため、公式データ（by_product）から全条項を構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- 「自分の、アンノウンとゼニス両方を種族に持つクリーチャー」は既存フィルタ races_all（defs FILTER_KEYS・selectors.filter_match 実装済み）で足りた。
+- 「1体につき、この呪文を唱えるコストを最大2少なくする。ただし、コストは0以下にはならない」は、dmc57-013《バイオレンス・ヘヴン》の登録形と同型の opt_reduce {amount: 2, per: true, do: {select: {zone: bz, owner: you, filter: {races_all: [アンノウン, ゼニス]}}}}。dmc57-013 は下限1のため floor: 1 を明記しているが、本カードの下限0は floor の既定値どおりで省略した。do.select の選択件数（0〜候補数）が「最大」に対応する。
+- 「アンノウン以外のクリーチャーをすべて破壊する」は同じく dmc57-013 の destroy 形 {select: {count: all, filter: {not_race_has: アンノウン, types: [creature]}, owner: any, zone: bz}}。
+
+### プロト（T1540 ゼニス型）
+
+実カードと同形。踏み台として T1541（アンノウン＋ゼニス）と T1542（アンノウンのみ）を追加した。
+
+検証（tests/test_vocab_pilot618.py、4 passed）:
+- parse＋スケルトン照合（提出形）。
+- 軽減＋全体破壊: アンノウン＋ゼニスが2体いれば4軽減されマナ7で唱えられる。破壊はアンノウン以外すべて（自分の T001 と相手の T001・T1085 が落ち、アンノウン＋ゼニス2体とアンノウンのみ1体が残る）。
+- 対照: 軽減対象がいなければコストは11のままで、マナ7では唱える選択肢が出ない。
+- 通常コスト: 軽減を使わなければマナ11で唱えられ、破壊だけが解決される。
+
+### 再変換ラウンド652（第618弾）: races_all_filter 1件
+
+新規登録1件:
+- dm23ex3-t08《天頂開戦ゼニス》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件。
+reopen は races_all_filter で0件（rejects 行が reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,675→10,676 / rejects 1,623→1,622。
+センサス（rejects 1,622件）: pure 1,476件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot618.py 4 passed / tests/test_vocab_pilot618_cards.py＋test_data_audit.py 11 passed（別 invocation）。
+次の番号: パイロット619 / ラウンド653 / プロト T1543。
+
+## 第619弾 same_race_filter（pure 1件）
+
+対象: dmex17-cho03《凶星王ダーク・ヒドラ》1件（闇・クリーチャー・コスト6・パワー6000・ダークロード）。同名別刷りは partial の source.aliases（dmc38-009 / sp-005）が登録形に引き継がれた（独自行なし。converted / real / real_vocab / real_zone / real_akashic / proto の全体と id・canon_id で照合済み）。partial はベースデータのみで能力は未構築だったため、公式全文どおりに構築した。
+
+### 新規語彙なし（既存部品の組み合わせで完結）
+
+- gap の実体「そのクリーチャーと同じ種族を1つでも持つ」は、フィルタ races の積集合 semantics（selectors.filter_match: set(f["races"]) & set(ch["races"])）そのもの。races は式フィルタ（FILTER_EXPR_KEYS）のため値に式が書け、出たクリーチャーの種族集合は {races_of: event.subject} で取る（第607弾は subject フィルタで {races_of: self} を使用。effect 側の select フィルタで event.subject の式を使う形は第606弾の {cost_of: event.subject} と同系）。
+- 誘発は第三者観測形の move 誘発 {event: move, to: bz, subject: {owner: you, filter: {types: [creature]}}}。自身の登場でも誘発するため other は付けない。
+- 効果は may [move {select: {zone: graveyard, owner: you, count: 1, filter: {types: [creature], races: {races_of: event.subject}}}, to: hand, reason: return}]。
+
+### プロト（T1543 ヒドラ型）
+
+実カードと同形。踏み台として T1544（ダークロードのバニラ）を追加した。
+
+検証（tests/test_vocab_pilot619.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 種族共有の回収: ダークロード（T1544）が出ると、墓地のダークロード2体が候補になり（種族テストの T001 は候補にならない）、選んだ1体が手札に戻る。may の確認は yes_no 決定で来る。
+- 対照: may を断れば何も戻らない。種族を共有するクリーチャーが墓地にいなければ何も戻らない。
+- 自身の登場でも誘発する（候補1枚のため選択決定は出ず自動で決まる）。
+
+### 再変換ラウンド653（第619弾）: same_race_filter 1件
+
+新規登録1件:
+- dmex17-cho03《凶星王ダーク・ヒドラ》: 上記の形。能力は提出形＝登録形で照合済み（source.aliases 2件は登録形に引き継ぎ）。
+
+alias畳み込み0件（独自行なし）。
+reopen は same_race_filter で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,676→10,677 / rejects 1,622→1,621。
+センサス（rejects 1,621件）: pure 1,475件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot619.py 5 passed / tests/test_vocab_pilot619_cards.py＋test_data_audit.py 12 passed（別 invocation）。
+次の番号: パイロット620 / ラウンド654 / プロト T1545。
+
+## 第620弾 abilities_cannot_be_used（pure 1件）
+
+対象: dm11-015《タリスマン・リザード》1件（火・クリーチャー・コスト4・パワー3000・メルト・ウォリアー）。同名別刷り・再録なし（converted / real / real_vocab / real_zone / proto の全体と id・canon_id で照合済み）。partial はベースデータのみで能力は未構築だったため、公式全文どおりに構築した。
+
+### 新規語彙: deny のアクション use_ability（エンジン変更あり）
+
+- gap の実体「能力を使うことはできない」は、partial の source.notes どおり「deny のアクションに能力使用が無い」ことが不足だった。data/rules/permissions.yaml に `use_ability: {default: true, rule: unverified}` を追加し、schema.py の perm 列挙（actions 由来）に自動で載る。card.schema.json を `python -m dmsim.cards.schema` で再生成（差分は use_ability 3か所＋既存コードにあった tap_by 1か所の遅れ反映）。
+- エンジン: dmsim/engine/core.py の abilities() 末尾で、kind が trigger / activate / declare / silent / partner の能力だけを `permits(cid, "use_ability")` で絞る。常在型・置換効果・state は「使う」ものではないので対象外（置換効果は総合ルール上も常在型能力）。得た能力（mod.gain・ダイナモ・超魂X）も同じ列で絞る。permits は chars_ro（キャッシュあり）経由で、常在型の収集は kind="static" なので再帰しない（d_switch のゲートと同じ構造）。場を離れたカードの誘発（lki 経路）は abilities() を通らないため対象外（場のクリーチャーだけが「クリーチャー」である読みどおり）。
+- 「自分自身のクリーチャー」は両プレイヤー分の和集合なので、常在型は {affects: {zone: bz, owner: any, filter: {types: [creature]}}, mod: {deny: [use_ability]}} がそのまま対応する。タリスマン自身も deny を受けるが、常在型は絞らないので自分の常在型が自分の deny で消える自己矛盾は起きない（抑制が働くテスト自体が証明する）。
+- Rust の _OK_DENY には use_ability を足していないため、この常在型を持つカードは Rust の単純静態にはならず Python 経路で扱われる（既定のフォールバック）。
+
+### プロト（T1545 タリスマン型）
+
+実カードと同形。踏み台として T009（出た時ミル1の誘発）と T110（タップして1ドローの起動型）を再利用した。T009 を出すには水マナが要る（マナ札に T009 を置く）。
+
+検証（tests/test_vocab_pilot620.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- 誘発の抑制（自分側）: タリスマンがいる間、T009 を出しても相手の山札は削れない（相手の charge 決定までに相手は1枚ドローするので 19。対照はミル＋ドローで 18）。deny が T009 の chars に届いていることと、タリスマン自身の常在型が残っていることも直接確認した。
+- 誘発の抑制（相手側）: 相手のタリスマンがいる間も自分の T009 はミルしない（owner: any の両面）。
+- 対照: タリスマンがいなければ T009 はミルする。
+- 起動型の抑制: タリスマンがいる間、攻撃決定に activate:T110:0 は出ない。攻撃自体はできる（attack:T110:player は出る。deny は能力の使用だけ）。
+- 対照: タリスマンがいなければ activate:T110:0 は出る。
+
+### 再変換ラウンド654（第620弾）: abilities_cannot_be_used 1件
+
+新規登録1件:
+- dm11-015《タリスマン・リザード》: 上記の形。能力は提出形＝登録形で照合済み。
+
+alias畳み込み0件（同名別刷りなし）。
+reopen は abilities_cannot_be_used で対象1件のみ（巻き込みなし）。submit は1回で成功（警告なし）。差し戻し0件・stale 0件。
+converted 10,677→10,678 / rejects 1,621→1,620。
+センサス（rejects 1,620件）: pure 1,474件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot620.py 6 passed / tests/test_vocab_pilot620_cards.py＋test_data_audit.py 11 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed・1 skipped。
+次の番号: パイロット621 / ラウンド655 / プロト T1546。
+
+## 第621弾 replace_named_source_destroy_power_limit（pure 2件）
+
+対象: 26-s002《ボルシャック・大和・ドラゴン》とツインパクト dmbd16-001《ボルシャック・大和・ドラゴン / 大和ザンゲキ剣》の2件。ただし 26-s002 は非正準の旧刷りで、正準は dmx22b-074（canon_id が dmx22b-074。dmx22b-074 の rejects には aliases として 26-s002 / dm26-s02 / dmc45-019 / dmc55-022 / dmc61-s04 / dmx19-s36 / dmx21-010 が列挙されている）。26-s002 は submit の正準チェックで登録できず、alias として畳み込む。正準 dmx22b-074 は gap 名こそ effect_replacement（旧名、1件のみ）だが欠けている語彙は同じ置換条項なので、本ラウンドで合わせて登録する。dmbd16-001 は別名キー（ツインパクト名）のため正準そのもの。
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- 置換は kind: replace（when.cause で発生源を指定する第246弾の形）。
+  when: {event: move, from: bz, to: graveyard, reason: destroy,
+         subject: {owner: opp, filter: {types: [creature],
+         power_le: 6000}},
+         cause: {by: you, kind: ability,
+                 name_has: ボルメテウス・武者・ドラゴン}}
+  instead: [destroy {zone: bz, owner: opp,
+             filter: {types: [creature], power_le: 12000}, count: 1}]
+  「相手の」は置換元の破壊対象が相手のクリーチャーであることで、
+  cause.by: you はその破壊が自分の能力によること。相手の
+  ボルメテウスが自分のクリーチャーを破壊する場合は「相手の
+  クリーチャー」ではないので置換しない（原文の読みどおり）。
+  instead の破壊の cause は置換能力自身（大和）になるので、
+  自分自身に再帰しない。
+- 「攻撃中、墓地の火1枚につき+1000」は power_when（第246弾の
+  dm23ex1-020「開眼」と同形。when: attacking はバトルをしていない
+  攻撃中も含む。core.py _power_when / combat.py:212）。
+- ツインパクト dmbd16-001 の呪文面「大和ザンゲキ剣」は op: if＋
+  cond exists（バトルゾーンに自分のドラゴン）で 12000/4000 を
+  切り替える既存形（「名誉ある勝利を！」と同形）。S・トリガーは
+  面の keywords。クリーチャー面の種族はアーマード・ドラゴン／
+  サムライの2種。
+
+### プロト（T1546 大和型）
+
+26-s002 と同形。踏み台として dmex01-026《ボルメテウス・武者・ドラゴン》（実カード。
+攻撃時誘発でシールド1枚を墓地に置いたら相手のパワー6000以下を
+1体破壊）、T1005（試験用ボルメテウス・剣誠・ドラゴン。攻撃時
+誘発で相手のパワー6000以下を1体破壊。名前は「ボルメテウス・
+武者・ドラゴン」を含まないので置換の対照になる）、T001
+（パワー2000＝置換元の破壊対象）、T1225（パワー9000＝6000の
+対象外・12000の対象内）、T914（火のバニラ＝墓地の火カウント用）。
+
+検証（tests/test_vocab_pilot621.py、6 passed）:
+- parse＋スケルトン照合（提出形）。
+- 置換の発動: ボルメテウスの破壊は置換され、パワー9000の
+  T1225 がかわりに破壊される。元の対象 T001 は残る。
+- 対照: 大和がいなければボルメテウスの破壊はそのまま T001 に落ちる。
+- 対照: 名前に《ボルメテウス・武者・ドラゴン》を含まない T1005 の
+  破壊では置換しない。
+- power_when: 攻撃中、墓地の火2枚でパワー 6000+2000=8000。
+- 対照: 墓地に火が無ければパワー 6000 のまま。
+
+### 再変換ラウンド655（第621弾）: replace_named_source_destroy_power_limit 2件＋正準1件
+
+新規登録2件:
+- dmbd16-001《ボルシャック・大和・ドラゴン / 大和ザンゲキ剣》: ツインパクト。クリーチャー面は 26-s002 と同形（種族はサムライ追加）。呪文面「大和ザンゲキ剣」は op: if＋cond exists（自分のドラゴン）で 12000/4000 を切り替える既存形。
+- dmx22b-074《ボルシャック・大和・ドラゴン》: 正準版。26-s002 と同文・同効果。
+
+alias畳み込み1件: 26-s002 は非正準の旧刷り（正準 dmx22b-074）のため別途登録せず、dmx22b-074 の source.aliases（7件）に畳み込んだ。submit は正準チェックで 26-s002 を弾いた（取得済みの原文に無いID）。26-s002 の rejects 除去は reopen による。dmbd16-001 は reason: vocab が無いため reopen の対象外で、手動で rejects から外した。
+
+reopen は replace_named_source_destroy_power_limit で 26-s002 のみ、effect_replacement で dmx22b-074 のみ（巻き込みなし）。submit は2回で成功（警告なし）。差し戻し0件・stale 2件（26-s002 の alias 畳み込み＋31-sec001）。
+converted 10,678→10,680 / rejects 1,620→1,616（内訳: 登録による除去3行＋31-sec001 の stale 除去1行）。
+センサス（rejects 1,616件）: pure 1,470件 / multi 128件 / 空 18件。
+あわせて 31-sec001（vortex_evolution）の stale 行を reopen で除去（dm26ex1-028 の alias として登録済みのため。進化Vの語彙も第67弾で確立済み）。
+テスト: tests/test_vocab_pilot621.py 6 passed / tests/test_vocab_pilot621_cards.py 4 passed / test_data_audit.py 8 passed（別 invocation）。影響範囲: test_rules / test_vocab_activate / test_data_audit / test_file_schemas / test_vocab_pilot213 / test_vocab_pilot151 は 74 passed。
+次の番号: パイロット622 / ラウンド656 / プロト T1547。
+
+## 第622弾 trigger_when_attacking_creature（pure 1件）
+
+対象: dm11-052《闘気の棘》1件（自然・クリーチャー・コスト4・パワー3000・ビーストフォーク）。「このクリーチャーがクリーチャーを攻撃する時、そのターンの終わりまで、このクリーチャーのパワーは+3000される。」
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- 攻撃先がクリーチャーであることの照合は when の target: creature
+  （events.py _match_when。「player」か「creature」）。
+  登録先例は dm20-028 エンドブリンガー・ドラグーン
+  （when: {event: attack, subject: self, target: creature}）。
+- 効果は trigger → modify {power: 3000, duration: end_of_turn}
+  （dmc42-086 の出た時誘発→modify と同形）。
+- partial の注記「攻撃イベントの対象を when でも cond でも
+  照合できない」は古い判定。target: creature は when で
+  照合できる。
+
+### プロト（T1547 闘気型）
+
+dm11-052 と同形。踏み台として T001（パワー2000のバニラ。
+シールド役）、T980（パワー5000。攻撃対象役＝+3000が無ければ
+勝てない相手。攻撃対象にするためタップしておく。
+アンタップ状態のクリーチャーは攻撃対象にならない）。
+
+検証（tests/test_vocab_pilot622.py、3 passed）:
+- parse＋スケルトン照合（提出形）。
+- クリーチャー攻撃で +3000: パワー5000の T980 に勝ち、
+  ターン終了時にはパワー 3000 に戻る。
+- 対照: プレイヤーを攻撃する時は誘発せず、シールド選択時点で
+  パワー 3000 のまま。
+
+### 再変換ラウンド656（第622弾）: trigger_when_attacking_creature 1件
+
+新規登録1件:
+- dm11-052《闘気の棘》: 攻撃誘発 {event: attack, subject: self,
+  target: creature} → modify {power: 3000, duration: end_of_turn}。
+  partial の注記「攻撃イベントの対象を when でも cond でも
+  照合できない」は古い判定で、target: creature は when で
+  照合できる（dm20-028 が登録先例）。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は trigger_when_attacking_creature で dm11-052 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+converted 10,680→10,681 / rejects 1,616→1,615。
+テスト: tests/test_vocab_pilot622.py 3 passed /
+tests/test_vocab_pilot622_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット623 / ラウンド657 / プロト T1548。
+
+## 第623弾 same_race_match（pure 1件）
+
+対象: dm26ex4-056《凶星王ダーク・ヒドラ / 魂と記憶の盾》1件
+（ツインパクト。クリーチャー面: 闇・コスト6・パワー6000・
+ダークロード。「W・ブレイカー / 自分のクリーチャーが出た時、
+そのクリーチャーと同じ種族を持つクリーチャーを１体、自分の
+墓地から手札に戻してもよい。」呪文面「魂と記憶の盾」:
+光/水・コスト3。「進化ではないクリーチャーを１体選び、
+シールド化する。」）。
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- 「同じ種族を持つ」はフィルタ races の積集合 semantics
+  （selectors.filter_match）。races は式フィルタのため値に
+  {races_of: event.subject} と書ける（第619弾 dmex17-cho03
+  「同じ種族を１つでも持つ」と同形）。
+- 誘発は第三者観測形の move 誘発 {event: move, to: bz,
+  subject: {owner: you, filter: {types: [creature]}}}
+  （自身の登場でも誘発するため other は付けない）。
+- 効果は may [move {select: {zone: graveyard, owner: you,
+  count: 1, filter: {types: [creature],
+  races: {races_of: event.subject}}}, to: hand, reason: return}]。
+- 呪文面のシールド化は move {select: {zone: bz, owner: any,
+  filter: {types: [creature], evolution: false}, count: 1},
+  to: shield, reason: charge}（dm23rp3-028・dm23rp4x-053
+  の「シールド化は持ち主のシールドゾーンへの移動」と同形。
+  「進化ではない」は filter の evolution: false）。
+
+### プロト（T1548 ヒドラ型）
+
+dm26ex4-056 のクリーチャー面と同形。踏み台として T1544
+（ダークロードのバニラ）、T001（バニラ2000、種族テスト）、
+T008（闇のマナ役）。may の確認は yes_no 決定で来る。
+候補が1枚だけの時は選択決定が出ず自動で決まる。
+（T1548 はラウンド656のコミットに含まれている。）
+
+検証（tests/test_vocab_pilot623.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 種族共有の回収: ダークロードが出ると、墓地のダークロード2体が
+  候補になり、選んだ1体が手札に戻る。
+- 対照: may を断れば何も戻らない。
+- 候補なし: 種族を共有するクリーチャーが墓地にいなければ
+  何も戻らない。
+- 自身の登場でも誘発する。
+
+### 再変換ラウンド657（第623弾）: same_race_match 1件
+
+新規登録1件:
+- dm26ex4-056《凶星王ダーク・ヒドラ / 魂と記憶の盾》:
+  ツインパクト。クリーチャー面は第三者観測形の move 誘発
+  ＋ may [move {filter: {races: {races_of: event.subject}}}]。
+  呪文面「魂と記憶の盾」は move {select: {zone: bz, owner: any,
+  filter: {types: [creature], evolution: false}, count: 1},
+  to: shield, reason: charge}。
+  partial の text は退化値だったため公式全文で補完。
+  面の名前は個別名（凶星王ダーク・ヒドラ／魂と記憶の盾）。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は same_race_match で dm26ex4-056 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+converted 10,681→10,682 / rejects 1,615→1,614。
+センサス（rejects 1,614件）: pure 1,468件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot623.py 5 passed /
+tests/test_vocab_pilot623_cards.py 4 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット624 / ラウンド658 / プロト T1549。
+
+## 第624弾 turn_draw_trigger（pure 1件）
+
+対象: dm14-039《愛恋妖精ミルメル》1件
+（自然・コスト1・パワー1000・スノーフェアリー。
+「プレイヤーがターンのはじめにカードを引いた時、そのプレイヤーは
+自分自身の手札を１枚、持ち主のマナゾーンに置いてもよい。
+このクリーチャーは、相手プレイヤーを攻撃できない。」）。
+
+### 新規語彙: 無し。既存の語彙の組み合わせで表す。
+
+- ターンのはじめのドローは when {event: draw, turn_draw: true}
+  （第219弾）。引いたプレイヤーは when の player: you / opp
+  で分ける（events.py _match_when の player 照合。第219弾は
+  player: you のみ使用）。「そのプレイヤー」を直接参照する
+  event.player は無いため、誘発を2つに分ける。
+- 手札→マナは op: mana_put（dm24ex2-082 の登録先例）。
+- 相手側の誘発は may {player: opp, body: [mana_put
+  {select: {zone: hand, owner: opp, count: 1}}]}。
+- 「相手プレイヤーを攻撃できない」は keywords
+  [cannot_attack_player]（static deny [attack_player]）。
+- partial の注記「ターンのはじめのドローを他のドローと区別する
+  照合が無い」は古い判定。第219弾で turn_draw が入った。
+
+### プロト（T1549 ミルメル型）
+
+dm14-039 と同形。踏み台として T001（手札のチャージ役）、
+T002（山札フィラー。ドローで引いて mana_put の対象になる）。
+may の確認は yes_no 決定で来る。候補が1枚だけの時は
+選択決定が出ず自動で決まる。
+
+検証（tests/test_vocab_pilot624.py、5 passed）:
+- parse＋スケルトン照合（提出形）。
+- 自分のターンのドローで may が聞かれ、受けると引いた
+  カードがマナに置かれる（ターン3）。
+- 相手のターンのドローでも may が聞かれ、相手が受けると
+  相手の手札が相手のマナに置かれる（ターン2）。
+- 対照: may を断ればマナに置かれない。
+- 対照: 相手プレイヤーへの攻撃選択肢が出ない。
+
+テストの教訓: (1) シナリオの初期手札は指定した分だけで、
+相手の初期手札は0枚。チャージ決定はターン開始時に手札が
+無ければ提示されない。(2) 第219弾型の _drive は1ターン分
+多く進む（turns=N でもターン N+1 のドロー誘発まで聞かれる）。
+ターン境界の状態照合ではこの余分な1ターンを考慮すること。
+(3) 攻撃対象が無いと攻撃フェイズ自体が飛ばされるため、
+攻撃不能の観測には相手のクリーチャーをタップして置くこと。
+
+### 再変換ラウンド658（第624弾）: turn_draw_trigger 1件
+
+新規登録1件:
+- dm14-039《愛恋妖精ミルメル》: ターン頭ドロー誘発を
+  player: you / opp の2誘発に分け、may [mana_put] で
+  手札→マナ。keywords [cannot_attack_player] は partial
+  に既存（static deny [attack_player]）。
+  partial の注記「ターンのはじめのドローを他のドローと区別する
+  照合が無い」は古い判定（第219弾で turn_draw が入った）。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は turn_draw_trigger で dm14-039 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+converted 10,682→10,683 / rejects 1,614→1,613。
+センサス（rejects 1,613件）: pure 1,467件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot624.py 5 passed /
+tests/test_vocab_pilot624_cards.py 5 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット625 / ラウンド659 / プロト T1550。
+
+## 第625弾: free_cast_trigger（自分の火のクリーチャーの2回目以降の攻撃で手札から無料で唱える、pure 1件）— 新規語彙なし
+
+対象は pure 1件すべて: dmrp12-055《轟怒プレスユー》（火 / コスト2呪文）。
+公式文（by_product rp12.jsonl）に一致。「自分の火のクリーチャーが攻撃する時、
+それがそのターンはじめての攻撃でなければ、この呪文をコストを支払わずに唱えてもよい。
+相手のパワー4000以下のクリーチャーを１体破壊する。」
+partial は text が「攻撃する時、唱えてもよい」の退化値で、unsupported は
+free_cast_trigger 1件だけ。alias なし（canon_id(dmrp12-055) = dmrp12-055、
+aliases_for = []）。real.yaml / real_vocab.yaml / real_zone.yaml /
+real_akashic.yaml / proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+確立形（新規語彙なし、すべて既存部品）:
+- 手札ゾーン誘発は zone: hand（第515弾。楽楽楽の play_free 型が先例）。
+- 攻撃誘発の subject フィルタは {owner: you, filter: {types: [creature],
+  civs: [fire]}}（第515弾 C・T・7 型と同型）。
+- 「そのターンはじめての攻撃でなければ」は if {cmp: [{turn_count: {kind: attack}},
+  ">", 1]}。turn_count {kind: attack} は現在の攻撃を含んで数える（第589弾の確立。
+  apply_batch が _record_history を _collect_triggers より先に呼ぶため、
+  誘発の if 評価時点で当該攻撃は数え済み）。1回目の攻撃では 1、2回目以降は 2 以上。
+- 無料で唱えるのは may [play_free {select: {ref: self, count: 1}}]（第515弾）。
+- 本体の破壊は op: destroy＋power_le: 4000（dm22-051 デコピン・クラッシュの
+  登録先例と同文）。
+- T1550 プレスユー型: dmrp12-055 と同形。踏み台は T005（火・スピードアタッカー）
+  と T001（パワー2000の破壊対象）、T142（火でない攻撃役。対照用）。
+
+テスト: tests/test_vocab_pilot625.py 6 passed（parse 照合＋JSONスキーマ照合＋
+実挙動4: 2回目の攻撃で誘発し無料で唱えて破壊／1回目の攻撃では誘発なし／
+2回目が火でなければ誘発なし／may を断れば唱えない）。
+次の番号: パイロット626 / ラウンド660 / プロト T1551（ラウンド659の結果は下記）。
+
+### 再変換ラウンド659（第625弾）: free_cast_trigger 1件
+
+新規登録1件:
+- dmrp12-055《轟怒プレスユー》: 手札ゾーン誘発 zone: hand＋attack 誘発の
+  火フィルタ（第515弾型）＋if {turn_count {kind: attack} > 1}＋
+  may [play_free {ref: self}]。本体は destroy＋power_le: 4000
+  （dm22-051 と同文）。partial の text は退化値だったため公式全文で補完。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は free_cast_trigger で dmrp12-055 のみ
+（巻き込みなし）。submit は1回で成功（警告なし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,683→10,684 / rejects 1,613→1,612。
+センサス（rejects 1,612件）: pure 1,466件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot625.py 6 passed /
+tests/test_vocab_pilot625_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット626 / ラウンド660 / プロト T1551。
+
+### 再変換ラウンド660（第626弾）: battle_win_while_attacking 1件
+
+エンジン変更（パイロットと同セット）:
+- combat.py _battle: battle_win レコードに "attacking": r == x を追加
+  （x が攻撃側。battle_lose には付けない）。
+- events.py _match_when: when の attacking: bool を rec["attacking"]
+  と照合（battle / blocked と同型）。
+- defs.py Checker.when: attacking は bool のみ。
+- schema.py の when に attacking: boolean を追加し、
+  card.schema.json を再生成（差分3行）。
+- Rust はレコード発行のみ同期（rust/dmcore/src/engine.rs の
+  battle_win 生成に "attacking": r == x を追加。ビルドなし）。
+  Rust の when_match は blocked / battle / turn_draw 等の真偽フラグを
+  従来から照合しないため attacking も同じ扱い。Python が正系。
+
+新規登録1件:
+- dmx06-s01《ガイアール・アバレ・カイザー》: when {event: battle_win,
+  subject: {owner: you, filter: {races: [ハンター]}}, attacking: true}＋
+  untap {select: {ref: self}}（第614弾型）＋move {select: {zone: shield,
+  owner: opp, count: 1}, to: hand, reason: return}（dmex13-073 の登録先例）。
+  partial の text は公式全文そのものだった。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+submit は1回で成功（警告なし。answers の notes の `{...}` は plain scalar
+を壊すため引用符付きに書き直してから提出）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,684→10,685 / rejects 1,612→1,611。
+センサス（rejects 1,611件）: pure 1,465件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot626.py 5 passed /
+tests/test_vocab_pilot626_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。回帰: test_engine / test_engine_api /
+test_engine_view / test_battle_lose / test_file_schemas /
+test_rust_schema_sync 全通過。
+テスト上の教訓2点: (1) 攻撃対象になるのはタップしたクリーチャーだけ
+（この流れでは main 決定が出ないため、相手ターンの charge 決定で
+タップを仕込む）。(2) 停止時点でターン開始ドロー／アンタップが済んで
+いることがあるため、手札・タップ状態の期待値はそれを見込むこと。
+次の番号: パイロット627 / ラウンド661 / プロト T1552。
+
+### 再変換ラウンド661（第627弾）: attack_trigger_grant 1件
+
+新規登録1件:
+- promoy14-074《完全攻撃革命》: 呪文の spell を delayed_trigger
+  （duration 既定 end_of_turn、once: false。dmrp04m-017 の登録先例）で
+  表す。when は attack＋subject {owner: you, filter: {race_has: ドラゴン}}
+  （race_has は部分一致のためレッド・コマンド・ドラゴン等にも当たる）。
+  効果は modify 2発: power: 10000（duration: end_of_turn）＋
+  battle_indestructible: true（duration: during_attack。mod 自体は登録済み）。
+  partial の text は「攻撃する時」だけの退化値だったため rejects 行の
+  公式全文で補完。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+submit は1回で成功（警告なし）。登録形 == 提出形を source 以外の
+全フィールドで照合済み。
+converted 10,685→10,686 / rejects 1,611→1,610。
+センサス（rejects 1,610件）: pure 1,464件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot627.py 4 passed /
+tests/test_vocab_pilot627_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット628 / ラウンド662 / プロト T1553。
+
+## 第628弾: battle_lose（自分の自然ドラゴン破壊時のマナ出し＋バトル敗北時の相手マナ送り、pure 1件）— 新規語彙なし
+
+対象は pure 1件: dmr15-005《連鎖類転生目 ブロントヴェノム》（自然 /
+コスト8 / パワー7000 / ジュラシック・コマンド・ドラゴン）。
+partial の text は公式全文そのもの。alias なし
+（canon_id(dmr15-005) = dmr15-005、aliases_for = []）。
+real.yaml / real_vocab.yaml / real_zone.yaml / real_akashic.yaml /
+proto.yaml / converted.yaml のいずれにも未登録（選定段階で実測）。
+
+確立形（新規語彙なし、すべて既存部品）:
+- 破壊誘発は when {event: move, to: graveyard, reason: destroy,
+  subject: {owner: you, filter: {types: [creature],
+  civs: [nature], race_has: ドラゴン}}}（dm36-017
+  レジェンダリー・アンフビュースの「このクリーチャーまたは自分の
+  他の〜が破壊された時」型。reason: destroy は第22189行の
+  ディープ・マリーン先例と同型）。self は自然の
+  ジュラシック・コマンド・ドラゴンなので、self 破壊も他の自然
+  ドラゴン破壊も同じ誘発で拾う。離れた側の誘発は lki 経由で
+  収集される（events.py _collect_triggers）。
+- 「そのクリーチャーよりコストが小さい」は cost_le に
+  {sum: [{cost_of: event.subject}, -1]}（第642弾の厳密な小なり）。
+  マナからの出しは move {to: bz, reason: put}
+  （dmex13-037 の登録先例と同型）。
+- バトル敗北誘発は when {event: battle_lose, subject: self}＋
+  move {ref: event.opponent, to: mana, reason: put}
+  （dmr13-108《矢毒の面 イロケロ》と同文・同形。登録先例は
+  「よりパワーの大きい」との比較を書かない）。
+- T1553 ブロントヴェノム型: dmr15-005 と同形。強い攻撃役は
+  T142（自然・13000）。
+
+テスト: tests/test_vocab_pilot628.py 5 passed（parse 照合＋JSONスキーマ照合＋
+無効形＋実挙動2: 他の自然ドラゴン破壊でマナから出す／自ら負けて
+相手をマナへ送り may を断ればマナは動かない）。
+次の番号: パイロット629 / ラウンド663 / プロト T1554（ラウンド662の結果は下記）。
+
+### 再変換ラウンド662（第628弾）: battle_lose 1件
+
+新規登録1件:
+- dmr15-005《連鎖類転生目 ブロントヴェノム》: 破壊誘発は when
+  {event: move, to: graveyard, reason: destroy, subject: {owner: you,
+  filter: {types: [creature], civs: [nature], race_has: ドラゴン}}}
+  ＋may [move {select: {zone: mana, owner: you, filter: {types:
+  [creature], cost_le: {sum: [{cost_of: event.subject}, -1]}},
+  count: 1}, to: bz, reason: put}]（dm36-017 の自他破壊型＋
+  第642弾の厳密な小なり）。バトル敗北誘発は when
+  {event: battle_lose, subject: self}＋move {ref: event.opponent,
+  to: mana, reason: put}（dmr13-108 と同文・同形）。
+  partial の text は公式全文そのものだった。
+
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は battle_lose で dmr15-005 のみ（巻き込みなし）。
+submit は1回で成功（警告なし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,686→10,687 / rejects 1,610→1,609。
+センサス（rejects 1,609件）: pure 1,463件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot628.py 5 passed /
+tests/test_vocab_pilot628_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット629 / ラウンド663 / プロト T1554。
+
+### 語彙パイロット第629弾: battle_win_shield_break_and_shield_charge
+
+対象: dm24ex3-rp1006《炎怒神官 アンゲロス》（pure 1件）。
+gap ラベル誤記録の疑いは否定された。partial のハイパー面 text
+に battle_win 条項が明記されており、partial は当該誘発だけを
+欠いた正しい未登録形だった。canon_id は対象自身で alias は
+dm24ex3-rp1sec09 / dm24rp1-006 / dm24rp1-sec09（いずれも
+未登録・by_product の faces は公式値と一致）。
+新規語彙なし。既存部品の組み合わせで解消する。
+- バトル勝利の第三者観測は when {event: battle_win,
+  subject: {owner: you, filter: {types: [creature]}}}
+  （dmd15-007 の登録先例と同型）。
+- ブレイクは op: break {player: opp, count: 1}
+  （dmr11-047 等の登録先例と同型）。
+- シールド化は move {select: {zone: deck, owner: you,
+  from_top: 1}, to: shield, reason: charge}
+  （多数の登録先例と同型）。
+- ハイパー面限定は if: {hyper: true}（partial 構築済みの
+  turn_end 誘発と同型）。
+- ブレイクの breaker 帰属は _breaker(env) により誘発源
+  （アンゲロス自身）になる。勝者が別クリーチャーの場合も
+  ブレイク枚数は1枚で変わらないが、帰属は近似である。
+  第三者 battle_win＋break の登録先例 dmd15-007 と同じ
+  許容を取る。
+- テストの教訓: 停止点が相手ターン2の charge 決定だと
+  相手手札はブレイク分＋ターン2開始のドロー分の2枚に
+  なる。ターン1は先攻ドロー無しのため自手札は0枚のまま。
+  （第660弾の「停止時点でターン開始ドロー済み」と同型）
+テスト: tests/test_vocab_pilot629.py 5 passed。
+【訂正・第629弾の教訓】初回提出は by_product の faces[0]/faces[1]
+をそのまま faces 形で登録したが、2つの欠陥があったため
+未コミットのうちに除去して partial の top-level 形で再提出した。
+(1) faces 形では fdef が面定義を返すため fdef.hyper が偽になり、
+ハイパー解放の main 選択肢が出ない（実測で確認。ハイパー能力が
+全て死ぬ）。hyper: true の登録済み42件中41件は top-level 形で、
+faces 形は本件のみだった（第559弾 dm24ex3-rp1s03 が先例。
+同弾 notes にも「ハイパー面のパワー差分は {hyper: true} 条件の
+power 修整、ハイパー時だけの能力・キーワードは {hyper: true}
+条件で表現」と明記）。ハイパーカードは faces にせず、partial の
+top-level 能力＋{hyper: true} 条件で表すこと。
+(2) 回答ファイルの text をシングルクォートで '\n' と書いたため、
+YAML がエスケープを処理せず登録 text にリテラルの \n が入った
+（登録済み全体で当該カードのみの異常。実改行を持つのは5,621件）。
+text の改行はダブルクォートの \n か複数行スカラーで書くこと。
+再提出形: partial の top-level 能力4件（power static / CIP /
+grant static / turn_end）に battle_win 誘発を末尾追加したもの。
+text は partial の3行（base 面文）。6行の合成全文（ハイパーモード
+行つき）は by_product の top-level text ではなく faces[1] 由来の
+再構成だったため不採用。submit は登録済み ID を飛ばすため、
+修正は converted.yaml 末尾エントリの切り詰め除去（第391弾の
+重複除去と同型の外科的修正）＋再提出で行った。
+- choose_cards の選択肢 key は 'bz:T001:0' 形（素の defn ではない）。
+  特定カードを選ぶ時は部分一致で探すこと。
+- 攻撃役をハイパー解放のタップ役に選ぶと攻撃できない。タップ役は
+  踏み台クリーチャーにすること。
+- 停止条件は e.s.turn >= 2 を含めて決定化すること。ターン1内の
+  main/attack 決定への回答直後に停止すると相手手札はブレイク分の
+  1枚、ターン2の charge 決定で止めるとブレイク分＋ドロー分の2枚
+  になる。
+次の番号: パイロット630 / ラウンド664 / プロト T1555。
+
+### 再変換ラウンド663（第629弾）: battle_win_shield_break_and_shield_charge 1件
+
+新規登録1件:
+- dm24ex3-rp1006《炎怒神官 アンゲロス》: partial の top-level 形
+  （能力4件）に battle_win 誘発を末尾追加。when {event: battle_win,
+  subject: {owner: you, filter: {types: [creature]}}}＋if
+  {hyper: true}＋[break {player: opp, count: 1}、move {select:
+  {zone: deck, owner: you, from_top: 1}, to: shield, reason: charge}]。
+  text は partial の3行（実改行）。source.aliases 3件は submit が
+  canon 照合で自動追加（dm24ex3-rp1sec09 / dm24rp1-006 /
+  dm24rp1-sec09）。
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は battle_win_shield_break_and_shield_charge で
+dm24ex3-rp1006 のみ（巻き込みなし）。
+初回 submit は faces 形で登録されたが上記の欠陥2件のため
+未コミットのうちに除去し、修正形で再提出して登録（submit 2回目）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,687→10,688 / rejects 1,609→1,608。
+センサス（rejects 1,608件）: pure 1,462件 / multi 128件 / 空 18件。
+テスト: tests/test_vocab_pilot629.py 5 passed /
+tests/test_vocab_pilot629_cards.py 4 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット630 / ラウンド664 / プロト T1555。
+
+### 語彙パイロット第630弾: battle_win_opponent_filter
+
+対象: dmr09-101《無法秘伝 悪・即・斬》（pure 1件）。
+アタック・チャンスの declare は partial 構築済み。呪文効果は
+「選んだクリーチャーがゴッド相手のバトルに勝った時アンタップ」
+「ゴッド以外相手のバトルにこのターンはじめて勝った時アンタップ」。
+新規語彙なし。既存部品の組み合わせで解消する。
+- バトル勝利の相手絞りは when {event: battle_win,
+  opponent: {filter: {race_has: ゴッド}}}（battle_win
+  レコードは opponent を持つ。第626弾の attacking フラグと
+  同じ _match_when の opponent 照合。battle_start の opponent
+  フィルタと同型）。
+- ゴッドは種族（races: [ゴッド]）。タイプ god は存在しない。
+- 選んだクリーチャーへの遅延は delayed_trigger（duration
+  既定 end_of_turn、once: false。dmrp04m-017 / promoy14-074
+  の登録先例と同型）。when の subject: {ref: chosen} は生成時
+  に refs へ解決される（op_delayed_trigger の docstring）。
+- 「このターンはじめて」は effect 内の op: if＋self_marked／
+  mark {of_self: true}（呪文インスタンス毎の印。第216弾の
+  mark-scope 基盤）。delayed_trigger には if 引数が無いため
+  effect 内の op: if で書く（dmrp04m-017 の delayed_trigger
+  内 op: if と同型）。
+- テストの教訓: e.s.turn はプレイヤーターン毎に進む（相手
+  ターン1の charge 時点で turn 2）。停止条件に turn == 1 を
+  入れると3回目のバトル解決後に止まらず、自分のターン2開始の
+  アンタップで観測が壊れる。停止条件は墓地＋タップ状態だけで
+  決めること（第629弾の「停止条件は e.s.turn >= 2 を含めて
+  決定化すること」と同根）。
+- when の opponent フィルタに未知キーを入れても parse_card は
+  DefError を出さない（when の opponent 照合は実行時評価のため
+  厳密に検証されない）。invalid form テストは once: "yes"
+  （bool 型違反）で書くこと。
+テスト: tests/test_vocab_pilot630.py 5 passed。
+次の番号: パイロット631 / ラウンド665 / プロト T1556。
+
+
+### 再変換ラウンド664（第630弾）: battle_win_opponent_filter 1件
+
+新規登録1件:
+- dmr09-101《無法秘伝 悪・即・斬》: partial の declare（アタック・
+  チャンス-アウトレイジ）＋ spell 3 op。choose {zone: bz, owner:
+  you, filter: {types: [creature]}, count: 1, as: chosen} の後、
+  delayed_trigger 2件（once: false）。ゴッド相手:
+  when {event: battle_win, subject: {ref: chosen}, opponent:
+  {filter: {race_has: ゴッド}}}＋untap。ゴッド以外: opponent
+  {filter: {not_race_has: ゴッド}}＋effect 内 op: if {cond:
+  {not: {self_marked: aku_soku_zan_first}}, then: [mark
+  {name: aku_soku_zan_first, of_self: true}, untap {ref:
+  chosen}]}。text は partial の1行（公式全文）。source.aliases
+  1件は submit が canon 照合で自動追加（dmr09-101m）。
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は battle_win_opponent_filter で dmr09-101 のみ（巻き込みなし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,688→10,689 / rejects 1,608→1,607。
+テスト: tests/test_vocab_pilot630.py 5 passed /
+tests/test_vocab_pilot630_cards.py 3 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット631 / ラウンド665 / プロト T1556。
+
+
+### 語彙パイロット第631弾: power_threshold_keyword_gain
+
+対象: dm24-011《彩空の精霊フォルテイン》（pure 1件）。
+「パワーが6000以上の時「W・ブレイカー」を得る。パワーが
+12000以上の時「W・ブレイカー」のかわりに「T・ブレイカー」を
+得る」。新規語彙なし。既存部品の組み合わせで解消する。
+- 閾値は常在型の条件原子 {power_ge: N}（第3段・共通基盤。
+  印刷パワー＋他の常在修整で見る。評価中の常在型自身の
+  修整は数に入らない）。登録先例: dm29-015 / dmr12-029
+  の static {if: {power_ge: 6000}, mod: {breaks: 2}}。
+- W・ブレイカーは mod: {breaks: 2}、T・ブレイカーは
+  mod: {breaks: 3}（dmrp22-066 の T・ブレイカー付与と同形）。
+- 「かわりに」は 6000 帯の static を
+  if: {all: [{power_ge: 6000}, {not: {power_ge: 12000}}]}
+  で書き、12000 帯と同時に有効にならないようにする。
+  breaks は max 集約だが break_opts には両方が載るため、
+  同時有効だと choose_breaker で 2 を選べてしまう。
+- 挙動テストの観測上の注意: choose_breaker は選択肢が
+  一意なら決定が出ない（ask の仕様）。全帯で出ないことが
+  「有効な breaks 値が1つだけ」の証明になる。12000 帯で
+  W・ブレイカーの static が同時に有効なら選択肢が
+  [breaks:2, breaks:3] になって決定が出る。
+- 複数ブレイクの choose_shields は1回の決定で min 枚まとめて
+  選ぶ（min=2 なら [0, 1]）。[0] だけだと IllegalAnswer。
+- 踏み台は T231 全体強化試験獣（自分のクリーチャー全員
+  +3000）。T1556（印刷 5000）は 8000 で W 帯、14000 で
+  T 帯になる。
+テスト: tests/test_vocab_pilot631.py 6 passed。
+次の番号: パイロット632 / ラウンド666 / プロト T1557。
+
+
+### 再変換ラウンド665（第631弾）: power_threshold_keyword_gain 1件
+
+新規登録1件:
+- dm24-011《彩空の精霊フォルテイン》: 印刷パワー 5000 の
+  クリーチャーに static 2件。6000 帯は if: {all:
+  [{power_ge: 6000}, {not: {power_ge: 12000}}]}＋mod:
+  {breaks: 2}、12000 帯は if: {power_ge: 12000}＋mod:
+  {breaks: 3}。text は partial の2文。alias なし。
+差し戻し0件・alias畳み込み0件・stale 0件。
+reopen は power_threshold_keyword_gain で dm24-011 のみ
+（巻き込みなし）。
+登録形 == 提出形を source 以外の全フィールドで照合済み。
+converted 10,689→10,690 / rejects 1,607→1,606。
+テスト: tests/test_vocab_pilot631.py 6 passed /
+tests/test_vocab_pilot631_cards.py 4 passed＋test_data_audit.py
+8 passed（別 invocation）。
+次の番号: パイロット632 / ラウンド666 / プロト T1557。
+
+
+### 精査メモ（第631弾・第632弾選定時、2026-12-05）
+
+パイロット631の次候補として pure 1件の家族を精査し、以下を
+見送った（いずれも第二要素が未確立の語彙／エンジン変更を要する）。
+- dm26ex4-052 trigger_when_battle_won: マナ枚数比例パワーと
+  「５枚までマナに置く」に加え、相手初攻撃の強制攻撃先
+  （force_attack_target、見送り確定）が残る。
+- dm26sd1-g004 first_battle_win: 「はじめてのバトルに勝つ」
+  置換と「はじめて出る相手クリーチャーはタップして出る」の
+  2要素とも未確立。
+- dmc66-022 cost_eq_card_cost: partial の text が断片のみ
+  （「墓地に置かれた相手のクリーチャーとコストが同じ」）。
+  実カードは城で fortress_type（見送り確定）寄りのため対象外。
+- dmsd20-011 attack_triggered_turn_end_effect: 進化＋タマシード
+  のコスト軽減 static が別途未確立で、攻撃誘発のターン終了時
+  効果と合わせると2要素になる。
+- dm25ex2-cho019 trigger_when_chosen: 「選ばれた時」誘発に
+  加え「バトル中パワー+4000」が battle_conditional_power
+  （見送り確定）を含む。
+- dm24-037 trigger_when_battling: 「バトルする時」の公開2枚
+  と多色枚数比例パワーが未確立。
+- dm24ex4-013 ability_history_condition: 「この能力によって
+  墓地に置かれていなければ」の能力履歴条件が未確立。
+- dm25ex2-020 cost_per_type_count: マナのカードタイプ数比例
+  のコスト軽減＋公開7枚の異タイプ選択＋相手実行時誘発の3要素。
+- dm37-s03 attack_history / dm11-009 untap_by_tapping_mana /
+  dm24ex2-005 same_cost_summon_lock / dm24ex2-040
+  first_cast_spell_trigger / dmex17-031 cost_may_per_count:
+  いずれも複数要素または knight_magic・G・ゼロ等の未確立要素
+  を含むため見送り。
+- dm23bd6-026 distinct_race_selection: partial の text が
+  「ワールド・ブレイカー」の1行のみで公式全文の確認が必要。
+  異種族の複数選択の制約自体も未検証のため保留。
+
+
+## 第632弾: first_cast_spell_trigger（各ターン、自分がはじめて呪文を唱えた時、山札の上から、それよりコストが小さい呪文が出るまで表向きにし、その呪文以外の山札をシャッフルした後、それをコストを支払わずに唱えてもよい。唱えなかったら、その呪文を山札の下に置く、pure 1件）— 新規語彙なし（既存部品の組み合わせ）
+
+対象: dm24ex2-040《運命の境界線》（D2フィールド）。第631弾精査メモで「複数要素を含むため見送り」とされていたが、要素を分解するとすべて確立形で書けるため見送りを覆して完遂する。
+- 「はじめて呪文を唱えた時」は when {event: cast, subject: {owner: you, filter: {types: [spell]}}, ord: {kind: cast, eq: 1}}。ord は履歴基盤が cast レコードに刻むそのプレイヤーの通し番号で、「そのターン最初の〜」の確立形（第626弾の attacking フラグと同系統の when 修飾）。if {turn_count: {kind: cast} == 1} でも書けるが、ord の方が当該イベント自身の番号を直接照合する。
+- 「それよりコストが小さい呪文が出るまで表向きにする」は op reveal_until {filter: {types: [spell], cost_le: {sum: [{cost_of: event.subject}, -1]}}}（第503弾の reveal_until＋shuffle＋play_free 型。cost_le は式を書けるフィルタキーで、reveal_until は dict 値のフィルタを eval_expr で評価する）。
+- 「唱えてもよい。唱えなかったら山札の下に置く」は op: if {cond: {exists: {ref: found}}} → may [play_free {ref: found}] else [move {ref: found, to: deck, position: bottom, reason: put}]。found が空の時は may 自体を出さない。
+- D2フィールドの一意性条項「（他のD２フィールドが出た時、このD２フィールドを破壊する）」は events の適用後フックで処理されるため、登録済み D2フィールド（dm23ex2-071 等）と同様に能力としては書かない（text には残る）。
+- ターンのはじめの条項は partial 構築済み（turn_start {player: you}＋move count: any＋draw {var: returned}）。「好きな順序で」に対応する order: choose が partial には無かったため補う。turn_start の player キーは _match_when が照合する（turn.py の turn_start レコードは player 字段を持つ）。draw の {var: returned} は束の枚数を数える確立形。
+- T1557 境界線型（D2フィールド・5文明・コスト5）。試験用呪文は T523（火・コスト3・1枚引く）と T003（水・コスト2・2枚引く）。山札の上は T001（クリーチャー・rest 役）→ T003 の並び。
+- 実挙動: ターンのはじめに手札をすべて山札の下に置き同じ枚数引く（0枚選択も可）。T523 を唱えると T003 が見つかり、may に yes で無料詠唱（T003 は墓地へ）、no で山札の下に置かれる。同じターン2回目の呪文では may は出ない（ord 2 のため）。
+
+### 再変換ラウンド666（第632弾）: first_cast_spell_trigger 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex2-040 運命の境界線。提出形は tests/test_vocab_pilot632_cards.py の FORM_040（partial の骨格に turn_start 条項の order: choose 補完＋第1キャスト誘発1件を追加。text は partial の公式全文3行のまま）。回答は ~/workspace/DMPJ-work/answers/round666.yaml に保存し、reopen〔first_cast_spell_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（abilities 件数 2、重複なし）。alias 畳み込み0件・stale クリーンアップ0件・差し戻し0件。照合: converted **10,690 → 10,691**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,606 → 1,605**（除去された行は対象1件のみ）。**first_cast_spell_trigger は完全解消**。センサス（rejects 1,605件、実測）: pure 1,459件 / multi 128件 / 空 gaps 18件（計 1,605件と一致。申送りの「rejects 1,606件時 pure 1,464件」は合計 1,610件になり合わないため誤りと判断し、ここで実測値に置き換える）。テスト: 第632弾本体 8 passed、cards 側は第632弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット633 / ラウンド667 / プロト T1558。次の PR 閾値（converted 10,713件）まで残り22件。
+
+## 第633弾: distinct_races（「異なる種族を持つクリーチャーを好きな数選ぶ」、pure 1件）— 新規語彙 distinct_races: true（エンジン変更つき）
+
+対象: dm23bd6-026《偽りの名 13 / 種族選別》（ツインパクト）。第631弾精査メモで「公式全文の確認が必要」と保留されていたが、by_product（data/cards/raw/by_product/23bd6.jsonl）で呪文面の公式全文を確認して完遂する。呪文面: 「自分の山札の上から３枚を表向きにし、その中から異なる種族を持つクリーチャーを好きな数選ぶ。それらを手札に加え、残りを好きな順序で山札の下に置く。」
+- 新語彙はセレクタ distinct_races: true。distinct_costs（第147弾）／distinct_names（第263弾）と同型で、selectors.py の1枚ずつ積み上げる分岐に乗る。述語は「既に選んだカードと種族を1つでも共有するカードは選べない」。多重種族はすべて数える（distinct_race_count 第405弾と同じ作法）。変更ファイル: dmsim/cards/defs.py（SELECTOR_KEYS＋検証＋count 要求）、dmsim/cards/schema.py、dmsim/engine/selectors.py（分岐条件＋_fits 述語）、dmsim/ai/ability_features.py（selector_key 一覧）、data/schema/card.schema.json（`python -m dmsim.cards.schema` で再生成）。
+- 呪文面の形: choose {zone: deck, owner: you, from_top: 3, look: true, count: all} as: pile（dm21-006 型の山札の上3枚の表向き化）→ move {ref: pile, filter: {types: [creature]}, count: any, distinct_races: true, look: true} to: hand（look: true が無いと choose_cards の選択肢が "deck"／"?" の隠し表示になる。_card_option は deck 内のカードを look なしでは隠す）→ move {ref: pile, count: all} to: deck, position: bottom, reason: put, order: choose。move の deck 既定位置は top のため position: bottom の明記が必須（dm21-006 の残り移動は position 無しで top に戻る形になっており、text「山札の一番下に戻す」と食い違う既存の不整合。こちらは直さない）。
+- T1558 種族選別型（自然・コスト3の呪文）。試験用クリーチャーは T001（種族 テスト）、T005（種族 テスト＝T001 と同種族）、T068（種族 ジョーカーズ・テスト）、T003 は呪文（選べない）。
+- 実挙動: T001 を選ぶと次の決定で T005 は出ず T068 だけが残る。T001＋T068 の2種族は両方選べる。残りが空になると2回目の決定自体が出ない（積み上げ分岐は rest が空なら ask の前に抜ける）。0枚選択も可。残りの order: choose は distinct defn が2枚以上の時だけ order_cards が出る。
+
+### 再変換ラウンド667（第633弾）: distinct_race_selection 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm23bd6-026 偽りの名 13 / 種族選別（ツインパクト faces 形。alias 3件 dm22ex1-053 / dmex04-057 / dmex16-082 を畳み込み。いずれも by_product で同名の faces を確認済みで、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot633_cards.py の FORM_026（faces [クリーチャー面（keywords: [world_breaker]）／呪文面]、top-level text は「偽りの名 13: ワールド・ブレイカー（…） ／ 種族選別: …」の結合形、mana: 1 は top-level）。回答は ~/workspace/DMPJ-work/answers/round667.yaml に保存し、reopen〔distinct_race_selection〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（faces 2面、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,691 → 10,692**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,605 → 1,604**（除去された行は対象1件のみ）。**distinct_race_selection は完全解消**。センサス（rejects 1,604件）: pure 1,458件 / multi 128件 / 空 gaps 18件。テスト: 第633弾本体 7 passed、cards 側は第633弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）、回帰として第147弾 7 passed＋第263弾 12 passed ＝ 19 passed。エンジン変更あり（distinct_races。defs/schema/selectors/ability_features＋card.schema.json 再生成）。次の番号: パイロット634 / ラウンド668 / プロト T1559。次の PR 閾値（converted 10,713件）まで残り21件。
+
+## 第634弾: cost_may_per_count（「自分の墓地にある呪文１枚につき１少なくしてもよい」、pure 1件）— 新規語彙なし（確立形の組み合わせ）
+
+対象: dmex17-031《魔光帝フェルナンドVII世 / 魔弾デュアル・ザンジバル》（ツインパクト）。同一クリーチャー面の旧刷り dmc68-002 が登録済みで、コスト軽減はその同型（第346弾・dm21-020 の確立形）を使う。呪文面と攻撃誘発は partial 構築済み。
+- コスト軽減は static cost mod {amount: -1, count: {zone: graveyard, owner: you, filter: {types: [spell]}}}＋cost_min: 1（zone: hand＋affects: self）。「少なくしてもよい」の「てもよい」は cost mod 形では常時適用として扱うのが確立形の解釈（dmc68-002 の notes に同じ）。opt_reduce（do＋per、dmr19-035 型）でも書けるが、同一面の登録先例に合わせ cost mod 形を採る。「コストは０以下にはならない」は「0以下にならない」＝最低1 なので cost_min: 1。
+- **modify（継続的効果）の mod 内の count は対象カード基準で評価される**（第634弾の実測による確立）。_chars_calc は全 mod を対象の env_self＝{you: 対象の持ち主} で数えるため、相手クリーチャーを対象にする modify の count に owner: you と書くと相手の墓地を数えて 0 になる。効果の使用者の墓地を数えるには owner: opp と書く。実測: dmc68-002（owner: you 形）では攻撃後に T001 が bz に残る（軽減なし）。T1559（owner: opp 形）では T001 がパワー0→SBA 破壊で墓地へ。dm26sd1-x005 の出た時誘発（相手クリーチャーのパワーを自分の墓地のクリーチャー１体につき−1000）も owner: you 形で同じ欠陥を持つ。**dmc68-002・dm26sd1-x005 の2件は既存の登録欠陥として記録する（本弾では直さない。要判断）**。エンジン側で CE の controller 基準に変える手もあるが、_chars_calc の mods ループ全体の env 持ち回しになるため本弾では見送り。
+- 副次的な発見: dm26sd1-x005 のコスト軽減 static（affects: {owner: you, zone: hand, filter: {name_has: ...}}、能力レベルの zone 無し）は手札の自分自身に適用されない（pay_cost が 9 のまま。_chars_calc は手札発生源の static を集めない）。自己コスト軽減の確立形は zone: hand＋affects: self（シンパシー型）。同型の affects 辞書形を持つ dm26ex2-pr002・dmex02-043・dmex10-007 も同じ疑いがある。**既存の登録欠陥の疑いとして記録する（本弾では直さない。要判断）**。
+- T1559 フェルナンド型（闇・コスト11・パワー11000・デーモン・コマンド／ナイト・W・ブレイカー）。試験用カードは T008（闇マナ役）、T003（墓地の呪文役）、T001／T005（攻撃誘発の対象役）。
+- 実挙動: pay_cost は呪文0枚→11、2枚→9、12枚→1（cost_min: 1）。召喚時は支払いが1通りだけなら pay_mana 決定は出ず自動で進む。召喚後に手札が空だと main 決定は省略されるため、タップ数の照合は bz 観測で止めて行う（2回目の charge まで進めるとアンタップ済み）。攻撃誘発は相手クリーチャー1体なら選択決定なしで自動適用、2体なら choose_cards が出る。パワー0になったクリーチャーは次の決定の前に SBA で破壊され墓地へ行くため、効果の観測は bz のパワーではなく墓地行きで行う。ツインパクトは手札では face -1 で、play 選択肢は play:<id>:0／:1 の面付き。クリーチャー面の pay_cost は chars_ro(cid, 0) で読む（face=None では 11 のまま）。
+
+### 再変換ラウンド668（第634弾）: cost_may_per_count 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dmex17-031 魔光帝フェルナンドVII世 / 魔弾デュアル・ザンジバル（ツインパクト faces 形。alias なし。dmc68-002 とは別カードのため alias にはしない）。提出形は tests/test_vocab_pilot634_cards.py の FORM_031（partial の faces を基に、クリーチャー面へ cost mod static を追加し、攻撃誘発の count owner を opp に修正。呪文面は partial のまま）。回答は ~/workspace/DMPJ-work/answers/round668.yaml に保存し、reopen〔cost_may_per_count〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（faces 2面、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,692 → 10,693**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,604 → 1,603**（除去された行は対象1件のみ）。**cost_may_per_count は完全解消**。センサス（rejects 1,603件）: pure 1,457件 / multi 128件 / 空 gaps 18件。テスト: 第634弾本体 6 passed、cards 側は第634弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）、回帰として test_cost 8 passed。エンジン/defs/schema の変更なし。次の番号: パイロット635 / ラウンド669 / プロト T1560。次の PR 閾値（converted 10,713件）まで残り20件。
+
+## 第635弾: trigger_when_battling（「このクリーチャーがバトルする時」、pure 1件）— 新規語彙なし（確立形の組み合わせ）
+
+対象: dm24-037《猛菌霊樹レインバレル》（水/自然・コスト4・パワー4000・サイバー・ウイルス／ミステリー・トーテム）。partial の text は最終句「その後、表向きにしたカードを好きな順序で自分の山札の上に戻す。」を欠く退化値のため、rejects 行の公式全文で補う。by_product（24.jsonl）で dm24-037 が正準、dm24-037cc が同名別刷りの alias であることを確認済み。
+- 「バトルする時」は event: battle ではなく battle_start の2誘発で表す。event: battle は _apply_one が ValueError を上げる上、battle レコード自体が発行されないため不発で、登録済みの event: battle 誘発17件はすべて死んでいる（第648弾の dm24rp4-065 / dm28-060 の確立形。subject: self＝攻撃側、opponent: self＝防御側）。battle_start は battle_run の前に発火するため、end_of_turn の modify はバトルのパワー計算に間に合う。
+- 表向きにした多色カードの枚数によるパワー上昇は、CE の mod 内の count: {ref: var} では表せない。継続的効果の mod は _chars_calc で対象カード基準の env_self＝{you, self} で数えられ、vars が無いため {ref: seen} は 0 になる（_bake_refs は {ref:} を焼かず、{var:} は焼かれて裸の int になり count_of が壊れる。_bake_refs の実測で確認）。そのため解決時の op: if（cond は効果の env で評価される）で ==2 → +8000／==1 → +4000 の2分岐で表す。dm24-028・promoy10-041 等の count: {ref: var} 形は chars 時に 0 になる疑いがあり、本弾では採用しない（既存登録の再精査は別途。直さない）。
+- reveal_until {filter: {}, count: 2} は上から2枚を表向きにする確立形（dm23rp1-071）。move {to: deck, position: top, order: choose} は第619弾の確立形（異なる defn が2種以上の時だけ order_cards の諮問が出る）。
+- T1560 レインバレル型。試験用カードは T001（単色の山札役／相手クリーチャー役）、T030（多色の山札役）、T933（パワー9000・能力なし＝強さ判定の相手役）、T1139（パワー6000・能力なし＝同）。
+- 実挙動: 攻撃側・防御側とも誘発する。多色1枚なら order_cards 時点でパワー 8000、多色2枚（同名のため諮問なし）なら相手 9000 に勝ち、多色0枚なら相手 6000 に負けて破壊される。諮問が出ない場合、攻撃回答後に自ターン内の決定が無く（攻撃可能なクリーチャーが無ければ attack 決定も省略される）、次の決定は相手ターンで CE が切れているため、パワーは勝敗で判定する。山札の指定は実際の上からとは逆順（第603弾）。防御側の試験では復帰点が自ターン2開始時のドロー後のため、手札に T030・山札の上に T001 が残る。
+
+### 再変換ラウンド669（第635弾）: trigger_when_battling 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24-037 猛菌霊樹レインバレル（alias 1件 dm24-037cc を畳み込み。by_product で同名・同文の別刷りを確認済みで、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot635_cards.py の FORM_037（T1560 の効果を実カード名・公式全文に置き換えたもの。text は partial の退化値を公式全文で補完）。回答は ~/workspace/DMPJ-work/answers/round669.yaml に保存し、reopen〔trigger_when_battling〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,693 → 10,694**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,603 → 1,602**（除去された行は対象1件のみ）。**trigger_when_battling は完全解消**。センサス（rejects 1,602件）: pure 1,456件 / multi 128件 / 空 gaps 18件。テスト: 第635弾本体 6 passed、cards 側は第635弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット636 / ラウンド670 / プロト T1561。次の PR 閾値（converted 10,713件）まで残り19件。
+
+## 第636弾: battle_win_cost_reference_mana（「バトルに勝った時、負けたクリーチャーのコストと同じ枚数まで、山札の上からマナゾーンに置いてもよい」、pure 1件）— 新規語彙なし（確立形の組み合わせ）
+
+対象: dm26ex3-071《帝哲人＜声出していけヨ！＞》（自然・コスト5・パワー5000・ジュラシック・コマンド・ドラゴン・ハイパー・Zラッシュ）。partial はハイパー面の battle_win 句だけを欠く。by_product（26ex3.jsonl）で dm26ex3-071 が正準、dm26ex3-sec019／dm26ex3-sec019cho が同名の㊙別刷りであることを確認済み。
+- ハイパーカードは faces にせず partial の top-level 形＋{hyper: true} 条件で表す（第559弾の dm24ex3-rp1s03 の確立形。text は面1の文言のみ、ハイパー時のパワー＋3000 と W・ブレイカー付与は {hyper: true} 条件の static）。partial 既存の能力（ハイパー時パワー static・マッハファイター誘発・ハイパー時 double_breaker 付与）はそのまま使う。
+- battle_win の新能力は when {event: battle_win, subject: self}＋if {hyper: true}＋may [move {select: {zone: deck, owner: you, from_top: {cost_of: event.opponent}}, to: mana, reason: put}]。battle_win レコードは subject＝勝者・opponent＝敗者を持つ（combat.py）。from_top の式は eval_expr で評価される。move は from_top＋count 無しで上から N 枚すべてを動かす確立形（dm18-136／dm22rp2-045 の山札→マナ型）。「〜まで」は may の yes/no と from_top の上限で表す。
+- partial の「自分のドラゴンがバトルする時」は死んだ event: battle 形だったため、battle_start の2誘発に書き換えた（第635弾と同じ理由。登録済みの event: battle 誘発17件はすべて死んでいる）。攻撃側は subject: {owner: you, filter: {race_has: ドラゴン}}＋select {ref: subject}（＝event.subject＝攻撃者）、防御側は opponent: {owner: you, filter: {race_has: ドラゴン}}＋select {ref: event.opponent}（＝防御者）。効果は modify double_power: true。トリガーの effect の env には event レコードが入る（events.py）。
+- ハイパーモードは Zラッシュで解放する。シールドが離れるとその時点で bz にいる Zラッシュ持ち全員の hyper 旗が立つ（events.py の即座解放）。旗は自分の次のターンのはじめに解けるため（第157弾・公式QA 44820）、バトルと同じ自ターン中にシールドを割って解放するのが筋。対照試験（解放なし）では battle_win の if: {hyper: true} が不成立で may が出ない。なお main 決定には hyper: <id> の手動解放の選択肢も出る（本弾では使わない）。
+- マッハファイターは partial の形のまま（move→bz の誘発で allow attack_creature other {tapped: false} を付与）。出たターンのクリーチャー攻撃は combat.py 第445弾の特例（attack_creature の辞書形 allow を持つ召喚酔いクリーチャーにはクリーチャーへの攻撃選択肢を出す。プレイヤーへの攻撃は出ない）が担う。登録済み dm22rp1-071 での実測で、召喚直後にアンタップの相手クリーチャーへの攻撃選択肢が出ることを確認済み。
+- T1561 帝哲人型。試験用カードは T001（単色の山札役／相手役／盾割り役）、T030（多色の山札役）、T1023（闇/火・コスト4・パワー4000・能力なしのドラゴン＝「他の自分のドラゴン」役）、T1139（自然・コスト5・パワー6000・能力なし＝強さ判定の相手役）。
+- 実挙動: ドラゴンの2倍は自身・他の自分のドラゴン・防御側のいずれでも働く（T1561 5000→10000、T1023 4000→8000 で T1139 6000 に勝つ）。ハイパー解放ありのバトル勝利では may が出て、yes で山札の上2枚（敗者 T001 のコスト2）がマナへ行く。may 時点のパワーは 16000（ハイパー 8000 の2倍）。解放なしでは may は出ずマナは増えない。諮問が出ない場合の勝敗判定は第635弾と同じく相手の強さで分岐させる（本弾ではドライバの attacked ガード漏れで攻撃済みクリーチャーへの再攻撃アサートが一度失敗し、not attacked ガードを追加して修正）。
+
+### 再変換ラウンド670（第636弾）: battle_win_cost_reference_mana 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm26ex3-071 帝哲人＜声出していけヨ！＞（alias 2件 dm26ex3-sec019 / dm26ex3-sec019cho を畳み込み。by_product で同名の㊙別刷りを確認済みで、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot636_cards.py の FORM_071（T1561 の効果を実カード名に置き換えたもの。text は面1の文言のみ）。回答は ~/workspace/DMPJ-work/answers/round670.yaml に保存し、reopen〔battle_win_cost_reference_mana〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力6件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,694 → 10,695**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,602 → 1,601**（除去された行は対象1件のみ）。**battle_win_cost_reference_mana は完全解消**。センサス（rejects 1,601件）: pure 1,455件 / multi 128件 / 空 gaps 18件。テスト: 第636弾本体 7 passed、cards 側は第636弾 cards 3 passed＋test_data_audit 8 passed ＝ 11 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット637 / ラウンド671 / プロト T1562。次の PR 閾値（converted 10,713件）まで残り18件。
+
+## 第637弾: ability_history_condition（「このターン中に相手のクリーチャーが１体も《聖鎧亜キング・アルカディアスP'S》の能力によって墓地に置かれていなければ」、pure 1件）— 新規語彙なし（確立形の組み合わせ）
+
+対象: dm24ex4-013《聖鎧亜キング・アルカディアスP'S》（光/闇・コスト7・パワー9000・エンジェル・コマンド／ロスト・クルセイダー・進化：多色クリーチャー・W・ブレイカー）。partial は abilities を持たない。by_product（24ex4.jsonl）で dm24ex4-013 が正準、dmpcd02-b01／dmrp22-tr7 が同名の別刷りであることを確認済み。26-s003（同名の非P'S版）は別カードで、既登録のため alias にはしない。
+- 出場の置換そのものは確立形（26-s003 聖鎧亜キング・アルカディアス。kind: replace＋when {event: move, to: bz, subject: {owner: opp, filter: {types: [creature], multicolor: false}}}＋instead [move {ref: event.subject} to: graveyard, reason: put}]。置換の代わりに text の「このターン中に〜の能力によって墓地に置かれていなければ」は mark 機構で表す。置換が適用される時に op: mark {name: arcadia_put, of_self: true} で印を付け、置換の if: {not: {self_marked: arcadia_put}} でそのターンの再適用を防ぐ（mark の既定スコープは turn で、ターンが変わると消える。of_self＋self_marked の対で印はカード実体ごとになる。置換の if の env には self が入る）。mark＋marked の game スコープ形は dm25ex2-045 の確立形（プレイヤーごとの印）で、こちらは別形。used_count は誘発による墓地移動を数えないため代用できない。
+- T1562 アルカディアスP'S型。試験用カードは T001（非多色の出場役）、T030（多色の出場役）。相手のマナは T001×6（自然）＋T030×2（光/水）で T001×3＋T030×1 の4回の出場をまかなう。
+- 実挙動: 相手ターン1で1体目の T001 は墓地へ置換、2体目の T001 と多色 T030 はそのまま出る。相手ターン2（印は消えている）で T001 は再び墓地へ置換。bz は共有ゾーンのため、試験のゾーン照合では owner で絞ること。state2 の照合は pay_mana 決定の直前（出場の解決前）に取ると墓地が古い値になるため、pay_mana 以外の決定で取ること。
+
+### 再変換ラウンド671（第637弾）: ability_history_condition 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex4-013 聖鎧亜キング・アルカディアスP'S（alias 2件 dmpcd02-b01 / dmrp22-tr7 を畳み込み。by_product で同名の別刷りを確認済みで、converted・rejects・real*・proto のいずれにも未登録。26-s003 は同名の非P'S版で別カードのため alias にしない）。提出形は tests/test_vocab_pilot637_cards.py の FORM_013（T1562 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round671.yaml に保存し、reopen〔ability_history_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,695 → 10,696**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,601 → 1,600**（除去された行は対象1件のみ）。**ability_history_condition は完全解消**。センサス（rejects 1,600件）: pure 1,454件 / multi 128件 / 空 gaps 18件。テスト: 第637弾本体 3 passed、cards 側は第637弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット638 / ラウンド672 / プロト T1563。次の PR 閾値（converted 10,713件）まで残り17件。
+- 注意: 回答ファイルで aliases を最上位に書くと submit が最上位のまま登録し、test_data_audit（最上位の欄は監査の BASIC_FIELDS／_STRUCT_FIELDS に入っていること）が `aliases` で落ちる。aliases は source 内に書くのが確立形（第635・636弾の回答参照）。本弾では登録後に converted.yaml から最上位の aliases を除去し、回答ファイルと cards テストの FORM も source 内 aliases 形に修正して復旧した。
+
+## 第638弾: attack_target_condition（「このクリーチャーが水または闇のクリーチャーを攻撃する時」、pure 1件）— 新規語彙なし（確立形の組み合わせ）
+
+対象: dm24-104《脈動の化身》（自然・コスト5・パワー4000・ミステリー・トーテム）。partial は abilities を持たない。by_product（24.jsonl）で同名の別刷りは無く、alias なし。
+- 攻撃誘発そのものは確立形（dm12-046。when {event: attack, subject: self}）。攻撃イベントのレコードは {"ev": "attack", "subject": 攻撃者, "target": 攻撃先, "controller": 攻撃者}（combat.py）。when の target には _match_when の target 分岐が適用され、辞書形は _ref_match→_subject_match で owner＋filter を照合する（events.py）。target が "player" の時は辞書形とは一致しないため、プレイヤーへの攻撃では誘発しない。
+- 文明の照合は filter {civs: [water, darkness]}（set の積による OR 判定。selectors.py）。多色（光/水など）も水を含むため一致する。
+- パワー＋3000 は modify {power: 3000} duration: end_of_turn の確立形。「ターンの終わりにアンタップされる」は op: delayed_trigger {when: {event: turn_end}, effect: [op: untap {select: {ref: self}}]}。delayed_trigger の既定は once＋end_of_turn（ops.py）。
+- T1563 脈動の化身型。試験用カードは T1023（闇/火・コスト4・パワー4000・能力なし＝闇の攻撃先役。T1563 の素パワー 4000 と同値のため、+3000 が無いと相討ち、あれば勝つ）、T1139（自然・コスト5・パワー6000・能力なし＝非対象の攻撃先役。対照は T1563 が 4000 で負けて破壊されることで取る）。攻撃先にするには相手クリーチャーがタップしている必要があるため、相手ターン1・2で相手クリーチャーにプレイヤーを攻撃させてタップさせる（setup にタップ配置は無い）。
+- 実挙動: 自ターン2の T1023 への攻撃では誘発してパワー 7000 になり T1023 を破壊して生き残り、ターン終了時に delayed_trigger でアンタップされる（相手ターン2の最初の決定時点でアンタップ済みを確認。通常のアンタップは自ターン開始時のため、相手ターン内の決定で止めるのが筋）。自ターン3の T1139 への攻撃では誘発せず 4000 対 6000 で T1563 が破壊される。
+
+### 再変換ラウンド672（第638弾）: attack_target_condition 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24-104 脈動の化身（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot638_cards.py の FORM_104（T1563 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round672.yaml に保存し、reopen〔attack_target_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,696 → 10,697**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,600 → 1,599**（除去された行は対象1件のみ）。**attack_target_condition は完全解消**。センサス（rejects 1,599件）: pure 1,453件 / multi 128件 / 空 gaps 18件。テスト: 第638弾本体 3 passed、cards 側は第638弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）。エンジン/defs/schema の変更なし。次の番号: パイロット639 / ラウンド673 / プロト T1564。次の PR 閾値（converted 10,713件）まで残り16件。
+
+## 第639弾: battle_lose_replacement（「このクリーチャーがバトルに負ける時、このクリーチャーを墓地に置くかわりに、そのバトルをしているクリーチャーを２体とも持ち主のマナゾーンに置く」、pure 1件）— エンジン変更あり（バトル敗北の移動レコードへの opponent 追加）
+
+対象: dm13-034《剛勇傀儡ガシガシ》（闇/自然・コスト3・パワー2000・デスパペット／ワイルド・ベジーズ）。partial は abilities を持たない。by_product（13.jsonl）で同名の別刷りは無く、alias なし。partial 自身の注記も「バトル相手（バトル中のもう1体）を参照する置換が無い」としている。
+- 「バトルで負けて破壊される移動」は when {event: move, to: graveyard, reason: destroy, battle: true} で照合できる（第332弾。_match_when の battle 分岐。バトルで破壊された時の誘発の確立形）。
+- バトル相手の参照はエンジン変更で新設した（本弾と同セット）: バトルの敗者移動レコードに "opponent" を載せ（combat.py _battle の evs 構築時、battle_lose レコードと同じ `y if r == x else x`）、_record_for と収集レコードの両方に伝播させる（events.py。第332弾の battle と同じ「〜と対」の形）。置換の instead では select {ref: event.opponent} で勝者（バトルのもう1体）を動かす（battle_lose 誘発の確立形では event.opponent が勝者を指す。第668弾）。defs/schema の変更は不要（when の battle／opponent、select の event.opponent は既存の検証済みキー）。
+- 置換は必須（text に「してもよい」が無い）なので choose_replacement の諮問は出ず自動適用される。
+- 「マナゾーンに置く時、このカードはタップして置く」は tap_entry: true の確立形（第293弾）。
+- T1564 ガシガシ型。試験用カードは T1139（自然・コスト5・パワー6000・能力なし＝1体目のバトル相手役）、T1023（闇/火・コスト4・パワー4000・能力なし＝2体目のバトル相手役）。攻撃先にするには相手クリーチャーがタップしている必要があるため、相手ターン1・2・3で相手クリーチャーにプレイヤーを攻撃させてタップさせる（setup にタップ配置は無い）。
+- 実挙動: 自ターン2の T1139 への攻撃では負けて置換され、T1564 は自分のマナ、T1139 は相手のマナへ行く（墓地には行かない）。自ターン3に出し直した T1564 の自ターン4の T1023 への攻撃でも同じく置換される（置換はターンに一度ではない）。
+- 既知の制限: 相打ち（両方負ける）の場合、相手の破壊移動は別のイベントのため本置換では抑止できず、相手は墓地へ行く。片方が負ける通常のバトルでは正しく動く。
+- 回帰: test_battle_lose／test_rule_break_replace／test_public_events 12 passed、第635弾 6 passed＋第636弾 7 passed。
+
+### 再変換ラウンド673（第639弾）: battle_lose_replacement 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm13-034 剛勇傀儡ガシガシ（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot639_cards.py の FORM_034（T1564 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round673.yaml に保存し、reopen〔battle_lose_replacement〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,697 → 10,698**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,599 → 1,598**（除去された行は対象1件のみ）。**battle_lose_replacement は完全解消**。センサス（rejects 1,598件）: pure 1,452件 / multi 128件 / 空 gaps 18件。テスト: 第639弾本体 3 passed、cards 側は第639弾 cards 2 passed＋test_data_audit 8 passed ＝ 10 passed（別 invocation）、回帰として test_battle_lose／test_rule_break_replace／test_public_events 12 passed＋第635弾 6 passed＋第636弾 7 passed。エンジン変更: dmsim/engine/combat.py（バトル敗北の移動レコードに opponent を追加）＋dmsim/engine/events.py（_record_for と収集レコードへ opponent を伝播）。defs/schema/card.schema.json の変更なし。次の番号: パイロット640 / ラウンド674 / プロト T1565。次の PR 閾値（converted 10,713件）まで残り15件。
+
+### 第673弾後の候補評価メモ（次回バッチ用）
+- 次点候補 dm24bd6-040《調和と暴動の混乱》（attack_time_power_comparison_trigger）: S・トリガー呪文。「このターン、クリーチャーが攻撃する時、そのクリーチャーよりパワーが小さい相手のクリーチャーを１体選び、破壊する」。delayed_trigger {once: false, duration: end_of_turn} は確立形（converted 内に attack_end への遅延誘発の前例あり）。パワー比較は cond の cmp 形 {cmp: [{power_of: ...}, '<', {power_of: event.subject}]} で表せる前例あり（power_of 同士の比較）。未解決の設計点: 選択時のフィルタは power_le／power_ge が生の値のみで式を取らないため、「攻撃者より小さい」という条件で選択肢を絞れない。choose-then-if（任意の相手クリーチャーを選んでから cmp で判定し、外れれば不発）でよいか、それとも式対応のフィルタ新設が要るか。次回バッチで判断すること。もう1条項（山札の上から1枚目をシールド化）は確立形。
+- 本バッチで見送った家族（再提案しない）: additional_cost／additional_cost_sacrifice_own_darkness_creature（dmex08-090／dm03-029。追加コストは宣言時の支払いで支払い機構の新設が要る。第316弾・第424弾の評価どおり）、attack_cancellation（dm27-s04。cancel_attack と同根）、attack_abort_condition（dmrp18-s01。攻撃中止は cancel_attack と同根）、attack_redirect_ability（dm24rp1-029。攻撃先の変更機構が未確立）、attack_target_choice（dm25ex2-004。相手の攻撃先を自分が選ぶ機構が無い）、attack_target_lock（dm26ex1-n002。攻撃先の変更を封じる確立形が無い）、attack_history（dm37-s03。強制攻撃＋履歴条件の複合）、attack_on_scoped_player_denial（dm36-038。行が薄く名前も無く評価不能）、attack_trigger_reuse（dm26ex3-038。能力の再利用機構が無い）、becomes_evolution_source_trigger（dm26rp3-tr002。進化元になる時のイベントが無い）、battle_by_cost（dm24bd6-024。コストでバトルするルール変更はエンジン中核）、battle_pairing（dmr22-045。複数組のバトル強制）、battle_power_conflict（dmx19-s33。マナ武装7の束＋複合）、before_break_cast（dm25ex4-041。各ブレイク前の詠唱。サイキック条件を含むため範囲外の要素あり）、block_trigger_attacker_filter（dm32-s09。行自体が「block イベントの subject はブロッカー側のみでアタッカーでフィルタできない」と注記）、alt_cost_from_graveyard（dm26rp1-s005。墓地からの代替召喚。行が薄く機構も重い）。
+
+### 語彙パイロット第640弾: attack_time_power_comparison_trigger
+
+対象: dm24bd6-040《調和と暴動の混乱》（pure 1件）。
+S・トリガー呪文（光/闇/火・コスト5）。「自分の山札の上から１枚目を
+シールド化する。このターン、クリーチャーが攻撃する時、その
+クリーチャーよりパワーが小さい相手のクリーチャーを１体選び、破壊する」。
+alias dmrp18-027 は by_product（rp18.jsonl）で同名・同文を確認済み
+（S・トリガーの定義行つきの全文）。canon_id は対象自身。
+新規語彙なし。既存部品の組み合わせで解消する。
+- シールド化は move {select: {zone: deck, owner: you, from_top: 1},
+  to: shield, reason: charge}（第629弾と同型）。
+- このターンの攻撃時誘発は delayed_trigger（duration 既定
+  end_of_turn、once: false。第630弾と同型）。when は第三者観測形
+  {event: attack, subject: {filter: {types: [creature]}}}
+  （第611弾の attack 観測形と同型。owner を付けないので自分の攻撃・
+  相手の攻撃の両方で発火する）。
+- 前弾の未解決点だった「攻撃者より小さい」での選択肢絞りは解決した:
+  power_le／power_ge は FILTER_EXPR_KEYS に含まれ値に式を取れる
+  （defs.py）。choose の candidates() は dict 値のフィルタを
+  eval_expr で畳むため、filter {power_le: {sum: [{power_of:
+  {ref: event.subject}}, -1]}} で「攻撃者より厳密に小さい」を
+  選択時に絞れる（第116・126弾の power_of 式フィルタと同型）。
+  delayed_trigger の発火時に env へ event=rec が入るため
+  event.subject が解決できる。choose-then-if も式対応フィルタの
+  新設も不要だった。
+- 破壊は op: destroy（data/rules/op_macros.yaml のマクロで move
+  {to: graveyard, reason: destroy} へ展開。dm11-051 の登録先例と同型）。
+- テストの教訓2件: (1) 2回目の victim 選択は候補が1枚だけのため
+  決定が出ず自動選択される（単一候補の選択は決定を出さない）。
+  (2) delayed_trigger の duration は end_of_turn のため相手ターン
+  の攻撃では発火しない（「このターン」どおり）。相手ターンの攻撃
+  での発火を期待するテストは誤りで、duration 期限切れの対照
+  テストに書き換えた。
+テスト: tests/test_vocab_pilot640.py 7 passed。
+次の番号: パイロット641 / ラウンド675 / プロト T1566。
+
+### 再変換ラウンド674（第640弾）: attack_time_power_comparison_trigger 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24bd6-040 調和と暴動の混乱（alias dmrp18-027 を source.aliases に畳み込み。by_product で同名・同文を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot640_cards.py の FORM_040（T1565 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round674.yaml に保存し、reopen〔attack_time_power_comparison_trigger〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（spell 2 op、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,698 → 10,699**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,598 → 1,597**（除去された行は対象1件のみ）。**attack_time_power_comparison_trigger は完全解消**。センサス（rejects 1,597件）: pure 1,451件 / multi 128件 / 空 gaps 18件。テスト: 第640弾本体 7 passed / cards 側は第640弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット641 / ラウンド675 / プロト T1566。次の PR 閾値（converted 10,713件）まで残り14件。
+
+### 語彙パイロット第641弾: trigger_power_comparison_with_subject
+
+対象: dm14-038《クイック・アボガド》（pure 1件）。
+自然・コスト2・パワー3000・ワイルド・ベジーズ。「パワーがこの
+クリーチャーより大きい他のクリーチャーがバトルゾーンに出た時、
+このクリーチャーを自分のマナゾーンに置く」。alias なし。
+新規語彙なし。既存部品の組み合わせで解消する。
+- 「より大きい他のクリーチャーが出た時」は when {event: move,
+  to: bz, subject: {other: true, filter: {types: [creature],
+  power_ge: {sum: [{power_of: {ref: self}}, 1]}}}}。
+  _subject_match は dict 値のフィルタを eval_expr で畳むため、
+  power_ge の値に式が書ける（第116・126弾の filter 式と同型）。
+  partial の注記「cond で表せない」は、cond ではなく subject
+  フィルタの式で表すのが正解だった。other: true は
+  _subject_match の「自分以外」分岐（converted 内に move to bz
+  ＋other: true の登録先例あり）。
+- マナへ置くのは move {select: {ref: self}, to: mana,
+  reason: put}（原文「置く」）。
+テスト: tests/test_vocab_pilot641.py 8 passed。
+次の番号: パイロット642 / ラウンド676 / プロト T1567。
+
+### 再変換ラウンド675（第641弾）: trigger_power_comparison_with_subject 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm14-038 クイック・アボガド（alias なし。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot641_cards.py の FORM_038（T1566 の効果を実カード名に置き換えたもの。text は公式全文）。回答は ~/workspace/DMPJ-work/answers/round675.yaml に保存し、reopen〔trigger_power_comparison_with_subject〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,699 → 10,700**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,597 → 1,596**（除去された行は対象1件のみ）。**trigger_power_comparison_with_subject は完全解消**。センサス（rejects 1,596件）: pure 1,450件 / multi 128件 / 空 gaps 18件。テスト: 第641弾本体 8 passed / cards 側は第641弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット642 / ラウンド676 / プロト T1567。次の PR 閾値（converted 10,713件）まで残り13件。
+
+### 語彙パイロット第642弾: attacker_cost_reference_put
+
+対象: dm24ex3-rp1dm1《蒼き王道 ドギラゴン超》（pure 1件）。
+火/自然・コスト6・パワー6000・メガ・コマンド・ドラゴン／超化獣。
+ハイパー面の能力「自分の多色クリーチャーが攻撃する時、その
+多色クリーチャーよりコストが小さいクリーチャーを１体、自分の
+マナゾーンから出してもよい」が未登録（partial は base 面の
+W・ブレイカー／出た時マナ置き／ハイパー時 power +7000・
+T・ブレイカー・全員スピードアタッカーまで構築済み）。alias
+dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1 は by_product
+で同名を確認する。
+新規語彙なし。既存部品の組み合わせで解消する。
+- ハイパー面限定は trigger に if: {hyper: true}（第629弾の
+  battle_win 誘発と同型）。
+- 自分の多色クリーチャーの攻撃は when {event: attack,
+  subject: {owner: you, filter: {multicolor: true, types:
+  [creature]}}}（第611弾の attack 観測形と同型。multicolor
+  は filter キー）。
+- 「その多色クリーチャーよりコストが小さい」は move の
+  select の filter {cost_le: {sum: [{cost_of: {ref:
+  event.subject}}, -1]}}（第640弾の power_of 式フィルタの
+  cost 版。FILTER_EXPR_KEYS は cost_le の値に式を取れる。
+  trigger の effect では env に event が入る）。
+- 「マナゾーンから出してもよい」は may [move {select:
+  {zone: mana, owner: you, ...}, to: bz, reason: put}]
+  （第611弾の「マナゾーンから出してもよい」と同型。
+  原文に召喚が無いため put）。
+- テストの教訓: ハイパー解放のコストは「自分の他の
+  クリーチャー１体をタップ」なので、攻撃役をタップ役に
+  してはならない。タップ役の別クリーチャー（T002）を
+  踏み台に加え、choose_cards では T002 を部分一致で選ぶ
+  こと。なお choose_cards は選択肢が一意なら決定が出ない
+  ため、タップ役が1体だけの時は自動でタップされる。
+  また is_hyper の確認は解放の選択直後ではなく、解放
+  タスクが回った後の決定時点で見ること（選択直後はまだ
+  False）。ハイパーは次の自分のターンのはじめまで続く
+  ため、ターン3の main では再び解放の選択肢が出る。
+テスト: tests/test_vocab_pilot642.py 7 passed。
+次の番号: パイロット643 / ラウンド677 / プロト T1568。
+
+### 再変換ラウンド676（第642弾）: attacker_cost_reference_put 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex3-rp1dm1 蒼き王道 ドギラゴン超（alias 3件を source.aliases に畳み込み: dm24ex3-rp1dmsec1／dm24rp1-dm1／dm24rp1-secdm1。いずれも by_product で同名を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot642_cards.py の FORM_DM1（T1567 の効果を実カード名に置き換えたもの。text は partial の base 面文で公式全文）。回答は ~/workspace/DMPJ-work/answers/round676.yaml に保存し、reopen〔attacker_cost_reference_put〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力5件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,700 → 10,701**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,596 → 1,595**（除去された行は対象1件のみ）。**attacker_cost_reference_put は完全解消**。センサス（rejects 1,595件）: pure 1,449件 / multi 128件 / 空 gaps 18件。テスト: 第642弾本体 7 passed / cards 側は第642弾 cards 5 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット643 / ラウンド677 / プロト T1568。次の PR 閾値（converted 10,713件）まで残り12件。
+
+### 語彙パイロット第643弾: reveal_until_creature_power_compare
+
+対象: dm22ex1-070《緑神龍ディルガベジーダ / 偶発と弾幕の要塞》
+（pure 1件、ツインパクト）。クリーチャー面は自然・コスト9・
+パワー23000・アース・ドラゴン、呪文面は水/火・コスト5。partial
+の text は呪文面文のみで、types/civs/cost/power はクリーチャー
+面の値のため、partial を鵜呑みにせず by_product の faces で公式
+値を確認して組み立てること。
+新規語彙なし。既存部品の組み合わせで解消する。
+- ツインパクトは faces 形（第633弾の dm23bd6-026 と同型）。
+  top-level text は「面名: 面文 ／ 面名: 面文」の合成形（面文内
+  の改行は \n のまま残す。dm25ex1-036 等と同型）。top-level
+  name は partial の合成名をそのまま載せる。
+- クリーチャー面: keywords [quad_breaker]（Q・ブレイカー＝
+  static breaks: 4）。「破壊される時、墓地に置くかわりに山札に
+  加えてシャッフルする」は kind: replace（when {event: move,
+  from: bz, to: graveyard, reason: destroy, subject: self}、
+  instead [move {select: {ref: event.subject}, count: 1, to:
+  deck, reason: put}、shuffle]。dm33-018／dm35-031 の置換＋
+  シャッフル先例と同型。「山札に加える」は reason: put
+  （dm23bd6-012 と同型）。必須置換のため optional は付けない）。
+  なお同名クリーチャー面のみの単独カード dmc64-011（alias
+  dm29-s05）は別登録済みで、置換形が旧式（when に from／
+  reason なし、move reason: return、shuffle {player: you}）
+  だが、既存登録の欠陥疑いとして扱い独断で直さない。dm29-s05／
+  dmc64-011 はこのツインパクトの alias ではない（単独面の
+  再録であり別カード）。
+- 呪文面: reveal_until {filter: {types: [creature]}, as: hit,
+  rest_as: rest}（第503弾と同型。公開したカードは山札に残る
+  ため行き先は後続の op が決める）＋destroy {select: {zone: bz,
+  owner: any, filter: {types: [creature], power_le: {sum:
+  [{power_of: {ref: hit}}, -1]}}, count: all}}（第640弾の
+  power_of 式フィルタと同型）＋move {ref: hit／rest, count: all,
+  to: graveyard, reason: put}（第503弾と同型）。
+- テストの教訓: select の owner 既定は you なので、「すべて」
+  で両プレイヤーを対象にする時は owner: any を付け忘れないこと
+  （付け忘れると自分の場だけが対象になり、相手のクリーチャーが
+  破壊されずにテストが落ちる）。山札の指定順序は逆順でトップに
+  なる（scenario.build が指定カードを1枚ずつ山札の上へ移すため）。
+  トップを [T003, T142] にするには deck を ["T001"]*13 +
+  ["T142", "T003"] と書く。ツインパクトの面選択は
+  play:<id>:0（クリーチャー面）／play:<id>:1（呪文面）。
+  Q・ブレイカーの choose_shields は min 枚まとめて選ぶ（第631弾
+  の教訓と同型）。置換の発火役はスレイヤーの T1076（攻撃して
+  バトルさせると相手＝T1568 が破壊される）。
+テスト: tests/test_vocab_pilot643.py 7 passed。
+次の番号: パイロット644 / ラウンド678 / プロト T1569。
+
+### 再変換ラウンド677（第643弾）: reveal_until_creature_power_compare 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm22ex1-070 緑神龍ディルガベジーダ / 偶発と弾幕の要塞（alias 0件。dm29-s05／dmc64-011 はクリーチャー面のみの単独カードとして別登録済みのため畳み込まない。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot643_cards.py の FORM_CARD（T1568 の効果を実カード名に置き換えたもの。text は by_product の両面の公式全文から合成）。回答は ~/workspace/DMPJ-work/answers/round677.yaml に保存し、reopen〔reveal_until_creature_power_compare〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,701 → 10,702**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,595 → 1,594**（除去された行は対象1件のみ）。**reveal_until_creature_power_compare は完全解消**。テスト: 第643弾本体 7 passed / cards 側は第643弾 cards 4 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット644 / ラウンド678 / プロト T1569。次の PR 閾値（converted 10,713件）まで残り11件。
+
+### 語彙パイロット第644弾: reveal_until_named
+
+対象: dmex08-029《激竜ガイアール・Ｂ》（pure 1件、進化
+クリーチャー）。火・コスト7・パワー6000・レッド・コマンド・
+ドラゴン／ハンター。alias promoy10-021 は by_product で同名・
+同文明・同コスト／パワーの進化クリーチャーであることを確認済み。
+新規語彙なし。既存部品の組み合わせで解消する。
+- 進化元は evolve_from {name_has: ボルシャック, types:
+  [creature]}（dm35-s01 等の先例と同型。name_has はカード名
+  への部分一致）。
+- 「進化ではない」は filter キー {evolution: false}
+  （dmsim/engine/selectors.py の filter_match が持つ。
+  FILTER_KEYS に含まれる）。
+- 名前で止める公開は reveal_until {filter: {types:
+  [creature], evolution: false, name_has: ボルシャック},
+  as: hit, rest_as: rest}（第503弾と同型。name_has は
+  FILTER_KEYS の一員で reveal_until の filter にそのまま
+  書ける）＋move {ref: hit, count: all, to: bz, reason: put}
+  ＋move {ref: rest, count: all, to: graveyard, reason: put}
+  （第643弾と同型）。
+- テストの教訓: 進化の出し方は play:<id> の後、進化元を選ぶ
+  choose_cards が来る（[0] で唯一の適格な踏み台を選ぶ）。
+  踏み台は T924（試験用ボルシャック・子竜。能力なし、進化では
+  ないクリーチャーで名前にボルシャックを含む）。停止条件に
+  bz の存在照合を使う時は、進化元が最初から bz にあることに
+  注意する（T924 の存在だけでは止まれない。墓地への移動や
+  bz_tops の枚数で止める）。山札の指定順序は逆順でトップに
+  なる（第643弾の教訓と同型）。
+テスト: tests/test_vocab_pilot644.py 7 passed。
+次の番号: パイロット645 / ラウンド679 / プロト T1570。
+
+### 再変換ラウンド678（第644弾）: reveal_until_named 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dmex08-029 激竜ガイアール・Ｂ（alias 1件を source.aliases に畳み込み: promoy10-021。同名・同文明・同コスト／パワーの進化クリーチャーであることを by_product で確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot644_cards.py の FORM_CARD（T1569 の効果を実カード名に置き換えたもの。text は dmex08-029 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round678.yaml に保存し、reopen〔reveal_until_named〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,702 → 10,703**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,594 → 1,593**（除去された行は対象1件のみ）。**reveal_until_named は完全解消**。テスト: 第644弾本体 7 passed / cards 側は第644弾 cards 3 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット645 / ラウンド679 / プロト T1570。次の PR 閾値（converted 10,713件）まで残り10件。
+
+### 語彙パイロット第645弾: cost_reduction_per_shared_race
+
+対象: dm22ex2-056《闇鍋男》（pure 1件）。闇・コスト6・パワー
+6000・デーモン・コマンド／ソニック・コマンド／ドラゴン・ゾンビ
+／ゴッド／オリジン／ヘドリアン。alias なし（by_product に同名は
+本人のみ）。
+新規語彙なし。既存部品の組み合わせで解消する。
+- コスト軽減は static（zone: hand、affects: self）の mod
+  {cost: {amount: -1, count: {...}}, cost_min: 1}
+  （dm21-020 の cost_reduce_per_element と同型。cost_min: 1
+  が「コストは０以下にはならない」）。
+- 「同じ種族を１つでも持つ」は count の filter {types:
+  [creature], races: [このクリーチャーの種族すべて]}。
+  filter_match の races は積集合判定（少なくとも1つ共有すれば
+  合致。第645弾で実測確認）なので、種族の部分一致である
+  race_has（「ゴッド」が「ゴッド・ノヴァ」にも当たる）では
+  なく races を使うこと。races は要素の完全一致なので
+  ゴッド・ノヴァは「ゴッド」に当たらない。count はクリーチャー
+  単位で数えるため、複数種族を共有する1体は1体分（究極男は
+  オリジン／ヘドリアンの2種族共有で1体分）。
+- テストの教訓: 支払いは pay_mana 決定の先頭選択肢の cids 数
+  ＝実効コストで測る。ただし支払いの組み合わせが1通りしか
+  ないと pay_mana 決定自体が出ない（ask の仕様）ため、マナは
+  異なる defn の闇カード7種にして組み合わせを複数化すること。
+  踏み台: T053（ゴッド）、T131（ソニック・コマンド）、T1065
+  （ドラゴン・ゾンビ）、T1294（デーモン・コマンド）、T552
+  （オリジン）、T424（ソニック・コマンド）はいずれも能力なし。
+  対照のゴッド・ノヴァ役は dmd12-005 イズモ（ゴッド・ノヴァ／
+  オラクル、能力なし）。複数種族共有の対照は dmx12b-009 究極男
+  （オリジン／ヘドリアン、能力なし）。
+テスト: tests/test_vocab_pilot645.py 9 passed。
+次の番号: パイロット646 / ラウンド680 / プロト T1571。
+
+### 再変換ラウンド679（第645弾）: cost_reduction_per_shared_race 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm22ex2-056 闇鍋男（alias 0件。by_product に同名は本人のみ。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot645_cards.py の FORM_CARD（T1570 の効果を実カード名に置き換えたもの。text は dm22ex2-056 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round679.yaml に保存し、reopen〔cost_reduction_per_shared_race〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み。stale クリーンアップ0件・差し戻し0件。照合: converted **10,703 → 10,704**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,593 → 1,592**（除去された行は対象1件のみ）。**cost_reduction_per_shared_race は完全解消**。テスト: 第645弾本体 9 passed / cards 側は第645弾 cards 6 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット646 / ラウンド680 / プロト T1571。次の PR 閾値（converted 10,713件）まで残り9件。
+
+### 精査メモ（第645弾・2026-12-05）: dm26ex4-052 見送り
+
+dm26ex4-052《クサビエノキノヌシ》（trigger_when_battle_won、pure
+1件）は最終文「各ターン、相手のクリーチャーがはじめて攻撃する
+なら、可能ならこのクリーチャーを攻撃する」が force_attack_target
+（第631弾精査メモで見送り済み）に当たるため、バトル勝利誘発・
+マナ枚数パワー・パワード・ブレイカー・マッハファイターが既存部品
+で書けるにもかかわらず見送り。force_attack_target の語彙が整う
+まで再開しないこと。なお partial にはマッハファイターの誘発形が
+構築済みで、keywords には powered_breaker が登録済み。
+
+### 語彙パイロット第646弾: destroy_replaces_to_mana
+
+対象: dmex08-021《鎧亜の咆哮キリュー・ジルヴェス》（闇/火/自然・
+コスト5・パワー1000・ロスト・クルセイダー）。partial は置換条項
+のみの骨格。by_product で同名別刷り5件を確認（dm25-035／
+dmbd01-014／dmc61-059／dmx08-024／dmx22b-108。いずれもコスト5・
+パワー1000・同種族・同文明）。別刷りの text には「マナゾーンに
+置く時、このカードはタップして置く。」の1行があるが、正準の
+dmex08-021 の公式全文には無いため登録形には含めない（多色
+1,471件中 tap_entry: true は4件のみで、多色の標準扱いではな
+い）。converted・rejects・real*・proto のいずれにも未登録。
+- 新規語彙なし。dm22-023 フラッシュ・アーマーと同型の modify
+  （select: 全自クリーチャー、mod: {grant: [speed_attacker,
+  slayer], gain: [置換能力]}、duration: end_of_turn）。置換は
+  kind: replace（when: move to: graveyard reason: destroy
+  subject: self、instead: move {ref: self} to: mana reason:
+  put。dm10-035 の確立形）。modify の mod は grant と gain を
+  併せ持てる（defs.py の mod 検証は両方を独立に見る）。
+- 置換の発生源は _replacement の走査対象（bz トップ）にある付与
+  先クリーチャー自身で、gained replace は abilities() が CE
+  から負の添字で返す（第240弾）。duration: end_of_turn の CE
+  はターン終了で消えるため、付与はそのターンのみ。
+- T1571 キリュー型。試験用カードは T001（自然・コスト2・パ
+  ワー2000・能力なし）と T143（火・コスト5・パワー14000・能力
+  なし、相手のバトル相手役）。攻撃対象にするにはタップしている
+  必要があるため、T143 は setup 後に tapped を立てる（第640弾
+  の確立形）。マナは T053（闇）×2＋T143（火）×2＋T002（自然）
+  ×1＝5枚で、コスト5・3文明の支払いは1通りしかないため
+  pay_mana 決定自体が出ない（ask の仕様）。
+- 実挙動: T001・T1571 が speed_attacker＋slayer を得る（出た
+  ターンの攻撃が可能）。T001 がタップされた T143 を攻撃して負
+  けると墓地へ行かずマナへ行き、スレイヤーで T143 が墓地へ行く
+  （combat.py の slay。敗者の置換とは別窓で解決する）。
+- テストの教訓: 付与は出たターンのみ（duration: end_of_turn）
+  なので、破壊の観測は T1571 が出たターン1のうちに行うこと。
+  相手ターン（ターン2）のバトルでは既に切れており、置換もスレ
+  イヤーも発火しない（初回テストはこの罠で失敗した）。bz は共
+  有ゾーンのため _in_zone／_defns の bz 判定は owner で絞ること
+  （第640弾と同型）。
+テスト: tests/test_vocab_pilot646.py 6 passed。
+次の番号: パイロット647 / ラウンド681 / プロト T1572。
+
+### 再変換ラウンド680（第646弾）: destroy_replaces_to_mana 1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dmex08-021 鎧亜の咆哮キリュー・ジルヴェス（alias 5件を source.aliases に畳み込み: dm25-035／dmbd01-014／dmc61-059／dmx08-024／dmx22b-108。by_product で同名・同コスト／パワー／種族／文明を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot646_cards.py の FORM_CARD（T1571 の効果を実カード名に置き換えたもの。text は dmex08-021 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round680.yaml に保存し、reopen〔destroy_replaces_to_mana〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,704 → 10,705**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,592 → 1,591**（除去された行は対象1件のみ）。**destroy_replaces_to_mana は完全解消**。テスト: 第646弾本体 6 passed / cards 側は第646弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット647 / ラウンド681 / プロト T1572。次の PR 閾値（converted 10,713件）まで残り8件。
+
+### 語彙パイロット第647弾: reveal_until（count 3）
+
+対象: dm24ex2-chog03《エンペラー・キリコ》（水・コスト8・パ
+ワー13000・サイバーロード／オリジン、進化クリーチャー）。partial
+は無く、rejects 行には gaps と公式全文のみ。by_product で同名
+別刷り3件を確認（dm32-s03／dmex17-cho15／promoy25-019。いずれ
+もコスト8・パワー13000・同種族・同文明）。converted・rejects・
+real*・proto のいずれにも未登録。
+- 新規語彙なし。進化元は evolve_from {any_of: [{race_has:
+  サイバー}, {races: [オリジン]}]}（同じ「サイバーまたはオリ
+  ジン」文面の既存カードと同型）。
+- 「自分の他のクリーチャーすべて」は move の select に
+  exclude: {ref: self} を付けた count: all（dm24bd6-035 の
+  modify と同型）。行き先は to: deck position: bottom order:
+  choose reason: put（好きな順序で山札の下に置く。order_cards
+  の諮問が出る）。
+- 3体までの公開は reveal_until {filter: {types: [creature],
+  evolution: false}, count: 3, as: hit, rest_as: rest}（第644
+  弾の reveal_until と同型で count だけ 3。公開したカードは山
+  札に残る）。hit は move {ref: hit, count: all} to: bz
+  reason: put で出し、rest は山札に残したまま op: shuffle で
+  山札をシャッフルする。
+- T1572 キリコ型。試験用カードは T552（オリジン、能力なし＝
+  進化元）、T001・T053（能力なし＝戻す側の他のクリーチャー）、
+  T1062・T004・T1482（能力なし／ブロッカーのみ＝山札の上の公
+  開対象）。rest 役は T003（呪文）。山札の指定順序は逆順でトッ
+  プになる（第643弾の教訓と同型）。マナは水の T1482×8（コス
+  ト8の支払いは1通りしかないため pay_mana 決定自体が出ない）。
+- テストの教訓: text の改行は Python 側も YAML 側も「\n」
+  1個で書くこと（テストファイルに `\\n` と書くと Python 文字
+  列はリテラルのバックスラッシュ＋n になり、proto の実改行と
+  合わない）。出せるカードが無いと main 決定自体が省略される
+  ため（第635弾の教訓）、「出せない」対照は main 決定の不在
+  で確認すること（attack 決定まで main が一度も出ない）。指定
+  した山札カードは filler の deck_size 枚に上乗せされる（指
+  定4枚＋filler 20枚＝初期24枚）。
+テスト: tests/test_vocab_pilot647.py 6 passed。
+次の番号: パイロット648 / ラウンド682 / プロト T1573。
+
+### 再変換ラウンド681（第647弾）: reveal_until（count 3）1件 — 結果（新規登録1件、ファミリー完全解消）
+
+新規登録1件: dm24ex2-chog03 エンペラー・キリコ（alias 3件を source.aliases に畳み込み: dm32-s03／dmex17-cho15／promoy25-019。by_product で同名・同コスト／パワー／種族／文明を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot647_cards.py の FORM_CARD（T1572 の効果を実カード名に置き換えたもの。text は dm24ex2-chog03 の公式全文）。回答は ~/workspace/DMPJ-work/answers/round681.yaml に保存し、reopen〔reveal_until〕は0件（この行は reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,705 → 10,706**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,591 → 1,590**（除去された行は対象1件のみ）。reveal_until の pure 1件（dm24ex2-chog03）は解消。なお reveal_until を含む行は他に8件残るため、家族全体の完全解消ではない。センサス（rejects 1,590件）: pure 1,444件 / multi 128件 / 空 gaps 18件。テスト: 第647弾本体 6 passed / cards 側は第647弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット648 / ラウンド682 / プロト T1573。次の PR 閾値（converted 10,713件）まで残り7件。
+
+### 再変換ラウンド682（第648弾）: battle_replacement 1件 — 結果（新規登録1件、エンジン変更1件）
+
+新規登録1件: dmr19-032 宇宙 ロケットマン（水・コスト2・パワー4000・リキッド・ピープル閃／侵略者。単独印刷・alias なし。by_product で公式値を確認済み。converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot648_cards.py の FORM_CARD（T1573 と同一の形・同一の名前）。回答は ~/workspace/DMPJ-work/answers/round682.yaml に保存し、reopen〔battle_replacement〕は0件（この行は reason 無しの旧形式のため効かず、submit の登録時に行が自動で外れた。第643弾の申し送りどおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,706 → 10,707**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,590 → 1,589**（除去された行は対象1件のみ）。**battle_replacement は完全解消**（pure 1件のみの家族だった）。センサス（rejects 1,589件）: pure 1,443件 / multi 128件 / 空 gaps 18件。テスト: 第648弾本体 7 passed / cards 側は第648弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。次の番号: パイロット649 / ラウンド683 / プロト T1574。次の PR 閾値（converted 10,713件）まで残り6件。
+
+#### エンジン変更（第682弾。パイロットと同セット）: battle_run が攻撃中止を見る
+
+- 変更: `dmsim/engine/events.py` の `h_battle_run` に、攻撃タスクの `cancelled` 印の判定を追加した。従来は battle_run がバトラーの生存だけを見ていたため、battle_start の置換でバトラー以外を戻すとバトルが実行されてしまった（S・マネーキ dmx22b-106 はジャンケンでバトラーを破壊するため従来形でも止まっていた）。
+- 登録形: battle_start の replace 2つ（subject: self / opponent: self。S・マネーキの登録先例と同型）。instead は「自分のクリーチャー1体を手札に戻す move（reason: return）＋ op: cancel_attack（第251弾の登録済み op）」。cancel_attack が置換の instead 実行時に攻撃タスクへ印を付け、battle_run がその印を見てバトルを止め、h_attack の再開時に attack_end が出て攻撃が終わる。
+- Rust 側: battle_start の置換経路は Rust には無く（S・マネーキの先例と同じ）、Python エンジンのみの変更。cargo が無いため再ビルドなし。schema・defs の変更は不要（新規語彙なし）。
+- 回帰: 第280弾・第442弾（cancel_attack）21 passed / 第271弾（ジャンケン battle_start 置換）＋第626〜630弾（バトル系）36 passed / test_engine・test_engine_api・test_engine_view・test_battle_lose・test_file_schemas 26 passed＋1 skipped。
+
+#### テスト上の教訓（第648弾で新たに得たもの）
+
+- 自分のクリーチャーへの tapped 設定は setup 直後だと自分のターン1開始のアンタップで消える。相手ターン開始後に付け直すこと（tap_late としてドライバに組み込んだ。第650弾の教訓と同型。相手のアンタップは相手のクリーチャーだけが対象）。
+- 停止条件に「手札に T001 があること」を使う時は、ターン開始ドローで引いたフィラーの T001 と区別が付かない。場の特定の cid が手札にあることで取ること（cards テストで実測して修正）。
+- 攻撃決定の key は攻撃側の defn を使う（実カードでは `attack:dmr19-032:T001`）。プロトの T 番号と実カードの id を混同しないこと。
+
+### 語彙パイロット第649弾: battle_opponent_reference
+
+対象: dmr01-049《アクア・カスケード》（水・コスト2・パワー6000・
+リキッド・ピープル／ハンター）。rejects 行には gaps と公式全文のみ
+（partial 無し）。by_product で公式値を確認（同名別刷りなし）。
+converted・rejects・real*・proto のいずれにも未登録で、canon_id
+(dmr01-049) = dmr01-049。
+- 新規語彙なし。同じ家族のもう1件 dm24rp4-065 は第388弾（再変換
+  ラウンド423）で battle_start 両面誘発＋modify 形で解消済み
+  （第75弾の形）。こちらは battle_indestructible の付与版で、
+  dmex11-017（火のクリーチャーとバトル中、破壊されない＝static
+  battle_indestructible {opponent_filter}）の mod 側の先例と、
+  第614弾（modify {battle_indestructible: true}＋duration:
+  during_attack）の付与形を組み合わせる。
+- 攻撃側の trigger（subject: self）は付けない。このクリーチャー
+  は keywords: [cannot_attack]（「攻撃することができない」。
+  keywords.yaml の cannot_attack、そのまま）で攻撃できないため、
+  バトルは常に守備側でしか起きず、opponent: self の1誘発だけで
+  全バトルを覆う。攻撃側を付けても到達不能な死に能力になる。
+- T1574 アクア・カスケード型。試験用カードは T001（パワー2000＝
+  負ける側）、対照は T004（パワー3000）。マナは水の T1482×2。
+- テストの教訓: ブロック決定の選択肢 key は bz:{defn}:{tapped}
+  形（guard: はガードマン専用で、通常のブロック選択肢には出ない。
+  _card_option の既定形。第609弾の _watch_block と同型で部分一致
+  で選ぶ）。攻撃できるクリーチャーがいないと攻撃決定自体が提示
+  されない（第635弾の教訓と同型。cannot_attack の観測は決定の
+  不在で取る）。停止条件に turn >= 2 を使うと相手ターン開始時点
+  で既に真になり攻撃前に止まるため、バトル解決後の観測には
+  turn >= 3 を使うこと。
+テスト: tests/test_vocab_pilot649.py 7 passed。
+次の番号: パイロット650 / ラウンド684 / プロト T1575。
+
+### 再変換ラウンド683（第649弾）: battle_opponent_reference 1件 — 結果（新規登録1件）
+
+新規登録1件: dmr01-049 アクア・カスケード（水・コスト2・パワー6000・
+リキッド・ピープル／ハンター。単独印刷・alias なし。by_product で公式値
+を確認済み。converted・rejects・real*・proto のいずれにも未登録で、
+canon_id(dmr01-049) = dmr01-049）。提出形は
+tests/test_vocab_pilot649_cards.py の FORM_CARD（T1574 と同一の形・
+同一の名前。text は dmr01-049 の公式全文）。回答は
+~/workspace/DMPJ-work/answers/round683.yaml に保存し、reopen
+〔battle_opponent_reference〕は0件（この行は reason 無しの旧形式の
+ため効かず、submit の登録時に行が自動で外れた。第643弾の申し送り
+どおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を
+source 以外の全フィールドで照合済み（能力1件、重複なし）。stale
+クリーンアップ0件・差し戻し0件。照合: converted **10,707 → 10,708**
+（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,589 → 1,588**
+（除去された行は対象1件のみ）。**battle_opponent_reference は完全解消**
+（pure 1件のみの家族だった）。センサス（rejects 1,588件）: pure 1,442件 /
+multi 128件 / 空 gaps 18件。テスト: 第649弾本体 7 passed / cards 側は
+第649弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。
+次の番号: パイロット650 / ラウンド684 / プロト T1575。次の PR 閾値
+（converted 10,713件）まで残り5件。
+
+### 語彙パイロット第650弾: destroy_after_battle
+
+対象: dm07-003《戦艦男》（闇・コスト6・パワー5000・ヘドリアン）。
+partial は起動型の modify（自分の闇クリーチャー全員にパワー+4000＋
+W・ブレイカー、end_of_turn）までで、destroy_after_battle の条項
+だけ unsupported。by_product で公式値を確認（同名別刷りなし）。
+converted・rejects・real*・proto のいずれにも未登録で、canon_id
+(dm07-003) = dm07-003。
+- 新規語彙なし。バトル後の破壊は、起動効果の中に delayed_trigger
+  {when: {event: battle_end, subject: {owner: you,
+  filter: {civs: [darkness], types: [creature]}}},
+  effect: [destroy {select: {ref: event.subject}}], once: false}
+  を置く（duration は既定の end_of_turn。dm07-001 の起動効果内
+  delayed_trigger と同型）。battle_end は両参加者ぶん出るが、
+  subject の owner/filter で自分の闇だけに絞る。
+- destroy はマクロ（move to: graveyard reason: destroy）。負けた側
+  は battle_end 時点で既に墓地にあり ref の世代が進んでいるため、
+  select {ref: event.subject} は alive 判定で空になり何もしない
+  （勝った側だけが破壊される）。dmc44-017（第211弾の battle_end
+  trigger＋move 形）の同型。
+- T1575 戦艦男型。試験用カードは T1445（闇・2000・バニラ）、
+  T1544（闇・3000・バニラ）、対照は T004（光・3000・ブロッカー）、
+  負ける側の相手は T1532（闇・7000。攻撃誘発は守備側では発火しない）。
+- テストの教訓: 起動型能力は攻撃決定の選択肢に出る
+  （activate:{defn}:{gen}。第620弾）。攻撃決定ではまず起動を選び、
+  その後で攻撃する。勝利の証明は相手クリーチャーが墓地にあること
+  （T1445 2000 vs T004 3000 では負けるため、+4000 が無ければ
+  T004 は場に残る）。マナ6枚が同一 defn のため pay_mana 決定自体が
+  出ない（第645弾の教訓と同型）。
+テスト: tests/test_vocab_pilot650.py 8 passed。
+次の番号: パイロット651 / ラウンド685 / プロト T1576。
+
+### 再変換ラウンド684（第650弾）: destroy_after_battle 1件 — 結果（新規登録1件）
+
+新規登録1件: dm07-003 戦艦男（闇・コスト6・パワー5000・ヘドリアン。
+単独印刷・alias なし。by_product で公式値を確認済み。converted・
+rejects・real*・proto のいずれにも未登録で、canon_id(dm07-003) =
+dm07-003）。提出形は tests/test_vocab_pilot650_cards.py の FORM_CARD
+（T1575 と同一の形・同一の名前。text は dm07-003 の公式全文）。
+回答は ~/workspace/DMPJ-work/answers/round684.yaml に保存し、reopen
+〔destroy_after_battle〕は1件（dm07-003。この行は reason: vocab
+あり）。submit は直列1回で合格・警告なし。登録形 == 提出形を source
+以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーン
+アップ0件・差し戻し0件。照合: converted **10,708 → 10,709**
+（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,588 → 1,587**
+（除去された行は対象1件のみ）。**destroy_after_battle は完全解消**
+（pure 1件のみの家族だった）。センサス（rejects 1,587件）: pure 1,441件 /
+multi 128件 / 空 gaps 18件。テスト: 第650弾本体 8 passed / cards 側は
+第650弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。
+次の番号: パイロット651 / ラウンド685 / プロト T1576。次の PR 閾値
+（converted 10,713件）まで残り4件。
+
+#### テスト上の教訓（第650弾で新たに得たもの）
+
+- 召喚ループ（第648弾型）はターン1の攻撃決定に pass で答えたところ
+  で終わるため、実際の起動・攻撃は自分のターン2（turn 3）になる。
+  相手クリーチャーのタップは相手ターン開始のアンタップで消えるため、
+  tap_late（自分のターン2開始時の最初の決定で付け直す）を使うこと。
+  entered_turn = -1 の付け替えはターン2では不要。
+- 勝利の証明は相手クリーチャーが墓地にあること（T1445 2000 vs
+  T004 3000 では負けるため、+4000 が無ければ T004 は場に残る）。
+
+### 再変換ラウンド685（第651弾）: reveal_until_put 1件 — 結果（新規登録1件）
+
+新規登録1件: dmr05-s03 偽りの名オレオレ・ライオネル（光・コスト7・
+パワー8500・エンジェル・コマンド／アンノウン。単独印刷・alias なし。
+by_product で公式値を確認済み。converted・rejects・real*・proto の
+いずれにも未登録で、canon_id(dmr05-s03) = dmr05-s03）。提出形は
+tests/test_vocab_pilot651_cards.py の FORM_CARD（T1576 と同一の形・
+同一の名前。text は submit が公式生テキストに正規化したため登録形
+ベースで照合）。回答は ~/workspace/DMPJ-work/answers/round685.yaml
+に保存し、reopen〔reveal_until_put〕は1件（dmr05-s03。reason: vocab
+あり）。submit は直列1回で合格・警告なし。登録形は提出形と text の
+み異なる（submit の正規化: 改行は単独 `\n`、ガチンコの注釈は半角括弧
+に。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。
+照合: converted **10,709 → 10,710**（`^-` 行数で実測、新規 id は
+対象1件のみ）/ rejects **1,587 → 1,586**（除去された行は対象1件のみ）。
+**reveal_until_put は完全解消**（pure 1件のみの家族だった）。センサス
+（rejects 1,586件）: pure 1,440件 / multi 128件 / 空 gaps 18件。
+テスト: 第651弾本体 7 passed / cards 側は第651弾 cards 3 passed＋
+test_data_audit 8 passed（別 invocation）。次の番号: パイロット652 /
+ラウンド686 / プロト T1577。次の PR 閾値（converted 10,713件）まで
+残り3件。
+
+#### テスト上の教訓（第651弾で新たに得たもの）
+
+- partial の unsupported 句が公式全文に無い条件（「自分の進化では
+  ないクリーチャーが攻撃する時、それがこのターン最初の攻撃であれば」）
+  を含む誤記録だった。公式全文（by_product）で解く（gap ラベル誤記録
+  の教訓。第641弾と同型）。
+- 先手のターン1にはドローが無い（500.6）ため、指定した山札トップ
+  （リストの末尾）がそのままガチンコの判定札になる。ガチンコは勝敗
+  に関わらず判定札を山札の下へ移すため、reveal_until の公開は判定札
+  の次のカードから始まる。
+- reveal_until で当てたカードは山札に残ったままなので、may で出
+  すと山札が1枚減る（勝ち・出す場合の山札枚数は 24枚ではなく23枚）。
+- 攻撃誘発＋gachinko＋if {cmp: [{var: wins}, '>=', 1]}＋reveal_until
+  ＋may＋shuffle の組合せは確立形（dm26ex4-sec011・dm23ex1-001・
+  第644弾型）。submit は text を公式生テキストに正規化する（改行は
+  単独 `\n`、注釈の括弧は半角）ため、cards テストの FORM 照合は登録形
+  ベースで行うこと。
+
+### 再変換ラウンド686（第652弾）: blocker_dies_after_battle_even_if_wins 1件 — 結果（新規登録1件）
+
+新規登録1件: dm01-028 ブラック・スレイヤー（闇・コスト1・呪文。
+単独印刷・alias なし。by_product で公式値を確認済み。converted・
+rejects・real*・proto のいずれにも未登録で、canon_id(dm01-028) =
+dm01-028）。提出形は tests/test_vocab_pilot652_cards.py の FORM_CARD
+（T1577 と同一の形・同一の名前・同一の text）。回答は
+~/workspace/DMPJ-work/answers/round686.yaml に保存し、reopen
+〔blocker_dies_after_battle_even_if_wins〕は1件（dm01-028。reason:
+vocab あり）。submit は直列1回で合格・警告なし。登録形 == 提出形を
+source 以外の全フィールドで照合済み（delayed_trigger 2件、重複なし）。
+stale クリーンアップ0件・差し戻し0件。照合: converted **10,710 →
+10,711**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,586 →
+1,585**（除去された行は対象1件のみ）。**blocker_dies_after_battle_
+even_if_wins は完全解消**（pure 1件のみの家族だった）。センサス
+（rejects 1,585件）: pure 1,439件 / multi 128件 / 空 gaps 18件。
+テスト: 第652弾本体 7 passed / cards 側は第652弾 cards 3 passed＋
+test_data_audit 8 passed（別 invocation）。次の番号: パイロット653 /
+ラウンド687 / プロト T1578。次の PR 閾値（converted 10,713件）まで
+残り2件。
+
+#### テスト上の教訓（第652弾で新たに得たもの）
+
+- 呪文内の delayed_trigger（dm23rp1-036 型）＋block 誘発での
+  mark {scope: attack}＋battle_end 誘発での marked 照合＋destroy
+  の組合せで「ブロックした相手クリーチャーはバトルに勝っても墓地へ」
+  を表現できる。block イベントは attacker フィルタを持つ（events.py
+  の when 照合）ため、自分のクリーチャーへのブロックに絞れる。
+  current_attack は攻撃宣言時に設定され、ブロック〜バトル終了まで
+  同じ値のため、scope: attack の印が同じ攻撃の中で読める。
+- bz は共有ゾーンのため、zones["bz"][p] ではなく bz_tops(p) で照合
+  すること（zones["bz"][1] は空で、両プレイヤーのクリーチャーが
+  zones["bz"][0] に入っている）。graveyard・deck・shield・hand・
+  mana は zones[zone][p] でよい。
+- mark op の scope は parse 時には検証されない（実行時に ValueError）。
+  invalid form には duration "forever" や未知の cond を使うこと。
+  when の event 名の誤記も parse では検出されない（第664弾の教訓
+  と同型）。
+- ブロック決定は kind "block" で選択肢 key は bz:T004:0 形（部分一致
+  で選ぶ）。no_block も選択肢にある。
+
+### 再変換ラウンド687（第653弾）: battle_loser_not_destroyed_vs_self 1件 — 結果（新規登録1件）
+
+新規登録1件: dm20-025 封魔ボルティス（水・コスト3・パワー5000・
+グランド・デビル。単独印刷・alias なし。by_product で公式値を
+確認済み。converted・rejects・real*・proto のいずれにも未登録で、
+canon_id(dm20-025) = dm20-025）。提出形は
+tests/test_vocab_pilot653_cards.py の FORM_CARD（T1578 と同一の形・
+同一の名前・同一の text）。回答は
+~/workspace/DMPJ-work/answers/round687.yaml に保存し、reopen
+〔battle_loser_not_destroyed_vs_self〕は1件（dm20-025。reason:
+vocab あり）。submit は直列1回で合格・警告なし。登録形 == 提出形を
+source 以外の全フィールドで照合済み（能力1件、重複なし）。stale
+クリーンアップ0件・差し戻し0件。照合: converted **10,711 → 10,712**
+（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,585 → 1,584**
+（除去された行は対象1件のみ）。**battle_loser_not_destroyed_vs_self
+は完全解消**（pure 1件のみの家族だった）。センサス（rejects 1,584件）:
+pure 1,438件 / multi 128件 / 空 gaps 18件。テスト: 第653弾本体
+6 passed / cards 側は第653弾 cards 3 passed＋test_data_audit 8 passed
+（別 invocation）。次の番号: パイロット654 / ラウンド688 / プロト
+T1579。次の PR 閾値（converted 10,713件）まで残り1件。
+
+#### テスト上の教訓（第653弾で新たに得たもの）
+
+- 「このクリーチャーとのバトルに負けて破壊される時、破壊されず場に
+  留まる」は kind: replace＋when {event: move, from: bz, to: graveyard,
+  reason: destroy, battle: true, opponent: self}＋instead: [] で表す
+  （dmr02-004 の instead: [] 形）。バトルの敗者移動レコードは
+  opponent を持つ（第673弾のエンジン変更）ため、when の opponent:
+  self で絞れる。subject の絞り込みは不要。
+- T1578 は cannot_attack のため攻撃できず、バトルは相手ターンの
+  攻撃をブロックする形で作る。停止は turn >= 3（自分のターン2の
+  開始）で取る。対照の強打者には無能力の T142（13000）を使う。
+
+### 再変換ラウンド688（第654弾）: being_attacked_power 1件 — 結果（新規登録1件）
+
+新規登録1件: dm39-036 涅槃の守護者パドゥマ（光・コスト3・パワー2500・
+ガーディアン。単独印刷・alias なし。by_product で公式値を確認済み。
+converted・rejects・real*・proto のいずれにも未登録で、canon_id
+(dm39-036) = dm39-036）。提出形は tests/test_vocab_pilot654_cards.py
+の FORM_CARD（T1579 と同一の形・同一の名前・同一の text）。回答は
+~/workspace/DMPJ-work/answers/round688.yaml に保存し、reopen
+〔being_attacked_power〕は1件（dm39-036。reason: vocab あり）。
+submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の
+全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・
+差し戻し0件。照合: converted **10,712 → 10,713**（`^-` 行数で実測、
+新規 id は対象1件のみ）/ rejects **1,584 → 1,583**（除去された行は
+対象1件のみ）。**being_attacked_power は完全解消**（pure 1件のみの
+家族だった）。センサス（rejects 1,583件）: pure 1,437件 / multi 128件 /
+空 gaps 18件。テスト: 第654弾本体 6 passed / cards 側は第654弾 cards
+3 passed＋test_data_audit 8 passed（別 invocation）。次の番号:
+パイロット655 / ラウンド689 / プロト T1580。次の PR 閾値（converted
+10,713件）に到達。次の PR は親側で作成・更新すること。
+
+#### エンジン変更（第654弾と同セット）
+
+- **追加した語彙: mod power_when に when: attacked（攻撃されている間）**。
+  既存の attacking / blocking / not_attacking では「攻撃されている間」
+  だけを指せない（not_attacking は攻撃の無い間も付く。第316〜320弾
+  評価の指摘どおり）。変更箇所は dmsim/cards/defs.py の検証、
+  dmsim/cards/schema.py の enum、dmsim/engine/core.py の _power_when
+  の照合、dmsim/engine/rustcore.py の _ok_power_when、
+  rust/dmcore/src/engine.rs の power_when_amount（ソースのパリティのみ。
+  cargo が無く再構築できないため rust_stamp は据え置き＝第280弾の
+  先例どおり、core.py の変更でスタンプは stale になり Rust は自動で
+  使われない）、data/schema/card.schema.json の再生成（enum の差分
+  のみ）。新規 GameState フィールドなし（state.rs 変更なし）。
+  回帰: 第280弾本体＋第364弾本体＋test_rust_schema_sync 22 passed、
+  test_data_audit 8 passed。
+
+#### テスト上の教訓（第654弾で新たに得たもの）
+
+- 攻撃対象にするには対象クリーチャーがタップしている必要がある。
+  自分のクリーチャーの setup 直後の tapped は自分のターン1開始の
+  アンタップで消えるため、tap_late（相手ターン開始時の最初の決定で
+  付け直す。第648弾の教訓）を使う。tap_late は (owner, defn,
+  min_turn, trigger_player) の4要素で渡すこと（付け直す側と決定の
+  プレイヤーが違うため）。
+- 攻撃決定の key は攻撃側の defn（attack:T1544:T1579）。クリーチャー
+  への直接攻撃にはブロック決定は出ない。

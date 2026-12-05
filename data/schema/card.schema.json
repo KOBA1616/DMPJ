@@ -81,6 +81,7 @@
      "crystal_charger",
      "cyclone",
      "double_breaker",
+     "double_freeze",
      "dynamo",
      "enters_tapped",
      "escape",
@@ -191,6 +192,7 @@
       "not_types": {},
       "owner": {},
       "partner": {},
+      "pattern": {},
       "power_ge": {},
       "power_le": {},
       "race_has": {},
@@ -484,6 +486,7 @@
        "crystal_charger",
        "cyclone",
        "double_breaker",
+       "double_freeze",
        "dynamo",
        "enters_tapped",
        "escape",
@@ -594,6 +597,7 @@
         "not_types": {},
         "owner": {},
         "partner": {},
+        "pattern": {},
         "power_ge": {},
         "power_le": {},
         "race_has": {},
@@ -1357,6 +1361,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "freeze"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "gacha"
        },
        "kind": {
@@ -1569,6 +1589,9 @@
        },
        "look": {
         "type": "integer"
+       },
+       "count": {
+        "type": "integer"
        }
       },
       "required": [
@@ -1725,6 +1748,9 @@
        "tapped": {
         "type": "boolean"
        },
+       "untapped": {
+        "type": "boolean"
+       },
        "face_up": {
         "type": "boolean"
        },
@@ -1844,6 +1870,9 @@
         "type": "boolean"
        },
        "deck_out_only": {
+        "type": "boolean"
+       },
+       "non_attack_only": {
         "type": "boolean"
        }
       },
@@ -2652,6 +2681,7 @@
     "not_race_has": {},
     "not_types": {},
     "partner": {},
+    "pattern": {},
     "power_ge": {},
     "power_le": {},
     "race_has": {},
@@ -2828,6 +2858,9 @@
     "distinct_names": {
      "type": "boolean"
     },
+    "distinct_races": {
+     "type": "boolean"
+    },
     "extremal": {
      "enum": [
       "min_power",
@@ -2981,7 +3014,23 @@
        "type": "string"
       },
       "civs_of": {
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "ref": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        },
+        {
+         "$ref": "#/$defs/selector"
+        }
+       ]
       },
       "race": {
        "type": "string"
@@ -3000,6 +3049,20 @@
        "items": {
         "$ref": "#/$defs/expr"
        }
+      },
+      "min": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/expr"
+       },
+       "minItems": 1
+      },
+      "max": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/expr"
+       },
+       "minItems": 1
       },
       "seals": {
        "type": "object",
@@ -3237,6 +3300,7 @@
        "crystal_charger",
        "cyclone",
        "double_breaker",
+       "double_freeze",
        "dynamo",
        "enters_tapped",
        "escape",
@@ -3329,7 +3393,8 @@
          "summon_from_deck_top",
          "summon_from_graveyard",
          "summon_from_mana",
-         "untap_at_start"
+         "untap_at_start",
+         "use_ability"
         ]
        },
        {
@@ -3363,7 +3428,8 @@
            "summon_from_deck_top",
            "summon_from_graveyard",
            "summon_from_mana",
-           "untap_at_start"
+           "untap_at_start",
+           "use_ability"
           ]
          },
          "other": {
@@ -3422,6 +3488,7 @@
            "shield_to_graveyard",
            "summon",
            "tap",
+           "tap_by",
            "untap",
            "untap_creature"
           ]
@@ -3467,7 +3534,8 @@
          "summon_from_deck_top",
          "summon_from_graveyard",
          "summon_from_mana",
-         "untap_at_start"
+         "untap_at_start",
+         "use_ability"
         ]
        },
        {
@@ -3501,7 +3569,8 @@
            "summon_from_deck_top",
            "summon_from_graveyard",
            "summon_from_mana",
-           "untap_at_start"
+           "untap_at_start",
+           "use_ability"
           ]
          },
          "other": {
@@ -3560,6 +3629,7 @@
            "shield_to_graveyard",
            "summon",
            "tap",
+           "tap_by",
            "untap",
            "untap_creature"
           ]
@@ -3762,7 +3832,8 @@
        "enum": [
         "attacking",
         "blocking",
-        "not_attacking"
+        "not_attacking",
+        "attacked"
        ]
       },
       "opponent_filter": {
@@ -3928,7 +3999,8 @@
         "destroy",
         "deck_bottom_draw",
         "entry_destroy",
-        "destroy_own"
+        "destroy_own",
+        "attack_destroy"
        ]
       },
       "floor": {
@@ -4056,6 +4128,16 @@
     "must_be_chosen": {},
     "no_leave": {},
     "player_rush": {},
+    "s_back": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "#/$defs/filter"
+      }
+     ]
+    },
     "win_all_battles": {}
    },
    "additionalProperties": false,
@@ -4098,6 +4180,7 @@
      "power_set",
      "power_when",
      "require",
+     "s_back",
      "sac_reduce",
      "trigger_double",
      "unblockable_vs_creatures",
@@ -4458,6 +4541,9 @@
     "broke": {},
     "blocked": {},
     "battle": {
+     "type": "boolean"
+    },
+    "attacking": {
      "type": "boolean"
     },
     "vivid": {},

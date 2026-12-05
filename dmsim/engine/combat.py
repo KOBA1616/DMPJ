@@ -293,8 +293,11 @@ class CombatMixin:
         # 「バトルに負けた時」: パワーで負けた側（破壊されない場合も負けは負け。相打ちは両方）。相手は event.opponent。
         # 破壊の移動より前に置き、負けて破壊されるクリーチャー自身の能力も誘発する（場にいる間に起きた出来事として拾う）
         lose_evs = [{"ev": "battle_lose", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller} for r in losers_by_power]
-        evs = [{"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": True} for r in losers]
-        evs += [{"ev": "battle_win", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller} for r in winners]
+        evs = [{"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": True,
+                "opponent": y if r == x else x} for r in losers]
+        # 第626弾: 勝者が攻撃側かどうかを attacking に載せる（x が攻撃側）。
+        # when: {event: battle_win, attacking: true} で「攻撃してバトルに勝った時」を絞れる。
+        evs += [{"ev": "battle_win", "subject": r, "opponent": y if r == x else x, "controller": self.s.cards[r[0]].controller, "attacking": r == x} for r in winners]
         # 負けの誘発は破壊の前（場にいる間）に拾い、解決は同じ窓の終わり＝破壊の後（603.3: 誘発は次に解決できる時まで待機）
         out = self._window(*([self.ev_task(lose_evs)] if lose_evs else []), self.ev_task(evs))
         if slay:   # 701.13d バトルの後に誘発する「スレイヤー」
@@ -626,11 +629,18 @@ def h_break(eng, t):
     sopts = []
     for h in eng.zlist("hand", victim):
         hd = eng.cdef(h)
-        if hd.s_back and eng.permits(h, "summon" if hd.is_creature() else "cast"):
-            # 対象指定: 文明名（文字列）はその文明のカード、filter（辞書）はその条件に合うカード（第52弾）
+        sb = eng.chars(h).get("s_back") or hd.s_back   # 第534弾: mod で付与された S・バック（chars 集約）を印刷値より優先する
+        if sb and eng.permits(h, "summon" if hd.is_creature() else "cast"):
+            # 対象指定: 文明名（文字列）はその文明のカード、"same"（第534弾）はこのカードと共通の文明を持つカード、filter（辞書）はその条件に合うカード（第52弾）
+            if sb == "same":
+                hcivs = set(hd.civs)
+                pool_ok = [x for x in pool if hcivs & set(eng.cdef(x).civs)]
+            elif isinstance(sb, str):
+                pool_ok = [x for x in pool if sb in eng.cdef(x).civs]
+            else:
+                pool_ok = [x for x in pool if eng.filter_match(x, sb)]
             sopts += [{"key": f"sback:{s.cards[h].defn}:{s.cards[x].defn}", "cid": h, "shield": x}
-                      for x in pool if (hd.s_back in eng.cdef(x).civs if isinstance(hd.s_back, str)
-                                        else eng.filter_match(x, hd.s_back))]
+                      for x in pool_ok]
     if sopts:
         ans, d = eng.ask(t, victim, "declare_sback", sopts, 0, len(sopts))
         if d:

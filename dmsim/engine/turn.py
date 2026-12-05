@@ -452,12 +452,18 @@ class TurnMixin:
     def _cast_limit(self, p) -> int | None:
         """プレイヤー p に今かかっている呪文を唱える回数の制限（第261弾。無ければ None）。
 
-        相手のバトルゾーンにある cast_limit 常在型の最小値。"""
+        相手のバトルゾーンにある cast_limit 常在型の最小値。both: true
+        （第527弾。「プレイヤーは〜」型）の常在型は自陣営からも効く。"""
         out = None
         for src in self.bz_tops(1 - p):
             for _, ab in self.abilities(src, "static"):
                 cl = ab.get("cast_limit")
                 if cl is not None:
+                    out = cl["count"] if out is None else min(out, cl["count"])
+        for src in self.bz_tops(p):
+            for _, ab in self.abilities(src, "static"):
+                cl = ab.get("cast_limit")
+                if cl is not None and cl.get("both"):
                     out = cl["count"] if out is None else min(out, cl["count"])
         return out
 
@@ -466,7 +472,8 @@ class TurnMixin:
 
         相手のバトルゾーンにある enter_limit 常在型と、効果で保留された
         enter_limits（第453弾。applies_turn が今のターンに一致するもの）の
-        最小値。対象カードの文面
+        最小値。both: true（第527弾。「プレイヤーは〜」型）の常在型は
+        自陣営からも効く。対象カードの文面
         （「相手のターン中、相手は〜体までしか出せない」「相手は、自身のターンに
         1体しか〜出せない」）どおり、制限が効くのは p 自身のターンだけ。
         出場の数えは turn_counters の entered:{p}（このターンにバトルゾーンに
@@ -483,6 +490,16 @@ class TurnMixin:
                         ab["if"], {"you": self.s.cards[src].controller,
                                    "self": self.s.ref(src), "vars": {}}):
                     continue   # 条件つき enter_limit（第461弾）: 条件が成り立つ間だけ効く（_untap_caps の if 評価と同型）
+                out = el["count"] if out is None else min(out, el["count"])
+        for src in self.bz_tops(p):   # 第527弾: both: true（「プレイヤーは〜」型）は自陣営からも効く
+            for _, ab in self.abilities(src, "static"):
+                el = ab.get("enter_limit")
+                if el is None or not el.get("both"):
+                    continue
+                if "if" in ab and not self.eval_cond(
+                        ab["if"], {"you": self.s.cards[src].controller,
+                                   "self": self.s.ref(src), "vars": {}}):
+                    continue
                 out = el["count"] if out is None else min(out, el["count"])
         for e in self.s.enter_limits:   # 第453弾: 効果で保留された出場制限（次の相手のターンだけ効く）
             if e["player"] == p and e.get("until") == "opp_next_turn" \
@@ -2069,6 +2086,11 @@ def h_play(eng, t):
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"},
                                    "effect": [{"op": "move", "select": {"zone": "bz", "owner": "you",
                                                                         "filter": {"types": ["creature"]}, "count": 1},
+                                               "to": "graveyard", "reason": "destroy"}]}],
+                                 {"you": p, "self": ref, "vars": {}}))
+        elif then == "attack_destroy":   # 第545弾: 減らして実行したら、このターン、このクリーチャーが攻撃する時、その攻撃の後でこのクリーチャーを破壊する（ブランド＜ガイアール・ゼロ.Star＞型。第319弾の形A＝attack_end の delayed_trigger。effect は実行時に組み立てるためマクロ destroy でなく move 形で書く＝destroy の then と同じ）
+            eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "attack_end", "subject": "self"},
+                                   "effect": [{"op": "move", "select": {"ref": "self_entered"},
                                                "to": "graveyard", "reason": "destroy"}]}],
                                  {"you": p, "self": ref, "vars": {}}))
         else:

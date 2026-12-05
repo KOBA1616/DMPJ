@@ -198,6 +198,8 @@ class EventMixin:
                 rec["stacked"] = True
             if ev.get("battle"):   # バトルで負けて破壊された（第332弾。収集レコードと対）
                 rec["battle"] = True
+            if ev.get("opponent"):   # バトルの相手（第639弾。バトル敗北の置換で「そのバトルをしているクリーチャー」を参照するため。収集レコードと対）
+                rec["opponent"] = ev["opponent"]
             if ev.get("no_trigger"):   # この移動で出たカード自身の出た時能力は誘発しない（第213弾）
                 rec["no_trigger"] = True
             if ev.get("alt"):        # 代替コストで実行された（「そうしたら」の照合用）
@@ -361,6 +363,10 @@ class EventMixin:
                 self._hist_bump("battle_win", rec["controller"])
             elif ev == "tap":
                 self._hist_bump("tap", rec["controller"])
+                tp = rec["subject"][0]
+                k = f"hist:tap_by:{tp}"
+                tc[k] = tc.get(k, 0) + 1
+                rec.setdefault("ord", {})["tap_by"] = tc[k]   # 第575弾: attack_by と同じ方式のクリーチャー単位の数え（「はじめてまたは2度目にタップした時」用）
             elif ev == "untap":   # 状態が実際に変わったアンタップだけがレコードになる（ターン開始の一括アンタップも数える。バンドB U18 の設計既定）
                 self._hist_bump("untap", rec["controller"])
                 uc = rec["subject"][0]
@@ -460,6 +466,8 @@ class EventMixin:
                 c.bazurenda = ev["bazurenda"]
             if ev.get("tapped"):   # 「タップして置く」: 置かれた時点でタップ状態（別のタップ イベントにしない）
                 c.tapped = True
+            if ev.get("untapped"):   # 「かわりにアンタップして置く」: _raw_move が焼き付けたタップ（多色カードのマナ配置 405.1 等）を置かれた時点で外す
+                c.tapped = False
             if ev.get("face_up") and ev["to"] == "shield":   # 「表向きでシールドゾーンに置く」（ギャラクシールド）
                 c.face_up = True
                 self.note_public("face_up", cid)
@@ -555,6 +563,8 @@ class EventMixin:
                 out[0]["position"] = ev["position"]
             if ev.get("battle"):   # バトルで負けて破壊された（「バトル中に破壊された時」の照合用。第332弾。_record_for と対）
                 out[0]["battle"] = True
+            if ev.get("opponent"):   # バトルの相手（第639弾。_record_for と対）
+                out[0]["opponent"] = ev["opponent"]
             if ev.get("stack_on"):   # 進化として重ねて出た（「進化して出た時」の照合用。第150弾で収集レコードへの伝播を追加。シールドの束は shield_stack キーで別）
                 out[0]["stacked"] = True
             if ev.get("no_trigger"):   # この移動で出たカード自身の出た時能力は誘発しない（第213弾）
@@ -793,7 +803,8 @@ class EventMixin:
     def _lose_immune(self, loser: int, reason: str) -> bool:
         """第188弾: 敗北の防止。loser が reason による敗北を防がれているか。
         (1) op no_lose の継続的効果（once なら防いだ時に消費する）。(2) バトルゾーンの
-        常在型能力 no_lose（if があれば評価する。deck_out_only は山札切れだけ）。
+        常在型能力 no_lose（if があれば評価する。deck_out_only は山札切れだけ、
+        non_attack_only は direct_attack 以外だけを防ぐ。第533弾）。
         「相手はゲームに勝てない」は「自分はゲームに負けない」と同じことなので、勝敗の
         両側はこの1つの判定で足りる。第521弾: 常在型 no_lose の {player: opp} は
         持ち主ではなく相手を守る（スペルビア型）ため、走査は両プレイヤーの場を見る。"""
@@ -804,6 +815,8 @@ class EventMixin:
             if not nl or nl["player"] != loser:
                 continue
             if nl["deck_out_only"] and reason != "deck_out":
+                continue
+            if nl.get("non_attack_only") and reason == "direct_attack":   # 第533弾: 攻撃による敗北だけは防がない
                 continue
             if nl["once"]:
                 consumed.append(ce)
@@ -824,6 +837,8 @@ class EventMixin:
                     if protected != loser:
                         continue
                     if isinstance(nl, dict) and nl.get("deck_out_only") and reason != "deck_out":
+                        continue
+                    if isinstance(nl, dict) and nl.get("non_attack_only") and reason == "direct_attack":   # 第533弾
                         continue
                     if "if" in ab:
                         env = {"you": ctrl, "self": s.ref(c), "vars": {}}
@@ -1104,6 +1119,8 @@ class EventMixin:
         if "blocked" in when and bool(rec.get("blocked")) != when["blocked"]:   # その攻撃がブロックされたか（attack_end レコードのみが持つ。「ブロックされなかった時」用）
             return False
         if "battle" in when and bool(rec.get("battle")) != when["battle"]:   # バトルで負けて破壊された移動か（combat の敗者 move レコードのみが持つ。「バトル中に破壊された時」用。第332弾）
+            return False
+        if "attacking" in when and bool(rec.get("attacking")) != when["attacking"]:   # 勝者が攻撃側か（battle_win レコードのみが持つ。「攻撃してバトルに勝った時」用。第626弾）
             return False
         if "turn_draw" in when and bool(rec.get("turn_draw")) != when["turn_draw"]:   # ターンのはじめのドローそのものか（draw レコードのみが持つ。第219弾）
             return False
@@ -2034,5 +2051,16 @@ def h_battle_run(eng, t):
     """バトルの勝敗の判定。「バトルが始まる時」の誘発を解決し終えてから、その時点のパワーで行う（701.13）。"""
     eng._pop(t)
     if eng.s.alive(t["att"]) and eng.s.alive(t["tgt"]):
-        eng._push(*eng._battle(t["att"], t["tgt"]))
+        # 第682弾: battle_start の置換で攻撃が中止された場合（cancel_attack）、
+        # バトルは行わない。置換の instead は battle_run の直前に実行されるため、
+        # ここで攻撃タスクの cancelled 印を見る。置換でバトラー以外を戻す
+        # 場合（《宇宙 ロケットマン》）も、生存判定だけではバトルが
+        # 止まらないためこの判定が要る。
+        cancelled = False
+        for task in reversed(eng.s.tasks):
+            if task.get("t") == "attack" and task.get("attacker") == t["att"]:
+                cancelled = bool(task.get("cancelled"))
+                break
+        if not cancelled:
+            eng._push(*eng._battle(t["att"], t["tgt"]))
     return None
