@@ -50,6 +50,19 @@ def adapt_entry_to_deck(ls: LoopSpec, deck: list[str]) -> LoopSpec:
     return replace(ls, source=dict(ls.source, board=b, deck_list=list(deck)))
 
 
+def LE_deck(ls: LoopSpec) -> list[str]:
+    from ..eval import ruler_control as rc
+    return list(rc._deck(ls))
+
+
+def tutors_for(rules, ls: LoopSpec, deck: list[str] | None = None) -> dict:
+    """{中核の札: [デッキの中でそれを探せる札（tutor）]}。entryroute.enablers の効果データから引く（札名の決め打ちなし）。無ければ空。"""
+    from . import entryroute as ER
+    core = list(LE.core_ids(ls))
+    en = ER.enablers(rules, sorted(set(deck or LE_deck(ls))), core)
+    return {c: v["tutor"] for c, v in en.items() if v.get("tutor")}
+
+
 def measure_candidate(rules, cand, seeds, *, run_kw: dict | None = None, certificate: dict | None = None, entry_ls=None, reuse: bool = True, deck: list | None = None, **measure_kw) -> dict:
     """候補 → 証明書（run_candidate、登録なし）→ 手順実行の成功率。戻り: run_candidate の rep に "procedure" を足したもの。
     証明書が無ければ procedure は None。certificate（と entry_ls）を渡すか、登録簿に同じ id の証明書（moves あり）があれば、run_candidate を回さず再利用する（stage="reused"）。reuse=False で常に探索し直す。measure_kw は measure_procedure へ（max_turn, opp_level, fallback, n_scripts など）。"""
@@ -64,6 +77,7 @@ def measure_candidate(rules, cand, seeds, *, run_kw: dict | None = None, certifi
         if ls is not None:
             if deck is not None:   # 指定デッキに無い穴埋め札を非中核札で代用して測る
                 ls = adapt_entry_to_deck(ls, deck)
+            measure_kw.setdefault("tutors", tutors_for(rules, ls, deck) or None)
             proc = X.measure_procedure(rules, cand["id"], seeds, cert=cert, entry_ls=ls, **measure_kw)
             return {"id": cand["id"], "stage": "reused", "certificate": cert, "procedure": proc}
     with tempfile.TemporaryDirectory() as td, mock.patch.object(decks, "REPO", Path(td)):   # 相対のデッキパスは一時フォルダ側から読む
@@ -73,5 +87,6 @@ def measure_candidate(rules, cand, seeds, *, run_kw: dict | None = None, certifi
         if not cert or not cert.get("moves"):
             return {**rep, "procedure": None}
         ls = entry_for_certificate(rules, P.CandidateSpec.coerce(cand), cert, root)
+        measure_kw.setdefault("tutors", tutors_for(rules, ls, deck) or None)
         proc = X.measure_procedure(rules, cand["id"], seeds, cert=cert, entry_ls=ls, **measure_kw)
     return {**rep, "procedure": proc}

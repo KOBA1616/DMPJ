@@ -122,7 +122,7 @@ def record_win_moves(rules, ls, cert: dict, seed: int, *, max_turn: int = 4, bud
 
 
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
-            fallback: bool = False, start=None, wait: bool = True) -> dict:
+            fallback: bool = False, start=None, wait: bool = True, tutors: dict | None = None) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.api import fair_game
     cert = {**cert, "origin": origin_key(cert["origin"])}   # 札 ID だけの起点は攻撃の起点キーにする（登録簿の証明書はこの形がある）
@@ -227,6 +227,13 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 avail = {tok for h in have for tok in h.replace(",", ":").split(":")}
                 if need - avail:
                     why = "引きで必要な中核の札が無い: " + ",".join(sorted(need - avail))   # 手順の分岐ではなく、この局では引けていない資源
+                if need - avail and d["kind"] == "main" and tutors and out.get("tutored", 0) < 3:
+                    # サーチ・回収を先に使う: 要る中核札が無い時、その札を探せる札（tutors={要る札: [発生源の札ID]}）が手札にあれば先に出す（引き待ちより先）
+                    src = next((x for x, k in enumerate(have) if k.split(":")[0] in ("play", "hyper") and any(k.split(":")[1] in tutors.get(c, ()) for c in need - avail)), None)
+                    if src is not None:
+                        cur.answer([src])
+                        out["tutored"] = out.get("tutored", 0) + 1
+                        continue
                 late = d["kind"] == "attack" and any(st[0] == "main" for st in nxt)   # 台本の次がメインの手なのに攻撃の局面まで進んだ（メインで取れなかった）: 次のターンのメインを待つ
                 if (need - avail or late) and d["kind"] in ("main", "attack") and "pass" in have and wait and out.get("waits", 0) < 6:
                     # 引き待ち: 手順に要る中核の札がまだ無い。パスして次のターンの引きを待つ（ターンをまたいで続ける。max_turn を超えたら打ち切り）
@@ -291,7 +298,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
 
 
 def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
-                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1, select_ref: bool = True) -> dict:
+                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1, select_ref: bool = True, tutors: dict | None = None) -> dict:
     """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で勝てた局から n_scripts 本）から記録する。台本を複数にする組（ライブラリ）は、今の単純な合流では改善しなかった（saga・ジャシン帝で測定、2026-12-03）ので既定は1本。
     戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
     ls = entry_ls or le.load(name)
@@ -313,7 +320,7 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
         win_moves, ref = [win_moves[i] for i in order], [ref[i] for i in order]
     win_moves = win_moves or None
     seeds = list(seeds)
-    rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback) for s in seeds]
+    rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback, tutors=tutors) for s in seeds]
     n = len(rows) or 1
     return {"entry": name, "ref_seeds": ref, "scripts": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
             "rate": round(sum(r["procedural"] for r in rows) / n, 4),
