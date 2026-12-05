@@ -44,6 +44,11 @@ def score(r: dict) -> float:
     return (r["reached"] + PRIOR_N * pr) / (r["tries"] + PRIOR_N)
 
 
-def choose(book: dict, key: str) -> str | None:
+def choose(book: dict, key: str, explore: bool = False) -> str | None:
+    """explore=True: まだ一度も試していない経路があれば、その中で事前が最大のものを先に試す（日次の測定で全経路に実測が付く）。"""
     row = book.get(key) or {}
+    if explore:
+        fresh = {s: r for s, r in row.items() if not r["tries"]}
+        if fresh:
+            return max(fresh, key=lambda s: (fresh[s].get("prior", 0.0), -(fresh[s].get("turn") or 99)))
     return max(row, key=lambda s: (score(row[s]), -(row[s].get("turn") or 99)), default=None)

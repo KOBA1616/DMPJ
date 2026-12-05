@@ -102,8 +102,11 @@ def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
     return X.measure_procedure(rules, entry, seeds, max_turn=max_turn, budget=budget)
 
 
+RB_DEFAULT = "data/loops/routebook.json"   # 経路帳（毎日の測定で全入口に効く）。None で無効
+
+
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
-                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None, cert: dict | None = None) -> dict:
+                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None, cert: dict | None = None, book_path: str | None = RB_DEFAULT) -> dict:
     """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。
     入口にループの証明書が自動で見つからない組（サガ等）は、cand（候補の記述、run_candidate の自動証明書を使う）を渡すと discovery/procedure.measure_candidate で測る。"""
     from . import backplan as B
@@ -119,7 +122,17 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
         k = SC.combine(reach["entry_reach"], proc, max_turn)
         return {"entry": entry, "label": label or entry, "plan_turn": None, "unresolved": [], "games": reach["games"], **k, "target": TARGET,
                 "meets_target": k["kill_estimate"] >= TARGET, "proc_error": proc.get("error")}, proc
-    plan = B.plan(rules, goal, deck)
+    from . import routebook as RB
+    plans = B.plan_all(rules, goal, deck, top=4)
+    plan = plans[0] if plans else B.plan(rules, goal, deck)
+    import hashlib
+    bkey = f"{entry}@{hashlib.md5(','.join(sorted(deck)).encode()).hexdigest()[:8]}"   # 乱数化されない鍵
+    book_path = str(ROOT / book_path) if book_path and not Path(book_path).is_absolute() else book_path
+    book = RB.load(book_path) if book_path else {}
+    if plans:
+        RB.register(book, bkey, plans)
+        sig = RB.choose(book, bkey, explore=True)
+        plan = next((q for q in plans if q.signature == sig), plan)   # 実測を書き戻した経路帳から、その日に使う経路を選ぶ
     rname = f"_kr_{entry.replace('/', '_')}_{abs(hash(tuple(deck))) % 10**8}"
     rp = RG.ROUTE_DIR / f"{rname}.yaml"
     import yaml
@@ -127,9 +140,12 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     T.ROUTE_WANT = T.KEEP_HAND = None
     try:
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget,
-                                route=rname, route_opts={"mult": mult, "partial": True}, allow_small=len(seeds) < SC.MIN_GAMES)
+                                route=rname, route_opts={"mult": mult, "partial": True, "route_want": True}, allow_small=len(seeds) < SC.MIN_GAMES)
     finally:
         rp.unlink(missing_ok=True)
+    if plans and book_path:   # この経路で M に届いた局数を書き戻す
+        RB.record(book, bkey, plan.signature, round(reach["entry_reach"] * reach["games"]), n=reach["games"])
+        RB.save(book, book_path)
     if proc is None:
         proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
