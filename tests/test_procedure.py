@@ -25,6 +25,7 @@ def test_measure_candidate_no_certificate(monkeypatch):
 def test_measure_candidate_reuses_existing_certificate(monkeypatch):
     """証明書（引数または登録簿の同じ id）があれば run_candidate を回さず手順実行だけ測る。"""
     called = {}
+    monkeypatch.setattr(PR, "tutors_for", lambda *a, **k: {})
     monkeypatch.setattr(PR.P, "run_candidate", lambda *a, **k: (_ for _ in ()).throw(AssertionError("探索しない")))
     monkeypatch.setattr(PR.X, "measure_procedure", lambda rules, cid, seeds, **kw: called.update(kw, cid=cid) or {"rate": 1.0})
     cert = {"origin": "o", "moves": [["a"]]}
@@ -35,6 +36,7 @@ def test_measure_candidate_reuses_existing_certificate(monkeypatch):
 def test_reuse_looks_in_rejected_rows(monkeypatch):
     """段2で棄却された行(rejected)の証明書も手順実行の再利用に使う(登録簿の判定は変えない)。"""
     seen = {}
+    monkeypatch.setattr(PR, "tutors_for", lambda *a, **k: {})
     monkeypatch.setattr(PR.registry, "get", lambda cid: None)
     monkeypatch.setattr(PR.registry, "load", lambda: {"entries": [], "rejected": [{"id": "x", "entry": "data/loops/entry/auto/x.json", "certificate": {"origin": "o", "moves": [["a"]]}}]})
     monkeypatch.setattr(PR.LE, "load", lambda name: seen.update(name=name) or "LS")
@@ -50,3 +52,19 @@ def test_adapt_entry_to_deck_substitutes_missing_filler():
     ls2 = PR.adapt_entry_to_deck(ls, deck)
     flat = [c for ids in ls2.source["board"]["p0"].values() for c in ids]
     assert "dm01-090" not in flat and core <= set(flat) and ls2.source["deck_list"] == deck
+
+
+def test_tutors_for_picks_tutor_sources_from_enablers(monkeypatch):
+    from dmsim.discovery import entryroute as ER
+    from dmsim.eval import loop_entry as LE
+    ls = LE.load("jashin_abyss")
+    core = list(LE.core_ids(ls))
+    fake = {c: ({"tutor": ["tutor_card"], "fill": ["x"]} if i == 0 else {"fill": ["x"]}) for i, c in enumerate(core)}
+    monkeypatch.setattr(ER, "enablers", lambda rules, pool, targets, raw=None: fake)
+    assert PR.tutors_for(None, ls, ["a", "b"]) == {core[0]: ["tutor_card"]}   # tutor の無い札は載せない
+
+
+def test_executor_accepts_tutors():
+    import inspect
+    from dmsim.eval import executor as X
+    assert "tutors" in inspect.signature(X.execute).parameters and "tutors" in inspect.signature(X.measure_procedure).parameters
