@@ -196,7 +196,10 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             _, t0, j0 = min(cands)
             kind, want = scripts[t0][j0]
             try:
-                cur.answer(pick(want, have, core, idset))
+                ans = pick(want, have, core, idset)
+                if ans is None:   # key は全部あるが重複の数が足りない（match は個数を見ない）。取れない手として扱う
+                    raise IllegalAnswer("duplicate count")
+                cur.answer(ans)
             except IllegalAnswer:   # 同じ key の選択肢の数が足りない（重複札の選び方）。取れない手として分岐の外れに数える
                 out.update(cause="win_step", miss={"phase": "win", "step": j0, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
                 break
@@ -229,7 +232,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
 
 
 def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
-                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1) -> dict:
+                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1, select_ref: bool = True) -> dict:
     """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で勝てた局から n_scripts 本）から記録する。台本を複数にする組（ライブラリ）は、今の単純な合流では改善しなかった（saga・ジャシン帝で測定、2026-12-03）ので既定は1本。
     戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
     ls = entry_ls or le.load(name)
@@ -242,8 +245,13 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
         if w:
             win_moves.append(w)
             ref.append(s)
-            if len(win_moves) >= n_scripts:
+            if len(win_moves) >= (n_scripts if not select_ref else max(n_scripts, len(list(ref_seeds)))):
                 break
+    if select_ref and len(win_moves) > n_scripts:
+        # 参照局の絞り込み: 引きに依存する局（その局でしか成り立たない手順）を避け、基準の局どうしで手順どおりに最も多く勝てる台本を選ぶ
+        score = [sum(execute(rules, ls, cert, [w], s, max_turn=max_turn, budget=budget, opp_level=opp_level)["procedural"] for s in ref) for w in win_moves]
+        order = sorted(range(len(win_moves)), key=lambda i: (-score[i], i))[:n_scripts]
+        win_moves, ref = [win_moves[i] for i in order], [ref[i] for i in order]
     win_moves = win_moves or None
     seeds = list(seeds)
     rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback) for s in seeds]
