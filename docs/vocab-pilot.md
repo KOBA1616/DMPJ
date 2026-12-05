@@ -13798,3 +13798,15 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 
 - choose_shields の選択肢は名前が "?" でも cid を持つ。隠れたシールドの選択は cid で取ること。
 - 新 mod キー `break_chooser: victim` は chars ではなく `abilities(src, "static")` 経由で読む（_shield_break_chooser が zone／if を見て判定）。chars は未知の mod キーを無視するため、chars 経由では拾えない。
+
+### 再変換ラウンド698（第664弾）: tap_all_except_chosen 1件 — 結果（新規登録1件）
+
+新規登録1件: dm10-016 バトル・コロシアム（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot664_cards.py の FORM_016（T1594 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round698.yaml に保存し、reopen〔tap_all_except_chosen〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力0件・呪文効果3件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,722 → 10,723**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,574 → 1,573**（除去された行は対象1件のみ）。**tap_all_except_chosen は完全解消**。センサス（rejects 1,573件）: pure 1,427件 / multi 128件 / 空 gaps 18件。次の番号: パイロット665 / ラウンド699 / プロト T1595。次の PR 閾値（converted 10,763件）まで残り40件。
+
+#### tap_all_except_chosen の形（第664弾。新語彙なし）
+
+「選んだもの以外すべて」は既存の `select` の `exclude`（第341弾。dm24bd6-003「選ばれなかったクリーチャーをすべて破壊する」の先例）で表す。各プレイヤーの選択は `op: choose` 2回（2回目は `chooser: opp` で相手に委譲。dm24bd6-003 と同型）で変数 keep_you／keep_opp に束縛し、`op: tap` の select（`count: all`、`owner: any`）から `exclude: [{ref: keep_you}, {ref: keep_opp}]` で引く。選ぶクリーチャーがいないプレイヤーの choose は候補0で決定を出さず空束縛になる（select の mx == 0 の早期 return）。
+
+#### 教訓
+
+- `zlist("bz", p)` は共有ゾーンのため両プレイヤー分を返す。プレイヤー別の bz 照合は `e.bz_tops(p)` で取ること（第660弾の教訓の再確認。今回も同じ罠を踏んだ。dict 化すると後勝ちで片側の状態に化ける）。

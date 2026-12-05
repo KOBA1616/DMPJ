@@ -54631,3 +54631,41 @@ cards:
   source:
     official: pilot663
     review: synthetic
+- id: T1594
+  name: バトル・コロシアム型
+  types: [spell]
+  civs: [light]
+  cost: 2
+  mana: 1
+  text: 各プレイヤーは、バトルゾーンにある自分自身のクリーチャーを１体ずつ選ぶ。その後、バトルゾーンにあるその他のクリーチャーをすべてタップする。
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+    as: keep_you
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+      count: 1
+      chooser: opp
+    as: keep_opp
+  - op: tap
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+      count: all
+      exclude:
+      - ref: keep_you
+      - ref: keep_opp
+  source:
+    official: pilot664
+    review: synthetic
