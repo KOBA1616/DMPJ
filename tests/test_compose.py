@@ -339,3 +339,31 @@ def test_enumerate_bf_session_resume_matches_fresh(monkeypatch):
     mv2, n2 = C.enumerate_moves_bf(e0, o, max_nodes=150, session=sess)
     mv1, n1 = C.enumerate_moves_bf(e0, o, max_nodes=150)
     assert n1 == n2 and [m["keys"] for m in mv1] == [m["keys"] for m in mv2]
+
+
+def test_enumerate_bf_stops_on_memory_limit_and_drops_unneeded_engines(monkeypatch):
+    """メモリ上限を超えたら、そこまでの結果で止まって session に残す。keep_eng が偽の手の盤面は手放す。"""
+    from dmsim.search import compose as C
+    from dmsim.search.origins import auto_origins
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    rules = load_rules(only_approved=False)
+    e0, o = auto_origins(LE.build(rules, LE.load("saga"), 1))[0]
+    sess = {}
+    mv, n = C.enumerate_moves_bf(e0, o, max_nodes=600, session=sess, mem_limit_mb=1)   # 常に超える上限
+    assert sess.get("stopped") == "memory" and n == 0
+    sess = {}
+    mv, n = C.enumerate_moves_bf(e0, o, max_nodes=120, session=sess, keep_eng=lambda m: False)
+    assert mv and all(m["eng"] is None for m in mv) and "stopped" not in sess
+
+
+def test_enumerate_bf_drops_engines_but_keeps_the_same_result(monkeypatch):
+    """待ち行列の盤面を手放しても（BF_KEEP_ENGINES=0）、結果は盤面を全部持つ場合と同じ（並びは正確な指標のまま）。"""
+    from dmsim.search import compose as C
+    from dmsim.search.origins import auto_origins
+    monkeypatch.delenv("DMSIM_SKIP_CONVERTED", raising=False)
+    rules = load_rules(only_approved=False)
+    e0, o = auto_origins(LE.build(rules, LE.load("saga"), 1))[0]
+    ex, n1 = C.enumerate_moves_bf(e0, o, max_nodes=250)
+    monkeypatch.setattr(C, "BF_KEEP_ENGINES", 0)
+    lz, n2 = C.enumerate_moves_bf(e0, o, max_nodes=250)
+    assert n1 == n2 and [m["keys"] for m in ex] == [m["keys"] for m in lz]

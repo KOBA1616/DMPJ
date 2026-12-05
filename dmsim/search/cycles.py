@@ -270,7 +270,8 @@ def lap_catalog(eng, origin_key: str, *, player: int = 0, max_nodes: int = 30000
     相手のシールドを割る周も除かない（殴りの勝ち方は後の分類で見る）。各要素: {delta, keys, eng}。"""
     c0 = C.core(eng, player) if core0 is None else core0
     names, v0 = full_vector(eng, player)
-    mv, _ = C.enumerate_moves_bf(eng, origin_key, player=player, max_nodes=max_nodes, session=session)
+    mv, _ = C.enumerate_moves_bf(eng, origin_key, player=player, max_nodes=max_nodes, session=session,
+                                  keep_eng=lambda m: bool(m.get("again")) and C.superset(m["core"], c0))   # 後で使うのは「戻れる周」の盤面だけ
     best: dict = {}
     for m in mv:
         if not (m.get("again") and C.superset(m["core"], c0)):
@@ -345,9 +346,9 @@ def catalog_cycle(eng, origin_key: str, *, player: int = 0, budgets=(30000, 9000
         cat = lap_catalog(eng, origin_key, player=player, max_nodes=b, core0=c0, session=sess)
         plan = derive_cycle_any(cat, start, names, keep=m_keep(names))
         used = sess.get("nodes")
-        if plan:
+        if plan or sess.get("stopped"):   # メモリ上限で止まった時は、そこまでの目録で打ち切る（予算を広げない）
             break
-    out = {"nodes_used": used, "ok": False, "plan": [], "laps": [], "vectors": [start], "classify": None, "result": None, "catalog": [t["delta"] for t in cat]}
+    out = {"nodes_used": used, "stopped": sess.get("stopped"), "ok": False, "plan": [], "laps": [], "vectors": [start], "classify": None, "result": None, "catalog": [t["delta"] for t in cat]}
     if not plan:
         return out
     out["plan"], out["classify"] = [t["delta"] for t in plan["types"]], plan["classify"]

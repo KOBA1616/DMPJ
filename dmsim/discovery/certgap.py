@@ -97,14 +97,30 @@ def candidate_for(row: dict, *, full_board: bool = False, deck_name: str | None 
     return cand
 
 
+def mem_cap_mb(frac: float = 0.6) -> float | None:
+    """このコンテナのメモリ上限(cgroup)の frac 倍(MB)。取れなければ None。探索は OOM で落ちる前にこの値で止まって途中結果を残す。"""
+    for pth in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            v = Path(pth).read_text().strip()
+            if v.isdigit() and int(v) < 1 << 50:
+                return int(v) / 1048576 * frac
+        except OSError:
+            continue
+    return None
+
+
 def _work(cand: dict, q) -> None:
+    import os
+    cap = mem_cap_mb()
+    if cap and "DMSIM_BF_MEM_MB" not in os.environ:
+        os.environ["DMSIM_BF_MEM_MB"] = str(int(cap))
     from ..base.workspace import load_rules
     from . import pipeline as P
     rules = load_rules(only_approved=False)
     rep = P.run_candidate(rules, cand, submit=True)
     cert = rep.get("certificate") or {}
     q.put({"stage": rep.get("stage"), "moves": len(cert.get("moves") or []), "note": (rep.get("minimal") or {}).get("note"),
-           "nodes_used": (rep.get("cycle") or {}).get("nodes_used")})   # 計画が立つまでに使った節点数（次回以降の予算の目安）
+           "nodes_used": (rep.get("cycle") or {}).get("nodes_used"), "stopped": (rep.get("cycle") or {}).get("stopped")})   # 計画が立つまでに使った節点数（次回以降の予算の目安）
 
 
 def _attempt(cand: dict, seconds: float) -> dict:
