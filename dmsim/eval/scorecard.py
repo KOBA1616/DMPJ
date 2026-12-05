@@ -54,9 +54,12 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")
     if route is None:   # 経路の指定が無ければ、書き出し済みの自動経路(経路帳が選んだもの)を既定で使う
         route = auto_route_for(entry, deck)
-        if route is None and ROUTE_FACTORY is not None:   # ルートは常にある: 無ければ測る前に作る
+        if route is None:   # ルートは常にある: 無ければ測る前に作る（工場が未登録なら、呼ぶ時に動的に読んで登録させる。S4 から S5 への静的な import は作らない）
             try:
-                route = ROUTE_FACTORY(rules, entry, list(deck))
+                if ROUTE_FACTORY is None:
+                    import importlib
+                    importlib.import_module("dmsim.discovery.killrate")   # import すると ROUTE_FACTORY が登録される
+                route = ROUTE_FACTORY(rules, entry, list(deck)) if ROUTE_FACTORY is not None else None
             except Exception:
                 route = None
         if route:
