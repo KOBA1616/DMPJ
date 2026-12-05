@@ -191,7 +191,7 @@ def build(rules, core: dict, entry: str, *, seeds=None, settings: dict | None = 
         extra = {"route": route, "route_opts": dict(ROUTE_OPTS)}
 
     def meas(d):
-        return score(measure_assembly(rules, entry, d, seeds, **settings, **extra), hz, n_st)
+        return score(measure_assembly(rules, entry, d, seeds, **{"route_factory": _factory(), **settings, **extra}), hz, n_st)
     cur = meas(deck)
     b = Build(deck, score=cur, measured={"fillers": fill, "candidates": cands, "settings": settings, "seeds": seeds,
                                                      "route": route})
@@ -231,3 +231,8 @@ def approval_status(ids) -> dict:
             if isinstance(c, dict) and c.get("id") in ids:
                 raw.setdefault(c["id"], c)
     return {i: approval.is_usable(raw[i], ledger, versions) if i in raw else None for i in sorted(set(ids))}
+
+
+def _factory():
+    from .routefactory import ensure_route
+    return ensure_route

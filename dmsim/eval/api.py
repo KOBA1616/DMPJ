@@ -111,7 +111,7 @@ def run_eval(rules, cand: Candidate, settings: EvalSettings, games: int | Sequen
 
 def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budget: int = 200, n_det: int = 8,
                      route: str | None = None, route_log: str | None = None, route_opts: dict | None = None,
-                     workers: int | None = None, opp_level: int = 0) -> list[dict]:
+                     workers: int | None = None, opp_level: int = 0, route_factory=None) -> list[dict]:
     """「揃う」と入口到達の測定の窓口（eval.assemble.run_one の薄い包み、通常開幕・FAIR）。デッキ構築（S5）がここを通す。
     戻り値は局ごとの {seed, cards_turn（使えるゾーンだけで数える）, cards_turn_any（旧い数え方）, entry_turn, stage_turn,
     stage2, via, kill, beat, win_turn, kind}（未到達は None）。route / route_log / route_opts は assemble.run_one と同じ。"""
@@ -121,7 +121,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
     from ..base.parallel import map_ordered
     if route is None and route_log is None and isinstance(entry, str):   # 経路の指定が無ければ、書き出し済みの自動経路（経路帳が選んだもの）を既定で使う
         from .scorecard import default_route
-        route = default_route(rules, entry, deck)   # 無ければ測る前に作る（ルートは常にある）
+        route = default_route(rules, entry, deck, route_factory)   # 無ければ route_factory（S5 が注入）で作る
         if route and route_opts is None:
             route_opts = {"mult": 5.0, "partial": True, "route_want": True}
 

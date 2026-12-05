@@ -34,18 +34,13 @@ def auto_route_name(entry: str, deck) -> str:
     return f"auto_{entry.replace('/', '_')}_{hashlib.md5(','.join(sorted(deck)).encode()).hexdigest()[:8]}"
 
 
-ROUTE_FACTORY = None   # discovery.killrate.ensure_route が登録する（経路が無い組の経路を測る前に作る）
-
-
-def default_route(rules, entry: str, deck) -> str | None:
-    """入口×デッキの自動経路の名前。無ければ測る前に作る（ルートは常にある）。工場が未登録なら呼ぶ時に動的に読んで登録させる（S4→S5 の静的な import は作らない）。"""
+def default_route(rules, entry: str, deck, route_factory=None) -> str | None:
+    """入口×デッキの自動経路の名前。書き出し済みならそれ、無ければ route_factory(rules, entry, deck)（上位 S5 が引数で渡す。
+    S4 は S5 を import しない。dynamic import・グローバル登録は使わない）で作る。工場も無ければ None（経路なしで測る）。"""
     route = auto_route_for(entry, deck)
-    if route is None:
+    if route is None and route_factory is not None:
         try:
-            if ROUTE_FACTORY is None:
-                import importlib
-                importlib.import_module("dmsim.discovery.killrate")
-            route = ROUTE_FACTORY(rules, entry, list(deck)) if ROUTE_FACTORY is not None else None
+            route = route_factory(rules, entry, list(deck))
         except Exception:
             route = None
     return route
@@ -58,7 +53,7 @@ def auto_route_for(entry: str, deck) -> str | None:
     return n if (RG.ROUTE_DIR / f"{n}.yaml").exists() else None
 
 
-def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, route: str | None = None, max_turn: int = 4,
+def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, route: str | None = None, route_factory=None, max_turn: int = 4,
                  budget: int = 200, opp_level: int = OPP_LEVEL, allow_small: bool = False, **kw) -> dict:
     """共通の物差し: 入口局面 entry（名前）とデッキ deck を、通常開幕で seeds 局測って率にする。登録簿に無いデッキでもよい
     （大局観・デッキ構築の測定はここを通す）。scorecard はこの上の、登録簿の組向けの包み。"""
@@ -67,10 +62,10 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
     if len(seeds) < MIN_GAMES and not allow_small:
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")
     if route is None:   # 経路の指定が無ければ、書き出し済みの自動経路(経路帳が選んだもの)を既定で使う
-        route = default_route(rules, entry, deck)
+        route = default_route(rules, entry, deck, route_factory)
         if route:
             kw.setdefault("route_opts", {"mult": 5.0, "partial": True, "route_want": True})
-    rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)
+    rows = measure_assembly(rules, entry, list(deck), seeds, max_turn=max_turn, budget=budget, route=route, opp_level=opp_level, **kw)  # route_factory は measure_deck でだけ使う
     return {"label": label or entry, "entry": entry, "route": route, "opp_level": opp_level, "max_turn": max_turn, "budget": budget,
             **summarize_rows(rows)}
 
