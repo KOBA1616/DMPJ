@@ -14280,3 +14280,22 @@ T1636 クリスタ型（踏み台 T1637 タマシード踏み台）。実挙動:
 ### 再変換ラウンド724（第690弾）: dmsd20-011 クリスタ 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
 
 新規登録1件: dmsd20-011 クリスタ ＜ヴォイジャ.Star＞（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dmrp21-045（未登録、同名・同文。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot690_cards.py の FORM_001（T1636 と同一の形・同一の能力。text は merge_split の置き換えにより公式の全角形が登録されたため、FORM_001 も全角形に合わせてある）。回答は ~/workspace/DMPJ-work/answers/round724.yaml に保存。reopen〔attack_triggered_turn_end_effect〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,749 → 10,750**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,547 → 1,546**（reopen で除去された行は対象1件のみ）。**attack_triggered_turn_end_effect は完全解消**（gap ラベルは誤記録だったが、公式文の残り条項＝コスト軽減句を解消した）。センサス（rejects 1,546件）: pure 1,400件 / multi 128件 / 空 gaps 18件。テスト: 第690弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット691 / ラウンド725 / プロト T1638。次の PR 閾値（converted 10,763件）まで残り13件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第691弾: dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー（pure 1件）— 新語彙なし
+
+対象: dm26rp3-td003（ゼロ / コスト11 / パワー16000、ジョーカーズ。by_product 26rp3.jsonl）。名前は "(DM26RP3 TD3/TD5)" 付きのまま（dm26rp3-td005「正義全帝」(DM26RP3 TD5/TD5) の前例）。text は公式行に一致（by_product）。同名別刷りなし。
+
+形: 新語彙なし。既存語彙の組み合わせ。(1) コスト軽減: SMANAGER（dm26rp3-067）の bz＋マナのジョーカーズ数 sum の確立形を cost mod の count に使ったもの（count_of が sum 式を評価する。defs.py の count_spec は sum を式として通す）。(2) 他のジョーカーズ +4000: other: true の static。(3) 出現ターン攻撃: dm26sd1-n009 の allow [attack_player] 形。(4) CIP: choose_civ（as: c）＋ modify dynamic deny [cast]（select {owner: opp, zone: hand, filter: {types: [spell], civs: {declared: c}}}、duration end_of_turn。生成時にベイク）。(5) G・ストライク / T・ブレイカーは keywords [g_strike, triple_breaker]（dm26rp3-td005 と同形）。
+
+T1638 ジョリー型（踏み台 T1639 ジョーカーズ踏み台・T1640 火呪文踏み台・T1641 ゼロ踏み台）。実挙動: (1) bz の別コピーの T1638 の static が手札の T1638 の pay_cost を軽減する（bz 3＋マナ 2＝5体で 11→6。軽減源が bz に無ければ 11。13体で下限 1）。(2) 他のジョーカーズ T1639 は 2000→6000。T1638 自身は 16000 のまま。allow に attack_player、breaks 3。(3) 軽減でコスト1まで下げて召喚すると CIP で choose_civ が出て、火を選ぶと相手の火呪文は唱えられなくなり、水呪文は唱えられる。
+
+テスト: tests/test_vocab_pilot691.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）。
+
+教訓（第691弾で追加）:
+- bz 起点の static は手札の自分自身には及ばない。コスト軽減の測定では、軽減源として bz に別コピーを置くこと（第690弾のクリスタと同じ。手札の自分自身の pay_cost は軽減されない）。第691弾の初回テストは手札の T1638 自身の static が自分にかかると誤って期待し pay_cost 11 のままになったが、bz に別コピーを置くと正しく軽減された。
+- 決定への回答は次の advance() で消費される。choose_civ に答えた直後に break すると後続の modify が実行されず、declares も continuous も空のまま照合してしまう。回答後に次の決定まで進めてから照合すること。
+- G・ストライク / T・ブレイカーは keywords [g_strike, triple_breaker]（dm26rp3-td005 と同形）。名前の "(DM26RP3 TD3/TD5)" 付きはそのまま登録する（td005 の前例）。
+
+### 再変換ラウンド725（第691弾）: dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー(DM26RP3 TD3/TD5)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot691_cards.py の FORM_001（T1638 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round725.yaml に保存。reopen〔choose_civilization_effect〕は対象行が reason 無しのため 0件（reason 無し行は submit が登録時に自動で外す。確立した扱いどおり）。submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力4件・keywords [g_strike, triple_breaker]、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,750 → 10,751**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,546 → 1,545**（submit が対象行を自動除去）。**choose_civilization_effect は完全解消**。センサス（rejects 1,545件）: pure 1,399件 / multi 128件 / 空 gaps 18件。テスト: 第691弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット692 / ラウンド726 / プロト T1642。次の PR 閾値（converted 10,763件）まで残り12件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

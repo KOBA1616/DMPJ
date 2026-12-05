@@ -56146,3 +56146,127 @@ cards:
     official: pilot690
     review: synthetic
     notes: '第690弾の踏み台（タマシードのコスト軽減測定用）。'
+- id: T1638
+  name: ジョリー型
+  types: [creature]
+  civs: [zero]
+  cost: 11
+  power: 16000
+  mana: 1
+  races: [ジョーカーズ]
+  keywords: [g_strike, triple_breaker]
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types: [creature]
+        race_has: ジョーカーズ
+    mod:
+      cost:
+        amount: -1
+        count:
+          sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                races: [ジョーカーズ]
+          - count:
+              zone: mana
+              owner: you
+              filter:
+                races: [ジョーカーズ]
+      cost_min: 1
+  - kind: static
+    affects:
+      owner: you
+      zone: bz
+      filter:
+        types: [creature]
+        race_has: ジョーカーズ
+      other: true
+    mod:
+      power: 4000
+  - kind: static
+    affects:
+      ref: self
+    mod:
+      allow: [attack_player]
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              races: [ジョーカーズ]
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              races: [ジョーカーズ]
+      - ">="
+      - 5
+    effect:
+    - op: choose_civ
+      as: c
+    - op: modify
+      dynamic: true
+      select:
+        owner: opp
+        zone: hand
+        filter:
+          types: [spell]
+          civs:
+            declared: c
+      duration: end_of_turn
+      mod:
+        deny: [cast]
+  text: "{GS} G・ストライク\n自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カード１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にならない。\n自分の他のジョーカーズすべてのパワーを+4000する。\nこのクリーチャーは、出たターンに相手プレイヤーを攻撃できる。\nT・ブレイカー\nこのクリーチャーが出た時、自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カードが合計５つ以上なら、文明を１つ選ぶ。このターン、相手はその文明を持つ呪文を唱えられない。"
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '語彙パイロット第691弾の対象型（dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー）。新語彙なし。コスト軽減は SMANAGER（dm26rp3-067）の bz＋マナのジョーカーズ数 sum の確立形を cost mod の count に使ったもの（count_of が sum 式を評価する）。他のジョーカーズ +4000 は other: true の static。出現ターン攻撃は dm26sd1-n009 の allow [attack_player] 形。CIP の文明選択＋唱え禁止は choose_civ＋modify dynamic deny [cast]（filter {civs: {declared: c}}、生成時にベイク）。'
+- id: T1639
+  name: ジョーカーズ踏み台
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [ジョーカーズ]
+  text: ''
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '第691弾の踏み台（ジョーカーズの数え役）。'
+- id: T1640
+  name: 火呪文踏み台
+  types: [spell]
+  civs: [fire]
+  cost: 2
+  text: ''
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '第691弾の踏み台（相手手札の火呪文。唱え禁止の観測用）。'
+- id: T1641
+  name: ゼロ踏み台
+  types: [creature]
+  civs: [zero]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '第691弾の踏み台（ゼロ文明のマナ役。ゼロ文明コストの支払いにゼロ文明マナが1枚要るため）。'

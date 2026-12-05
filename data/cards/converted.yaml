@@ -495782,3 +495782,117 @@ cards:
     review: pending
     aliases:
     - dmrp21-045
+- id: dm26rp3-td003
+  name: 王道の弾丸 ジョリー・ザ・ジョニー(DM26RP3 TD3/TD5)
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 11
+  power: 16000
+  mana: 1
+  races:
+  - ジョーカーズ
+  keywords:
+  - g_strike
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        race_has: ジョーカーズ
+    mod:
+      cost:
+        amount: -1
+        count:
+          sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                races:
+                - ジョーカーズ
+          - count:
+              zone: mana
+              owner: you
+              filter:
+                races:
+                - ジョーカーズ
+      cost_min: 1
+  - kind: static
+    affects:
+      owner: you
+      zone: bz
+      filter:
+        types:
+        - creature
+        race_has: ジョーカーズ
+      other: true
+    mod:
+      power: 4000
+  - kind: static
+    affects:
+      ref: self
+    mod:
+      allow:
+      - attack_player
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              races:
+              - ジョーカーズ
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              races:
+              - ジョーカーズ
+      - '>='
+      - 5
+    effect:
+    - op: choose_civ
+      as: c
+    - op: modify
+      dynamic: true
+      select:
+        owner: opp
+        zone: hand
+        filter:
+          types:
+          - spell
+          civs:
+            declared: c
+      duration: end_of_turn
+      mod:
+        deny:
+        - cast
+  text: '{GS} G・ストライク
+
+    自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カード１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にならない。
+
+    自分の他のジョーカーズすべてのパワーを+4000する。
+
+    このクリーチャーは、出たターンに相手プレイヤーを攻撃できる。
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カードが合計５つ以上なら、文明を１つ選ぶ。このターン、相手はその文明を持つ呪文を唱えられない。'
+  source:
+    official: dm26rp3-td003
+    review: pending
+    aliases:
+    - dm24bd2-001
+    - dm25ex2-003
