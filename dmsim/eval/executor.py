@@ -227,7 +227,8 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 avail = {tok for h in have for tok in h.replace(",", ":").split(":")}
                 if need - avail:
                     why = "引きで必要な中核の札が無い: " + ",".join(sorted(need - avail))   # 手順の分岐ではなく、この局では引けていない資源
-                if need - avail and d["kind"] in ("main", "attack") and "pass" in have and wait and out.get("waits", 0) < 6:
+                late = d["kind"] == "attack" and any(st[0] == "main" for st in nxt)   # 台本の次がメインの手なのに攻撃の局面まで進んだ（メインで取れなかった）: 次のターンのメインを待つ
+                if (need - avail or late) and d["kind"] in ("main", "attack") and "pass" in have and wait and out.get("waits", 0) < 6:
                     # 引き待ち: 手順に要る中核の札がまだ無い。パスして次のターンの引きを待つ（ターンをまたいで続ける。max_turn を超えたら打ち切り）
                     out["waits"] = out.get("waits", 0) + 1
                     cur.answer([have.index("pass")])

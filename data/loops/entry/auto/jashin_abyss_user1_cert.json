@@ -1,0 +1,179 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm20-013"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm25sd1-001"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm25sd1-003"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26ex1-018"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm20-013"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26ex2-pr004"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  }
+ ],
+ "name": "ジャシン帝系ループ（ゴルギーニ＋マグナム＋ジャシン帝＋ジャビビルブラッド＋ジャブラッド）（jashin_abyss_user1）（自動証明書）（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 26,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm25sd1-001",
+     "dm26ex1-018",
+     "dm20-013",
+     "dm25sd1-003"
+    ],
+    "graveyard": [
+     "dm26ex2-pr004",
+     "dm20-013"
+    ],
+    "hand": [
+     "dm26sd1-m005",
+     "dm25sd1-001",
+     "dm26ex2-pr004",
+     "dm25rp4-066",
+     "dm25sd1-003"
+    ],
+    "mana": [
+     "dm26sd1-m005",
+     "dm25sd1-003",
+     "dm26ex1-018",
+     "dm26sd1-m004",
+     "dm26ex2-pr004"
+    ],
+    "shield": [
+     "dm26sd1-m004",
+     "dm26ex1-018",
+     "dm25sd1-010",
+     "dm26ex1-018",
+     "dm20-013"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm25sd1-001": 4
+     }
+    ],
+    "part": "loop",
+    "role": "攻撃で墓地のゴルギーニを出す（ACE）"
+   },
+   {
+    "any": [
+     {
+      "dm26ex2-pr004": 4
+     }
+    ],
+    "part": "loop",
+    "role": "出た時に墓地から2回出す"
+   },
+   {
+    "any": [
+     {
+      "dm20-013": 4
+     }
+    ],
+    "part": "loop",
+    "role": "踏み倒しのたびに自分のクリーチャーを破壊（破壊を溜める）"
+   },
+   {
+    "any": [
+     {
+      "dm26ex1-018": 4
+     }
+    ],
+    "part": "loop",
+    "role": "墓地から出た札が出たターンに攻撃できる"
+   },
+   {
+    "any": [
+     {
+      "dm25sd1-003": 4
+     }
+    ],
+    "part": "loop",
+    "role": "アビスが離れる時に墓地4枚を山札へ戻す"
+   }
+  ],
+  "deck": "data/decks/auto/jashin_abyss_user1_cert.yaml",
+  "note": "jashin_abyss の入口から certgap が自動で証明書を作った（デッキ jashin_abyss_user1）"
+ }
+}

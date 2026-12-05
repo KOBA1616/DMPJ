@@ -52,3 +52,13 @@ def test_reduce_option_lowers_cost_and_needs_owner_first():
     opts = BP._options(rules, edges, part, root_cost=9, depth=2)
     red = [o for o in opts if o["kind"] == "reduce"]
     assert red and red[0]["cost"] == max(1, (rules.cards[tgt].cost or 0) - 3) and red[0]["needs"] == own
+
+def test_staged_route_for_hand_mana_entry():
+    import json
+    d = json.load(open("data/loops/entry/saga.json", encoding="utf-8"))
+    r = B.staged_route(d["minimal"], "saga")
+    zs = [s["all"][0].get("zone") or "~" for s in r["stages"][:-1]]
+    assert zs[0] == "hand" and r["stages"][-1]["entry"] == "saga"
+    assert len(r["stages"][-2]["all"]) == len(d["minimal"])   # 最後の部品段は全述語
+    from dmsim.search.api import route_goal as RG
+    assert RG.from_dicts(r["stages"])

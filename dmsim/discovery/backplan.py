@@ -275,6 +275,27 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
     return out[0] if out else Plan(goal, None, unresolved=[p.card for p in goal.parts if p.zone == "bz"], notes=["horizon 内に揃う方法が見つからない"])
 
 
+ZONE_ORDER = ("hand", "graveyard", "mana", "shield", "bz")   # 手札→墓地→マナ→…の順に積む（手札に札を揃えてから墓地・マナを整える）
+
+
+def staged_route(minimal: list[dict], entry: str, name: str | None = None, weight: float = 100.0) -> dict:
+    """場・墓地の部品が無い入口（手札・マナ中心）用の経路: 入口の述語をゾーン順(ZONE_ORDER)に累積した段にする。
+    探索には「手札にそろった」「墓地が整った」「マナが整った」の勾配が付く。札名は持たない（述語は入口の minimal をそのまま使う）。"""
+    def zone_of(p):
+        return p.get("zone") or (p.get("zones") or ["~"])[0]
+    groups = {}
+    for q in minimal:
+        if q.get("owner", 0) == 0:
+            groups.setdefault(zone_of(q), []).append(q)
+    ordered = [z for z in ZONE_ORDER if z in groups] + [z for z in groups if z not in ZONE_ORDER]
+    stages, acc = [], []
+    for z in ordered:
+        acc = acc + groups[z]
+        stages.append({"name": f"{z}まで", "weight": weight, "all": list(acc)})
+    stages.append({"name": "入口", "weight": 3 * weight, "entry": entry})
+    return {"name": name or f"{entry}_staged", "generated": "backplan.staged_route", "stages": stages}
+
+
 def route_signature(pl: "Plan") -> str:
     """経路の識別子（部品ごとの入手方法の根と種類）。対局ログの書き戻しのキー。札名の決め打ちはせず、計画の選択から機械的に作る。"""
     return "|".join(f"{c}={v['kind']}:{v['root']}" for c, v in sorted(pl.chosen.items()))

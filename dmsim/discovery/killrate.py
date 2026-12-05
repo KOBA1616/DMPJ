@@ -116,15 +116,10 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     seeds = list(seeds)
     ls = L.load(entry)
     goal = B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
-    if not goal.parts:   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は計画を作れない: 経路なしで到達を測る
-        reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget, allow_small=len(seeds) < SC.MIN_GAMES)
-        proc = proc or _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
-        k = SC.combine(reach["entry_reach"], proc, max_turn)
-        return {"entry": entry, "label": label or entry, "plan_turn": None, "unresolved": [], "games": reach["games"], **k, "target": TARGET,
-                "meets_target": k["kill_estimate"] >= TARGET, "proc_error": proc.get("error")}, proc
+    no_parts = not goal.parts   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は、述語をゾーン順に積んだ段の経路で測る
     from . import routebook as RB
-    plans = B.plan_all(rules, goal, deck, top=4)
-    plan = plans[0] if plans else B.plan(rules, goal, deck)
+    plans = [] if no_parts else B.plan_all(rules, goal, deck, top=4)
+    plan = None if no_parts else (plans[0] if plans else B.plan(rules, goal, deck))
     import hashlib
     bkey = f"{entry}@{hashlib.md5(','.join(sorted(deck)).encode()).hexdigest()[:8]}"   # 乱数化されない鍵
     book_path = str(ROOT / book_path) if book_path and not Path(book_path).is_absolute() else book_path
@@ -136,7 +131,8 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     rname = f"_kr_{entry.replace('/', '_')}_{abs(hash(tuple(deck))) % 10**8}"
     rp = RG.ROUTE_DIR / f"{rname}.yaml"
     import yaml
-    rp.write_text(yaml.safe_dump(plan.to_route(entry, rname), allow_unicode=True, sort_keys=False), encoding="utf-8")
+    route = B.staged_route(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry, rname) if no_parts else plan.to_route(entry, rname)
+    rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
     T.ROUTE_WANT = T.KEEP_HAND = None
     try:
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget,
@@ -149,7 +145,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     if proc is None:
         proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
-    return {"entry": entry, "label": label or entry, "plan_turn": plan.turn, "plan_reach_prob": plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
+    return {"entry": entry, "label": label or entry, "plan_turn": plan and plan.turn, "plan_reach_prob": plan and plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
             "proc_error": proc.get("error")}, proc
 
