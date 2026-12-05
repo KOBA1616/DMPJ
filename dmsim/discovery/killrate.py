@@ -115,6 +115,22 @@ def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
 from .routefactory import AUTO_ROUTE_KEEP, prune_auto_routes   # noqa: E402,F401
 
 
+class _StagedPlan:
+    """部品の無い入口（手札・マナ中心）の段の経路を、経路帳の計画として扱う薄い包み。識別子はゾーン順（札名なし）。"""
+    reach_prob = 0.0
+    turn = None
+    chosen = None
+
+    def __init__(self, minimal):
+        zs = []
+        for q in minimal:
+            if q.get("owner", 0) == 0:
+                z = q.get("zone") or (q.get("zones") or ["~"])[0]
+                if z not in zs:
+                    zs.append(z)
+        self.signature = "staged:" + ",".join(sorted(zs))
+
+
 def _route_cards(route: dict) -> set:
     """経路の段の述語が名指しする札名の集合（デッキに無い札を要る経路は使えない）。"""
     out = set()
@@ -147,7 +163,10 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     no_parts = not goal.parts   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は、述語をゾーン順に積んだ段の経路で測る
     from . import routebook as RB
     plans = [] if no_parts else B.plan_all(rules, goal, deck, top=4)
-    plan = None if no_parts else (plans[0] if plans else B.plan(rules, goal, deck))
+    if not plans:   # 部品の無い入口、または計画が出ない組は段の経路。これも経路帳に載せる（全入口が経路帳を通る）
+        plans = [_StagedPlan(goal_min)]
+        no_parts = True
+    plan = plans[0]
     import hashlib
     bkey = RB.entry_key(entry)   # 鍵は入口だけ（デッキのハッシュを持たない: 別デッキ・近いレシピへ経験が引き継がれる）
     book_path = str(ROOT / book_path) if book_path and not Path(book_path).is_absolute() else book_path
