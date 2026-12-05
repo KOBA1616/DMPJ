@@ -1,0 +1,30 @@
+{
+ "akashic": {
+  "attempts": 1,
+  "seconds": 130.1,
+  "status": "timeout",
+  "ts": "2026-12-05T06:18:07"
+ },
+ "akashic_hd2": {
+  "attempts": 1,
+  "seconds": 130.1,
+  "status": "timeout",
+  "ts": "2026-12-05T06:20:17"
+ },
+ "jashin_abyss": {
+  "attempts": 1,
+  "seconds": 130.1,
+  "status": "timeout",
+  "ts": "2026-12-05T06:23:08"
+ },
+ "saga": {
+  "attempts": 1,
+  "moves": 1,
+  "note": "証明書の再生が縮約用の盤面で通らないので、渡された盤面を M とする",
+  "seconds": 218.3,
+  "stage": "registered",
+  "status": "done",
+  "ts": "2026-12-05T06:30:56",
+  "variant": "full_board"
+ }
+}
