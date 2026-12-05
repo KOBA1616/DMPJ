@@ -14881,3 +14881,21 @@ T1700 アガサ・エルキュール型。実挙動: (1) 相手が T001 を召�
 ### 再変換ラウンド752（第718弾）: dm26ex4-cho006 偽りの羅刹 アガサ・エルキュール(DM26EX4 超6/超50) 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
 
 新規登録1件: dm26ex4-cho006 偽りの羅刹 アガサ・エルキュール(DM26EX4 超6/超50)（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dmx11-015（submit が自動追加ではなく回答の source.aliases に格納。同名・同文明・同コスト・同パワー・同種族・同一 text を by_product で確認済み。canon_id('dmx11-015') == 'dm26ex4-cho006' を実測）。提出形は tests/test_vocab_pilot718_cards.py の FORM_001（T1700 と同一の誘発2件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round752.yaml に保存。reopen〔shield_look_play shield_zone_play〕の出力は対象2件ちょうど＝巻き込みなし（dm26ex4-cho006 と dmx11-015。両家族とも pure 1件で同一カードの別刷り）、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力2件、重複なし。第713弾と異なり split 生成の重複は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,777 → 10,778**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,518 → 1,516**（除去された行は対象2件＝登録1件＋alias 畳み込み1件）。**shield_look_play・shield_zone_play は完全解消**。センサス（rejects 1,516件）: pure 1,370件 / multi 128件 / 空 gaps 18件。テスト: 第718弾本体 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット719 / ラウンド753 / プロト T1701。次の PR 閾値（converted 10,813件）まで残り35件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第719弾: shield_cycle（このクリーチャーがバトルゾーンに出た時、相手のシールドを１つ選ぶ。相手はそれを自身の山札の一番下に置く。その後、相手は自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。相手がカードをシールドゾーンに置く時、自分はカードを１枚引いてもよい。pure 1件）
+
+対象: dmex01-078 TOYザマス（ゼロ / コスト4、パワー3000、ジョーカーズ）。text は公式行に一致。partial は退化値（text が第2文だけ、abilities は空。source.notes に「シールドを山札に戻して置き直す処理を表す語彙が無いため unsupported に残した」と記載）。同名の別刷りは by_product に無し（alias 0件）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- CIP: choose {select: {zone: shield, owner: opp, count: 1}, as: s}（「見る」とは書かれていないため look は付けない）＋ move {select: {ref: s, zone: shield}, to: deck, position: bottom, reason: put} ＋ move {select: {zone: deck, owner: opp, from_top: 1}, to: shield, reason: charge}（シールド化の確立形。第714弾と同一）。
+- シールド置き誘発: trigger when {event: move, to: shield, subject: {owner: opp}}（dm24ex3-004 真空の求道者マオと同一形。converted に同形 42件）＋ may ＋ draw {player: you, count: 1}。CIP 自身のシールド化でも発火する（文面どおり）。
+
+T1701 TOYザマス型。実挙動: (1) T1701 を召喚すると CIP で相手のシールドから T008 を選び、山札の一番下へ置いた後、山札の上から T001 を新しいシールドとして置き、シールド置き誘発で1枚引く（相手のシールドは5枚のまま）。(2) 相手のシールドが0枚でも CIP は進み、山札の上から1枚が新しいシールドになり、誘発で1枚引く。(3) may に no と答えると循環は起きるが引かない。
+
+テスト: tests/test_vocab_pilot719.py 6 passed（parse 1＋スキーマ1＋invalid 3＋実挙動3）。
+
+教訓（第719弾で追加）:
+- シールドの選択肢は look を付けないと key がすべて "shield" で区別できない。テストでは option の cid から defn を見て選ぶこと（第718弾の look: true と対照）。
+- 停止点がターンを跨ぐと次のターンの開始ドローが手札・山札の数に混ざる（本弾では自分のターン2の攻撃決定で止めたため、自分のターン開始ドロー＋1枚と相手のターン開始ドローで山札−1枚を見込んだ）。
+- draw の count は省略可能（省略時は1枚）だが、count に文字列を入れると DefError（bad expr）。move.position は top/bottom のみ（"middle" は unknown position で DefError）。
+- 候補家族の見送り記録: reveal_top_put_or_mana（dm25ex3-td05 イミッシュ・イツァヤナ）は CIP 句だけなら既存語彙で表せるが、攻撃時誘発「自分のミステリー・トーテム・クリーチャー１体につき、そのクリーチャーの出た時にトリガーする能力を１つ使ってもよい」が他者の ETB 能力の再利用という新語彙を要するため、1枚では完遂できず見送り（partial は abilities 空・unsupported に CIP 句のみ記載の退化値で、攻撃時句の不足が記録されていない点にも注意）。

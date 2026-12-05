@@ -57969,3 +57969,54 @@ cards:
             types:
             - spell
           count: 1
+- id: T1701
+  name: TOYザマス型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: "このクリーチャーがバトルゾーンに出た時、相手のシールドを１つ選ぶ。相手はそれを自身の山札の一番下に置く。その後、相手は自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。相手がカードをシールドゾーンに置く時、自分はカードを１枚引いてもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      as: s
+    - op: move
+      select:
+        ref: s
+        zone: shield
+      to: deck
+      position: bottom
+      reason: put
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 1
+      to: shield
+      reason: charge
+  - kind: trigger
+    when:
+      event: move
+      to: shield
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        player: you
+        count: 1
