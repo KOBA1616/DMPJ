@@ -2385,7 +2385,7 @@ impl Engine {
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
-            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null,
+            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "s_back": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
     }
 
@@ -2416,7 +2416,7 @@ impl Engine {
             .collect();
         let mut evs: Vec<Value> = losers
             .iter()
-            .map(|r| json!({"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": true}))
+            .map(|r| json!({"ev": "move", "subject": r, "to": "graveyard", "reason": "destroy", "battle": true, "opponent": if *r == x { y } else { x }}))
             .collect();
         for r in [x, y] {
             if !by_power.contains(&r) {
@@ -2815,6 +2815,9 @@ impl Engine {
         }
         if ev.get("battle").and_then(|v| v.as_bool()).unwrap_or(false) {
             rec["battle"] = json!(true);   // 第332弾（Python と同じ）
+        }
+        if ev.get("opponent").map_or(false, |v| !v.is_null()) {
+            rec["opponent"] = ev["opponent"].clone();   // 第639弾（Python と同じ）
         }
         if ev.get("no_trigger").and_then(|v| v.as_bool()).unwrap_or(false) {
             rec["no_trigger"] = json!(true);
@@ -3227,6 +3230,9 @@ impl Engine {
                 }
                 if ev.get("battle").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["battle"] = json!(true);   // 第332弾（Python と同じ）: バトルで負けて破壊された
+                }
+                if ev.get("opponent").map_or(false, |v| !v.is_null()) {
+                    out[0]["opponent"] = ev["opponent"].clone();   // 第639弾（Python と同じ）
                 }
                 if ev.get("alt").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["alt"] = json!(true);   // Python と同じ
