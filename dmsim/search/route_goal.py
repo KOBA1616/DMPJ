@@ -375,3 +375,27 @@ def keep_hand(stages, me: int = 0, ratchet: list | None = None):
             return set()
         return hand_needs(eng, stages, me, ratchet[0] if ratchet else 0)
     return f
+
+
+def route_want(stages, me: int = 0, ratchet: list | None = None, floor: int = 0):
+    """search.turn.ROUTE_WANT に差す関数。未達の段が「場に要る」とする札（鎖の起点・M の場の部品）のうち、まだ場に足りないものの定義IDを返す。
+    メインフェイズの手の並びで先頭にするだけで候補は消さない（手の順位に効かせる。葉の評価だけでは効かなかった #636 の教訓）。
+    段は route_from_chains が札名なしの決め打ち無く作るので、早期展開の手段（踏み倒し・鎖の起点）は段を通じて自動で優先される。"""
+    def f(eng, p):
+        if p != me or not stages:
+            return set()
+        k = max(reached(eng, stages, me), floor, ratchet[0] if ratchet else 0)
+        out = set()
+        for st in stages[k:]:
+            for q in st.preds:
+                nm = (q.get("match") or {}).get("name")
+                if nm is None or q.get("owner", 0) != 0 or q.get("op", ">=") != ">=" or q.get("zone") != "bz":
+                    continue
+                if count(eng, {"zone": "bz", "match": {"name": nm}}, me) < q.get("n", 1):
+                    out.add(nm)
+                    if nm in eng.rules.cards:
+                        out.add(eng.rules.cards[nm].id)
+            if out:
+                break   # 直近の未達の段の分だけ
+        return out
+    return f
