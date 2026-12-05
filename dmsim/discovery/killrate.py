@@ -23,8 +23,9 @@ def parts_of(name: str) -> dict[str, int]:
     ls = L.load(name)
     out: dict[str, int] = {}
     for p in ls.minimal:
-        nm = (p.match or {}).get("name") if hasattr(p, "match") else None
-        if nm and p.zone in ("bz", "graveyard") and getattr(p, "owner", 0) == 0:
+        nm = (p.match or {}).get("name")
+        zs = [p.zone] if p.zone else list(p.zones or [])
+        if nm and getattr(p, "owner", 0) == 0 and set(zs) & {"bz", "graveyard", "hand"}:   # 手札・墓地で名前指定の部品もデッキに要る（サガ）
             out[nm] = max(out.get(nm, 0), getattr(p, "n", 1) or 1)
     return out
 
@@ -52,6 +53,12 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     seeds = list(seeds)
     ls = L.load(entry)
     goal = B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
+    if not goal.parts:   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は計画を作れない: 経路なしで到達を測る
+        reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget, allow_small=len(seeds) < SC.MIN_GAMES)
+        proc = proc or X.measure_procedure(rules, entry, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn=max_turn, budget=budget)
+        k = SC.combine(reach["entry_reach"], proc, max_turn)
+        return {"entry": entry, "label": label or entry, "plan_turn": None, "unresolved": [], "games": reach["games"], **k, "target": TARGET,
+                "meets_target": k["kill_estimate"] >= TARGET, "proc_error": proc.get("error")}, proc
     plan = B.plan(rules, goal, deck)
     rname = f"_kr_{entry.replace('/', '_')}_{abs(hash(tuple(deck))) % 10**8}"
     rp = RG.ROUTE_DIR / f"{rname}.yaml"
