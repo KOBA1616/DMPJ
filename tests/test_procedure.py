@@ -20,3 +20,13 @@ def test_measure_candidate_saga_unregistered(tmp_path, monkeypatch):
 def test_measure_candidate_no_certificate(monkeypatch):
     monkeypatch.setattr(PR.P, "run_candidate", lambda *a, **k: {"stage": "none", "certificate": None})
     assert PR.measure_candidate(None, {"id": "x"}, [1])["procedure"] is None
+
+
+def test_measure_candidate_reuses_existing_certificate(monkeypatch):
+    """証明書（引数または登録簿の同じ id）があれば run_candidate を回さず手順実行だけ測る。"""
+    called = {}
+    monkeypatch.setattr(PR.P, "run_candidate", lambda *a, **k: (_ for _ in ()).throw(AssertionError("探索しない")))
+    monkeypatch.setattr(PR.X, "measure_procedure", lambda rules, cid, seeds, **kw: called.update(kw, cid=cid) or {"rate": 1.0})
+    cert = {"origin": "o", "moves": [["a"]]}
+    rep = PR.measure_candidate(None, {"id": "x"}, [1], certificate=cert, entry_ls="LS")
+    assert rep["stage"] == "reused" and called["cert"] is cert and called["entry_ls"] == "LS"
