@@ -22,7 +22,7 @@ from . import logwatch as LW
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
-DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
+DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 1200, "total_seconds": 1500, "tail": 3, "max_decisions": 20000,
             "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
@@ -205,7 +205,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
     def left() -> float:   # 全体の上限(total_seconds)までの残り。各段はこれと自分の予算の小さい方で動く
-        return cfg.get("total_seconds", 3000) - (clock() - t0)
+        return cfg.get("total_seconds", 1500) - (clock() - t0)
     cfg = dict(cfg)
     summary["partial_phases"] = []
     out_dir.mkdir(parents=True, exist_ok=True)   # 途中で止まっても結果が残るよう、ゲーム段の直後にも書く
