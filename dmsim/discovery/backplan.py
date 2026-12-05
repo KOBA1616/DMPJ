@@ -228,13 +228,15 @@ def _hyper_at_least(copies: int, deck: int, n: int, k: int) -> float:
     return sum(comb(copies, j) * comb(deck - copies, n - j) for j in range(k, min(copies, n) + 1)) / tot if tot else 0.0
 
 
-def hand_prob(pool: list[str], need_hand: list[str], turn: int, deck_size: int = 40, hand0: int = 5) -> float:
+def hand_prob(pool: list[str], need_hand: list[str], turn: int, deck_size: int = 40, hand0: int = 5, tutors: dict | None = None) -> float:
     """手札に要る札 need_hand が、turn 目までに引けている確率（先攻: 初手 hand0 枚＋毎ターン1枚、札ごとは独立と見なす近似）。"""
     from collections import Counter
     n = hand0 + max(turn - 1, 0)
     p = 1.0
     for c, k in Counter(need_hand).items():
-        p *= _hyper_at_least(pool.count(c), deck_size, n, k)
+        # サーチ・回収（entryroute の tutor 辺）の発生源は、引けば c を手札に加えられるので c の枚数に足す（1枚で1枚の近似、マナは時間に入れていない）
+        extra = sum(pool.count(t) for t in (tutors or {}).get(c, ()))
+        p *= _hyper_at_least(pool.count(c) + extra, deck_size, n, k)
     return p
 
 
@@ -374,7 +376,11 @@ def _finish(rules, goal, bz, gy, pool, edges, best, by_turn, root_cost) -> Plan:
     notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
     gp = _gy_prob(rules, combo, aux_all, pool, raw=raw_cards)
     notes.append(f"墓地に要る札がミルの引きで落ちる確率の見積もり {gp:.2f}（山札28枚の近似・独立と見なす）")
-    hp = hand_prob(pool, need_hand, t, deck_size=len(pool) or 40)
+    tut: dict = {}
+    for e in edges:
+        if e["kind"] == "tutor" and e["src"] != e["dst"] and e["dst"] in need_hand:
+            tut.setdefault(e["dst"], set()).add(e["src"])
+    hp = hand_prob(pool, need_hand, t, deck_size=len(pool) or 40, tutors=tut)
     notes.append(f"最速 {t} ターン目までに M へ届く確率の上限の見積もり {hp * gp:.3f}（手札に要る札が引ける {hp:.3f} × 墓地 {gp:.2f}、理想の手の選択でも引きで決まる分）")
     pl = Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen, gy_prob=gp)
     pl.hand_prob, pl.reach_prob = hp, round(hp * gp, 4)

@@ -62,3 +62,11 @@ def test_staged_route_for_hand_mana_entry():
     assert len(r["stages"][-2]["all"]) == len(d["minimal"])   # 最後の部品段は全述語
     from dmsim.search.api import route_goal as RG
     assert RG.from_dicts(r["stages"])
+
+
+def test_hand_prob_counts_tutor_sources_as_extra_copies():
+    from dmsim.discovery import backplan as BP
+    pool = ["a"] * 4 + ["t"] * 4 + ["x"] * 32
+    base = BP.hand_prob(pool, ["a"], 4, deck_size=40)
+    with_t = BP.hand_prob(pool, ["a"], 4, deck_size=40, tutors={"a": {"t"}})
+    assert with_t > base
