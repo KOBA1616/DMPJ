@@ -6,6 +6,7 @@
 """
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -16,16 +17,42 @@ from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.discovery import autohunt as AH  # noqa: E402
 
 
+RUST_SYNC_NAMES = {0: "ok", 2: "build_failed", 3: "tests_failed"}
+
+
+def rust_sync() -> dict:
+    """先頭で Rust の追従を確かめる（スタンプが古い時だけ作り直し・テスト・記録）。失敗しても止めず、Python だけで続ける。"""
+    try:
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "rust_sync.py")], cwd=ROOT, timeout=3600)
+        return {"code": r.returncode, "status": RUST_SYNC_NAMES.get(r.returncode, "error")}
+    except Exception as e:   # maturin/cargo が無い環境など
+        return {"code": -1, "status": f"error: {type(e).__name__}"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(ROOT / "configs" / "auto_hunt.yaml"))
     ap.add_argument("--seconds", type=float)
     ap.add_argument("--games", type=int, help="1デッキあたりの対局数")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--no-rust-sync", action="store_true", help="先頭の Rust 追従確認を省く")
     a = ap.parse_args(argv)
+    rs = rust_sync() if "--no-rust-sync" not in (argv if argv is not None else sys.argv[1:]) else {"status": "skipped"}
     cfg = AH.load_config(a.config, seconds=a.seconds, games_per_deck=a.games, seed=a.seed)
     s = AH.run_hunt(load_rules(), cfg)
+    latest = Path(AH.OUT) / "hunt_latest.json"
+    try:   # Rust 追従の結果を hunt_latest.json に残す
+        if latest.exists():
+            d = json.loads(latest.read_text(encoding="utf-8"))
+            d["rust_sync"] = rs
+            latest.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+    print("rust_sync:", rs["status"])
     print(json.dumps({k: s[k] for k in ("games", "errors", "stages", "registered", "certified", "regression_failed", "seconds")}, ensure_ascii=False))
+    if s.get("killrate"):
+        k = s["killrate"]
+        print(json.dumps({"killrate": {x: k[x] for x in ("measured", "errors", "best", "meets_target", "target")}}, ensure_ascii=False))
     return 1 if s["errors"] or s["regression_failed"] else 0
 
 

@@ -124,6 +124,7 @@ def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, s
         kw = {x: find[x] for x in ("laps_max", "max_nodes", "tries")}
         if r.get("inner"):   # inner は証明書の選択列を再生して成立を見る（周の目録も探索のやり直しも使わない）
             kw["inner_keys"] = r["moves"][0]
+            kw["keep"] = {c["id"] for c in core}   # 証明書の選択は、中核の札は同じ札、それ以外は役割で当てはめる（縮約用の盤面は山札が filler で、引く札が変わる）
         try:
             mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle", "auto")) and not r.get("inner"), **kw)
         except AssertionError:   # 縮約の判定が元の盤面で成り立たない（inner の証明書の再生が盤面の作り方でずれる）: 縮約せず渡された盤面を M とする
@@ -133,7 +134,7 @@ def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, s
             mb = None
     if mb is not None and shrink:
         board = _zones(mb.spec)
-        rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "board": board}
+        rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "hand_required": dict(mb.hand_required), "hand_any": mb.hand_any, "board": board}
         rep["tests"] = mb.tests
         entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)
         ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))

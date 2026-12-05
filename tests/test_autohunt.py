@@ -53,3 +53,22 @@ def test_regression_check_empty(rules, tmp_path):
     p = tmp_path / "reg.yaml"
     p.write_text(yaml.safe_dump({"entries": [{"id": "x", "name": "x"}], "rejected": []}), encoding="utf-8")
     assert AH.regression_check(rules, p) == {"x": {"skipped": "no_certificate"}}
+
+
+def test_killrate_pairs_and_run(rules, tmp_path):
+    from dmsim.discovery import killrate as KR
+    d = {"a": ["dm23ex2-009"] * 4 + ["x"] * 36, "b": ["x"] * 40}
+    assert KR.pairs(["akashic"], d) == [("akashic", "a")]   # 部品を持つデッキだけが対象
+
+    def fake(r, e, deck, seeds, **k):
+        if deck[0] == "boom":
+            raise RuntimeError("x")
+        return {"entry": e, "kill_estimate": 0.2, "entry_reach": 0.5, "finish_within": 0.4, "meets_target": True}, {"rate": 1}
+    out = KR.run_killrate(rules, ["akashic"], d, measure=fake, log=lambda *_: None)
+    assert out["measured"] == 1 and out["meets_target"] and out["best"]["deck"] == "a"
+    out = KR.run_killrate(rules, ["akashic"], {"a": ["boom"] + d["a"][1:]}, measure=fake, log=lambda *_: None)
+    assert out["errors"] == 1 and not out["meets_target"]
+
+
+def test_discover_decks_excludes_fill():
+    assert not any("fill" in d for d in AH.discover_decks(exclude=["*fill*"]))

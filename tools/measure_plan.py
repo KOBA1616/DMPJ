@@ -10,7 +10,7 @@ from dmsim import load_rules  # noqa: E402
 from dmsim.discovery import backplan as B  # noqa: E402
 from dmsim.eval import loop_entry as L  # noqa: E402
 from dmsim.eval import scorecard as SC  # noqa: E402
-from dmsim.search import route_goal as RG  # noqa: E402
+from dmsim.search.api import route_goal as RG  # noqa: E402
 
 
 def main(argv=None):
@@ -28,7 +28,7 @@ def main(argv=None):
     rp = RG.ROUTE_DIR / f"{route['name']}.yaml"
     rp.write_text("# measure_plan.py が backplan から生成\n" + yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
     out = {"deck": a.deck, "plan_turn": plan.turn, "notes": plan.notes}
-    from dmsim.search import turn as T
+    from dmsim.search.api import turn as T
     for arm in a.arm.split(","):
         kw = {"route": route["name"], "route_opts": {"mult": a.mult, "partial": True}} if arm in ("plan", "first") else {}
         T.ROUTE_WANT = T.KEEP_HAND = None

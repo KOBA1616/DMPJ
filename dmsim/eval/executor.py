@@ -21,6 +21,7 @@ from collections import Counter
 
 from ..engine import Engine, IllegalAnswer, scenario
 from ..search.api import compose as C
+from ..search.api import roles as R
 from ..search.api import auto_origins, origin_key
 from ..search.api import charge_only_policy, own_turn
 from . import loop_entry as le
@@ -55,26 +56,8 @@ def _noise(kind: str, keys, core: set) -> bool:
     return kind in ("charge", "main") and bool(keys) and "pass" not in keys and not _core_key(keys, core)
 
 
-def _norm(key: str, core: set, idset: set) -> tuple:
-    """選択肢の key を役割で表す: 中核の札はそのまま、それ以外の札（穴埋め・デッキの他の札）は役割 "*"。
-    key は ":" と "," で区切った部品の並びで、札の ID にあたる部品だけを置き換える。"""
-    return tuple(t if (t not in idset or t in core) else "*" for t in key.replace(",", ":").split(":"))
-
-
-def pick(want: list, have: list, core: set, idset: set) -> list | None:
-    """台本の手 want（key の列）を今の選択肢 have に当てはめた選択肢の位置。まず同じ key、無ければ役割が同じ選択肢
-    （中核の札は同じ札、それ以外は役割 "*" の別の札でよい）。1つでも当てはまらなければ None。"""
-    used, out = set(), []
-    for w in want:
-        j = next((j for j, h in enumerate(have) if h == w and j not in used), None)
-        if j is None:
-            nw = _norm(w, core, idset)
-            j = next((j for j, h in enumerate(have) if j not in used and _norm(h, core, idset) == nw), None)
-        if j is None:
-            return None
-        used.add(j)
-        out.append(j)
-    return out
+_norm = R.norm
+pick = R.pick   # 役割での当てはめは search/roles.py の共通の仕組み
 
 
 def tail_cycle(moves: list, max_period: int = 8) -> list | None:
@@ -198,6 +181,20 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     cur.answer(order[:n])
                     out["approx"] = out.get("approx", 0) + 1
                     continue
+                if d["kind"] == "attack":
+                    # 攻撃の手: 台本の攻撃者（穴埋め札など）が今は無い時、同じ攻撃先（プレイヤー）へ別のクリーチャーで攻撃する（近似。approx に数える）
+                    wt = {w.split(":")[-1] for t in range(len(scripts)) for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t]))) if scripts[t][q][0] == "attack" for w in scripts[t][q][1]}
+                    alt = next((x for x, k in enumerate(have) if k != "pass" and k.split(":")[-1] in wt), None)
+                    if alt is not None:
+                        cur.answer([alt])
+                        out["approx"] = out.get("approx", 0) + 1
+                        continue
+                if d["kind"] == "order_cards":
+                    # 並べ替え: 台本と今の札が違う時は、中核の札を前にして並べる（近似。approx に数える）
+                    order = [x for x, k in enumerate(have) if _core_key([k], core)] + [x for x, k in enumerate(have) if not _core_key([k], core)]
+                    cur.answer(order)
+                    out["approx"] = out.get("approx", 0) + 1
+                    continue
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
@@ -213,7 +210,10 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             _, t0, j0 = min(cands)
             kind, want = scripts[t0][j0]
             try:
-                cur.answer(pick(want, have, core, idset))
+                ans = pick(want, have, core, idset)
+                if ans is None:   # key は全部あるが重複の数が足りない（match は個数を見ない）。取れない手として扱う
+                    raise IllegalAnswer("duplicate count")
+                cur.answer(ans)
             except IllegalAnswer:   # 同じ key の選択肢の数が足りない（重複札の選び方）。取れない手として分岐の外れに数える
                 out.update(cause="win_step", miss={"phase": "win", "step": j0, "want": [kind, want], "have": [d["kind"], have[:8]], "why": "選択肢の重複数が合わない"})
                 break
@@ -246,7 +246,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
 
 
 def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
-                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1) -> dict:
+                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1, select_ref: bool = True) -> dict:
     """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で勝てた局から n_scripts 本）から記録する。台本を複数にする組（ライブラリ）は、今の単純な合流では改善しなかった（saga・ジャシン帝で測定、2026-12-03）ので既定は1本。
     戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
     ls = entry_ls or le.load(name)
@@ -259,14 +259,20 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
         if w:
             win_moves.append(w)
             ref.append(s)
-            if len(win_moves) >= n_scripts:
+            if len(win_moves) >= (n_scripts if not select_ref else max(n_scripts, len(list(ref_seeds)))):
                 break
+    if select_ref and len(win_moves) > n_scripts:
+        # 参照局の絞り込み: 引きに依存する局（その局でしか成り立たない手順）を避け、基準の局どうしで手順どおりに最も多く勝てる台本を選ぶ
+        score = [sum(execute(rules, ls, cert, [w], s, max_turn=max_turn, budget=budget, opp_level=opp_level)["procedural"] for s in ref) for w in win_moves]
+        order = sorted(range(len(win_moves)), key=lambda i: (-score[i], i))[:n_scripts]
+        win_moves, ref = [win_moves[i] for i in order], [ref[i] for i in order]
     win_moves = win_moves or None
     seeds = list(seeds)
     rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback) for s in seeds]
     n = len(rows) or 1
     return {"entry": name, "ref_seeds": ref, "scripts": len(win_moves or []), "laps": len(cert["moves"]), "games": len(rows),
             "rate": round(sum(r["procedural"] for r in rows) / n, 4),
-            "rate_exact": round(sum(r["procedural"] and not r.get("approx") for r in rows) / n, 4),   # 札の選び直し（approx）なしで勝った割合 "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
+            "rate_exact": round(sum(r["procedural"] and not r.get("approx") for r in rows) / n, 4),   # 札の選び直し（approx）なしで勝った割合
+            "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
             "win_turns": dict(sorted(Counter(r["win_turn"] for r in rows if r["win"]).items())),
             "causes": dict(Counter(r["cause"] for r in rows if r["cause"])), "rows": rows}

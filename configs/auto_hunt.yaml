@@ -9,4 +9,9 @@ search_ratio: 0.5     # mix のとき search にする局の割合
 max_turn: 8           # search の自分のターン数の上限
 budget: 200           # search の1ターンの探索予算
 n_det: 4              # search の決定化数
+macro: false        # 大局観(plan.blend)を公平探索の葉の評価に足す。測定では結果が変わらなかったので既定は無効(PR説明参照)
 regression: true   # 登録簿の証明書を再生して段1が保たれているか確認（新規発見には数えない）
+killrate: true       # 登録済みの入口×デッキの3〜4Tキル率(計画→到達→手順実行)も測り、目標15%と比べる
+killrate_games: 24   # 1組あたりの局数（成績表の最小）
+killrate_seconds: 1200  # キル率測定の予算（組の切れ目で確認）
+exclude_decks: ["*fill*"]   # 無能力の穴埋め入りデッキは対象外（stem のパターン）

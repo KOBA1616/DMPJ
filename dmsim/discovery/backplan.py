@@ -82,6 +82,17 @@ class Plan:
         stages.append({"name": "入口", "weight": 3 * weight, "entry": entry})
         return {"name": name or f"{entry}_plan", "generated": "backplan.Plan.to_route", "stages": stages}
 
+    def to_route(self, entry: str, name: str | None = None, weight: float = 100.0) -> dict:
+        """中間目標の列を、大局観が読む経路(data/loops/route 形)にする。段=各ターン終わりに場にあるべき部品、最後が入口。"""
+        stages, seen = [], set()
+        for m in self.milestones():
+            key = tuple(sorted(str(p) for p in m["all"]))
+            if m["all"] and key not in seen:
+                seen.add(key)
+                stages.append({"name": f"{m['turn']}ターン目までに部品", "weight": weight, "all": m["all"]})
+        stages.append({"name": "入口", "weight": 3 * weight, "entry": entry})
+        return {"name": name or f"{entry}_plan", "generated": "backplan.Plan.to_route", "stages": stages}
+
     def milestones(self) -> list[dict]:
         """ターンごとの中間目標（そのターン終わりに場にあるべき部品の述語）。"""
         return [{"turn": s["turn"], "all": list(s["present"])} for s in self.steps]

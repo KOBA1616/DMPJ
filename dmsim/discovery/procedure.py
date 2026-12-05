@@ -1,0 +1,52 @@
+"""登録前の候補で手順実行器を動かす（S5、2026-12-05）。
+
+run_candidate の自動証明書（rep["certificate"]）をそのまま executor.measure_procedure に渡し、M 到達後を
+「手順どおりに実行して何割勝てるか」で測る。登録簿にも data/loops/entry/auto にも書かない（一時フォルダに入口を作る）。
+  rep = measure_candidate(rules, cand, range(1, 25))   # rep["procedure"] が measure_procedure の結果
+"""
+from __future__ import annotations
+
+import tempfile
+from unittest import mock
+from pathlib import Path
+
+from ..base import registry
+from ..base.loopspec import LoopSpec
+from ..cards import decks
+from ..eval import executor as X
+from ..eval import loop_entry as LE
+from . import pipeline as P
+from . import submit as S
+
+
+def entry_for_certificate(rules, cand, cert: dict, root: Path) -> LoopSpec:
+    """証明書の M（縮約後の盤面）を入口にした LoopSpec。root に入口の JSON を書いて読み直す。"""
+    m = cert["M"]
+    entry, deck_path = S.build_entry(rules, id=cand["id"], name=cand.get("name", cand["id"]), core=list(cand["core"]), mana=cand.get("mana", 5),
+                             deck=cand.get("deck"), root=root, bz=m.get("bz", []), graveyard=m.get("graveyard", []), hand=m.get("hand", []))
+    ls = LoopSpec.from_json((root / entry).read_text(encoding="utf-8"))
+    ls.source["deck"] = str(root / deck_path)   # デッキは一時フォルダにあるので絶対パスで指す（相対だと REPO 側を探す）
+    return ls
+
+
+def measure_candidate(rules, cand, seeds, *, run_kw: dict | None = None, certificate: dict | None = None, entry_ls=None, reuse: bool = True, **measure_kw) -> dict:
+    """候補 → 証明書（run_candidate、登録なし）→ 手順実行の成功率。戻り: run_candidate の rep に "procedure" を足したもの。
+    証明書が無ければ procedure は None。certificate（と entry_ls）を渡すか、登録簿に同じ id の証明書（moves あり）があれば、run_candidate を回さず再利用する（stage="reused"）。reuse=False で常に探索し直す。measure_kw は measure_procedure へ（max_turn, opp_level, fallback, n_scripts など）。"""
+    row = registry.get(cand["id"]) if reuse else None
+    cert = certificate or ((row or {}).get("certificate") or None)
+    if cert and cert.get("moves"):
+        # 既存の証明書（引数、または登録簿の同じ id の行）があれば探索を飛ばし、その入口と証明書で手順実行だけ測る
+        name = registry.entry_name(row) if row else None
+        ls = entry_ls or (LE.load(name) if name else None)
+        if ls is not None:
+            proc = X.measure_procedure(rules, cand["id"], seeds, cert=cert, entry_ls=ls, **measure_kw)
+            return {"id": cand["id"], "stage": "reused", "certificate": cert, "procedure": proc}
+    with tempfile.TemporaryDirectory() as td, mock.patch.object(decks, "REPO", Path(td)):   # 相対のデッキパスは一時フォルダ側から読む
+        root = Path(td)
+        rep = P.run_candidate(rules, cand, submit=False, root=root, **(run_kw or {}))
+        cert = rep.get("certificate")
+        if not cert or not cert.get("moves"):
+            return {**rep, "procedure": None}
+        ls = entry_for_certificate(rules, P.CandidateSpec.coerce(cand), cert, root)
+        proc = X.measure_procedure(rules, cand["id"], seeds, cert=cert, entry_ls=ls, **measure_kw)
+    return {**rep, "procedure": proc}

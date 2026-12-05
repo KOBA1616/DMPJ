@@ -7,7 +7,7 @@ S4 以上（評価・発見・自動改善・デッキ構築・tools）は searc
 from __future__ import annotations
 
 # モジュールそのもの（名前空間として使うもの）
-from . import access, bestfirst, compose, cycles, defense, game, lapplan, loop_first, macro, resolution, route_goal, turn  # noqa: F401
+from . import access, bestfirst, compose, cycles, defense, game, lapplan, loop_first, macro, resolution, roles, route_goal, turn  # noqa: F401
 
 # 名前の再公開
 from .bestfirst import Weights, beam, priority  # noqa: F401
