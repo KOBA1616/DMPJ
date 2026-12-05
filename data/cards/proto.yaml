@@ -54204,3 +54204,26 @@ cards:
   source:
     official: pilot652
     review: synthetic
+- id: T1578
+  name: 封魔ボルティス
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 5000
+  races: [グランド・デビル]
+  mana: 1
+  text: "ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)\nこのクリーチャーは攻撃できない。\nクリーチャーが、このクリーチャーとのバトルに負けて破壊される時、そのクリーチャーは破壊されずバトルゾーンに留まる。"
+  keywords: [blocker, cannot_attack]
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+    instead: []
+  source:
+    official: pilot653
+    review: synthetic

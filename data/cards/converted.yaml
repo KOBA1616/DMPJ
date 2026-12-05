@@ -493817,3 +493817,35 @@ cards:
   source:
     official: dm01-028
     review: pending
+- id: dm20-025
+  name: 封魔ボルティス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 5000
+  races:
+  - グランド・デビル
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    このクリーチャーは攻撃できない。
+
+    クリーチャーが、このクリーチャーとのバトルに負けて破壊される時、そのクリーチャーは破壊されずバトルゾーンに留まる。'
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+    instead: []
+  source:
+    official: dm20-025
+    review: pending

@@ -13527,3 +13527,36 @@ test_data_audit 8 passed（別 invocation）。次の番号: パイロット653 
   と同型）。
 - ブロック決定は kind "block" で選択肢 key は bz:T004:0 形（部分一致
   で選ぶ）。no_block も選択肢にある。
+
+### 再変換ラウンド687（第653弾）: battle_loser_not_destroyed_vs_self 1件 — 結果（新規登録1件）
+
+新規登録1件: dm20-025 封魔ボルティス（水・コスト3・パワー5000・
+グランド・デビル。単独印刷・alias なし。by_product で公式値を
+確認済み。converted・rejects・real*・proto のいずれにも未登録で、
+canon_id(dm20-025) = dm20-025）。提出形は
+tests/test_vocab_pilot653_cards.py の FORM_CARD（T1578 と同一の形・
+同一の名前・同一の text）。回答は
+~/workspace/DMPJ-work/answers/round687.yaml に保存し、reopen
+〔battle_loser_not_destroyed_vs_self〕は1件（dm20-025。reason:
+vocab あり）。submit は直列1回で合格・警告なし。登録形 == 提出形を
+source 以外の全フィールドで照合済み（能力1件、重複なし）。stale
+クリーンアップ0件・差し戻し0件。照合: converted **10,711 → 10,712**
+（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,585 → 1,584**
+（除去された行は対象1件のみ）。**battle_loser_not_destroyed_vs_self
+は完全解消**（pure 1件のみの家族だった）。センサス（rejects 1,584件）:
+pure 1,438件 / multi 128件 / 空 gaps 18件。テスト: 第653弾本体
+6 passed / cards 側は第653弾 cards 3 passed＋test_data_audit 8 passed
+（別 invocation）。次の番号: パイロット654 / ラウンド688 / プロト
+T1579。次の PR 閾値（converted 10,713件）まで残り1件。
+
+#### テスト上の教訓（第653弾で新たに得たもの）
+
+- 「このクリーチャーとのバトルに負けて破壊される時、破壊されず場に
+  留まる」は kind: replace＋when {event: move, from: bz, to: graveyard,
+  reason: destroy, battle: true, opponent: self}＋instead: [] で表す
+  （dmr02-004 の instead: [] 形）。バトルの敗者移動レコードは
+  opponent を持つ（第673弾のエンジン変更）ため、when の opponent:
+  self で絞れる。subject の絞り込みは不要。
+- T1578 は cannot_attack のため攻撃できず、バトルは相手ターンの
+  攻撃をブロックする形で作る。停止は turn >= 3（自分のターン2の
+  開始）で取る。対照の強打者には無能力の T142（13000）を使う。
