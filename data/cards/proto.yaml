@@ -56065,3 +56065,43 @@ cards:
     official: pilot688
     review: synthetic
     notes: '第688弾の踏み台（墓地の死神対象その2）。'
+- id: T1635
+  name: 憎悪と怒りの獄門型
+  types: [spell]
+  civs: [darkness, fire]
+  cost: 6
+  mana: 1
+  cast_if:
+    cmp:
+    - count:
+        zone: shield
+        owner: opp
+    - '>'
+    - count:
+        zone: shield
+        owner: you
+  spell:
+  - op: choose
+    select:
+      zone: shield
+      owner: opp
+      chooser: opponent
+      count:
+        count:
+          zone: shield
+          owner: you
+    as: kept
+  - op: move
+    select:
+      zone: shield
+      owner: opp
+      exclude:
+        ref: kept
+      count: all
+    to: hand
+    reason: return
+  text: "相手のシールドが自分のより多ければ、この呪文を唱えることができる。\n自分のシールドと同じ数のシールドを、相手は自身のシールドゾーンから選ぶ。相手は残りのシールドを手札に加える。"
+  source:
+    official: pilot689
+    review: synthetic
+    notes: '語彙パイロット第689弾の対象型（dmpcd03-b04 憎悪と怒りの獄門）。新語彙 cast_if（面の宣言。条件を満たす間だけ唱えられる。唱え可否の門番は _can_play_face）。主効果は相手が自分のシールドと同数のシールドを選び、残りを手札へ（move reason: return はシールド→手札の確立形）。'

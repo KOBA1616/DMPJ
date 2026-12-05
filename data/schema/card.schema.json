@@ -223,6 +223,9 @@
   "free_if": {
    "$ref": "#/$defs/cond"
   },
+  "cast_if": {
+   "$ref": "#/$defs/cond"
+  },
   "evolve_civs": {
    "type": "array",
    "items": {
@@ -631,6 +634,9 @@
      ]
     },
     "free_if": {
+     "$ref": "#/$defs/cond"
+    },
+    "cast_if": {
      "$ref": "#/$defs/cond"
     },
     "evolve_civs": {

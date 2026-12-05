@@ -14242,3 +14242,24 @@ T1632 死神人形ベルベル型（踏み台 T1633 死神ア／T1634 死神イ�
 ### 再変換ラウンド722（第688弾）: conditional_play 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dm39-028 死神人形ベルベル（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot688_cards.py の FORM_001（T1632 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round722.yaml に保存。reopen〔conditional_play〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,747 → 10,748**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,549 → 1,548**（reopen で除去された行は対象1件のみ）。**conditional_play は完全解消**。センサス（rejects 1,548件）: pure 1,402件 / multi 128件 / 空 gaps 18件。テスト: 第688弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット689 / ラウンド723 / プロト T1635。次の PR 閾値（converted 10,763件）まで残り15件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第689弾: cast_condition（相手のシールドが自分より多い間だけ唱えられる、pure 1件）— エンジン変更（面の宣言 cast_if を追加）
+
+対象: dmpcd03-b04 憎悪と怒りの獄門（闇/火 / コスト6、呪文）。text は公式行に一致（by_product pcd03.jsonl）。同名別刷り dm11-s04・dmc58-009（同名・同文明・同コスト。text は旧印刷の多色タップ置き文言と「自分のシールドより」→「自分より」等の刷り時代の微差のみ）。
+
+形: 新語彙は面の宣言 `cast_if`（cond。条件を満たす間だけ唱えられる）。cast_if は {cmp: [{count: {zone: shield, owner: opp}}, ">", {count: {zone: shield, owner: you}}]}（「相手のシールドが自分のより多ければ」）。主効果は choose（chooser: opponent、count は自分のシールド枚数の式 {count: {zone: shield, owner: you}}）で相手が自分のシールドと同数のシールドを選び as: kept、残りは move {to: hand, reason: return, count: all}（シールド→手札は reason: return の確立形。exclude はゾーン経路の候補に効く）。なお相手の choose は choose_cards で来る（choose_shields ではない）。
+
+エンジン変更（本弾）: dmsim/cards/defs.py（Face・CardDef に cast_if を追加＋cond 検証＋_load_face の受け渡し）＋dmsim/cards/schema.py（face properties に cast_if: ref("cond")）＋data/schema/card.schema.json 再生成（cast_if 6行の差分のみ）＋dmsim/engine/turn.py（_can_play_face に門番。action == "cast" の時だけ評価）＋dmsim/cards/dataaudit.py（_STRUCT_FIELDS に cast_if を追加）。Rust 側に cast_if の実装は無く、_is_plain_spell が面の全フィールドを既定値と照合するためこのカードは _is_plain から外れて Python フォールバックになる（free_if と同じ扱い）。Rust スタンプは再記録しない（第654弾と同一の扱い）。
+
+T1635 憎悪と怒りの獄門型。実挙動: (1) 条件成立（相手シールド5＞自分2）: main に play:T1635 が出る。唱えると相手が2枚を選び、残り3枚が相手の手札へ。自分のシールドは2枚のまま。(2) 条件不成立（相手シールド2＜自分5）: main の選択肢に play:T1635 が出ない。
+
+テスト: tests/test_vocab_pilot689.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。回帰: test_data_audit＋test_rust_schema_sync＋test_file_schemas 11 passed・1 skipped（別 invocation）。
+
+教訓（本弾で追加）:
+- 呪文の解決と相手のターン開始ドローが同じ advance() で起きるため、解決直後の手札枚数（移動分だけ）では止まれない。相手の charge 決定で照合し、手札は移動分＋ドロー1枚で数えること（第685弾と同じ段取り）。
+- 相手のシールド選択は choose_cards で来る（choose_shields ではない）。汎用回答（先頭 min 枚）で足りる。
+- ゾーン経路の select は count を書かないと1枚だけ選ぶ。残り全部を動かす時は count: all を付けること。
+
+### 再変換ラウンド723（第689弾）: cast_condition 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙 面の宣言 cast_if）
+
+新規登録1件: dmpcd03-b04 憎悪と怒りの獄門（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm11-s04・dmc58-009（いずれも未登録、同名・同文明・同コスト。text は旧印刷の多色タップ置き文言と刷り時代の微差のみ。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot689_cards.py の FORM_001（T1635 と同一の形・同一の能力。text は submit の正規化に合わせて注釈括弧を半角にした形）。回答は ~/workspace/DMPJ-work/answers/round723.yaml に保存。reopen〔cast_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力0件・spell 2 ops、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,748 → 10,749**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,548 → 1,547**（reopen で除去された行は対象1件のみ）。**cast_condition は完全解消**。センサス（rejects 1,547件）: pure 1,401件 / multi 128件 / 空 gaps 18件。テスト: 第689弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_data_audit＋test_rust_schema_sync＋test_file_schemas 11 passed・1 skipped（別 invocation）。エンジン変更: 面の宣言 cast_if（defs＋schema＋card.schema.json 再生成＋turn.py の _can_play_face 門番＋dataaudit の _STRUCT_FIELDS。Rust 実装なし・_is_plain から外れて Python フォールバック。スタンプは再記録しない）。次の番号: パイロット690 / ラウンド724 / プロト T1636。次の PR 閾値（converted 10,763件）まで残り14件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

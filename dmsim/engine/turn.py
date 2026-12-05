@@ -680,6 +680,8 @@ class TurnMixin:
         action = self._play_action(d, cid)
         if not self.permits(cid, action) or (d.is_creature() and not self.permits(cid, "enter_bz")):
             return False
+        if action == "cast" and d.cast_if is not None and not self.eval_cond(d.cast_if, {"you": p, "self": self.s.ref(cid), "vars": {}}):
+            return False   # 第689弾: cast_if（条件を満たす間だけ唱えられる。free_if と同形の門番）
         if "evolution" in d.types and not d.s_max:   # S-MAX進化は進化元を必要としない（通常召喚として扱う）
             if d.deck_evolution:   # デッキ進化（第173弾）: 山札が空でなければ、めくりの結果にかかわらず召喚を試みられる
                 if d.deck_evolution.get("stack_all"):   # デッキ進化GV（第293弾）: 上から count 枚すべてを重ねるので、山札が count 枚未満では出せない

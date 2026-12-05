@@ -495691,3 +495691,50 @@ cards:
   source:
     official: dm39-028
     review: pending
+- id: dmpcd03-b04
+  name: 憎悪と怒りの獄門
+  types:
+  - spell
+  civs:
+  - darkness
+  - fire
+  cost: 6
+  mana: 1
+  cast_if:
+    cmp:
+    - count:
+        zone: shield
+        owner: opp
+    - '>'
+    - count:
+        zone: shield
+        owner: you
+  spell:
+  - op: choose
+    select:
+      zone: shield
+      owner: opp
+      chooser: opponent
+      count:
+        count:
+          zone: shield
+          owner: you
+    as: kept
+  - op: move
+    select:
+      zone: shield
+      owner: opp
+      exclude:
+        ref: kept
+      count: all
+    to: hand
+    reason: return
+  text: '相手のシールドが自分のより多ければ、この呪文を唱えることができる。
+
+    自分のシールドと同じ数のシールドを、相手は自身のシールドゾーンから選ぶ。相手は残りのシールドを手札に加える。(相手は、こうして手札に加えたシールドカードの「S・トリガー」を使える)'
+  source:
+    official: dmpcd03-b04
+    review: pending
+    aliases:
+    - dm11-s04
+    - dmc58-009
