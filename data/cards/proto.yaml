@@ -55924,3 +55924,34 @@ cards:
     official: pilot685
     review: synthetic
     notes: '語彙パイロット第685弾の対照役。水を含む多色だがコスト9のため、コスト８以下の条件に合わず候補にならない。'
+- id: T1630
+  name: エンペラー・ニュロン型
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [サイバーロード]
+  text: "このクリーチャーをバトルゾーンに出した時、自分の山札の上から、同じ名前のカードが２枚出るまで表向きにする。その２枚を自分の手札に加え、その後山札をシャッフルする。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      same_name: 2
+      as: pair
+      rest_as: shown_rest
+    - op: move
+      select:
+        ref: pair
+        count: all
+      to: hand
+      reason: put
+    - op: shuffle
+  source:
+    official: pilot686
+    review: synthetic
+    notes: '語彙パイロット第686弾の対象型（dm32-018 エンペラー・ニュロン）。reveal_until に same_name: N を追加するエンジン変更（第686弾）。「同じ名前のカードが２枚出るまで」が新語彙。手札進化は対象カード側で evolve_zone: hand＋evolve_from {civs: [water]}（dm32-003 の確立形）。「その２枚を自分の手札に加え」は move {to: hand, reason: put}（手札加えの put は123件の前例）。「その後山札をシャッフルする」は op: shuffle（dm26ex4-030 の確立形）。'

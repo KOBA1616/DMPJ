@@ -495554,3 +495554,43 @@ cards:
     - dm25ex2-cho036
     - dm25ex3-tf17
     - dm25rp4-t06
+- id: dm32-018
+  name: エンペラー・ニュロン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  mana: 1
+  races:
+  - サイバーロード
+  text: '手札進化-水のクリーチャーを１体自分の手札から選び、このクリーチャーをその上に重ねつつバトルゾーンに出す。
+
+    このクリーチャーをバトルゾーンに出した時、自分の山札の上から、同じ名前のカードが２枚出るまで表向きにする。その２枚を自分の手札に加え、その後山札をシャッフルする。'
+  evolve_zone: hand
+  evolve_from:
+    civs:
+    - water
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      same_name: 2
+      as: pair
+      rest_as: shown_rest
+    - op: move
+      select:
+        ref: pair
+        count: all
+      to: hand
+      reason: put
+    - op: shuffle
+  source:
+    official: dm32-018
+    review: pending

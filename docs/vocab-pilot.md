@@ -14183,3 +14183,23 @@ T1627 漢気の2号 ボスカツ型。踏み台は T030（光・水の多色・�
 ### 再変換ラウンド719（第685弾）: civilization_match_play 1件 — 結果（新規登録1件、alias畳み込み4件、新語彙なし）
 
 新規登録1件: dm26sd1-b010 漢気の2号 ボスカツ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み4件: dm24bd1-016・dm25ex2-cho036・dm25ex3-tf17・dm25rp4-t06（いずれも未登録、同名・同効果。文言のみ微差。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot685_cards.py の FORM_001（T1627 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round719.yaml に保存。reopen〔civilization_match_play〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,744 → 10,745**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,552 → 1,551**（reopen で除去された行は対象1件のみ）。**civilization_match_play は完全解消**。センサス（rejects 1,551件）: pure 1,405件 / multi 128件 / 空 gaps 18件。テスト: 第685弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット686 / ラウンド720 / プロト T1630。次の PR 閾値（converted 10,763件）まで残り18件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第686弾: reveal_until_two_same_name（同じ名前のカードが２枚出るまで表向きにする、pure 1件）— エンジン変更（reveal_until に same_name: N を追加）
+
+対象: dm32-018 エンペラー・ニュロン（水 / コスト5 / パワー4000、サイバーロード。手札進化-水）。text は公式行に一致（by_product 32.jsonl）。同名別刷りなし。
+
+形: 新語彙は reveal_until の same_name: N。公開したカードのうち、N枚に達した名前のカード群を as に、それ以外の公開カードを rest_as に束縛する。filter があればそれに合うカードだけを数える。N枚に達しなかった（山札切れ・limit 到達）場合は as は空で、公開したカードはすべて rest_as に入る。count との併用はしない。手札進化は evolve_zone: hand＋evolve_from {civs: [water]}（dm32-003 の確立形）。「その２枚を自分の手札に加え」は move {to: hand, reason: put}（手札加えの put は123件の前例）。「その後山札をシャッフルする」は op: shuffle（dm26ex4-030 の確立形）。
+
+エンジン変更（本弾）: dmsim/base/opvocab.py（reveal_until に same_name: expr? を追加。ついでに filter を filter? に緩和＝same_name 形では filter 不要）＋dmsim/engine/ops.py（@op デコレータの引数と op_reveal_until の same_name 分岐。名前の照合は eng.fdef(c).name）＋data/schema/card.schema.json 再生成（same_name 追加＋filter 任意化の差分のみ）。Rust 側に reveal_until の実装は無く、スタンプは再記録しない（第654弾と同一の扱い）。
+
+T1630 エンペラー・ニュロン型。実挙動: (1) 山札の上から [T003, T030, T003] を公開し、2枚の T003 が手札に加わる。残りの T030 は山札に残る（シャッフル後も山札1枚）。(2) 山札の上から [T003, T030, T031] を公開しても同名2枚が出ないため、手札は増えない。公開した3枚は山札に残る（シャッフル後も山札3枚）。
+
+テスト: tests/test_vocab_pilot686.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。回帰: reveal_until 既存テスト 29 passed（pilot177 9＋pilot181 10＋pilot503 5＋test_vocab_reveal_binding 5、別 invocation）。次の番号: パイロット687 / ラウンド721 / プロト T1631（ラウンド720の結果は下記）。
+
+教訓（本弾で追加）:
+- filler と山札指定の同名衝突に注意。filler を T003 にするとシールド配置が指定山札の T003 を奪うため、山札指定テストでは filler を別 defn（T001）にし、deck_left で山札を指定枚数だけに絞ること。絞らないと filler の同名が後からペアを作ってしまう。
+- op の必須引数を緩和する時は opvocab.py と ops.py の @op デコレータの両方を変えること（片方だけだと registry の照合で ValueError になる）。schema 再生成はその後に行うこと（失敗した python -m ... > file はファイルを空にしてしまうため、失敗時は git checkout で復旧する）。
+
+### 再変換ラウンド720（第686弾）: reveal_until_two_same_name 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 reveal_until の same_name: N）
+
+新規登録1件: dm32-018 エンペラー・ニュロン（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot686_cards.py の FORM_001（T1630 と同一の形・同一の能力・同一の text。evolve_zone: hand＋evolve_from {civs: [water]} を含む）。回答は ~/workspace/DMPJ-work/answers/round720.yaml に保存。reopen〔reveal_until_two_same_name〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,745 → 10,746**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,551 → 1,550**（reopen で除去された行は対象1件のみ）。**reveal_until_two_same_name は完全解消**。センサス（rejects 1,550件）: pure 1,404件 / multi 128件 / 空 gaps 18件。テスト: 第686弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、reveal_until 回帰 29 passed（pilot177 9＋pilot181 10＋pilot503 5＋test_vocab_reveal_binding 5、別 invocation）。エンジン変更: reveal_until に same_name: N を追加（opvocab＋ops＋schema 再生成。filter を任意化。Rust 側に reveal_until 実装は無くスタンプは再記録しない）。次の番号: パイロット687 / ラウンド721 / プロト T1631。次の PR 閾値（converted 10,763件）まで残り17件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

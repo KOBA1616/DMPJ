@@ -2112,6 +2112,9 @@
        "limit": {
         "$ref": "#/$defs/expr"
        },
+       "same_name": {
+        "$ref": "#/$defs/expr"
+       },
        "as": {
         "type": "string"
        },
@@ -2121,7 +2124,6 @@
       },
       "required": [
        "op",
-       "filter",
        "as"
       ],
       "additionalProperties": false

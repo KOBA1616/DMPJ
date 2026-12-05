@@ -1033,8 +1033,8 @@ def op_yobinion(eng, t, op, env):
     return None
 
 
-@op("reveal_until", player="player?", player_from="str?", filter="filter", count="expr?",
-    limit="expr?", **{"as": "str", "rest_as": "str?"})
+@op("reveal_until", player="player?", player_from="str?", filter="filter?", count="expr?",
+    limit="expr?", same_name="expr?", **{"as": "str", "rest_as": "str?"})
 def op_reveal_until(eng, t, op, env):
     """「〜が出るまで表向きにする」: 対象プレイヤー（player。既定 you。player_from があれば、その変数の
     最初のカードの持ち主 = 「その持ち主」）の山札を上から1枚ずつ公開し、filter に合うカードが
@@ -1045,7 +1045,12 @@ def op_reveal_until(eng, t, op, env):
     limit（第181弾）: 公開する合計枚数の上限。limit 枚公開した時点で、合うカードが
     count 枚に満たなくても止める。「山札の上から1枚目を表向きにし、それが多色なら手札に
     加える」（ロスト・プリズム）は limit: 1, count: 1, filter: {multicolor: true} で書く。
-    limit が 0 以下のときも何も公開しない。"""
+    limit が 0 以下のときも何も公開しない。
+    same_name（第686弾）: 「同じ名前のカードがN枚出るまで表向きにする」。
+    公開したカードのうち、N枚に達した名前のカード群を as に、それ以外の公開カードを
+    rest_as に束縛する。filter があれば、それに合うカードだけを数える。N枚に
+    達しなかった（山札切れ・limit 到達）場合は as は空で、公開したカードは
+    すべて rest_as に入る。count との併用はしない（same_name が優先される）。"""
     s = eng.s
     vars_ = env.setdefault("vars", {})
     rest_name = op.get("rest_as") or (op["as"] + "_rest")
@@ -1057,6 +1062,41 @@ def op_reveal_until(eng, t, op, env):
         p = s.cards[refs[0][0]].controller
     else:
         p = eng._rel(op.get("player", "you"), env)
+    same = eng.eval_expr(op["same_name"], env) if "same_name" in op else None
+    if same is not None:
+        if same <= 0:
+            vars_[op["as"]], vars_[rest_name] = [], []
+            return None
+        limit = eng.eval_expr(op["limit"], env) if "limit" in op else None
+        if limit is not None and limit <= 0:
+            vars_[op["as"]], vars_[rest_name] = [], []
+            return None
+        f = {k: (eng.eval_expr(v, env) if isinstance(v, dict) else v)
+             for k, v in (op.get("filter") or {}).items()}
+        shown, rest = [], []
+        counts = {}
+        stop_name = None
+        for c in list(s.zones["deck"][p]):
+            if limit is not None and len(shown) + len(rest) >= limit:
+                break
+            eng.note_public("reveal", c)
+            if not eng.filter_match(c, f, env=env):
+                rest.append(c)
+                continue
+            shown.append(c)
+            nm = eng.fdef(c).name
+            counts[nm] = counts.get(nm, 0) + 1
+            if counts[nm] >= same:
+                stop_name = nm
+                break
+        if stop_name is not None:
+            hit = [c for c in shown if eng.fdef(c).name == stop_name]
+            rest = rest + [c for c in shown if eng.fdef(c).name != stop_name]
+        else:
+            hit, rest = [], shown + rest
+        vars_[op["as"]] = [s.ref(c) for c in hit]
+        vars_[rest_name] = [s.ref(c) for c in rest]
+        return None
     want = eng.eval_expr(op["count"], env) if "count" in op else 1
     if want <= 0:
         vars_[op["as"]], vars_[rest_name] = [], []
