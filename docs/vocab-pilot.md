@@ -13639,6 +13639,45 @@ invalid 1＋実挙動5〔アンタップ守備側はバトルなし／タップ�
 あり／アルメリア自身もバトルなし／直接攻撃は置換なし〕＋呪文面1）。
 次の番号: パイロット656 / ラウンド690 / プロト T1583。
 
+### 語彙パイロット第656弾: battle_evolution（聖霊龍王 プロテジェレ）
+
+- 対象: dmr20-026《聖霊龍王 プロテジェレ》（純粋 1件）。
+- 公式テキスト: 「進化―自分の光のクリーチャー１体の上に置く。自分の光のクリーチャーがブロックした時または攻撃された時、手札にあるこのクリーチャーをそのクリーチャーの上に置いてもよい。W・ブレイカー（このクリーチャーはシールドを２つブレイクする）」
+- 確立形（S級侵略の declare＋invade を流用）: kind: declare, zone: hand
+  の2能力。ブロック窓は when {event: block, subject: {owner: you,
+  filter: {civs: [light]}}}＋invade onto {ref: event.subject}、
+  攻撃窓は when {event: attack, target: {owner: you, filter:
+  {civs: [light]}}}＋invade onto {ref: event.target}。
+  どちらも effect は may [invade ...]。
+- エンジン変更（第656弾、dmsim/engine/events.py _stack と
+  rust/dmcore/src/engine.rs の stack 相当）: 攻撃中のクリーチャーが
+  進化しても攻撃は続く（801.2a）が、従来は attacker の参照だけを
+  更新し target は更新していなかった。防御側（攻撃先）が進化すると
+  _battle が下のカードのパワーで判定し、敗者移動が下のカードだけを
+  外してしまう。target も新しい参照へ更新する。
+- T1583 プロテジェレ型 / T1584 光ブロッカー試験獣（光・コスト2・
+  パワー2000・ブロッカー）。踏み台は T1446（光・コスト2・パワー2000）、
+  対照は T1445（闇・コスト2・パワー2000）。攻撃側は T001。
+テスト: tests/test_vocab_pilot656.py 6 passed（parse 1＋スキーマ1＋
+invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
+次の番号: パイロット657 / ラウンド691 / プロト T1585。
+
+#### テスト上の教訓（第656弾で新たに得たもの）
+
+- double_breaker 等のキーワードは展開で static 能力を先頭に追加する
+  ため、declare 能力の添字は能力リストの先頭から数えたものになる
+  （プロテジェレ型ではブロック窓が :1、攻撃窓が :2）。declare 決定の
+  key は展開後の添字で確認すること。
+- T004「迎撃の盾兵」は光文明（コスト3・パワー3000・ブロッカー）。
+  非光の対照には T1445（闇ハンター）を使うこと。
+- Rust エンジン（rust/dmcore）は Python と同じ修正が要る。ビルドは
+  maturin build --release --offline（maturin が無ければ pip install
+  maturin）→ 生成 wheel を --target /home/hatch/workspace/.pylibs
+  へ pip install --upgrade --no-deps。なお現行 rustc では
+  `uns("pattern value".into())` が型推論できずビルドが通らないため、
+  `uns::<bool>("pattern value".to_string())` と注釈してある
+  （第656弾のビルド修正）。
+
 #### テスト上の教訓（第655弾で新たに得たもの）
 
 - 攻撃対象は既定ではタップしたクリーチャーだけ（505.2）。アンタップ

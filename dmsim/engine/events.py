@@ -741,6 +741,11 @@ class EventMixin:
         for t_ in s.tasks:   # 攻撃中のクリーチャーが進化しても攻撃は続く（801.2a）
             if t_["t"] == "attack" and t_["attacker"] == old:
                 t_["attacker"] = new
+            # 第656弾: 防御側（攻撃先）が進化しても同じく攻撃は続く。target
+            # が旧い下のカードの参照のままだと、_battle が下のカードの
+            # パワーで判定し、敗者移動が下のカードだけを外してしまう。
+            if t_["t"] == "attack" and t_["target"] == old:
+                t_["target"] = new
 
     def _rebuild(self, top: int):
         """再構築（801.4）。下のカードのうち、一番上の単独で存在できるカード

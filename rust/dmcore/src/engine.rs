@@ -829,7 +829,7 @@ impl Engine {
                                     })).unwrap_or(false)
                             })).unwrap_or(false)
                     }),
-                    _ => return uns("pattern value"),
+                    _ => return uns::<bool>("pattern value".to_string()),
                 },
                 "any_of" => {
                     let mut hit = false;
@@ -3376,6 +3376,10 @@ impl Engine {
         for t_ in self.s.tasks.iter_mut() {   // 攻撃中のクリーチャーが進化しても攻撃は続く（801.2a）
             if t_["t"] == json!("attack") && t_["attacker"] == old {
                 t_["attacker"] = new.clone();
+            }
+            // 第656弾（Python と同じ）: 防御側（攻撃先）が進化しても攻撃は続く
+            if t_["t"] == json!("attack") && t_["target"] == old {
+                t_["target"] = new.clone();
             }
         }
     }

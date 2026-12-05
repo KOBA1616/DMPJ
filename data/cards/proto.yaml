@@ -54319,3 +54319,61 @@ cards:
   source:
     official: pilot655
     review: synthetic
+- id: T1583
+  name: 聖霊龍王 プロテジェレ型
+  types: [creature, evolution]
+  civs: [light]
+  cost: 4
+  power: 6000
+  races: [エンジェル・コマンド・ドラゴン, 革命軍]
+  mana: 1
+  text: "進化―自分の光のクリーチャー１体の上に置く。自分の光のクリーチャーがブロックした時または攻撃された時、手札にあるこのクリーチャーをそのクリーチャーの上に置いてもよい。W・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
+  evolve_from:
+    civs: [light]
+    types: [creature]
+  keywords: [double_breaker]
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: block
+      subject:
+        owner: you
+        filter:
+          civs: [light]
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      target:
+        owner: you
+        filter:
+          civs: [light]
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.target
+  source:
+    official: pilot656
+    review: synthetic
+- id: T1584
+  name: 光ブロッカー試験獣
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2000
+  races: [ガーディアン]
+  mana: 1
+  text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）"
+  keywords: [blocker]
+  source:
+    official: pilot656
+    review: synthetic
