@@ -14748,3 +14748,29 @@ T1695 暗黒凰ゼロ・フェニックス型。実挙動: (1) T1695 がブレ�
 ### 再変換ラウンド747（第713弾）: dm25ex1-mc007 暗黒凰ゼロ・フェニックス 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
 
 新規登録1件: dm25ex1-mc007 暗黒凰ゼロ・フェニックス（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み3件: dm27-s03 / dmc48-004 / dmex08-155（submit が自動追加。同名・同文明・同コスト・同パワー・同種族を by_product で確認済み、文言は異体だが機構は同一のため source.aliases に格納）。提出形は tests/test_vocab_pilot713_cards.py の FORM_001（T1695 と同一の進化V＋ブレイク置換1件＋離れた時の誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round747.yaml に保存。reopen〔break_replacement_by_breaker〕は thin 行のため0件（正常。submit が登録時に自動で外した）。submit は直列1回で合格（警告なし）。登録直後の照合で置換の重複1件を検出し、count: 1 付きの split 生成分を除去して登録形 == 提出形にした（text は公式行と完全一致。能力2件、重複なし。double_breaker のキーワード展開 static 1件は読み込み時の付与で、登録形の abilities は2件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,772 → 10,773**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,523 → 1,522**（除去された行は対象1件のみ）。**break_replacement_by_breaker は完全解消**。センサス（rejects 1,522件）: pure 1,376件 / multi 128件 / 空 gaps 18件。テスト: 第713弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット714 / ラウンド748 / プロト T1696。次の PR 閾値（converted 10,813件）まで残り40件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+
+## 第714弾: shield_refresh（このクリーチャーがバトルゾーンに出た時、プレイヤーをひとり選ぶ。そのプレイヤーは自身のシールドの数を数え、それを山札に加えてシャッフルし、その後、山札の上から同じ数のカードを裏向きのまま、シールドゾーンに置く、pure 1件）
+
+対象: dmx22b-053 アクア・パトロール（水 / コスト4、パワー2000、リキッド・ピープル）。text は公式行に一致。alias dm15-002 あり（同名・同文明・同コスト・同パワー・同種族、文言は異体だが機構は同一）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 「プレイヤーをひとり選ぶ」は choose_player {as: p}（第192弾の確立形。変数には相対指定 "you"/"opp" が入り、player / owner / chooser の {var: p} が _rel 経由で解決する）。
+- 「シールドの数を数える」は set_var {name: n, value: {count: {zone: shield, owner: {var: p}}}}（第322弾の set_var 式評価）。
+- 「シールドをすべて山札に加える」は move {select: {zone: shield, owner: {var: p}, count: all}, to: deck, reason: put}（count: all は決定を出さず全候補を返す。第712弾と同一）。
+- 「シャッフルする」は shuffle {player: {var: p}}（第662弾の zone 引き数付き shuffle。player は _rel 経由で解決する）。
+- 「山札の上から同じ数のカードをシールドゾーンに置く」は move {select: {zone: deck, owner: {var: p}, from_top: {var: n}}, to: shield, reason: charge}（from_top は式評価され、count 無しなら決定を出さない。シールド化の移動は reason: charge が確立形（dm22ex2-068 と同一））。
+
+T1696 アクア・パトロール型。実挙動: (1) 自分を選ぶと自分のシールド5枚が山札に混ざり、山札の上から5枚が新しいシールドになる（シールド＋山札の合計で T001×20＋T004×5 を照合）。(2) 相手を選ぶと相手のシールドが置き直される（自分は変わらない）。
+
+テスト: tests/test_vocab_pilot714.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：自分を選ぶ／相手を選ぶ）。
+
+教訓（第714弾で追加）:
+- setup の bz 配置では CIP 誘発は発火しない。CIP の検証は手札から召喚して行うこと。
+- 出せるカードが無いと main 決定自体が省略され、召喚酔いで攻撃できないクリーチャーしかいないと攻撃決定も出ない（第635弾と同一）。CIP 誘発の解決直後に止めたい時は、choose_player 回答直後の次の決定で返すこと（回答は次の advance() で消費され、その間に残りの効果がすべて解決する。第724弾と同一）。
+- 返す決定が相手ターン2の charge の場合、相手のターン開始ドローが済んでいるため相手の山札は19枚・手札は1枚になる。枚数照合はそれを見込むこと（第646弾と同一）。
+- シールド置き直し後のシールド5枚はシャッフル後の山札の上5枚なので、元のシールドが混ざることがある。シールド＋山札（＋手札のドロー分）の合計で照合すること。
+- deck_size=20 は指定ゾーンとは別にフィラー20枚の山札を作る（シールド・手札・マナは別途置かれる）。山札の枚数照合はこの前提で数えること。
+
+### 再変換ラウンド748（第714弾）: dmx22b-053 アクア・パトロール 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dmx22b-053 アクア・パトロール（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm15-002（submit が自動追加。同名・同文明・同コスト・同パワー・同種族を by_product で確認済み、文言は異体だが機構は同一のため source.aliases に格納）。提出形は tests/test_vocab_pilot714_cards.py の FORM_001（T1696 と同一の CIP 誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round748.yaml に保存。reopen〔shield_refresh〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力1件、重複なし。第713弾と異なり split 生成の重複は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,773 → 10,774**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,522 → 1,521**（除去された行は対象1件のみ）。**shield_refresh は完全解消**。センサス（rejects 1,521件）: pure 1,375件 / multi 128件 / 空 gaps 18件。テスト: 第714弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット715 / ラウンド749 / プロト T1697。次の PR 閾値（converted 10,813件）まで残り39件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。

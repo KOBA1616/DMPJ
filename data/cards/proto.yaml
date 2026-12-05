@@ -57715,3 +57715,55 @@ cards:
     official: pilot713
     review: synthetic
     notes: '第713弾の検証用プロト（dm25ex1-mc007型）。'
+- id: T1696
+  name: アクア・パトロール型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - リキッド・ピープル
+  mana: 1
+  text: "このクリーチャーがバトルゾーンに出た時、プレイヤーをひとり選ぶ。そのプレイヤーは自身のシールドの数を数え、それを山札に加えてシャッフルし、その後、山札の上から同じ数のカードを裏向きのまま、シールドゾーンに置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_player
+      as: p
+    - op: set_var
+      name: n
+      value:
+        count:
+          zone: shield
+          owner:
+            var: p
+    - op: move
+      select:
+        zone: shield
+        owner:
+          var: p
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+      player:
+        var: p
+    - op: move
+      select:
+        zone: deck
+        owner:
+          var: p
+        from_top:
+          var: n
+      to: shield
+      reason: charge
+  source:
+    official: pilot714
+    review: synthetic
+    notes: '第714弾の検証用プロト（dmx22b-053型）。'
