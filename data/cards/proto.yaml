@@ -55750,3 +55750,41 @@ cards:
     official: pilot682
     review: synthetic
     notes: '語彙パイロット第682弾の対象型（dm26sd1-w010 龍装者 バルチュリス）。「攻撃の後」は attack_end 誘発（第595弾の確立形）。「２度目の攻撃」は turn_count {kind: attack} == 2（攻撃宣言時に記録されるため attack_end 時点で2）。「このターン出ていなければ」は entered {filter: {name_has: ...}} == 0（第515弾の特性つき entered）。「出してもよい」は召喚ではなく move reason: put（原文に召喚なし。lint の動詞判断）。'
+- id: T1625
+  name: 暴力類 アバレマックス型
+  types: [creature]
+  civs: [nature]
+  cost: 6
+  power: 6000
+  mana: 1
+  races: [ジュラシック・コマンド・ドラゴン]
+  text: "W・ブレイカー\nこのクリーチャーが出た時、多色ではないカードが出るまで、自分の山札の上からカードを表向きにする。表向きにしたカードをすべてマナゾーンに置く。"
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      filter:
+        multicolor: false
+      as: hit
+      rest_as: rest
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: mana
+      reason: put
+  source:
+    official: pilot683
+    review: synthetic
+    notes: '語彙パイロット第683弾の対象型（dm22rp2x-tr5 暴力類 アバレマックス）。「多色ではないカードが出るまで」は reveal_until {filter: {multicolor: false}}（filter キー multicolor は selectors.py の確立形。第181弾で multicolor: true の先例）。公開したカードは山札に残るため、hit・rest の両方を move {to: mana, reason: put} でマナへ（hit→rest の連続 move は登録済みカードの確立形）。'

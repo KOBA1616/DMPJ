@@ -495376,3 +495376,49 @@ cards:
     - promoy17-079
     - promoy19-028
     - promoy19-031
+- id: dm22rp2x-tr5
+  name: 暴力類 アバレマックス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  mana: 1
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時、多色ではないカードが出るまで、自分の山札の上からカードを表向きにする。表向きにしたカードをすべてマナゾーンに置く。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      filter:
+        multicolor: false
+      as: hit
+      rest_as: rest
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: mana
+      reason: put
+  source:
+    official: dm22rp2x-tr5
+    review: pending
+    aliases:
+    - dm22rp2-tr5
+    - dmr21-s05

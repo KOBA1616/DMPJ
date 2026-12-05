@@ -14127,3 +14127,20 @@ T1624 龍装者 バルチュリス型。踏み台は T001（自然・2000・バ�
 - attack_end 誘発は手札ゾーン（zone: hand）でも発火する（第625弾の手札ゾーン攻撃誘発と同型）。「攻撃の後」は attack_end で直接書ける。
 - turn_count {kind: attack} は攻撃宣言時に記録されるため、attack_end 時点でその攻撃を含んだ数になる（「２度目の攻撃」は attack_end で == 2）。
 - entered の filter に name_has を使うと「このターン同名が出ていなければ」を書ける（第515弾の特性つき entered）。
+
+## 第683弾: reveal_until_condition（多色ではないカードが出るまで、自分の山札の上からカードを表向きにする。表向きにしたカードをすべてマナゾーンに置く、pure 1件）— 既存語彙の組み合わせで解消
+
+対象: dm22rp2x-tr5 暴力類 アバレマックス（自然 / コスト6 / パワー6000、ジュラシック・コマンド・ドラゴン）。text は公式行に一致（by_product 22rp2x.jsonl）。同名別刷り2件（dm22rp2-tr5・dmr21-s05）はいずれも未登録で、同名・同効果（dmr21-s05 は文言のみ微差: 「このクリーチャーがバトルゾーンに出た時」「自分のマナゾーンに置く」）。source.aliases に畳み込む。
+
+形: 新語彙なし。「多色ではないカードが出るまで」は reveal_until {filter: {multicolor: false}}（filter キー multicolor は selectors.py の確立形。第181弾で multicolor: true の先例）。公開したカードは山札に残るため、hit・rest の両方を move {to: mana, reason: put} でマナへ送る（hit→rest の連続 move は登録済みカードの確立形）。「表向きにしたカードをすべて」なので hit もマナへ行く。CIP は when {event: move, to: bz, subject: self}（第551弾）。
+
+T1625 暴力類 アバレマックス型。踏み台は T001（自然・2000・単色＝hit 役）と T030（光・水の多色＝rest 役）。実挙動: (1) 多色2枚を飛ばし単色で止まると、公開3枚すべてがマナへ行く（マナ 6→9、T001: 7・T030: 2）。(2) 1枚目が単色なら rest は空で1枚だけマナへ行く（マナ 6→7）。(3) 多色3枚を飛ばすと公開4枚すべてがマナへ行く（マナ 6→10、T001: 7・T030: 3）。
+
+テスト: tests/test_vocab_pilot683.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット684 / ラウンド718 / プロト T1626（ラウンド717の結果は下記）。
+
+教訓（本弾で追加）:
+- 山札の初期枚数は 15＋指定枚数（シールド5枚は山札プールから引く）で、公開した分だけ減るため、CIP 解決後の山札は指定枚数によらず 15 枚になる。山札枚数の期待値は指定枚数ではなくこの式で決めること。
+
+### 再変換ラウンド717（第683弾）: reveal_until_condition 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙なし）
+
+新規登録1件: dm22rp2x-tr5 暴力類 アバレマックス（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm22rp2-tr5・dmr21-s05（いずれも未登録、同名・同効果。dmr21-s05 は文言のみ微差。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot683_cards.py の FORM_001（T1625 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round717.yaml に保存。reopen〔reveal_until_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,742 → 10,743**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,554 → 1,553**（reopen で除去された行は対象1件のみ）。**reveal_until_condition は完全解消**。センサス（rejects 1,553件）: pure 1,407件 / multi 128件 / 空 gaps 18件。テスト: 第683弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット684 / ラウンド718 / プロト T1626。次の PR 閾値（converted 10,763件）まで残り20件。
