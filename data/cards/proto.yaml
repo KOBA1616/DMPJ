@@ -54118,3 +54118,48 @@ cards:
         select: {ref: event.subject}
       once: false
   source: {official: pilot650, review: synthetic}
+- id: T1576
+  name: 偽りの名オレオレ・ライオネル
+  types: [creature]
+  civs: [light]
+  cost: 7
+  power: 8500
+  races: [エンジェル・コマンド, アンノウン]
+  mana: 1
+  text: "ブロッカー\n\n    このクリーチャーが攻撃する時、相手とガチンコ・ジャッジする。自分が勝ったら、「ブロッカー」を持つクリーチャーが出るまで自分の山札の上からカードをすべてのプレイヤーに見せ、そのクリーチャーをバトルゾーンに出してもよい。その後山札をシャッフルする。（ガチンコ・ジャッジ：各プレイヤーは自身の山札の上から１枚目を見せ、それを一番下に置く。そのカードのコストが相手以上であれば、自分の勝ちとする）\n\n    W・ブレイカー"
+  keywords: [blocker, double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: gachinko
+      times: 1
+      as: wins
+    - op: if
+      cond:
+        cmp:
+        - var: wins
+        - '>='
+        - 1
+      then:
+      - op: reveal_until
+        filter:
+          types:
+          - creature
+          keyword: blocker
+        as: hit
+        rest_as: rest
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: hit
+            count: all
+          to: bz
+          reason: put
+      - op: shuffle
+  source:
+    official: pilot651
+    review: synthetic

@@ -13446,3 +13446,43 @@ multi 128件 / 空 gaps 18件。テスト: 第650弾本体 8 passed / cards 側�
   entered_turn = -1 の付け替えはターン2では不要。
 - 勝利の証明は相手クリーチャーが墓地にあること（T1445 2000 vs
   T004 3000 では負けるため、+4000 が無ければ T004 は場に残る）。
+
+### 再変換ラウンド685（第651弾）: reveal_until_put 1件 — 結果（新規登録1件）
+
+新規登録1件: dmr05-s03 偽りの名オレオレ・ライオネル（光・コスト7・
+パワー8500・エンジェル・コマンド／アンノウン。単独印刷・alias なし。
+by_product で公式値を確認済み。converted・rejects・real*・proto の
+いずれにも未登録で、canon_id(dmr05-s03) = dmr05-s03）。提出形は
+tests/test_vocab_pilot651_cards.py の FORM_CARD（T1576 と同一の形・
+同一の名前。text は submit が公式生テキストに正規化したため登録形
+ベースで照合）。回答は ~/workspace/DMPJ-work/answers/round685.yaml
+に保存し、reopen〔reveal_until_put〕は1件（dmr05-s03。reason: vocab
+あり）。submit は直列1回で合格・警告なし。登録形は提出形と text の
+み異なる（submit の正規化: 改行は単独 `\n`、ガチンコの注釈は半角括弧
+に。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。
+照合: converted **10,709 → 10,710**（`^-` 行数で実測、新規 id は
+対象1件のみ）/ rejects **1,587 → 1,586**（除去された行は対象1件のみ）。
+**reveal_until_put は完全解消**（pure 1件のみの家族だった）。センサス
+（rejects 1,586件）: pure 1,440件 / multi 128件 / 空 gaps 18件。
+テスト: 第651弾本体 7 passed / cards 側は第651弾 cards 3 passed＋
+test_data_audit 8 passed（別 invocation）。次の番号: パイロット652 /
+ラウンド686 / プロト T1577。次の PR 閾値（converted 10,713件）まで
+残り3件。
+
+#### テスト上の教訓（第651弾で新たに得たもの）
+
+- partial の unsupported 句が公式全文に無い条件（「自分の進化では
+  ないクリーチャーが攻撃する時、それがこのターン最初の攻撃であれば」）
+  を含む誤記録だった。公式全文（by_product）で解く（gap ラベル誤記録
+  の教訓。第641弾と同型）。
+- 先手のターン1にはドローが無い（500.6）ため、指定した山札トップ
+  （リストの末尾）がそのままガチンコの判定札になる。ガチンコは勝敗
+  に関わらず判定札を山札の下へ移すため、reveal_until の公開は判定札
+  の次のカードから始まる。
+- reveal_until で当てたカードは山札に残ったままなので、may で出
+  すと山札が1枚減る（勝ち・出す場合の山札枚数は 24枚ではなく23枚）。
+- 攻撃誘発＋gachinko＋if {cmp: [{var: wins}, '>=', 1]}＋reveal_until
+  ＋may＋shuffle の組合せは確立形（dm26ex4-sec011・dm23ex1-001・
+  第644弾型）。submit は text を公式生テキストに正規化する（改行は
+  単独 `\n`、注釈の括弧は半角）ため、cards テストの FORM 照合は登録形
+  ベースで行うこと。
