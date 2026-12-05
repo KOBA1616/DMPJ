@@ -195,7 +195,7 @@ def test_known_loop_names_from_registry():
     cur, raw = R.known_loop_names(), R.known_loop_names(current=False)
     assert {"saga", "akashic", "akashic_hd2"} <= set(cur)
     assert all(n.endswith("_v1") for n in raw) and not any(n.startswith("auto/") for n in raw)
-    assert all(r["id"].startswith("jashin") for r in R.combo_rows(types=("loop",), hand_made=False))
+    assert all(r["id"].startswith("jashin") or r["id"].endswith("_cert") for r in R.combo_rows(types=("loop",), hand_made=False))   # certgap の自動証明書行(<id>_cert)も自動生成
 
 
 def test_entries_and_get_window(tmp_path):
