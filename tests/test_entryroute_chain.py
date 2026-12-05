@@ -49,3 +49,10 @@ def test_fill_stage_for_graveyard_parts(rules, raw):
     assert "加えて墓地を肥やす札が場、墓地が部品の数以上" in names and names.index("加えて M の墓地の部品") == names.index("入口") - 1
     fill = out["stages"][names.index("加えて墓地を肥やす札が場、墓地が部品の数以上")]["all"]
     assert {"zone": "graveyard", "match": {"types": ["creature", "tamaseed", "spell"]}, "n": 3} in fill
+
+
+def test_enablers_window_groups_by_kind(rules, raw):
+    en = ER.enablers(rules, [JT, MG, GO, JB, OA], [MG, GO], raw)
+    assert set(en) == {MG, GO}
+    assert all(isinstance(v, dict) for v in en.values())
+    assert any("put" in v for v in en.values())      # 踏み倒し・蘇生の発生源が種類別に出る
