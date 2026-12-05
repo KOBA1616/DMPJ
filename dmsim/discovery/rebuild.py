@@ -125,6 +125,19 @@ def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: 
         core = {i: n for i, n in Counter(deck).items() if i in keep}
         cands = BB.candidates(rules, core, raw, per_role=per_role)
     pool = [i for v in cands.values() for i in v]
+    if raw:   # 早期展開の手段(踏み倒し・軽減・墓地肥やし・サーチ)の発生源を、効果データから候補に足す(entryroute.enablers)
+        try:
+            from . import entryroute as ER
+            civs = BB.core_civs(rules, {i: 1 for i in keep if i in rules.cards})
+            allc = [i for i in raw if i in rules.cards and not BB._test(i) and not BB.missing_effect(rules.cards[i]) and (rules.cards[i].cost or 0) <= BB.MAX_COST
+                    and set(rules.cards[i].civs) - {"zero"} and set(rules.cards[i].civs) <= civs and not rules.cards[i].evolve_from]
+            en = ER.enablers(rules, allc, sorted(keep & set(rules.cards)), raw)
+            for kinds in en.values():
+                for srcs in kinds.values():
+                    pool += [x for x in srcs[:6] if x not in pool and x not in keep]
+        except Exception as ex:   # 抽出に失敗しても役割の候補だけで続ける
+            if log:
+                log(f"enablers 失敗: {ex}")
     import time
     clock = clock or time.time
     t0 = clock()
