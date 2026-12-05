@@ -14336,3 +14336,23 @@ T1645 ゴッド・オブ・ゼット型（踏み台 T1646 龍神ヘヴィ・T164
 ### 再変換ラウンド727（第693弾）: dmx21-021 ゴッド・オブ・ゼット 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
 
 新規登録1件: dmx21-021 ゴッド・オブ・ゼット（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot693_cards.py の FORM_001（T1645 と同一の形・同一の能力）。回答は ~/workspace/DMPJ-work/answers/round727.yaml に保存。reopen〔name_list_selection〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。spell 2 ops、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,752 → 10,753**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,544 → 1,543**（reopen で除去された行は対象1件のみ）。**name_list_selection は完全解消**。センサス（rejects 1,543件）: pure 1,397件 / multi 128件 / 空 gaps 18件。テスト: 第693弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット694 / ラウンド728 / プロト T1650。次の PR 閾値（converted 10,763件）まで残り10件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第694弾: dm23rp2x-021 バーチカル・ワイバーン（pure 1件）— 新語彙なし
+
+対象: dm23rp2x-021（火 / コスト6 / パワー5000、アーマード・ワイバーン。by_product 23rp2x.jsonl）。同名別刷り dm23rp2-021（同名・同文明・同コスト・同パワー、未登録）。
+
+形: 新語彙なし。最小パワーは selector の extremal: min_power（第162弾）。「自分が攻撃される時」は delayed_trigger（when {event: attack, subject: {owner: opp}, target: player}、duration until_next_own_turn_start）。相手が自身のクリーチャーを選ぶ destroy は select に chooser: opponent。
+
+T1655 バーチカル・ワイバーン型（踏み台 T1656 最小パワー・T1657 大パワー・T1658 攻撃者・T1659 火マナ）。実挙動: (1) 通常召喚では stp: true の誘発は不発（core.py:331、STP で出た時だけ発火）。(2) 相手ターン2に T1658 がプレイヤーを攻撃すると delayed_trigger が発火し、相手が自身の最小パワー T1656 を選んで破壊する。T1657/T1658 は残る。
+
+テスト: tests/test_vocab_pilot694.py 4 passed（parse 1＋スキーマ1＋invalid 2＋実挙動1）。
+
+教訓（第694弾で追加）:
+- 「自分が攻撃される時」は when {event: attack, subject: {owner: opp}, target: player}（ボルシャック・ドギラゴン dm24bd1-002 の確立形）。target: player が無いと自分のクリーチャーへの攻撃でも発火してしまう。
+- 「出たターンに相手プレイヤーを攻撃できる」は mod {player_rush: true}（第261弾）。allow: [attack_player] だけでは召喚酔いが残り、出たターンの攻撃選択肢は出ない（combat.py _can_attack）。実測: dm26sd1-n009 ヘルトッQ は turn 1 に attack 決定が出ず turn 3 で初めて出た。player_rush の確立形はジョラゴン・ライジング／超絶特Q ダンガンテイオー／ガンバＧ。
+- （欠陥疑い・未対応）dm26sd1-n009 ヘルトッQ と dm26rp3-td003 ジョリー・ザ・ジョニー（第691弾）は「出たターンに相手プレイヤーを攻撃できる」を allow: [attack_player] で登録しているが、実測では出たターンに攻撃できない。既存登録の欠陥疑いとして記録し、独断で直さない（ユーザー判断待ち）。
+- graveyard_entered_attack_player（dm26ex1-018）は実は real_zone.yaml に既登録だった（PR #545、コミット 37e3a777。rules.cards に含まれ動作可能。形は entered_from: graveyard＋entered_this_turn＋player_rush: true の常在で、本弾の精査で導いた形と同一）。rejects 行は stale として reopen で除去した。submit 前の ID 照合は converted.yaml だけでなく real* 全体で行うこと（第391弾の教訓どおり）。
+
+### 再変換ラウンド728（第694弾）: dm23rp2x-021 バーチカル・ワイバーン 1件＋stale 1件 — 結果（新規登録1件、alias畳み込み1件、stale除去1件、新語彙なし）
+
+新規登録1件: dm23rp2x-021 バーチカル・ワイバーン（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dm23rp2-021（同名・同文明・同コスト・同パワー、未登録）。提出形は tests/test_vocab_pilot694_cards.py の FORM_001（T1655 と同一の形・同一の能力。partial の stp 誘発は merge_split で先頭に置かれ重複は除去される）。回答は ~/workspace/DMPJ-work/answers/round728.yaml に保存。reopen〔select_min_power〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source を含む全フィールドで照合済み（text は行 text と完全一致。能力2件、重複なし）。stale クリーンアップ1件: graveyard_entered_attack_player（dm26ex1-018 邪魂龍 ジャビビルブラッド）は real_zone.yaml に既登録だった（PR #545、コミット 37e3a777。rules.cards に含まれ動作可能）。reopen で行を除去。差し戻し0件。照合: converted **10,753 → 10,754**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,543 → 1,541**（reopen で除去された行は対象1件＋stale 1件）。**select_min_power は完全解消**。センサス（rejects 1,541件）: pure 1,395件 / multi 128件 / 空 gaps 18件。テスト: 第694弾本体 4 passed（parse 1＋スキーマ1＋invalid 2＋実挙動1）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット695 / ラウンド729 / プロト T1660。次の PR 閾値（converted 10,763件）まで残り9件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

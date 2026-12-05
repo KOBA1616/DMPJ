@@ -56411,3 +56411,108 @@ cards:
     official: pilot693
     review: synthetic
     notes: '第693弾の踏み台（名前リストに無いクリーチャー。対照用）。'
+- id: T1655
+  name: バーチカル・ワイバーン型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 5000
+  mana: 1
+  races: [アーマード・ワイバーン]
+  keywords: [s_trigger_plus]
+  abilities:
+  - kind: trigger
+    stp: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          power_le: 12000
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack
+        subject:
+          owner: opp
+        target: player
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types: [creature]
+          extremal: min_power
+          count: 1
+          chooser: opponent
+      duration: until_next_own_turn_start
+  text: "{STP} S・トリガー・プラス（このクリーチャーを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい。それが相手のターンで、そのターン中に自分のシールドが２つ以上ブレイクされていれば、このクリーチャーに{x+}能力を与える）\n{x+}このクリーチャーが出た時、相手のパワー12000以下のクリーチャーを１体選び、破壊する。\nこのクリーチャーが出た時、次の自分のターンのはじめまで、自分が攻撃される時、相手は自身のパワーが一番小さいクリーチャーを１体選び、破壊する。"
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '語彙パイロット第694弾の対象型（dm23rp2x-021 バーチカル・ワイバーン）。新語彙なし。最小パワーは selector の extremal: min_power（第162弾）。攻撃される時は delayed_trigger（when {event: attack, subject: {owner: opp}, target: player}、duration until_next_own_turn_start）。相手が自身のクリーチャーを選ぶ destroy は select に chooser: opponent。'
+- id: T1656
+  name: 最小パワー踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾の踏み台（相手の最小パワー。破壊される側）。'
+- id: T1657
+  name: 大パワー踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾の踏み台（相手の大パワー。残る側）。'
+- id: T1658
+  name: 攻撃者踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾の踏み台（相手の攻撃者）。'
+- id: T1659
+  name: 火マナ踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾のマナ踏み台（火）。'

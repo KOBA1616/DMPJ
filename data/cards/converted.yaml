@@ -495970,3 +495970,67 @@ cards:
   source:
     official: dmx21-021
     review: pending
+- id: dm23rp2x-021
+  name: バーチカル・ワイバーン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  mana: 1
+  races:
+  - アーマード・ワイバーン
+  keywords:
+  - s_trigger_plus
+  abilities:
+  - kind: trigger
+    stp: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 12000
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack
+        subject:
+          owner: opp
+        target: player
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          extremal: min_power
+          count: 1
+          chooser: opponent
+      duration: until_next_own_turn_start
+  text: '{STP} S・トリガー・プラス（このクリーチャーを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい。それが相手のターンで、そのターン中に自分のシールドが２つ以上ブレイクされていれば、このクリーチャーに{x+}能力を与える）
+
+    {x+}このクリーチャーが出た時、相手のパワー12000以下のクリーチャーを１体選び、破壊する。
+
+    このクリーチャーが出た時、次の自分のターンのはじめまで、自分が攻撃される時、相手は自身のパワーが一番小さいクリーチャーを１体選び、破壊する。'
+  source:
+    official: dm23rp2x-021
+    review: pending
+    aliases:
+    - dm23rp2-021
