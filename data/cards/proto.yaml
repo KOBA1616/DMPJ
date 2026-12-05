@@ -55218,3 +55218,30 @@ cards:
   source:
     official: pilot672
     review: synthetic
+- id: T1607
+  name: 封印試獣・キンダン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9999
+  mana: 1
+  text: クリーチャーは攻撃できない。クリーチャーは封印を外せない。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - seal_release
+  source:
+    official: pilot673
+    review: synthetic
+    notes: '語彙パイロット第673弾の対象型（dmr18-007 禁断、alias promoy14-027）。seal_release は新許可アクション（permissions.yaml に追加、既定 true）。コマンド出現時の seal_release タスクと remove_seal op を発生源の seal_release 許可で門番する。'

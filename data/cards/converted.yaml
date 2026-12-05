@@ -494861,3 +494861,33 @@ cards:
     - dm25rp2-s07
     - dm25rp2-sec08
     - dm26ex2-pr005cho
+- id: dmr18-007
+  name: 禁断
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9999
+  mana: 1
+  text: クリーチャーは攻撃できない。クリーチャーは封印を外せない。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - seal_release
+  source:
+    official: dmr18-007
+    notes: 「クリーチャーは封印を外せない」は新許可アクション seal_release（第673弾、permissions.yaml に既定 true
+      で追加）で表す。コマンド出現時の seal_release タスクと remove_seal op を発生源の seal_release 許可で門番する。
+    review: pending
+    aliases:
+    - promoy14-027

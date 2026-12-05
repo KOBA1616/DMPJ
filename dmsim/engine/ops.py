@@ -1442,7 +1442,12 @@ def op_attach_seal(eng, t, op, env):
 def op_remove_seal(eng, t, op, env):
     """封印を外す: 選んだカードそれぞれから count 枚（既定1）までの封印を墓地に置く。
     移動イベントとして処理するので、「封印が離れた時」「封印がすべてなくなった時」が誘発する。
-    対象は封印されたカードなので、選択の間だけ無視を外す。"""
+    対象は封印されたカードなので、選択の間だけ無視を外す。
+    （第673弾: 発生源が seal_release を禁じられている（禁断が出ている間のクリーチャー）時は
+    選ぶ前に何もしない。呪文など対象外の発生源は許可が既定 true なので通る）"""
+    src = env.get("self")
+    if src and not eng.permits(src[0], "seal_release"):
+        return None
     eng._seal_ok = getattr(eng, "_seal_ok", 0) + 1
     try:
         cids, d = eng.select(t, op["select"], env)

@@ -3315,8 +3315,11 @@ impl Engine {
                     self.push_list(format!("entered:{}", after), cid);
                     if self.def(cid).races.iter().any(|r| r.contains("コマンド")) {
                         // コマンドが出た時、同じ文明の自身のカードから封印を1つ墓地に置く
-                        let civs = self.def(cid).civs.clone();
-                        self.s.tasks.push(json!({"t": "seal_release", "player": after, "civs": civs}));
+                        // （第673弾: seal_release 許可で禁断の封印外し禁止を表す。禁断が出ている間はタスクを積まない）
+                        if self.permits(cid, "seal_release") {
+                            let civs = self.def(cid).civs.clone();
+                            self.s.tasks.push(json!({"t": "seal_release", "player": after, "civs": civs}));
+                        }
                     }
                 }
                 if reason == "summon" {

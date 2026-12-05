@@ -630,7 +630,10 @@ class EventMixin:
                     host.seals.append(top)
             if ev["to"] == "bz" and any("コマンド" in r for r in self.fdef(cid).races):
                 # コマンドが出た時、その持ち主はそのコマンドと同じ文明を持つ自身のカードから封印を1つ墓地に置く
-                self._push({"t": "seal_release", "player": c.controller, "civs": list(self.fdef(cid).civs)})
+                # （第673弾: 禁断「クリーチャーは封印を外せない」は seal_release 許可で表す。封印を外せない
+                # クリーチャーが出た時は seal_release タスク自体を積まない）
+                if self.permits(cid, "seal_release"):
+                    self._push({"t": "seal_release", "player": c.controller, "civs": list(self.fdef(cid).civs)})
             if host_ref is not None:
                 out[0]["host"] = host_ref   # このカード自身が下にあって単独で動いた（from_under 照合用）
                 out[0]["host_lki"] = host_lki
