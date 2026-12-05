@@ -13486,3 +13486,44 @@ test_data_audit 8 passed（別 invocation）。次の番号: パイロット652 
   第644弾型）。submit は text を公式生テキストに正規化する（改行は
   単独 `\n`、注釈の括弧は半角）ため、cards テストの FORM 照合は登録形
   ベースで行うこと。
+
+### 再変換ラウンド686（第652弾）: blocker_dies_after_battle_even_if_wins 1件 — 結果（新規登録1件）
+
+新規登録1件: dm01-028 ブラック・スレイヤー（闇・コスト1・呪文。
+単独印刷・alias なし。by_product で公式値を確認済み。converted・
+rejects・real*・proto のいずれにも未登録で、canon_id(dm01-028) =
+dm01-028）。提出形は tests/test_vocab_pilot652_cards.py の FORM_CARD
+（T1577 と同一の形・同一の名前・同一の text）。回答は
+~/workspace/DMPJ-work/answers/round686.yaml に保存し、reopen
+〔blocker_dies_after_battle_even_if_wins〕は1件（dm01-028。reason:
+vocab あり）。submit は直列1回で合格・警告なし。登録形 == 提出形を
+source 以外の全フィールドで照合済み（delayed_trigger 2件、重複なし）。
+stale クリーンアップ0件・差し戻し0件。照合: converted **10,710 →
+10,711**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,586 →
+1,585**（除去された行は対象1件のみ）。**blocker_dies_after_battle_
+even_if_wins は完全解消**（pure 1件のみの家族だった）。センサス
+（rejects 1,585件）: pure 1,439件 / multi 128件 / 空 gaps 18件。
+テスト: 第652弾本体 7 passed / cards 側は第652弾 cards 3 passed＋
+test_data_audit 8 passed（別 invocation）。次の番号: パイロット653 /
+ラウンド687 / プロト T1578。次の PR 閾値（converted 10,713件）まで
+残り2件。
+
+#### テスト上の教訓（第652弾で新たに得たもの）
+
+- 呪文内の delayed_trigger（dm23rp1-036 型）＋block 誘発での
+  mark {scope: attack}＋battle_end 誘発での marked 照合＋destroy
+  の組合せで「ブロックした相手クリーチャーはバトルに勝っても墓地へ」
+  を表現できる。block イベントは attacker フィルタを持つ（events.py
+  の when 照合）ため、自分のクリーチャーへのブロックに絞れる。
+  current_attack は攻撃宣言時に設定され、ブロック〜バトル終了まで
+  同じ値のため、scope: attack の印が同じ攻撃の中で読める。
+- bz は共有ゾーンのため、zones["bz"][p] ではなく bz_tops(p) で照合
+  すること（zones["bz"][1] は空で、両プレイヤーのクリーチャーが
+  zones["bz"][0] に入っている）。graveyard・deck・shield・hand・
+  mana は zones[zone][p] でよい。
+- mark op の scope は parse 時には検証されない（実行時に ValueError）。
+  invalid form には duration "forever" や未知の cond を使うこと。
+  when の event 名の誤記も parse では検出されない（第664弾の教訓
+  と同型）。
+- ブロック決定は kind "block" で選択肢 key は bz:T004:0 形（部分一致
+  で選ぶ）。no_block も選択肢にある。

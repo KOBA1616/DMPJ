@@ -54163,3 +54163,44 @@ cards:
   source:
     official: pilot651
     review: synthetic
+- id: T1577
+  name: ブラック・スレイヤー
+  types: [spell]
+  civs: [darkness]
+  cost: 1
+  mana: 1
+  text: "このターン、自分のクリーチャーをブロックした相手クリーチャーはすべて、バトルに勝っても持ち主の墓地に置かれる。"
+  spell:
+  - op: delayed_trigger
+    when:
+      event: block
+      subject:
+        owner: opp
+      attacker:
+        owner: you
+    duration: end_of_turn
+    once: false
+    effect:
+    - op: mark
+      name: black_slayer_blocked
+      scope: attack
+  - op: delayed_trigger
+    when:
+      event: battle_end
+      subject:
+        owner: opp
+    duration: end_of_turn
+    once: false
+    effect:
+    - op: if
+      cond:
+        marked:
+          name: black_slayer_blocked
+          scope: attack
+      then:
+      - op: destroy
+        select:
+          ref: event.subject
+  source:
+    official: pilot652
+    review: synthetic
