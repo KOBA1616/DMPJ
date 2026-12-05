@@ -67,3 +67,9 @@ def test_stop_condition_uses_finish_rate(monkeypatch):
     out = R.run_rebuild(None, ["e"], {"d": DECK}, plan_fn=pf, cands={"prep": ["g1", "g2", "g3", "g4"]}, save=False, log=lambda *_: None, finish={"e": 0.5})
     row = out["rows"][0]
     assert row["reach_needed"] == 0.3 and row["needs_rebuild"]
+
+
+def test_finish_rates_from_killrate():
+    from dmsim.discovery import autohunt as AH
+    kr = {"rows": [{"entry": "a", "finish_within": 0.25}, {"entry": "a", "finish_within": 0.5}, {"entry": "b", "skipped": "budget"}]}
+    assert AH.finish_rates(kr) == {"a": 0.5} and AH.finish_rates(None) == {}
