@@ -90,6 +90,8 @@ def candidate_for(row: dict, *, full_board: bool = False, deck_name: str | None 
     core += [{"id": i, "role": "盤面の札", "part": "loop", "copies": 4} for i in dict.fromkeys(x for z in board.values() for x in z) if i not in have]   # 盤面にある中核以外の札もデッキに入れる
     cand = {"id": (deck_name or row["id"]) + SUFFIX, "name": row.get("name", row["id"]) + (f"（{deck_name}）" if deck_name else "") + "（自動証明書）", "core": core, "mana": mana,
             "note": f"{row['id']} の入口から certgap が自動で証明書を作った" + (f"（デッキ {deck_name}）" if deck_name else ""), **board}
+    if not deck_name:   # 指定デッキ用の行（<デッキ名>_cert）は元の行の「証明書の補い」ではないので cert_of を付けない
+        cand["cert_of"] = row["id"]
     if deck:
         cand["deck"] = deck
     return cand

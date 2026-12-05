@@ -130,3 +130,21 @@ def test_play_api_route_value_fn_and_shared_defaults(monkeypatch):
     assert PA.route_value_fn("r") == (("r",), {"mult": 5.0, "partial": True})   # 既定は RG.DEFAULT_OPTS が正本
     assert PA.route_value_fn("r", mult=2.0, route_want=False)[1]["mult"] == 2.0
     assert PA.PlayConfig(route="r").route == "r"
+
+
+def test_cert_of_is_optional_and_kept_out_of_fingerprint():
+    from dmsim.base import registry as R
+    base = dict(id="x", name="n", split="discovered", types=["loop"], core=[{"id": "a", "name": "A", "role": "r", "part": "loop"}], win="effect")
+    a, b = R.Candidate(**base), R.Candidate(**base, cert_of="y")
+    assert "cert_of" not in a.to_dict() and a.digest() != b.digest() and b.to_dict()["cert_of"] == "y"
+
+
+def test_measure_settings_overrides_and_is_recorded(monkeypatch):
+    from dmsim.eval import api as A
+    from dmsim.eval import scorecard as SC
+    seen = {}
+    monkeypatch.setattr(A, "measure_assembly", lambda rules, entry, deck, seeds, **kw: seen.update(kw) or [])
+    st = A.MeasureSettings(max_turn=3, budget=50, opp_level=0, route_opts={"mult": 2.0})
+    out = SC.measure_deck(None, "saga", ["a"], range(1, 25), route="r", settings=st)
+    assert seen["max_turn"] == 3 and seen["budget"] == 50 and seen["opp_level"] == 0 and seen["route_opts"] == {"mult": 2.0}
+    assert out["settings"] == {"max_turn": 3, "budget": 50, "opp_level": 0, "route_opts": {"mult": 2.0}}

@@ -65,12 +65,12 @@ def build_entry(rules, *, id: str, name: str, core: list[dict], bz=(), graveyard
 
 def make_candidate(rules, *, id: str, name: str, core: list[dict], entry: str, win: str = "effect", split: str = "discovered",
                    types=("loop",), procedure=(), note: str = "", seeds=range(1, 9), max_turn: int = 2, budget: int = 1500,
-                   certificate: dict | None = None, route_stages=None) -> registry.Candidate:
+                   certificate: dict | None = None, route_stages=None, cert_of: str | None = None) -> registry.Candidate:
     """候補の組み立て（核の札の名前の補完・各欄）はここだけ。submit_entry、盤面から作る submit_board、部品探索（hunt_pipeline）、
     取り込み（intake、検証を並列にするため組み立てと登録を分ける）がここを通る。"""
     return registry.Candidate(
         id=id, name=name, split=split, types=list(types), win=win, entry=entry, procedure=list(procedure), seeds=list(seeds),
-        max_turn=max_turn, budget=budget, note=note, certificate=certificate, route_stages=route_stages,
+        max_turn=max_turn, budget=budget, note=note, certificate=certificate, route_stages=route_stages, cert_of=cert_of,
         core=[{"id": c["id"], "name": rules.cards[c["id"]].name, "role": c.get("role", "部品"), "part": c.get("part", "loop")} for c in core])
 
 
@@ -82,14 +82,14 @@ def submit_entry(rules, *, purpose: str = "eval", path=registry.PATH, **kw):
 
 def submit_board(rules, *, id: str, name: str, core: list[dict], bz=(), graveyard=(), hand=(), mana: int = 5, win: str = "effect",
                  split: str = "discovered", types=("loop",), procedure=(), note: str = "", seeds=range(1, 9), max_turn: int = 2,
-                 budget: int = 1500, deck: list[str] | None = None, certificate: dict | None = None, purpose: str = "eval", path=registry.PATH, root: Path = REPO):
+                 budget: int = 1500, deck: list[str] | None = None, certificate: dict | None = None, purpose: str = "eval", path=registry.PATH, root: Path = REPO, cert_of: str | None = None):
     """中核（[{id, role, part, copies}]）と入口の盤面から候補を作って検証に流す。(Evidence, 登録簿の行) を返す。"""
     entry, deck_path = build_entry(rules, id=id, name=name, core=core, bz=bz, graveyard=graveyard, hand=hand, mana=mana,
                                    budget=budget, note=note, deck=deck, root=root)
     route = auto_route(rules, id=id, entry=entry, deck_path=deck_path, root=root)
     return submit_entry(rules, id=id, name=name, core=core, entry=entry, win=win, split=split, types=types, procedure=procedure,
                         note=note, seeds=seeds, max_turn=max_turn, budget=budget, certificate=certificate, purpose=purpose, path=path,
-                        route_stages=route)
+                        route_stages=route, cert_of=cert_of)
 
 
 def auto_route(rules, *, id: str, entry: str, deck_path: str, root: Path = REPO) -> str | None:

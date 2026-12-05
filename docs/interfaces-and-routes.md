@@ -29,3 +29,4 @@
 - 未了: 測定条件の1設定化、play_api 側の接続、入口 saga/saga_cert/saga_user_v1_cert の名前の統合（登録簿の cert_of フィールド）。
 - 3本目: play_api に PlayConfig.route/route_opts と route_value_fn。経路つきの既定設定は search.route_goal.DEFAULT_OPTS/route_opts/value_kwargs が唯一の正本（measure_deck・run_eval・play_api・killrate が共用）。registry.cert_of で `<id>_cert` の名前規則 or 明示の cert_of フィールドのどちらでも元 id を引ける。
 - 未了: 入口名 saga/saga_cert/saga_user_v1_cert の実データの統合（登録簿の行へ cert_of を書く移行）。
+- 4本目: certgap が cert_of を書く(Candidate.cert_of、None は指紋に含めない。指定デッキ用の <デッキ名>_cert は付けない)。eval.api.MeasureSettings で測定条件を1つにまとめ、measure_assembly/measure_deck が受け、measure_deck の結果に settings として残す。
