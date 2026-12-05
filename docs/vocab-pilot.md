@@ -14224,3 +14224,21 @@ T1631 ブロック・キング型。実挙動: (1) アンタップ時、相手�
 ### 再変換ラウンド721（第687弾）: conditional_tapped_state 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙 cond {tapped: bool}）
 
 新規登録1件: dmrp01-008 ブロック・キング（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot687_cards.py の FORM_001（T1631 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round721.yaml に保存。reopen〔conditional_tapped_state〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,746 → 10,747**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,550 → 1,549**（reopen で除去された行は対象1件のみ）。**conditional_tapped_state は完全解消**。センサス（rejects 1,549件）: pure 1,403件 / multi 128件 / 空 gaps 18件。テスト: 第687弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰: 第339弾（enters_tapped）passed、test_rust_schema_sync＋test_file_schemas passed。エンジン変更: 新 cond {tapped: bool}（defs＋selectors＋schema＋card.schema.json 再生成＋rustcore._simple_cond＋Rust engine.rs eval_cond。cargo check 通過。スタンプは再記録しない）。次の番号: パイロット688 / ラウンド722 / プロト T1632。次の PR 閾値（converted 10,763件）まで残り16件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第688弾: conditional_play（破壊された時の墓地→山札下＋墓地からの出場、pure 1件）— 新語彙なし
+
+対象: dm39-028 死神人形ベルベル（闇 / コスト3 / パワー2000、デスパペット）。text は公式行に一致（by_product 39.jsonl）。同名別刷りなし。
+
+形: 新語彙なし。破壊誘発は when {event: move, from: bz, to: graveyard, reason: destroy, subject: self} の確立形（dm14-018）。墓地からの自己移動は {ref: self_moved}（第222弾のイディオム。誘発の env self は移動前世代のため {ref: self} は不発）。「そうした場合」は move の as: moved＋if {exists: {ref: moved}} で受ける（第600弾の if exists 形）。墓地からの出場は move {to: bz, reason: put}（「出す」は move reason: put が lint の要求する形）。対象の絞り込みは filter {types: [creature], evolution: false, name_has: 死神}（name_has は部分一致）。
+
+T1632 死神人形ベルベル型（踏み台 T1633 死神ア／T1634 死神イ）。実挙動: (1) may に yes: T1632 は山札の一番下へ行き、選んだ T1633 がバトルゾーンに出る。選ばなかった T1634 は墓地に残る。(2) may に no: T1632 は墓地に残り、死神は出ない。
+
+テスト: tests/test_vocab_pilot688.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）。
+
+教訓（本弾で追加）:
+- move op の `as` は任意（`as: 'str?'`）のため、invalid 題材に as の削除は使えない。必須引数（move の `to`、choose の `as`）の削除を使うこと。
+- 破壊はバトル敗北で起こせる。相手の T010（パワー4000）に先にプレイヤー攻撃させてタップさせ、次の自分のターンに T1632（パワー2000）で T010 を攻撃して敗北させる（第600弾の _battle と同じ段取り）。
+
+### 再変換ラウンド722（第688弾）: conditional_play 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし）
+
+新規登録1件: dm39-028 死神人形ベルベル（converted・real*・proto のいずれにも未登録、canon_id なし。同名別刷りなし）。提出形は tests/test_vocab_pilot688_cards.py の FORM_001（T1632 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round722.yaml に保存。reopen〔conditional_play〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,747 → 10,748**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,549 → 1,548**（reopen で除去された行は対象1件のみ）。**conditional_play は完全解消**。センサス（rejects 1,548件）: pure 1,402件 / multi 128件 / 空 gaps 18件。テスト: 第688弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット689 / ラウンド723 / プロト T1635。次の PR 閾値（converted 10,763件）まで残り15件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。

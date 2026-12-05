@@ -55988,3 +55988,80 @@ cards:
     official: pilot687
     review: synthetic
     notes: '語彙パイロット第687弾の対象型（dmrp01-008 ブロック・キング）。新語彙 cond {tapped: bool}（このカード自身のタップ状態。第687弾）。第1条項は dmc52-007（第340弾）の「相手クリーチャーはタップされた状態で出る」static grant [enters_tapped] に if {tapped: false} を付けた形。第2条項は other: true で自身を除く自分のクリーチャーへのパワー修整＋if {tapped: true}。'
+- id: T1632
+  name: 死神人形ベルベル型
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [デスパペット]
+  text: "このクリーチャーが破壊された時、墓地から自分の山札の一番下に置いてもよい。そうした場合、名前に《死神》とある、進化ではないクリーチャーを１体、自分の墓地からバトルゾーンに出す。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self_moved
+        to: deck
+        position: bottom
+        reason: put
+        as: moved
+      - op: if
+        cond:
+          exists:
+            ref: moved
+        then:
+        - op: choose
+          select:
+            zone: graveyard
+            owner: you
+            count: 1
+            filter:
+              types: [creature]
+              evolution: false
+              name_has: 死神
+          as: tgt
+        - op: move
+          select:
+            ref: tgt
+          to: bz
+          reason: put
+  source:
+    official: pilot688
+    review: synthetic
+    notes: '語彙パイロット第688弾の対象型（dm39-028 死神人形ベルベル）。新語彙なし。破壊誘発は when {event: move, from: bz, to: graveyard, reason: destroy, subject: self} の確立形。墓地からの自己移動は {ref: self_moved}（第222弾のイディオム。誘発の env self は移動前世代のため {ref: self} は不発）。「そうした場合」は move の as: moved＋if {exists: {ref: moved}} で受ける（第600弾の if exists 形）。墓地からの出場は move {to: bz, reason: put}。'
+- id: T1633
+  name: 死神ア
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot688
+    review: synthetic
+    notes: '第688弾の踏み台（墓地の死神対象その1）。'
+- id: T1634
+  name: 死神イ
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot688
+    review: synthetic
+    notes: '第688弾の踏み台（墓地の死神対象その2）。'

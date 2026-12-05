@@ -495637,3 +495637,57 @@ cards:
   source:
     official: dmrp01-008
     review: pending
+- id: dm39-028
+  name: 死神人形ベルベル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  mana: 1
+  races:
+  - デスパペット
+  text: このクリーチャーが破壊された時、墓地から自分の山札の一番下に置いてもよい。そうした場合、名前に《死神》とある、進化ではないクリーチャーを１体、自分の墓地からバトルゾーンに出す。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self_moved
+        to: deck
+        position: bottom
+        reason: put
+        as: moved
+      - op: if
+        cond:
+          exists:
+            ref: moved
+        then:
+        - op: choose
+          select:
+            zone: graveyard
+            owner: you
+            count: 1
+            filter:
+              types:
+              - creature
+              evolution: false
+              name_has: 死神
+          as: tgt
+        - op: move
+          select:
+            ref: tgt
+          to: bz
+          reason: put
+  source:
+    official: dm39-028
+    review: pending
