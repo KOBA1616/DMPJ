@@ -54596,3 +54596,21 @@ cards:
   source:
     official: proto
     review: pending
+- id: T1592
+  name: 冥界の手型
+  types: [spell]
+  civs: [darkness]
+  cost: 1
+  mana: 1
+  text: 自分のシールドをすべて裏向きにし、シャッフルして並べる。
+  spell:
+  - op: flip_down
+    select:
+      zone: shield
+      owner: you
+      count: all
+  - op: shuffle
+    zone: shield
+  source:
+    official: pilot662
+    review: synthetic

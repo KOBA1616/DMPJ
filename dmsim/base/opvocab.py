@@ -35,7 +35,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'use_entry_abilities': {'select': 'selector', 'count': 'int?'},
     'use_triggered_ability': {},
     'cancel_attack': {},
-    'shuffle': {'player': 'player?', 'player_from': 'str?'},
+    'shuffle': {'player': 'player?', 'player_from': 'str?', 'zone': 'zone?'},
     'win': {'player': 'player?'},
     'lose': {'player': 'player?'},
     'pay_or_lose': {'cost': 'int', 'civs': 'any?'},

@@ -494207,3 +494207,23 @@ cards:
   source:
     official: dm05-007
     review: pending
+- id: dm22-029
+  name: 冥界の手
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 1
+  mana: 1
+  text: 自分のシールドをすべて裏向きにし、シャッフルして並べる。
+  spell:
+  - op: flip_down
+    select:
+      zone: shield
+      owner: you
+      count: all
+  - op: shuffle
+    zone: shield
+  source:
+    official: dm22-029
+    review: pending

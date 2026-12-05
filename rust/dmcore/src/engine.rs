@@ -1853,13 +1853,14 @@ impl Engine {
                     "opp" => 1 - you,
                     _ => return uns("shuffle player"),
                 };
+                let zone = op.get("zone").and_then(|v| v.as_str()).unwrap_or("deck");
                 let n = self.s.pub_len();
                 let turn = self.s.turn;
-                self.s.r#pub.push(json!({"n": n, "turn": turn, "kind": "shuffle", "viewers": [0, 1], "player": p, "zone": "deck"}));
-                let len = self.s.zones["deck"][p as usize].len();
+                self.s.r#pub.push(json!({"n": n, "turn": turn, "kind": "shuffle", "viewers": [0, 1], "player": p, "zone": zone}));
+                let len = self.s.zones[zone][p as usize].len();
                 for i in (1..len).rev() {
                     let j = self.s.rng_below((i + 1) as u64) as usize;
-                    self.s.zones.get_mut("deck").unwrap()[p as usize].swap(i, j);
+                    self.s.zones.get_mut(zone).unwrap()[p as usize].swap(i, j);
                 }
             }
             other => return uns(format!("op {}", other)),

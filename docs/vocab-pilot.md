@@ -13768,3 +13768,16 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 
 - 攻撃対象が無いと攻撃フェイズ自体が飛ばされる: シュノーク・ラーは cannot_attack_player で相手クリーチャーもアンタップのため、ターン1に攻撃決定が出ない。own 効果の照合点は相手ターン2の charge 決定に取った（第660弾の「停止条件は墓地＋タップ状態だけで決める方が安全」と同趣旨）。
 - 置換の諮問（choose_replacement）は置換の発生源のコントローラーに回る。`replace:` の選択肢は defn＋能力添字のキーなので、添字を決め打ちせず `replace:` 前方一致で選ぶこと。
+
+### 再変換ラウンド696（第662弾）: shuffle_own_shields 1件 — 結果（新規登録1件）
+
+新規登録1件: dm22-029 冥界の手（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot662_cards.py の FORM_017（T1592 と同一の形・同一の能力・同一の text）。回答は ~/workspace/DMPJ-work/answers/round696.yaml に保存し、reopen〔shuffle_own_shields〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力0件・呪文効果2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,720 → 10,721**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,576 → 1,575**（除去された行は対象1件のみ）。**shuffle_own_shields は完全解消**。センサス（rejects 1,575件）: pure 1,429件 / multi 128件 / 空 gaps 18件。次の番号: パイロット663 / ラウンド697 / プロト T1593。次の PR 閾値（converted 10,763件）まで残り42件。
+
+#### shuffle_own_shields の形（第662弾。エンジン変更あり）
+
+裏向き化は既存の `op: flip_down`（select: shield／owner: you／count: all）。シールドのシャッフルは `op: shuffle` に `zone` 引数を追加した（省略時は従来どおり deck）。エンジン変更は5点のセット: (1) `dmsim/base/opvocab.py`（shuffle の OP_ARGS に zone: zone? を追加）、(2) `dmsim/engine/ops.py`（@op の宣言と実装）、(3) `dmsim/engine/core.py`（_shuffle(p, zone="deck") に一般化）、(4) `data/schema/card.schema.json`（再生成。shuffle の差分のみ）、(5) `rust/dmcore/src/engine.rs`（shuffle 分岐で zone を読む。`cargo check` 済み、maturin build --release --offline → 生成 wheel を `--target /home/hatch/workspace/.pylibs` へ pip install し dmcore available: True を確認）。回帰: test_layers（opvocab 同期）・test_engine／test_engine_api／test_engine_view・test_rust_schema_sync・test_file_schemas が全て通過。Rust 側の注意: zones は BTreeMap<String, Vec<Vec<i64>>> で、get_mut(zone) を握ったまま rng_below を呼ぶと借用エラーになるため、元の形（len だけ先に取り、ループ内で毎回 get_mut する）にした。
+
+#### 教訓
+
+- setup はシールドも指定を逆順に置く（山札と同じ）。シールドの初期並びの期待値は reversed で書くこと（第660弾の山札逆順の教訓と同根）。
+- シールドを表向きにするには setup 後に対象 cid へ直接 face_up = True を立てる（既存の慣例。test_vocab_bundles.py 等）。

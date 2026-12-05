@@ -1216,12 +1216,12 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             rec["zone"] = zone
         s.pub.append(rec)
 
-    def _shuffle(self, p: int):
-        self.note_public("shuffle", player=p, zone="deck")
-        deck = self.s.zones["deck"][p]
-        for i in range(len(deck) - 1, 0, -1):
+    def _shuffle(self, p: int, zone: str = "deck"):
+        self.note_public("shuffle", player=p, zone=zone)
+        lst = self.s.zones[zone][p]
+        for i in range(len(lst) - 1, 0, -1):
             j = rng_below(self.s, i + 1)
-            deck[i], deck[j] = deck[j], deck[i]
+            lst[i], lst[j] = lst[j], lst[i]
 
     def _raw_move(self, cid: int, to: str, position: str = "top", controller: int | None = None):
         """イベントを通さない移動（ゲーム準備用と、イベント適用の内部処理）。"""

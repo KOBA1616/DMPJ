@@ -2209,6 +2209,19 @@
        },
        "player_from": {
         "type": "string"
+       },
+       "zone": {
+        "enum": [
+         "abyss",
+         "bz",
+         "deck",
+         "gr",
+         "graveyard",
+         "hand",
+         "hyper",
+         "mana",
+         "shield"
+        ]
        }
       },
       "required": [

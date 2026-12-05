@@ -532,15 +532,16 @@ def op_mark(eng, t, op, env):
     store[key] = store.get(key, 0) + 1
 
 
-@op("shuffle", player="player?", player_from="str?")
+@op("shuffle", player="player?", player_from="str?", zone="zone?")
 def op_shuffle(eng, t, op, env):
-    """player_from: その変数の最初のカードの持ち主の山札をシャッフルする（「その持ち主は山札をシャッフルする」）。"""
+    """player_from: その変数の最初のカードの持ち主の山札をシャッフルする（「その持ち主は山札をシャッフルする」）。
+    zone: シャッフルするゾーン（省略時は deck。第662弾: 冥界の手のシールドシャッフル用）。"""
     if "player_from" in op:
         refs = env.get("vars", {}).get(op["player_from"], [])
         if refs:
-            eng._shuffle(eng.s.cards[refs[0][0]].controller)
+            eng._shuffle(eng.s.cards[refs[0][0]].controller, op.get("zone", "deck"))
         return
-    eng._shuffle(eng._rel(op.get("player", "you"), env))
+    eng._shuffle(eng._rel(op.get("player", "you"), env), op.get("zone", "deck"))
 
 
 @op("win", player="player?")
