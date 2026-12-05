@@ -10789,6 +10789,209 @@ entries:
     commit: eafeff4a
     measured_at: '2026-12-05'
 rejected:
+- id: akashic_cert
+  name: アカシック ナウ・オア・ネバー＋ウォカンナ（自動証明書）
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm23ex2-009
+    name: 完全水中要塞 アカシック3
+    role: エンジン（呪文の無償詠唱）
+    part: loop
+  - id: dm23bd7-035
+    name: 魔刻の斬将オルゼキア／訪れる魔の時刻
+    role: 回収
+    part: loop
+  - id: dmrp12-s01
+    name: 天命龍装 ホーリーエンド／ナウ・オア・ネバー
+    role: 勝ち手段
+    part: win
+  - id: dm24ex1-038
+    name: 冥土人形ウォカンナ・ピエール
+    role: 勝ち手段
+    part: win
+  win: effect
+  entry: data/loops/entry/auto/akashic_cert.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: akashic_cert_chain
+  note: 'akashic の入口から certgap が自動で証明書を作った 合成手の証明書: infinite、6周（見積り None）、山札の差分Δ [0, 0, 0, 0, 0, 0]、最小盤面M {''bz'': [''dm23ex2-009''], ''graveyard'': [], ''hand'': [''dm23bd7-035'', ''dm23bd7-035'']}、起点
+    play:dm23bd7-035:1:free、seed 1'
+  certificate:
+    kind: infinite
+    origin: play:dm23bd7-035:1:free
+    seed: 1
+    M:
+      bz:
+      - dm23ex2-009
+      graveyard: []
+      hand:
+      - dm23bd7-035
+      - dm23bd7-035
+    laps: 6
+    est_laps: null
+    deltas:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    decks:
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    moves:
+    - []
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    inner: false
+  digest: ec692c137a3d5370
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/akashic_cert.json（アカシック ナウ・オア・ネバー＋ウォカンナ（自動証明書）（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(None, None)]）
+  - name: ruler
+    ok: false
+    detail: '段1 3/8・段2 3/8（基準 0.8）勝ち方 {''None'': 5, ''loop'': 3}'
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 6
+      deltas:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      origin: play:dm23bd7-035:1:free
+      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+    stage2_cert:
+      ok: false
+      rows:
+      - error: 'TypeError: ''NoneType'' object is not subscriptable'
+        win: false
+      beat_laps: []
+      base_win: false
+      entry_turn: 10
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(None, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 3/8
+    stage2: 3/8
+    stage2_rate: 0.375
+    via:
+      None: 5
+      loop: 3
+    win_turns:
+    - 2
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 8e711503d836
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 2
+      start: b3de9d460569
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 3
+      start: 1955e1e7362f
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 4
+      start: 776a5a266891
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 5
+      start: 8fcd457c8e6b
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 6
+      start: 4a449acf2f46
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 7
+      start: 0eaf7e22ffed
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 8
+      start: 986f3cf328cc
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+  version:
+    fingerprint: c9e77768b7fcdb10
+    commit: 245656de
+    measured_at: '2026-12-05'
+  failed_at: stage2_cert
 - id: drill_lock
   name: ドリルスコール＋ジョバンニ＋クルト
   split: holdout
