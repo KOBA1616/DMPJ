@@ -14556,3 +14556,27 @@ T1685 先導のクリス アジャリ型。実挙動: (1) ターン1にプレイ
 ### 再変換ラウンド737（第703弾）: dm23ex3-010 先導のクリス アジャリ 1件 — 結果（新規登録1件、alias畳み込み0件、新語彙なし・エンジン変更あり）
 
 新規登録1件: dm23ex3-010 先導のクリス アジャリ（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み0件（同名別刷りなし）。提出形は tests/test_vocab_pilot703_cards.py の FORM_001（T1685 と同一: パワー静的＋ブレイク置換＋バトル勝利置換。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round737.yaml に保存。reopen〔break_replacement_mill〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は公式行と完全一致。能力3件、重複なし。partial のパワー静的は merge_split の dedupe で1件にまとまる。alias は無し）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,762 → 10,763**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,533 → 1,532**（reopen で除去された行は対象1件のみ）。**break_replacement_mill は完全解消**。センサス（rejects 1,532件）: pure 1,386件 / multi 128件 / 空 gaps 18件。テスト: 第703弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）、回帰 pilot626／272／430・pilot146・test_rule_break_replace passed。エンジン変更: _record_for に battle_win を追加（events.py、battle_start と同一形。battle_win の replace は converted に0件で既存影響なし。Rust スタンプは再記録しない）。次の番号: パイロット704 / ラウンド738 / プロト T1686。**次の PR 閾値（converted 10,763件）に到達**。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない。作成前に origin/main への rebase が要る。rebase 前にバックアップブランチを作ること）。
+
+## 第704弾: civilization_choice（文明をひとつ選び、選んだ文明の自分のクリーチャーを１体マナへ置き、同じ文明でコストがマナ枚数以下のクリーチャーを１体マナから出す、pure 1件）
+
+対象: dmx01-010 母なる紋章（自然 / コスト3、呪文）。text は公式行に一致（by_product x01.jsonl）。同名別刷り dm24-030 / dmc57-027（同名・同文明・同コスト。24/c57 版の text は「そのクリーチャーと文明が同じで、コストが自分のマナゾーンにあるカードの枚数と同じかそれ以下」とあり、dmx01-010 版と同義）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- choose_civ（as: c、第691弾の確立形）で文明を選ぶ。
+- may の body で choose（bz の選んだ文明クリーチャー）＋ move {to: mana, reason: put, as: moved}。「置いてもよい」は may、「そうした場合」は if {exists: {ref: moved}}（第688弾の形。may を辞退すると moved は未束縛で exists は False になる）。
+- 第2の choose はマナゾーンから filter {types: [creature], civs: {declared: c}, cost_le: {count: {zone: mana, owner: you}}}（cost_le の count 式は第182・525弾の確立形）。マナ枚数は移動後の枚数で評価される（移動したクリーチャーも含む）。
+- move {to: bz, reason: put} で出す。
+
+T1686 母なる紋章型。実挙動: (1) may yes: bz の T001 がマナへ、マナの T007 が bz へ（マナは T001×3、bz は T007、呪文は墓地へ）。(2) may no: bz・マナともに変わらず、呪文だけ墓地へ。
+
+テスト: tests/test_vocab_pilot704.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：may yes の入れ替え／may no の不変）。
+
+教訓（第704弾で追加）:
+- may の外の if {exists: {ref: moved}} は may 辞退時も安全（未束縛 var は candidates が空を返し exists は False）。
+- choose は候補1枚だと決定が出ず自動適用されるため、ドライバは決定の出現に依存せず choose_cards が出たら拾う形にする（第692弾と同一）。
+
+
+### 再変換ラウンド738（第704弾）: dmx01-010 母なる紋章 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙なし）
+
+新規登録1件: dmx01-010 母なる紋章（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件（dm24-030 / dmc57-027、同名・同文明・同コスト、text は同義であることを by_product で確認）。提出形は tests/test_vocab_pilot704_cards.py の FORM_001（T1686 と同一の spell 3 op。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round738.yaml に保存。reopen〔civilization_choice〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source を含む全フィールドで照合済み（text は公式行と完全一致。spell 3 op、重複なし。alias は source.aliases に正しく格納）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,763 → 10,764**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,532 → 1,531**（reopen で除去された行は対象1件のみ）。**civilization_choice は完全解消**。センサス（rejects 1,531件）: pure 1,385件 / multi 128件 / 空 gaps 18件。テスト: 第704弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット705 / ラウンド739 / プロト T1687。次の PR 閾値（converted 10,813件）まで残り49件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
+

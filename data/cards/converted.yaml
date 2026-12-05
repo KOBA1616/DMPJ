@@ -496587,3 +496587,63 @@ cards:
   source:
     official: dm23ex3-010
     review: pending
+- id: dmx01-010
+  name: 母なる紋章
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 文明をひとつ選ぶ。バトルゾーンにある自分の、選んだ文明を持つクリーチャーを１体、マナゾーンに置いてもよい。そうした場合、その文明と、自分のマナゾーンにあるカードの枚数以下のコストを持つクリーチャーを１体、自分のマナゾーンからバトルゾーンに出す。
+  spell:
+  - op: choose_civ
+    as: c
+  - op: may
+    body:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+            declared: c
+      as: target
+    - op: move
+      select:
+        ref: target
+      to: mana
+      reason: put
+      as: moved
+  - op: if
+    cond:
+      exists:
+        ref: moved
+    then:
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+            declared: c
+          cost_le:
+            count:
+              zone: mana
+              owner: you
+      as: out
+    - op: move
+      select:
+        ref: out
+      to: bz
+      reason: put
+  source:
+    official: dmx01-010
+    review: pending
+    aliases:
+    - dm24-030
+    - dmc57-027
