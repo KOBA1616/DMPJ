@@ -13704,3 +13704,26 @@ invalid 1＋実挙動3〔攻撃窓・ブロック窓・非光対照〕）。
 ### 再変換ラウンド691（第657弾）: battle_result_replacement 1件 — 結果（新規登録1件）
 
 新規登録1件: promoy5-036 無敵巨兵パラディーンＳ（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot657_cards.py の FORM_036（T1585 と同一の形・同一の名前・同一の text。ただし text の「進化-」は公式のハイフン表記）。回答は ~/workspace/DMPJ-work/answers/round691.yaml に保存し、reopen〔battle_result_replacement〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格・警告なし。登録形 == 提出形を source 以外の全フィールドで照合済み（能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,715 → 10,716**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,581 → 1,580**（除去された行は対象1件のみ）。**battle_result_replacement は完全解消**。センサス（rejects 1,580件）: pure 1,434件 / multi 128件 / 空 gaps 18件（範囲外 552件）。次の番号: パイロット658 / ラウンド692 / プロト T1586。次の PR 閾値（converted 10,763件）まで残り47件。
+
+### 語彙パイロット第658弾: cards_under_this_creature（九龍騎神ドラン・ギレオス、pure 1件）
+
+対象: dm23-003《九龍騎神ドラン・ギレオス》（闇・コスト7・パワー7000・ドラゴン・ゾンビ／ティラノ・ドレイク・進化）。rejects 行は pure 1件（gaps: [cards_under_this_creature]）。by_product（23.jsonl）で公式値を確認（同名別刷りなし）。converted・rejects・real*・proto のいずれにも未登録で、canon_id(dm23-003) = dm23-003。
+- CIP 能力（「ティラノ・ドレイクの上に置いた場合」）は evolve_base レコードの top（重ねられたカード）で判定する。**新語彙 when.top**: `when: {event: evolve_base, subject: {filter: {races: [ティラノ・ドレイク]}}, top: self}`。subject だけのフィルタでは、ティラノ・ドレイクが直接の進化元でなくスタックの深部にある場合（ドラゴン・ゾンビ直下の上にティラノ・ドレイクが重なっている等）にも発火してしまい不正確なため、top による判定が必須。evolve_base レコードは第150弾の形（`{ev: evolve_base, subject: base_ref, top: new_ref, controller}`、進化の移動時にのみ発行）。
+- エンジン変更（第658弾、4点＋Rust 対応）: (1) `dmsim/engine/events.py` _match_when に top 分岐を追加（opponent 分岐と同形。`_ref_match(when["top"], rec["top"], env)`）。(2) `dmsim/cards/defs.py` when() に top の検証を追加（"self"/"crossed"/dict 以外は DefError）。(3) `dmsim/cards/schema.py` の when properties に `"top": {}` を追加し `data/schema/card.schema.json` を再生成（差分は top の1行のみ）。(4) `rust/dmcore/src/engine.rs` when_match に top 照合を追加（self 形＋dict 形の owner/filter。`cargo check` 通過、maturin build --release --offline で wheel を再ビルドし `--target /home/hatch/workspace/.pylibs` へ pip install、dmcore available: True を確認）。誘発持ちのカードは `_is_plain` の対象外で Rust 局には現れない（Python フォールバック）ため、Rust 変更はソース・パリティである。
+- 攻撃能力（「下にあるカードの中にドラゴンがあれば」）はエンジン変更なし: `when: {event: attack, subject: self}`＋`op: may`＋`op: if`（cond: `{exists: {under_of: {ref: self}, filter: {races: [ドラゴン]}}}`）＋destroy（相手のアンタップ・クリーチャー1体）。`races` は積集合判定で、ドラゴン・ゾンビは races 要素に「ドラゴン」を含まないので当たらない。「見せてもよい」は may で覆い、下のカードはエンジン上公開情報のため別 op は不要。
+- T1586 ドラン・ギレオス型、T1587 ティラノ・ドレイク進化試験獣（攻撃能力の検証用中間層: ドラゴン T532→T1587→T1586）。踏み台は T615（ティラノ・ドレイク・進化元＝CIP 真）、T1065（ドラゴン・ゾンビ・進化元＝CIP 偽）、T532（ドラゴン・深部のドラゴン役）、T619（相手手札の捨て札役）、T001（相手のアンタップ破壊対象役）。シナリオは自分のターン1の charge 決定から始まる。ターン1に T1586 を進化で出し、ターン3に T1586 でプレイヤーへ攻撃し、相手ターン2の最初の決定時点で墓地・手札・バトルゾーン・シールドを照合する。charge は pass（マナは T1065×9 を事前配置）。
+- 実挙動: CIP は T615 直下でのみ発火し T619 を相手の墓地へ捨てさせ、T1065 直下では発火しない（T619 は手札に残る）。攻撃時は下に T532 があれば T001 を破壊し（相手シールド 5→3）、T615 直下では破壊しない（T001 は場に残り、シールドは同じく 5→3）。
+テスト: tests/test_vocab_pilot658.py 7 passed（parse 1＋スキーマ1＋invalid 1＋実挙動4〔CIP 真・CIP 偽・攻撃 真・攻撃 偽〕）、tests/test_vocab_pilot658_cards.py 5 passed（parse 1＋実挙動4）、test_data_audit＋test_engine＋test_engine_api＋test_engine_view＋test_battle_lose＋test_file_schemas＋test_rust_schema_sync 37 passed（別 invocation）。
+
+#### テスト上の教訓（第658弾で新たに得たもの）
+
+- 候補が1枚だけの選択は決定が出ず自動適用される（進化元の選択・pay_mana・捨て札・破壊対象が全て単一候補だと、choose_cards／pay_mana 決定が一切出ない）。発火の有無は決定の出現ではなく墓地・手札などの状態で判定すること。候補集合を観察したい場合は踏み台をもう1枚置く。
+- `e.bz_tops(p)` は cid（int）のリストを返す。カード実体が要る場合は `e.s.cards[cid]` で引く。`under` も cid のリスト。
+- `e.s` に `shields` 属性は無い。シールド枚数は `e.zlist("shield", p)`（または `_defns(e, "shield", p)`）で数える。
+- charge 決定には `pass` 選択肢がある。手札の要るカードを誤ってチャージしないよう、不要なターンは pass を選ぶこと（マナは setup で事前配置する）。
+- evolve_base レコードは進化の移動時にのみ発行され、`subject` は進化元、`top` は重ねられたカード。when の top は `_match_when` の分岐で照合する（validator は未知キーを弾かないため、未実装の top は黙って不発になる。エンジン変更が必須）。
+- 攻撃能力の `may` は yes_no 決定で来る。`op: if` の条件に `under_of` を使う場合、`ref: self` は能力の持ち主（進化クリーチャー自身）を指す。
+
+### 再変換ラウンド692（第658弾）: cards_under_this_creature 1件 — 結果（新規登録1件）
+
+新規登録1件: dm23-003 九龍騎神ドラン・ギレオス（alias なし。by_product で同名の別刷りは無く、converted・rejects・real*・proto のいずれにも未登録）。提出形は tests/test_vocab_pilot658_cards.py の FORM_003（T1586 と同一の形・同一の能力。ただし text の「進化-」と末尾の「W・ブレイカー」は公式の表記。submit が text を公式生テキストに正規化）。回答は ~/workspace/DMPJ-work/answers/round692.yaml に保存し、submit は直列1回で合格・警告なし（reopen は不要。submit が rejects 行を除去済み）。登録形 == 提出形を source 以外の全フィールドで照合済み（能力2件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,716 → 10,717**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,580 → 1,579**（除去された行は対象1件のみ）。**cards_under_this_creature は完全解消**。センサス（rejects 1,579件）: pure 1,433件 / multi 128件 / 空 gaps 18件（範囲外 552件）。次の番号: パイロット659 / ラウンド693 / プロト T1588。次の PR 閾値（converted 10,763件）まで残り46件。

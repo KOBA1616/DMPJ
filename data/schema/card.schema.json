@@ -4496,6 +4496,7 @@
     "target": {},
     "attacker": {},
     "opponent": {},
+    "top": {},
     "ord": {
      "type": "object",
      "properties": {

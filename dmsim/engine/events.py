@@ -1108,6 +1108,9 @@ class EventMixin:
         if "opponent" in when:   # バトルの相手（battle_start の対戦クリーチャー）。self なら「このクリーチャーが攻撃された側でバトルする時」
             if rec.get("opponent") is None or not self._ref_match(when["opponent"], rec["opponent"], env):
                 return False
+        if "top" in when:   # 進化で重ねられたカード（evolve_base レコードの top）。self なら「このクリーチャーが上に置かれた時」（第658弾）
+            if rec.get("top") is None or not self._ref_match(when["top"], rec["top"], env):
+                return False
         if "ord" in when:   # その出来事のこのターンでの通し番号（「そのターン最初の〜」「2枚目以降の〜」。履歴基盤が rec に刻む）
             spec = when["ord"]
             v = (rec.get("ord") or {}).get(spec["kind"])

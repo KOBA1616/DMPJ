@@ -494014,3 +494014,73 @@ cards:
   source:
     official: promoy5-036
     review: pending
+- id: dm23-003
+  name: 九龍騎神ドラン・ギレオス
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - ドラゴン・ゾンビ
+  - ティラノ・ドレイク
+  mana: 1
+  text: '進化-自分のドラゴン・ゾンビまたはティラノ・ドレイク１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、ティラノ・ドレイクの上に置いた場合、相手の手札を見てその中から１枚選び、捨てさせる。
+
+    このクリーチャーが攻撃する時、このクリーチャーの下にあるカードをすべて見せてもよい。その中にドラゴンがあれば、相手のアンタップされているクリーチャーを１体破壊する。
+
+    W・ブレイカー'
+  evolve_from:
+    races:
+    - ドラゴン・ゾンビ
+    - ティラノ・ドレイク
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject:
+        filter:
+          races:
+          - ティラノ・ドレイク
+      top: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            under_of:
+              ref: self
+            filter:
+              races:
+              - ドラゴン
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              tapped: false
+              types:
+              - creature
+            count: 1
+  source:
+    official: dm23-003
+    review: pending

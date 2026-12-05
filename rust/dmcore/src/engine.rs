@@ -2163,6 +2163,34 @@ impl Engine {
                 return false;
             }
         }
+        if let Some(tw) = w.get("top") {
+            // 進化で重ねられたカード（evolve_base レコードの top）。top: self なら「このクリーチャーが上に置かれた時」（第658弾。Python 版 _match_when と対）
+            let t = match rec.get("top") {
+                Some(t) => t,
+                None => return false,
+            };
+            if tw.as_str() == Some("self") {
+                if t[0].as_i64() != Some(src) {
+                    return false;
+                }
+            } else if tw.is_object() {
+                let tc = match t[0].as_i64() {
+                    Some(c) => c,
+                    None => return false,
+                };
+                if let Some(ow) = tw.get("owner").and_then(|v| v.as_str()) {
+                    let want = if ow == "you" { ctrl } else { 1 - ctrl };
+                    if self.s.cards[tc as usize].controller != want {
+                        return false;
+                    }
+                }
+                if let Some(f) = tw.get("filter") {
+                    if !self.filter_ok(tc, f).unwrap_or(false) {
+                        return false;
+                    }
+                }
+            }
+        }
         true
     }
 

@@ -54408,3 +54408,71 @@ cards:
   source:
     official: pilot657
     review: synthetic
+
+- id: T1586
+  name: ドラン・ギレオス型
+  types: [creature, evolution]
+  civs: [darkness]
+  cost: 7
+  power: 7000
+  races: [ドラゴン・ゾンビ, ティラノ・ドレイク]
+  mana: 1
+  text: "進化―自分のドラゴン・ゾンビまたはティラノ・ドレイク１体の上に置く。\nこのクリーチャーをバトルゾーンに出した時、ティラノ・ドレイクの上に置いた場合、相手の手札を見てその中から１枚選び、捨てさせる。\nこのクリーチャーが攻撃する時、このクリーチャーの下にあるカードをすべて見せてもよい。その中にドラゴンがあれば、相手のアンタップされているクリーチャーを１体破壊する。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
+  evolve_from:
+    races: [ドラゴン・ゾンビ, ティラノ・ドレイク]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject:
+        filter:
+          races: [ティラノ・ドレイク]
+      top: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            under_of:
+              ref: self
+            filter:
+              races: [ドラゴン]
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              tapped: false
+              types: [creature]
+            count: 1
+  source:
+    official: pilot658
+    review: synthetic
+- id: T1587
+  name: ティラノ・ドレイク進化試験獣
+  types: [creature, evolution]
+  civs: [darkness]
+  cost: 2
+  power: 3000
+  races: [ティラノ・ドレイク]
+  mana: 1
+  text: "進化―自分のドラゴン１体の上に置く。（試験用フィクスチャ: 第658弾の攻撃能力の検証用中間層）"
+  evolve_from:
+    races: [ドラゴン]
+  source:
+    official: pilot658
+    review: synthetic
