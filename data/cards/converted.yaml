@@ -495738,3 +495738,47 @@ cards:
     aliases:
     - dm11-s04
     - dmc58-009
+- id: dmsd20-011
+  name: クリスタ ＜ヴォイジャ.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 3
+  power: 5000
+  mana: 1
+  races:
+  - メタリカ
+  - レインボー・ファントム
+  - レクスターズ
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - light
+  keywords:
+  - blocker
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - evolution
+        - tamaseed
+    mod:
+      cost: -1
+      cost_min: 1
+  text: 'スター進化：レクスターズまたは光のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    自分の進化クリーチャーの召喚コストと、自分のタマシードを使うコストをそれぞれ１少なくする。ただし、コストは０以下にはならない。'
+  source:
+    official: dmsd20-011
+    review: pending
+    aliases:
+    - dmrp21-045

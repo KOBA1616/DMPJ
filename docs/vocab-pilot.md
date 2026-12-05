@@ -14263,3 +14263,20 @@ T1635 憎悪と怒りの獄門型。実挙動: (1) 条件成立（相手シー�
 ### 再変換ラウンド723（第689弾）: cast_condition 1件 — 結果（新規登録1件、alias畳み込み2件、新語彙 面の宣言 cast_if）
 
 新規登録1件: dmpcd03-b04 憎悪と怒りの獄門（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み2件: dm11-s04・dmc58-009（いずれも未登録、同名・同文明・同コスト。text は旧印刷の多色タップ置き文言と刷り時代の微差のみ。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot689_cards.py の FORM_001（T1635 と同一の形・同一の能力。text は submit の正規化に合わせて注釈括弧を半角にした形）。回答は ~/workspace/DMPJ-work/answers/round723.yaml に保存。reopen〔cast_condition〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力0件・spell 2 ops、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,748 → 10,749**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,548 → 1,547**（reopen で除去された行は対象1件のみ）。**cast_condition は完全解消**。センサス（rejects 1,547件）: pure 1,401件 / multi 128件 / 空 gaps 18件。テスト: 第689弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）、回帰 test_data_audit＋test_rust_schema_sync＋test_file_schemas 11 passed・1 skipped（別 invocation）。エンジン変更: 面の宣言 cast_if（defs＋schema＋card.schema.json 再生成＋turn.py の _can_play_face 門番＋dataaudit の _STRUCT_FIELDS。Rust 実装なし・_is_plain から外れて Python フォールバック。スタンプは再記録しない）。次の番号: パイロット690 / ラウンド724 / プロト T1636。次の PR 閾値（converted 10,763件）まで残り14件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
+
+## 第690弾: dmsd20-011 クリスタ ＜ヴォイジャ.Star＞（進化＋タマシードの平坦コスト軽減、pure 1件）— 新語彙なし
+
+対象: dmsd20-011 クリスタ ＜ヴォイジャ.Star＞（光 / コスト3 / パワー5000、メタリカ/レインボー・ファントム/レクスターズ。スター進化）。text は公式行に一致（by_product sd20.jsonl）。同名別刷り dmrp21-045（同名・同文を by_product で確認済み）。
+
+形: 新語彙なし。gap ラベル attack_triggered_turn_end_effect は誤記録（by_product の公式全文に「このクリーチャーが攻撃する時、このターンの終わりに〜」の句は存在しない。第685弾と同パターン）。実際の残り条項はコスト軽減句で、ヤッタレマン（dm24bd2-016）の確立形（bz 起点の static、affects {zone: hand, owner: you, filter: {types: [evolution, tamaseed]}}、mod {cost: -1, cost_min: 1}）で解ける。filter の types は積集合判定のため [evolution, tamaseed] で進化クリーチャーまたはタマシードに当たる。自身のコストは手札では軽減されない（bz 起点の static のみ）。スター進化は第18弾の型（star: true＋evolve_from の any_of）。
+
+T1636 クリスタ型（踏み台 T1637 タマシード踏み台）。実挙動: (1) T1636 が bz にある時、手札の進化クリーチャー T1529 の pay_cost は 3→2。無い時は 3。(2) 同じく手札のタマシード T1637 の pay_cost は 3→2。無い時は 3。(3) 手札の T1636 自身の pay_cost は 3 のまま。
+
+テスト: tests/test_vocab_pilot690.py 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）。
+
+教訓（第690弾で追加・訂正）:
+- submit の text の扱い（第685弾の「注釈の括弧は半角に正規化する」は誤読。訂正する）。convert_cards.merge_split は `card["text"] = r["text"]` で提出 text を rejects 行の公式文に置き換えるが、これは rule_convert.split(r) が part を返した時だけ走る（partial に known キーワードや rule 処理済みの能力がある場合）。part が無い時は提出 text がそのまま登録される。第689弾は partial に能力・キーワードが無く merge_split が走らなかったため提出した半角形が登録され、第690弾は partial に keywords: [blocker] があり merge_split が走って公式の全角形が登録された。FORM_001 の text は登録形（merge_split が走る場合は公式文そのまま、走らない場合は提出形）に合わせること。
+
+### 再変換ラウンド724（第690弾）: dmsd20-011 クリスタ 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dmsd20-011 クリスタ ＜ヴォイジャ.Star＞（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み1件: dmrp21-045（未登録、同名・同文。source.aliases に source 内で記載）。提出形は tests/test_vocab_pilot690_cards.py の FORM_001（T1636 と同一の形・同一の能力。text は merge_split の置き換えにより公式の全角形が登録されたため、FORM_001 も全角形に合わせてある）。回答は ~/workspace/DMPJ-work/answers/round724.yaml に保存。reopen〔attack_triggered_turn_end_effect〕の出力は対象1件ちょうど＝巻き込みなし、submit は直列1回で合格（警告なし）。登録形 == 提出形を source 以外の全フィールドで照合済み（text は行 text と完全一致。能力1件、重複なし）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,749 → 10,750**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,547 → 1,546**（reopen で除去された行は対象1件のみ）。**attack_triggered_turn_end_effect は完全解消**（gap ラベルは誤記録だったが、公式文の残り条項＝コスト軽減句を解消した）。センサス（rejects 1,546件）: pure 1,400件 / multi 128件 / 空 gaps 18件。テスト: 第690弾本体 6 passed（parse 1＋スキーマ1＋invalid 2＋実挙動3）、cards 側 2 passed（parse 1＋実挙動1）、test_data_audit 8 passed（別 invocation）。エンジン変更なし（既存語彙の組み合わせのみ）。次の番号: パイロット691 / ラウンド725 / プロト T1638。次の PR 閾値（converted 10,763件）まで残り13件。なお PR #649 は 2026-12-05 15:46 JST にユーザーによりマージ済みのため、次回 PR は新規作成（#649 の更新ではない）。
