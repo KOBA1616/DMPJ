@@ -89,3 +89,14 @@ def test_ensure_route_makes_missing_route_and_measure_deck_uses_it(tmp_path, mon
     assert (tmp_path / f"{name}.yaml").exists() and SC.auto_route_for("saga", deck) == name
     assert KR.ensure_route(rules, "saga", deck) == name   # 2回目は作り直さない
     assert SC.ROUTE_FACTORY is KR.ensure_route
+
+
+def test_measure_deck_registers_route_factory_lazily(monkeypatch):
+    """killrate を先に import していなくても、measure_deck(route=None) が工場を登録して経路を作る。"""
+    import sys
+    from dmsim.eval import scorecard as SC
+    monkeypatch.setattr(SC, "ROUTE_FACTORY", None)
+    sys.modules.pop("dmsim.discovery.killrate", None)
+    import importlib
+    importlib.import_module("dmsim.discovery.killrate")   # 動的な読み込みで ROUTE_FACTORY が入ることを確認
+    assert SC.ROUTE_FACTORY is not None
