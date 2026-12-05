@@ -203,7 +203,7 @@ def _cycle_loop(rules, e0, k, cand: dict, rep: dict) -> dict:
     閉じれば kind=infinite（勝って終われば finite＋won）。閉じなければ explain_stuck の診断を rep["stuck"] に残す。"""
     from dmsim.search.api import cycles as CY
     c = CY.catalog_cycle(e0, k, budgets=tuple(cand.get("cycle_budgets", (30000, 90000))), rounds=cand.get("cycle_rounds", 2))
-    rep["cycle"] = {"plan": c["plan"], "classify": c["classify"], "M": c.get("M"), "laps": len(c["laps"]), "result": c.get("result")}
+    rep["cycle"] = {"plan": c["plan"], "classify": c["classify"], "M": c.get("M"), "laps": len(c["laps"]), "nodes_used": c.get("nodes_used"), "result": c.get("result")}
     if not c["ok"]:
         end = e0
         for keys in c["laps"]:

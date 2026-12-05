@@ -47,3 +47,19 @@ def test_killrate_picks_up_cert_rows_and_procedure_reuses_id_cert():
     assert "auto/saga_cert" in ents
     from dmsim.discovery import procedure as PR
     assert PR.registry.get("saga_cert")["certificate"]["moves"]
+
+
+def test_fill_long_lane_only_retries_timeouts(tmp_path, monkeypatch):
+    """短い枠で timeout した入口だけを、長い枠で試す（done・no_cert は触らない）。"""
+    monkeypatch.setattr(G, "gaps", lambda rows: [{"id": "saga"}, {"id": "akashic"}, {"id": "jashin_ore_deckout"}])
+    monkeypatch.setattr(G, "deck_gaps", lambda rows: [])
+    secs = {}
+    def att(cand, sec):
+        secs.setdefault(cand["id"], []).append(sec)
+        i = cand["id"]
+        return {"status": "done" if i == "saga_cert" else "timeout" if i == "jashin_ore_deckout_cert" and len(secs[i]) == 1 else "no_cert" if i == "akashic_cert" else "done", "seconds": 1}
+    sp = tmp_path / "s.json"
+    G.fill(seconds=1000, item_seconds=100, state_path=sp, attempt=att)
+    st = G.fill(seconds=9000, item_seconds=5000, state_path=sp, attempt=att, long=True)
+    assert secs["jashin_ore_deckout_cert"] == [100, 5000] and len(secs["akashic_cert"]) == 2 and len(secs["saga_cert"]) == 1
+    assert st["jashin_ore_deckout"]["status"] == "done"

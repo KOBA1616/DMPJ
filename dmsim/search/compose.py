@@ -180,18 +180,23 @@ def enumerate_moves_tt(eng, origin_key: str, *, player: int = 0, max_nodes: int 
 
 
 def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int = 3000, max_depth: int = 80,
-                       max_subsets: int = 12) -> tuple[list, int]:
+                       max_subsets: int = 12, session: dict | None = None) -> tuple[list, int]:
     """置換表つきの最良優先版。展開順は「相手のシールドを割った数が少ない」「山札が多い」「深さが浅い」の順で、
-    清潔な周（相手のシールドを割らず資源を保つ周）を深さ優先より早く拾う。札の名前・効果の名前は使わない。戻りは enumerate_moves と同じ形。"""
+    清潔な周（相手のシールドを割らず資源を保つ周）を深さ優先より早く拾う。札の名前・効果の名前は使わない。戻りは enumerate_moves と同じ形。
+    session（空の dict）を渡すと探索の途中状態（待ち行列・置換表・見つけた手）をそこへ残し、同じ session で max_nodes を増やして再び呼ぶと
+    続きから広げる（最初から max_nodes まで回した結果と同じ。予算を段階的に広げる時に前の分を捨てない）。"""
     import heapq
     from itertools import count
-    moves, seen, tie = [], set(), count()
-    start = eng.clone()
-    d0 = start.advance()
-    keys0 = [o["key"] for o in d0["options"]]
-    start.answer([keys0.index(origin_key)])
-    sh0 = len(eng.zlist("shield", 1 - player))
-    heap, nodes = [((0, 0, 0), next(tie), start, [], 0)], 0
+    if session is not None and "heap" in session:
+        moves, seen, tie, heap, nodes, sh0 = (session[k] for k in ("moves", "seen", "tie", "heap", "nodes", "sh0"))
+    else:
+        moves, seen, tie = [], set(), count()
+        start = eng.clone()
+        d0 = start.advance()
+        keys0 = [o["key"] for o in d0["options"]]
+        start.answer([keys0.index(origin_key)])
+        sh0 = len(eng.zlist("shield", 1 - player))
+        heap, nodes = [((0, 0, 0), next(tie), start, [], 0)], 0
 
     def score(e, depth):
         return (max(0, sh0 - len(e.zlist("shield", 1 - player))), -depth, -len(e.zlist("deck", player)))
@@ -230,6 +235,8 @@ def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int 
             c.answer(a)
             c.advance()
             heapq.heappush(heap, (score(c, depth + 1), next(tie), c, keys + [(d["kind"], [d["options"][i]["key"] for i in a])], depth + 1))
+    if session is not None:
+        session.update(moves=moves, seen=seen, tie=tie, heap=heap, nodes=nodes, sh0=sh0)
     return moves, nodes
 
 

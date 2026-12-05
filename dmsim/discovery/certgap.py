@@ -103,7 +103,8 @@ def _work(cand: dict, q) -> None:
     rules = load_rules(only_approved=False)
     rep = P.run_candidate(rules, cand, submit=True)
     cert = rep.get("certificate") or {}
-    q.put({"stage": rep.get("stage"), "moves": len(cert.get("moves") or []), "note": (rep.get("minimal") or {}).get("note")})
+    q.put({"stage": rep.get("stage"), "moves": len(cert.get("moves") or []), "note": (rep.get("minimal") or {}).get("note"),
+           "nodes_used": (rep.get("cycle") or {}).get("nodes_used")})   # 計画が立つまでに使った節点数（次回以降の予算の目安）
 
 
 def _attempt(cand: dict, seconds: float) -> dict:
@@ -129,8 +130,10 @@ def load_state(path: Path = STATE) -> dict:
 
 
 def fill(*, seconds: float = 540, item_seconds: float = 240, only: list[str] | None = None, state_path: Path = STATE, retry: bool = False,
-         attempt=_attempt) -> dict:
-    """予算内で証明書のない入口を順に試す。done は飛ばす（retry=True で timeout/no_cert も再試行）。1件ごとに state へ保存。"""
+         attempt=_attempt, long: bool = False) -> dict:
+    """予算内で証明書のない入口を順に試す。done は飛ばす（retry=True で timeout/no_cert も再試行）。1件ごとに state へ保存。
+    long=True は重い組の別枠: 短い枠で timeout した入口だけを、長い item_seconds で試す（日次の短い枠は timeout を飛ばすので、
+    重い入口が短い枠を塞がない）。入口の名前は見ない。結果は同じ state に記録し、done になれば短い枠でも飛ばされる。"""
     state = load_state(state_path)
     rows = {r["id"]: r for kind in ("entries", "rejected") for r in registry.load()[kind]}
     aud = audit()
@@ -138,7 +141,12 @@ def fill(*, seconds: float = 540, item_seconds: float = 240, only: list[str] | N
     t0 = time.time()
     for g in todo:
         prev = state.get(g["id"], {}).get("status")
-        if prev == "done" or (prev in ("timeout", "no_cert", "error") and not retry):
+        if prev == "done":
+            continue
+        if long:
+            if prev != "timeout":
+                continue
+        elif prev in ("timeout", "no_cert", "error") and not retry:
             continue
         left = seconds - (time.time() - t0)
         if left < 20:
