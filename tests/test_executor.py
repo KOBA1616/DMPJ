@@ -26,3 +26,8 @@ def test_pick_matches_by_role():
 def test_execute_accepts_start_engine():
     import inspect
     assert "start" in inspect.signature(X.execute).parameters   # 通常開幕から M に着いた局面を渡せる
+
+
+def test_roles_treat_filler_tokens_as_cards():
+    from dmsim.search import roles as R
+    assert R.pick(["hand:win:0"], ["hand:T001:0"], {"core"}, {"core", "win"}) == [0]   # 引いた札が filler に変わっても役割で当てはまる

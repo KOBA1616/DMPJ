@@ -36,7 +36,7 @@ def board_spec(ls, seed: int = 1) -> dict:
 
 
 def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max_nodes: int = 800, tries: int = 2,
-                  kinds: tuple[str, ...] = LOOP_KINDS, cycle: bool = False, inner_keys: list | None = None):
+                  kinds: tuple[str, ...] = LOOP_KINDS, cycle: bool = False, inner_keys: list | None = None, keep: set | None = None):
     """inner_keys を渡すと、探索し直さず inner ループの証明書（1手の選択列）を再生して成立を見る（縮約が速く、札名に依らない）。
     spec → 起点の攻撃から合成手の回帰（ループ）が見つかるか、の判定関数（キャッシュ付き）。cycle=True なら周の組み合わせの回帰も認める。"""
     cache: dict[str, bool] = {}
@@ -55,7 +55,7 @@ def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max
                     e.answer([ks.index("pass") if "pass" in ks else 0])
                 if d is not None and d["player"] == me and origin_key in [o["key"] for o in d["options"]]:
                     if inner_keys is not None:
-                        ok = C.check_inner_certificate(e, origin_key, inner_keys, player=me)["ok"]
+                        ok = C.check_inner_certificate(e, origin_key, inner_keys, player=me, roles=(keep, set(rules.cards)) if keep is not None else None)["ok"]
                     else:
                         ok = C.find_loop(e, origin_key, player=me, laps_max=laps_max, max_nodes=max_nodes,
                                          tries=tries)["kind"] in kinds
@@ -71,22 +71,27 @@ def loop_on_board(rules, origin_key: str, *, me: int = 0, laps_max: int = 1, max
     return test
 
 
-def graveyard_condition(spec: dict, test, filler: str, pk: str = "p0") -> tuple[dict, Counter, int]:
-    """墓地の札を1枚ずつ filler に入れ替えて成立するかを見る。成立する札は「任意枠」、しない札は「必要な部品」。
-    戻り: (任意枠を filler にした spec, 必要な部品の名前→枚数, 任意枠の枚数)。"""
+def zone_condition(spec: dict, test, filler: str, pk: str = "p0", zone: str = "graveyard") -> tuple[dict, Counter, int]:
+    """ゾーン zone の札を1枚ずつ filler に入れ替えて成立するかを見る（どのゾーンにも使える共通の区別判定）。成立する札は「任意枠」
+    （名前が要らず枚数だけが要る）、しない札は「必要な部品」。戻り: (任意枠を filler にした spec, 必要な部品の名前→枚数, 任意枠の枚数)。"""
     cur = json.loads(json.dumps(spec))
     required: Counter = Counter()
     any_n = 0
-    for i, name in enumerate(list((cur.get(pk) or {}).get("graveyard", []))):
+    for i, name in enumerate(list((cur.get(pk) or {}).get(zone, []))):
         if name == filler:
             any_n += 1
             continue
-        cand = S.replaced(cur, pk, "graveyard", i, filler)
+        cand = S.replaced(cur, pk, zone, i, filler)
         if test(cand):
             cur, any_n = cand, any_n + 1
         else:
             required[name] += 1
     return cur, required, any_n
+
+
+def graveyard_condition(spec: dict, test, filler: str, pk: str = "p0") -> tuple[dict, Counter, int]:
+    """墓地の区別判定（zone_condition の墓地版。従来の名前）。"""
+    return zone_condition(spec, test, filler, pk, "graveyard")
 
 
 @dataclass
@@ -96,6 +101,8 @@ class MinBoard:
     removed: list = field(default_factory=list)
     gy_required: Counter = field(default_factory=Counter)
     gy_any: int = 0
+    hand_required: Counter = field(default_factory=Counter)   # 手札の必要な部品（捨てる札などの任意枠は名前が要らない）
+    hand_any: int = 0
     tests: int = 0
 
 
@@ -107,15 +114,17 @@ def minimal_board(rules, spec: dict, origin_key: str, *, name: str = "loop", me:
     sh = S.shrink(spec, test, order=order)
     pk = f"p{me}"
     gspec, req, any_n = graveyard_condition(sh.spec, test, filler, pk)
+    gspec, hreq, hany = zone_condition(gspec, test, filler, pk, "hand")   # 手札も同じ判定（サガで捨てる札など、名前が要らない札を任意枠にする）
     preds: dict[tuple, int] = {}
     for p, z, _i, n in S.entries(gspec):
-        if int(p[1]) != me or z == "graveyard":
+        if int(p[1]) != me or z in ("graveyard", "hand"):
             continue
         preds[(z, n)] = preds.get((z, n), 0) + 1
     minimal = [Pred(me, {"name": n}, c, ">=", zone=z) for (z, n), c in sorted(preds.items())]
-    minimal += [Pred(me, {"name": n}, c, ">=", zone="graveyard") for n, c in sorted(req.items())]
-    if any_n:   # 任意の n 枚: 墓地の札の総数が、必要な部品＋任意枠の枚数以上
-        types = sorted({t for d in rules.cards.values() for t in d.types})
-        minimal.append(Pred(me, {"types": types}, sum(req.values()) + any_n, ">=", zone="graveyard"))
+    types = sorted({t for d in rules.cards.values() for t in d.types})
+    for zone, rq, an in (("graveyard", req, any_n), ("hand", hreq, hany)):
+        minimal += [Pred(me, {"name": n}, c, ">=", zone=zone) for n, c in sorted(rq.items())]
+        if an:   # 任意の n 枚: そのゾーンの札の総数が、必要な部品＋任意枠の枚数以上
+            minimal.append(Pred(me, {"types": types}, sum(rq.values()) + an, ">=", zone=zone))
     ls = LoopSpec(name=name, kind="deterministic", minimal=minimal, source={"origin": origin_key, "filler": filler})
-    return MinBoard(gspec, ls, sh.removed, req, any_n, len(test.cache))
+    return MinBoard(gspec, ls, sh.removed, req, any_n, hand_required=hreq, hand_any=hany, tests=len(test.cache))
