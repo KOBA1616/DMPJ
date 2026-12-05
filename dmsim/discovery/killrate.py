@@ -125,7 +125,8 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     from ..eval import executor as X
     seeds = list(seeds)
     ls = L.load(entry)
-    goal = B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
+    goal_min = json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"]
+    goal = B.Goal.from_minimal(goal_min, entry)
     no_parts = not goal.parts   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は、述語をゾーン順に積んだ段の経路で測る
     from . import routebook as RB
     plans = [] if no_parts else B.plan_all(rules, goal, deck, top=4)
@@ -157,7 +158,11 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     k = SC.combine(reach["entry_reach"], proc, max_turn)
     return {"entry": entry, "label": label or entry, "plan_turn": plan and plan.turn, "plan_reach_prob": plan and plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
-            "proc_error": proc.get("error")}, proc
+            "proc_error": proc.get("error"),
+            # 何を測った数字か（入口の定義・経路・デッキ・基準を結果に残す。入口 saga / saga_cert / *_cert や経路の有無で 0/16〜5/16 とばらつくため）
+            "basis": {"entry": entry, "entry_digest": hashlib.md5(json.dumps(goal_min, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8],
+                      "route": rname, "route_kind": "staged" if no_parts else "plan", "deck_digest": rname.rsplit("_", 1)[-1],
+                      "max_turn": max_turn, "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else [], "opp_level": SC.OPP_LEVEL}}, proc
 
 
 def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cands: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
