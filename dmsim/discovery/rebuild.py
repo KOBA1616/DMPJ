@@ -20,6 +20,7 @@ import random
 
 TARGET = KR.TARGET
 BY_TURN = 4
+DEFAULT_FINISH = 0.5   # Mからの勝ち切り率の既定(手順実行器の実測が無い時の保守的な値。サガ最大約50%、ジャシン帝25〜50%)
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data" / "decks" / "auto"
 
@@ -120,7 +121,7 @@ def _groups(deck: list[str], keep) -> list[str]:
     return [i for i in dict.fromkeys(deck) if i not in keep]
 
 
-def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, ceil_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None, per_role: int = 12) -> dict:
+def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: int = 6, plan_fn=None, ceil_fn=None, cands: dict | None = None, log=None, seconds: float = 240, clock=None, per_role: int = 12, stop_at: float | None = None) -> dict:
     """上限を上げる貪欲な入れ替え。戻り: {deck, before, after, swaps, keep}。"""
     ceiling_ = ceil_fn or (lambda d: ceiling(rules, goal, d, by_turn, plan_fn))
     base = ceiling_(deck)
@@ -149,7 +150,7 @@ def rebuild(rules, goal, deck: list[str], *, by_turn: int = BY_TURN, max_steps: 
     cur, cur_deck, swaps = base, list(deck), []
     for _ in range(max_steps):
         best = None
-        if clock() - t0 > seconds:
+        if clock() - t0 > seconds or (stop_at is not None and cur["reach_prob"] >= stop_at):
             break
         for g in _groups(cur_deck, keep):
             for new in pool:
@@ -182,7 +183,8 @@ def save_deck(entry: str, src_name: str, r: dict, out_dir: Path = OUT_DIR) -> Pa
 
 
 def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, target: float = TARGET, by_turn: int = BY_TURN, save: bool = True,
-                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0, measure_games: int = 0, measure=None) -> dict:
+                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0, measure_games: int = 0, measure=None, finish: dict | None = None) -> dict:
+    finish = finish or {}
     """全(入口, デッキ)の組の到達上限を判定し、届かない組は組み直す。部品の無い入口（サガ等）は skipped。"""
     rows = []
     for e in entries:
@@ -191,6 +193,7 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
         except Exception as ex:
             rows.append({"entry": e, "error": f"{type(ex).__name__}: {ex}"})
             continue
+        eff = target / max(finish.get(e, DEFAULT_FINISH), 0.05)   # キル率 ≒ 到達上限 × 勝ち切り率 ≥ target ⇔ 到達上限 ≥ target / 勝ち切り率
         hand_only = not goal.parts
         if hand_only and not KR.parts_of(e):
             rows.append({"entry": e, "skipped": "no_parts"})
@@ -202,12 +205,12 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
                 continue   # 入口の部品を1枚も持たない組は対象外
             try:
                 c = hand_sim_ceiling(rules, e, d, by_turn) if hand_only else ceiling(rules, goal, d, by_turn, plan_fn)
-                row = {"entry": e, "deck": dn, "plan_turn": c["plan_turn"], "reach_ceiling": round(c["reach_prob"], 4), "needs_rebuild": needs_rebuild(c, target)}
+                row = {"entry": e, "deck": dn, "plan_turn": c["plan_turn"], "reach_ceiling": round(c["reach_prob"], 4), "needs_rebuild": needs_rebuild(c, eff), "reach_needed": round(eff, 3)}
                 if row["needs_rebuild"]:
                     fn = (lambda dk: hand_sim_ceiling(rules, e, dk, by_turn, trials=4000)) if hand_only else None
-                    r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands, ceil_fn=fn)
+                    r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands, ceil_fn=fn, stop_at=eff)
                     row.update(after=round(r["after"]["reach_prob"], 4), swaps=r["swaps"], plan_turn_after=r["after"]["plan_turn"],
-                               rebuilt_meets=r["after"]["reach_prob"] >= target)
+                               rebuilt_meets=r["after"]["reach_prob"] >= eff)
                     if measure_games and r["swaps"]:   # 組み直し後のデッキを小さく実測（8局など）。元との比較用に両方測る
                         m = measure or KR.measure_kill
                         for key, dk in (("kill_before", d), ("kill_after", r["deck"])):
