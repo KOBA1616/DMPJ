@@ -37,6 +37,13 @@ def ceiling(rules, goal, deck: list[str], by_turn: int = BY_TURN, plan_fn=None) 
     return {"plan_turn": pl.turn, "reach_prob": float(pl.reach_prob or 0.0) if ok else 0.0, "keep": sorted(keep), "unresolved": list(pl.unresolved)}
 
 
+def hand_ceiling(entry: str, deck: list[str], by_turn: int = BY_TURN) -> dict:
+    """場・墓地に部品が無い入口(サガ等、手札・マナ中心)の上限: 入口の部品の札が by_turn までの引きで手札にそろう確率(山札を見ない解析、サーチ・ドローは数えない=下限寄り)。"""
+    need = KR.parts_of(entry)
+    hp = B.hand_prob(deck, sorted(need), by_turn, deck_size=len(deck) or 40)
+    return {"plan_turn": None, "reach_prob": float(hp), "keep": sorted(need), "unresolved": [], "hand_only": True}
+
+
 def needs_rebuild(c: dict, target: float = TARGET) -> bool:
     """上限が目標を下回る = 引きの確率だけで目標に届かない。"""
     return c["reach_prob"] < target
@@ -103,18 +110,21 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
         except Exception as ex:
             rows.append({"entry": e, "error": f"{type(ex).__name__}: {ex}"})
             continue
-        if not goal.parts:
+        hand_only = not goal.parts
+        if hand_only and not KR.parts_of(e):
             rows.append({"entry": e, "skipped": "no_parts"})
             continue
         for dn, d in decks.items():
             if dn.startswith("rebuilt_") or "fill" in dn:
                 continue   # 組み直し済み・無能力の穴埋め入りは対象外
-            if not any(p.card in d for p in goal.parts):
+            if not any(c in d for c in ([p.card for p in goal.parts] or list(KR.parts_of(e)))):
                 continue   # 入口の部品を1枚も持たない組は対象外
             try:
-                c = ceiling(rules, goal, d, by_turn, plan_fn)
+                c = hand_ceiling(e, d, by_turn) if hand_only else ceiling(rules, goal, d, by_turn, plan_fn)
                 row = {"entry": e, "deck": dn, "plan_turn": c["plan_turn"], "reach_ceiling": round(c["reach_prob"], 4), "needs_rebuild": needs_rebuild(c, target)}
-                if row["needs_rebuild"]:
+                if row["needs_rebuild"] and hand_only:
+                    row["note"] = "手札・マナ中心の入口は組み直し未対応(サーチ・ドローを数える計画が要る)。判定のみ"
+                elif row["needs_rebuild"]:
                     r = rebuild(rules, goal, d, by_turn=by_turn, plan_fn=plan_fn, cands=cands)
                     row.update(after=round(r["after"]["reach_prob"], 4), swaps=r["swaps"], plan_turn_after=r["after"]["plan_turn"],
                                rebuilt_meets=r["after"]["reach_prob"] >= target)
