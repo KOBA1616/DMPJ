@@ -1122,7 +1122,6 @@
 {"id": "dmrp08-048", "gaps": ["dynamic_power_reference"], "note": "それがクリーチャーなら、このターン、そのパワーをこのクリーチャーに追加する。移動したカードのパワーを動的に参照できない", "source": "round66"}
 {"id": "dm24-008", "gaps": ["reveal_drawn_card"], "note": "相手はカードを引いた時、そのカードを見せる。引いたカードの公開に語彙なし", "source": "round67"}
 {"id": "dm24-031", "gaps": ["saver_phoenix"], "note": "セイバー:フェニックス。破壊置換の種族条件付きセイバーは keywords に存在しない", "source": "round67"}
-{"id": "dm25ex1-mc007", "gaps": ["break_replacement_by_breaker"], "note": "このクリーチャーがシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに墓地に置く。break 時の移動にブレイクしたクリーチャーの情報が載らない", "source": "round67"}
 {"id": "dmex08-285", "gaps": ["conditional_deny_while_attacking_creature"], "note": "クリーチャーを攻撃中ブロックされない。攻撃対象による条件付き deny の語彙なし", "source": "round67"}
 {"id": "dmex15-a034", "gaps": ["break_caused_replace_destination"], "note": "シールドブレイク時に手札の代わりに墓地。ブレイク起因の移動を特定する語彙なし", "source": "round67"}
 {"id": "dmr14-s04", "gaps": ["dynamic_power_comparison_filter"], "note": "このクリーチャーよりパワーが小さい。動的パワー比較の語彙なし", "source": "round67"}

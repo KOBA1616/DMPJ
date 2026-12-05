@@ -497044,3 +497044,84 @@ cards:
     review: pending
     aliases:
     - dm24-035
+- id: dm25ex1-mc007
+  name: 暗黒凰ゼロ・フェニックス
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  - fire
+  cost: 7
+  power: 11000
+  races:
+  - フェニックス
+  mana: 1
+  evolve_from:
+  - civs:
+    - darkness
+    types:
+    - creature
+  - civs:
+    - fire
+    types:
+    - creature
+  text: '進化V：闇のクリーチャー１体と火のクリーチャー１体の上に重ねつつ置く。
+
+    W・ブレイカー
+
+    このクリーチャーがシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに墓地に置く。
+
+    このクリーチャーが離れた時、相手は自身の手札を２枚選んで捨てる。その後、自分は相手のマナゾーンからカードを２枚まで選んでもよい。相手はそれを墓地に置く。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: event.shield
+      to: graveyard
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: 2
+        chooser: opp
+      as: d
+    - op: move
+      select:
+        ref: d
+      to: graveyard
+      reason: discard
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: mana
+          owner: opp
+          count: 2
+          up_to: true
+        as: m
+      - op: move
+        select:
+          ref: m
+        to: graveyard
+        reason: put
+  source:
+    official: dm25ex1-mc007
+    review: pending
+    aliases:
+    - dm27-s03
+    - dmc48-004
+    - dmex08-155

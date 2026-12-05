@@ -14725,3 +14725,26 @@ T1694 神滅海王グラン・ベルゼ型。実挙動: (1) 闇を選ぶと相�
 ### 精査メモ（ラウンド747準備）: dmex08-212 王盟合体 サンダイオー — break_replacement は見送り
 
 dmex08-212（火 / コスト10、パワー9000、ジョーカーズ）の break_replacement 句自体は第701弾・第703弾の確立形（kind: replace＋when {event: break}＋Jokers 合計10枚以上の if 条件）で書けるが、登録を見送った。理由: 同カードの「このクリーチャーの攻撃先は変更できない」句に語彙が無く、partial の unsupported にも載っていない（黙って落ちている）。第203弾で dmrp06-s08 が同じ句で attack_target_unchangeable に差し戻された先例がある。JOE 3 の opt_reduce（amount 3＋then deck_bottom_draw）は partial に built 済み。attack_target_unchangeable が解消されれば、break_replacement と合わせて再開できる。
+
+## 第713弾: break_replacement_by_breaker（このクリーチャーがシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに墓地に置く、pure 1件）
+
+対象: dm25ex1-mc007 暗黒凰ゼロ・フェニックス（闇／火 / コスト7、パワー11000、フェニックス、進化V）。rejects 行は thin 行（id・gaps・note・source のみ、reason なし・text なし）のため、text は by_product（25ex1.jsonl）の公式行をそのまま使った。「マナゾーンに置く時タップして置く」は多色カードの既定（405.1）で満たされるため能力なし（第731弾と同一）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 進化Vは evolve_from のフィルタのリスト（闇1体＋火1体。dm24-038 の確立形）。
+- ブレイク置換は kind: replace＋when {event: break, subject: self}＋instead [move {select: {ref: event.shield}, to: graveyard, reason: put}]。ブレイクの諮問レコードは subject にブレイカー（生きていれば）を載せる（events.py _break_consult。round67 の「break 時の移動にブレイクしたクリーチャーの情報が載らない」という留保は、諮問レコード側では解消済み）。event.shield の参照は第146弾の確立形。置換後はそのシールドが chosen から外れるため S・トリガー宣言も手札への最終移動も起きない。
+- 「このクリーチャーが離れた時」は kind: trigger＋when {event: move, from: bz, subject: self}＋相手の手札2枚捨て（choose {select: {zone: hand, owner: opp, count: 2}, chooser: opp}＋move reason: discard）＋may＋相手マナ2枚までの墓地送り（choose {select: {zone: mana, owner: opp, count: 2, up_to: true}}＋move reason: put）。
+
+T1695 暗黒凰ゼロ・フェニックス型。実挙動: (1) T1695 がブレイクしたシールド2枚は墓地へ行き、T005 がブレイクしたシールド2枚は手札へ行く（置換は T1695 のブレイクにだけ働く）。(2) 相手ターン1に T056 で破壊すると、相手が手札2枚を捨て、may で相手マナの T001 2枚が墓地へ送られる（唱えた T056 も墓地。相手マナにはタップ済みの T056 3枚が残る）。
+
+テスト: tests/test_vocab_pilot713.py 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2：自ブレイクは墓地／離れた時の捨て＋マナ送り）。
+
+教訓（第713弾で追加）:
+- 候補が1件だけの必須置換は choose_replacement 決定が出ず自動適用される（第635弾と同一）。発火の有無は墓地・手札の状態で判定すること。
+- thin 行（reason なし・text なし）の rejects は reopen が0件を返す（reason: vocab の行にしか効かない）。submit が登録時に自動で外すため、reopen 0件は正常。text は by_product の公式行をそのまま提出すること。
+- submit は rule_convert.split の part から置換能力を1件生成して merge するため、提出した置換と重複して登録されることがある（本弾では count: 1 付きの同型 replace が先頭に追加された）。提出後に登録形を照合し、重複した能力を converted.yaml から直接除去すること（第698弾・第711弾と同型）。
+- submit は同名カードを自動で source.aliases に追加する。本弾では dm27-s03 / dmc48-004 / dmex08-155 の3件（いずれも闇／火・コスト7・パワー11000・フェニックス）。文言は異体だが機構は同一（「バトルゾーンを離れた時」＝「離れた時」、「持ち主の墓地」＝相手の墓地、「マナゾーンに置く時タップして置く」は多色の既定）のため、そのまま畳み込んだ。
+
+### 再変換ラウンド747（第713弾）: dm25ex1-mc007 暗黒凰ゼロ・フェニックス 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dm25ex1-mc007 暗黒凰ゼロ・フェニックス（converted・real*・proto のいずれにも未登録、canon_id なし）。alias 畳み込み3件: dm27-s03 / dmc48-004 / dmex08-155（submit が自動追加。同名・同文明・同コスト・同パワー・同種族を by_product で確認済み、文言は異体だが機構は同一のため source.aliases に格納）。提出形は tests/test_vocab_pilot713_cards.py の FORM_001（T1695 と同一の進化V＋ブレイク置換1件＋離れた時の誘発1件。text は公式行と完全一致）。回答は ~/workspace/DMPJ-work/answers/round747.yaml に保存。reopen〔break_replacement_by_breaker〕は thin 行のため0件（正常。submit が登録時に自動で外した）。submit は直列1回で合格（警告なし）。登録直後の照合で置換の重複1件を検出し、count: 1 付きの split 生成分を除去して登録形 == 提出形にした（text は公式行と完全一致。能力2件、重複なし。double_breaker のキーワード展開 static 1件は読み込み時の付与で、登録形の abilities は2件のまま）。stale クリーンアップ0件・差し戻し0件。照合: converted **10,772 → 10,773**（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,523 → 1,522**（除去された行は対象1件のみ）。**break_replacement_by_breaker は完全解消**。センサス（rejects 1,522件）: pure 1,376件 / multi 128件 / 空 gaps 18件。テスト: 第713弾本体 5 passed（parse 1＋スキーマ1＋invalid 2＋実挙動2）、cards 側 3 passed（parse 1＋実挙動2）、test_data_audit 8 passed（別 invocation）。次の番号: パイロット714 / ラウンド748 / プロト T1696。次の PR 閾値（converted 10,813件）まで残り40件。なお PR #731（ラウンド689–737、新規50件）は OPEN のまま。
