@@ -13607,3 +13607,48 @@ submit は直列1回で合格・警告なし。登録形 == 提出形を source 
   プレイヤーが違うため）。
 - 攻撃決定の key は攻撃側の defn（attack:T1544:T1579）。クリーチャー
   への直接攻撃にはブロック決定は出ない。
+
+### 語彙パイロット第655弾: battles_do_not_happen
+
+対象: dm24bd5-009《海遊妖精アルメリア / 「海中でなんだか歌が聞こえるね!!」》
+（水・コスト2・パワー2000・マジック・スノーフェアリー／呪文面は水・
+コスト4・S・トリガー）。rejects 行は pure 1件。by_product（24bd5.jsonl）
+で公式値を確認（同名別刷りなし）。converted・rejects・real*・proto の
+いずれにも未登録で、canon_id(dm24bd5-009) = dm24bd5-009。
+- 新規語彙なし。クリーチャー面は kind: replace＋when {event: battle_start,
+  opponent: {owner: you, filter: {tapped: false}}}＋instead:
+  [{op: cancel_attack}]。第682弾の battle_start 置換＋cancel_attack の
+  確立形で、battle_does_not_occur_when_blocking（dm06-072）の却下根拠
+  だった「バトルそのものを取り消す語彙が無い」は第682弾のエンジン変更で
+  解消済み。置換の発生源はアルメリア自身（第三者観測）。_replacement
+  は bz_tops を走査し、battle_start は active→非active の順に諮問
+  されるため、守備側（非active）のアルメリアが拾われる。単一候補・
+  必須のため諮問は出ない（第635弾の教訓と同型）。
+- 呪文面は確立形のみ: modify {select: {zone: bz, owner: any, filter:
+  {types: [creature]}, count: 2, up_to: true}, mod: {deny:
+  [attack_player, attack_creature, block]}, duration:
+  until_next_own_turn_start}（dm22ex1-106 の deny 3種＋
+  until_next_own_turn_start と同型）。「このゲームに参加している
+  プレイヤーの数まで」は2人対戦のエンジンでは2（count: 2）。
+- T1580 アルメリア型 / T1581 呪文面型 / T1582 マッハファイター試験獣
+  （攻撃対象は既定ではタップしたクリーチャーだけのため、アンタップ
+  した守備側への攻撃にはマッハファイターが要る）。試験用カードは
+  T001（パワー2000）、対照は T004（パワー3000・ブロッカー）。
+テスト: tests/test_vocab_pilot655.py 9 passed（本体5: parse 2＋スキーマ1＋
+invalid 1＋実挙動5〔アンタップ守備側はバトルなし／タップ守備側はバトル
+あり／アルメリア自身もバトルなし／直接攻撃は置換なし〕＋呪文面1）。
+次の番号: パイロット656 / ラウンド690 / プロト T1583。
+
+#### テスト上の教訓（第655弾で新たに得たもの）
+
+- 攻撃対象は既定ではタップしたクリーチャーだけ（505.2）。アンタップ
+  した守備側への攻撃を観測するには、マッハファイター（出たターンに
+  アンタップしたクリーチャーを攻撃できる allow）の攻撃者が要る。
+  mach_fighter は keywords.yaml に無いため、キーワードではなく
+  CIP 誘発＋allow {action: attack_creature, other: {tapped: false}}
+  の明示形（dm22rp1-071 の登録形）で書く。
+- when の opponent フィルタに未知キーを入れても parse は DefError を
+  出さない（第630弾の教訓と同型）。invalid form は opponent の
+  文字列形（"nonsense"）で検出する。
+- ブロック決定は no_block を明示的に選ぶこと。汎用ドライバの
+  pass フォールバックでは先頭のブロッカーを選んでしまう。

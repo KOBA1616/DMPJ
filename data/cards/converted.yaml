@@ -493871,3 +493871,56 @@ cards:
   source:
     official: dm39-036
     review: pending
+- id: dm24bd5-009
+  name: 海遊妖精アルメリア / 「海中でなんだか歌が聞こえるね!!」
+  mana: 1
+  text: '海遊妖精アルメリア: 自分のアンタップしているクリーチャーのバトルは行われない。 ／ 「海中でなんだか歌が聞こえるね!!」: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    このゲームに参加しているプレイヤーの数まで、クリーチャーを選ぶ。次の自分のターンのはじめまで、それらは攻撃もブロックもできない。'
+  faces:
+  - name: 海遊妖精アルメリア
+    types:
+    - creature
+    civs:
+    - water
+    cost: 2
+    power: 2000
+    races:
+    - マジック・スノーフェアリー
+    abilities:
+    - kind: replace
+      when:
+        event: battle_start
+        opponent:
+          owner: you
+          filter:
+            tapped: false
+      instead:
+      - op: cancel_attack
+  - name: 「海中でなんだか歌が聞こえるね!!」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    keywords:
+    - s_trigger
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  source:
+    official: dm24bd5-009
+    review: pending

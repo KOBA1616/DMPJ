@@ -54246,3 +54246,76 @@ cards:
   source:
     official: pilot654
     review: synthetic
+- id: T1580
+  name: 海遊妖精アルメリア
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [マジック・スノーフェアリー]
+  mana: 1
+  text: "自分のアンタップしているクリーチャーのバトルは行われない。"
+  abilities:
+  - kind: replace
+    when:
+      event: battle_start
+      opponent:
+        owner: you
+        filter:
+          tapped: false
+    instead:
+    - op: cancel_attack
+  source:
+    official: pilot655
+    review: synthetic
+- id: T1581
+  name: 「海中でなんだか歌が聞こえるね!!」
+  types: [spell]
+  civs: [water]
+  cost: 4
+  mana: 1
+  text: "S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）\nこのゲームに参加しているプレイヤーの数まで、クリーチャーを選ぶ。次の自分のターンのはじめまで、それらは攻撃もブロックもできない。"
+  keywords: [s_trigger]
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+      count: 2
+      up_to: true
+    mod:
+      deny: [attack_player, attack_creature, block]
+    duration: until_next_own_turn_start
+  source:
+    official: pilot655
+    review: synthetic
+- id: T1582
+  name: マッハファイター試験獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  mana: 1
+  text: "マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  source:
+    official: pilot655
+    review: synthetic
