@@ -493632,3 +493632,38 @@ cards:
   source:
     official: dmr19-032
     review: pending
+- id: dmr01-049
+  name: アクア・カスケード
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 6000
+  races:
+  - リキッド・ピープル
+  - ハンター
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    このクリーチャーは攻撃することができない。
+
+    このクリーチャーのバトル中、バトルしている相手クリーチャーは破壊されない。'
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_start
+      opponent: self
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        battle_indestructible: true
+      duration: during_attack
+  source:
+    official: dmr01-049
+    review: pending

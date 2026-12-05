@@ -54075,3 +54075,22 @@ cards:
       reason: return
     - op: cancel_attack
   source: {official: pilot648, review: synthetic}
+- id: T1574
+  name: アクア・カスケード
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 6000
+  races: [リキッド・ピープル, ハンター]
+  mana: 1
+  text: "ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)\nこのクリーチャーは攻撃することができない。\nこのクリーチャーのバトル中、バトルしている相手クリーチャーは破壊されない。"
+  keywords: [blocker, cannot_attack]
+  abilities:
+  - kind: trigger
+    when: {event: battle_start, opponent: self}
+    effect:
+    - op: modify
+      select: {ref: event.subject}
+      mod: {battle_indestructible: true}
+      duration: during_attack
+  source: {official: pilot649, review: synthetic}

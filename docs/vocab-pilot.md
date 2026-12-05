@@ -13330,3 +13330,57 @@ real*・proto のいずれにも未登録。
 - 自分のクリーチャーへの tapped 設定は setup 直後だと自分のターン1開始のアンタップで消える。相手ターン開始後に付け直すこと（tap_late としてドライバに組み込んだ。第650弾の教訓と同型。相手のアンタップは相手のクリーチャーだけが対象）。
 - 停止条件に「手札に T001 があること」を使う時は、ターン開始ドローで引いたフィラーの T001 と区別が付かない。場の特定の cid が手札にあることで取ること（cards テストで実測して修正）。
 - 攻撃決定の key は攻撃側の defn を使う（実カードでは `attack:dmr19-032:T001`）。プロトの T 番号と実カードの id を混同しないこと。
+
+### 語彙パイロット第649弾: battle_opponent_reference
+
+対象: dmr01-049《アクア・カスケード》（水・コスト2・パワー6000・
+リキッド・ピープル／ハンター）。rejects 行には gaps と公式全文のみ
+（partial 無し）。by_product で公式値を確認（同名別刷りなし）。
+converted・rejects・real*・proto のいずれにも未登録で、canon_id
+(dmr01-049) = dmr01-049。
+- 新規語彙なし。同じ家族のもう1件 dm24rp4-065 は第388弾（再変換
+  ラウンド423）で battle_start 両面誘発＋modify 形で解消済み
+  （第75弾の形）。こちらは battle_indestructible の付与版で、
+  dmex11-017（火のクリーチャーとバトル中、破壊されない＝static
+  battle_indestructible {opponent_filter}）の mod 側の先例と、
+  第614弾（modify {battle_indestructible: true}＋duration:
+  during_attack）の付与形を組み合わせる。
+- 攻撃側の trigger（subject: self）は付けない。このクリーチャー
+  は keywords: [cannot_attack]（「攻撃することができない」。
+  keywords.yaml の cannot_attack、そのまま）で攻撃できないため、
+  バトルは常に守備側でしか起きず、opponent: self の1誘発だけで
+  全バトルを覆う。攻撃側を付けても到達不能な死に能力になる。
+- T1574 アクア・カスケード型。試験用カードは T001（パワー2000＝
+  負ける側）、対照は T004（パワー3000）。マナは水の T1482×2。
+- テストの教訓: ブロック決定の選択肢 key は bz:{defn}:{tapped}
+  形（guard: はガードマン専用で、通常のブロック選択肢には出ない。
+  _card_option の既定形。第609弾の _watch_block と同型で部分一致
+  で選ぶ）。攻撃できるクリーチャーがいないと攻撃決定自体が提示
+  されない（第635弾の教訓と同型。cannot_attack の観測は決定の
+  不在で取る）。停止条件に turn >= 2 を使うと相手ターン開始時点
+  で既に真になり攻撃前に止まるため、バトル解決後の観測には
+  turn >= 3 を使うこと。
+テスト: tests/test_vocab_pilot649.py 7 passed。
+次の番号: パイロット650 / ラウンド684 / プロト T1575。
+
+### 再変換ラウンド683（第649弾）: battle_opponent_reference 1件 — 結果（新規登録1件）
+
+新規登録1件: dmr01-049 アクア・カスケード（水・コスト2・パワー6000・
+リキッド・ピープル／ハンター。単独印刷・alias なし。by_product で公式値
+を確認済み。converted・rejects・real*・proto のいずれにも未登録で、
+canon_id(dmr01-049) = dmr01-049）。提出形は
+tests/test_vocab_pilot649_cards.py の FORM_CARD（T1574 と同一の形・
+同一の名前。text は dmr01-049 の公式全文）。回答は
+~/workspace/DMPJ-work/answers/round683.yaml に保存し、reopen
+〔battle_opponent_reference〕は0件（この行は reason 無しの旧形式の
+ため効かず、submit の登録時に行が自動で外れた。第643弾の申し送り
+どおり）。submit は直列1回で合格・警告なし。登録形 == 提出形を
+source 以外の全フィールドで照合済み（能力1件、重複なし）。stale
+クリーンアップ0件・差し戻し0件。照合: converted **10,707 → 10,708**
+（`^-` 行数で実測、新規 id は対象1件のみ）/ rejects **1,589 → 1,588**
+（除去された行は対象1件のみ）。**battle_opponent_reference は完全解消**
+（pure 1件のみの家族だった）。センサス（rejects 1,588件）: pure 1,442件 /
+multi 128件 / 空 gaps 18件。テスト: 第649弾本体 7 passed / cards 側は
+第649弾 cards 2 passed＋test_data_audit 8 passed（別 invocation）。
+次の番号: パイロット650 / ラウンド684 / プロト T1575。次の PR 閾値
+（converted 10,713件）まで残り5件。
