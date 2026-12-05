@@ -193,7 +193,7 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
         except Exception as ex:
             rows.append({"entry": e, "error": f"{type(ex).__name__}: {ex}"})
             continue
-        eff = target / max(finish.get(e, DEFAULT_FINISH), 0.05)   # キル率 ≒ 到達上限 × 勝ち切り率 ≥ target ⇔ 到達上限 ≥ target / 勝ち切り率
+        eff = target / max(finish.get(e) or DEFAULT_FINISH, 0.05)   # キル率 ≒ 到達上限 × 勝ち切り率 ≥ target ⇔ 到達上限 ≥ target / 勝ち切り率
         hand_only = not goal.parts
         if hand_only and not KR.parts_of(e):
             rows.append({"entry": e, "skipped": "no_parts"})

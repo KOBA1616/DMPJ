@@ -150,7 +150,16 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
                            max_turn=4, log=log, clock=clock, measure=measure)
 
 
-def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print) -> dict:
+def finish_rates(killrate: dict | None) -> dict:
+    """killrate の結果から入口ごとのMからの勝ち切り率(finish_within、組ごとの最大)を取る。手順実行はデッキに依らないので、どの組でも同じ値。"""
+    out: dict = {}
+    for r in (killrate or {}).get("rows", []):
+        if "finish_within" in r:
+            out[r["entry"]] = max(out.get(r["entry"], 0.0), float(r["finish_within"]))
+    return out
+
+
+def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None) -> dict:
     from . import rebuild as RB
     entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not n.endswith("_v1")})
     decks = {}
@@ -159,7 +168,7 @@ def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print) -> dict:
             decks[Path(ref).stem] = load_deck(ref)
         except Exception:
             continue
-    return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0))
+    return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0), finish=finish_rates(killrate))
 
 
 def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=None, log=print, clock=time.time) -> dict:
@@ -196,7 +205,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         out_dir.mkdir(parents=True, exist_ok=True)
         append_jsonl(out_dir / "killrate_runs.jsonl", [{"head": summary["head"], **summary["killrate"]}])
     if cfg.get("rebuild"):   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
-        summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log)
+        summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
