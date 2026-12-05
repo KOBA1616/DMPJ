@@ -71,6 +71,7 @@ class Plan:
     chosen: dict = field(default_factory=dict)
     hand_prob: float | None = None   # 手札に要る札が最速ターンまでの引きで全部そろう確率の見積もり（先攻、独立と見なす）
     reach_prob: float | None = None  # 最速ターンまでに M へ届く確率の上限の見積もり = hand_prob × gy_prob（理想の手の選択でも引きで決まる上限）
+    signature: str = ""
     gy_prob: float | None = None   # 墓地に要る札がミルの引きで墓地に落ちる確率の見積もり（要る札が無ければ 1.0）
 
     def to_route(self, entry: str, name: str | None = None, weight: float = 100.0) -> dict:
@@ -262,11 +263,22 @@ def _gy_prob(rules, combo, aux, pool, deck_size: int = 28, raw=None) -> float:
 
 def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int = 5, depth: int = 3, by_turn: int | None = None) -> Plan:
     """目標 goal を pool（デッキの札）で最速に組む計画。"""
+    out = plan_all(rules, goal, pool, horizon=horizon, root_cost=root_cost, depth=depth, by_turn=by_turn, top=1)
+    return out[0] if out else Plan(goal, None, unresolved=[p.card for p in goal.parts if p.zone == "bz"], notes=["horizon 内に揃う方法が見つからない"])
+
+
+def route_signature(pl: "Plan") -> str:
+    """経路の識別子（部品ごとの入手方法の根と種類）。対局ログの書き戻しのキー。札名の決め打ちはせず、計画の選択から機械的に作る。"""
+    return "|".join(f"{c}={v['kind']}:{v['root']}" for c, v in sorted(pl.chosen.items()))
+
+
+def plan_all(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int = 5, depth: int = 3, by_turn: int | None = None, top: int = 5) -> list:
+    """部品ごとの入手方法の組み合わせのうち、揃う別々の経路を上位 top 本まで（速さ→マナ順。plan() の先頭と同じ）。各 Plan.signature で区別する。"""
     edges = ER.chain_edges(rules, pool)
     bz = [p for p in goal.parts if p.zone == "bz"]
     gy = [p for p in goal.parts if p.zone == "graveyard"]
     per = [_options(rules, edges, p, root_cost, depth) for p in bz]
-    best = None
+    results: list = []
     from . import basebuild as _B2
     raw_cards = _B2._raw_cards(rules)
     for combo in itertools.product(*per) if per else [()]:
@@ -292,11 +304,24 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
             if t > by_turn:
                 continue
             key = (-round(_gy_prob(rules, combo, aux, pool, raw=raw_cards), 6), t, spent)
-        if best is None or key < best[0]:
-            best = (key, combo, steps, aux)
+        results.append((key, combo, steps, aux))
+    results.sort(key=lambda r: r[0])
+    plans, seen_sig = [], set()
+    for best in results:
+        sig = "|".join(f"{p.card}={o['kind']}:{o['root']}:{o.get('needs','')}" for p, o in zip(bz, best[1]))
+        if sig in seen_sig:
+            continue
+        seen_sig.add(sig)
+        plans.append(_finish(rules, goal, bz, gy, pool, edges, best, by_turn, root_cost))
+        if len(plans) >= top:
+            break
+    return plans
+
+
+def _finish(rules, goal, bz, gy, pool, edges, best, by_turn, root_cost) -> Plan:
+    from . import basebuild as _B3
+    raw_cards = _B3._raw_cards(rules)
     notes, unresolved = [], []
-    if best is None:
-        return Plan(goal, None, unresolved=[p.card for p in bz], notes=["horizon 内に揃う方法が見つからない"])
     combo, steps, aux_all = best[1], best[2], best[3]
     t, spent = best[0][-2:] if by_turn is not None else best[0]
     out_steps = []
@@ -320,6 +345,7 @@ def plan(rules, goal: Goal, pool: list[str], *, horizon: int = 8, root_cost: int
     notes.append(f"最速 {t} ターン目までに M へ届く確率の上限の見積もり {hp * gp:.3f}（手札に要る札が引ける {hp:.3f} × 墓地 {gp:.2f}、理想の手の選択でも引きで決まる分）")
     pl = Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen, gy_prob=gp)
     pl.hand_prob, pl.reach_prob = hp, round(hp * gp, 4)
+    pl.signature = route_signature(pl)
     return pl
 
 
