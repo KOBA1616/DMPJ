@@ -680,6 +680,8 @@ class TurnMixin:
         action = self._play_action(d, cid)
         if not self.permits(cid, action) or (d.is_creature() and not self.permits(cid, "enter_bz")):
             return False
+        if action == "cast" and d.cast_if is not None and not self.eval_cond(d.cast_if, {"you": p, "self": self.s.ref(cid), "vars": {}}):
+            return False   # 第689弾: cast_if（条件を満たす間だけ唱えられる。free_if と同形の門番）
         if "evolution" in d.types and not d.s_max:   # S-MAX進化は進化元を必要としない（通常召喚として扱う）
             if d.deck_evolution:   # デッキ進化（第173弾）: 山札が空でなければ、めくりの結果にかかわらず召喚を試みられる
                 if d.deck_evolution.get("stack_all"):   # デッキ進化GV（第293弾）: 上から count 枚すべてを重ねるので、山札が count 枚未満では出せない
@@ -816,7 +818,20 @@ class TurnMixin:
         out = d.cost if cost is None else cost
         applied = False
         eb = d.evo_base_reduce
-        if eb and any(self.filter_match(c, eb.get("filter") or {},
+        if eb and eb.get("per") == "base_cards":   # 第672弾: 進化元に含まれるカード1枚につき amount 軽減（進化元自身＋下のカードを数える）
+            counts = []
+            for c in srcs:
+                if eb.get("filter") and not self.filter_match(c, eb["filter"],
+                        env={"you": p, "self": self.s.ref(cid), "vars": {}}):
+                    continue
+                counts.append(1 + len(self.s.cards[c].under))
+            if counts:
+                if chosen is None:   # 見積り: 進化元の必要数ぶん、多い順に数える（evo_reduce と同型）
+                    n = (min(len(srcs), d.evolve_max) if d.evolve_max else len(srcs)) if d.evolve_any else max(1, d.evolve_count)
+                    counts = sorted(counts, reverse=True)[:n]
+                out = max(eb.get("min", 0), out - eb["amount"] * sum(counts))
+                applied = True
+        elif eb and any(self.filter_match(c, eb.get("filter") or {},
                                         env={"you": p, "self": self.s.ref(cid), "vars": {}}) for c in srcs):
             out = max(eb.get("min", 0), out - eb["amount"])
             applied = True

@@ -542,6 +542,21 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 return True
         return False
 
+    def _shield_break_chooser(self, victim: int, by: int) -> int:
+        """ブレイクされるシールドの選択者（第663弾: キュロロ型）。
+        被害者のバトルゾーンに break_chooser: victim の常在型があれば被害者が選ぶ。
+        それ以外は攻撃者（by）が選ぶ。"""
+        for src in self.bz_tops(victim):
+            for _, ab in self.abilities(src, "static"):
+                if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim":
+                    continue
+                if "if" in ab:
+                    env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
+                    if not self._static_cond(ab["if"], env):
+                        continue
+                return victim
+        return by
+
     def _ignored_ids(self, cid: int) -> set[str]:
         """id で指定して無視されている能力（「真上の▪️能力を無視する」など）。
         発生源は自身の常在型（条件つき含む）と、このクリーチャーに及ぶ継続的効果。"""
@@ -738,13 +753,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
+                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-              "battle_indestructible": False, "battle_indestructible_filters": [], "win_all_battles": False,
+              "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False,
               "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
@@ -944,7 +959,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if m.get("battle_indestructible") is True:   # 「バトル中、このクリーチャーは破壊されない」（第59弾）
                 ch["battle_indestructible"] = True
             elif isinstance(m.get("battle_indestructible"), dict):   # 「〜とのバトル中、破壊されない」（第122弾）: 相手はバトル時に判定
-                ch["battle_indestructible_filters"].append(m["battle_indestructible"]["opponent_filter"])
+                if m["battle_indestructible"].get("when") == "blocking":   # 「ブロック中、このクリーチャーは破壊されない」（第698弾）: ブロック状態はバトル時に判定
+                    ch["battle_indestructible_blocking"] = True
+                else:
+                    ch["battle_indestructible_filters"].append(m["battle_indestructible"]["opponent_filter"])
             if m.get("win_all_battles"):   # 「このクリーチャーはすべてのバトルに勝つ」（第61弾）
                 ch["win_all_battles"] = True
             if m.get("indestructible"):   # 「破壊されない」（第127弾）
@@ -959,6 +977,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             for cv in m.get("add_civs", []):   # 文明追加（第62弾）
                 if cv not in ch["civs"]:
                     ch["civs"].append(cv)
+            if "races" in m:   # 第659弾: 種族置換（「〜はすべてドラゴンになる」）。add_races の追加より先に置き換える
+                ch["races"] = list(m["races"])
             for r in m.get("add_races", []):   # 種族追加（「種族に〜を追加する」）
                 if r not in ch["races"]:
                     ch["races"].append(r)
@@ -1214,12 +1234,12 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             rec["zone"] = zone
         s.pub.append(rec)
 
-    def _shuffle(self, p: int):
-        self.note_public("shuffle", player=p, zone="deck")
-        deck = self.s.zones["deck"][p]
-        for i in range(len(deck) - 1, 0, -1):
+    def _shuffle(self, p: int, zone: str = "deck"):
+        self.note_public("shuffle", player=p, zone=zone)
+        lst = self.s.zones[zone][p]
+        for i in range(len(lst) - 1, 0, -1):
             j = rng_below(self.s, i + 1)
-            deck[i], deck[j] = deck[j], deck[i]
+            lst[i], lst[j] = lst[j], lst[i]
 
     def _raw_move(self, cid: int, to: str, position: str = "top", controller: int | None = None):
         """イベントを通さない移動（ゲーム準備用と、イベント適用の内部処理）。"""

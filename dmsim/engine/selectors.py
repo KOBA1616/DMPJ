@@ -20,10 +20,15 @@ def _pattern_of(d, name: str) -> bool:
     mach_fighter: 「出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる」の
     誘発形（move→bz・subject: self で自分に attack_creature の other {tapped: false} を許可）。
     静的な同許可（「タップされていないクリーチャーを攻撃できる」）は誘発でないので当たらない。
-    joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。"""
+    joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。
+    bad: B・A・D（手札の常在型 opt_reduce で then: destroy。第666弾）。"""
     if name == "joe":
         return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
                    and ab["mod"]["opt_reduce"].get("then") == "deck_bottom_draw"
+                   for ab in d.abilities)
+    if name == "bad":
+        return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
+                   and ab["mod"]["opt_reduce"].get("then") == "destroy"
                    for ab in d.abilities)
     if name == "mach_fighter":
         for ab in d.abilities:
@@ -457,6 +462,8 @@ class SelectorMixin:
         if "subject_tapped" in c:   # イベントの対象が移動直前にタップしていたか（第330弾。「破壊された時、これがタップされていれば」: 対象自身の lki を読む）
             lki = (env.get("event") or {}).get("lki") or {}
             return bool(lki.get("tapped")) == bool(c["subject_tapped"])
+        if "tapped" in c:   # このカード自身がタップしているか（第687弾。常在型の条件用。face_up と同形）
+            return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].tapped == c["tapped"]
         raise ValueError(f"bad cond {c}")
 
     def filter_match(self, cid: int, f: dict, lki: dict | None = None, base: bool = False,
@@ -521,6 +528,8 @@ class SelectorMixin:
                             ("power_le", "power", int.__le__), ("power_ge", "power", int.__ge__)):
             if k in f and not cmp(ch[key], f[k]):
                 return False
+        if "cost_odd" in f and ((ch["cost"] or 0) % 2 == 1) != bool(f["cost_odd"]):   # 第692弾: コストが奇数か
+            return False
         if "spell_cost_le" in f or "spell_cost_ge" in f:   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
             d = self.cdef(cid)
             sp = next((fc for fc in d.faces if "spell" in fc.types), None)

@@ -40,6 +40,8 @@ pub struct CardDef {
     #[serde(default)]
     pub battle_ind: bool,
     #[serde(default)]
+    pub battle_ind_blocking: bool,
+    #[serde(default)]
     pub battle_ind_filters: Vec<serde_json::Value>,
     #[serde(default)]
     pub flags: Vec<String>,   // 自身の真偽の特性（must_be_blocked / unblockable_vs_creatures）

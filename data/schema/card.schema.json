@@ -162,6 +162,7 @@
       "colorless": {},
       "cost_ge": {},
       "cost_le": {},
+      "cost_odd": {},
       "crossed": {},
       "crossed_ge": {},
       "crossed_le": {},
@@ -221,6 +222,9 @@
    ]
   },
   "free_if": {
+   "$ref": "#/$defs/cond"
+  },
+  "cast_if": {
    "$ref": "#/$defs/cond"
   },
   "evolve_civs": {
@@ -340,6 +344,11 @@
     "min": {
      "type": "integer",
      "minimum": 0
+    },
+    "per": {
+     "enum": [
+      "base_cards"
+     ]
     }
    },
    "additionalProperties": false
@@ -567,6 +576,7 @@
         "colorless": {},
         "cost_ge": {},
         "cost_le": {},
+        "cost_odd": {},
         "crossed": {},
         "crossed_ge": {},
         "crossed_le": {},
@@ -626,6 +636,9 @@
      ]
     },
     "free_if": {
+     "$ref": "#/$defs/cond"
+    },
+    "cast_if": {
      "$ref": "#/$defs/cond"
     },
     "evolve_civs": {
@@ -745,6 +758,11 @@
       "min": {
        "type": "integer",
        "minimum": 0
+      },
+      "per": {
+       "enum": [
+        "base_cards"
+       ]
       }
      },
      "additionalProperties": false
@@ -2102,6 +2120,12 @@
        "limit": {
         "$ref": "#/$defs/expr"
        },
+       "same_name": {
+        "$ref": "#/$defs/expr"
+       },
+       "same_cost": {
+        "$ref": "#/$defs/expr"
+       },
        "as": {
         "type": "string"
        },
@@ -2111,7 +2135,6 @@
       },
       "required": [
        "op",
-       "filter",
        "as"
       ],
       "additionalProperties": false
@@ -2209,6 +2232,19 @@
        },
        "player_from": {
         "type": "string"
+       },
+       "zone": {
+        "enum": [
+         "abyss",
+         "bz",
+         "deck",
+         "gr",
+         "graveyard",
+         "hand",
+         "hyper",
+         "mana",
+         "shield"
+        ]
        }
       },
       "required": [
@@ -2652,6 +2688,7 @@
     "colorless": {},
     "cost_ge": {},
     "cost_le": {},
+    "cost_odd": {},
     "crossed": {},
     "crossed_ge": {},
     "crossed_le": {},
@@ -3223,6 +3260,9 @@
     "subject_tapped": {
      "type": "boolean"
     },
+    "tapped": {
+     "type": "boolean"
+    },
     "hyper": {
      "type": "boolean"
     },
@@ -3388,6 +3428,7 @@
          "generate_from_deck_top",
          "guardman",
          "s_trigger",
+         "seal_release",
          "slayer",
          "summon",
          "summon_from_deck_top",
@@ -3423,6 +3464,7 @@
            "generate_from_deck_top",
            "guardman",
            "s_trigger",
+           "seal_release",
            "slayer",
            "summon",
            "summon_from_deck_top",
@@ -3529,6 +3571,7 @@
          "generate_from_deck_top",
          "guardman",
          "s_trigger",
+         "seal_release",
          "slayer",
          "summon",
          "summon_from_deck_top",
@@ -3564,6 +3607,7 @@
            "generate_from_deck_top",
            "guardman",
            "s_trigger",
+           "seal_release",
            "slayer",
            "summon",
            "summon_from_deck_top",
@@ -3676,6 +3720,13 @@
        }
       ]
      }
+    },
+    "races": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
     },
     "add_names": {
      "type": "array",
@@ -3875,6 +3926,27 @@
       "amount"
      ],
      "additionalProperties": false
+    },
+    "battle_indestructible": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "opponent_filter": {
+         "$ref": "#/$defs/filter"
+        },
+        "when": {
+         "enum": [
+          "blocking"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
     },
     "sac_reduce": {
      "anyOf": [
@@ -4120,7 +4192,11 @@
      }
     },
     "add_civs": {},
-    "battle_indestructible": {},
+    "break_chooser": {
+     "enum": [
+      "victim"
+     ]
+    },
     "indestructible": {},
     "mana_number": {},
     "must_attack_creature": {},
@@ -4150,6 +4226,7 @@
      "allow",
      "battle_indestructible",
      "battle_power",
+     "break_chooser",
      "breaks",
      "breaks_add",
      "breaks_max",
@@ -4179,6 +4256,7 @@
      "power",
      "power_set",
      "power_when",
+     "races",
      "require",
      "s_back",
      "sac_reduce",
@@ -4496,6 +4574,7 @@
     "target": {},
     "attacker": {},
     "opponent": {},
+    "top": {},
     "ord": {
      "type": "object",
      "properties": {
@@ -4544,6 +4623,9 @@
      "type": "boolean"
     },
     "attacking": {
+     "type": "boolean"
+    },
+    "was_evolution": {
      "type": "boolean"
     },
     "vivid": {},

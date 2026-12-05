@@ -230,13 +230,16 @@ class EventMixin:
             if ev.get("turn_draw"):
                 rec["turn_draw"] = True   # ターンのはじめのドローそのもの（第219弾）
             return rec
-        if ev["ev"] == "battle_start":
+        if ev["ev"] in ("battle_start", "battle_win"):
             # バトル開始の置換（第271弾）: 置換の照合用にイベントをそのまま返す
             # （_apply_one の単純イベントと同じ扱い）。これまで _record_for は
             # move/draw しか作らず、battle_start の replace は _replacement で
             # 常に None になって一度も諮問されなかった。converted には
             # battle_start の replace は無く（trigger のみ32件）、既存カードへの
             # 影響は無い。break は _break_candidates の別経路があるため含めない。
+            # battle_win も同じ理由で第703弾で追加（先導のクリス アジャリの
+            # 「バトルに勝つ時、かわりに」置換用。battle_win の replace は
+            # converted に無く、既存カードへの影響は無い）。
             return dict(ev)
         return None
 
@@ -630,7 +633,10 @@ class EventMixin:
                     host.seals.append(top)
             if ev["to"] == "bz" and any("コマンド" in r for r in self.fdef(cid).races):
                 # コマンドが出た時、その持ち主はそのコマンドと同じ文明を持つ自身のカードから封印を1つ墓地に置く
-                self._push({"t": "seal_release", "player": c.controller, "civs": list(self.fdef(cid).civs)})
+                # （第673弾: 禁断「クリーチャーは封印を外せない」は seal_release 許可で表す。封印を外せない
+                # クリーチャーが出た時は seal_release タスク自体を積まない）
+                if self.permits(cid, "seal_release"):
+                    self._push({"t": "seal_release", "player": c.controller, "civs": list(self.fdef(cid).civs)})
             if host_ref is not None:
                 out[0]["host"] = host_ref   # このカード自身が下にあって単独で動いた（from_under 照合用）
                 out[0]["host_lki"] = host_lki
@@ -741,6 +747,11 @@ class EventMixin:
         for t_ in s.tasks:   # 攻撃中のクリーチャーが進化しても攻撃は続く（801.2a）
             if t_["t"] == "attack" and t_["attacker"] == old:
                 t_["attacker"] = new
+            # 第656弾: 防御側（攻撃先）が進化しても同じく攻撃は続く。target
+            # が旧い下のカードの参照のままだと、_battle が下のカードの
+            # パワーで判定し、敗者移動が下のカードだけを外してしまう。
+            if t_["t"] == "attack" and t_["target"] == old:
+                t_["target"] = new
 
     def _rebuild(self, top: int):
         """再構築（801.4）。下のカードのうち、一番上の単独で存在できるカード
@@ -1103,6 +1114,9 @@ class EventMixin:
         if "opponent" in when:   # バトルの相手（battle_start の対戦クリーチャー）。self なら「このクリーチャーが攻撃された側でバトルする時」
             if rec.get("opponent") is None or not self._ref_match(when["opponent"], rec["opponent"], env):
                 return False
+        if "top" in when:   # 進化で重ねられたカード（evolve_base レコードの top）。self なら「このクリーチャーが上に置かれた時」（第658弾）
+            if rec.get("top") is None or not self._ref_match(when["top"], rec["top"], env):
+                return False
         if "ord" in when:   # その出来事のこのターンでの通し番号（「そのターン最初の〜」「2枚目以降の〜」。履歴基盤が rec に刻む）
             spec = when["ord"]
             v = (rec.get("ord") or {}).get(spec["kind"])
@@ -1121,6 +1135,8 @@ class EventMixin:
         if "battle" in when and bool(rec.get("battle")) != when["battle"]:   # バトルで負けて破壊された移動か（combat の敗者 move レコードのみが持つ。「バトル中に破壊された時」用。第332弾）
             return False
         if "attacking" in when and bool(rec.get("attacking")) != when["attacking"]:   # 勝者が攻撃側か（battle_win レコードのみが持つ。「攻撃してバトルに勝った時」用。第626弾）
+            return False
+        if "was_evolution" in when and bool(rec.get("was_under")) != when["was_evolution"]:   # 移動直前に進化クリーチャーだったか（第695弾）: was_under（下にあったカード）の有無で判定
             return False
         if "turn_draw" in when and bool(rec.get("turn_draw")) != when["turn_draw"]:   # ターンのはじめのドローそのものか（draw レコードのみが持つ。第219弾）
             return False

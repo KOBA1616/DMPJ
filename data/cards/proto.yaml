@@ -54246,3 +54246,2953 @@ cards:
   source:
     official: pilot654
     review: synthetic
+- id: T1580
+  name: 海遊妖精アルメリア
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [マジック・スノーフェアリー]
+  mana: 1
+  text: "自分のアンタップしているクリーチャーのバトルは行われない。"
+  abilities:
+  - kind: replace
+    when:
+      event: battle_start
+      opponent:
+        owner: you
+        filter:
+          tapped: false
+    instead:
+    - op: cancel_attack
+  source:
+    official: pilot655
+    review: synthetic
+- id: T1581
+  name: 「海中でなんだか歌が聞こえるね!!」
+  types: [spell]
+  civs: [water]
+  cost: 4
+  mana: 1
+  text: "S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）\nこのゲームに参加しているプレイヤーの数まで、クリーチャーを選ぶ。次の自分のターンのはじめまで、それらは攻撃もブロックもできない。"
+  keywords: [s_trigger]
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+      count: 2
+      up_to: true
+    mod:
+      deny: [attack_player, attack_creature, block]
+    duration: until_next_own_turn_start
+  source:
+    official: pilot655
+    review: synthetic
+- id: T1582
+  name: マッハファイター試験獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  mana: 1
+  text: "マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  source:
+    official: pilot655
+    review: synthetic
+- id: T1583
+  name: 聖霊龍王 プロテジェレ型
+  types: [creature, evolution]
+  civs: [light]
+  cost: 4
+  power: 6000
+  races: [エンジェル・コマンド・ドラゴン, 革命軍]
+  mana: 1
+  text: "進化―自分の光のクリーチャー１体の上に置く。自分の光のクリーチャーがブロックした時または攻撃された時、手札にあるこのクリーチャーをそのクリーチャーの上に置いてもよい。W・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
+  evolve_from:
+    civs: [light]
+    types: [creature]
+  keywords: [double_breaker]
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: block
+      subject:
+        owner: you
+        filter:
+          civs: [light]
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      target:
+        owner: you
+        filter:
+          civs: [light]
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.target
+  source:
+    official: pilot656
+    review: synthetic
+- id: T1584
+  name: 光ブロッカー試験獣
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2000
+  races: [ガーディアン]
+  mana: 1
+  text: "ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）"
+  keywords: [blocker]
+  source:
+    official: pilot656
+    review: synthetic
+
+- id: T1585
+  name: パラディーン型
+  types: [creature, evolution]
+  civs: [water]
+  cost: 1
+  power: 4000
+  races: [グレートメカオー]
+  mana: 1
+  text: "進化―自分のグレートメカオー１体の上に置く。クリーチャーが、このクリーチャーとのバトルに負けて破壊される時、そのクリーチャーを墓地に置くかわりに持ち主の手札に戻してもよい。"
+  evolve_from:
+    races: [グレートメカオー]
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hand
+      reason: put
+  source:
+    official: pilot657
+    review: synthetic
+
+- id: T1586
+  name: ドラン・ギレオス型
+  types: [creature, evolution]
+  civs: [darkness]
+  cost: 7
+  power: 7000
+  races: [ドラゴン・ゾンビ, ティラノ・ドレイク]
+  mana: 1
+  text: "進化―自分のドラゴン・ゾンビまたはティラノ・ドレイク１体の上に置く。\nこのクリーチャーをバトルゾーンに出した時、ティラノ・ドレイクの上に置いた場合、相手の手札を見てその中から１枚選び、捨てさせる。\nこのクリーチャーが攻撃する時、このクリーチャーの下にあるカードをすべて見せてもよい。その中にドラゴンがあれば、相手のアンタップされているクリーチャーを１体破壊する。\nW・ブレイカー（このクリーチャーはシールドを２つブレイクする）"
+  evolve_from:
+    races: [ドラゴン・ゾンビ, ティラノ・ドレイク]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject:
+        filter:
+          races: [ティラノ・ドレイク]
+      top: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            under_of:
+              ref: self
+            filter:
+              races: [ドラゴン]
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              tapped: false
+              types: [creature]
+            count: 1
+  source:
+    official: pilot658
+    review: synthetic
+- id: T1587
+  name: ティラノ・ドレイク進化試験獣
+  types: [creature, evolution]
+  civs: [darkness]
+  cost: 2
+  power: 3000
+  races: [ティラノ・ドレイク]
+  mana: 1
+  text: "進化―自分のドラゴン１体の上に置く。（試験用フィクスチャ: 第658弾の攻撃能力の検証用中間層）"
+  evolve_from:
+    races: [ドラゴン]
+  source:
+    official: pilot658
+    review: synthetic
+- id: T1588
+  name: レジェンド・アタッカー型
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  mana: 1
+  text: "このターンが終わるまで、バトルゾーンにある自分のドラゴノイドはすべてドラゴンになり、パワーが+4000され、「W(ダブル)・ブレイカー」を得る。"
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        races: [ドラゴノイド]
+        types: [creature]
+      count: all
+    mod:
+      races: [ドラゴン]
+      power: 4000
+      grant: [double_breaker]
+    duration: end_of_turn
+  source:
+    official: pilot659
+    review: synthetic
+- id: T1589
+  name: ゾグジグス型
+  types: [spell]
+  civs: [water]
+  cost: 6
+  mana: 1
+  races:
+  - 魔導具
+  text: "自分のクリーチャーを１体選ぶ。そのクリーチャーに含まれるカード１枚につき、カードを１枚引いてもよい。その後、そのクリーチャーに含まれるカード１枚につき、相手のクリーチャーを１体選び、持ち主の手札に戻す。\nこのターン、自分の手札の枚数以下のコストを持つ呪文を、相手は唱えられない。"
+  spell:
+  - op: choose
+    as: target
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+  - op: may
+    body:
+    - op: draw
+      count:
+        count:
+          under_of:
+            ref: target
+  - op: bounce
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+      count:
+        count:
+          under_of:
+            ref: target
+  - op: modify
+    select:
+      zone: hand
+      owner: opp
+      filter:
+        types: [spell]
+        cost_le:
+          count:
+            zone: hand
+            owner: you
+      count: all
+    mod:
+      deny: [cast]
+    duration: end_of_turn
+  source:
+    official: pilot660
+    review: synthetic
+- id: T1590
+  name: シュノーク・ラー型
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  races: [ガーディアン]
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  text: "ブロッカー(相手クリーチャーが攻撃するとき、このクリーチャーをタップして、その攻撃を阻止してよい。そのあと、その相手クリーチャーとバトルする)\nこのクリーチャーは、相手プレイヤーを攻撃できない。\nこのクリーチャーがバトルゾーンにある間、相手によって自分のマナゾーンのカードが自分の墓地に置かれるとき、そのカードを自分のマナゾーンに戻してもよい。"
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: mana
+      to: graveyard
+      subject:
+        owner: you
+      by: opp
+    instead: []
+  source:
+    official: pilot661
+    review: synthetic
+- id: T1591
+  name: 自壊マナ呪文型
+  types: [spell]
+  civs: [nature]
+  cost: 1
+  mana: 1
+  text: 自分のマナゾーンのカードを1枚選び、持ち主の墓地に置く。（テスト用）
+  spell:
+  - op: move
+    select:
+      zone: mana
+      owner: you
+      count: 1
+    to: graveyard
+    reason: put
+  source:
+    official: proto
+    review: pending
+- id: T1592
+  name: 冥界の手型
+  types: [spell]
+  civs: [darkness]
+  cost: 1
+  mana: 1
+  text: 自分のシールドをすべて裏向きにし、シャッフルして並べる。
+  spell:
+  - op: flip_down
+    select:
+      zone: shield
+      owner: you
+      count: all
+  - op: shuffle
+    zone: shield
+  source:
+    official: pilot662
+    review: synthetic
+- id: T1593
+  name: キュロロ型
+  types: [creature]
+  civs: [water]
+  cost: 6
+  power: 2000
+  races: [サイバーロード]
+  mana: 1
+  text: このクリーチャーがバトルゾーンにある間、自分のシールドが相手のクリーチャーにブレイクされるとき、ブレイクされるシールドを裏向きのまま自分で選ぶ。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      break_chooser: victim
+  source:
+    official: pilot663
+    review: synthetic
+- id: T1594
+  name: バトル・コロシアム型
+  types: [spell]
+  civs: [light]
+  cost: 2
+  mana: 1
+  text: 各プレイヤーは、バトルゾーンにある自分自身のクリーチャーを１体ずつ選ぶ。その後、バトルゾーンにあるその他のクリーチャーをすべてタップする。
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+    as: keep_you
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+      count: 1
+      chooser: opp
+    as: keep_opp
+  - op: tap
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+      count: all
+      exclude:
+      - ref: keep_you
+      - ref: keep_opp
+  source:
+    official: pilot664
+    review: synthetic
+- id: T1595
+  name: 破壊と誕生の神殿型
+  types: [spell]
+  civs: [fire, nature]
+  cost: 6
+  mana: 1
+  text: パワー5000以下の相手のクリーチャーを１体破壊する。相手がそのクリーチャーを墓地に置いた時、自分の山札を見る。その中から、墓地に置かれた相手のクリーチャーとコストが同じクリーチャーを１体選び、バトルゾーンに出してもよい。その後、山札をシャッフルする。
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+        power_le: 5000
+      count: 1
+    as: d
+  - op: if
+    cond:
+      exists:
+        ref: d
+        zone: graveyard
+    then:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: deck
+          owner: you
+          filter:
+            types: [creature]
+            cost_le:
+              cost_of: d
+            cost_ge:
+              cost_of: d
+          count: 1
+      - op: shuffle
+        player: you
+  source:
+    official: pilot665
+    review: synthetic
+- id: T1596
+  name: バッドラマー型
+  types: [creature]
+  civs: [fire]
+  cost: 8
+  power: 8000
+  races: [ビートジョッキー]
+  mana: 1
+  keywords: [speed_attacker, double_breaker]
+  text: "B・A・D ２（このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりにこのクリーチャーを破壊する）\nスピードアタッカー　W・ブレイカー\nこのクリーチャーがバトルに勝った時、カードを１枚引く。その後、「B・A・D」を持つビートジョッキーを１体、自分の手札から出してもよい。このターンの終わりに、そのビートジョッキーを破壊する。"
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types: [creature]
+            races: [ビートジョッキー]
+            pattern: bad
+          count: 1
+        as: played
+      - op: delayed_trigger
+        when:
+          event: turn_end
+        effect:
+        - op: destroy
+          select:
+            ref: played
+  source:
+    official: pilot666
+    review: synthetic
+
+- id: T1597
+  name: 白騎士の精霊アルドラ型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 12
+  power: 15500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - blocker
+  - triple_breaker
+  text: ブロッカーこのターン、自分の「ブロッカー」を持つクリーチャーをバトルゾーンに出した後でしか、このクリーチャーは相手プレイヤーを攻撃できない。T・ブレイカー
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - entered:
+          owner: you
+          filter:
+            keyword: blocker
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: pilot667
+    review: synthetic
+
+- id: T1598
+  name: メトロ＝トロノーム型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - アビスロイヤル
+  mana: 1
+  keywords:
+  - slayer
+  text: スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
+    自分のコスト６以上のカードを使うコストを１少なくする。ただし、コストは０以下にはならない。
+    自分のコスト６以上のクリーチャーが出た時、このターン、そのクリーチャーは相手プレイヤーを攻撃できる。このターン中に攻撃したら、ターンの終わりにそのクリーチャーを山札の下に置く。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        cost_ge: 6
+    mod:
+      cost: -1
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_ge: 6
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: entered
+    - op: modify
+      select:
+        ref: entered
+      mod:
+        allow:
+        - action: attack_summoning_sick
+        deny:
+        - attack_creature
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: if
+        cond:
+          cmp:
+          - turn_count:
+              kind: attack_by
+              ref: entered
+          - ">="
+          - 1
+        then:
+        - op: move
+          select:
+            ref: entered
+          to: deck
+          reason: put
+          position: bottom
+  source:
+    official: pilot668
+    review: synthetic
+
+- id: T1599
+  name: ガルベリアス・ドラゴン型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: スピードアタッカー
+    W・ブレイカー
+    このクリーチャーが出た時、相手の自然のクリーチャーがあれば、自分の山札の上から１枚目をマナゾーンに置く。
+    相手の水のクリーチャーがあれば、このクリーチャーはブロックされない。
+    相手の闇のクリーチャーがあれば、このクリーチャーに「スレイヤー」を与える。
+    相手の光のクリーチャーがあれば、自分のターンの終わりに、このクリーチャーをアンタップする。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - nature
+          types:
+          - creature
+    effect:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - water
+          types:
+          - creature
+    mod:
+      deny:
+      - be_blocked
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - darkness
+          types:
+          - creature
+    mod:
+      grant:
+      - slayer
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          civs:
+          - light
+          types:
+          - creature
+    effect:
+    - op: untap
+      select:
+        ref: self
+  source:
+    official: pilot669
+    review: synthetic
+- id: T1600
+  name: 神化計画完遂型
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 10
+  power: 23000
+  races:
+  - メカ・ゴッド
+  - アンノウン
+  mana: 1
+  keywords:
+  - quad_breaker
+  text: "シンパシー：メカ（自分のメカ１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない）\nQ・ブレイカー\nこのクリーチャーが出た時、メカではないクリーチャーをすべて破壊する。\nメカではないクリーチャーはアンタップしない。"
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: メカ
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          not_race_has: メカ
+        count: all
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        not_race_has: メカ
+    mod:
+      deny:
+      - untap_at_start
+  source:
+    official: pilot670
+    review: synthetic
+- id: T1601
+  name: 試験用メカ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - メカ・ゴッド
+  mana: 1
+  text: ''
+  source:
+    official: pilot670
+    review: synthetic
+- id: T1602
+  name: 試験用闇獣
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: pilot670
+    review: synthetic
+- id: T1603
+  name: 必駆蛮触礼亞型
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: "B・A・D・S 2（この呪文を唱えるコストを２少なくしてもよい。そうしたら、自分の手札を１枚捨てる）\nビートジョッキー・クリーチャーを１体、自分の手札から出してもよい。そうしたら、相手のクリーチャーを１体選ぶ。その２体をバトルさせる。そのターンの終わりに、そのビートジョッキーを破壊する。"
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        do:
+          select:
+            zone: hand
+            owner: you
+          min: 1
+          max: 1
+          move_to: graveyard
+  spell:
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ビートジョッキー
+        count: 1
+      as: bj
+    - op: force_battle
+      a:
+        ref: bj
+      b:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: destroy
+        select:
+          ref: bj
+  source:
+    official: pilot671
+    review: synthetic
+- id: T1604
+  name: 試験用ビートジョッキー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: ''
+  source:
+    official: pilot671
+    review: synthetic
+- id: T1605
+  name: 轟䡛合体 ゴルギーオージャー型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 9
+  power: 14500
+  races:
+  - メカ・デル・ディネロ
+  - スーパーカー・ドラゴン
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+  keywords:
+  - blocker
+  - triple_breaker
+  - g_neo
+  evo_base_reduce:
+    amount: 2
+    per: base_cards
+    min: 2
+  text: "このクリーチャーの召喚コストを、進化元に含まれるカード１枚につき２少なくする。ただしコストは２以下にならない。\nG-NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。\nブロッカーマッハファイターT・ブレイカー\nこのクリーチャーが出た時、このクリーチャーに含まれるカードの枚数まで、自分の山札の上からマナゾーンに置く。その後、カードを３枚まで自分のマナゾーンから手札に戻す。\nこのクリーチャーが攻撃する時、このクリーチャーに含まれるカードが10枚以上あれば、自分はゲームに勝つ。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top:
+          sum:
+          - count:
+              under_of: self
+          - 1
+      to: mana
+      reason: put
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count: 3
+        up_to: true
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            under_of: self
+        - 1
+      - '>='
+      - 10
+    effect:
+    - op: win
+      player: you
+  source:
+    official: pilot672
+    review: synthetic
+- id: T1606
+  name: 試験用水獣
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: pilot672
+    review: synthetic
+- id: T1607
+  name: 封印試獣・キンダン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9999
+  mana: 1
+  text: クリーチャーは攻撃できない。クリーチャーは封印を外せない。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - seal_release
+  source:
+    official: pilot673
+    review: synthetic
+    notes: '語彙パイロット第673弾の対象型（dmr18-007 禁断、alias promoy14-027）。seal_release は新許可アクション（permissions.yaml に追加、既定 true）。コマンド出現時の seal_release タスクと remove_seal op を発生源の seal_release 許可で門番する。'
+- id: T1608
+  name: 海龍神クリスド型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 10
+  power: 15000
+  mana: 1
+  races:
+  - ファイブ・オリジン・ドラゴン
+  keywords:
+  - triple_breaker
+  text: "ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）\nT・ブレイカー\n自分のドラゴンが出た時、カードを５枚まで引く。\n相手は、自分の手札の枚数より小さいコストの呪文を唱えられない。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: repeat
+      times: 5
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        cost_le:
+          sum:
+          - count:
+              zone: hand
+              owner: opp
+          - -1
+    mod:
+      deny:
+      - cast
+  source:
+    official: pilot674
+    review: synthetic
+    notes: '語彙パイロット第674弾の対象型（dm24sp1-004 海龍神クリスド、alias dmex18-s05）。唱え制限は確立形の static affects＋deny [cast]（第182弾 dm25bd2-006 と同型で、こちらは「より小さい」ため cost_le = 手札-1）。「5枚まで引く」は repeat 5 + may draw。'
+- id: T1609
+  name: 夜に吹くシト型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  mana: 1
+  races:
+  - イニシエート
+  - 月光王国
+  text: "このクリーチャーがバトルゾーンに出た時、自分のシールドカードを１枚見る。そのカードと、自分の山札の上から１枚目を入れ替えてもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: you
+          count: 1
+          look: true
+        as: s
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          look: true
+        as: d
+      - op: move
+        select:
+          ref: s
+        to: deck
+        reason: put
+        position: top
+      - op: move
+        select:
+          ref: d
+        to: shield
+        reason: charge
+  source:
+    official: pilot675
+    review: synthetic
+    notes: '語彙パイロット第675弾の対象型（dmrp16-062 夜に吹くシト）。CIP で自分のシールド1枚と山札の上1枚を入れ替える。シールドの選択は look: true（「見る」）、山札の上は from_top: 1 で自動束縛。'
+- id: T1610
+  name: シン・ガイギンガ型
+  types: [creature]
+  civs: [fire]
+  cost: 7
+  power: 9000
+  mana: 1
+  races: [ガイアール・コマンド・ドラゴン, ハムカツ団]
+  text: "革命チェンジ：火のドラゴン\nW・ブレイカー\nバトル中、このクリーチャーのパワーを+4000する。\n相手がこのクリーチャーを選んだ時、このターンの後に自分のターンを追加する。"
+  keywords: [double_breaker]
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs: [fire]
+          race_has: ドラゴン
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 4000
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: extra_turn
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の対象型（dm25ex2-cho019 シン・ガイギンガ）。革命チェンジ（declare は partial の構築済み形そのまま）＋バトル中パワー+4000（static battle_power）＋「相手がこのクリーチャーを選んだ時」追加ターン（trigger when choose subject self → extra_turn）。choose イベントは相手が choose_cards で自分の bz クリーチャーを選んだ時に収集される。'
+- id: T1611
+  name: テスト選択タップ呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  text: クリーチャーを１体選び、タップする。（テスト用）
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types: [creature]
+      count: 1
+    as: c
+  - op: tap
+    select:
+      ref: c
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の判別役。相手が自分のクリーチャーを選ぶ（choose イベントを発生させる）ための呪文。破壊しないので選ばれたクリーチャーは場に残る。'
+- id: T1612
+  name: テスト火ドラゴン
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 3000
+  mana: 1
+  races: [ドラゴン]
+  text: （テスト用）
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の判別役。革命チェンジの宣言元になる火のドラゴン。'
+- id: T1613
+  name: テストパワー10000クリーチャー
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 10000
+  mana: 1
+  races: [テスト]
+  text: （テスト用）
+  source:
+    official: pilot676
+    review: synthetic
+    notes: '語彙パイロット第676弾の判別役。T1610（9000）のバトル中+4000（13000）が無いと勝てない守備役。'
+- id: T1614
+  name: アクア・ジェスタールーペ型
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 2000
+  mana: 1
+  races: [リキッド・ピープル]
+  text: "連鎖（このクリーチャーをバトルゾーンに出した時、自分の山札の上から１枚目を見る。そのカードが、このクリーチャーよりコストが小さいクリーチャーであれば、バトルゾーンに出してもよい）自分のターン中、このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、それがそのターンに出した２体目のクリーチャーであれば、カードを１枚引いてもよい。"
+  keywords: [rensa]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+      ord:
+        kind: enter
+        eq: 2
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の対象型（dmx16-059 アクア・ジェスタールーペ）。連鎖はキーワード rensa の展開（バンドB U2）が提供するため提出形には書かない。2体目の条項は when ord {kind: enter, eq: 2}＋if {is_turn: you}＋may draw。reveal_until limit: 1 形も動作確認済みだが、キーワードと重複するため登録形には使わない。'
+- id: T1615
+  name: テスト水クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: （テスト用）
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の判別役。マナ役＋2体目の出場役。'
+- id: T1616
+  name: テスト水呪文
+  types: [spell]
+  civs: [water]
+  cost: 1
+  text: （テスト用）
+  spell:
+  - op: draw
+    count: 1
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の判別役。クリーチャーでない山札の上（連鎖の不発対照）。'
+- id: T1617
+  name: 連鎖コスト2型
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: （テスト用。T1614 と同じ連鎖＋2体目条項でコスト2）
+  keywords: [rensa]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+      ord:
+        kind: enter
+        eq: 2
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: pilot677
+    review: synthetic
+    notes: '語彙パイロット第677弾の判別役。T1614 と同じ能力でコスト2。山札の上 T001（コスト2）は「より小さい」ではないため連鎖が不発になる対照。連鎖はキーワード rensa の展開が提供する。'
+- id: T1618
+  name: 回帰の守護者タテフ・エール型
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 6500
+  mana: 1
+  races: [ガーディアン]
+  text: "W・ブレイカー\nこのクリーチャーがシールドをブレイクする時、かわりに自分の山札の上から１枚目をシールド化する。\nこのクリーチャーが離れた時、自分の山札の上から１枚目をシールド化する。"
+  keywords: [double_breaker]
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: charge
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: charge
+  source:
+    official: pilot678
+    review: synthetic
+    notes: '語彙パイロット第678弾の対象型（dm24ex3-rp1001 回帰の守護者タテフ・エール）。ブレイク置換は kind: replace＋when {event: break, subject: self}（第146弾の諮問はシールド1枚ずつ行うため、W・ブレイカーの2枚分とも置換される）。離脱誘発は when {event: move, from: bz, subject: self}（第551弾）。シールド化は move {from_top: 1} → shield reason: charge（dm22ex2-068 の確立形）。いずれも「してもよい」が無いため may なし。'
+- id: T1619
+  name: コマンダー・テクノバスター型
+  types: [creature]
+  civs: [water]
+  cost: 7
+  power: 6000
+  mana: 1
+  races: [キカイヒーロー]
+  text: "相手がカードを引く時、それと同じ枚数のカードを引いてもよい。\nW・ブレイカー"
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: pilot679
+    review: synthetic
+    notes: '語彙パイロット第679弾の対象型（dmc61-003 コマンダー・テクノバスター）。ドローイベントは1枚ごとのレコードのため、相手のドロー1枚につき誘発1回・mayで1枚引くことで「同じ枚数」を実現する。when {event: draw, player: opp} は登録済みカードの確立形（第219弾の turn_draw 分離とは別物）。'
+- id: T1620
+  name: 封神ゴート型
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 3000
+  mana: 1
+  races: [グランド・デビル, ゴッド]
+  text: "このクリーチャーと同じ種族を持つ自分のクリーチャーは「スレイヤー」を得る。\nG・リンク《闘神タウロス》の左横(バトルゾーンに自分の指定ゴッドがあれば、このカードをリンクしてもよい。リンクしたゴッドは、各ゴッドの特性〔パワーや能力〕を持つ１体のクリーチャーとなる。バトルゾーンを離れる時は、どちらか１枚を選ぶ)\nこのクリーチャーは、リンクしている時「W・ブレイカー」を得る。"
+  keywords: [left_g_link]
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        races:
+          races_of: self
+    mod:
+      grant:
+      - slayer
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      breaks: 2
+  source:
+    official: pilot680
+    review: synthetic
+    notes: '語彙パイロット第680弾の対象型（dm25-011 封神ゴート）。同じ種族の付与は static の affects フィルタ {races: {races_of: self}}（races は積集合 semantics。第619弾の select フィルタでの同形を static の affects へ転用。_subject_match が式値を照合時に評価し、env self は付与元を指す）。リンク時の W・ブレイカーは affects: self＋link_count>=2＋mod {breaks: 2}（dm35-045 の確立形）。G・リンクは partial の keywords [left_g_link]（dm25-018 の right_g_link と対）。'
+- id: T1621
+  name: 闘神タウロス型
+  types: [creature]
+  civs: [water, fire]
+  cost: 6
+  power: 5000
+  mana: 1
+  races: [ゴッド, リキッド・ピープル, ティラノ・ドレイク]
+  text: "G・リンク《封神ゴート》の右横"
+  keywords: [right_g_link]
+  source:
+    official: pilot680
+    review: synthetic
+    notes: '語彙パイロット第680弾の踏み台（dm25-018 闘神タウロス型。能力は削った最小形）。T1620 とリンクする相手。ゴッドを共有するためスレイヤー付与の対象にもなる。パワー5000。'
+- id: T1622
+  name: ハンター型
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [ハンター]
+  text: ''
+  source:
+    official: pilot680
+    review: synthetic
+    notes: '語彙パイロット第680弾の対照役。T1620 と種族を共有しないためスレイヤーを得ない。パワー1000。'
+- id: T1623
+  name: 奇天烈 サイコロン型
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 4000
+  mana: 1
+  races: [マジック・コマンド, 侵略者]
+  text: "このクリーチャーがバトルゾーンに出た時、カードを２枚引く。その後、自分の手札を相手に２枚見ないで選ばせ、好きな順序で山札の一番下に置く。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        chooser: random
+        count: 2
+      as: c
+    - op: move
+      select:
+        ref: c
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+  source:
+    official: pilot681
+    review: synthetic
+    notes: '語彙パイロット第681弾の対象型（dmx20-010 奇天烈 サイコロン）。「見ないで選ばせ」は chooser: random（第185弾の確立形。決定を出さず無作為に n 枚選ぶ）。山札の一番下へ好きな順序で置くのは move {to: deck, position: bottom, reason: put, order: choose}（dmrp04m-006 の確立形）。なお T1623 は第681弾の旧案（dmex10-041）で一度使って除去した番号の再利用。'
+- id: T1624
+  name: 龍装者 バルチュリス型
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [ドラゴンギルド, ビートジョッキー]
+  text: "自分のクリーチャーが攻撃する時、このクリーチャーが自分の手札にあり、それがこのターン２度目の攻撃であれば、攻撃の後、このターン自分の《龍装者 バルチュリス》が出ていなければ、このクリーチャーを出してもよい。\nスピードアタッカー（このクリーチャーは召喚酔いしない）"
+  keywords: [speed_attacker]
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack_end
+      subject:
+        owner: you
+        filter:
+          types: [creature]
+    if:
+      all:
+      - cmp:
+        - turn_count:
+            kind: attack
+        - ==
+        - 2
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              name_has: 龍装者 バルチュリス
+        - ==
+        - 0
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: pilot682
+    review: synthetic
+    notes: '語彙パイロット第682弾の対象型（dm26sd1-w010 龍装者 バルチュリス）。「攻撃の後」は attack_end 誘発（第595弾の確立形）。「２度目の攻撃」は turn_count {kind: attack} == 2（攻撃宣言時に記録されるため attack_end 時点で2）。「このターン出ていなければ」は entered {filter: {name_has: ...}} == 0（第515弾の特性つき entered）。「出してもよい」は召喚ではなく move reason: put（原文に召喚なし。lint の動詞判断）。'
+- id: T1625
+  name: 暴力類 アバレマックス型
+  types: [creature]
+  civs: [nature]
+  cost: 6
+  power: 6000
+  mana: 1
+  races: [ジュラシック・コマンド・ドラゴン]
+  text: "W・ブレイカー\nこのクリーチャーが出た時、多色ではないカードが出るまで、自分の山札の上からカードを表向きにする。表向きにしたカードをすべてマナゾーンに置く。"
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      filter:
+        multicolor: false
+      as: hit
+      rest_as: rest
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: mana
+      reason: put
+  source:
+    official: pilot683
+    review: synthetic
+    notes: '語彙パイロット第683弾の対象型（dm22rp2x-tr5 暴力類 アバレマックス）。「多色ではないカードが出るまで」は reveal_until {filter: {multicolor: false}}（filter キー multicolor は selectors.py の確立形。第181弾で multicolor: true の先例）。公開したカードは山札に残るため、hit・rest の両方を move {to: mana, reason: put} でマナへ（hit→rest の連続 move は登録済みカードの確立形）。'
+- id: T1626
+  name: ロスト・チョイス型
+  types: [spell]
+  civs: [darkness]
+  cost: 8
+  mana: 1
+  text: "この呪文を唱えるコストは、自分のシールドの数が５より少ない分だけ少なくなる。\n次のうちいずれか１つを選ぶ。\n▶相手は自身の手札をすべて捨てる。\n▶自分のシールド１つにつき、相手は自身のシールドを１つ選ぶ。こうして選ばれなかった相手のシールドをすべてブレイクする。"
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          max:
+          - 0
+          - sum:
+            - 5
+            - mul:
+              - -1
+              - count:
+                  zone: shield
+                  owner: you
+  spell:
+  - op: modal
+    modes:
+    - - op: discard
+        select:
+          zone: hand
+          owner: opp
+          count: all
+    - - op: choose
+        select:
+          zone: shield
+          owner: opp
+          count:
+            count:
+              zone: shield
+              owner: you
+          chooser: opp
+        as: keep
+      - op: break
+        player: opp
+        count:
+          count:
+            zone: shield
+            owner: opp
+            exclude:
+              ref: keep
+  source:
+    official: pilot684
+    review: synthetic
+    notes: '語彙パイロット第684弾の対象型（dm23ex2-051 ロスト・チョイス）。コスト軽減は static zone: hand＋affects: self＋mod cost {amount: -1, count: {max: [0, {sum: [5, {mul: [-1, {count: {zone: shield, owner: you}}]}]}]}}（第679弾の闇鍋男形。count_spec に max/min の経路を足す defs.py 検証のみの変更つき。シールド5枚超えでも軽減が負にならないよう max: 0 で下限を付ける）。モード選択は op: modal（コオニ童子の先例）。モードBは choose {chooser: opp, count: 自分のシールド数}＋break {count: {count: {zone: shield, owner: opp, exclude: {ref: keep}}}}（第492弾の break_all_except 確立形）。モードAの全捨ては op: discard マクロ（move reason: discard へ展開）。'
+- id: T1627
+  name: 漢気の2号 ボスカツ型
+  types: [creature]
+  civs: [light, darkness, fire]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [メガ・コマンド・ドラゴン, 革命軍, ハムカツ団]
+  text: "スピードアタッカー（このクリーチャーは召喚酔いしない）\nこのクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。その捨てたカードと同じ文明を持つ、コスト８以下の多色クリーチャーを１体、自分の手札から出してもよい。"
+  keywords: [speed_attacker]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        chooser: random
+        count: 1
+      as: discarded
+    - op: move
+      select:
+        ref: discarded
+        count: all
+      to: graveyard
+      reason: discard
+      as: gone
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types: [creature]
+            multicolor: true
+            cost_le: 8
+            civs:
+              civs_of:
+                ref: gone
+          count: 1
+        as: pick
+      - op: move
+        select:
+          ref: pick
+          count: all
+        to: bz
+        reason: put
+  source:
+    official: pilot685
+    review: synthetic
+    notes: '語彙パイロット第685弾の対象型（dm26sd1-b010 漢気の2号 ボスカツ）。「見ないで選び」は choose {chooser: random}（第681弾の確立形）。捨てたカードは move {reason: discard, as: gone} で束縛し直す（ゾーン移動を跨ぐ ref は as で取り直す。第629弾の教訓）。「同じ文明を持つ」は filter {civs: {civs_of: {ref: gone}}}（第537弾の civs_of 形。civs は積集合 semantics で、捨てたカードが多色ならいずれか1文明の共有で合う）。「出してもよい」は may＋move {reason: put}（原文に召喚なし）。'
+- id: T1628
+  name: 踏み台・火自然多色型
+  types: [creature]
+  civs: [fire, nature]
+  cost: 5
+  power: 3000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot685
+    review: synthetic
+    notes: '語彙パイロット第685弾の対照役。水を含まない多色のため、水のカードを捨てた時の候補にならない。'
+- id: T1629
+  name: 踏み台・水火多色高コスト型
+  types: [creature]
+  civs: [water, fire]
+  cost: 9
+  power: 5000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot685
+    review: synthetic
+    notes: '語彙パイロット第685弾の対照役。水を含む多色だがコスト9のため、コスト８以下の条件に合わず候補にならない。'
+- id: T1630
+  name: エンペラー・ニュロン型
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [サイバーロード]
+  text: "このクリーチャーをバトルゾーンに出した時、自分の山札の上から、同じ名前のカードが２枚出るまで表向きにする。その２枚を自分の手札に加え、その後山札をシャッフルする。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      same_name: 2
+      as: pair
+      rest_as: shown_rest
+    - op: move
+      select:
+        ref: pair
+        count: all
+      to: hand
+      reason: put
+    - op: shuffle
+  source:
+    official: pilot686
+    review: synthetic
+    notes: '語彙パイロット第686弾の対象型（dm32-018 エンペラー・ニュロン）。reveal_until に same_name: N を追加するエンジン変更（第686弾）。「同じ名前のカードが２枚出るまで」が新語彙。手札進化は対象カード側で evolve_zone: hand＋evolve_from {civs: [water]}（dm32-003 の確立形）。「その２枚を自分の手札に加え」は move {to: hand, reason: put}（手札加えの put は123件の前例）。「その後山札をシャッフルする」は op: shuffle（dm26ex4-030 の確立形）。'
+- id: T1631
+  name: ブロック・キング型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 7000
+  mana: 1
+  races: [ビートジョッキー, スペシャルズ]
+  keywords: [double_breaker]
+  text: "W・ブレイカーこのクリーチャーがアンタップしていれば、相手のクリーチャーはタップしてバトルゾーンに出る。このクリーチャーがタップしていれば、自分の他のクリーチャーのパワーを+7000する。"
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types: [creature]
+    if: {tapped: false}
+    mod:
+      grant: [enters_tapped]
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types: [creature]
+    if: {tapped: true}
+    mod: {power: 7000}
+  source:
+    official: pilot687
+    review: synthetic
+    notes: '語彙パイロット第687弾の対象型（dmrp01-008 ブロック・キング）。新語彙 cond {tapped: bool}（このカード自身のタップ状態。第687弾）。第1条項は dmc52-007（第340弾）の「相手クリーチャーはタップされた状態で出る」static grant [enters_tapped] に if {tapped: false} を付けた形。第2条項は other: true で自身を除く自分のクリーチャーへのパワー修整＋if {tapped: true}。'
+- id: T1632
+  name: 死神人形ベルベル型
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [デスパペット]
+  text: "このクリーチャーが破壊された時、墓地から自分の山札の一番下に置いてもよい。そうした場合、名前に《死神》とある、進化ではないクリーチャーを１体、自分の墓地からバトルゾーンに出す。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self_moved
+        to: deck
+        position: bottom
+        reason: put
+        as: moved
+      - op: if
+        cond:
+          exists:
+            ref: moved
+        then:
+        - op: choose
+          select:
+            zone: graveyard
+            owner: you
+            count: 1
+            filter:
+              types: [creature]
+              evolution: false
+              name_has: 死神
+          as: tgt
+        - op: move
+          select:
+            ref: tgt
+          to: bz
+          reason: put
+  source:
+    official: pilot688
+    review: synthetic
+    notes: '語彙パイロット第688弾の対象型（dm39-028 死神人形ベルベル）。新語彙なし。破壊誘発は when {event: move, from: bz, to: graveyard, reason: destroy, subject: self} の確立形。墓地からの自己移動は {ref: self_moved}（第222弾のイディオム。誘発の env self は移動前世代のため {ref: self} は不発）。「そうした場合」は move の as: moved＋if {exists: {ref: moved}} で受ける（第600弾の if exists 形）。墓地からの出場は move {to: bz, reason: put}。'
+- id: T1633
+  name: 死神ア
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot688
+    review: synthetic
+    notes: '第688弾の踏み台（墓地の死神対象その1）。'
+- id: T1634
+  name: 死神イ
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot688
+    review: synthetic
+    notes: '第688弾の踏み台（墓地の死神対象その2）。'
+- id: T1635
+  name: 憎悪と怒りの獄門型
+  types: [spell]
+  civs: [darkness, fire]
+  cost: 6
+  mana: 1
+  cast_if:
+    cmp:
+    - count:
+        zone: shield
+        owner: opp
+    - '>'
+    - count:
+        zone: shield
+        owner: you
+  spell:
+  - op: choose
+    select:
+      zone: shield
+      owner: opp
+      chooser: opponent
+      count:
+        count:
+          zone: shield
+          owner: you
+    as: kept
+  - op: move
+    select:
+      zone: shield
+      owner: opp
+      exclude:
+        ref: kept
+      count: all
+    to: hand
+    reason: return
+  text: "相手のシールドが自分のより多ければ、この呪文を唱えることができる。\n自分のシールドと同じ数のシールドを、相手は自身のシールドゾーンから選ぶ。相手は残りのシールドを手札に加える。"
+  source:
+    official: pilot689
+    review: synthetic
+    notes: '語彙パイロット第689弾の対象型（dmpcd03-b04 憎悪と怒りの獄門）。新語彙 cast_if（面の宣言。条件を満たす間だけ唱えられる。唱え可否の門番は _can_play_face）。主効果は相手が自分のシールドと同数のシールドを選び、残りを手札へ（move reason: return はシールド→手札の確立形）。'
+- id: T1636
+  name: クリスタ型
+  types: [creature, evolution]
+  civs: [light]
+  cost: 3
+  power: 5000
+  mana: 1
+  races: [メタリカ, レインボー・ファントム, レクスターズ]
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs: [light]
+  keywords: [blocker]
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types: [evolution, tamaseed]
+    mod:
+      cost: -1
+      cost_min: 1
+  text: "スター進化：レクスターズまたは光のクリーチャー１体の上に置く。(このクリーチャーが離れる時、かわりに一番上のカードが離れる)\nブロッカー(このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい)\n自分の進化クリーチャーの召喚コストと、自分のタマシードを使うコストをそれぞれ１少なくする。ただし、コストは０以下にはならない。"
+  source:
+    official: pilot690
+    review: synthetic
+    notes: '語彙パイロット第690弾の対象型（dmsd20-011 クリスタ）。新語彙なし。進化クリーチャー＋タマシードの平坦コスト軽減はヤッタレマン（dm24bd2-016）の確立形（bz 起点の static、cost: -1＋cost_min: 1。filter types は積集合判定のため [evolution, tamaseed] で進化クリーチャーまたはタマシードに当たる）。gap ラベル attack_triggered_turn_end_effect は誤記録（公式全文に攻撃誘発句は無い）。'
+- id: T1637
+  name: タマシード踏み台
+  types: [tamaseed]
+  civs: [light]
+  cost: 3
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot690
+    review: synthetic
+    notes: '第690弾の踏み台（タマシードのコスト軽減測定用）。'
+- id: T1638
+  name: ジョリー型
+  types: [creature]
+  civs: [zero]
+  cost: 11
+  power: 16000
+  mana: 1
+  races: [ジョーカーズ]
+  keywords: [g_strike, triple_breaker]
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types: [creature]
+        race_has: ジョーカーズ
+    mod:
+      cost:
+        amount: -1
+        count:
+          sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                races: [ジョーカーズ]
+          - count:
+              zone: mana
+              owner: you
+              filter:
+                races: [ジョーカーズ]
+      cost_min: 1
+  - kind: static
+    affects:
+      owner: you
+      zone: bz
+      filter:
+        types: [creature]
+        race_has: ジョーカーズ
+      other: true
+    mod:
+      power: 4000
+  - kind: static
+    affects:
+      ref: self
+    mod:
+      allow: [attack_player]
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              races: [ジョーカーズ]
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              races: [ジョーカーズ]
+      - ">="
+      - 5
+    effect:
+    - op: choose_civ
+      as: c
+    - op: modify
+      dynamic: true
+      select:
+        owner: opp
+        zone: hand
+        filter:
+          types: [spell]
+          civs:
+            declared: c
+      duration: end_of_turn
+      mod:
+        deny: [cast]
+  text: "{GS} G・ストライク\n自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カード１つにつき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にならない。\n自分の他のジョーカーズすべてのパワーを+4000する。\nこのクリーチャーは、出たターンに相手プレイヤーを攻撃できる。\nT・ブレイカー\nこのクリーチャーが出た時、自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カードが合計５つ以上なら、文明を１つ選ぶ。このターン、相手はその文明を持つ呪文を唱えられない。"
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '語彙パイロット第691弾の対象型（dm26rp3-td003 王道の弾丸 ジョリー・ザ・ジョニー）。新語彙なし。コスト軽減は SMANAGER（dm26rp3-067）の bz＋マナのジョーカーズ数 sum の確立形を cost mod の count に使ったもの（count_of が sum 式を評価する）。他のジョーカーズ +4000 は other: true の static。出現ターン攻撃は dm26sd1-n009 の allow [attack_player] 形。CIP の文明選択＋唱え禁止は choose_civ＋modify dynamic deny [cast]（filter {civs: {declared: c}}、生成時にベイク）。'
+- id: T1639
+  name: ジョーカーズ踏み台
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [ジョーカーズ]
+  text: ''
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '第691弾の踏み台（ジョーカーズの数え役）。'
+- id: T1640
+  name: 火呪文踏み台
+  types: [spell]
+  civs: [fire]
+  cost: 2
+  text: ''
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '第691弾の踏み台（相手手札の火呪文。唱え禁止の観測用）。'
+- id: T1641
+  name: ゼロ踏み台
+  types: [creature]
+  civs: [zero]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot691
+    review: synthetic
+    notes: '第691弾の踏み台（ゼロ文明のマナ役。ゼロ文明コストの支払いにゼロ文明マナが1枚要るため）。'
+- id: T1642
+  name: ドクターDr．型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 3000
+  mana: 1
+  races: [ジョーカーズ]
+  keywords: [s_trigger]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          cost_odd: true
+        count: all
+      mod:
+        deny: [attack_player, attack_creature, block]
+      duration: end_of_turn
+  text: "S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）\nこのクリーチャーがバトルゾーンに出た時、そのターン、相手のコストが奇数のクリーチャーは、攻撃もブロックもできない。"
+  source:
+    official: pilot692
+    review: synthetic
+    notes: '語彙パイロット第692弾の対象型（dmrp04m-036 ドクターDr．）。新語彙 cost_odd（フィルタ: コストが奇数か）。CIP で相手の奇数コスト・クリーチャー全てに deny [attack_player, attack_creature, block] を end_of_turn で付与（dm25rp3-025 の確立形。select は count: all）。'
+- id: T1643
+  name: 奇数踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot692
+    review: synthetic
+    notes: '第692弾の踏み台（奇数コストの相手クリーチャー）。'
+- id: T1644
+  name: 偶数踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot692
+    review: synthetic
+    notes: '第692弾の踏み台（偶数コストの相手クリーチャー。対照用）。'
+- id: T1645
+  name: ゴッド・オブ・ゼット型
+  types: [spell]
+  civs: [darkness]
+  cost: 8
+  mana: 1
+  spell:
+  - op: choose
+    select:
+      zone: hand
+      owner: you
+      filter:
+        types: [creature]
+        any_of:
+        - name: 龍神ヘヴィ
+        - name: 龍神メタル
+        - name: 破壊神デス
+      count: 2
+      up_to: true
+    as: chosen
+  - op: move
+    select:
+      ref: chosen
+      count: all
+    to: bz
+    reason: put
+  text: "名前に《龍神ヘヴィ》《龍神メタル》または《破壊神デス》を持つクリーチャーを２体まで、自分の手札からバトルゾーンに出す。"
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '語彙パイロット第693弾の対象型（dmx21-021 ゴッド・オブ・ゼット）。新語彙なし。名前リストは filter の any_of＋name（第617弾の or_filter の確立形）。choose（count 2＋up_to）＋move {ref: chosen, count: all} で手札から bz へ reason: put。'
+- id: T1646
+  name: 龍神ヘヴィ
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 5000
+  mana: 1
+  races: [ゴッド, ドラゴン・ゾンビ]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（龍神ヘヴィ。dmc40-002 と同値）。'
+- id: T1647
+  name: 龍神メタル
+  types: [creature]
+  civs: [fire]
+  cost: 7
+  power: 7000
+  mana: 1
+  races: [ゴッド, アーマード・ドラゴン]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（龍神メタル。dmc40-006 と同値）。'
+- id: T1648
+  name: 破壊神デス
+  types: [creature]
+  civs: [darkness, fire]
+  cost: 10
+  power: 11000
+  mana: 1
+  races: [ゴッド]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（破壊神デス。dmc40-008 と同値）。'
+- id: T1649
+  name: 非対象踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot693
+    review: synthetic
+    notes: '第693弾の踏み台（名前リストに無いクリーチャー。対照用）。'
+- id: T1655
+  name: バーチカル・ワイバーン型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 5000
+  mana: 1
+  races: [アーマード・ワイバーン]
+  keywords: [s_trigger_plus]
+  abilities:
+  - kind: trigger
+    stp: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          power_le: 12000
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack
+        subject:
+          owner: opp
+        target: player
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types: [creature]
+          extremal: min_power
+          count: 1
+          chooser: opponent
+      duration: until_next_own_turn_start
+  text: "{STP} S・トリガー・プラス（このクリーチャーを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい。それが相手のターンで、そのターン中に自分のシールドが２つ以上ブレイクされていれば、このクリーチャーに{x+}能力を与える）\n{x+}このクリーチャーが出た時、相手のパワー12000以下のクリーチャーを１体選び、破壊する。\nこのクリーチャーが出た時、次の自分のターンのはじめまで、自分が攻撃される時、相手は自身のパワーが一番小さいクリーチャーを１体選び、破壊する。"
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '語彙パイロット第694弾の対象型（dm23rp2x-021 バーチカル・ワイバーン）。新語彙なし。最小パワーは selector の extremal: min_power（第162弾）。攻撃される時は delayed_trigger（when {event: attack, subject: {owner: opp}, target: player}、duration until_next_own_turn_start）。相手が自身のクリーチャーを選ぶ destroy は select に chooser: opponent。'
+- id: T1656
+  name: 最小パワー踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾の踏み台（相手の最小パワー。破壊される側）。'
+- id: T1657
+  name: 大パワー踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾の踏み台（相手の大パワー。残る側）。'
+- id: T1658
+  name: 攻撃者踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾の踏み台（相手の攻撃者）。'
+- id: T1659
+  name: 火マナ踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot694
+    review: synthetic
+    notes: '第694弾のマナ踏み台（火）。'
+- id: T1660
+  name: ジャババ・ハット型
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 7000
+  mana: 1
+  races: [マフィ・ギャング]
+  neo: true
+  evolve_from:
+    civs: [darkness]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+      duration: during_attack
+      effect:
+      - op: destroy
+        select:
+          ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject: self
+      was_evolution: true
+    effect:
+    - op: move
+      select:
+        ref: self_moved
+      to: bz
+      reason: put
+  text: "NEO進化：自分の闇のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）W・ブレイカーこのクリーチャーが攻撃する時、攻撃の後、このクリーチャーを破壊する。このクリーチャーが墓地に置かれた時、それが墓地に置かれる直前に進化クリーチャーだったら、このカードをバトルゾーンに戻す。"
+  source:
+    official: pilot695
+    review: synthetic
+    notes: '第695弾の対象型（dmrp03-006 ジャババ・ハット）。新語彙 when.was_evolution（移動直前に進化クリーチャーだったか。was_under の有無で判定）。攻撃誘発は partial の形（attack → delayed attack_end destroy）。'
+- id: T1661
+  name: 闇の進化元踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [マフィ・ギャング]
+  text: ''
+  source:
+    official: pilot695
+    review: synthetic
+    notes: '第695弾の進化元踏み台（闇）。'
+- id: T1662
+  name: 闇マナ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot695
+    review: synthetic
+    notes: '第695弾のマナ踏み台（闇）。'
+- id: T1663
+  name: 禁断のモモキングダム型
+  types: [creature, evolution]
+  civs: [darkness, fire]
+  cost: 4
+  power: 9999
+  mana: 1
+  races: [ジョーカーズ, 禁断, レクスターズ]
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs: [darkness]
+    - civs: [fire]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          race_has: レクスターズ
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          count: 1
+          from_top: 1
+        onto:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      deny: [attack_player, attack_creature, be_chosen]
+    if:
+      not:
+        cmp:
+        - count:
+            under_of: self
+        - '>='
+        - 3
+  - kind: trigger
+    when:
+      event: evolve_base
+      top: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - ==
+      - 3
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          cost_le: 9
+        count: 1
+  text: "スター進化：レクスターズ、闇のクリーチャー、または火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）\n自分の他のレクスターズが出た時、自分の山札の上から１枚目を表向きにしてこのクリーチャーの下に置いてもよい。\nこのクリーチャーは、カードが４枚以上含まれていなければ、攻撃できず、相手に選ばれない。\nこのクリーチャーに含まれるカードが４枚になった時、相手のコスト９以下のクリーチャーを１体破壊する。\nW・ブレイカー"
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾の対象型（dm22ex1-cho17 禁断のモモキングダム）。新語彙なし。第3能力は evolve_base＋top: self＋if count under_of self == 3（下が3枚＝合計4枚になった時）。'
+- id: T1664
+  name: レクスターズ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 2000
+  mana: 1
+  races: [レクスターズ]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾のレクスターズ踏み台（進化元＋出た時の誘発役）。'
+- id: T1665
+  name: 破壊対象踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 9
+  power: 9000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾の破壊対象踏み台（コスト9）。'
+- id: T1666
+  name: 非対象踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 10
+  power: 10000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾の非対象踏み台（コスト10・破壊されない）。'
+- id: T1667
+  name: 闇マナ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾のマナ踏み台（闇）。'
+- id: T1668
+  name: 火マナ踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot696
+    review: synthetic
+    notes: '第696弾のマナ踏み台（火）。'
+- id: T1669
+  name: 晶鎧亜スペクトライト型
+  types: [creature]
+  civs: [light, water, darkness, fire, nature]
+  cost: 7
+  power: 11000
+  mana: 1
+  races: [スピリット・クォーツ, ロスト・クルセイダー]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [light]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [water]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [darkness]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [fire]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs: [nature]
+            tapped: false
+          count: 1
+      - op: tap
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types: [creature]
+          count: all
+      - op: move
+        select:
+          zone: shield
+          owner: opp
+          count: 1
+        to: graveyard
+        reason: put
+  text: "マナゾーンに置く時、このカードはタップして置く。\nこのクリーチャーが攻撃する時、自分のマナゾーンにある光、水、闇、火、自然のカードをそれぞれ１枚ずつタップしてもよい。そうした場合、バトルゾーンにある相手のクリーチャーをすべてタップし、相手のシールドを１枚選んで墓地に置く。(まず何を攻撃するか選んでから、タップするクリーチャーを選ぶ)\nW・ブレイカー"
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾の対象型（dm27-018 晶鎧亜スペクトライト）。新語彙なし。1文目は多色カードのマナ配置 405.1（_raw_move が civs>1 をタップして置く）で既に再現されるため能力は不要。攻撃誘発は may の body に文明別タップ5件＋相手全タップ＋相手シールド1枚墓地。'
+- id: T1670
+  name: 光マナ踏み台
+  types: [creature]
+  civs: [light]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（光）。'
+- id: T1671
+  name: 水マナ踏み台
+  types: [creature]
+  civs: [water]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（水）。'
+- id: T1672
+  name: 闇マナ踏み台
+  types: [creature]
+  civs: [darkness]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（闇）。'
+- id: T1673
+  name: 火マナ踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（火）。'
+- id: T1674
+  name: 自然マナ踏み台
+  types: [creature]
+  civs: [nature]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾のマナ踏み台（自然）。'
+- id: T1675
+  name: 相手クリーチャー踏み台
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 2000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾の相手クリーチャー踏み台（タップされる側）。'
+- id: T1676
+  name: 相手クリーチャー踏み台２
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot697
+    review: synthetic
+    notes: '第697弾の相手クリーチャー踏み台２（タップされる側）。'
+- id: T1677
+  name: 大青守星 イマムーソー型
+  types: [creature]
+  civs: [light]
+  cost: 5
+  power: 4000
+  mana: 1
+  races: [メタリカ, レクスターズ]
+  keywords: [g_strike, blocker]
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types: [tamaseed]
+    mod:
+      cost: -2
+  - kind: static
+    affects: self
+    mod:
+      battle_indestructible:
+        when: blocking
+  text: "{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）\n自分のタマシードがあれば、このクリーチャーの召喚コストを２少なくする。\nブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）\nブロック中、このクリーチャーは破壊されない。"
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾の対象型（dmrp22-029 大青守星 イマムーソー）。新語彙 battle_indestructible {when: blocking}。コスト軽減は partial の誤記録（race_has: "タマシードがあればこの"）を正し、dmrp21-066 の確立形（static＋if exists tamaseed）にした。'
+- id: T1678
+  name: タマシード踏み台
+  types: [tamaseed]
+  civs: [light]
+  cost: 1
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾のタマシード踏み台（コスト軽減の条件役）。'
+- id: T1679
+  name: 強い攻撃者踏み台
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 5000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾の攻撃者踏み台（パワー5000・イマムーソーより強い）。'
+- id: T1680
+  name: 光マナ踏み台
+  types: [creature]
+  civs: [light]
+  cost: 1
+  power: 1000
+  mana: 1
+  races: [テスト]
+  text: ''
+  source:
+    official: pilot698
+    review: synthetic
+    notes: '第698弾のマナ踏み台（光）。'
+- id: T1681
+  name: 超竜騎神ボルガウルジャック型
+  types: [creature, evolution]
+  civs: [fire]
+  cost: 7
+  power: 8000
+  races: [アーマード・ドラゴン, ティラノ・ドレイク]
+  mana: 1
+  text: "進化―自分のドラゴンまたはティラノ・ドレイク１体の上に置く。\nこのクリーチャーをバトルゾーンに出した時、ティラノ・ドレイクの上に置いた場合、相手のパワー4000以下のクリーチャーを１体破壊する。\nこのクリーチャーが攻撃する時、このクリーチャーの下にあるカードをすべて見せてもよい。その中にドラゴンがあれば、アーマード・ドラゴンかティラノ・ドレイク以外の、このクリーチャーよりパワーが小さい相手のクリーチャーを１体破壊する。\nW・ブレイカー"
+  evolve_from:
+    races: [ドラゴン, ティラノ・ドレイク]
+  keywords: [double_breaker]
+  abilities:
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject:
+        filter:
+          races: [ティラノ・ドレイク]
+      top: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+          power_le: 4000
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            under_of:
+              ref: self
+            filter:
+              races: [ドラゴン]
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types: [creature]
+              power_le:
+                sum:
+                - power_of:
+                    ref: self
+                - -1
+              not_race_has: [アーマード・ドラゴン, ティラノ・ドレイク]
+            count: 1
+  source:
+    official: pilot699
+    review: synthetic
+    notes: '第699弾の検証用プロト（dmc56-014型）。'
+- id: T1682
+  name: 神の試練型
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: "コストが同じカードが２枚出るまで、自分の山札の上からカードを表向きにする。\nこうして自分の山札をすべて表向きにした場合、このターンの後に自分のターンを追加し、残りのゲーム中、自分の山札のカードがなくとも、自分はゲームに負けない。\n表向きにしたカードをすべて手札に加える。"
+  spell:
+  - op: reveal_until
+    same_cost: 2
+    as: pair
+    rest_as: shown_rest
+  - op: if
+    cond:
+      cmp:
+      - sum:
+        - count:
+            ref: pair
+        - count:
+            ref: shown_rest
+      - ==
+      - count:
+          zone: deck
+          owner: you
+    then:
+    - op: extra_turn
+    - op: no_lose
+      player: you
+      duration: permanent
+      deck_out_only: true
+  - op: move
+    select:
+      ref: pair
+      count: all
+    to: hand
+    reason: put
+  - op: move
+    select:
+      ref: shown_rest
+      count: all
+    to: hand
+    reason: put
+  source:
+    official: pilot700
+    review: synthetic
+    notes: '第700弾の検証用プロト（dm23ex2-cho011型）。'
+- id: T1683
+  name: 我竜塔第一層 セイント・キャッスル型
+  types:
+  - g_castle
+  civs:
+  - light
+  cost: 1
+  mana: 1
+  text: "（G城は実行したら、表向きでシールド化される。このカードが表向きで自分のシールドゾーンを離れる時、かわりに墓地に置く）\n相手のクリーチャーがシールドを１つ以上ブレイクする時、かわりにこのシールドをブレイクさせてもよい。"
+  abilities:
+  - kind: replace
+    zone: shield
+    when:
+      event: break
+      player: you
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+  source:
+    official: pilot701
+    review: synthetic
+    notes: '第701弾の検証用プロト（dm26rp1-057型）。'
+- id: T1684
+  name: 大作家シバ型
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - ドリームメイト
+  keywords:
+  - double_breaker
+  evolve_from:
+    races:
+    - ドリームメイト
+  text: "進化-自分のドリームメイト１体の上に置く。\nW・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)\nこのクリーチャーが破壊された時、このクリーチャーの進化元であったカードを１枚、墓地からバトルゾーンに出してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: event.was_under
+          zone: graveyard
+          count: 1
+        as: base
+      - op: move
+        select:
+          ref: base
+        to: bz
+        reason: put
+  source:
+    official: pilot702
+    review: synthetic
+    notes: '第702弾の検証用プロト（dm32-065型）。'
+- id: T1685
+  name: 先導のクリス アジャリ型
+  types:
+  - creature
+  civs: []
+  cost: 6
+  mana: 1
+  power: 3000
+  races:
+  - オラクル・セレス
+  - ヒューマノイド
+  keywords:
+  - powered_breaker
+  text: "パワード・ブレイカー（このクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）\n自分のマナゾーンの裏向きのカード１枚につき、このクリーチャーのパワーを+3000する。\nこのクリーチャーがシールドをブレイクする時またはバトルに勝つ時、かわりに相手の山札の上から２枚を墓地に置く。"
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 3000
+        count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 2
+        count: all
+      to: graveyard
+      reason: put
+  - kind: replace
+    when:
+      event: battle_win
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: deck
+        owner: opp
+        from_top: 2
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    official: pilot703
+    review: synthetic
+    notes: '第703弾の検証用プロト（dm23ex3-010型）。'
