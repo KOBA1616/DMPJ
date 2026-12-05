@@ -43,9 +43,19 @@ def pairs(entries: list[str], decks: dict[str, list[str]]) -> list[tuple[str, st
     return out
 
 
+def _proc(rules, entry, cand, seeds, max_turn, budget):
+    from ..eval import executor as X
+    if cand:
+        from . import procedure as PR
+        r = PR.measure_candidate(rules, cand, seeds, max_turn=max_turn, budget=budget)
+        return r.get("procedure") or {"entry": entry, "error": "候補から証明書が得られない", "rate": 0.0}
+    return X.measure_procedure(rules, entry, seeds, max_turn=max_turn, budget=budget)
+
+
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
-                 mult: float = 5.0, proc: dict | None = None, label: str | None = None) -> dict:
-    """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。"""
+                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None) -> dict:
+    """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。
+    入口にループの証明書が自動で見つからない組（サガ等）は、cand（候補の記述、run_candidate の自動証明書を使う）を渡すと discovery/procedure.measure_candidate で測る。"""
     from . import backplan as B
     from ..search.api import route_goal as RG
     from ..search.api import turn as T
@@ -55,7 +65,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     goal = B.Goal.from_minimal(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry)
     if not goal.parts:   # 場・墓地の部品が無い入口(サガ等、手札・マナ中心)は計画を作れない: 経路なしで到達を測る
         reach = SC.measure_deck(rules, entry, deck, seeds, label=label or entry, max_turn=max_turn, budget=budget, allow_small=len(seeds) < SC.MIN_GAMES)
-        proc = proc or X.measure_procedure(rules, entry, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn=max_turn, budget=budget)
+        proc = proc or _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget)
         k = SC.combine(reach["entry_reach"], proc, max_turn)
         return {"entry": entry, "label": label or entry, "plan_turn": None, "unresolved": [], "games": reach["games"], **k, "target": TARGET,
                 "meets_target": k["kill_estimate"] >= TARGET, "proc_error": proc.get("error")}, proc
@@ -71,14 +81,14 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     finally:
         rp.unlink(missing_ok=True)
     if proc is None:
-        proc = X.measure_procedure(rules, entry, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn=max_turn, budget=budget)
+        proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
-    return {"entry": entry, "label": label or entry, "plan_turn": plan.turn, "unresolved": getattr(plan, "unresolved", []),
+    return {"entry": entry, "label": label or entry, "plan_turn": plan.turn, "plan_reach_prob": plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
             "proc_error": proc.get("error")}, proc
 
 
-def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, games: int = 24, seed: int = 1, seconds: float = 1200,
+def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cands: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
                  max_turn: int = 4, budget: int = 200, clock=time.time, log=print, measure=None) -> dict:
     """全(入口, デッキ)の組を予算内で測る。1組の失敗で止めない。入口ごとの手順実行は1回だけ。"""
     measure = measure or measure_kill
@@ -88,7 +98,7 @@ def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, game
             rows.append({"entry": e, "deck": dn, "skipped": "budget"})
             continue
         try:
-            r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}")
+            r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}", cand=(cands or {}).get(e))
             r["deck"] = dn
         except Exception as ex:
             r = {"entry": e, "deck": dn, "error": f"{type(ex).__name__}: {ex}"}

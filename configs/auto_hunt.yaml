@@ -15,3 +15,11 @@ killrate: true       # 登録済みの入口×デッキの3〜4Tキル率(計画
 killrate_games: 24   # 1組あたりの局数（成績表の最小）
 killrate_seconds: 1200  # キル率測定の予算（組の切れ目で確認）
 exclude_decks: ["*fill*"]   # 無能力の穴埋め入りデッキは対象外（stem のパターン）
+killrate_candidates:   # 入口にループの証明書が自動で見つからない組の候補（run_candidate の自動証明書で手順実行を測る）
+  saga:
+    id: kr_saga
+    name: サガ
+    core: [{id: dm22ex2-021}, {id: dm22ex1-025}, {id: dmrp03-036}]
+    graveyard: [dm22ex2-021, dm22ex1-025, dmrp03-036]
+    hand: [dm22ex2-021]
+    mana: 4
