@@ -500876,3 +500876,45 @@ cards:
     aliases:
     - promoy4-032
     notes: ラウンド765（第731弾）で解消。accel は第175弾で実装済みの能力キーで、クロス枚数の式 crossed_count（LKI 参照）も第170弾で検証済みだった（ラベル・ドリフト）。新語彙なし。
+- id: dm16-029
+  name: ギガザンダ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - キマイラ
+  mana: 1
+  abilities:
+  - kind: trigger
+    accel: true
+    when:
+      event: attack_unblocked
+      subject: self
+      target: player
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: opp
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          count: 1
+        to: graveyard
+        reason: put
+    - op: shuffle
+      player: opp
+  text: アクセル(このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る) / このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、相手の山札を見る。その中から１枚選び、持ち主の墓地に置いてもよい。その後、相手は山札をシャッフルする。
+  source:
+    official: dm16-029
+    review: pending
+    notes: ラウンド766（第732弾）で解消。「攻撃してブロックされなかった時」は既存のイベント attack_unblocked（第229弾）で、accel
+      も第175弾で実装済みだった（両ラベルともドリフト）。新語彙なし。
