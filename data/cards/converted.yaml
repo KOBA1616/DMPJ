@@ -498938,3 +498938,176 @@ cards:
     - dm27-043
     - dmex03-065
     - promoy20-081
+- id: dm24ex2-067
+  text: '学校男: W・ブレイカー このクリーチャーが出た時、自分のクリーチャーを２体破壊する。その後、相手は自身のクリーチャーを１体選び、破壊する。 /
+    ゾンビ・カーニバル: S・トリガー 種族を１つ選ぶ。その種族のクリーチャーを３体まで、自分の墓地から手札に戻す。'
+  faces:
+  - name: 学校男
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 8000
+    races:
+    - ヘドリアン
+    - エイリアン
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 2
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          chooser: opp
+          count: 1
+  - name: ゾンビ・カーニバル
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 5
+    keywords:
+    - s_trigger
+    spell:
+    - op: choose_race
+      as: kind
+    - op: bounce
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+            race: kind
+        count: 3
+        up_to: true
+  source:
+    official: dm24ex2-067
+    review: pending
+    notes: '相手の破壊は chooser: opp、種族選択は choose_race + races: {race: kind} で表した'
+    aliases:
+    - dm22ex1-081
+    - dm23bd3-011
+    - dm23bd5-040
+- id: dm25ex1-066
+  name: 魂の呼び声
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 種族を１つ選び、自分の山札を見る。その中から、選んだ種族を持ち名前が異なるクリーチャーを３体まで表向きにする。その後、自分の山札をシャッフルし、それらを好きな順序で山札の上に置く。
+  spell:
+  - op: choose_race
+    as: kind
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+          race: kind
+      count: 3
+      up_to: true
+      distinct_names: true
+      look: true
+    as: hit
+  - op: shuffle
+  - op: move
+    select:
+      ref: hit
+      count: all
+    to: deck
+    position: top
+    order: choose
+    reason: put
+  source:
+    official: dm25ex1-066
+    review: pending
+    notes: '名前が異なるは distinct_names: true、シャッフル後に山札の上へ好きな順序で置くは move の position: top
+      + order: choose で表した'
+    aliases:
+    - dm21-035
+    - dmc55-064
+    - dmx09-042
+- id: dm24ex2-020
+  name: 暴嵐竜 Susano-O-Dragon
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 10
+  power: 21000
+  races:
+  - キング・コマンド・ドラゴン
+  - オリジン
+  mana: 1
+  text: 'Q・ブレイカー
+
+    自分のクリーチャーすべてに「スピードアタッカー」を与える。
+
+    相手のクリーチャーが攻撃する時、可能ならクリーチャーを攻撃する。
+
+    相手はこのクリーチャーを呪文で選べない。'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - speed_attacker
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+    mod:
+      must_attack_creature: true
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+  source:
+    official: dm24ex2-020
+    review: pending
+    notes: 'Q・ブレイカーは known_keywords として処理済み。「可能ならクリーチャーを攻撃する」は must_attack_creature、呪文で選べないは
+      deny be_chosen（other: spell）で表した'
+    aliases:
+    - dm24sp1-006
+    - dmbd18-006
+    - dmbd18-be05
+  keywords:
+  - quad_breaker
