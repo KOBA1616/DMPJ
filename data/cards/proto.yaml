@@ -59039,3 +59039,69 @@ cards:
   text: "デ・バウラ型: ブロッカー。このクリーチャーは、相手プレイヤーを攻撃できない。このクリーチャーが出た時、呪文を１枚、自分の墓地から手札に戻してもよい。／グローリー・ゲート型: 自分の山札の上から３枚を表向きにする。その中からナイトを１枚手札に加え、残りを好きな順序で山札の下に置く。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。"
   source:
     official: pilot738
+- id: T1721
+  name: イナバ型 / ソウル・キャッチャー型
+  faces:
+  - name: イナバ型
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 3
+    power: 3000
+    races:
+    - ドラゴノイド
+    - オリジン
+    - ナイト
+    abilities:
+    - kind: static
+      affects:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          race_has: ナイト
+      mod:
+        grant:
+        - speed_attacker
+  - name: ソウル・キャッチャー型
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    spell:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      to: hand
+      reason: return
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+          to: hand
+          reason: return
+  mana: 1
+  text: "イナバ型: 自分の他のナイトに「スピードアタッカー」を与える。／ソウル・キャッチャー型: クリーチャーを１体、自分の墓地から手札に戻す。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。"
+  source:
+    official: pilot739

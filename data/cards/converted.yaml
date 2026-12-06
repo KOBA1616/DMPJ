@@ -501235,3 +501235,73 @@ cards:
     review: pending
     notes: 'ラウンド772（第738弾）で解消。ナイト・マジックは if {exists: 自分のナイト} → may で呪文本体を再実行するイディオムとして登録済みで、呪文面は単体版
       dmpcd02-b02（同一テキスト）と同形。新語彙なし。'
+- id: dm23ex2-109
+  name: 爆獣イナバ・ギーゼ / 魔弾ソウル・キャッチャー
+  faces:
+  - name: 爆獣イナバ・ギーゼ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 3
+    power: 3000
+    races:
+    - ドラゴノイド
+    - オリジン
+    - ナイト
+    abilities:
+    - kind: static
+      affects:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          race_has: ナイト
+      mod:
+        grant:
+        - speed_attacker
+  - name: 魔弾ソウル・キャッチャー
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    spell:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      to: hand
+      reason: return
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+          to: hand
+          reason: return
+  mana: 1
+  text: '爆獣イナバ・ギーゼ: 自分の他のナイトに「スピードアタッカー」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない）／魔弾ソウル・キャッチャー:
+    クリーチャーを１体、自分の墓地から手札に戻す。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）'
+  source:
+    official: dm23ex2-109
+    review: pending
+    notes: 'ラウンド773（第739弾）で解消。partial には面構造が無かったため、クリーチャー面は単体版 dmc58-016（同一カードの単体印刷）、呪文面は単体版
+      dmpcd02-b12 の登録形を典拠にツインパクトとして構築。ナイト・マジックは if {exists: 自分のナイト} → may で本体を再実行するイディオム。新語彙なし。'
