@@ -59396,3 +59396,106 @@ cards:
   text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を表向きにする。この３枚のコストの合計が６以下なら、その中のクリーチャーをすべてタップしてバトルゾーンに出す。その後、残りを好きな順序で山札の一番下に置く。
   source:
     official: pilot743
+- id: T1727
+  name: 大和型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - ジョーカーズ
+  - アーマード・ドラゴン
+  - レクスターズ
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: graveyard
+      reason: put
+      as: milled
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - total_cost:
+                ref: milled
+            - -1
+        count: 1
+      to: graveyard
+      reason: destroy
+  mana: 1
+  text: このクリーチャーが攻撃する時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが小さい相手のクリーチャーを１体破壊する。
+  source:
+    official: pilot744
+- id: T1728
+  name: ソファ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 14000
+  races:
+  - アビスロイヤル
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: graveyard
+      reason: put
+      as: milled
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - total_cost:
+                ref: milled
+            - -1
+        count: 2
+        up_to: true
+      to: graveyard
+      reason: destroy
+  mana: 1
+  text: このクリーチャーがタップした時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが少なくなるように、相手のクリーチャーを２体まで選び、破壊する。
+  source:
+    official: pilot744

@@ -501623,3 +501623,170 @@ cards:
     review: pending
     aliases:
     - dmrp02-009
+- id: dmsd17-001
+  name: ボルシャック・大和・モモキング
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - ジョーカーズ
+  - アーマード・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+  keywords:
+  - powered_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 2000
+        when: attacking
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            civs:
+            - fire
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: graveyard
+      reason: put
+      as: milled
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - total_cost:
+                ref: milled
+            - -1
+        count: 1
+      to: graveyard
+      reason: destroy
+  text: 'スター進化：レクスターズまたは火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    パワード・ブレイカー（このクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）
+
+    このクリーチャーが攻撃する時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが小さい相手のクリーチャーを１体破壊する。
+
+    攻撃中、このクリーチャーのパワーを、自分の墓地にある火のカード１枚につき+2000する。'
+  source:
+    official: dmsd17-001
+    review: pending
+    aliases:
+    - promoy20-022
+    notes: 'ラウンド778（第744弾）で解消。攻撃時の「墓地に置いた2枚のコスト合計」は、choose（from_top: 2, look）で pile
+      に取り、墓地への move で as: milled と束ね直した上で total_cost で参照する（ゾーン移動で gen が変わるため pile
+      のままでは引けない）。「合計より小さい」は filter の cost_le に {sum: [{total_cost: {ref: milled}},
+      -1]} を渡して表現。新語彙なし。'
+- id: dm23sp1-003
+  name: ソファ＝ソフティソニア / 「どんな夢がお望みだ？」
+  faces:
+  - name: ソファ＝ソフティソニア
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 8
+    power: 14000
+    races:
+    - アビスロイヤル
+    keywords:
+    - abyss_rush
+    - blocker
+    - triple_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: tap
+        subject: self
+      effect:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+        as: milled
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - total_cost:
+                  ref: milled
+              - -1
+          count: 2
+          up_to: true
+        to: graveyard
+        reason: destroy
+  - name: 「どんな夢がお望みだ？」
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    spell:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: アビス
+        count: 2
+        up_to: true
+      to: hand
+      reason: return
+  mana: 1
+  text: 'ソファ＝ソフティソニア: アビスラッシュ ブロッカー T・ブレイカー このクリーチャーがタップした時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが少なくなるように、相手のクリーチャーを２体まで選び、破壊する。／「どんな夢がお望みだ？」:
+    アビス・クリーチャーを２体まで、自分の墓地から手札に戻す。'
+  source:
+    official: dm23sp1-003
+    review: pending
+    notes: 'ラウンド778（第744弾）で解消。クリーチャー面の「タップした時」は event: tap で照合。「墓地に置いた2枚のコスト合計」は大和モモキングと同形（choose→move
+      as: milled→total_cost）で、「2体まで」は destroy 側 select の count: 2, up_to: true。呪文面は
+      partial の変換済みをそのまま使う。新語彙なし。'
