@@ -14941,3 +14941,24 @@ T1703 決断型。実挙動: (1) 墓地に呪文が2枚あればシールドの 
 ### 再変換ラウンド755（第721弾）: dm26ex2-025 氷柱と炎弧の決断 1件 — 結果（新規登録1件、alias畳み込み15件、新語彙なし）
 
 新規登録1件: dm26ex2-025（alias 畳み込み15件を回答の source.aliases に格納）。submit は直列1回で合格（警告なし）。照合: converted **10,046 → 10,047** / rejects **1,540 → 1,539**（reopen で外れた dm26ex1-013 の行は未解消のため復旧し、純減は対象1件）。**conditional_s_trigger は氷柱については解消**（禁呪と聖句の決断 dm23rp3-004 の conditional_s_trigger_grant は「このターン出たクリーチャー」の履歴フィルタ拡張が別途必要で未着手。ウィリデは複合案件として残る）。テスト: 第721弾本体 5 passed＋1 skipped。次の番号: パイロット722 / ラウンド756 / プロト T1704。
+
+## 第722弾: ignore_abilities_this_turn（このクリーチャーが攻撃する時、または、相手のターンのはじめに、相手のクリーチャーを１体選んでもよい。そうしたら、そのターン、そのクリーチャーの能力を無視する。pure 1件）
+
+対象: dm22ex2-007 闇鎧亜グランド・アルカディアス（光/闇 / 進化クリーチャー、コスト8、パワー12500、エンジェル・コマンド／ロスト・クルセイダー、T・ブレイカー）。text は公式行に一致。partial は骨格＋キーワードのみで、unsupported は ignore_abilities_this_turn のみ（他の条項も未構築だったため全構築した）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 「そのターン能力を無視する」: may → modify {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, mod: {ignore: [all]}, duration: end_of_turn}（ドキンダムX GS dmsp02-011 の確立形）。誘発は攻撃時（when {event: attack, subject: self}）と相手ターン開始時（when {event: turn_start} ＋ if {is_turn: opp}）の2本。
+- 「自分のターン中、相手は呪文を唱えられない」: static {if: {is_turn: you}, affects: {zone: hand, owner: opp, filter: {types: [spell]}}, mod: {deny: [cast]}}（dm26ex4-019 と同形）。
+- 「自分の他のコマンドすべてにスレイヤー」: static {affects: {zone: bz, owner: you, other: true, filter: {race_has: コマンド}}, mod: {grant: [slayer]}}。
+
+T1704 アルカディアス型。実挙動: (1) 自分の他のコマンド（シャッフ）にスレイヤーが付き、自身には付かない。(2) 自分のターン中、相手の手札の呪文は唱えられない（permits で確認）。(3) 攻撃時誘発で T004 を選ぶと T004 のブロック可否が True から False になる。
+
+テスト: tests/test_vocab_pilot722.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第722弾で追加）:
+- ignore の適用は chars の keywords 表示には残るが permits には効く。無視の検証は permits で行うこと。
+- 選択肢が1つだけの modify select は決定を出さず自動で対象が決まる（第718弾の教訓どおり）。誘発の解決確認は後続の決定種別と permits で取ること。
+
+### 再変換ラウンド756（第722弾）: dm22ex2-007 闇鎧亜グランド・アルカディアス 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm22ex2-007。reopen〔ignore_abilities_this_turn〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。照合: converted **10,047 → 10,048** / rejects **1,539 → 1,538**。**ignore_abilities_this_turn は解消**（ignore_abilities 本体は、ポン（choose_name の exclude 追加が必要）とゲンム（呪文効果無視の新機構が必要）が別案件として残る）。テスト: 第722弾本体 5 passed＋1 skipped。次の番号: パイロット723 / ラウンド757 / プロト T1705。

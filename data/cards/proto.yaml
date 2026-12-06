@@ -58164,3 +58164,87 @@ cards:
           count: 1
   source:
     official: pilot721
+- id: T1704
+  name: アルカディアス型
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 8
+  power: 12500
+  races:
+  - エンジェル・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  evolve_from:
+    races:
+    - エンジェル・コマンド
+  keywords:
+  - triple_breaker
+  text: "進化：エンジェル・コマンド１体の上に置く。T・ブレイカー。自分のターン中、相手は呪文を唱えられない。このクリーチャーが攻撃する時、または、相手のターンのはじめに、相手のクリーチャーを１体選んでもよい。そうしたら、そのターン、そのクリーチャーの能力を無視する。自分の他のコマンドすべてに「スレイヤー」を与える。"
+  abilities:
+  - kind: static
+    if:
+      is_turn: you
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          ignore:
+          - all
+        duration: end_of_turn
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      is_turn: opp
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          ignore:
+          - all
+        duration: end_of_turn
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        race_has: コマンド
+    mod:
+      grant:
+      - slayer
+  source:
+    official: pilot722
