@@ -15110,3 +15110,14 @@ T1713 ハンプティ型。実挙動: (1) コスト3の手札（T004）を捨て
 ### 再変換ラウンド763（第729弾）: ハンプティ・ルピア 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
 
 新規登録1件: dm25ex2-cho037（alias 畳み込み3件）。reopen〔cost_matching_selection〕で巻き込まれた対象外3件（dm25ex2-066・promoy16-085・dmex15-b023）の行は復旧し、ID 集合の差分で裏取り済み（差分は対象行の除去のみ）。submit は直列1回で合格（警告なし）。照合: converted **10,059 → 10,060** / rejects **1,527 → 1,526**。エンジン変更なし。次の番号: パイロット730 / ラウンド764 / プロト T1714。
+
+## 第730弾（未完）: レッヴォゾーン（extremal_power_selection＋lose_prevention）— EXライフの機構に阻まれ見送り
+
+対象: dm26ex4-005 / dm26ex4-sec014 切札混成 レッヴォゾーン（同文2行）。
+
+検証できた部分:
+- CIP「相手の、パワーが一番小さいクリーチャーをすべて破壊する」は destroy {select: {extremal: min_power, count: all}} で実挙動どおり（第162弾のセレクタ。ラベル・ドリフト）。
+- 敗北防止は op: no_lose {player: you, duration: until_next_own_turn_start}（第188弾）が既存。
+- 「このクリーチャーがこのターン出ていて」は、進化トップの entered_turn が -1 になるため filter entered_this_turn では読めないが、履歴式 {entered: {owner: you, filter: {name: {name_of: self}}}} >= 1 で評価できる（第515弾の entered フィルタ＋第140弾の name_of）。
+
+詰まり: 革命2 の trigger {when: {event: attack_end, subject: self}, if: [シールド<=2, 上記], effect: [no_lose]} が、EXライフを持つクリーチャーでは発火しない。二分探索の結果、ex_life キーワード単独で再現する（通常獣・非EXの進化獣では同形が発火し、条件を外してもEX持ちは発火しない）。EXライフのカードレベル機構は未移植の既知領域（Rust 増分F のカテゴリ7）のため、語彙ラウンドでは扱わず見送る。プロト T1714 と検証用プロトは撤去した。再開条件: EXライフ機構の移植後に本弾を再実施すること。
