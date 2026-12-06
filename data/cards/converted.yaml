@@ -502746,3 +502746,94 @@ cards:
     自分の手札が２枚以下なら、自分の光または火のクリーチャーすべてに「スピードアタッカー」を与える。
 
     自分の光または火の、コスト５以下の進化ではないクリーチャーが破壊される時、かわりに表向きにして、新しいシールドとしてシールドゾーンに置く。'
+- id: dmrp14-020
+  name: 砕砕-スプレー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 4000
+  races:
+  - アーマード・ワイバーン
+  - チームボンバー
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - deck
+          from_top: 1
+          owner: you
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+            cost_le: 3
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - deck
+          from_top: 1
+          owner: you
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+            cost_le: 3
+          count: 1
+        to: bz
+        reason: put
+        as: put_one
+      - op: if
+        cond:
+          exists:
+            ref: put_one
+        then:
+        - op: may
+          body:
+          - op: choose
+            select:
+              zone: bz
+              owner: opp
+              filter:
+                types:
+                - creature
+              count: 1
+            as: foe
+          - op: force_battle
+            a:
+              ref: put_one
+            b:
+              ref: foe
+  source:
+    official: dmrp14-020
+    review: pending
+    notes: 'ラウンド792（第758弾）で解消。マジボンバー3は partial の確立形（zone [hand, deck] ＋ from_top:
+      1 ＋ cost_le 3）。未収録だった第2能力「自分がマジボンバー能力を使ってクリーチャーをバトルゾーンに出した時、相手のクリーチャーを1体選んでもよい。その2体をバトルさせる」は、マジボンバーの
+      move に as: put_one を付け、if {exists: {ref: put_one}} の内側の may で相手のクリーチャーを choose
+      し force_battle でバトルさせる形に畳んだ。本文では独立した誘発だが、「マジボンバーで出した時」への限定は畳んだ形がそのまま保証する。新語彙なし・エンジン変更なし。'
+  text: 'マジボンバー ３（このクリーチャーが攻撃する時、自分の山札の上から１枚目を見る。その後、コスト３以下のクリーチャーを１体、自分の手札または山札の上から、バトルゾーンに出してもよい）
+
+    自分が「マジボンバー」能力を使ってクリーチャーをバトルゾーンに出した時、相手のクリーチャーを１体選んでもよい。その２体をバトルさせる。'
