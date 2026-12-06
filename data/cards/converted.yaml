@@ -500736,3 +500736,50 @@ cards:
     - dm23rp3-10a
     - dm23rp3-12b
     - dmart21-003
+- id: dmex03-s01
+  name: あたりポンの助
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 6
+  power: 6000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_name
+      as: pon
+      exclude: あたりポンの助
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        name:
+          declared: pon
+    mod:
+      ignore:
+      - all
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、《あたりポンの助》以外のクリーチャーのカード名を１つ選ぶ。
+
+    選んだ名前を持つクリーチャーの能力をすべて無視する。'
+  source:
+    official: dmex03-s01
+    review: pending
+    notes: 'ラウンド762（第728弾）で解消。choose_name に exclude 引数を追加（choose_race と同形）し自分の名前を選べなくした上で、宣言した名前を
+      static の filter {name: {declared: pon}} で読み、mod ignore [all] で両プレイヤーの同名クリーチャーの能力を無視する。'
+    aliases:
+    - dmrp04m-s01

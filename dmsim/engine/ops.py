@@ -1715,11 +1715,16 @@ def op_choose_number(eng, t, op, env):
     return None
 
 
-@op("choose_name", **{"as": "str"})
+@op("choose_name", **{"as": "str", "exclude": "any?"})
 def op_choose_name(eng, t, op, env):
     """「カードの名前を1つ言う」（宣言プリミティブ）: 対戦中の両デッキ＋各ゾーンに存在するカード名から
-    1つ選び、GameState.declares に入れる。後段は式 {declared: 名前} で読む（filter の name 等）。"""
-    names = sorted({eng.rules.cards[c.defn].name for c in eng.s.cards})
+    1つ選び、GameState.declares に入れる。後段は式 {declared: 名前} で読む（filter の name 等）。
+    exclude（第728弾: 「《あたりポンの助》以外の」のように選べない名前の列。文字列1つでも可）で
+    指定した名前は選択肢から外す（choose_race の exclude と同形）。"""
+    excl = op.get("exclude") or []
+    if isinstance(excl, str):
+        excl = [excl]
+    names = sorted({eng.rules.cards[c.defn].name for c in eng.s.cards} - set(excl))
     opts = [{"key": f"name:{n}", "name": n} for n in names]
     a, d = eng.ask(t, env["you"], "choose_name", opts, 1, 1)
     if d:

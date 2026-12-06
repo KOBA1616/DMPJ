@@ -15069,3 +15069,26 @@ T1711 禁呪型。実挙動: (1) 出ていないターンでは chars に s_trig
 ### 再変換ラウンド761（第727弾）: 禁呪と聖句の決断 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
 
 新規登録1件: dm23rp3-004（alias 畳み込み3件）。reopen〔conditional_s_trigger_grant〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。照合: converted **10,057 → 10,058** / rejects **1,529 → 1,528**。**conditional_s_trigger_grant は解消**（既存の式 entered で表現可能だった）。エンジン変更なしのため Rust 手順は不要。テスト: 第727弾本体 5 passed＋1 skipped。次の番号: パイロット728 / ラウンド762 / プロト T1712。
+
+## 第728弾: ignore_abilities（あたりポンの助。選んだ名前を持つクリーチャーの能力をすべて無視する。pure 1件・1名前2枚）
+
+対象: dmex03-s01 あたりポンの助（ゼロ / クリーチャーコスト6、alias dmrp04m-s01）。
+
+形: 小拡張1件＋既存の組合せ:
+- choose_name に exclude 引数を追加した（choose_race の exclude と同形。dmsim/base/opvocab.py の OP_ARGS 宣言と @op 宣言の両方を更新し、card.schema.json を再生成）。「《あたりポンの助》以外」は exclude: あたりポンの助（文字列1つでも可）。
+- 選んだ名前は declares {pon} に入り、常在型 static {affects: {zone: bz, owner: any, filter: {types: [creature], name: {declared: pon}}}, mod: {ignore: [all]}} で読む。無視の発生源として常在型を拾う判定は既存（第722弾の ignore と同じ機構）で、ポンが場を離れれば発生源が消えて無視も終わる。
+- dmcore に choose_name の実装は無い（Python へフォールバック）ため Rust 追随は不要。ただし ops.py / opvocab.py の変更で stamp が古くなり、rust_sync の test_rust_* は stamp 前提の6件だけが落ちる既知パターン（429 passed）。stamp を再記録（4f42df9f47b9a7cd）して当該6件の通過を確認した。
+
+T1712 あたりポン型。実挙動: (1) choose_name の選択肢はゲーム内の名前から自分の名前だけが外れる（試験用ダミー／迎撃の盾兵のみ提示）。(2) 迎撃の盾兵を選ぶと、自他両方の同名クリーチャーのブロック可否が True から False になる。(3) 別の名前を選ぶと対象は無視されない。
+
+注意: ゼロ文明の支払いにはゼロ文明のマナが1枚要る（このエンジンの文明一致の扱い）。シナリオでゼロ文明獣を出す時はマナゾーンに同文明を混ぜること。
+
+テスト: tests/test_vocab_pilot728.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第728弾で追加）:
+- op の引数を足す時は @op 宣言だけでなく dmsim/base/opvocab.py の OP_ARGS も更新する。食い違うと import 時点で ValueError になり、スキーマ再生成の出力リダイレクトで card.schema.json を空にしかけた（再生成は一旦テンポラリへ出すこと）。
+- reopen は同じ gap 名を持つ対象外カードも巻き込む。ignore_abilities ではゲンム系2件（dm26rp3-td001・dmart26-002、呪文効果無視＝大改修級で見送り）が同 gap のため、reopen 後に当該行を rejects へ復旧した（第755弾の前例どおり）。
+
+### 再変換ラウンド762（第728弾）: あたりポンの助 1件 — 結果（新規登録1件、alias畳み込み1件、choose_name へ exclude 追加）
+
+新規登録1件: dmex03-s01（alias 畳み込み1件）。reopen〔ignore_abilities〕は対象外のゲンム系2件を巻き込んだため、当該2行を rejects へ復旧（件数は差し引きで照合）。submit は直列1回で合格（警告なし）。照合: converted **10,058 → 10,059** / rejects **1,528 → 1,527**。**ignore_abilities（名前指定の能力無視）は解消**。残る ignore_abilities の reject はゲンム系2件のみで、呪文効果の無視はエンジン大改修級のため別案件として見送り。テスト: 第728弾本体 4 passed＋1 skipped、rust_sync 429 passed＋stamp 前提6件（再記録後に全通過）。次の番号: パイロット729 / ラウンド763 / プロト T1713。

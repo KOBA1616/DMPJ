@@ -58593,3 +58593,41 @@ cards:
   text: "このターン中に自分のクリーチャーが出ていれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）▶相手のクリーチャーを１体選び、破壊する。▶「ブロッカー」を持つクリーチャーを１体、自分の手札から出す。▶自分の山札の上から２枚を見る。そのうちの１枚をシールド化し、もう１枚を墓地に置く。"
   source:
     official: pilot727
+- id: T1712
+  name: あたりポン型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 6
+  power: 6000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_name
+      as: pon
+      exclude: あたりポン型
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        name:
+          declared: pon
+    mod:
+      ignore:
+      - all
+  text: "W・ブレイカー。このクリーチャーがバトルゾーンに出た時、《あたりポン型》以外のクリーチャーのカード名を１つ選ぶ。選んだ名前を持つクリーチャーの能力をすべて無視する。"
+  source:
+    official: pilot728
