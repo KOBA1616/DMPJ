@@ -60263,3 +60263,38 @@ cards:
       select: {zone: mana, owner: opp, count: 1}
       to: graveyard
       reason: put
+- id: T1749
+  name: 試験用かぼちゃ型
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 4000
+  races: [グランセクト, レクスターズ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: modify
+      select: {ref: self}
+      mod: {allow: [{action: attack_creature, other: {tapped: false}}]}
+      duration: end_of_turn
+  - kind: static
+    affects: {zone: graveyard, owner: any}
+    mod: {no_leave: true}
+  - kind: static
+    affects: {zone: graveyard, owner: any, filter: {types: [spell]}}
+    mod: {deny: [cast]}
+- id: T1750
+  name: 試験用墓地詠唱者
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: play_free
+      select: {zone: graveyard, owner: you, filter: {types: [spell]}, count: 1}

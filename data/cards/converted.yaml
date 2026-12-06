@@ -502965,3 +502965,60 @@ cards:
   text: 'カードは相手のマナゾーンを離れない。
 
     ササゲール２（ディスペクターを召喚する時、コストを２少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）'
+- id: dmrp20-020
+  name: かぼちゃうちゃうちゃう
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 4000
+  races:
+  - グランセクト
+  - レクスターズ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: any
+    mod:
+      no_leave: true
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: any
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast
+  source:
+    official: dmrp20-020
+    review: pending
+    notes: 'ラウンド796（第762弾）で解消。「カードは墓地を離れない」は static {affects: {zone: graveyard, owner:
+      any}, mod: {no_leave: true}}（第760弾の一般化を利用。本文に所有者の限定が無いため owner: any）。「墓地から呪文を唱えられない」は
+      static {affects: {zone: graveyard, owner: any, filter: {types: [spell]}}, mod:
+      {deny: [cast]}} で、墓地の呪文への permits(cid, cast) が False になることをパイロットで確認した。マッハファイターは
+      partial の形（出た時の modify で attack_creature の許可）のまま。新語彙なし・エンジン変更なし。'
+  text: 'マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    カードは墓地を離れない。
+
+    墓地から呪文を唱えられない。'

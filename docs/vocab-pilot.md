@@ -15585,3 +15585,19 @@ T1747 シェルフォ型＋T1748 マナ割り獣（出た時に相手のマナ�
 新規登録1件: dmrp18-050（alias なし）。submit は警告なしで合格。照合: converted **10,091 → 10,092** / rejects **1,495 → 1,494**。reopen〔mana_zone_lock〕で外した dmx11-068 テルス・ルースは復旧済み（残置。あちらは「墓地に置かれるかわりにマナゾーンにとどまる」置換形で別途）。
 
 次の番号: パイロット762 / ラウンド796 / プロト T1749。残候補: かぼちゃうちゃうちゃう（graveyard_lock＋墓地からの唱え禁止 deny cast の検証が要る）、ジョリー・ザ・ジョニー（dual_zone_cost_reduction、2ゾーンセレクタで表せる見込み）ほか小クラスタ。
+
+## 第762弾: かぼちゃうちゃうちゃう（墓地を離れない＋墓地から呪文を唱えられない。1名前1枚）
+
+対象: dmrp20-020 かぼちゃうちゃうちゃう。
+
+形: 新語彙なし・エンジン変更なし。「カードは墓地を離れない」は static {affects: {zone: graveyard, owner: any}, mod: {no_leave: true}}（第760弾の一般化を利用。本文に所有者の限定が無いため owner: any で両プレイヤー対象）。「墓地から呪文を唱えられない」は static {affects: {zone: graveyard, owner: any, filter: {types: [spell]}}, mod: {deny: [cast]}}。マッハファイターは partial の形（出た時の modify で attack_creature に other {tapped: false} の許可、duration: end_of_turn）のまま。
+
+T1749 かぼちゃ型＋T1746 サルベージ獣＋T1750 墓地詠唱者（出た時に墓地の呪文を無料で唱える）。実挙動: (1) かぼちゃ型が場にあると、相手が自分の墓地のカードを戻す効果でも離れない（owner: any の確認）。(2) 墓地の呪文 T003 への permits(cid, "cast") が False になり、墓地詠唱者でも唱えられない（ドローが起きない）。(3) 対照: 居なければ permits は True で、唱えて2枚引ける。
+
+テスト: tests/test_vocab_pilot762.py 5 passed＋1 skipped。
+
+### 再変換ラウンド796（第762弾）: かぼちゃうちゃうちゃう 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp20-020（alias なし）。submit は警告なしで合格。照合: converted **10,092 → 10,093** / rejects **1,494 → 1,493**。エンジン変更なし。graveyard_lock は全2件（玄渦・かぼちゃ）が解消し**クラスタ完結**。
+
+次の番号: パイロット763 / ラウンド797 / プロト T1751。
