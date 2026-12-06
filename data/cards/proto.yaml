@@ -59659,3 +59659,52 @@ cards:
   text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を見て、そのうちの１枚を見せる。見せた１枚か見せなかった２枚のどちらかを相手に選ばせる。選ばれた方を自分の手札に加え、残りを墓地に置く。
   source:
     official: pilot747
+- id: T1732
+  name: 破壊兵タクヤ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ヒューマノイド
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: opp
+      ord:
+        kind: mana_put
+        ge: 2
+    effect:
+    - op: may
+      player: opp
+      label: 自身のクリーチャーを選ぶ
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          zone: mana
+          owner: opp
+          chooser: opp
+          count: 1
+        to: graveyard
+        reason: put
+  mana: 1
+  text: 相手がこのターンで２枚目以降のカードをマナゾーンに置いた時、相手は自身のクリーチャー１体または自身のマナゾーンにあるカードを１枚選び、墓地に置く。
+  source:
+    official: pilot748

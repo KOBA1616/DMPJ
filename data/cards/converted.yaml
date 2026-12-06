@@ -502041,3 +502041,60 @@ cards:
       move {ref: pile} とすることで残りの2枚だけを指す（第777弾の形）。新語彙なし。'
     aliases:
     - promoy16-043
+- id: dm23rp1-044
+  name: 破壊兵タクヤ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ヒューマノイド
+  mana: 1
+  text: 相手がこのターンで２枚目以降のカードをマナゾーンに置いた時、相手は自身のクリーチャー１体または自身のマナゾーンにあるカードを１枚選び、墓地に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: opp
+      ord:
+        kind: mana_put
+        ge: 2
+    effect:
+    - op: may
+      player: opp
+      label: 自身のクリーチャーを選ぶ
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          zone: mana
+          owner: opp
+          chooser: opp
+          count: 1
+        to: graveyard
+        reason: put
+  source:
+    official: dm23rp1-044
+    review: pending
+    notes: 'ラウンド782（第748弾）で解消。誘発条件は確立形 when {event: move, to: mana, subject: {owner:
+      opp}, ord: {kind: mana_put, ge: 2}}（第397弾・dmrp06-027 の自分のマナ置きを相手側にしたもの）。効果側「自身のクリーチャー1体または自身のマナゾーンにあるカードを1枚選び、墓地に置く」は、ゾーンで条件の違う
+      単一選択のため、may の player: opp で「クリーチャーを選ぶ（本文）／マナのカードを選ぶ（else）」の二択に分け、各側は chooser:
+      opp の move とした。到達可能な結果の集合は原文と一致し、二分岐のどちらでも必ず1枚が墓地に行く （効果は必須）。新語彙なし。'
+    aliases:
+    - dm23rp1-16a
+    - dm23rp1-18b
