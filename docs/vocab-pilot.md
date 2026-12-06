@@ -15241,3 +15241,17 @@ T1721 イナバ型／ソウル・キャッチャー型。実挙動: (1) クリ�
 ### 再変換ラウンド773（第739弾）: イナバ・ギーゼ／ソウル・キャッチャー 1件 — 結果（新規登録1件、新語彙なし）
 
 新規登録1件: dm23ex2-109。reopen〔knight_magic〕で巻き込まれた dmex17-083 の行は復旧済み。submit は直列1回で合格（警告なし）。照合: converted **10,067 → 10,068** / rejects **1,519 → 1,518**。エンジン変更なし。次の番号: パイロット740 / ラウンド774 / プロト T1722。
+
+## 第740弾: knight_magic の pattern 拡張（「ナイト・マジックを持つ呪文を唱えるコストを1少なくする」。pure 1件・1名前1枚）
+
+対象: dmex17-083 魔光ドラム・トレボール／魔弾バレット・バイス（ツインパクト、alias なし）。
+
+形: pattern フィルタの拡張（新機構ではなく第528弾 pattern への値追加）。クリーチャー面は static {affects: {zone: hand, owner: you, filter: {types: [spell], pattern: knight_magic}}, mod: {cost: -1, cost_min: 1}}。cost_min は MOD_KEYS 既存で、pay_cost の集約（core.py）で下限として効く（下限1＝「0以下にはならない」）。pattern: knight_magic の判定は呪文本体（ツインパクトは呪文面）の if＋may 再実行イディオム（第738弾）の有無で、defs.py の PATTERN_FILTERS と selectors.py の _pattern_of に追加。card.schema.json の pattern は無制約のためスキーマ再生成は不要。Rust 側も engine.rs の pattern 判定に同形を追加（CardDef は spell と faces[].spell を保持しているため元 JSON の追加読みは不要だった）。呪文面は partial の変換済み（discard＋イディオム）をそのまま使う。
+
+T1722 トレボール型／バレット・バイス型。実挙動: (1) トレボール型が場にいると手札のナイト・マジック呪文（T1721 呪文面・コスト2）の支払いが1になる。(2) いないと2のまま（対照）。(3) トレボール型が2体でも支払いは下限1で止まる。(4) ナイト・マジックを持たない通常呪文（T056・コスト3）は軽減されない。
+
+テスト: tests/test_vocab_pilot740.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド774（第740弾）: トレボール 1件 — 結果（新規登録1件、pattern 拡張）
+
+新規登録1件: dmex17-083。submit は直列1回で合格（警告なし）。照合: converted **10,068 → 10,069** / rejects **1,518 → 1,517**。これで knight_magic は全3件解消（デ・バウラ伯／イナバ・ギーゼ／トレボール）。エンジン変更あり: 再ビルド→test_rust_* 429 passed（失敗6件は stamp 前提のみで、再記録後に test_rust_connect 全通過）→ stamp 再記録 67365477d5688e67。パイロット740は stamp 再記録後（Rust 有効）でも 6 passed＋1 skipped。次の番号: パイロット741 / ラウンド775 / プロト T1723。

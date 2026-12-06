@@ -501305,3 +501305,65 @@ cards:
     review: pending
     notes: 'ラウンド773（第739弾）で解消。partial には面構造が無かったため、クリーチャー面は単体版 dmc58-016（同一カードの単体印刷）、呪文面は単体版
       dmpcd02-b12 の登録形を典拠にツインパクトとして構築。ナイト・マジックは if {exists: 自分のナイト} → may で本体を再実行するイディオム。新語彙なし。'
+- id: dmex17-083
+  name: 魔光ドラム・トレボール / 魔弾バレット・バイス
+  faces:
+  - name: 魔光ドラム・トレボール
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 1000
+    races:
+    - ガーゴイル
+    - ナイト
+    abilities:
+    - kind: static
+      affects:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - spell
+          pattern: knight_magic
+      mod:
+        cost: -1
+        cost_min: 1
+  - name: 魔弾バレット・バイス
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    races:
+    - ナイト
+    spell:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 1
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: discard
+          select:
+            zone: hand
+            owner: opp
+            chooser: opp
+            count: 1
+  mana: 1
+  text: '魔光ドラム・トレボール: 自分の「ナイト・マジック」を持つ呪文を唱えるコストを１少なくしてもよい。ただし、コストは０以下にはならない。／魔弾バレット・バイス:
+    相手は自身の手札を１枚選び、捨てる。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）'
+  source:
+    official: dmex17-083
+    review: pending

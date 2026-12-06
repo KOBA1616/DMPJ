@@ -15,13 +15,36 @@ def _civ_list(v) -> list:
     return []
 
 
+def _has_knight_magic(ops) -> bool:
+    """ナイト・マジックのイディオムが呪文本体 ops の列にあるか（第740弾）。
+    「バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい」は
+    {op: if, cond: {exists: {zone: bz, owner: you, filter: {race_has: ナイト}}},
+     then: [{op: may, body: 本体}]} として書かれる（第738弾の登録イディオム）。"""
+    for o in ops or []:
+        if not isinstance(o, dict) or o.get("op") != "if":
+            continue
+        ex = (o.get("cond") or {}).get("exists")
+        if not isinstance(ex, dict) or ex.get("zone") != "bz" or ex.get("owner") != "you":
+            continue
+        if (ex.get("filter") or {}).get("race_has") != "ナイト":
+            continue
+        if any(isinstance(t, dict) and t.get("op") == "may" for t in o.get("then") or []):
+            return True
+    return False
+
+
 def _pattern_of(d, name: str) -> bool:
     """keyword_patterns の定型能力をカード定義が持つか（pattern フィルタの判定。第528弾）。
     mach_fighter: 「出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる」の
     誘発形（move→bz・subject: self で自分に attack_creature の other {tapped: false} を許可）。
     静的な同許可（「タップされていないクリーチャーを攻撃できる」）は誘発でないので当たらない。
     joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。
-    bad: B・A・D（手札の常在型 opt_reduce で then: destroy。第666弾）。"""
+    bad: B・A・D（手札の常在型 opt_reduce で then: destroy。第666弾）。
+    knight_magic: ナイト・マジック（呪文本体・ツインパクトは呪文面に if＋may 再実行
+    イディオム。第740弾）。"""
+    if name == "knight_magic":
+        bodies = [d.spell] + [f.spell for f in getattr(d, "faces", [])]
+        return any(_has_knight_magic(b) for b in bodies)
     if name == "joe":
         return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
                    and ab["mod"]["opt_reduce"].get("then") == "deck_bottom_draw"

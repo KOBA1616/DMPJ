@@ -59105,3 +59105,63 @@ cards:
   text: "イナバ型: 自分の他のナイトに「スピードアタッカー」を与える。／ソウル・キャッチャー型: クリーチャーを１体、自分の墓地から手札に戻す。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。"
   source:
     official: pilot739
+- id: T1722
+  name: トレボール型 / バレット・バイス型
+  faces:
+  - name: トレボール型
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 1000
+    races:
+    - ガーゴイル
+    - ナイト
+    abilities:
+    - kind: static
+      affects:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - spell
+          pattern: knight_magic
+      mod:
+        cost: -1
+        cost_min: 1
+  - name: バレット・バイス型
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    races:
+    - ナイト
+    spell:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 1
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: discard
+          select:
+            zone: hand
+            owner: opp
+            chooser: opp
+            count: 1
+  mana: 1
+  text: 'トレボール型: 自分の「ナイト・マジック」を持つ呪文を唱えるコストを1少なくする。ただし、コストは0以下にはならない。／バレット・バイス型: 相手は自身の手札を1枚選び、捨てる。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。'
+  source:
+    official: pilot740
