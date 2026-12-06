@@ -502837,3 +502837,73 @@ cards:
   text: 'マジボンバー ３（このクリーチャーが攻撃する時、自分の山札の上から１枚目を見る。その後、コスト３以下のクリーチャーを１体、自分の手札または山札の上から、バトルゾーンに出してもよい）
 
     自分が「マジボンバー」能力を使ってクリーチャーをバトルゾーンに出した時、相手のクリーチャーを１体選んでもよい。その２体をバトルさせる。'
+- id: dmex19-m4
+  name: 爆龍皇 ダイナボルト
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 7
+  power: 9500
+  races:
+  - ダイナマイト・ドラゴン
+  - チームボンバー
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - deck
+          from_top: 2
+          owner: you
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+            cost_le: 6
+          count: 2
+          up_to: true
+        to: bz
+        reason: put
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      order: choose
+  source:
+    official: dmex19-m4
+    review: pending
+    notes: 'ラウンド793（第759弾）で解消。W・マジボンバー6は3段で書く: (1) choose {zone: deck, from_top: 2,
+      look: true, count: all} as: pile で上2枚を見る。(2) may の move で select の zone を [hand,
+      deck]、from_top: 2、count: 2 ＋ up_to: true とし、手札または見た2枚からコスト6以下のクリーチャーを2体まで出す。(3)
+      move {select: {ref: pile, count: all}, to: deck, order: choose} で残りを好きな順序で山札の上に戻す。出したカードは世代が変わって参照から外れるため残りだけが対象になる（第781弾の「残り」の形）。新語彙なし・エンジン変更なし。'
+    aliases:
+    - dmrp14-km1
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    W・マジボンバー ６（このクリーチャーが攻撃する時、自分の山札の上から２枚を見る。コスト６以下のクリーチャーを２体まで、その山札の２枚または自分の手札から選んで出す。見た山札の残りを好きな順序で山札の上に戻す）'

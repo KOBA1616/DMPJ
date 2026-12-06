@@ -15535,3 +15535,19 @@ T1743 スプレー型。実挙動: (1) 山札の上の T001（パワー2000）�
 新規登録1件: dmrp14-020（alias なし）。submit は警告なしで合格。照合: converted **10,088 → 10,089** / rejects **1,498 → 1,497**。エンジン変更なし。
 
 majibomber の残りは dmex19-m4 ダイナボルト（W・マジボンバー6: 上2枚を見て2体まで出し、残りを好きな順序で山札の上に戻す）のみ。次の番号: パイロット759 / ラウンド793 / プロト T1744。
+
+## 第759弾: W・マジボンバー（上2枚を見て2体まで出し、残りを好きな順序で上に戻す）— majibomber 完結（1名前1枚）
+
+対象: dmex19-m4 爆龍皇 ダイナボルト（partial に能力が無く全文構築）。
+
+形: 新語彙なし。攻撃時の誘発を3段で書く。(1) choose {zone: deck, owner: you, from_top: 2, look: true, count: all} as: pile で上2枚を見る。(2) may の move: select の zone を [hand, deck]、from_top: 2、filter は types [creature] ＋ not_types [evolution] ＋ cost_le 6、count: 2 ＋ **up_to: true**（「2体まで」。count だけだと候補が2体以上ある時にちょうど2体を強制してしまう）。(3) move {select: {ref: pile, count: all}, to: deck, reason: put, order: choose} で残りを好きな順序で山札の上に戻す。出したカードは世代が変わって pile の参照から外れるため、残りだけが対象になる（第781弾の「残り」の形）。出すのを断っても (3) の戻す処理は起きる（本文どおり）。
+
+T1744 ダイナボルト型。実挙動: (1) 見た2枚（T001・T004）を両方出す。(2) 手札の T004 だけを出し、残りの2枚を入れ替えて戻すと山札の上が [T002, T001] に入れ替わる（order_cards の回答は「先に選んだ方が上」）。(3) 出さない場合は順序そのままで戻る。検証上の注意: 山札の並びは state's list の先頭が上。多色の支払いは全文明のマナが要る。
+
+テスト: tests/test_vocab_pilot759.py 5 passed＋1 skipped。
+
+### 再変換ラウンド793（第759弾）: ダイナボルト 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmex19-m4（alias なし）。submit は警告なしで合格。照合: converted **10,089 → 10,090** / rejects **1,497 → 1,496**。エンジン変更なし。
+
+majibomber は全3件（タイヨー・スプレー・ダイナボルト）が解消し**クラスタ完結**。次の番号: パイロット760 / ラウンド794 / プロト T1745。残候補は小クラスタ（victory_icon_filter 4、pandora_shift 4、dokindam_gacha 4、climax_dorongo 4、copy_abilities 3、negate_effects 3、effect_negation 3、trigger_suppression 3 ほか pure 2件・1件の多数）から精査する。
