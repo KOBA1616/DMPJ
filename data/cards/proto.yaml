@@ -59780,3 +59780,43 @@ cards:
   text: W・ブレイカー / このクリーチャーはブロックされない。 / マナ武装 ４：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンに多色カードが４枚以上あれば、自分の手札を山札に加えてシャッフルし、カードを４枚引き、その後、相手に自分の手札を１枚見ないで選ばせてから、それを見せる。それがクリーチャーなら、バトルゾーンに出してもよい。
   source:
     official: pilot749
+- id: T1734
+  name: キタロウ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - ゴースト
+  - ハンター
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 2
+      as: shown
+    - op: choose
+      select:
+        ref: shown
+        count: 1
+      as: drop
+    - op: move
+      select:
+        ref: drop
+        count: all
+      to: graveyard
+      reason: discard
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、相手は自身の手札から２枚カードを選び、すべてのプレイヤーに見せる。そのうちの１枚を選び、相手に捨てさせる。
+  source:
+    official: pilot750

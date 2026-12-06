@@ -502183,3 +502183,50 @@ cards:
       put。W・ブレイカーと「ブロックされない」は keywords [double_breaker, unblockable]。新語彙なし。'
     aliases:
     - dmr22-s06
+- id: dmr01-090
+  name: 呪いのシカバネ・キタロウ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - ゴースト
+  - ハンター
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、相手は自身の手札から２枚カードを選び、すべてのプレイヤーに見せる。そのうちの１枚を選び、相手に捨てさせる。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 2
+      as: shown
+    - op: choose
+      select:
+        ref: shown
+        count: 1
+      as: drop
+    - op: move
+      select:
+        ref: drop
+        count: all
+      to: graveyard
+      reason: discard
+  source:
+    official: dmr01-090
+    review: pending
+    notes: 'ラウンド784（第750弾）で解消。「相手は自身の手札から2枚カードを選び、すべてのプレイヤーに 見せる」は choose {zone: hand,
+      owner: opp, chooser: opp, count: 2} で as: shown に束ねる形（選ぶ人と 持ち主がともに相手。見せるは情報の開示で、束ねることが対象の固定になる）。「そのうちの1枚を選び、相手に
+      捨てさせる」は choose {ref: shown, count: 1}（第452弾の参照束の部分選択）＋ move {ref: drop, to:
+      graveyard, reason: discard}。新語彙なし。'
+    aliases:
+    - dmr01-090m
