@@ -498744,3 +498744,197 @@ cards:
   keywords:
   - speed_attacker
   - unblockable
+- id: dm26ex3-022
+  name: 恋葉ココア
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 3
+  power: 12000
+  races:
+  - レインボー・ドラゴン
+  mana: 1
+  text: 'スピードアタッカー
+
+    T・ブレイカー
+
+    このクリーチャーは、破壊以外の方法で離れない。
+
+    相手のターンのはじめに、相手の手札を見てクリーチャーを１体選ぶ。相手はそれを出してもよい。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      no_leave:
+        except_destroy: true
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: may
+      player: opp
+      body:
+      - op: move
+        select:
+          ref: c
+        to: bz
+        reason: put
+  source:
+    official: dm26ex3-022
+    review: pending
+    notes: 'キーワード2つは known_keywords として処理済み。「破壊以外で離れない」は no_leave で、「相手は出してもよい」は may
+      の player: opp で表した'
+  keywords:
+  - speed_attacker
+  - triple_breaker
+- id: dmex04-067
+  text: '凶鬼12号 ジャーゴン: ブロッカー 自分のクリーチャーが攻撃する時、攻撃の後、このクリーチャーを破壊する。 / 邪魂創世: 自分のクリーチャーを１体破壊してもよい。そうしたら、カードを３枚引く。'
+  faces:
+  - name: 凶鬼12号 ジャーゴン
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 4000
+    races:
+    - マフィ・ギャング
+    keywords:
+    - blocker
+    abilities:
+    - kind: trigger
+      when:
+        event: attack_end
+        subject:
+          owner: you
+      effect:
+      - op: destroy
+        select:
+          ref: self
+  - name: 邪魂創世
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    spell:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: draw
+          count: 3
+  source:
+    official: dmex04-067
+    review: pending
+    notes: 「攻撃の後」は attack_end の誘発で表した
+- id: dmx11-018
+  name: 怪盗パクルパン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 4000
+  races:
+  - デーモン・コマンド
+  - アンノイズ
+  mana: 1
+  text: 自分のターンの終わりに、そのターン、このクリーチャーがシールドをブレイクしていた場合、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに加える。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - turn_count:
+            kind: broke_by_self
+        - '>='
+        - 1
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: put
+      face_down: true
+  source:
+    official: dmx11-018
+    review: pending
+    notes: ブレイクしていた条件は turn_count の broke_by_self（dmx04-015 と同型）
+- id: dm26rp1-t007
+  name: 月光電人オボロカゲロウ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - グレートメカオー
+  mana: 1
+  text: このクリーチャーが出た時、自分のマナゾーンにある文明１つにつき、カードを１枚引いてもよい。その後、引いたのと同じ枚数のカードを、自分の手札から好きな順序で山札の下に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          civ_count:
+            zone: mana
+            owner: you
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count:
+            civ_count:
+              zone: mana
+              owner: you
+        to: deck
+        position: bottom
+        order: choose
+        reason: put
+  source:
+    official: dm26rp1-t007
+    review: pending
+    notes: 引く枚数と戻す枚数はどちらも civ_count（マナの文明種類数）で数えた（引いた枚数と同数になる）
+    aliases:
+    - dm23ex2-cho033
+    - dm27-043
+    - dmex03-065
+    - promoy20-081
