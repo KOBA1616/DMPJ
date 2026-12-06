@@ -14962,3 +14962,25 @@ T1704 アルカディアス型。実挙動: (1) 自分の他のコマンド（�
 ### 再変換ラウンド756（第722弾）: dm22ex2-007 闇鎧亜グランド・アルカディアス 1件 — 結果（新規登録1件、新語彙なし）
 
 新規登録1件: dm22ex2-007。reopen〔ignore_abilities_this_turn〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。照合: converted **10,047 → 10,048** / rejects **1,539 → 1,538**。**ignore_abilities_this_turn は解消**（ignore_abilities 本体は、ポン（choose_name の exclude 追加が必要）とゲンム（呪文効果無視の新機構が必要）が別案件として残る）。テスト: 第722弾本体 5 passed＋1 skipped。次の番号: パイロット723 / ラウンド757 / プロト T1705。
+
+## 第723弾: nth_summon_cost_reduction（自分が各ターン２体目に召喚するクリーチャーのコストを最大２少なくしてもよい。pure 3件・3名前）
+
+対象: dmr19-083 剛勇妖精ピーチ・プリンセス（自然 / コスト3、alias dm27-052・dmx11-063 は下限の表記差のみで同義）、dmr07-018 剛勇妖精フレッシュ・レモン（３番目・最大３）、dmrp15-093 芸達者 ネタナラク（２体目以降・強制−１、呪文側も同形）。text はいずれも by_product の公式行で確認した（reject 行の canon はこの3件。選定時の調査メモにあった別 ID 群は実在カードと一致しない誤りだったため採用していない）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。静的コスト軽減に「このターンに召喚した体数」の条件を付ける:
+- static {affects: {zone: hand, owner: you, filter: {types: [creature]}}, if: {cmp: [{turn_count: {kind: summon, owner: you, filter: {types: [creature]}}}, "==", N-1]}, mod: {cost_may: {amount, min}}}。「最大で〜してもよい」は cost_may（dmex14-060 の確立形）。
+- if は支払いのたびに再評価される: 1体目では count=0 で不成立、2体目で成立して reduce 選択が出る、3体目では再び不成立（T1705 で実測）。
+- ネタナラクの「２体目以降・強制」は cmp を ">=" 1 にし、mod は cost_may {amount: 1, min: 1, must: true}。呪文側は turn_count {kind: cast, owner: you}（filter は kind: cast では付けられない。cast は呪文詠唱のみを数えるため不要）。
+
+T1705 ピーチ型。実挙動: (1) 1体目 T001 は通常コスト2（reduce は出ない）。(2) 2体目 T004（コスト3）は reduce が出て1で召喚できる。(3) 3体目 T002 は通常コスト2。(4) T1705 がいなければ2体目も通常コスト。
+
+テスト: tests/test_vocab_pilot723.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第723弾で追加）:
+- turn_count の filter が許される kind は attack / enter_unpaid / shield_to_graveyard / summon のみ（submit の検証で判明）。cast 等では filter を付けない。
+- main ステップは選択肢が pass だけになると諮問自体が出ない。コスト可否の検証は「文明マナが残る支払い組み合わせ」を用意してから行うこと（支払いで必要な文明を先にタップすると、後続カードが「出せない」のか「軽減が効かない」のか判別できない）。
+- 調査メモの ID は鵜呑みにせず、rejects と by_product の実データで必ず裏を取ること（本弾の選定メモは canon・alias とも実データと食い違っていた）。
+
+### 再変換ラウンド757（第723弾）: ピーチ・プリンセス／フレッシュ・レモン／ネタナラク 3件 — 結果（新規登録3件、alias畳み込み2件、新語彙なし）
+
+新規登録3件: dmr19-083（alias 畳み込み2件）、dmr07-018、dmrp15-093。reopen〔nth_summon_cost_reduction〕の出力は対象3件ちょうど＝巻き込みなし。submit はピーチ・レモンが1回で合格、ネタナラクは turn_count filter の制約で1回差し戻され、filter を外して合格。照合: converted **10,048 → 10,051** / rejects **1,538 → 1,535**。**nth_summon_cost_reduction は解消**。テスト: 第723弾本体 4 passed＋1 skipped。次の番号: パイロット724 / ラウンド758 / プロト T1706。

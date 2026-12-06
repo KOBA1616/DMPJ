@@ -58248,3 +58248,39 @@ cards:
       - slayer
   source:
     official: pilot722
+- id: T1705
+  name: ピーチ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: "自分が各ターン2体目に召喚するクリーチャーのコストを最大2少なくしてもよい。ただし、コストは0以下にはならない。"
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: summon
+          owner: you
+          filter:
+            types:
+            - creature
+      - ==
+      - 1
+    mod:
+      cost_may:
+        amount: 2
+        min: 1
+  source:
+    official: pilot723

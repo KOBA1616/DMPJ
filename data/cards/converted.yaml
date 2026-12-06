@@ -500106,3 +500106,148 @@ cards:
     review: pending
     notes: 再変換ラウンド756。第722弾 ignore_abilities_this_turn の再変換。新語彙なし（ignore は modify
       の既存 mod）。
+- id: dmr19-083
+  name: 剛勇妖精ピーチ・プリンセス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - ワイルド・ベジーズ
+  - スノーフェアリー
+  mana: 1
+  text: 自分が各ターン２体目に召喚するクリーチャーのコストを最大２少なくしてもよい。ただし、コストは０以下にはならない。
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: summon
+          owner: you
+          filter:
+            types:
+            - creature
+      - ==
+      - 1
+    mod:
+      cost_may:
+        amount: 2
+        min: 1
+  source:
+    official: dmr19-083
+    review: pending
+    notes: 再変換ラウンド757。第723弾 nth_summon_cost_reduction の再変換。新語彙なし（turn_count 条件＋cost_may
+      の既存組合せ）。
+    aliases:
+    - dm27-052
+    - dmx11-063
+- id: dmr07-018
+  name: 剛勇妖精フレッシュ・レモン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - ワイルド・ベジーズ
+  - スノーフェアリー
+  mana: 1
+  text: 各ターン、３番目に召喚する自分のクリーチャーの召喚コストを最大３少なくしてもよい。ただし、コストは１より少なくならない。
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: summon
+          owner: you
+          filter:
+            types:
+            - creature
+      - ==
+      - 2
+    mod:
+      cost_may:
+        amount: 3
+        min: 1
+  source:
+    official: dmr07-018
+    review: pending
+    notes: 再変換ラウンド757。第723弾 nth_summon_cost_reduction の再変換。３番目形（turn_count == 2）。
+- id: dmrp15-093
+  name: 芸達者 ネタナラク
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ムートピア
+  - 美孔麗王国
+  mana: 1
+  text: '各ターン、自分の２体目以降のクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にならない。
+
+    各ターン、自分の２枚目以降の呪文を唱えるコストを１少なくする。ただし、コストは０以下にならない。'
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: summon
+          owner: you
+          filter:
+            types:
+            - creature
+      - '>='
+      - 1
+    mod:
+      cost_may:
+        amount: 1
+        min: 1
+        must: true
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - spell
+    if:
+      cmp:
+      - turn_count:
+          kind: cast
+          owner: you
+      - '>='
+      - 1
+    mod:
+      cost_may:
+        amount: 1
+        min: 1
+        must: true
+  source:
+    official: dmrp15-093
+    review: pending
+    notes: '再変換ラウンド757。第723弾 nth_summon_cost_reduction の再変換。２体目以降形（turn_count >= 1、強制は
+      cost_may must）。turn_count の filter は kind: cast では付けられないため外した（cast は呪文詠唱のみを数える）。'
