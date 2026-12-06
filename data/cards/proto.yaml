@@ -58891,3 +58891,47 @@ cards:
   text: "G-NEO進化：クリーチャー１体の上に置いてもよい。自分のクリーチャーがすべての文明を持つかのように、その上に進化クリーチャーを置いてもよい。"
   source:
     official: pilot736
+- id: T1719
+  name: イタダキ型
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ワイルド・ベジーズ
+  - エイリアン
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone:
+          - mana
+          - bz
+          owner: you
+          count: all
+        mod:
+          add_civs:
+          - light
+          - water
+          - darkness
+          - fire
+          - nature
+        duration: end_of_turn
+  text: "マナゾーンに置く時、このカードはタップして置く。スペース・チャージ：多色（自分のマナゾーンに多色カードが置かれた時、このクリーチャーの能力を使ってもよい）。このターン、マナゾーンとバトルゾーンにある自分のカードを、すべての文明のカードとして扱う。"
+  source:
+    official: pilot737

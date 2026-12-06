@@ -501076,3 +501076,54 @@ cards:
   evolve_from:
     types:
     - creature
+- id: dmr04-017
+  name: 極みの香！イタダキマツタケ
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ワイルド・ベジーズ
+  - エイリアン
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone:
+          - mana
+          - bz
+          owner: you
+          count: all
+        mod:
+          add_civs:
+          - light
+          - water
+          - darkness
+          - fire
+          - nature
+        duration: end_of_turn
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    スペース・チャージ：多色（自分のマナゾーンに多色カードが置かれた時、このクリーチャーの q 能力を使ってもよい）
+
+    q このターン、マナゾーンとバトルゾーンにある自分のカードを、すべての文明のカードとして扱う。'
+  source:
+    official: dmr04-017
+    review: pending
+    notes: ラウンド771（第737弾）で解消。スペース・チャージは第10弾の型の多色版（dmr04-019 と同弾・同型）で、「このターン、すべての文明として扱う」は
+      modify の add_civs（第123弾）。新語彙なし。
