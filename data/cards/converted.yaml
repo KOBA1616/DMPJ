@@ -502933,3 +502933,35 @@ cards:
       affects が届くカードにだけ付くため対象ゾーンは affects 側で決まり、従来のバトルゾーンの札の挙動は変わらない。dmcore は no_leave
       の移動阻止を扱わない（該当カードは plain にならず Python 経路）ため Rust 側の変更なし。再ビルド＋test_rust_* 全通過のうえ
       stamp 12faecec7be5dc86 を再記録した。'
+- id: dmrp18-050
+  name: 群蟲 シェルフォ-２
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - コロニー・ビートル
+  - ディスタス
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      sac_reduce: 2
+  - kind: static
+    affects:
+      zone: mana
+      owner: opp
+    mod:
+      no_leave: true
+  source:
+    official: dmrp18-050
+    review: pending
+    notes: 'ラウンド795（第761弾）で解消。「カードは相手のマナゾーンを離れない」は static {affects: {zone: mana, owner:
+      opp}, mod: {no_leave: true}} で表した（第760弾で no_leave の判定をゾーン一般へ拡張済み。マナをタップして支払うのは「離れる」ではないので妨げない）。ササゲール2は
+      partial の sac_reduce のまま。新語彙なし・エンジン変更なし（第760弾の一般化を利用）。'
+  text: 'カードは相手のマナゾーンを離れない。
+
+    ササゲール２（ディスペクターを召喚する時、コストを２少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）'

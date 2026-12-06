@@ -60233,3 +60233,33 @@ cards:
       select: {zone: graveyard, owner: you, filter: {types: [creature]}, count: 1}
       to: hand
       reason: put
+- id: T1747
+  name: 試験用シェルフォ型
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  races: [コロニー・ビートル, ディスタス]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {sac_reduce: 2}
+  - kind: static
+    affects: {zone: mana, owner: opp}
+    mod: {no_leave: true}
+- id: T1748
+  name: 試験用マナ割り獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: mana, owner: opp, count: 1}
+      to: graveyard
+      reason: put
