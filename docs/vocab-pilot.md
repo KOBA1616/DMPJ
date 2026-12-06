@@ -15451,3 +15451,19 @@ T1738 ギリゾンビ型。墓地から場への移動は、破壊されて墓�
 ### 再変換ラウンド787（第753弾）: ギリゾンビ 1件 — 結果（新規登録1件、新語彙なし。conditional_resummon 全3件解消）
 
 新規登録1件: dmsd16-011（alias なし）。submit は警告なしで合格。照合: converted **10,083 → 10,084** / rejects **1,503 → 1,502**。エンジン変更なし。これで conditional_resummon の3件（dmr23-013・dmrp11-094・dmsd16-011）はすべて解消した。次の番号: パイロット754 / ラウンド788 / プロト T1739。
+
+## 第754弾: dynamic_name_reference_filter（召喚したクリーチャーと同じ名前のカードを山札から好きな枚数出す。旧形式行・1名前1枚）
+
+対象: dmx19-s39 神羅パンゲア・ムーン（alias なし、旧形式の rejects 行で partial なし。全文を公式テキストから構築）。
+
+形: 新語彙なし。究極進化は types [creature, evolution] ＋ evolve_from {types: [evolution]}、T・ブレイカーは keyword triple_breaker（dm23ex2-006 神羅サンダー・ムーンの確立形）。誘発は when {event: summon, subject: {owner: you, filter: {types: [creature], evolution: false}}} ＋ if {is_turn: you}（「自分のターンに、進化ではないクリーチャーを召喚した時」）。「そのクリーチャーと同じ名前のカードを好きな枚数」は、山札を choose {zone: deck, owner: you, look: true, count: all} で as: pile に束ね、move の filter に name: {name_of: event.subject}（第776弾の確立形。event.subject は召喚されたクリーチャー）を渡して count: any で選ぶ。その後 shuffle {player: you}。
+
+T1739 パンゲア型。実挙動: (1) 自分のターンに T001 を召喚 → 山札の同名 T001 を2枚出せる。(2) 違う名前の T004 を召喚 → 山札に同名が無く何も出ない（対照）。(3) 相手のターンに相手が召喚 → 誘発しない（対照）。
+
+テスト: tests/test_vocab_pilot754.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド788（第754弾）: パンゲア・ムーン 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmx19-s39（alias なし）。submit は警告なしで合格し、旧形式の rejects 行も submit が除去した。照合: converted **10,084 → 10,085** / rejects **1,502 → 1,501**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置）。エンジン変更なし。
+
+dynamic_name_reference_filter の残り: dmx22b-056 双流星キリン・レガシー（進化V＋メテオバーン亜種の全文構築）と dmrp07-002 Ａ.Ｑ.Ｃ（名前集合を引く新フィルタ name_in 相当＋ deny enter_bz の組合せ、エンジン変更を伴う）。次の番号: パイロット755 / ラウンド789 / プロト T1740。

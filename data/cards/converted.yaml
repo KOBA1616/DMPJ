@@ -502376,3 +502376,68 @@ cards:
       move {ref: self} と同じ）、残っていれば may で出す。ブロッカーは keywords のまま。新語彙なし。'
     aliases:
     - dmrp11-022
+- id: dmx19-s39
+  name: 神羅パンゲア・ムーン
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - ルナティック・エンペラー
+  - ガイア・コマンド
+  evolve_from:
+    types:
+    - evolution
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: '究極進化：進化クリーチャー１体の上に置く。
+
+    T・ブレイカー
+
+    自分のターンに、進化ではないクリーチャーを召喚した時、自分の山札を見る。その中から、そのクリーチャーと同じ名前のカードを好きな枚数選び、バトルゾーンに出してもよい。その後、山札をシャッフルする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: false
+    if:
+      is_turn: you
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          name:
+            name_of: event.subject
+        count: any
+      to: bz
+      reason: put
+    - op: shuffle
+      player: you
+  source:
+    official: dmx19-s39
+    review: pending
+    notes: 'ラウンド788（第754弾）で解消。究極進化は types [creature, evolution] ＋ evolve_from {types:
+      [evolution]}、T・ブレイカーは keyword triple_breaker（神羅サンダー・ムーンの確立形）。誘発は when {event:
+      summon, subject: {owner: you, filter: {types: [creature], evolution: false}}}
+      ＋ if {is_turn: you}。「そのクリーチャーと同じ名前のカードを好きな枚数」は、山札を choose {look: true, count:
+      all} で as: pile に束ね、move の filter に name: {name_of: event.subject}（第776弾の確立形）を
+      渡して count: any で選ぶ。その後 shuffle {player: you}。新語彙なし。'
+    aliases:
+    - dm33-s05

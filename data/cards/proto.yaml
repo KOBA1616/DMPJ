@@ -59959,3 +59959,55 @@ cards:
   text: ブロッカー / カードが自分の墓地からバトルゾーンに置かれた時、このクリーチャーが自分の墓地にあれば、そのターンの終わりに、このクリーチャーをバトルゾーンに出してもよい。
   source:
     official: pilot753
+- id: T1739
+  name: パンゲア型
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - ルナティック・エンペラー
+  - ガイア・コマンド
+  evolve_from:
+    types:
+    - evolution
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: false
+    if:
+      is_turn: you
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          name:
+            name_of: event.subject
+        count: any
+      to: bz
+      reason: put
+    - op: shuffle
+      player: you
+  mana: 1
+  text: 究極進化：進化クリーチャー１体の上に置く。T・ブレイカー / 自分のターンに、進化ではないクリーチャーを召喚した時、自分の山札を見る。その中から、そのクリーチャーと同じ名前のカードを好きな枚数選び、バトルゾーンに出してもよい。その後、山札をシャッフルする。
+  source:
+    official: pilot754
