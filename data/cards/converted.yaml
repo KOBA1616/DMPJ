@@ -502293,3 +502293,39 @@ cards:
       経路の selector が owner を見ないため、自分の手札側を zone: hand, owner: you の selector で引き、filter
       に civs: [water] / race_has: ソニック・コマンド / evolution: false と name: {name_of: moved}
       を 重ねて戻したカード本人を指す形で判定し、出し直しも同じ selector の may の move とした。新語彙なし。'
+- id: dmrp11-094
+  name: バック“BRL”ウッキー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: このクリーチャーが破壊された時、それがアンタップしていたら、自分の墓地からバトルゾーンにタップして出す。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    if:
+      subject_tapped: false
+    effect:
+    - op: move
+      select:
+        ref: self_moved
+        count: all
+      to: bz
+      reason: put
+      tapped: true
+  source:
+    official: dmrp11-094
+    review: pending
+    notes: 'ラウンド786（第752弾）で解消。「破壊された時、それがアンタップしていたら」は、イベントの lki（移動直前の姿）を読む条件 if: {subject_tapped:
+      false} で判定する（第330弾の確立形。墓地に置かれた後の 姿はアンタップに戻っているため、現在の姿を見る判定では誤る）。墓地にいる自分自身は ref:
+      self_moved （離れた後の姿）で指し、move {to: bz, reason: put, tapped: true} でタップして出す。新語彙なし。'

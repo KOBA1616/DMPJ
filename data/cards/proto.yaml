@@ -59889,3 +59889,35 @@ cards:
   text: ''
   source:
     official: pilot751
+- id: T1737
+  name: ウッキー型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ビートジョッキー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    if:
+      subject_tapped: false
+    effect:
+    - op: move
+      select:
+        ref: self_moved
+        count: all
+      to: bz
+      reason: put
+      tapped: true
+  mana: 1
+  text: このクリーチャーが破壊された時、それがアンタップしていたら、自分の墓地からバトルゾーンにタップして出す。
+  source:
+    official: pilot752
