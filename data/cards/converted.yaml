@@ -499321,3 +499321,71 @@ cards:
     official: dmex04-036
     review: pending
     notes: 'ドラゴンの有無は race_has: ドラゴン で、シールド化は move の to: shield + face_down で表した'
+- id: dm28-s10
+  name: 動脈の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - ジャイアント
+  mana: 1
+  text: 'W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    このターン、自分のマナゾーンから１枚でもカードが離れていれば、このクリーチャーのパワーは+7000され、「T・ブレイカー」を得る。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: leave
+          from: mana
+          owner: you
+      - '>='
+      - 1
+    mod:
+      power: 7000
+      grant:
+      - triple_breaker
+  source:
+    official: dm28-s10
+    review: pending
+    notes: 'W・ブレイカーは known_keywords として処理済み。マナから離れたかは turn_count の leave（from: mana）で表した'
+  keywords:
+  - double_breaker
+- id: dmrp04s-043
+  name: ディアブラ・リング
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 5000
+  races:
+  - ブレインジャッカー
+  mana: 1
+  text: ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）このクリーチャーは、可能ならブロックする。このクリーチャーがバトルする時、バトルの後破壊する。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      require:
+      - block
+  - kind: trigger
+    when:
+      event: battle_end
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmrp04s-043
+    review: pending
+    notes: 'ブロッカーは known_keywords として処理済み。「可能ならブロックする」は require: [block]、バトルの後は battle_end
+      誘発で表した'
+  keywords:
+  - blocker
