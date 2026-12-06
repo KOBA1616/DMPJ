@@ -499929,3 +499929,85 @@ cards:
     official: dm36-028
     review: pending
     notes: 再変換ラウンド754。第720弾 choose_number の再変換。新語彙なし。
+- id: dm26ex2-025
+  name: 氷柱と炎弧の決断
+  types:
+  - spell
+  civs:
+  - water
+  - fire
+  cost: 3
+  mana: 1
+  text: 自分の墓地に呪文が２枚以上あれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）▶相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。▶自分の手札を１枚捨て、カードを２枚引く。▶コスト２以下のエレメントを１つ、自分の手札から出す。
+  abilities:
+  - kind: static
+    zone: shield
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+      - '>='
+      - 2
+    mod:
+      allow:
+      - s_trigger
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          deny:
+          - attack_player
+          - attack_creature
+          - block
+        duration: until_next_own_turn_start
+    - - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+      - op: draw
+        player: you
+        count: 2
+    - - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            cost_le: 2
+          count: 1
+  source:
+    official: dm26ex2-025
+    review: pending
+    notes: 再変換ラウンド755。第721弾 conditional_s_trigger の再変換。新語彙なし（条件つきS・トリガー付与は dmx11-020
+      の確立形）。
+    aliases:
+    - dm23rp4-003
+    - dm23rp4-09a
+    - dm23rp4-11b
+    - dm23rp4x-003
+    - dm23rp4x-003x
+    - dm23rp4x-09a
+    - dm23rp4x-11b
+    - dm25ex2-034
+    - dm26rp1-tr008
+    - dm26sd1-e005
+    - dm26sd1-i006
+    - dmart21-005
+    - promoy24-009
+    - promoy24-012
+    - promoy24-084

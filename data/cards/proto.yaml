@@ -58101,3 +58101,66 @@ cards:
   text: "ディール型: W・ブレイカー このクリーチャーが出た時、数字を１つ選ぶ。その数字と同じコストの相手のクリーチャーをすべて、持ち主の手札に戻す。 ／ ラッキーナンバー型: 数字を１つ選ぶ。次の自分のターンのはじめまで、相手はその数字と同じコストのクリーチャーを召喚できず、同じコストの呪文を唱えられない。"
   source:
     official: pilot720
+- id: T1703
+  name: 決断型
+  types:
+  - spell
+  civs:
+  - water
+  - fire
+  cost: 3
+  mana: 1
+  text: "自分の墓地に呪文が２枚以上あれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）▶相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。▶自分の手札を１枚捨て、カードを２枚引く。▶コスト２以下のエレメントを１つ、自分の手札から出す。"
+  abilities:
+  - kind: static
+    zone: shield
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+      - '>='
+      - 2
+    mod:
+      allow:
+      - s_trigger
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          deny:
+          - attack_player
+          - attack_creature
+          - block
+        duration: until_next_own_turn_start
+    - - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+      - op: draw
+        player: you
+        count: 2
+    - - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            cost_le: 2
+          count: 1
+  source:
+    official: pilot721

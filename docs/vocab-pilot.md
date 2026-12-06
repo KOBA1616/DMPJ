@@ -14921,3 +14921,23 @@ T1702 ディール型。実挙動: (1) クリーチャー面を召喚し数字3�
 ### 再変換ラウンド754（第720弾）: dm23ex2-cho009 機術士ディール / 「本日のラッキーナンバー！」・dm36-028 アンラッキーダーツ 2件 — 結果（新規登録2件、alias畳み込み2件、新語彙なし）
 
 新規登録2件: dm23ex2-cho009（alias 畳み込み2件: dm22bd2-011・dmrp05-003 を回答の source.aliases に格納）、dm36-028。reopen〔choose_number〕の出力は対象2件ちょうど＝巻き込みなし（♪ハックより… dm25ex3-td07 は first_cast_this_game が残るため対象外）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,044 → 10,046** / rejects **1,542 → 1,540**（reopen で除去された2件）。**choose_number は解消**（残る dm25ex3-td07 は first_cast_this_game 単独の案件）。テスト: 第720弾本体 4 passed＋1 skipped。次の番号: パイロット721 / ラウンド755 / プロト T1703。なお本ラウンドは PR #733（OPEN・未マージ）からスタックしたブランチ claude/vocab-batch-20261206 上の作業で、PR 閾値はこのブランチの新規登録50件。
+
+## 第721弾: conditional_s_trigger（自分の墓地に呪文が２枚以上あれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。pure 1件＋同名行1件）
+
+対象: dm26ex2-025 氷柱と炎弧の決断（水/火 / 呪文コスト3）。canon は dm23rp4-003 で、同名の別刷り15件が partial の aliases にある（同一 text を by_product で確認済み）。partial は退化値（text が「条件つきS・トリガー」のプレースホルダ、unsupported は conditional_s_trigger のみ）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 条件つき S・トリガー: static {zone: shield, affects: self, if: {cmp: [{count: {zone: graveyard, owner: you, filter: {types: [spell]}}}, ">=", 2]}, mod: {allow: [s_trigger]}}（プリズン・スパーク dmx11-020 の確立形）。
+- 本体: modal {count: 2, repeat: true}（決断シリーズ dm23rp1-008 と同形）。モード1は modify {select: 相手クリーチャー1体, mod: {deny: [attack_player, attack_creature, block]}, duration: until_next_own_turn_start}、モード2は discard 1 → draw 2、モード3は play_free {select: {zone: hand, owner: you, filter: {cost_le: 2}, count: 1}}（「手札から出す」は play_free の確立形。エレメントは types を絞らない）。
+
+T1703 決断型。実挙動: (1) 墓地に呪文が2枚あればシールドの T1703 は s_trigger を得て、1枚では得ない（permits で確認）。(2) 唱えてモード2を2回選ぶと手札2枚を捨てて4枚引く。(3) モード1を2回選ぶと相手の T004 は攻撃もブロックもできなくなる。
+
+テスト: tests/test_vocab_pilot721.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第721弾で追加）:
+- reopen は gap 名が一致する別カードの行も外す（本弾では dm26ex1-013 ウィリデ・ゴル・ゲルスも外れた。同カードは LL 代替コスト等の複合で第485弾でも見送り済みのため、行をそのまま復旧した）。reopen 前に対象行の ID 一覧を確認し、変換しない行は復旧すること。
+- modal の決定は kind: choose_mode、キーは mode:N。モード内の選択（discard 等）は後続の決定で処理される。
+
+### 再変換ラウンド755（第721弾）: dm26ex2-025 氷柱と炎弧の決断 1件 — 結果（新規登録1件、alias畳み込み15件、新語彙なし）
+
+新規登録1件: dm26ex2-025（alias 畳み込み15件を回答の source.aliases に格納）。submit は直列1回で合格（警告なし）。照合: converted **10,046 → 10,047** / rejects **1,540 → 1,539**（reopen で外れた dm26ex1-013 の行は未解消のため復旧し、純減は対象1件）。**conditional_s_trigger は氷柱については解消**（禁呪と聖句の決断 dm23rp3-004 の conditional_s_trigger_grant は「このターン出たクリーチャー」の履歴フィルタ拡張が別途必要で未着手。ウィリデは複合案件として残る）。テスト: 第721弾本体 5 passed＋1 skipped。次の番号: パイロット722 / ラウンド756 / プロト T1704。
