@@ -498610,3 +498610,137 @@ cards:
     official: dmr12-019
     review: pending
     notes: タップして置くは tap_entry で表した。手札以外からのマナ置きは from のゾーン列挙で表した
+- id: dm22rp2x-040
+  name: 深淵の手紙
+  types:
+  - tamaseed
+  civs:
+  - darkness
+  cost: 2
+  races:
+  - アビスロイヤル
+  mana: 1
+  text: 自分のターンの終わりに、自分のクリーチャーを１体、山札の下に置いてもよい。その後、このターン中に自分のクリーチャーが１体でも離れていたら、カードを１枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        to: deck
+        position: bottom
+        reason: put
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: leave
+            owner: you
+            from: bz
+        - '>='
+        - 1
+      then:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  source:
+    official: dm22rp2x-040
+    review: pending
+    notes: '「離れていたら」は turn_count の leave（from: bz）で表した。2つの任意は独立に may で表した'
+    aliases:
+    - dm22rp2-040
+- id: dmx01-036
+  name: ゴーオン・ピッピー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 1000
+  races:
+  - ファイアー・バード
+  - ハンター
+  mana: 1
+  text: バトルゾーンにある自分の、ドラゴンとハンター両方を持つクリーチャーはすべて「スピードアタッカー」を得る。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races_all:
+        - ドラゴン
+        - ハンター
+    mod:
+      grant:
+      - speed_attacker
+  source:
+    official: dmx01-036
+    review: pending
+    notes: 「両方を持つ」は filter の races_all で表した
+- id: dmrp20-006
+  name: オンセン・ディス・カイザー
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - レインボー・ドラゴン
+  - エイリアン
+  mana: 1
+  text: 'スピードアタッカー
+
+    このクリーチャーはブロックされない。
+
+    このクリーチャーが出た時、自分の手札を１枚捨ててもよい。そうしたら、そのカードが持つ文明の数、カードを引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: draw
+          count:
+            civ_count:
+              ref: d
+  source:
+    official: dmrp20-006
+    review: pending
+    notes: キーワード2つは known_keywords として処理済み。捨てたカードの文明数は civ_count の ref で表した
+    aliases:
+    - dmrp20-a08
+    - dmrp20-b08
+  keywords:
+  - speed_attacker
+  - unblockable
