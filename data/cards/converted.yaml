@@ -501565,3 +501565,61 @@ cards:
     - dm24ex3-rp2sec03
     - dm24rp2-s04
     - dm24rp2-sec03
+- id: dmex07-007
+  name: ロック“SPK”スピーカー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - ビートジョッキー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        cmp:
+        - total_cost:
+            ref: pile
+        - <=
+        - 6
+      then:
+      - op: move
+        select:
+          ref: pile
+          filter:
+            types:
+            - creature
+          count: all
+        to: bz
+        reason: put
+        tapped: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を表向きにする。この３枚のコストの合計が６以下なら、その中のクリーチャーをすべてタップしてバトルゾーンに出す。その後、残りを好きな順序で山札の一番下に置く。
+  source:
+    official: dmex07-007
+    review: pending
+    aliases:
+    - dmrp02-009

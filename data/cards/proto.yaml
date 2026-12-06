@@ -59341,3 +59341,58 @@ cards:
   text: ブロッカー。W・ブレイカー。ハイパーモード：自分の手札から呪文を唱えた時、その呪文を自分の墓地からもう一度、コストを支払わずに唱えてもよい。
   source:
     official: pilot742
+- id: T1726
+  name: スピーカー型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - ビートジョッキー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        cmp:
+        - total_cost:
+            ref: pile
+        - <=
+        - 6
+      then:
+      - op: move
+        select:
+          ref: pile
+          filter:
+            types:
+            - creature
+          count: all
+        to: bz
+        reason: put
+        tapped: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を表向きにする。この３枚のコストの合計が６以下なら、その中のクリーチャーをすべてタップしてバトルゾーンに出す。その後、残りを好きな順序で山札の一番下に置く。
+  source:
+    official: pilot743

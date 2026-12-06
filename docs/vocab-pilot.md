@@ -15283,3 +15283,17 @@ T1724 ラカン型 / T1725 デルツェン型。実挙動: (1) ラカン型が�
 ### 再変換ラウンド776（第742弾）: ラカン／der'Zen 2件 — 結果（新規登録2件・alias 3件、新語彙なし）
 
 新規登録2件: dmrp18-036、dm24ex3-rp2s04（alias 3枚を畳み込み）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,070 → 10,072** / rejects **1,514 のまま**（2件ともラウンド775 の reopen で外し済み）。これで spell_replay は、名前参照＋ガチャが別途必要な dmx07-s02 ガロウズを残して解消（同カードは rejects に残置）。エンジン変更なし。次の番号: パイロット743 / ラウンド777 / プロト T1726。
+
+## 第743弾: cost_sum_of_revealed（公開したカードのコスト合計。スピーカー。pure 1件・1名前1枚＋alias 1枚）
+
+対象: dmex07-007 ロック“SPK”スピーカー（alias dmrp02-009）。
+
+形: 新語彙なし。式 total_cost（対象カード群のコスト合計。バンドC1 U39 で既存）があるため書ける。山札の上から3枚は choose {from_top: 3, look: true, count: all} で pile に取り（第738弾の先例）、条件は if の cmp: [{total_cost: {ref: pile}}, "<=", 6]（converted 内に total_cost を cmp で使う先例あり）。合計6以下なら pile のクリーチャーをすべて move {to: bz, tapped: true} で出し、残りは move {to: deck, position: bottom, order: choose}。pile の ref は gen 照合されるため、出たクリーチャーは自動で「残り」から外れる。
+
+T1726 スピーカー型。実挙動: (1) 上3枚が全てクリーチャーで合計6（T001×3）: 3体ともタップして出る。(2) 合計8（T004+T004+T001）: 何も出ず、3枚とも山札の下へ。(3) 山札が2枚だけ（T001+T056、合計5）: クリーチャーだけタップして出て、呪文は山札の下（残り1枚）になる。なお scenario の deck_exact は filler と同名のカードまで除くため、山札に filler と同名を置く場合は spec の filler を変える。
+
+テスト: tests/test_vocab_pilot743.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド777（第743弾）: スピーカー 1件 — 結果（新規登録1件・alias 1件、新語彙なし）
+
+新規登録1件: dmex07-007（alias dmrp02-009 を畳み込み）。submit は直列1回で合格（警告なし）。照合: converted **10,072 → 10,073** / rejects **1,514 → 1,513**。reopen〔cost_sum_of_revealed〕で外した他3件（dmex15-b001・dm23sp1-003・dmsd17-001）の行は復旧済み（残置。それぞれ選択の形が違うため別ラウンドで扱う）。エンジン変更なし。次の番号: パイロット744 / ラウンド778 / プロト T1727。
