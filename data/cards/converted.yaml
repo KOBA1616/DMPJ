@@ -497494,3 +497494,218 @@ cards:
   source:
     official: dmex01-078
     review: pending
+- id: dmex08-004
+  text: 蓮根の槌 / S・トリガー 自分の山札の上から５枚を見る。その中からハンターを１体選び、相手に見せてから自分の手札に加えてもよい。その後、残りを好きな順序で山札の一番下に置く。
+  faces:
+  - name: 蓮根の槌
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 3
+    power: 3000
+    races:
+    - ビーストフォーク
+    - ハンター
+  - name: 番長大号令
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: ハンター
+        count: 1
+        up_to: true
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+  source:
+    official: dmex08-004
+    review: pending
+    notes: 見た5枚を pile に保持し、ハンター1体まで手札へ、残りは山札の下へ
+- id: dmex08-112
+  text: 激竜王 / このターン、自分のクリーチャー１体に「パワード・ブレイカー」を与える。
+  faces:
+  - name: 激竜王
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 7
+    power: 25000
+    races:
+    - レッド・コマンド・ドラゴン
+    - ハンター
+  - name: ガイアール流激烈竜王破・滅
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 1
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        grant:
+        - powered_breaker
+      duration: end_of_turn
+  source:
+    official: dmex08-112
+    review: pending
+    notes: 呪文面はターン終了時まで powered_breaker を付与
+- id: dmex04-032
+  text: '暗黒の騎士ザガーン: W・ブレイカー / 「一方的に勝つに決まっている」: 相手のクリーチャーを１体破壊する。その後、相手の墓地にクリーチャーが20体以上あれば、自分はゲームに勝つ。この呪文を唱えた後、墓地に置くかわりにこのカードをバトルゾーンに出す。'
+  faces:
+  - name: 暗黒の騎士ザガーン
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 6
+    power: 7000
+    races:
+    - デーモン・コマンド
+    keywords:
+    - double_breaker
+  - name: 「一方的に勝つに決まっている」
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 7
+    resolve_to: bz
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: graveyard
+            owner: opp
+            filter:
+              types:
+              - creature
+        - '>='
+        - 20
+      then:
+      - op: win
+  source:
+    official: dmex04-032
+    review: pending
+    notes: '唱えた後にバトルゾーンに出る点は面の resolve_to: bz で表した'
+- id: dmbd07-b-014
+  name: ハヤテノ裁徒
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  races:
+  - メタリカ
+  - サバキスト
+  mana: 1
+  text: 各ターンに自分が唱える１枚目の呪文のコストを１少なくする。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+        must: true
+  source:
+    official: dmbd07-b-014
+    review: pending
+    notes: 「各ターン1枚目」は cost_may の once で表した（ザパンプと同型）
+    aliases:
+    - dmrp04m-042
+    - promoy16-079
+- id: dm23rp3-047
+  text: '照明野郎カンタ: バトル中、このクリーチャーのパワーは+3000される。 / 「どうだ、明るくなったろう？」: S・トリガー 相手は、自身のマナゾーンにあるカードの枚数よりコストが大きい自身のクリーチャーをすべて、好きな順序で山札の下に置く。'
+  faces:
+  - name: 照明野郎カンタ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 2
+    power: 2000
+    races:
+    - アーマード・ヒューマノイド
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        battle_power:
+          amount: 3000
+  - name: 「どうだ、明るくなったろう？」
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    keywords:
+    - s_trigger
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            sum:
+            - count:
+                zone: mana
+                owner: opp
+            - 1
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+  source:
+    official: dm23rp3-047
+    review: pending
+    notes: バトル中のみのため battle_power に only は付けていない。「マナ枚数より大きい」は cost_ge に count+1 の
+      sum 式で表した
