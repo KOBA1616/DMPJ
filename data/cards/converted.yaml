@@ -501039,3 +501039,40 @@ cards:
     review: pending
     notes: ラウンド769（第735弾）で解消。「すべての文明として扱う」は第123弾の mod add_civs をゾーンごとに常在型を分けた形（dm24ex3-tf32
       の分割形）で、新語彙なし。
+- id: dm25rp4-045
+  name: KUMPU-外套膝92
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - スノーフェアリー
+  - テクノ・サムライ
+  mana: 1
+  keywords:
+  - g_neo
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      allow:
+      - evolve_civ_any
+  text: 'G-NEO進化：クリーチャー１体の上に置いてもよい。（カードが下にあれば、NEO進化クリーチャーとして扱い、離れる時、かわりに下のカードすべてが離れる）
+
+    自分のクリーチャーがすべての文明を持つかのように、その上に進化クリーチャーを置いてもよい。'
+  source:
+    official: dm25rp4-045
+    review: pending
+    notes: ラウンド770（第736弾）で解消。「すべての文明を持つかのように進化を置ける」は既存の許可 evolve_civ_any（第304弾）を自軍全体へ広げた形で、新語彙なし。原文が進化を置く場面に限定した読み替えのため、特性そのものを変える
+      add_civs は使わない。
+  neo: true
+  evolve_from:
+    types:
+    - creature

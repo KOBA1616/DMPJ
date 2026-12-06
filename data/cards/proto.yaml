@@ -58859,3 +58859,35 @@ cards:
   text: "W・ブレイカー。このクリーチャーが出た時または攻撃する時、コスト５以下のクリーチャーを１体、自分のマナゾーンから出してもよい。バトルゾーンと山札にある自分のカードを、すべての文明のカードとして扱う。"
   source:
     official: pilot735
+- id: T1718
+  name: KUMPU型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - スノーフェアリー
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    types:
+    - creature
+  keywords:
+  - g_neo
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      allow:
+      - evolve_civ_any
+  text: "G-NEO進化：クリーチャー１体の上に置いてもよい。自分のクリーチャーがすべての文明を持つかのように、その上に進化クリーチャーを置いてもよい。"
+  source:
+    official: pilot736
