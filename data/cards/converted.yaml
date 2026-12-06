@@ -497871,3 +497871,71 @@ cards:
     - dmr09-092
     - dmx16-028
     - dmx23-060
+- id: dmx20-067
+  name: 一撃奪取 ケラサス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の自然のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - nature
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx20-067
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmr09-108
+    - dmr09-108m
+    - dmx16-068
+    - promoy17-sp5d09
+- id: dmx22a-050
+  name: ニンプウ・タイフーン
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: 自分の手札の枚数を数え、それを自分の山札の一番下に好きな順序で置く。その後、その枚数より１枚多くカードを引く。
+  spell:
+  - op: move
+    select:
+      zone: hand
+      owner: you
+      count: all
+    to: deck
+    position: bottom
+    order: choose
+    reason: put
+    as: d
+  - op: draw
+    count:
+      sum:
+      - var: d
+      - 1
+  source:
+    official: dmx22a-050
+    review: pending
+    notes: 手札全枚を var d に数え、ドローは sum で d+1 枚
+    aliases:
+    - dm29-050
+    - promoy19-090
