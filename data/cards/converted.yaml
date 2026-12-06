@@ -499725,3 +499725,85 @@ cards:
     official: dmex08-266
     review: pending
     notes: '破壊置換は dm10-035 の確立形（reason: destroy の replace）、シールド化は face_up: true で表した'
+- id: dmx12b-083
+  name: ビースト・チャージ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  text: このターンの終わりに、自分の山札を見る。その中から、このターンに自分のクリーチャーがブレイクした相手のシールド１枚につきクリーチャーを１体選び、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする。
+  spell:
+  - op: delayed_trigger
+    when:
+      event: turn_end
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        filter:
+          types:
+          - creature
+        count:
+          turn_count:
+            kind: broken
+            owner: you
+        up_to: true
+      to: hand
+      reason: return
+    - op: shuffle
+  source:
+    official: dmx12b-083
+    review: pending
+    notes: '「ターンの終わりに」は delayed_trigger（turn_end）、ブレイクしたシールド数は turn_count の broken（owner:
+      you）で数えた。山札から手札への移動で相手への公開を兼ねる'
+    aliases:
+    - dm05-020
+    - dmc27-020
+- id: dmex16-062
+  text: '罪無 ズゴブ垓: ムゲンクライム ２ スレイヤー / 堕呪 バケドゥ: S・トリガー コスト５以下のクリーチャーを１体選び、持ち主の手札に戻す。'
+  faces:
+  - name: 罪無 ズゴブ垓
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 4
+    power: 4000
+    races:
+    - マフィ・ギャング
+    - 魔導具
+    - チーム零
+    keywords:
+    - slayer
+    mugen_climb:
+      tap: 2
+      cost: 2
+      civs:
+      - darkness
+  - name: 堕呪 バケドゥ
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    races:
+    - 魔導具
+    keywords:
+    - s_trigger
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          cost_le: 5
+        count: 1
+  source:
+    official: dmex16-062
+    review: pending
+    notes: ムゲンクライムは面の宣言 mugen_climb（dm22ex1-108 の確立形）で表した
