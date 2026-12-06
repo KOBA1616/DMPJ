@@ -59820,3 +59820,72 @@ cards:
   text: このクリーチャーをバトルゾーンに出した時、相手は自身の手札から２枚カードを選び、すべてのプレイヤーに見せる。そのうちの１枚を選び、相手に捨てさせる。
   source:
     official: pilot750
+- id: T1735
+  name: チューン・アゲイン型
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      count: 1
+    as: target
+  - op: move
+    select:
+      ref: target
+      count: all
+    to: hand
+    reason: put
+    as: moved
+  - op: if
+    cond:
+      exists:
+        zone: hand
+        owner: you
+        filter:
+          civs:
+          - water
+          race_has: ソニック・コマンド
+          evolution: false
+          name:
+            name_of: moved
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - water
+            race_has: ソニック・コマンド
+            evolution: false
+            name:
+              name_of: moved
+          count: 1
+        to: bz
+        reason: put
+  mana: 1
+  text: バトルゾーンにあるカードを１枚選び、持ち主の手札に戻す。そのカードが自分の水の進化ではないソニック・コマンドなら、それを手札からバトルゾーンに出してもよい。
+  source:
+    official: pilot751
+- id: T1736
+  name: 試験用水ソニック
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - ソニック・コマンド
+  text: ''
+  source:
+    official: pilot751

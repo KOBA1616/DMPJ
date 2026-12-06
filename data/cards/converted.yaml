@@ -502230,3 +502230,66 @@ cards:
       graveyard, reason: discard}。新語彙なし。'
     aliases:
     - dmr01-090m
+- id: dmr23-013
+  name: チューン・アゲイン
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）バトルゾーンにあるカードを１枚選び、持ち主の手札に戻す。そのカードが自分の水の進化ではないソニック・コマンドなら、それを手札からバトルゾーンに出してもよい。
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      count: 1
+    as: target
+  - op: move
+    select:
+      ref: target
+      count: all
+    to: hand
+    reason: put
+    as: moved
+  - op: if
+    cond:
+      exists:
+        zone: hand
+        owner: you
+        filter:
+          civs:
+          - water
+          race_has: ソニック・コマンド
+          evolution: false
+          name:
+            name_of: moved
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - water
+            race_has: ソニック・コマンド
+            evolution: false
+            name:
+              name_of: moved
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmr23-013
+    review: pending
+    notes: 'ラウンド785（第751弾）で解消。「バトルゾーンにあるカードを1枚選び、持ち主の手札に戻す」は choose {zone: bz, owner:
+      any, count: 1} で as: target に束ね（owner を略すと自分の場だけが候補になる）、move {ref: target, to:
+      hand, reason: put, as: moved} とした（移動先の手札は持ち主の手札。move の as で 移動後のオブジェクトを束ね直す第778弾の形）。「そのカードが自分の水の進化ではないソニック・コマンドなら」は、ref
+      経路の selector が owner を見ないため、自分の手札側を zone: hand, owner: you の selector で引き、filter
+      に civs: [water] / race_has: ソニック・コマンド / evolution: false と name: {name_of: moved}
+      を 重ねて戻したカード本人を指す形で判定し、出し直しも同じ selector の may の move とした。新語彙なし。'
