@@ -501441,3 +501441,127 @@ cards:
   source:
     official: dmx04-s02
     review: pending
+- id: dmrp18-036
+  name: かっ飛ばす者 ラカン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - ムートピア
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: trigger
+    when: &id336
+      event: cast
+      from: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: graveyard
+        reason: destroy
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - &id337
+          op: play_free
+          select:
+            zone: graveyard
+            owner: you
+            count: 1
+            filter:
+              types:
+              - spell
+              name:
+                name_of: event.subject
+  mana: 1
+  text: 'このクリーチャーが出た時、カードを１枚引く。
+
+    自分の手札から呪文を唱えた時、このクリーチャーを破壊してもよい。そうしたら、その呪文をもう一度、墓地からコストを支払わずに唱える。'
+  source:
+    official: dmrp18-036
+    review: pending
+- id: dm24ex3-rp2s04
+  name: 文藍月 Drache der'Zen
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 6000
+  races:
+  - マジック・コマンド・ドラゴン
+  - 超化獣
+  keywords:
+  - blocker
+  - double_breaker
+  hyper: true
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 5000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          count: 1
+          filter:
+            types:
+            - spell
+            civs:
+            - water
+            cost_le: 5
+  - kind: trigger
+    if:
+      hyper: true
+    when: *id336
+    effect:
+    - op: may
+      body:
+      - *id337
+  mana: 1
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、水のコスト５以下の呪文を１枚、自分の手札からコストを支払わずに唱えてもよい。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）'
+  source:
+    official: dm24ex3-rp2s04
+    review: pending
+    aliases:
+    - dm24ex3-rp2sec03
+    - dm24rp2-s04
+    - dm24rp2-sec03

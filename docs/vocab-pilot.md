@@ -15269,3 +15269,17 @@ T1723 ロマノフ型。実挙動: (1) CIP で山札の闇カード（T056）を
 ### 再変換ラウンド775（第741弾）: ロマノフ 1件 — 結果（新規登録1件、新語彙なし）
 
 新規登録1件: dmx04-s02。submit は直列1回で合格（警告なし）。照合: converted **10,069 → 10,070** / rejects **1,517 → 1,514**。reopen〔spell_replay〕は pure な4件（dmx04-s02・dmrp18-036・dm24ex3-rp2s04・dmx07-s02）を外した。dmx07-s02 ガロウズは「唱えた呪文と同じ名前の呪文を山札から唱える」名前参照が別途必要なため今回は登録せず、rejects の行は復旧済み（残置）。dmrp18-036 ラカンと dm24ex3-rp2s04 der'Zen は「唱えた呪文そのものをもう一度唱える」event.subject 参照の機構が要るため次ラウンドで扱う。エンジン変更なし。次の番号: パイロット742 / ラウンド776 / プロト T1724。
+
+## 第742弾: spell_replay（唱えた呪文そのものをもう一度唱える。ラカン／der'Zen。pure 2件・2名前2枚＋alias 3枚）
+
+対象: dmrp18-036 かっ飛ばす者 ラカン（alias なし）、dm24ex3-rp2s04 文藍月 Drache der'Zen（alias 3枚: dm24ex3-rp2sec03・dm24rp2-s04・dm24rp2-sec03）。
+
+形: 新語彙なし。誘発は when {event: cast, from: hand, subject: {owner: you, filter: {types: [spell]}}}（cast イベントは from を持ち _match_when が照合する。墓地やシールドから唱えた場合は from が違うので誘発しない）。「その呪文」の参照が要点: event.subject の ref は唱えた時点の gen を持ち、解決後に墓地へ移った呪文とは alive 照合（400.8）で一致しないため {ref: event.subject} では拾えない（実測で不発を確認）。name_of は gen を見ず名前だけを読む（_expr_refs）ため、play_free の select を {zone: graveyard, owner: you, count: 1, filter: {types: [spell], name: {name_of: event.subject}}} とし「唱えた呪文と同じ名前の呪文」を墓地から選ぶ形にした（第140弾の name_of 先例。同名コピーは代替可能なので「その呪文」と等価。唱えた呪文が墓地に無ければ候補なしで再演しない）。ラカンの「破壊してもよい。そうしたら」は may の中で move（reason: destroy）に as: paid を付け、if {exists: {ref: paid}} で続ける既存イディオム（メテオバーンと同じ）。der'Zen は partial の流儀どおり {hyper: true} 条件の trigger で表す（converted 内に先例あり）。
+
+T1724 ラカン型 / T1725 デルツェン型。実挙動: (1) ラカン型が場にいる時に手札から呪文（T056）を唱えると、1体破壊の後に誘発し、ラカン型を破壊すると同じ呪文がもう一度唱えられて2体目も破壊される。再演された呪文は墓地に置かれる。(2) may を断ると再演されず、ラカン型も場に残る（対照）。(3) デルツェン型はハイパーモードの時だけ再演し、非ハイパーでは再演しない（対照）。なおハイパーモードの旗は自分のターンのはじめ（st_start）に解けるため、テストではメインステップに入ってから旗を立てる。
+
+テスト: tests/test_vocab_pilot742.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド776（第742弾）: ラカン／der'Zen 2件 — 結果（新規登録2件・alias 3件、新語彙なし）
+
+新規登録2件: dmrp18-036、dm24ex3-rp2s04（alias 3枚を畳み込み）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,070 → 10,072** / rejects **1,514 のまま**（2件ともラウンド775 の reopen で外し済み）。これで spell_replay は、名前参照＋ガチャが別途必要な dmx07-s02 ガロウズを残して解消（同カードは rejects に残置）。エンジン変更なし。次の番号: パイロット743 / ラウンド777 / プロト T1726。
