@@ -499111,3 +499111,92 @@ cards:
     - dmbd18-be05
   keywords:
   - quad_breaker
+- id: dmd02-004
+  name: 虚空の翼ダークモルダー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 7000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  text: 'このクリーチャーは、クリーチャーを攻撃できない。
+
+    W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+
+    このクリーチャーがバトルする時、バトルの後、このクリーチャーを破壊する。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_creature
+  - kind: trigger
+    when:
+      event: battle_end
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmd02-004
+    review: pending
+    notes: W・ブレイカーは known_keywords として処理済み。バトルの後は battle_end 誘発で表した
+    aliases:
+    - dm06-027
+    - dm18-031
+  keywords:
+  - double_breaker
+- id: dm24ex3-tf34
+  name: リツイーギョ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 3000
+  races:
+  - トリックス
+  - チームウェイブ
+  mana: 1
+  text: 相手のクリーチャーが出る時、そのターン、相手が自身の他のクリーチャーを２体以上出していれば、相手はかわりにそれをマナゾーンに置く。相手のターン中、このクリーチャーのパワーを+4000する。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: opp
+      - '>='
+      - 2
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  - kind: static
+    affects: self
+    if:
+      is_turn: opp
+    mod:
+      power: 4000
+  source:
+    official: dm24ex3-tf34
+    review: pending
+    notes: 「他のクリーチャーを2体以上」は置換評価時点の turn_count enter（相手）が2以上で表した。パワーは相手ターン中のみの static
+      で表した
+    aliases:
+    - dm24rp1-t10
+    - dmrp13-046
