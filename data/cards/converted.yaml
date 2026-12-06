@@ -499200,3 +499200,124 @@ cards:
     aliases:
     - dm24rp1-t10
     - dmrp13-046
+- id: dmd26-004
+  name: 光器ペトローバ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 3500
+  races:
+  - メカ・デル・ソル
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、メカ・デル・ソル以外の種族を１つ選ぶ。その種族を持つクリーチャーすべてのパワーを+4000する。相手がクリーチャーを選ぶ時、このクリーチャーは選べない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_race
+      as: petro_race
+      exclude:
+      - メカ・デル・ソル
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        race_has:
+          declared: petro_race
+    mod:
+      power: 4000
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen
+  source:
+    official: dmd26-004
+    review: pending
+    notes: 'dm22ex1-073 のツインパクト面と同じ確立形（choose_race の exclude + race_has: {declared:
+      ...}）で表した'
+    aliases:
+    - dm09-s01
+    - dmc34-s01
+    - dmc43-008
+    - dmc66-005
+- id: dmex04-036
+  text: '龍聖霊ウルフェウス: W・ブレイカー このクリーチャーがバトルゾーンに出た時、自分の墓地にエンジェル・コマンドまたはドラゴンがあれば、「S・トリガー」付きの呪文を１枚、自分の手札からコストを支払わずに唱えてもよい。
+    / ヘブンの衝撃: S・トリガー 相手の進化ではないクリーチャーを１体選び、裏向きにして持ち主のシールドゾーンに新しいシールドとして置く。'
+  faces:
+  - name: 龍聖霊ウルフェウス
+    types:
+    - creature
+    civs:
+    - light
+    cost: 7
+    power: 6000
+    races:
+    - アポロニア・ドラゴン
+    - エンジェル・コマンド
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      if:
+        any:
+        - exists:
+            zone: graveyard
+            owner: you
+            filter:
+              races:
+              - エンジェル・コマンド
+        - exists:
+            zone: graveyard
+            owner: you
+            filter:
+              race_has: ドラゴン
+      effect:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - spell
+              keyword: s_trigger
+            count: 1
+  - name: ヘブンの衝撃
+    types:
+    - spell
+    civs:
+    - light
+    cost: 7
+    keywords:
+    - s_trigger
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          evolution: false
+        count: 1
+      to: shield
+      reason: put
+      face_down: true
+  source:
+    official: dmex04-036
+    review: pending
+    notes: 'ドラゴンの有無は race_has: ドラゴン で、シールド化は move の to: shield + face_down で表した'
