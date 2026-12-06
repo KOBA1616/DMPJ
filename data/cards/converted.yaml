@@ -499552,3 +499552,53 @@ cards:
     - dm18-001
   keywords:
   - blocker
+- id: dmr22-007
+  name: 護聖古龍 ボンガボンガ
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ガーディアン
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。ブロッカー W・ブレイカー 自分の他の多色カードがバトルゾーンに出た時、カードを１枚引いてもよい。自分の多色カードをマナゾーンに置いた時、カードを１枚引いてもよい。
+  keywords:
+  - blocker
+  - double_breaker
+  enter_mana_tapped: true
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmr22-007
+    review: pending
+    notes: '多色は filter の multicolor: true で照合した'
