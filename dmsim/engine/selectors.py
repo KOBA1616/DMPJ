@@ -15,13 +15,36 @@ def _civ_list(v) -> list:
     return []
 
 
+def _has_knight_magic(ops) -> bool:
+    """ナイト・マジックのイディオムが呪文本体 ops の列にあるか（第740弾）。
+    「バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい」は
+    {op: if, cond: {exists: {zone: bz, owner: you, filter: {race_has: ナイト}}},
+     then: [{op: may, body: 本体}]} として書かれる（第738弾の登録イディオム）。"""
+    for o in ops or []:
+        if not isinstance(o, dict) or o.get("op") != "if":
+            continue
+        ex = (o.get("cond") or {}).get("exists")
+        if not isinstance(ex, dict) or ex.get("zone") != "bz" or ex.get("owner") != "you":
+            continue
+        if (ex.get("filter") or {}).get("race_has") != "ナイト":
+            continue
+        if any(isinstance(t, dict) and t.get("op") == "may" for t in o.get("then") or []):
+            return True
+    return False
+
+
 def _pattern_of(d, name: str) -> bool:
     """keyword_patterns の定型能力をカード定義が持つか（pattern フィルタの判定。第528弾）。
     mach_fighter: 「出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる」の
     誘発形（move→bz・subject: self で自分に attack_creature の other {tapped: false} を許可）。
     静的な同許可（「タップされていないクリーチャーを攻撃できる」）は誘発でないので当たらない。
     joe: J・O・E（手札の常在型 opt_reduce で then: deck_bottom_draw）。
-    bad: B・A・D（手札の常在型 opt_reduce で then: destroy。第666弾）。"""
+    bad: B・A・D（手札の常在型 opt_reduce で then: destroy。第666弾）。
+    knight_magic: ナイト・マジック（呪文本体・ツインパクトは呪文面に if＋may 再実行
+    イディオム。第740弾）。"""
+    if name == "knight_magic":
+        bodies = [d.spell] + [f.spell for f in getattr(d, "faces", [])]
+        return any(_has_knight_magic(b) for b in bodies)
     if name == "joe":
         return any(isinstance((ab.get("mod") or {}).get("opt_reduce"), dict)
                    and ab["mod"]["opt_reduce"].get("then") == "deck_bottom_draw"
@@ -268,6 +291,11 @@ class SelectorMixin:
                 if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（第537弾）: ゾーン内のカード群の文明の和集合（「自分のクリーチャーと同じ文明」）
                     return sorted({cv for c in self.candidates(v, env) for cv in self._chars_val(c, "civs")})
                 return sorted({cv for c in self._expr_refs(v, env) for cv in self._chars_val(c[0], "civs")})
+            if "names_of" in x:   # 参照カード群の名前の集合（「シールドにある表向きのクリーチャーと同じ名前」のような集合参照、name_of の集合版。第756弾）。filter の name に渡すと「いずれかの名前と一致」で照合する
+                v = x["names_of"]
+                if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（civs_of と同じ）: ゾーン内のカード群の名前の和集合
+                    return sorted({self._chars_val(c, "name") for c in self.candidates(v, env)})
+                return sorted({self._chars_val(c[0], "name") for c in self._expr_refs(v, env)})
             if "sum" in x:
                 return sum(self.eval_expr(v, env) for v in x["sum"])
             if "mul" in x:
@@ -285,7 +313,7 @@ class SelectorMixin:
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "min", "max", "bundles", "declared",
+                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
@@ -525,8 +553,10 @@ class SelectorMixin:
             return False
         if "races_all" in f and not set([f["races_all"]] if isinstance(f["races_all"], str) else f["races_all"]) <= set(ch["races"]):
             return False
-        if "name" in f and f["name"] not in names:   # 追加の名前（add_names）にも当たる
-            return False
+        if "name" in f:   # 追加の名前（add_names）にも当たる。リスト形（{names_of: ...} の評価結果。第756弾）は「いずれかの名前と一致」
+            want = f["name"] if isinstance(f["name"], list) else [f["name"]]
+            if not any(w in names for w in want):
+                return False
         if "not_name" in f and f["not_name"] in names:
             return False
         for k, key, cmp in (("cost_le", "cost", int.__le__), ("cost_ge", "cost", int.__ge__),

@@ -14899,3 +14899,721 @@ T1701 TOYザマス型。実挙動: (1) T1701 を召喚すると CIP で相手の
 - 停止点がターンを跨ぐと次のターンの開始ドローが手札・山札の数に混ざる（本弾では自分のターン2の攻撃決定で止めたため、自分のターン開始ドロー＋1枚と相手のターン開始ドローで山札−1枚を見込んだ）。
 - draw の count は省略可能（省略時は1枚）だが、count に文字列を入れると DefError（bad expr）。move.position は top/bottom のみ（"middle" は unknown position で DefError）。
 - 候補家族の見送り記録: reveal_top_put_or_mana（dm25ex3-td05 イミッシュ・イツァヤナ）は CIP 句だけなら既存語彙で表せるが、攻撃時誘発「自分のミステリー・トーテム・クリーチャー１体につき、そのクリーチャーの出た時にトリガーする能力を１つ使ってもよい」が他者の ETB 能力の再利用という新語彙を要するため、1枚では完遂できず見送り（partial は abilities 空・unsupported に CIP 句のみ記載の退化値で、攻撃時句の不足が記録されていない点にも注意）。
+
+## 第720弾: choose_number（このクリーチャーが出た時、数字を１つ選ぶ。その数字と同じコストの相手のクリーチャーをすべて、持ち主の手札に戻す。呪文面は数字を１つ選ぶ。次の自分のターンのはじめまで、相手はその数字と同じコストのクリーチャーを召喚できず、同じコストの呪文を唱えられない。pure 2件）
+
+対象: dm23ex2-cho009 機術士ディール / 「本日のラッキーナンバー！」（水 / クリーチャー面コスト6・パワー6000・マジック・コマンド・W・ブレイカー、呪文面コスト3）。text は公式行に一致。partial あり（両面とも骨格のみで、unsupported は choose_number のみ）。同名の別刷り dm22bd2-011・dmrp05-003 は partial の aliases にあり、同名・同文明・同コスト・同パワー・同種族・同一機構（dmrp05-003 の呪文面は「召喚したり唱えたりできない」の文言差のみ）を by_product で確認済みのため alias として畳み込む。もう1件の対象 dm36-028 アンラッキーダーツ（闇 / 呪文コスト3）も gaps=[choose_number] の pure で、partial は骨格のみ。
+
+形: 新語彙なし（既存語彙の組み合わせ）。choose_number は実装済みで、rejects の申告が語彙追加前の stale なものだった。
+- クリーチャー面: CIP で {op: choose_number, as: n} ＋ move {select: {zone: bz, owner: opp, filter: {types: [creature], cost_le: {declared: n}, cost_ge: {declared: n}}, count: all}, to: hand, reason: return}（ハヨダイス・フレア dm12-027 の destroy 版と同形のバウンス版）。
+- 呪文面: choose_number ＋ modify 2本（手札の同コストクリーチャーに deny: [summon]、手札の同コスト呪文に deny: [cast]、duration: until_next_own_turn_start。シャッフ dm26rp2-tr008 の cast 版と同形で、summon 版も手札への modify で効くことを実挙動で確認）。
+- アンラッキーダーツ: choose_number ＋ discard {select: {zone: hand, owner: opp, count: 1, chooser: random}, as: hit}（ギガバルザ dm12-025 の確立形）＋ if {cmp: [{cost_of: {ref: hit}}, "==", {declared: n}]} → draw。
+
+T1702 ディール型。実挙動: (1) クリーチャー面を召喚し数字3を選ぶと、相手のコスト3クリーチャー T004 が手札に戻り、コスト2の T001 は場に残る。(2) 呪文面を唱え数字2を選ぶと、相手のメイン決定でコスト2クリーチャー T001 の play が出ず、コスト3の T004 は出る。
+
+テスト: tests/test_vocab_pilot720.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略。parse 1＋invalid 3＋実挙動2のうち parse/invalid/実挙動が通過）。
+
+教訓（第720弾で追加）:
+- キーワード（double_breaker）は parse で static 能力に展開されるため、faces の abilities 件数を数える時はキーワード由来の static を見込むこと。
+- bz の zlist は両プレイヤー共有で、player 引数では相手の場だけに絞れない。相手クリーチャーの残存確認は defn の集合で見ること。
+- choose_number の rejects 申告は語彙実装後も残ることがある（stale）。report_gaps の上位でも、まず現行の opvocab に実在するか確認してから語彙追加に進むこと（本弾は追加ゼロで解消）。
+
+### 再変換ラウンド754（第720弾）: dm23ex2-cho009 機術士ディール / 「本日のラッキーナンバー！」・dm36-028 アンラッキーダーツ 2件 — 結果（新規登録2件、alias畳み込み2件、新語彙なし）
+
+新規登録2件: dm23ex2-cho009（alias 畳み込み2件: dm22bd2-011・dmrp05-003 を回答の source.aliases に格納）、dm36-028。reopen〔choose_number〕の出力は対象2件ちょうど＝巻き込みなし（♪ハックより… dm25ex3-td07 は first_cast_this_game が残るため対象外）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,044 → 10,046** / rejects **1,542 → 1,540**（reopen で除去された2件）。**choose_number は解消**（残る dm25ex3-td07 は first_cast_this_game 単独の案件）。テスト: 第720弾本体 4 passed＋1 skipped。次の番号: パイロット721 / ラウンド755 / プロト T1703。なお本ラウンドは PR #733（OPEN・未マージ）からスタックしたブランチ claude/vocab-batch-20261206 上の作業で、PR 閾値はこのブランチの新規登録50件。
+
+## 第721弾: conditional_s_trigger（自分の墓地に呪文が２枚以上あれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。pure 1件＋同名行1件）
+
+対象: dm26ex2-025 氷柱と炎弧の決断（水/火 / 呪文コスト3）。canon は dm23rp4-003 で、同名の別刷り15件が partial の aliases にある（同一 text を by_product で確認済み）。partial は退化値（text が「条件つきS・トリガー」のプレースホルダ、unsupported は conditional_s_trigger のみ）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 条件つき S・トリガー: static {zone: shield, affects: self, if: {cmp: [{count: {zone: graveyard, owner: you, filter: {types: [spell]}}}, ">=", 2]}, mod: {allow: [s_trigger]}}（プリズン・スパーク dmx11-020 の確立形）。
+- 本体: modal {count: 2, repeat: true}（決断シリーズ dm23rp1-008 と同形）。モード1は modify {select: 相手クリーチャー1体, mod: {deny: [attack_player, attack_creature, block]}, duration: until_next_own_turn_start}、モード2は discard 1 → draw 2、モード3は play_free {select: {zone: hand, owner: you, filter: {cost_le: 2}, count: 1}}（「手札から出す」は play_free の確立形。エレメントは types を絞らない）。
+
+T1703 決断型。実挙動: (1) 墓地に呪文が2枚あればシールドの T1703 は s_trigger を得て、1枚では得ない（permits で確認）。(2) 唱えてモード2を2回選ぶと手札2枚を捨てて4枚引く。(3) モード1を2回選ぶと相手の T004 は攻撃もブロックもできなくなる。
+
+テスト: tests/test_vocab_pilot721.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第721弾で追加）:
+- reopen は gap 名が一致する別カードの行も外す（本弾では dm26ex1-013 ウィリデ・ゴル・ゲルスも外れた。同カードは LL 代替コスト等の複合で第485弾でも見送り済みのため、行をそのまま復旧した）。reopen 前に対象行の ID 一覧を確認し、変換しない行は復旧すること。
+- modal の決定は kind: choose_mode、キーは mode:N。モード内の選択（discard 等）は後続の決定で処理される。
+
+### 再変換ラウンド755（第721弾）: dm26ex2-025 氷柱と炎弧の決断 1件 — 結果（新規登録1件、alias畳み込み15件、新語彙なし）
+
+新規登録1件: dm26ex2-025（alias 畳み込み15件を回答の source.aliases に格納）。submit は直列1回で合格（警告なし）。照合: converted **10,046 → 10,047** / rejects **1,540 → 1,539**（reopen で外れた dm26ex1-013 の行は未解消のため復旧し、純減は対象1件）。**conditional_s_trigger は氷柱については解消**（禁呪と聖句の決断 dm23rp3-004 の conditional_s_trigger_grant は「このターン出たクリーチャー」の履歴フィルタ拡張が別途必要で未着手。ウィリデは複合案件として残る）。テスト: 第721弾本体 5 passed＋1 skipped。次の番号: パイロット722 / ラウンド756 / プロト T1704。
+
+## 第722弾: ignore_abilities_this_turn（このクリーチャーが攻撃する時、または、相手のターンのはじめに、相手のクリーチャーを１体選んでもよい。そうしたら、そのターン、そのクリーチャーの能力を無視する。pure 1件）
+
+対象: dm22ex2-007 闇鎧亜グランド・アルカディアス（光/闇 / 進化クリーチャー、コスト8、パワー12500、エンジェル・コマンド／ロスト・クルセイダー、T・ブレイカー）。text は公式行に一致。partial は骨格＋キーワードのみで、unsupported は ignore_abilities_this_turn のみ（他の条項も未構築だったため全構築した）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。
+- 「そのターン能力を無視する」: may → modify {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, mod: {ignore: [all]}, duration: end_of_turn}（ドキンダムX GS dmsp02-011 の確立形）。誘発は攻撃時（when {event: attack, subject: self}）と相手ターン開始時（when {event: turn_start} ＋ if {is_turn: opp}）の2本。
+- 「自分のターン中、相手は呪文を唱えられない」: static {if: {is_turn: you}, affects: {zone: hand, owner: opp, filter: {types: [spell]}}, mod: {deny: [cast]}}（dm26ex4-019 と同形）。
+- 「自分の他のコマンドすべてにスレイヤー」: static {affects: {zone: bz, owner: you, other: true, filter: {race_has: コマンド}}, mod: {grant: [slayer]}}。
+
+T1704 アルカディアス型。実挙動: (1) 自分の他のコマンド（シャッフ）にスレイヤーが付き、自身には付かない。(2) 自分のターン中、相手の手札の呪文は唱えられない（permits で確認）。(3) 攻撃時誘発で T004 を選ぶと T004 のブロック可否が True から False になる。
+
+テスト: tests/test_vocab_pilot722.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第722弾で追加）:
+- ignore の適用は chars の keywords 表示には残るが permits には効く。無視の検証は permits で行うこと。
+- 選択肢が1つだけの modify select は決定を出さず自動で対象が決まる（第718弾の教訓どおり）。誘発の解決確認は後続の決定種別と permits で取ること。
+
+### 再変換ラウンド756（第722弾）: dm22ex2-007 闇鎧亜グランド・アルカディアス 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm22ex2-007。reopen〔ignore_abilities_this_turn〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。照合: converted **10,047 → 10,048** / rejects **1,539 → 1,538**。**ignore_abilities_this_turn は解消**（ignore_abilities 本体は、ポン（choose_name の exclude 追加が必要）とゲンム（呪文効果無視の新機構が必要）が別案件として残る）。テスト: 第722弾本体 5 passed＋1 skipped。次の番号: パイロット723 / ラウンド757 / プロト T1705。
+
+## 第723弾: nth_summon_cost_reduction（自分が各ターン２体目に召喚するクリーチャーのコストを最大２少なくしてもよい。pure 3件・3名前）
+
+対象: dmr19-083 剛勇妖精ピーチ・プリンセス（自然 / コスト3、alias dm27-052・dmx11-063 は下限の表記差のみで同義）、dmr07-018 剛勇妖精フレッシュ・レモン（３番目・最大３）、dmrp15-093 芸達者 ネタナラク（２体目以降・強制−１、呪文側も同形）。text はいずれも by_product の公式行で確認した（reject 行の canon はこの3件。選定時の調査メモにあった別 ID 群は実在カードと一致しない誤りだったため採用していない）。
+
+形: 新語彙なし（既存語彙の組み合わせ）。静的コスト軽減に「このターンに召喚した体数」の条件を付ける:
+- static {affects: {zone: hand, owner: you, filter: {types: [creature]}}, if: {cmp: [{turn_count: {kind: summon, owner: you, filter: {types: [creature]}}}, "==", N-1]}, mod: {cost_may: {amount, min}}}。「最大で〜してもよい」は cost_may（dmex14-060 の確立形）。
+- if は支払いのたびに再評価される: 1体目では count=0 で不成立、2体目で成立して reduce 選択が出る、3体目では再び不成立（T1705 で実測）。
+- ネタナラクの「２体目以降・強制」は cmp を ">=" 1 にし、mod は cost_may {amount: 1, min: 1, must: true}。呪文側は turn_count {kind: cast, owner: you}（filter は kind: cast では付けられない。cast は呪文詠唱のみを数えるため不要）。
+
+T1705 ピーチ型。実挙動: (1) 1体目 T001 は通常コスト2（reduce は出ない）。(2) 2体目 T004（コスト3）は reduce が出て1で召喚できる。(3) 3体目 T002 は通常コスト2。(4) T1705 がいなければ2体目も通常コスト。
+
+テスト: tests/test_vocab_pilot723.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第723弾で追加）:
+- turn_count の filter が許される kind は attack / enter_unpaid / shield_to_graveyard / summon のみ（submit の検証で判明）。cast 等では filter を付けない。
+- main ステップは選択肢が pass だけになると諮問自体が出ない。コスト可否の検証は「文明マナが残る支払い組み合わせ」を用意してから行うこと（支払いで必要な文明を先にタップすると、後続カードが「出せない」のか「軽減が効かない」のか判別できない）。
+- 調査メモの ID は鵜呑みにせず、rejects と by_product の実データで必ず裏を取ること（本弾の選定メモは canon・alias とも実データと食い違っていた）。
+
+### 再変換ラウンド757（第723弾）: ピーチ・プリンセス／フレッシュ・レモン／ネタナラク 3件 — 結果（新規登録3件、alias畳み込み2件、新語彙なし）
+
+新規登録3件: dmr19-083（alias 畳み込み2件）、dmr07-018、dmrp15-093。reopen〔nth_summon_cost_reduction〕の出力は対象3件ちょうど＝巻き込みなし。submit はピーチ・レモンが1回で合格、ネタナラクは turn_count filter の制約で1回差し戻され、filter を外して合格。照合: converted **10,048 → 10,051** / rejects **1,538 → 1,535**。**nth_summon_cost_reduction は解消**。テスト: 第723弾本体 4 passed＋1 skipped。次の番号: パイロット724 / ラウンド758 / プロト T1706。
+
+## 第724弾: must_be_chosen（相手がクリーチャーを選ぶなら、可能ならこのクリーチャーを選ぶ。pure 1件・同名11収録）
+
+対象: dm26ex2-039 同期の妖精 / ド浮きの動悸（水 / ツインパクト）。reject 行は gaps＋text のみの短縮形（partial なし）。同名は全11収録（dm23rp3-013、dm24bd5-022、dm24ex2-cho025、dm26ex2-039、dm26rp2-sp004、dm26sd1-q009、dm26sd1-i008、dm26sd1-u007、dmart22-004、promoy23-029、promoy23-076）で、いずれも by_product で実在と faces を確認した。
+
+形: 新語彙なし（ラベル・ドリフトの解消）。mod must_be_chosen: true は第199弾で実装済み（defs の MOD_KEYS・chars 集約・セレクタの候補制限、登録先例 dmrp20-067）。ツインパクトの形は dm23rp3-034（蛙紙の聖沌 fr09）と proto T018 の確立形:
+- クリーチャー面: keywords [mega_last_burst] ＋ static {affects: self, mod: {must_be_chosen: true}}。
+- 呪文面（コスト4）: keywords [s_trigger]、spell は bounce（相手1体を手札へ）＋ draw 1。
+
+文面差: 収録により「相手が自分のクリーチャーを選ぶ時」「相手がクリーチャーを選ぶ時」「相手がクリーチャーを選ぶなら」の3表記がある。現行セレクタは must_be_chosen を持つ候補がいるコントローラーの他のクリーチャーを候補から外す実装で、3表記とも同じ mod で受ける。
+
+T1706。実挙動: (1) 相手の単体破壊呪文（T056）は対象選択が提示されず T1706 に自動で決まり、横の T001 は無事。(2) 呪文面を唱えると相手の T004 が手札に戻り、カードを1枚引く（手札は −1＋1 で不変）。
+
+テスト: tests/test_vocab_pilot724.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第724弾で追加）:
+- マナに置くカードの文明を取り違えると main 自体が提示されない（選択肢が pass だけの main は諮問が出ない）。T008 は闇。テスト setup のマナは文明まで確認すること。
+- reopen が0件でも、submit が登録時に reject 行を消す場合がある（本弾: gaps のみの短縮行）。照合は converted / rejects の実数で行うこと。
+
+### 再変換ラウンド758（第724弾）: dm26ex2-039 同期の妖精 / ド浮きの動悸 1件 — 結果（新規登録1件、alias畳み込み10件、新語彙なし）
+
+新規登録1件: dm26ex2-039（alias 畳み込み10件）。submit は直列1回で合格（警告なし）。照合: converted **10,051 → 10,052** / rejects **1,535 → 1,534**。**must_be_chosen は解消**（第199弾の実装済み語彙のラベル・ドリフトだった）。テスト: 第724弾本体 5 passed＋1 skipped。次の番号: パイロット725 / ラウンド759 / プロト T1707。
+
+## 第725弾: cancel_attack（その攻撃を中止する。pure 3件・3名前）
+
+対象: dm24ex3-tf18 シャダンＱ（ゼロ / コスト6、alias 3件）、dm24ex1-024 お目覚めメイ様（自然 / コスト1、alias 3件）、dmr22-024 賢者の紋章（光/水 / 呪文コスト3）。いずれも text・能力は by_product と partial で確認した。
+
+形: 新語彙なし。op cancel_attack は現行エンジンに存在し、イディオムは確立済み:
+- シャダンＱ: 自分をタップして相手の攻撃を中止 = dmsd01-010 バッテン親父（ラウンド285）と同一形。trigger {when: {event: attack, subject: {owner: opp}}} → may [if {exists: {ref: self, filter: {tapped: false}}} then [tap self, cancel_attack]]。G・ゼロは free_if {exists: {zone: bz, owner: you, filter: {races: [ジョーカーズ], cost_ge: 5}}}。
+- メイ様: attack_unblocked（第229弾バイオ・K のイディオム。ブレイク前に発火する）に if {cmp: [count ドリームメイト, ">=", 7]} then [win] else [cancel_attack]。
+- 賢者の紋章: partial 構築済みの declare（革命０トリガー）＋ replace（山札に戻しシャッフル）に、本体 spell を追加: choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile} → if {exists: {ref: pile, filter: {any_of: [{civs: [light], types: [creature]}, {civs: [water], types: [creature]}, {types: [spell]}]}}} then [cancel_attack, action_limit {player: opp, attack: 0, until: opp_next_turn}]。「このターンもう攻撃されない」は action_limit のこの使い方が登録先例なしだったため実挙動で検証した（そのターンの後続攻撃は止まり、次の相手ターンには切れる）。
+
+T1707 シャダン型 / T1708 メイ型 / T1709 紋章型。実挙動: (1) コスト5以上のジョーカーズがいれば play:T1707:free が出て、いなければ出ない。(2) 中止するとシールドは減らず、中止しない対照では1枚ブレイクされる。(3) ドリームメイト7体で攻撃が通ると勝ち、(4) 7体未満では中止され相手シールドは減らない。(5) 紋章型はシールド0でも攻撃を中止して負けず、そのターンの2体目の攻撃判断自体が出ない。次の相手ターンには制限が切れて攻撃が通る。(6) 山札上がすべて闇なら条件不成立で直接攻撃が通る。
+
+テスト: tests/test_vocab_pilot725.py 8 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第725弾で追加）:
+- タップして中止する型のコスト（タップ）は、次の自分のターン開始のアンタップで解けてしまうため、観測はシールド枚数と対照実験（中止しない場合）で行うこと。
+- yes_no の汎用フォールバック（先頭を選ぶ）は "yes" になる。対照実験では yes/no を明示的に選ぶこと。
+- declare の決定は kind: declare_attack、キーは declare:<id>:0。空回答は不発になる。
+
+### 再変換ラウンド759（第725弾）: シャダンＱ／お目覚めメイ様／賢者の紋章 3件 — 結果（新規登録3件、alias畳み込み6件、新語彙なし）
+
+新規登録3件: dm24ex3-tf18（alias 畳み込み3件）、dm24ex1-024（alias 畳み込み3件）、dmr22-024。reopen〔cancel_attack〕の出力は対象3件ちょうど＝巻き込みなし（全件登録したため行の復旧は不要）。submit は全件直列1回で合格（警告なし）。照合: converted **10,052 → 10,055** / rejects **1,534 → 1,531**。**cancel_attack は解消**（op は既存で、不足は変換の未実施だった）。テスト: 第725弾本体 8 passed＋1 skipped。次の番号: パイロット726 / ラウンド760 / プロト T1710。
+
+## 第726弾: after_attack_destroy（可能なら攻撃し、その攻撃の後で破壊する。pure 2件・2名前9枚）
+
+対象: dm25ex3-sp1 我我我ガイアール・ブランド（火 / スター進化コスト8、alias 7件: dm22bd2-001・dm24sd1-001・dmex19-m1・dmrp18-b02・dmrp18-km2・promoy22-031・promoy22-055）と dmart10-002 オプティマスプライマル [我我我ガイアール・ブランド]。両 partial は離脱時誘発（全アンタップ＋スピードアタッカー付与）まで構築済みで、残りはコスト条項のみだった（ラウンド245差し戻し）。
+
+形: 新語彙 attack_destroy_require を opt_reduce.then に追加する最小変更:
+- defs.py: opt_reduce.then の許可値に attack_destroy_require を追加。
+- schema.py: 同 enum を追加し card.schema.json を再生成。
+- turn.py: h_play の then 分岐に attack_destroy_require を追加。attack_destroy の delayed_trigger（attack_end で自壊）に加え、move to bz の delayed_trigger で modify {require: [attack], duration: end_of_turn} を登録する（entry_destroy と同じ登録方式。require は st_attack が pass 選択肢を消す既存機構で消費される）。
+- 金額式は第545弾（promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞）と同形: sum [3, mul [3, min [turn_count {kind: summon, owner: you, filter: {types: [creature], civs: [fire]}}, 1]]]、floor 0。第545弾との差分は「可能なら攻撃し」の強制が付く点だけ。
+- Rust: delayed が残る局面は dmcore が uns("delayed") で Python に落とすため鏡像実装は不要（attack_destroy と同じ）。rust_sync で等価性と stamp を確認する（結果はラウンド760の記録に追記）。
+
+T1710 我我我型。実挙動: (1) reduce で召喚すると攻撃判断が表面化せず自動で攻撃が実行され（pass は require で消えている）、W・ブレイカーでシールドが2枚ブレイクされ、攻撃後に T1710 は破壊される。(2) normal で召喚すると pass があり、攻撃しても破壊されない。
+
+テスト: tests/test_vocab_pilot726.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド760（第726弾）: 我我我ガイアール・ブランド／オプティマスプライマル 2件 — 結果（新規登録2件、alias畳み込み7件、新語彙 attack_destroy_require）
+
+新規登録2件: dm25ex3-sp1（alias 畳み込み7件）、dmart10-002。reopen〔after_attack_destroy〕の出力は対象2件ちょうど＝巻き込みなし。submit は全件直列1回で合格（警告なし）。照合: converted **10,055 → 10,057** / rejects **1,531 → 1,529**。**after_attack_destroy は解消**（新語彙 attack_destroy_require を opt_reduce.then に追加）。Rust 手順: dmcore 再ビルド→test_rust_* は 429 passed／6 failed（失敗6件は全て stamp 前提テストで、stale の間 maybe_rust が Python に落ちる仕様そのもの。エンジン一致テストは全通過）→ rust_stamp 再記録（f006bb0b45524d8b）→ test_rust_connect の当該6件が全通過。テスト: 第726弾本体 4 passed＋1 skipped。次の番号: パイロット727 / ラウンド761 / プロト T1711。
+
+## 第727弾: conditional_s_trigger_grant（このターン中に自分のクリーチャーが出ていれば、シールドのこの呪文に「S・トリガー」を与える。pure 1件・1名前4枚）
+
+対象: dm23rp3-004 禁呪と聖句の決断（光/闇 / 呪文コスト6、alias dm23rp3-10a・dm23rp3-12b・dmart21-003）。
+
+形: 新語彙なし。精査時の想定は「enter 履歴フィルタの新設（events＋defs＋selectors＋Rust）」だったが、実地の確認で既存の式 {entered: {owner, other?, filter?}} がそのまま使えると判明した:
+- entered のリストは出場の適用経路（events）でクリーチャーだけが記録され、第515弾で filter 対応済み。「自分のクリーチャーが出ていれば」は {cmp: [{entered: {owner: you}}, ">=", 1]}（記録対象がクリーチャーのみのため filter 不要）。
+- 付与は static {affects: self, zone: shield, if: 上記, mod: {grant: [s_trigger]}}。
+- 試作した turn_count {kind: enter, filter} の拡張は entered 式と二重になるため不採用とし、入れた変更は全て差し戻した（エンジン変更なし）。
+- 呪文本体は modal {count: 2, repeat: true} の確立形（dm23rp1-008 荒廃と豊穣の決断と同形）。モードは destroy（相手1体）／play_free（手札からブロッカー）／choose pile（山札上2枚→1枚シールド化・1枚墓地）。
+
+T1711 禁呪型。実挙動: (1) 出ていないターンでは chars に s_trigger が付かず、出たターンでは付く。(2) 実戦形: 相手ターンに先に割れたシールドの T207（S・トリガー獣）が出ると、同じターンに続けて割れた T1711 にも S・トリガーが付き、modal を2回とも破壊で選んで攻撃獣2体を破壊できた。(3) 対照: 何も出ていないターンに割れると付かず手札に加わる。
+
+テスト: tests/test_vocab_pilot727.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第727弾で追加）:
+- 「このターンに出た」は turn_count ではなく専用の式 entered がある。履歴系の条件は、まず式の一覧（entered / drew / used_count 等）に専用式が無いか確認すること。
+- entered:{p} の記録は _record_history ではなく出場の適用経路にある。turn_counters のリストが二重に増えたら、記録経路が複数ある兆候。
+
+### 再変換ラウンド761（第727弾）: 禁呪と聖句の決断 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dm23rp3-004（alias 畳み込み3件）。reopen〔conditional_s_trigger_grant〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。照合: converted **10,057 → 10,058** / rejects **1,529 → 1,528**。**conditional_s_trigger_grant は解消**（既存の式 entered で表現可能だった）。エンジン変更なしのため Rust 手順は不要。テスト: 第727弾本体 5 passed＋1 skipped。次の番号: パイロット728 / ラウンド762 / プロト T1712。
+
+## 第728弾: ignore_abilities（あたりポンの助。選んだ名前を持つクリーチャーの能力をすべて無視する。pure 1件・1名前2枚）
+
+対象: dmex03-s01 あたりポンの助（ゼロ / クリーチャーコスト6、alias dmrp04m-s01）。
+
+形: 小拡張1件＋既存の組合せ:
+- choose_name に exclude 引数を追加した（choose_race の exclude と同形。dmsim/base/opvocab.py の OP_ARGS 宣言と @op 宣言の両方を更新し、card.schema.json を再生成）。「《あたりポンの助》以外」は exclude: あたりポンの助（文字列1つでも可）。
+- 選んだ名前は declares {pon} に入り、常在型 static {affects: {zone: bz, owner: any, filter: {types: [creature], name: {declared: pon}}}, mod: {ignore: [all]}} で読む。無視の発生源として常在型を拾う判定は既存（第722弾の ignore と同じ機構）で、ポンが場を離れれば発生源が消えて無視も終わる。
+- dmcore に choose_name の実装は無い（Python へフォールバック）ため Rust 追随は不要。ただし ops.py / opvocab.py の変更で stamp が古くなり、rust_sync の test_rust_* は stamp 前提の6件だけが落ちる既知パターン（429 passed）。stamp を再記録（4f42df9f47b9a7cd）して当該6件の通過を確認した。
+
+T1712 あたりポン型。実挙動: (1) choose_name の選択肢はゲーム内の名前から自分の名前だけが外れる（試験用ダミー／迎撃の盾兵のみ提示）。(2) 迎撃の盾兵を選ぶと、自他両方の同名クリーチャーのブロック可否が True から False になる。(3) 別の名前を選ぶと対象は無視されない。
+
+注意: ゼロ文明の支払いにはゼロ文明のマナが1枚要る（このエンジンの文明一致の扱い）。シナリオでゼロ文明獣を出す時はマナゾーンに同文明を混ぜること。
+
+テスト: tests/test_vocab_pilot728.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第728弾で追加）:
+- op の引数を足す時は @op 宣言だけでなく dmsim/base/opvocab.py の OP_ARGS も更新する。食い違うと import 時点で ValueError になり、スキーマ再生成の出力リダイレクトで card.schema.json を空にしかけた（再生成は一旦テンポラリへ出すこと）。
+- reopen は同じ gap 名を持つ対象外カードも巻き込む。ignore_abilities ではゲンム系2件（dm26rp3-td001・dmart26-002、呪文効果無視＝大改修級で見送り）が同 gap のため、reopen 後に当該行を rejects へ復旧した（第755弾の前例どおり）。
+
+### 再変換ラウンド762（第728弾）: あたりポンの助 1件 — 結果（新規登録1件、alias畳み込み1件、choose_name へ exclude 追加）
+
+新規登録1件: dmex03-s01（alias 畳み込み1件）。reopen〔ignore_abilities〕は対象外のゲンム系2件を巻き込んだため、当該2行を rejects へ復旧（件数は差し引きで照合）。submit は直列1回で合格（警告なし）。照合: converted **10,058 → 10,059** / rejects **1,528 → 1,527**。**ignore_abilities（名前指定の能力無視）は解消**。残る ignore_abilities の reject はゲンム系2件のみで、呪文効果の無視はエンジン大改修級のため別案件として見送り。テスト: 第728弾本体 4 passed＋1 skipped、rust_sync 429 passed＋stamp 前提6件（再記録後に全通過）。次の番号: パイロット729 / ラウンド763 / プロト T1713。
+
+## 第729弾: cost_matching_selection（捨てたカードと同じコストのクリーチャーを破壊する。pure 1件・1名前4枚）
+
+対象: dm25ex2-cho037 ハンプティ・ルピア（光/闇/火 / クリーチャーコスト3、alias dm24ex1-050・dm24ex3-td14・promoy24-017）。
+
+形: 新語彙なし。精査で判明したとおり、filter の cost_ge / cost_le は式を値に取れるため、「参照カードと同じコスト」は {cost_ge: {cost_of: d}, cost_le: {cost_of: d}} で書ける（cost_of の使用前例は converted 内に既存）。手札を見て1枚選んで捨てさせる部分は choose {zone: hand, owner: opp, look: true, count: 1, as: d} ＋ move {ref: d, to: graveyard, reason: discard} の確立イディオム（dm24-053 闇風の狙撃手ミミズークと同形）。
+
+T1713 ハンプティ型。実挙動: (1) コスト3の手札（T004）を捨てさせると、場のコスト3の相手クリーチャーが破壊され、コスト2（T001）は残る。(2) コスト2の手札を捨てさせると破壊対象もコスト2に追随し、コスト3は残る。
+
+注意: 多色カードの支払いには、そのカードの文明すべてのマナが要る（このエンジンの扱い）。3色獣のシナリオでは同名カードをマナに3枚置くのが手早い。
+
+テスト: tests/test_vocab_pilot729.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+残り: 同ラベルの dm25ex2-066（公開3枚それぞれと同コストを repeat で選ぶ長大な組合せ。不足語彙は無い見込みだが未検証）、promoy16-085（公開した複数枚のいずれかと一致する集合照合で、filter キー cost_in の小拡張が必要）、dmex15-b023（duplicate_name_detection との複合）は本ラウンドでは対象外として rejects の行を復旧した。
+
+### 再変換ラウンド763（第729弾）: ハンプティ・ルピア 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dm25ex2-cho037（alias 畳み込み3件）。reopen〔cost_matching_selection〕で巻き込まれた対象外3件（dm25ex2-066・promoy16-085・dmex15-b023）の行は復旧し、ID 集合の差分で裏取り済み（差分は対象行の除去のみ）。submit は直列1回で合格（警告なし）。照合: converted **10,059 → 10,060** / rejects **1,527 → 1,526**。エンジン変更なし。次の番号: パイロット730 / ラウンド764 / プロト T1714。
+
+## 第730弾（未完）: レッヴォゾーン（extremal_power_selection＋lose_prevention）— EXライフの機構に阻まれ見送り
+
+対象: dm26ex4-005 / dm26ex4-sec014 切札混成 レッヴォゾーン（同文2行）。
+
+検証できた部分:
+- CIP「相手の、パワーが一番小さいクリーチャーをすべて破壊する」は destroy {select: {extremal: min_power, count: all}} で実挙動どおり（第162弾のセレクタ。ラベル・ドリフト）。
+- 敗北防止は op: no_lose {player: you, duration: until_next_own_turn_start}（第188弾）が既存。
+- 「このクリーチャーがこのターン出ていて」は、進化トップの entered_turn が -1 になるため filter entered_this_turn では読めないが、履歴式 {entered: {owner: you, filter: {name: {name_of: self}}}} >= 1 で評価できる（第515弾の entered フィルタ＋第140弾の name_of）。
+
+詰まり: 革命2 の trigger {when: {event: attack_end, subject: self}, if: [シールド<=2, 上記], effect: [no_lose]} が、EXライフを持つクリーチャーでは発火しない。二分探索の結果、ex_life キーワード単独で再現する（通常獣・非EXの進化獣では同形が発火し、条件を外してもEX持ちは発火しない）。EXライフのカードレベル機構は未移植の既知領域（Rust 増分F のカテゴリ7）のため、語彙ラウンドでは扱わず見送る。プロト T1714 と検証用プロトは撤去した。再開条件: EXライフ機構の移植後に本弾を再実施すること。
+
+## 第731弾: accel（アクセル。クロスされている間だけ能力を得る。pure 1件・1名前2枚）
+
+対象: dm17-037 巡霊者サーフィー（光 / クリーチャーコスト3、alias promoy4-032）。
+
+形: 新語彙なし（ラベル・ドリフト）。accel: true は第175弾で実装済みの能力キーで、「クロスされていたギアの数」は第170弾の式 {crossed_count: {ref: self}}（LKI 参照対応、proto T353 が本カードの非アクセル形そのものとして検証済み）。trigger に accel: true を付けるだけで、クロスされていない時は門が閉じ、クロスされていた時は破壊時に LKI で枚数を読む。
+
+T1714 サーフィー型。実挙動: (1) ギア2枚をクロスして破壊 → 2枚引く。(2) クロスせず破壊 → 発火せず引かない。
+
+テスト: tests/test_vocab_pilot731.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+残り: accel の他3件（dm28-035 テンセイ＝cross_free_while_linked、dm23ex2-065 クロコギア＝cross_free_op、dm16-029 ギガザンダ＝unblocked_trigger）はいずれも相方ラベルが既存語彙と精査済みで、カードごとに次ラウンド以降で処理する。
+
+### 再変換ラウンド765（第731弾）: 巡霊者サーフィー 1件 — 結果（新規登録1件、alias畳み込み1件、新語彙なし）
+
+新規登録1件: dm17-037（alias 畳み込み1件）。submit は直列1回で合格（警告なし）。照合: converted **10,060 → 10,061** / rejects **1,526 → 1,525**（ID 集合の差分で裏取り済み: 差分は対象行の除去のみ）。注意: 本行は gaps が partial.source.unsupported 側にのみあるため reopen〔accel〕は0件だったが、submit が登録時に行を除去した。エンジン変更なし。次の番号: パイロット732 / ラウンド766 / プロト T1715。
+
+## 第732弾: accel＋unblocked_trigger（ギガザンダ。ブロックされなかった時に相手の山札から1枚を墓地へ。pure 1件・1名前1枚）
+
+対象: dm16-029 ギガザンダ（闇 / クリーチャーコスト2、alias なし）。
+
+形: 新語彙なし（両ラベルともドリフト）。「相手プレイヤーを攻撃してブロックされなかった時」は既存のイベント attack_unblocked（第229弾。when の target: player で限定）。山札を見て1枚選ぶ部分は choose {zone: deck, owner: opp, look: true, count: all, as: pile} ＋ may の move {ref: pile, count: 1, to: graveyard} ＋ shuffle {player: opp} の確立イディオム（dm23-005 と同族）。
+
+T1715 ギガザンダ型。実挙動: (1) ギアをクロスして相手プレイヤーを攻撃しブロックされない → 山札から選んだ1枚（T004）が相手の墓地に置かれる。(2) クロスせず攻撃 → 誘発しない（対照）。
+
+テスト: tests/test_vocab_pilot732.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド766（第732弾）: ギガザンダ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm16-029。submit は直列1回で合格（警告なし）。照合: converted **10,061 → 10,062** / rejects **1,525 → 1,524**。エンジン変更なし。次の番号: パイロット733 / ラウンド767 / プロト T1716。
+
+## 第733弾（未完）: クロコギア（cross_free_op＋accel）— 出場時の状況起因処理の順序に阻まれ見送り
+
+対象: dm23ex2-065 試作品クロコギア（ゼロ / クリーチャーコスト0・パワー0）。
+
+形そのものは既存語彙で書ける（op cross_free {gear: {count: any}, to: {ref: self}}＝第195弾、accel static {mod: {power: 500}}）。しかし実挙動で、出た直後の状況起因処理（パワー0以下の破壊）が CIP 誘発の解決より先に確定するため、ギアをクロスしても（選択肢は提示され回答できる）クリーチャーが破壊され、クロスも解除されることを確認した。実カードは「出す時」の処理で出場と同時にクロスが済む前提の設計で、本エンジンの出場→状況起因→誘発という処理順では再現できない。エンジンの処理順そのものの案件のため語彙ラウンドでは扱わず見送る。プロト・テストは撤去した。
+
+## 第734弾: cross_free_while_linked（リンクしている時、このクリーチャーに無償でクロスできる。pure 1件・1名前1枚）
+
+対象: dm28-035 白虎神テンセイ（自然 / クリーチャーコスト5、alias なし）。
+
+形: 新語彙なし（両ラベルとも既存の組合せ）。アクセルの追加ブレイクは static {accel: true, affects: self, mod: {breaks_add: 1}}。リンク中の無償クロスは static {affects: self, if: {cmp: [{link_count: self}, ">=", 2]}, mod: {allow: [{action: cross_free}]}}（allow [cross_free] は dmex03-018 の形、リンク条件は link_count の確立形）。
+
+T1716 テンセイ型。実挙動: (1) 左ゴッド（T203）とリンクすると cross_free の許可が立ち、リンクしないと立たない。(2) ギアをクロスして攻撃するとシールドを2枚ブレイクし、クロスなしでは1枚。
+
+テスト: tests/test_vocab_pilot734.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド768（第734弾）: 白虎神テンセイ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm28-035。partial の text が「G・リンク」だけに欠けていたため原文の全文で補った。submit は直列1回で合格（警告なし）。照合: converted **10,062 → 10,063** / rejects **1,524 → 1,523**。エンジン変更なし。次の番号: パイロット735 / ラウンド769 / プロト T1717。
+
+## 第735弾: all_civs_treatment（バトルゾーンと山札にある自分のカードを、すべての文明として扱う。pure 1件・1名前1枚）
+
+対象: dmex16-031 覇王類虹色目 イメン＝ボアロ（自然 / クリーチャーコスト7、alias なし）。
+
+形: 新語彙なし。「すべての文明として扱う」は第123弾の mod {add_civs: [light, water, darkness, fire, nature]} で、対象ゾーンごとに常在型を分ける分割形（dm24ex3-tf32 と同型）。「出た時または攻撃する時、マナゾーンからコスト5以下を出す」は may ＋ move {zone: mana, to: bz, reason: put} の定型を2つの誘発に置く。
+
+T1717 イメン型。実挙動: (1) 場の T001（自然）と山札の T004（光）の特性文明が全5文明になる（イメン型が無い対照では元の文明のまま）。(2) 出た時にマナゾーンの T004 を場に出せる。
+
+テスト: tests/test_vocab_pilot735.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド769（第735弾）: イメン＝ボアロ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmex16-031。reopen〔all_civs_treatment〕で巻き込まれた同ラベルの他2件（dm25rp4-045・dmr04-017、形が異なるため別ラウンド）の行は復旧し、ID 集合の差分で裏取り済み。submit は直列1回で合格（警告なし）。照合: converted **10,063 → 10,064** / rejects **1,523 → 1,522**。エンジン変更なし。次の番号: パイロット736 / ラウンド770 / プロト T1718。
+
+## 第736弾: all_civs_treatment（自分のクリーチャーがすべての文明を持つかのように進化を置ける。pure 1件・1名前1枚）
+
+対象: dm25rp4-045 KUMPU-外套膝92（自然 / クリーチャーコスト2、G-NEO進化、alias なし）。
+
+形: 新語彙なし。進化元フィルタの文明指定だけを肩代わりする許可 evolve_civ_any（第304弾）は既存で、先例は自己付与（レオパルド形）。本カードは static {affects: {zone: bz, owner: you, filter: {types: [creature]}}, mod: {allow: [evolve_civ_any]}} で自軍全体へ広げる。原文が進化を置く場面に限定した読み替えのため、特性そのものを変える add_civs（第735弾の形）は使わない。
+
+T1718 KUMPU型。実挙動: (1) KUMPU型が場にいると、自然のクリーチャー（T001）の上に火文明を進化元に要求する進化クリーチャー（T058）を置ける。(2) KUMPU型がいないと置けない（対照）。
+
+テスト: tests/test_vocab_pilot736.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド770（第736弾）: KUMPU-外套膝92 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm25rp4-045。reopen で巻き込まれた dmr04-017（別ラウンドで処理）の行は復旧済み。submit は直列1回で合格（警告なし）。照合: converted **10,064 → 10,065** / rejects **1,522 → 1,521**。エンジン変更なし。次の番号: パイロット737 / ラウンド771 / プロト T1719。
+
+## 第737弾: all_civs_treatment（スペース・チャージ：多色で、このターン自分のカードをすべての文明として扱う。pure 1件・1名前1枚）
+
+対象: dmr04-017 極みの香！イタダキマツタケ（光/火/自然 / クリーチャーコスト4、alias なし）。
+
+形: 新語彙なし。スペース・チャージは第10弾の型（move to mana の誘発、subject の filter で置かれたカードを絞る）の多色版で、同弾の dmr04-019 が登録先例。「このターン、マナゾーンとバトルゾーンにある自分のカードをすべての文明として扱う」は op: modify {select: {zone: [mana, bz], owner: you, count: all}, mod: {add_civs: [全5文明]}, duration: end_of_turn}。
+
+T1719 イタダキ型。実挙動: (1) 多色カード（T030）をマナに置く → 誘発を使い、場の T001 とマナの T004 の特性文明がそのターン全5文明になる。(2) 単色カードを置く → 誘発せず文明は元のまま（対照）。
+
+テスト: tests/test_vocab_pilot737.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド771（第737弾）: イタダキマツタケ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmr04-017。submit は直列1回で合格（警告なし）。照合: converted **10,065 → 10,066** / rejects **1,521 → 1,520**。**all_civs_treatment は全3件解消**（イメン＝ボアロ／KUMPU／イタダキマツタケ、いずれも既存語彙の組合せ）。エンジン変更なし。次の番号: パイロット738 / ラウンド772 / プロト T1720。
+
+## 第738弾: knight_magic（ナイト・マジック。自分のナイトがあれば呪文の能力をもう一度使える。pure 1件・1名前1枚）
+
+対象: dmex17-074 魔光王機デ・バウラ伯／魔弾グローリー・ゲート（ツインパクト、alias なし）。
+
+形: 新語彙なし。ナイト・マジックはキーワードではなく、呪文本体の後に {op: if, cond: {exists: {zone: bz, owner: you, filter: {race_has: ナイト}}}, then: [{op: may, body: 本体}]} を置くイディオムとして多数登録済み。呪文面は単体版 dmpcd02-b02 魔弾グローリー・ゲート（同一テキスト）の形を面に写したもの。クリーチャー面は partial の変換済みをそのまま使う。
+
+T1720 デ・バウラ型／グローリー・ゲート型。実挙動: (1) 場にナイト（T799）がいる状態で呪文面を唱える → 上3枚からナイトを手札に加え、ナイト・マジックの再実行で2枚目も加わる。(2) 場にナイトがいない → 再実行は起きず1枚だけ（対照）。
+
+テスト: tests/test_vocab_pilot738.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド772（第738弾）: デ・バウラ伯／グローリー・ゲート 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmex17-074。reopen〔knight_magic〕で巻き込まれた他2件（dm23ex2-109・dmex17-083）の行は復旧済み。submit は直列1回で合格（警告なし）。照合: converted **10,066 → 10,067** / rejects **1,520 → 1,519**。エンジン変更なし。次の番号: パイロット739 / ラウンド773 / プロト T1721。
+
+## 第739弾: knight_magic（イナバ・ギーゼ／ソウル・キャッチャー。ツインパクトの両面とも単体版が登録済み。pure 1件・1名前1枚）
+
+対象: dm23ex2-109 爆獣イナバ・ギーゼ／魔弾ソウル・キャッチャー（ツインパクト、alias なし）。
+
+形: 新語彙なし。partial はクリーチャー面の素性だけで面構造が無かったため、ツインパクトとして全面構築した。クリーチャー面の常在型（他のナイトへスピードアタッカー付与）は単体版 dmc58-016（同一カードの単体印刷）の登録形、呪文面は単体版 dmpcd02-b12 の登録形（墓地のクリーチャーを手札へ＋ナイト・マジックの if＋may 再実行イディオム）を典拠とする。
+
+T1721 イナバ型／ソウル・キャッチャー型。実挙動: (1) クリーチャー面が場にいると自分の他のナイト（T799）の特性にスピードアタッカーが付き、自分自身には付かない。(2) 場にナイトがいる状態で呪文面を唱えると墓地のクリーチャー2体が手札に戻り、いないと1体だけ（対照）。
+
+テスト: tests/test_vocab_pilot739.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド773（第739弾）: イナバ・ギーゼ／ソウル・キャッチャー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm23ex2-109。reopen〔knight_magic〕で巻き込まれた dmex17-083 の行は復旧済み。submit は直列1回で合格（警告なし）。照合: converted **10,067 → 10,068** / rejects **1,519 → 1,518**。エンジン変更なし。次の番号: パイロット740 / ラウンド774 / プロト T1722。
+
+## 第740弾: knight_magic の pattern 拡張（「ナイト・マジックを持つ呪文を唱えるコストを1少なくする」。pure 1件・1名前1枚）
+
+対象: dmex17-083 魔光ドラム・トレボール／魔弾バレット・バイス（ツインパクト、alias なし）。
+
+形: pattern フィルタの拡張（新機構ではなく第528弾 pattern への値追加）。クリーチャー面は static {affects: {zone: hand, owner: you, filter: {types: [spell], pattern: knight_magic}}, mod: {cost: -1, cost_min: 1}}。cost_min は MOD_KEYS 既存で、pay_cost の集約（core.py）で下限として効く（下限1＝「0以下にはならない」）。pattern: knight_magic の判定は呪文本体（ツインパクトは呪文面）の if＋may 再実行イディオム（第738弾）の有無で、defs.py の PATTERN_FILTERS と selectors.py の _pattern_of に追加。card.schema.json の pattern は無制約のためスキーマ再生成は不要。Rust 側も engine.rs の pattern 判定に同形を追加（CardDef は spell と faces[].spell を保持しているため元 JSON の追加読みは不要だった）。呪文面は partial の変換済み（discard＋イディオム）をそのまま使う。
+
+T1722 トレボール型／バレット・バイス型。実挙動: (1) トレボール型が場にいると手札のナイト・マジック呪文（T1721 呪文面・コスト2）の支払いが1になる。(2) いないと2のまま（対照）。(3) トレボール型が2体でも支払いは下限1で止まる。(4) ナイト・マジックを持たない通常呪文（T056・コスト3）は軽減されない。
+
+テスト: tests/test_vocab_pilot740.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド774（第740弾）: トレボール 1件 — 結果（新規登録1件、pattern 拡張）
+
+新規登録1件: dmex17-083。submit は直列1回で合格（警告なし）。照合: converted **10,068 → 10,069** / rejects **1,518 → 1,517**。これで knight_magic は全3件解消（デ・バウラ伯／イナバ・ギーゼ／トレボール）。エンジン変更あり: 再ビルド→test_rust_* 429 passed（失敗6件は stamp 前提のみで、再記録後に test_rust_connect 全通過）→ stamp 再記録 67365477d5688e67。パイロット740は stamp 再記録後（Rust 有効）でも 6 passed＋1 skipped。次の番号: パイロット741 / ラウンド775 / プロト T1723。
+
+## 第741弾: spell_replay（墓地から唱えて山札の一番下に置く。ロマノフ。pure 1件・1名前1枚）
+
+対象: dmx04-s02 暗黒GUY・ゼロ・ロマノフ（alias なし）。
+
+形: 新語彙なし。攻撃時能力「コスト6以下の闇の呪文を1枚、自分の墓地からコストを支払わずに唱えてもよい。その後、その呪文を自分の山札の一番下に置く」は、play_free の既存引数 resolve_to: deck / resolve_position: bottom で表せる（「唱えた後、山札の下に置く」は変換手順書の既存イディオムで、play_free の resolve_to 使用例は converted 内に多数）。rejects の unsupported はこの1文だけだった。CIP「自分の山札を見る。その中から闇のカードを1枚選び、自分の墓地に置いてもよい。その後、山札をシャッフルする」は choose(look, count: all) で山札全体を pile に取り、may の中で闇カードを選んで墓地に置き、最後に shuffle（ボルシャリオ dm23ex2-083 の先例と同形）。
+
+T1723 ロマノフ型。実挙動: (1) CIP で山札の闇カード（T056）を選んで墓地に置ける。(2) 攻撃時に墓地の T056 を無料で唱えて相手クリーチャーを破壊でき、唱えた呪文は墓地ではなく山札の一番下に置かれる。(3) 攻撃時の may を断ると呪文は墓地に残り相手クリーチャーも残る（対照）。なお bz は共有ゾーン（zones["bz"][0] に両者が入り owner で区別）のため、テストの場の確認は owner フィルタで行う。
+
+テスト: tests/test_vocab_pilot741.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド775（第741弾）: ロマノフ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmx04-s02。submit は直列1回で合格（警告なし）。照合: converted **10,069 → 10,070** / rejects **1,517 → 1,514**。reopen〔spell_replay〕は pure な4件（dmx04-s02・dmrp18-036・dm24ex3-rp2s04・dmx07-s02）を外した。dmx07-s02 ガロウズは「唱えた呪文と同じ名前の呪文を山札から唱える」名前参照が別途必要なため今回は登録せず、rejects の行は復旧済み（残置）。dmrp18-036 ラカンと dm24ex3-rp2s04 der'Zen は「唱えた呪文そのものをもう一度唱える」event.subject 参照の機構が要るため次ラウンドで扱う。エンジン変更なし。次の番号: パイロット742 / ラウンド776 / プロト T1724。
+
+## 第742弾: spell_replay（唱えた呪文そのものをもう一度唱える。ラカン／der'Zen。pure 2件・2名前2枚＋alias 3枚）
+
+対象: dmrp18-036 かっ飛ばす者 ラカン（alias なし）、dm24ex3-rp2s04 文藍月 Drache der'Zen（alias 3枚: dm24ex3-rp2sec03・dm24rp2-s04・dm24rp2-sec03）。
+
+形: 新語彙なし。誘発は when {event: cast, from: hand, subject: {owner: you, filter: {types: [spell]}}}（cast イベントは from を持ち _match_when が照合する。墓地やシールドから唱えた場合は from が違うので誘発しない）。「その呪文」の参照が要点: event.subject の ref は唱えた時点の gen を持ち、解決後に墓地へ移った呪文とは alive 照合（400.8）で一致しないため {ref: event.subject} では拾えない（実測で不発を確認）。name_of は gen を見ず名前だけを読む（_expr_refs）ため、play_free の select を {zone: graveyard, owner: you, count: 1, filter: {types: [spell], name: {name_of: event.subject}}} とし「唱えた呪文と同じ名前の呪文」を墓地から選ぶ形にした（第140弾の name_of 先例。同名コピーは代替可能なので「その呪文」と等価。唱えた呪文が墓地に無ければ候補なしで再演しない）。ラカンの「破壊してもよい。そうしたら」は may の中で move（reason: destroy）に as: paid を付け、if {exists: {ref: paid}} で続ける既存イディオム（メテオバーンと同じ）。der'Zen は partial の流儀どおり {hyper: true} 条件の trigger で表す（converted 内に先例あり）。
+
+T1724 ラカン型 / T1725 デルツェン型。実挙動: (1) ラカン型が場にいる時に手札から呪文（T056）を唱えると、1体破壊の後に誘発し、ラカン型を破壊すると同じ呪文がもう一度唱えられて2体目も破壊される。再演された呪文は墓地に置かれる。(2) may を断ると再演されず、ラカン型も場に残る（対照）。(3) デルツェン型はハイパーモードの時だけ再演し、非ハイパーでは再演しない（対照）。なおハイパーモードの旗は自分のターンのはじめ（st_start）に解けるため、テストではメインステップに入ってから旗を立てる。
+
+テスト: tests/test_vocab_pilot742.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド776（第742弾）: ラカン／der'Zen 2件 — 結果（新規登録2件・alias 3件、新語彙なし）
+
+新規登録2件: dmrp18-036、dm24ex3-rp2s04（alias 3枚を畳み込み）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,070 → 10,072** / rejects **1,514 のまま**（2件ともラウンド775 の reopen で外し済み）。これで spell_replay は、名前参照＋ガチャが別途必要な dmx07-s02 ガロウズを残して解消（同カードは rejects に残置）。エンジン変更なし。次の番号: パイロット743 / ラウンド777 / プロト T1726。
+
+## 第743弾: cost_sum_of_revealed（公開したカードのコスト合計。スピーカー。pure 1件・1名前1枚＋alias 1枚）
+
+対象: dmex07-007 ロック“SPK”スピーカー（alias dmrp02-009）。
+
+形: 新語彙なし。式 total_cost（対象カード群のコスト合計。バンドC1 U39 で既存）があるため書ける。山札の上から3枚は choose {from_top: 3, look: true, count: all} で pile に取り（第738弾の先例）、条件は if の cmp: [{total_cost: {ref: pile}}, "<=", 6]（converted 内に total_cost を cmp で使う先例あり）。合計6以下なら pile のクリーチャーをすべて move {to: bz, tapped: true} で出し、残りは move {to: deck, position: bottom, order: choose}。pile の ref は gen 照合されるため、出たクリーチャーは自動で「残り」から外れる。
+
+T1726 スピーカー型。実挙動: (1) 上3枚が全てクリーチャーで合計6（T001×3）: 3体ともタップして出る。(2) 合計8（T004+T004+T001）: 何も出ず、3枚とも山札の下へ。(3) 山札が2枚だけ（T001+T056、合計5）: クリーチャーだけタップして出て、呪文は山札の下（残り1枚）になる。なお scenario の deck_exact は filler と同名のカードまで除くため、山札に filler と同名を置く場合は spec の filler を変える。
+
+テスト: tests/test_vocab_pilot743.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド777（第743弾）: スピーカー 1件 — 結果（新規登録1件・alias 1件、新語彙なし）
+
+新規登録1件: dmex07-007（alias dmrp02-009 を畳み込み）。submit は直列1回で合格（警告なし）。照合: converted **10,072 → 10,073** / rejects **1,514 → 1,513**。reopen〔cost_sum_of_revealed〕で外した他3件（dmex15-b001・dm23sp1-003・dmsd17-001）の行は復旧済み（残置。それぞれ選択の形が違うため別ラウンドで扱う）。エンジン変更なし。次の番号: パイロット744 / ラウンド778 / プロト T1727。
+
+## 第744弾: cost_sum_of_revealed（墓地に置いた2枚のコスト合計より小さい相手クリーチャーを破壊。pure 2件・2名前2枚＋alias 1枚）
+
+対象: dmsd17-001 ボルシャック・大和・モモキング（スター進化、alias promoy20-022）、dm23sp1-003 ソファ＝ソフティソニア（ツインパクト）。
+
+形: 新語彙なし。第743弾（スピーカー）の total_cost 式と、move の as（移動後の新しいオブジェクトを変数に入れる）で書ける。上2枚は choose {from_top: 2, look: true, count: all} で pile に取り、墓地への move に as: milled を付けて移動後のオブジェクトを束ね直す（ゾーン移動で gen が変わるため pile のままでは合計を引けない。実挙動で確認）。破壊側の filter は cost_le に式 {sum: [{total_cost: {ref: milled}}, -1]} を渡す（「合計より小さい」＝合計−1以下。第763弾の cost 式フィルタの先例）。ソファの「タップした時」は event: tap（dm24ex3-005 の先例）、「2体まで」は count: 2, up_to: true。
+
+T1727 大和型／T1728 ソファ型。実挙動: (1) 大和型: 上2枚 T004+T004（合計6）→ 合計未満の T001 を破壊、落ちた2枚は自分の墓地。(2) 対照: 上2枚 T001+T001（合計4）→ コスト4の T1726 は同値で破壊されない。(3) ソファ型: 攻撃でタップ → 上2枚 T004+T001（合計5）→ 4以下の T001 と T1726 を2体まで破壊、コスト7の T1723 は残る。(4) 対照: 合計4 → コスト4は破壊されない。なお scenario の山札指定は末尾が上（zone では逆順になる）。
+
+テスト: tests/test_vocab_pilot744.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド778（第744弾）: 大和モモキング／ソファ 2件 — 結果（新規登録2件・alias 1件、新語彙なし）
+
+新規登録2件: dmsd17-001、dm23sp1-003（alias promoy20-022 を畳み込み）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,073 → 10,075** / rejects **1,513 → 1,511**。reopen〔cost_sum_of_revealed〕で外した dmex15-b001 の行は復旧済み（残置。下記）。エンジン変更なし。
+
+dmex15-b001 切札ジョー&ジョラゴン（残置の評価）: 選択そのものは新機構ではない。「コストの合計がその2枚の合計より少なくなるよう好きな数選ぶ」は selector の total_cost_le（第144弾）に式 {sum: [{total_cost: {ref: pile}}, -1]} を渡せば表せる。残る詰まりは「相手はそれらを好きな順序で山札の下に置く」の順序決定者が相手である点で、move の order: choose は効果の使用者に聞く実装になっており、所有者が順序を決める形は既存 gap の deck_bottom_order_owner（dmx22a-010・dmx12a-013 が同 gap のみで残置）と同根。op_move の order の問い先を所有者へ切り替える引数の追加（＋語彙検証・スキーマ・Rust 追随）で b001 と合わせて3件が解ける見込みだが、エンジン変更を伴うため別ラウンドで扱う。次の番号: パイロット745 / ラウンド779 / プロト T1729。
+
+## 第745弾: dynamic_name_reference_filter（マナゾーンのクリーチャーと同じ名前を持つクリーチャーを手札から出す。pure 1件・1名前1枚＋alias 3枚）
+
+対象: dm24ex3-rp2010 超炎怒 アゲブロム（alias dm24ex3-rp2sec11・dm24rp2-010・dm24rp2-sec11）。
+
+形: 新語彙なし。第763弾（捨てたカードと同じコストで cost_of を使う形）と同形で、参照するクリーチャーを先に choose {zone: mana, owner: you, filter: {types: [creature]}, count: 1} で as: ref に束ね、move {zone: hand, to: bz, reason: put} の filter に name: {name_of: ref}（第140弾）を渡す。参照先の選び直しは探索で全分岐を辿るため、「いずれかのマナゾーンのクリーチャーと同じ名前」という到達可能な結果の集合は変わらない。「出す」は召喚ではないため play_free ではなく move reason: put（submit の summon_lint 警告を受けて確定）。ハイパー面の能力なので trigger に if: {hyper: true}（第742弾の流儀）。
+
+T1729 アゲブロム型。実挙動: (1) ハイパー時: マナに T001、手札に同名 T001 と別名 T004 → 攻撃時に T001 が出て T004 は残る。(2) 非ハイパーでは誘発しない（対照）。(3) マナが T004 で手札に同名が無ければ何も出ない（対照）。
+
+テスト: tests/test_vocab_pilot745.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド779（第745弾）: アゲブロム 1件 — 結果（新規登録1件・alias 3件、新語彙なし）
+
+新規登録1件: dm24ex3-rp2010（alias 3枚を畳み込み）。submit は合格（summon_lint の警告を受けたため、登録後に converted 側を play_free → move reason: put へ修正し、パイロットも同形に直して再検証済み）。照合: converted **10,075 → 10,076** / rejects **1,511 → 1,510**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置。下記）。旧形式の2件（dmx22b-056・dmx19-s39）は reason 欄が無いため reopen の対象にならず rejects に残ったまま。エンジン変更なし。
+
+dmrp07-002 Ａ.Ｑ.Ｃ（残置の評価）: 出た時の重ね置きは変換済みで、残るは「相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない」。名前の集合がゾーン（相手のシールド・表向き）から動的に決まる禁止で、filter に名前集合をセレクタで引く形（name_in のようなキー）が要る。deny enter_bz のゾーン列挙（絶十の型）と組み合わせる形になるが、filter_match への新キー追加＋スキーマ＋Rust 追随を伴うため別ラウンドで扱う。次の番号: パイロット746 / ラウンド780 / プロト T1730。
+
+## 第746弾: opponent_choice_branch（相手が破壊しなかった場合の分岐。pure 1件・1名前1枚）
+
+対象: dmr05-058 ヤバスギル・ラップ（呪文、alias なし）。
+
+形: 新語彙なし。「相手はそのクリーチャーを破壊してもよい」は may の player: opp（may は決める人を player で指定できる）。「相手が破壊しなかった場合」は、対象がまだバトルゾーンに残っているかで判定する: 対象を choose で as: target に束ね、破壊は move {ref: target, to: graveyard, reason: destroy}、分岐は if {exists: {ref: target}}（破壊されれば対象の参照＝ゾーンと世代は失効し exists は偽）。出す側は zone: [hand, graveyard] の複合ゾーン選択から move reason: put。
+
+T1730 ヤバスギル型。実挙動: (1) 相手が破壊する → 対象は相手の墓地へ、自分のクリーチャーは出ない。(2) 相手が破壊しない＋自分が出す → 対象は残り、手札のクリーチャーが出る。(3) 相手が破壊しない＋自分が出さない → 何も出ない（対照）。
+
+テスト: tests/test_vocab_pilot746.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド780（第746弾）: ヤバスギル・ラップ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmr05-058（alias なし）。submit は警告なしで合格。照合: converted **10,076 → 10,077** / rejects **1,510 → 1,509**。reopen〔opponent_choice_branch〕で外した残り3件（dmrp02-012・dmrp08-g02・dm23rp1-044）の行は復旧済み（残置）。エンジン変更なし。
+
+残り3件の評価: dm23rp1-044 破壊兵タクヤは誘発条件が確立形（when {event: move, to: mana, subject: {owner: opp}, ord: {kind: mana_put, ge: 2}}、第397弾・dmrp06-027 の先例）で書けるが、効果側「相手は自身のクリーチャー1体または自身のマナゾーンのカード1枚を選び墓地に置く」の選択が、バトルゾーン側はクリーチャーのみ・マナ側は全カードというゾーンで条件の違う単一選択で、そのままの selector では表せない（may player: opp で「クリーチャーを選ぶ／マナのカードを選ぶ」の二択に分ける到達可能性等価の形は候補）。dmrp02-012 東大センセーは「見せた1枚か見せなかった2枚かを相手に選ばせる」が may player: opp の二分岐で書ける見込み（束ねた pile の世代差し替えで「残り」を引く）。dmrp08-g02 デスティニアは chooser: opponent の非公開選択（「見ないで選ばせる」）＋マナ武装4＋手札全戻しシャッフル＆4ドローと部品が多い。いずれも次ラウンド以降で1件ずつ扱う。次の番号: パイロット747 / ラウンド781 / プロト T1731。
+
+## 第747弾: opponent_choice_branch（相手に二つの束から選ばせる。pure 1件・1名前1枚）
+
+対象: dmrp02-012 東大センセー（alias なし）。
+
+形: 新語彙なし。山札の上から3枚は choose {zone: deck, owner: you, from_top: 3, look: true, count: all} で as: pile に束ね、そのうち見せる1枚を choose {ref: pile, count: 1} で as: shown に束ねる（第452弾で確立した参照束の部分選択）。相手の二択は may の player: opp で表し、本文（yes）が「見せた1枚を選ぶ」、else（no）が「見せなかった2枚を選ぶ」に対応する。「残り」は、先に shown を移動して世代を変えてから move {ref: pile, count: all} とすることで、まだ山札に残っている2枚だけを指す（第777弾の世代差し替え）。
+
+T1731 東大センセー型。実挙動: (1) 相手が見せた1枚を選ぶ → shown（T004）が手札へ、残り2枚（T001・T002）が墓地へ。(2) 相手が見せなかった2枚を選ぶ → 残り2枚が手札へ、shown が墓地へ。検証上の注意: zero 文明カードの支払いはエンジンの支払い判定で need に "zero" が入るため zero 文明のマナが要る（色マナでは提示されない）。パイロットでは zero 文明の T423 をマナに使った。
+
+テスト: tests/test_vocab_pilot747.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド781（第747弾）: 東大センセー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp02-012（alias なし）。submit は警告なしで合格。照合: converted **10,077 → 10,078** / rejects **1,509 → 1,508**。reopen〔opponent_choice_branch〕で外した残り2件（dmrp08-g02・dm23rp1-044）の行は復旧済み（残置）。エンジン変更なし。次の番号: パイロット748 / ラウンド782 / プロト T1732。
+
+## 第748弾: opponent_choice_branch（相手が自分のクリーチャーかマナのカードかを選んで墓地に置く。pure 1件・1名前1枚）
+
+対象: dm23rp1-044 破壊兵タクヤ（alias なし）。
+
+形: 新語彙なし。誘発条件は確立形 when {event: move, to: mana, subject: {owner: opp}, ord: {kind: mana_put, ge: 2}}（第397弾・dmrp06-027 の「自分のマナゾーンに置く時、それが最初のカードでなければ」を相手側にしたもの。ord は置いた本人のそのターンの通算）。効果側「自身のクリーチャー1体または自身のマナゾーンにあるカードを1枚選び、墓地に置く」は、バトルゾーン側はクリーチャーのみ・マナ側は全カードというゾーンで条件の違う単一選択で、そのままの selector では表せない。may の player: opp で「クリーチャーを選ぶ（本文）／マナのカードを選ぶ（else）」の二択に分け、各側の選択は chooser: opp の move {to: graveyard, reason: put} とした。到達可能な結果の集合（相手のクリーチャー1体かマナのカード1枚が墓地に行く）は原文と一致し、効果は必須なので二分岐のどちらでも必ず1枚が墓地に行く。
+
+T1732 破壊兵タクヤ型。実挙動: ord はターン内の通算なのでチャージだけでは1ターンに2枚目へ届かず、相手のターンに「チャージ（1枚目）＋ T002 の CIP のマナ置き（2枚目）」で発火させる（test_vocab_hist_counters の T238 と同じ立て方）。(1) チャージなしで T002 を出すだけ（1枚目）では誘発しない（対照）。(2) 2枚目で誘発し、クリーチャーを選べばそれが墓地へ。(3) 2枚目で誘発し、マナのカードを選べばそれが墓地へ。
+
+テスト: tests/test_vocab_pilot748.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド782（第748弾）: 破壊兵タクヤ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dm23rp1-044（alias なし）。submit は警告なしで合格。照合: converted **10,078 → 10,079** / rejects **1,508 → 1,507**。reopen〔opponent_choice_branch〕で外した dmrp08-g02 の行は復旧済み（残置）。エンジン変更なし。
+
+opponent_choice_branch は残り dmrp08-g02 デスティニア 1件: マナ武装4（自分のマナゾーンに多色カードが4枚以上）の CIP で、手札をすべて山札に加えてシャッフルし4枚引いた後、相手に手札を1枚「見ないで」選ばせて見せ、それがクリーチャーなら出してもよい、という複合形。部品は chooser: opponent の非公開選択・shuffle・draw・条件付き move で個別には存在する見込みだが、W・ブレイカーと「ブロックされない」の常在も含め次ラウンドで精査する。次の番号: パイロット749 / ラウンド783 / プロト T1733。
+
+## 第749弾: opponent_choice_branch（相手に手札を「見ないで」選ばせる。pure 1件・1名前1枚）
+
+対象: dmrp08-g02 水晶邪龍 デスティニア（alias なし）。opponent_choice_branch の最後の1件。
+
+形: 新語彙なし。部品はすべて既存: マナ武装4は if {cmp: [{count: {zone: mana, owner: you, filter: {multicolor: true}}}, >=, 4]} の分岐（dm24bd4-011 の先例）。手札をすべて山札に加えるは move {zone: hand, owner: you, count: all, to: deck, reason: put}、続けて shuffle {player: you} と draw {player: you, count: 4}。「相手に自分の手札を1枚見ないで選ばせて」は chooser: opp の choose（手札は相手から見えないため、選択肢は伏せて提示される selector の hidden 処理）で as: picked に束ねる。「それがクリーチャーなら、バトルゾーンに出してもよい」は if {exists: {ref: picked, filter: {types: [creature]}}} の中の may の move reason: put。W・ブレイカーと「ブロックされない」は partial の keywords [double_breaker, unblockable] のまま。
+
+T1733 デスティニア型。実挙動: (1) マナ武装成立（多色マナ T415×7）＋山札がクリーチャー: 相手が選んだ T001 が手札から出て、手札は4→3枚。(2) マナ武装成立＋山札がすべて呪文: 選ばれても出ず、手札は4枚のまま。(3) マナ武装不成立（多色3枚）: 手札は動かない（対照）。
+
+テスト: tests/test_vocab_pilot749.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド783（第749弾）: デスティニア 1件 — 結果（新規登録1件、新語彙なし。opponent_choice_branch 全4件解消）
+
+新規登録1件: dmrp08-g02（alias なし）。submit は警告なしで合格（submit が rejects の当該行も除去）。照合: converted **10,079 → 10,080** / rejects **1,507 → 1,506**。エンジン変更なし。これで opponent_choice_branch の4件（dmr05-058・dmrp02-012・dm23rp1-044・dmrp08-g02）はすべて解消した。次の番号: パイロット750 / ラウンド784 / プロト T1734。
+
+## 第750弾: opponent_reveal_choice（相手が自身の手札から見せる2枚を選ぶ。pure 1件・1名前1枚）
+
+対象: dmr01-090 呪いのシカバネ・キタロウ（alias なし）。
+
+形: 新語彙なし。「相手は自身の手札から2枚カードを選び、すべてのプレイヤーに見せる」は choose {zone: hand, owner: opp, chooser: opp, count: 2} で as: shown に束ねる（選ぶ人と持ち主がともに相手。見せるは情報の開示で、束ねることが対象の固定になる）。「そのうちの1枚を選び、相手に捨てさせる」は choose {ref: shown, count: 1}（第452弾の参照束の部分選択）＋ move {ref: drop, count: all, to: graveyard, reason: discard}。
+
+T1734 キタロウ型。実挙動: (1) 相手が T001 と T002 を見せ、自分が T002 を選ぶ → T002 が相手の墓地へ。(2) 自分が T001 を選ぶ → T001 が墓地へ。
+
+テスト: tests/test_vocab_pilot750.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド784（第750弾）: キタロウ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmr01-090（alias なし）。submit は警告なしで合格。照合: converted **10,080 → 10,081** / rejects **1,506 → 1,505**。reopen〔opponent_reveal_choice〕で外した残り2件（dm23ex3-t05・dm24bd2-003）の行は復旧済み（残置）。エンジン変更なし。
+
+opponent_reveal_choice の残り2件の評価: dm23ex3-t05 運 命はアタック・チャンス（特定クリーチャーの攻撃時に手札から無料で唱える）＋「手札を3枚、相手に見ないで選ばせ、それを表向きにする。その中から好きな枚数のドラゴンを出す」で、アタック・チャンス機構と非公開選択の複合。dm24bd2-003 キング・ザ・スロットン7 / 7777777 はツインパクトでスロットン側の条件分岐が別途ある。いずれも単独では扱わず残置する。次の番号: パイロット751 / ラウンド785 / プロト T1735。
+
+## 第751弾: conditional_resummon（手札に戻したカードが条件に合えば出し直す。pure 1件・1名前1枚）
+
+対象: dmr23-013 チューン・アゲイン（alias なし）。
+
+形: 新語彙なし。「バトルゾーンにあるカードを1枚選び、持ち主の手札に戻す」は choose {zone: bz, owner: any, count: 1} で as: target に束ね、move {ref: target, to: hand, reason: put, as: moved}（移動先の手札は持ち主の手札。move の as で移動後のオブジェクトを束ね直す第778弾の形）。owner を略すと selector の既定で自分の場だけが候補になり、相手のカードを選べない点が実装上の落とし穴だった（検証で判明）。「そのカードが自分の水の進化ではないソニック・コマンドなら、それを手札から出してもよい」は、ref 経路の selector が owner を見ないため、自分の手札側を zone: hand, owner: you の selector で引き、filter に civs: [water] / race_has: ソニック・コマンド / evolution: false と name: {name_of: moved} を重ねて戻したカード本人を指す形で if {exists: ...} とし、出し直しも同じ selector の may の move {to: bz, reason: put} とした。
+
+T1735 チューン・アゲイン型＋ T1736 試験用水ソニック（判別役に追加）。実挙動: (1) 自分の水ソニックを戻して出す → バトルゾーンに戻る。(2) 戻して出さない → 手札に残る（対照）。(3) 相手の水ソニックを戻す → 相手の手札に行き、出し直しは起きない。(4) 自分の対象外カード（自然）を戻す → 手札に残り、出し直しは起きない。
+
+テスト: tests/test_vocab_pilot751.py 6 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド785（第751弾）: チューン・アゲイン 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmr23-013（alias なし）。submit は警告なしで合格。照合: converted **10,081 → 10,082** / rejects **1,505 → 1,504**。reopen〔conditional_resummon〕で外した残り2件（dmrp11-094・dmsd16-011）の行は復旧済み（残置）。エンジン変更なし。
+
+conditional_resummon の残り2件の評価: dmrp11-094 バック"BRL"ウッキーは「破壊された時、それがアンタップしていたら墓地からタップして出す」で、破壊時点のタップ状態（LKI）を条件にする形が要る。dmsd16-011 暴毛猫 ギリゾンビは「カードが自分の墓地からバトルゾーンに置かれた時、このクリーチャーが自分の墓地にあれば、そのターンの終わりに出してもよい」で、墓地にいる間の監視＋ターン終了時への遅延が要る。いずれも単独機構の精査が必要で残置する。次の番号: パイロット752 / ラウンド786 / プロト T1737。
+
+## 第752弾: conditional_resummon（破壊された時、それがアンタップしていたら墓地からタップして出す。pure 1件・1名前1枚）
+
+対象: dmrp11-094 バック“BRL”ウッキー（alias なし）。
+
+形: 新語彙なし。「破壊された時、それがアンタップしていたら」は、イベントの lki（移動直前の姿）を読む条件 if: {subject_tapped: false} で判定する（第330弾の確立形。墓地に置かれた後の姿はアンタップに戻っているため、現在の姿を見る判定では誤る）。墓地にいる自分自身は ref: self_moved（離れた後の姿）で指し、move {select: {ref: self_moved, count: all}, to: bz, reason: put, tapped: true} でタップして出す。効果は必須（「てもよい」ではない）。
+
+T1737 ウッキー型。破壊は相手の全体破壊呪文 T500 で行う。実挙動: (1) アンタップのまま破壊される → 墓地から戻る。(2) 戻ったカードはタップして出るため、同じターンにもう一度破壊されると今度は戻らない（タップ状態はこの帰結で確認。戻った直後の相手の判断が無いと自分のターン開始のアンタップを過ぎてしまい直接は観測できない）。(3) 攻撃してタップした後に破壊される → 戻らず墓地に残る（対照）。
+
+テスト: tests/test_vocab_pilot752.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド786（第752弾）: ウッキー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp11-094（alias なし）。submit は警告なしで合格。照合: converted **10,082 → 10,083** / rejects **1,504 → 1,503**。reopen〔conditional_resummon〕で外した dmsd16-011 の行は復旧済み（残置）。エンジン変更なし。
+
+conditional_resummon は残り dmsd16-011 暴毛猫 ギリゾンビ 1件: 「カードが自分の墓地からバトルゾーンに置かれた時、このクリーチャーが自分の墓地にあれば、そのターンの終わりに、このクリーチャーをバトルゾーンに出してもよい」。墓地にいる間の他カードの移動の監視＋ターン終了時への遅延誘発という複合で、次ラウンドで精査する。次の番号: パイロット753 / ラウンド787 / プロト T1738。
+
+## 第753弾: conditional_resummon（墓地にいる間の監視＋そのターンの終わりに出す。pure 1件・1名前1枚）
+
+対象: dmsd16-011 暴毛猫 ギリゾンビ（alias なし）。conditional_resummon の最後の1件。
+
+形: 新語彙なし。墓地で機能する誘発は zone: graveyard の trigger（dm22ex1-085 グルルの確立形）で、when {event: move, from: graveyard, to: bz, subject: {owner: you}} とし、自分の墓地からバトルゾーンに置かれるカード全般を見る。「そのターンの終わりに」は delayed_trigger {when: {event: turn_end}}（忍者ストライクの確立形）で、遅延効果の中では ref: self が墓地の自分自身を指し（グルルの move {ref: self} と同じ）、残っていれば may で出す。出てしまっていれば参照は失効し何も起きない。ブロッカーは partial の keywords のまま。
+
+T1738 ギリゾンビ型。墓地から場への移動は、破壊されて墓地から戻る T1737 ウッキー型の自己復帰で起こす。実挙動: (1) 相手ターンに T1737 が墓地から戻る → そのターンの終わりに T1738 を出せる。(2) 出さない選択もできる（対照）。(3) T1737 がタップして破壊され戻らない → 誘発せず出ない（対照）。
+
+テスト: tests/test_vocab_pilot753.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド787（第753弾）: ギリゾンビ 1件 — 結果（新規登録1件、新語彙なし。conditional_resummon 全3件解消）
+
+新規登録1件: dmsd16-011（alias なし）。submit は警告なしで合格。照合: converted **10,083 → 10,084** / rejects **1,503 → 1,502**。エンジン変更なし。これで conditional_resummon の3件（dmr23-013・dmrp11-094・dmsd16-011）はすべて解消した。次の番号: パイロット754 / ラウンド788 / プロト T1739。
+
+## 第754弾: dynamic_name_reference_filter（召喚したクリーチャーと同じ名前のカードを山札から好きな枚数出す。旧形式行・1名前1枚）
+
+対象: dmx19-s39 神羅パンゲア・ムーン（alias なし、旧形式の rejects 行で partial なし。全文を公式テキストから構築）。
+
+形: 新語彙なし。究極進化は types [creature, evolution] ＋ evolve_from {types: [evolution]}、T・ブレイカーは keyword triple_breaker（dm23ex2-006 神羅サンダー・ムーンの確立形）。誘発は when {event: summon, subject: {owner: you, filter: {types: [creature], evolution: false}}} ＋ if {is_turn: you}（「自分のターンに、進化ではないクリーチャーを召喚した時」）。「そのクリーチャーと同じ名前のカードを好きな枚数」は、山札を choose {zone: deck, owner: you, look: true, count: all} で as: pile に束ね、move の filter に name: {name_of: event.subject}（第776弾の確立形。event.subject は召喚されたクリーチャー）を渡して count: any で選ぶ。その後 shuffle {player: you}。
+
+T1739 パンゲア型。実挙動: (1) 自分のターンに T001 を召喚 → 山札の同名 T001 を2枚出せる。(2) 違う名前の T004 を召喚 → 山札に同名が無く何も出ない（対照）。(3) 相手のターンに相手が召喚 → 誘発しない（対照）。
+
+テスト: tests/test_vocab_pilot754.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド788（第754弾）: パンゲア・ムーン 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmx19-s39（alias なし）。submit は警告なしで合格し、旧形式の rejects 行も submit が除去した。照合: converted **10,084 → 10,085** / rejects **1,502 → 1,501**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置）。エンジン変更なし。
+
+dynamic_name_reference_filter の残り: dmx22b-056 双流星キリン・レガシー（進化V＋メテオバーン亜種の全文構築）と dmrp07-002 Ａ.Ｑ.Ｃ（名前集合を引く新フィルタ name_in 相当＋ deny enter_bz の組合せ、エンジン変更を伴う）。次の番号: パイロット755 / ラウンド789 / プロト T1740。
+
+## 第755弾: dynamic_name_reference_filter（墓地に置いたクリーチャーと同じ名前のクリーチャーを山札から出す。旧形式行・1名前1枚）
+
+対象: dmx22b-056 双流星キリン・レガシー（alias なし、旧形式の rejects 行で partial なし。全文を公式テキストから構築）。
+
+形: 新語彙なし。進化Vは evolve_from のフィルタのリスト（多色クリーチャー×2。dm24-007 の確立形）。「マナゾーンに置く時、このカードはタップして置く」は多色カードの規則（405.1）で自動的に満たされるため書かない。メテオバーン亜種の誘発は when {event: summon, subject: {owner: you, filter: {types: [creature], evolution: false, multicolor: true}}}。核は dm19-007 のメテオバーン確立形で、may の body に move {select: {under_of: self, count: 1}, to: graveyard, reason: put, as: paid} ＋ if {exists: {ref: paid}}。「墓地に置いたクリーチャーと同じ名前のクリーチャー」は、山札を choose {zone: deck, owner: you, look: true, count: all} で as: pile に束ね、move の filter に name: {name_of: paid}（第140弾）を渡す。出してもよいは内側の may、その後 shuffle {player: you}。W・ブレイカーは keyword double_breaker。
+
+T1740 キリン型。進化元は多色の T415 を2体、誘発役は進化ではない多色の T792。実挙動: (1) T792 を召喚し、メテオバーンで下の T415 を墓地に置く → 山札の同名 T415 が出て、下は1枚になり、墓地に T415 が行く。(2) メテオバーンを使わない → 下は2枚のままで何も出ない（対照）。検証上の注意: 進化元のカードもバトルゾーンの並びに残るため、「場に出た」判定は top_of < 0 の一番上のカードだけで見ること。また同名カードが誘発前にドローで手札へ行かないよう山札の上の埋め方に注意（末尾が上）。
+
+テスト: tests/test_vocab_pilot755.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド789（第755弾）: キリン・レガシー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmx22b-056（alias なし）。submit は警告なしで合格し、旧形式の rejects 行も submit が除去した。照合: converted **10,085 → 10,086** / rejects **1,501 → 1,500**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置）。エンジン変更なし。
+
+dynamic_name_reference_filter は残り dmrp07-002 Ａ.Ｑ.Ｃ 1件のみ: 「相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない」という静的禁止で、名前の集合が相手のシールド（表向き）から動的に決まる。filter に名前集合をセレクタで引く形（name_in 相当の新キー）＋ deny enter_bz の組合せが要り、filter_match・defs・スキーマ・Rust 追随を伴うため、次ラウンドで規模を判断する。次の番号: パイロット756 / ラウンド790 / プロト T1741。
+
+## 第756弾: names_of（参照カード群の名前の集合）＋ deny enter_bz のゾーン列挙 — dynamic_name_reference_filter 完結（1名前1枚）
+
+対象: dmrp07-002 Ａ.Ｑ.Ｃ（partial あり。出た時の重ね置き stack_on は第148弾で変換済みで、静的禁止だけが残っていた）。
+
+新設: 式 names_of（dmsim/engine/selectors.py の eval_expr と _EXPR_KEYS、dmsim/cards/defs.py の式検証）。civs_of の名前版で、値はセレクタ / {ref: 名前} / 変数名。セレクタ形は候補カード群の名前の和集合（ソート済みリスト）を返す。合わせて filter_match の name がリスト値を受けると「いずれかの名前と一致」で照合するよう拡張した（name の式値として {names_of: ...} を書ける。FILTER_EXPR_KEYS には name が既にあるため追加不要。JSON スキーマは filter の値が汎用オブジェクトのため変更なし）。
+
+形: 静的禁止は deny enter_bz（dmr18-s01 絶十の型）を出場元のゾーン（hand / deck / graveyard / mana / shield）ごとに列挙し、各 affects {zone: Z, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}} とする。名前の集合は「相手自身のシールドにある表向きのクリーチャー」から引く（owner: opp は A.Q.C のコントローラーから見た相手＝出場しようとする側と一致する）。
+
+Rust 追随: dmcore の filter_ok は filter の name キー自体を Unsupported とする既存の扱いで、name を使うカードは plain にならず Python 経路に落ちる。names_of はその上に乗る式のため Rust 側の変更は不要と判断し、再ビルド＋test_rust_* 全ファイル通過（stamp ゲートで落ちていた test_rust_connect の6件は再記録後に通過）を確認して stamp **18af910516464c5f** を再記録した。なお tools/rust_sync.py はテスト→記録の順のため、stamp ゲートで connect 系が落ちて自動では記録まで進まない。今回は先に rust_stamp.py で記録し、直後に test_rust_* 全件の通過を別途確認した（順序の入れ替えであり検証内容は同じ）。
+
+T1741 AQC型。実挙動: (1) CIP で相手の T001 を表向きに相手のシールドの上に重ねた後、相手の main の選択肢に play:T001 が無く（同名は出せない）、別名の play:T004 はある。(2) 対照: 重ねる対象が居なければ play:T001 がある。
+
+テスト: tests/test_vocab_pilot756.py 4 passed。
+
+### 再変換ラウンド790（第756弾）: Ａ.Ｑ.Ｃ 1件 — 結果（新規登録1件、names_of 新設）
+
+新規登録1件: dmrp07-002（alias なし）。submit は警告なしで合格。照合: converted **10,086 → 10,087** / rejects **1,500 → 1,499**。
+
+dynamic_name_reference_filter は全5件（dm24ex3-rp2010＋alias3件、dmx19-s39、dmx22b-056、dmrp07-002）が解消し**クラスタ完結**。次の番号: パイロット757 / ラウンド791 / プロト T1742。残候補は cross_free_op（複合のみ）、deck_bottom_order_owner（複合のみ）、negate_cannot_attack、opponent_reveal_choice 残2件（複合）、小クラスタ（victory_icon_filter 4、pandora_shift 4、dokindam_gacha 4、climax_dorongo 4、copy_abilities 3、wd_field 3、historic_field 3、negate_effects 3、majibomber 3、trigger_suppression 1）から精査する。
+
+## 第757弾: majibomber（マジボンバー。partial に確立形が入っており申告だけが残っていた。1名前1枚）
+
+対象: dmex14-s03 超救命主 タイヨー。
+
+形: 新語彙なし。マジボンバーは dm26rp3-024（ルール変換）の確立形が partial にそのまま入っていた: 攻撃時 may の move で select の zone を [hand, deck] とし from_top: 1、filter は types [creature] ＋ not_types [evolution] ＋ cost_le（ボンバーの数）。「山札の上から1枚を見る」と「残りを戻す」は上1枚形では状態を変えないため形に現れない。手札2枚以下で自分の光/火クリーチャーすべてにスピードアタッカーを与える静的（if: cmp count hand）と、破壊の置換（表向きにして新しいシールドとして置く replace）も partial の形のまま採用した。
+
+T1742 タイヨー型。実挙動: (1) 召喚したターン、手札0枚でスピードアタッカーを得て攻撃でき、マジボンバーで山札の上の T001 を出す。(2) 使わない対照: 何も出ない。(3) 山札の上が進化クリーチャー（候補外）のときは手札の T004 を出す。検証上の注意: 多色カードの支払いは全文明のマナが要る（need は文明の集合）うえ、多色カードはマナに置く時タップして置かれる（405.1）ため、支払い用の火マナは単色の T1345 で用意した。
+
+テスト: tests/test_vocab_pilot757.py 5 passed＋1 skipped（jsonschema 有りでスキーマ検証も通過）。
+
+### 再変換ラウンド791（第757弾）: タイヨー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmex14-s03（alias なし）。submit は警告なしで合格。照合: converted **10,087 → 10,088** / rejects **1,499 → 1,498**。reopen〔majibomber〕で外した残り2件（dmex19-m4・dmrp14-020）は復旧済み（残置）。エンジン変更なし。
+
+majibomber の残り: dmrp14-020 砕砕-スプレー（partial にマジボンバー形はあるが第2能力「マジボンバーで出したクリーチャーと相手のクリーチャーをバトルさせる」が未収録で、トリガーをマジボンバーの move の内側に畳む形で表せる見込み。次ラウンド）、dmex19-m4 ダイナボルト（W・マジボンバー: 上2枚を見て2体まで出し、残りを好きな順序で上に戻す。順序づけが要り別途評価）。次の番号: パイロット758 / ラウンド792 / プロト T1743。
+
+## 第758弾: majibomber の第2能力（バトルさせる）を誘発の内側に畳む（1名前1枚）
+
+対象: dmrp14-020 砕砕-スプレー。
+
+形: 新語彙なし。マジボンバー3は partial の確立形（第757弾と同じ）。未収録だった第2能力は、マジボンバーの move に as: put_one を付け、続けて if {exists: {ref: put_one}} の内側で may { choose {zone: bz, owner: opp, filter: {types: [creature]}, count: 1} as: foe → force_battle {a: {ref: put_one}, b: {ref: foe}} } と畳んだ。本文では独立した誘発だが、「自分がマジボンバー能力を使って出した時」に限られる点は畳んだ形がそのまま保証する（他の手段で出したクリーチャーでは発火しない）。バトルは既存の force_battle op（第〜弾で確立）。
+
+T1743 スプレー型。実挙動: (1) 山札の上の T001（パワー2000）を出し、相手の T002（パワー1000）とバトルさせて T002 が破壊され墓地に行く。(2) バトルを断ると両方残る。(3) マジボンバーを使わないとバトルも起きない。検証上の注意: バトルゾーンは共有ゾーンで zones["bz"][0] に両プレイヤーのカードが並ぶ（owner で絞る）。墓地・手札・マナ・シールド・山札は zones[zone][p] とプレイヤーごと。
+
+テスト: tests/test_vocab_pilot758.py 5 passed＋1 skipped。
+
+### 再変換ラウンド792（第758弾）: スプレー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp14-020（alias なし）。submit は警告なしで合格。照合: converted **10,088 → 10,089** / rejects **1,498 → 1,497**。エンジン変更なし。
+
+majibomber の残りは dmex19-m4 ダイナボルト（W・マジボンバー6: 上2枚を見て2体まで出し、残りを好きな順序で山札の上に戻す）のみ。次の番号: パイロット759 / ラウンド793 / プロト T1744。
+
+## 第759弾: W・マジボンバー（上2枚を見て2体まで出し、残りを好きな順序で上に戻す）— majibomber 完結（1名前1枚）
+
+対象: dmex19-m4 爆龍皇 ダイナボルト（partial に能力が無く全文構築）。
+
+形: 新語彙なし。攻撃時の誘発を3段で書く。(1) choose {zone: deck, owner: you, from_top: 2, look: true, count: all} as: pile で上2枚を見る。(2) may の move: select の zone を [hand, deck]、from_top: 2、filter は types [creature] ＋ not_types [evolution] ＋ cost_le 6、count: 2 ＋ **up_to: true**（「2体まで」。count だけだと候補が2体以上ある時にちょうど2体を強制してしまう）。(3) move {select: {ref: pile, count: all}, to: deck, reason: put, order: choose} で残りを好きな順序で山札の上に戻す。出したカードは世代が変わって pile の参照から外れるため、残りだけが対象になる（第781弾の「残り」の形）。出すのを断っても (3) の戻す処理は起きる（本文どおり）。
+
+T1744 ダイナボルト型。実挙動: (1) 見た2枚（T001・T004）を両方出す。(2) 手札の T004 だけを出し、残りの2枚を入れ替えて戻すと山札の上が [T002, T001] に入れ替わる（order_cards の回答は「先に選んだ方が上」）。(3) 出さない場合は順序そのままで戻る。検証上の注意: 山札の並びは state's list の先頭が上。多色の支払いは全文明のマナが要る。
+
+テスト: tests/test_vocab_pilot759.py 5 passed＋1 skipped。
+
+### 再変換ラウンド793（第759弾）: ダイナボルト 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmex19-m4（alias なし）。submit は警告なしで合格。照合: converted **10,089 → 10,090** / rejects **1,497 → 1,496**。エンジン変更なし。
+
+majibomber は全3件（タイヨー・スプレー・ダイナボルト）が解消し**クラスタ完結**。次の番号: パイロット760 / ラウンド794 / プロト T1745。残候補は小クラスタ（victory_icon_filter 4、pandora_shift 4、dokindam_gacha 4、climax_dorongo 4、copy_abilities 3、negate_effects 3、effect_negation 3、trigger_suppression 3 ほか pure 2件・1件の多数）から精査する。
+
+## 第760弾: no_leave の一般化（バトルゾーン以外を離れない）— graveyard_lock（1名前1枚）
+
+対象: dmrp08-014 封鎖の誓い 玄渦（partial に能力が無く全文構築）。
+
+エンジン変更: dmsim/engine/events.py の移動判定で no_leave を見る条件を「バトルゾーンから出る時（from_zone == "bz"）」から「ゾーンを離れる時（to != from_zone）」へ一般化した。no_leave の印は常在型の affects が届くカードにだけ付くため、対象ゾーンは affects 側で決まる。従来の no_leave はすべてバトルゾーンのカードに付く形だったので既存の挙動は変わらない。dmcore は no_leave の移動阻止自体を扱わない（chars の no_leave は常に空で、該当カードは plain にならず Python 経路に落ちる）ため Rust 側の変更はなく、再ビルド＋test_rust_* 全通過（429件＋stamp ゲート6件を再記録後に確認）で stamp **12faecec7be5dc86** を再記録した。
+
+形: 「相手の墓地にあるカードは、墓地を離れない」は static {affects: {zone: graveyard, owner: opp}, mod: {no_leave: true}}。
+
+T1745 玄渦型＋T1746 サルベージ獣（出た時に自分の墓地のクリーチャーを手札に戻す）。実挙動: (1) 玄渦型が場にあると、相手がサルベージ獣を出しても墓地の T004 は離れず墓地に残る。(2) 対照: 玄渦型が居なければ手札に戻る。
+
+テスト: tests/test_vocab_pilot760.py 4 passed＋1 skipped。
+
+### 再変換ラウンド794（第760弾）: 玄渦 1件 — 結果（新規登録1件、no_leave 一般化）
+
+新規登録1件: dmrp08-014（alias なし）。submit は警告なしで合格。照合: converted **10,090 → 10,091** / rejects **1,496 → 1,495**。reopen〔graveyard_lock〕で外した dmrp20-020 は復旧済み（残置。墓地から呪文を唱えられない deny の検証が別途要る）。
+
+同じ一般化で mana_zone_lock（dmrp18-050 シェルフォ-2、partial にササゲールの sac_reduce 済み）が次に処理できる。次の番号: パイロット761 / ラウンド795 / プロト T1747。
+
+## 第761弾: mana_zone_lock（相手のマナゾーンのカードは離れない。第760弾の一般化を利用。1名前1枚）
+
+対象: dmrp18-050 群蟲 シェルフォ-２。
+
+形: 新語彙なし・エンジン変更なし。「カードは相手のマナゾーンを離れない」は static {affects: {zone: mana, owner: opp}, mod: {no_leave: true}}（第760弾で no_leave の判定をゾーン一般へ拡張済み）。マナをタップして支払うのは「離れる」ではないので妨げない。ササゲール2は partial の static {affects: self, mod: {sac_reduce: 2}} のまま。
+
+T1747 シェルフォ型＋T1748 マナ割り獣（出た時に相手のマナを1枚墓地に置く）。実挙動: (1) シェルフォ型が場にあると、相手のマナは墓地に置かれず残る。(2) 対照: 居なければ1枚墓地に行く。
+
+テスト: tests/test_vocab_pilot761.py 4 passed＋1 skipped。
+
+### 再変換ラウンド795（第761弾）: シェルフォ-２ 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp18-050（alias なし）。submit は警告なしで合格。照合: converted **10,091 → 10,092** / rejects **1,495 → 1,494**。reopen〔mana_zone_lock〕で外した dmx11-068 テルス・ルースは復旧済み（残置。あちらは「墓地に置かれるかわりにマナゾーンにとどまる」置換形で別途）。
+
+次の番号: パイロット762 / ラウンド796 / プロト T1749。残候補: かぼちゃうちゃうちゃう（graveyard_lock＋墓地からの唱え禁止 deny cast の検証が要る）、ジョリー・ザ・ジョニー（dual_zone_cost_reduction、2ゾーンセレクタで表せる見込み）ほか小クラスタ。
+
+## 第762弾: かぼちゃうちゃうちゃう（墓地を離れない＋墓地から呪文を唱えられない。1名前1枚）
+
+対象: dmrp20-020 かぼちゃうちゃうちゃう。
+
+形: 新語彙なし・エンジン変更なし。「カードは墓地を離れない」は static {affects: {zone: graveyard, owner: any}, mod: {no_leave: true}}（第760弾の一般化を利用。本文に所有者の限定が無いため owner: any で両プレイヤー対象）。「墓地から呪文を唱えられない」は static {affects: {zone: graveyard, owner: any, filter: {types: [spell]}}, mod: {deny: [cast]}}。マッハファイターは partial の形（出た時の modify で attack_creature に other {tapped: false} の許可、duration: end_of_turn）のまま。
+
+T1749 かぼちゃ型＋T1746 サルベージ獣＋T1750 墓地詠唱者（出た時に墓地の呪文を無料で唱える）。実挙動: (1) かぼちゃ型が場にあると、相手が自分の墓地のカードを戻す効果でも離れない（owner: any の確認）。(2) 墓地の呪文 T003 への permits(cid, "cast") が False になり、墓地詠唱者でも唱えられない（ドローが起きない）。(3) 対照: 居なければ permits は True で、唱えて2枚引ける。
+
+テスト: tests/test_vocab_pilot762.py 5 passed＋1 skipped。
+
+### 再変換ラウンド796（第762弾）: かぼちゃうちゃうちゃう 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmrp20-020（alias なし）。submit は警告なしで合格。照合: converted **10,092 → 10,093** / rejects **1,494 → 1,493**。エンジン変更なし。graveyard_lock は全2件（玄渦・かぼちゃ）が解消し**クラスタ完結**。
+
+次の番号: パイロット763 / ラウンド797 / プロト T1751。
+
+## 第763弾: テルス・ルース（自分のマナが相手によって墓地に置かれる時、かわりにとどまる置換。1名前1枚）
+
+対象: dmx11-068 光波の守護者テルス・ルース（mana_zone_lock の残り）。
+
+形: 新語彙なし・エンジン変更なし。置換の発生源はバトルゾーンのこのクリーチャー自身で、replace {when: {event: move, from: mana, to: graveyard, by: opp, subject: {owner: you}}, instead: []} と書く。instead: [] が「とどまる」形（ミハイルの破壊置換と同じ）。by: opp が「相手によって」を絞り、自分の効果で自分のマナを墓地に置く時は置換されない。ブロッカーと cannot_attack_player は partial のキーワードのまま。
+
+T1751 テルス型＋T1748 マナ割り獣＋T1752 自マナ割り獣。実挙動: (1) 相手のマナ割りでも自分のマナはとどまる。(2) 対照: テルス型が居なければ1枚落ちる。(3) 自分の効果で自分のマナを割る時は置換されず墓地に行く（by: opp の切り分け）。
+
+テスト: tests/test_vocab_pilot763.py 5 passed＋1 skipped。
+
+### 再変換ラウンド797（第763弾）: テルス・ルース 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmx11-068（alias なし）。submit は警告なしで合格。照合: converted **10,093 → 10,094** / rejects **1,493 → 1,492**。エンジン変更なし。mana_zone_lock は全2件（シェルフォ-２・テルス・ルース）が解消し**クラスタ完結**。
+
+**このラウンドで語彙追加バッチの新規登録が累計50件に到達した**ため、区切りとして PR を作成する（スタック先は PR #733 のブランチ claude/convert-batch-20261206）。

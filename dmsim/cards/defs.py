@@ -47,7 +47,7 @@ FILTER_KEYS = {"any_of", "types", "not_types", "civs", "civs_all", "not_civs", "
                "cost_le", "cost_ge", "cost_odd", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_from",
                "spell_cost_le", "spell_cost_ge",   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
                "crossed", "crossed_ge", "crossed_le", "crossed_name", "evo_source_of", "evolves_from", "fortifying", "fortified", "exlife", "sforce", "pattern"}   # クロス状態（第170弾）: crossed はギアがクロスされているか、crossed_ge/le はその枚数、crossed_name はその名前のギアがクロスされているか。evo_source_of（第177弾）: そのクリーチャーの進化元になれるカード（値は "self" / 変数名）。evolves_from（第337弾）: その参照カードから進化できるカード（evo_source_of の鏡像。値は "self" / 変数名）。fortifying（第178弾）: シールドを要塞化している城。fortified（第178弾）: 要塞化されたシールド。exlife（第237弾）: EXライフで紐付いたシールドか。sforce（第509弾）: 「シールド・フォース」能力を持つカードか（定義で判定）。pattern（第528弾）: keyword_patterns の展開形の能力を持つカードか（定義で判定。値は PATTERN_FILTERS の名前）
-PATTERN_FILTERS = {"mach_fighter", "joe", "bad"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）。bad: B・A・D（手札の opt_reduce で then: destroy。第666弾）
+PATTERN_FILTERS = {"mach_fighter", "joe", "bad", "knight_magic"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）。bad: B・A・D（手札の opt_reduce で then: destroy。第666弾）。knight_magic: ナイト・マジック（呪文本体に if＋may 再実行イディオム。第740弾）
 FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs", "not_civs", "name", "crossed_ge", "crossed_le", "spell_cost_le", "spell_cost_ge"}   # 値に式を書ける（解決時に計算）。civs / not_civs / name は宣言プリミティブ（{declared:}）の受け口（バンドB U3／バンドC2 U97）
 # 履歴カウンタ（式 {turn_count: ...}）の kind 列挙（バンドC1 U19＋統一で追加した分）。
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
@@ -585,6 +585,10 @@ class Checker:
                 if isinstance(v, dict) and set(v) != {"ref"}:
                     return self.selector(v, where)
                 return
+            if k == "names_of":   # 参照カード群の名前の集合（第756弾。civs_of の名前版）。値は "self" / 変数名 / {ref: 名前} / セレクタ
+                if isinstance(v, dict) and set(v) != {"ref"}:
+                    return self.selector(v, where)
+                return
             if k == "link_count":   # リンクしているカードの枚数（値は self 固定で無視される）
                 return
             if k == "seals":   # そのプレイヤーの封印の総数 {owner: you/opp}
@@ -879,8 +883,8 @@ class Checker:
                 self.expr(o["amount"], where)
             if set(o) - {"amount", "then", "floor", "per", "do"}:
                 raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do'})}")
-            if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own", "attack_destroy"):
-                raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy")
+            if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own", "attack_destroy", "attack_destroy_require"):
+                raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy / attack_destroy_require")
             if "do" in o:
                 do = o["do"]
                 if not isinstance(do, dict) or set(do) - {"select", "selects", "move_to", "shuffle", "min", "max", "tap", "strigger_off"}:

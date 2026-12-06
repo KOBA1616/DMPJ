@@ -1061,7 +1061,8 @@
        },
        "as": {
         "type": "string"
-       }
+       },
+       "exclude": {}
       },
       "required": [
        "op",
@@ -4073,7 +4074,8 @@
         "deck_bottom_draw",
         "entry_destroy",
         "destroy_own",
-        "attack_destroy"
+        "attack_destroy",
+        "attack_destroy_require"
        ]
       },
       "floor": {

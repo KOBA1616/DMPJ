@@ -824,6 +824,21 @@ impl Engine {
                 "pattern" => match v.as_str() {
                     Some("joe") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("deck_bottom_draw")),
                     Some("bad") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("destroy")),
+                    // knight_magic（第740弾）: 呪文本体（ツインパクトは呪文面）に if＋may 再実行イディオムがあるか（Python 版 _pattern_of と同判定）
+                    Some("knight_magic") => {
+                        let has_km = |ops: &Vec<serde_json::Value>| ops.iter().any(|o| {
+                            o.get("op").and_then(|x| x.as_str()) == Some("if")
+                                && o.get("cond").and_then(|c| c.get("exists")).map(|ex| {
+                                    ex.get("zone").and_then(|x| x.as_str()) == Some("bz")
+                                        && ex.get("owner").and_then(|x| x.as_str()) == Some("you")
+                                        && ex.get("filter").and_then(|f| f.get("race_has")).and_then(|x| x.as_str()) == Some("ナイト")
+                                }).unwrap_or(false)
+                                && o.get("then").and_then(|t| t.as_array()).map(|th| th.iter().any(|t| {
+                                    t.get("op").and_then(|x| x.as_str()) == Some("may")
+                                })).unwrap_or(false)
+                        });
+                        has_km(&d.spell) || d.faces.iter().any(|f| has_km(&f.spell))
+                    },
                     Some("mach_fighter") => d.abil.iter().any(|ab| {
                         ab.get("kind").and_then(|x| x.as_str()) == Some("trigger")
                             && ab.get("when").map(|w| w.get("event").and_then(|x| x.as_str()) == Some("move")

@@ -58020,3 +58020,2309 @@ cards:
       - op: draw
         player: you
         count: 1
+- id: T1702
+  faces:
+  - name: ディール型
+    types:
+    - creature
+    civs:
+    - water
+    cost: 6
+    power: 6000
+    races:
+    - マジック・コマンド
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: choose_number
+        as: n
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            cost_le:
+              declared: n
+            cost_ge:
+              declared: n
+          count: all
+        to: hand
+        reason: return
+  - name: ラッキーナンバー型
+    types:
+    - spell
+    civs:
+    - water
+    cost: 3
+    spell:
+    - op: choose_number
+      as: n
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - summon
+      duration: until_next_own_turn_start
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - spell
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - cast
+      duration: until_next_own_turn_start
+  mana: 1
+  text: "ディール型: W・ブレイカー このクリーチャーが出た時、数字を１つ選ぶ。その数字と同じコストの相手のクリーチャーをすべて、持ち主の手札に戻す。 ／ ラッキーナンバー型: 数字を１つ選ぶ。次の自分のターンのはじめまで、相手はその数字と同じコストのクリーチャーを召喚できず、同じコストの呪文を唱えられない。"
+  source:
+    official: pilot720
+- id: T1703
+  name: 決断型
+  types:
+  - spell
+  civs:
+  - water
+  - fire
+  cost: 3
+  mana: 1
+  text: "自分の墓地に呪文が２枚以上あれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）▶相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。▶自分の手札を１枚捨て、カードを２枚引く。▶コスト２以下のエレメントを１つ、自分の手札から出す。"
+  abilities:
+  - kind: static
+    zone: shield
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+      - '>='
+      - 2
+    mod:
+      allow:
+      - s_trigger
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          deny:
+          - attack_player
+          - attack_creature
+          - block
+        duration: until_next_own_turn_start
+    - - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+      - op: draw
+        player: you
+        count: 2
+    - - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            cost_le: 2
+          count: 1
+  source:
+    official: pilot721
+- id: T1704
+  name: アルカディアス型
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 8
+  power: 12500
+  races:
+  - エンジェル・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  evolve_from:
+    races:
+    - エンジェル・コマンド
+  keywords:
+  - triple_breaker
+  text: "進化：エンジェル・コマンド１体の上に置く。T・ブレイカー。自分のターン中、相手は呪文を唱えられない。このクリーチャーが攻撃する時、または、相手のターンのはじめに、相手のクリーチャーを１体選んでもよい。そうしたら、そのターン、そのクリーチャーの能力を無視する。自分の他のコマンドすべてに「スレイヤー」を与える。"
+  abilities:
+  - kind: static
+    if:
+      is_turn: you
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          ignore:
+          - all
+        duration: end_of_turn
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      is_turn: opp
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          ignore:
+          - all
+        duration: end_of_turn
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        race_has: コマンド
+    mod:
+      grant:
+      - slayer
+  source:
+    official: pilot722
+- id: T1705
+  name: ピーチ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: "自分が各ターン2体目に召喚するクリーチャーのコストを最大2少なくしてもよい。ただし、コストは0以下にはならない。"
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: summon
+          owner: you
+          filter:
+            types:
+            - creature
+      - ==
+      - 1
+    mod:
+      cost_may:
+        amount: 2
+        min: 1
+  source:
+    official: pilot723
+- id: T1706
+  name: 同期の妖精 / ド浮きの動悸
+  mana: 1
+  text: '同期の妖精: 相手がクリーチャーを選ぶなら、可能ならこのクリーチャーを選ぶ。メガ・ラスト・バースト（このクリーチャーが離れて、手札、マナゾーン、または墓地に置かれた時、このカードの呪文側をコストを支払わずに唱えてもよい）／ド浮きの動悸: S・トリガー。相手のクリーチャーを１体選び、持ち主の手札に戻す。カードを１枚引く。'
+  faces:
+  - name: 同期の妖精
+    types:
+    - creature
+    civs:
+    - water
+    cost: 2
+    power: 2000
+    races:
+    - ジャイアント・スノーフェアリー
+    keywords:
+    - mega_last_burst
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        must_be_chosen: true
+  - name: ド浮きの動悸
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    races:
+    - ジャイアント・スキル
+    keywords:
+    - s_trigger
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: draw
+      player: you
+      count: 1
+  source:
+    official: pilot724
+- id: T1707
+  name: シャダン型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 6
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  free_if:
+    exists:
+      zone: bz
+      owner: you
+      filter:
+        races:
+        - ジョーカーズ
+        cost_ge: 5
+  text: "G・ゼロ：自分のコスト５以上のジョーカーズがあれば、このクリーチャーをコストを支払わずに召喚してもよい。クリーチャーが自分を攻撃する時、このクリーチャーをタップしてその攻撃を中止してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            ref: self
+            filter:
+              tapped: false
+        then:
+        - op: tap
+          select:
+            ref: self
+        - op: cancel_attack
+  source:
+    official: pilot725
+- id: T1708
+  name: メイ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 1
+  power: 1000
+  races:
+  - ドリームメイト
+  - ハンター
+  mana: 1
+  text: "このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、自分のドリームメイト・クリーチャーが７体以上あれば、自分はゲームに勝つ。そうでなければ、その攻撃を中止する。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack_unblocked
+      subject: self
+      target: player
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              races:
+              - ドリームメイト
+        - '>='
+        - 7
+      then:
+      - op: win
+      else:
+      - op: cancel_attack
+  source:
+    official: pilot725
+- id: T1709
+  name: 紋章型
+  types:
+  - spell
+  civs:
+  - light
+  - water
+  cost: 3
+  mana: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。革命０トリガー：クリーチャーが自分を攻撃する時、自分のシールドが１つもなければ、この呪文をコストを支払わずに唱えてもよい。自分の山札の上から３枚を表向きにする。その中に光のクリーチャー、水のクリーチャー、呪文があれば、この攻撃を中止させ、自分はこのターン、もう攻撃されない。この呪文を、唱えた後、自分の墓地に置くかわりに山札に加えてシャッフルする。"
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      target: player
+    if:
+      all:
+      - is_turn: opp
+      - cmp:
+        - count:
+            zone: shield
+            owner: you
+        - ==
+        - 0
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  - kind: replace
+    zone: hold
+    when:
+      event: move
+      to: graveyard
+      reason: resolve
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: return
+    - op: shuffle
+      player: you
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        filter:
+          any_of:
+          - civs:
+            - light
+            types:
+            - creature
+          - civs:
+            - water
+            types:
+            - creature
+          - types:
+            - spell
+    then:
+    - op: cancel_attack
+    - op: action_limit
+      player: opp
+      attack: 0
+      until: opp_next_turn
+  source:
+    official: pilot725
+- id: T1710
+  name: 我我我型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 9000
+  races:
+  - ビートジョッキー
+  - レクスターズ
+  mana: 1
+  keywords:
+  - double_breaker
+  - speed_attacker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy_require
+        floor: 0
+  text: "このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーは可能なら攻撃し、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。スピードアタッカー。"
+  source:
+    official: pilot726
+- id: T1711
+  name: 禁呪型
+  types:
+  - spell
+  civs:
+  - light
+  - darkness
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: shield
+    if:
+      cmp:
+      - entered:
+          owner: you
+      - '>='
+      - 1
+    mod:
+      grant:
+      - s_trigger
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+    - - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            keyword: blocker
+          count: 1
+    - - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          count: 1
+        to: shield
+        reason: charge
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+  text: "このターン中に自分のクリーチャーが出ていれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）▶相手のクリーチャーを１体選び、破壊する。▶「ブロッカー」を持つクリーチャーを１体、自分の手札から出す。▶自分の山札の上から２枚を見る。そのうちの１枚をシールド化し、もう１枚を墓地に置く。"
+  source:
+    official: pilot727
+- id: T1712
+  name: あたりポン型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 6
+  power: 6000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_name
+      as: pon
+      exclude: あたりポン型
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        name:
+          declared: pon
+    mod:
+      ignore:
+      - all
+  text: "W・ブレイカー。このクリーチャーがバトルゾーンに出た時、《あたりポン型》以外のクリーチャーのカード名を１つ選ぶ。選んだ名前を持つクリーチャーの能力をすべて無視する。"
+  source:
+    official: pilot728
+- id: T1713
+  name: ハンプティ型
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 3
+  power: 3500
+  races:
+  - アーマード・ファイアー・バード
+  mana: 1
+  keywords:
+  - g_strike
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+      as: d
+    - op: move
+      select:
+        ref: d
+        count: all
+      to: graveyard
+      reason: discard
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            cost_of: d
+          cost_le:
+            cost_of: d
+        count: 1
+  text: "G・ストライク。このクリーチャーがバトルゾーンに出た時、相手の手札を見て１枚選び、捨てさせる。その後、その捨てたカードと同じコストの相手のクリーチャーを１体選び、破壊する。"
+  source:
+    official: pilot729
+- id: T1714
+  name: サーフィー型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - コスモ・ウォーカー
+  mana: 1
+  abilities:
+  - kind: trigger
+    accel: true
+    when:
+      event: move
+      subject: self
+      to: graveyard
+      reason: destroy
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          crossed_count:
+            ref: self
+  text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーが破壊された時、このクリーチャーにクロスされていたクロスギアの数と同じ枚数、カードを引いてもよい。"
+  source:
+    official: pilot731
+- id: T1715
+  name: ギガザンダ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - キマイラ
+  mana: 1
+  abilities:
+  - kind: trigger
+    accel: true
+    when:
+      event: attack_unblocked
+      subject: self
+      target: player
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: opp
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          count: 1
+        to: graveyard
+        reason: put
+    - op: shuffle
+      player: opp
+  text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、相手の山札を見る。その中から１枚選び、持ち主の墓地に置いてもよい。その後、相手は山札をシャッフルする。"
+  source:
+    official: pilot732
+- id: T1716
+  name: テンセイ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ゴッド
+  - サムライ
+  mana: 1
+  keywords:
+  - right_g_link
+  abilities:
+  - kind: static
+    accel: true
+    affects: self
+    mod:
+      breaks_add: 1
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      allow:
+      - action: cross_free
+  text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーは、シールドをさらに１枚ブレイクする。G・リンク。このクリーチャーがリンクしている時、このクリーチャーにクロスギアをコストを支払わずにクロスしてもよい。"
+  source:
+    official: pilot734
+- id: T1717
+  name: イメン型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ビーストフォーク號
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+    mod:
+      add_civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+    mod:
+      add_civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  text: "W・ブレイカー。このクリーチャーが出た時または攻撃する時、コスト５以下のクリーチャーを１体、自分のマナゾーンから出してもよい。バトルゾーンと山札にある自分のカードを、すべての文明のカードとして扱う。"
+  source:
+    official: pilot735
+- id: T1718
+  name: KUMPU型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - スノーフェアリー
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    types:
+    - creature
+  keywords:
+  - g_neo
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      allow:
+      - evolve_civ_any
+  text: "G-NEO進化：クリーチャー１体の上に置いてもよい。自分のクリーチャーがすべての文明を持つかのように、その上に進化クリーチャーを置いてもよい。"
+  source:
+    official: pilot736
+- id: T1719
+  name: イタダキ型
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ワイルド・ベジーズ
+  - エイリアン
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone:
+          - mana
+          - bz
+          owner: you
+          count: all
+        mod:
+          add_civs:
+          - light
+          - water
+          - darkness
+          - fire
+          - nature
+        duration: end_of_turn
+  text: "マナゾーンに置く時、このカードはタップして置く。スペース・チャージ：多色（自分のマナゾーンに多色カードが置かれた時、このクリーチャーの能力を使ってもよい）。このターン、マナゾーンとバトルゾーンにある自分のカードを、すべての文明のカードとして扱う。"
+  source:
+    official: pilot737
+- id: T1720
+  name: デ・バウラ型 / グローリー・ゲート型
+  faces:
+  - name: デ・バウラ型
+    types:
+    - creature
+    civs:
+    - light
+    cost: 4
+    power: 4000
+    races:
+    - グレートメカオー
+    - ナイト
+    keywords:
+    - blocker
+    - cannot_attack_player
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - spell
+            count: 1
+          to: hand
+          reason: return
+  - name: グローリー・ゲート型
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: ナイト
+        count: 1
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: return
+      position: bottom
+      order: choose
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            from_top: 3
+            look: true
+            count: all
+          as: pile
+        - op: move
+          select:
+            ref: pile
+            filter:
+              race_has: ナイト
+            count: 1
+          to: hand
+          reason: return
+        - op: move
+          select:
+            ref: pile
+            count: all
+          to: deck
+          reason: return
+          position: bottom
+          order: choose
+  mana: 1
+  text: "デ・バウラ型: ブロッカー。このクリーチャーは、相手プレイヤーを攻撃できない。このクリーチャーが出た時、呪文を１枚、自分の墓地から手札に戻してもよい。／グローリー・ゲート型: 自分の山札の上から３枚を表向きにする。その中からナイトを１枚手札に加え、残りを好きな順序で山札の下に置く。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。"
+  source:
+    official: pilot738
+- id: T1721
+  name: イナバ型 / ソウル・キャッチャー型
+  faces:
+  - name: イナバ型
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 3
+    power: 3000
+    races:
+    - ドラゴノイド
+    - オリジン
+    - ナイト
+    abilities:
+    - kind: static
+      affects:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          race_has: ナイト
+      mod:
+        grant:
+        - speed_attacker
+  - name: ソウル・キャッチャー型
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    spell:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      to: hand
+      reason: return
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+          to: hand
+          reason: return
+  mana: 1
+  text: "イナバ型: 自分の他のナイトに「スピードアタッカー」を与える。／ソウル・キャッチャー型: クリーチャーを１体、自分の墓地から手札に戻す。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。"
+  source:
+    official: pilot739
+- id: T1722
+  name: トレボール型 / バレット・バイス型
+  faces:
+  - name: トレボール型
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 1000
+    races:
+    - ガーゴイル
+    - ナイト
+    abilities:
+    - kind: static
+      affects:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - spell
+          pattern: knight_magic
+      mod:
+        cost: -1
+        cost_min: 1
+  - name: バレット・バイス型
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    races:
+    - ナイト
+    spell:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 1
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: discard
+          select:
+            zone: hand
+            owner: opp
+            chooser: opp
+            count: 1
+  mana: 1
+  text: 'トレボール型: 自分の「ナイト・マジック」を持つ呪文を唱えるコストを1少なくする。ただし、コストは0以下にはならない。／バレット・バイス型: 相手は自身の手札を1枚選び、捨てる。ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の能力をもう一度使ってもよい）。'
+  source:
+    official: pilot740
+- id: T1723
+  name: ロマノフ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 8000
+  races:
+  - ダークロード
+  - ドラゴン・ゾンビ
+  - ハンター
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: pile
+          filter:
+            civs:
+            - darkness
+          count: 1
+        as: a
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: graveyard
+        reason: put
+    - op: shuffle
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: you
+          count: 1
+          filter:
+            types:
+            - spell
+            civs:
+            - darkness
+            cost_le: 6
+        resolve_to: deck
+        resolve_position: bottom
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、自分の山札を見る。その中から闇のカードを１枚選び、自分の墓地に置いてもよい。その後、山札をシャッフルする。このクリーチャーが攻撃する時、コスト６以下の闇の呪文を１枚、自分の墓地からコストを支払わずに唱えてもよい。その後、その呪文を自分の山札の一番下に置く。W・ブレイカー
+  source:
+    official: pilot741
+- id: T1724
+  name: ラカン型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - ムートピア
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: trigger
+    when:
+      event: cast
+      from: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: graveyard
+        reason: destroy
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: play_free
+          select:
+            zone: graveyard
+            owner: you
+            count: 1
+            filter:
+              types:
+              - spell
+              name:
+                name_of: event.subject
+  mana: 1
+  text: このクリーチャーが出た時、カードを１枚引く。自分の手札から呪文を唱えた時、このクリーチャーを破壊してもよい。そうしたら、その呪文をもう一度、墓地からコストを支払わずに唱える。
+  source:
+    official: pilot742
+- id: T1725
+  name: デルツェン型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 6000
+  races:
+  - マジック・コマンド・ドラゴン
+  - 超化獣
+  keywords:
+  - blocker
+  - double_breaker
+  hyper: true
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 5000
+    if:
+      hyper: true
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: cast
+      from: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: you
+          count: 1
+          filter:
+            types:
+            - spell
+            name:
+              name_of: event.subject
+  mana: 1
+  text: ブロッカー。W・ブレイカー。ハイパーモード：自分の手札から呪文を唱えた時、その呪文を自分の墓地からもう一度、コストを支払わずに唱えてもよい。
+  source:
+    official: pilot742
+- id: T1726
+  name: スピーカー型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - ビートジョッキー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        cmp:
+        - total_cost:
+            ref: pile
+        - <=
+        - 6
+      then:
+      - op: move
+        select:
+          ref: pile
+          filter:
+            types:
+            - creature
+          count: all
+        to: bz
+        reason: put
+        tapped: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を表向きにする。この３枚のコストの合計が６以下なら、その中のクリーチャーをすべてタップしてバトルゾーンに出す。その後、残りを好きな順序で山札の一番下に置く。
+  source:
+    official: pilot743
+- id: T1727
+  name: 大和型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - ジョーカーズ
+  - アーマード・ドラゴン
+  - レクスターズ
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: graveyard
+      reason: put
+      as: milled
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - total_cost:
+                ref: milled
+            - -1
+        count: 1
+      to: graveyard
+      reason: destroy
+  mana: 1
+  text: このクリーチャーが攻撃する時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが小さい相手のクリーチャーを１体破壊する。
+  source:
+    official: pilot744
+- id: T1728
+  name: ソファ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 14000
+  races:
+  - アビスロイヤル
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: graveyard
+      reason: put
+      as: milled
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - total_cost:
+                ref: milled
+            - -1
+        count: 2
+        up_to: true
+      to: graveyard
+      reason: destroy
+  mana: 1
+  text: このクリーチャーがタップした時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが少なくなるように、相手のクリーチャーを２体まで選び、破壊する。
+  source:
+    official: pilot744
+- id: T1729
+  name: アゲブロム型
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 7
+  power: 9000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  hyper: true
+  abilities:
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: ref
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            name:
+              name_of: ref
+          count: 1
+        to: bz
+        reason: put
+  mana: 1
+  text: このクリーチャーが攻撃する時、自分のマナゾーンにあるクリーチャーと同じ名前を持つクリーチャーを１体、自分の手札から出してもよい。
+  source:
+    official: pilot745
+- id: T1730
+  name: ヤバスギル型
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 4
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: may
+    player: opp
+    body:
+    - op: move
+      select:
+        ref: target
+        count: 1
+      to: graveyard
+      reason: destroy
+  - op: if
+    cond:
+      exists:
+        ref: target
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        to: bz
+        reason: put
+  mana: 1
+  text: バトルゾーンにある相手のクリーチャーを１体選ぶ。相手はそのクリーチャーを破壊してもよい。相手が破壊しなかった場合、自分はクリーチャーを１体、自分の手札または墓地からバトルゾーンに出してもよい。
+  source:
+    official: pilot746
+- id: T1731
+  name: 東大センセー型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 3000
+  races:
+  - ジョーカーズ
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: shown
+    - op: may
+      player: opp
+      label: 見せた1枚を選ぶ
+      body:
+      - op: move
+        select:
+          ref: shown
+          count: all
+        to: hand
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: shown
+          count: all
+        to: graveyard
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: hand
+        reason: put
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を見て、そのうちの１枚を見せる。見せた１枚か見せなかった２枚のどちらかを相手に選ばせる。選ばれた方を自分の手札に加え、残りを墓地に置く。
+  source:
+    official: pilot747
+- id: T1732
+  name: 破壊兵タクヤ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ヒューマノイド
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: opp
+      ord:
+        kind: mana_put
+        ge: 2
+    effect:
+    - op: may
+      player: opp
+      label: 自身のクリーチャーを選ぶ
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          zone: mana
+          owner: opp
+          chooser: opp
+          count: 1
+        to: graveyard
+        reason: put
+  mana: 1
+  text: 相手がこのターンで２枚目以降のカードをマナゾーンに置いた時、相手は自身のクリーチャー１体または自身のマナゾーンにあるカードを１枚選び、墓地に置く。
+  source:
+    official: pilot748
+- id: T1733
+  name: デスティニア型
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - デーモン・コマンド・ドラゴン
+  keywords:
+  - double_breaker
+  - unblockable
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              multicolor: true
+        - '>='
+        - 4
+      then:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: all
+        to: deck
+        reason: put
+      - op: shuffle
+        player: you
+      - op: draw
+        player: you
+        count: 4
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          chooser: opp
+          count: 1
+        as: picked
+      - op: if
+        cond:
+          exists:
+            ref: picked
+            filter:
+              types:
+              - creature
+        then:
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: picked
+              count: all
+            to: bz
+            reason: put
+  mana: 1
+  text: W・ブレイカー / このクリーチャーはブロックされない。 / マナ武装 ４：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンに多色カードが４枚以上あれば、自分の手札を山札に加えてシャッフルし、カードを４枚引き、その後、相手に自分の手札を１枚見ないで選ばせてから、それを見せる。それがクリーチャーなら、バトルゾーンに出してもよい。
+  source:
+    official: pilot749
+- id: T1734
+  name: キタロウ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - ゴースト
+  - ハンター
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 2
+      as: shown
+    - op: choose
+      select:
+        ref: shown
+        count: 1
+      as: drop
+    - op: move
+      select:
+        ref: drop
+        count: all
+      to: graveyard
+      reason: discard
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、相手は自身の手札から２枚カードを選び、すべてのプレイヤーに見せる。そのうちの１枚を選び、相手に捨てさせる。
+  source:
+    official: pilot750
+- id: T1735
+  name: チューン・アゲイン型
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      count: 1
+    as: target
+  - op: move
+    select:
+      ref: target
+      count: all
+    to: hand
+    reason: put
+    as: moved
+  - op: if
+    cond:
+      exists:
+        zone: hand
+        owner: you
+        filter:
+          civs:
+          - water
+          race_has: ソニック・コマンド
+          evolution: false
+          name:
+            name_of: moved
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - water
+            race_has: ソニック・コマンド
+            evolution: false
+            name:
+              name_of: moved
+          count: 1
+        to: bz
+        reason: put
+  mana: 1
+  text: バトルゾーンにあるカードを１枚選び、持ち主の手札に戻す。そのカードが自分の水の進化ではないソニック・コマンドなら、それを手札からバトルゾーンに出してもよい。
+  source:
+    official: pilot751
+- id: T1736
+  name: 試験用水ソニック
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - ソニック・コマンド
+  text: ''
+  source:
+    official: pilot751
+- id: T1737
+  name: ウッキー型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ビートジョッキー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    if:
+      subject_tapped: false
+    effect:
+    - op: move
+      select:
+        ref: self_moved
+        count: all
+      to: bz
+      reason: put
+      tapped: true
+  mana: 1
+  text: このクリーチャーが破壊された時、それがアンタップしていたら、自分の墓地からバトルゾーンにタップして出す。
+  source:
+    official: pilot752
+- id: T1738
+  name: ギリゾンビ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - マフィ・ギャング
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: move
+      from: graveyard
+      to: bz
+      subject:
+        owner: you
+    effect:
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: bz
+          reason: put
+  mana: 1
+  text: ブロッカー / カードが自分の墓地からバトルゾーンに置かれた時、このクリーチャーが自分の墓地にあれば、そのターンの終わりに、このクリーチャーをバトルゾーンに出してもよい。
+  source:
+    official: pilot753
+- id: T1739
+  name: パンゲア型
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - ルナティック・エンペラー
+  - ガイア・コマンド
+  evolve_from:
+    types:
+    - evolution
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: false
+    if:
+      is_turn: you
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          name:
+            name_of: event.subject
+        count: any
+      to: bz
+      reason: put
+    - op: shuffle
+      player: you
+  mana: 1
+  text: 究極進化：進化クリーチャー１体の上に置く。T・ブレイカー / 自分のターンに、進化ではないクリーチャーを召喚した時、自分の山札を見る。その中から、そのクリーチャーと同じ名前のカードを好きな枚数選び、バトルゾーンに出してもよい。その後、山札をシャッフルする。
+  source:
+    official: pilot754
+- id: T1740
+  name: キリン型
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 5
+  power: 12000
+  races:
+  - フェニックス
+  evolve_from:
+  - types:
+    - creature
+    multicolor: true
+  - types:
+    - creature
+    multicolor: true
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: false
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          under_of: self
+          count: 1
+        to: graveyard
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            look: true
+            count: all
+          as: pile
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: pile
+              filter:
+                types:
+                - creature
+                name:
+                  name_of: paid
+              count: 1
+            to: bz
+            reason: put
+        - op: shuffle
+          player: you
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。進化V―自分の多色クリーチャー２体の上に置く。Ｗ・ブレイカー / メテオバーン―自分の進化ではない多色クリーチャーを召喚した時、このクリーチャーの下に重ねたカードを１枚墓地に置いてもよい。そうしたら、自分の山札を見る。その中から、墓地に置いたクリーチャーと同じ名前のクリーチャーを１体、バトルゾーンに出してもよい。その後、山札をシャッフルする。
+  source:
+    official: pilot755
+- id: T1741
+  name: 試験用AQC型
+  types: [creature]
+  civs: [light]
+  cost: 7
+  power: 8500
+  races: [メタリカ, スペシャルズ]
+  mana: 1
+  keywords: [blocker, double_breaker]
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: bz, owner: opp, filter: {types: [creature], evolution: false}, count: 1}
+      to: shield
+      reason: put
+      face_up: true
+      stack_on: {zone: shield, owner: opp, count: 1}
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: deck, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: graveyard, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: mana, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: shield, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+- id: T1742
+  name: 試験用タイヨー型
+  types: [creature]
+  civs: [light, fire]
+  cost: 5
+  power: 5500
+  races: [エンジェル・コマンド, チームボンバー, スペシャルズ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - op: may
+      body:
+      - op: move
+        select: {zone: [hand, deck], from_top: 1, owner: you, filter: {types: [creature], not_types: [evolution], cost_le: 5}, count: 1}
+        to: bz
+        reason: put
+  - kind: static
+    if: {cmp: [{count: {zone: hand, owner: you}}, <=, 2]}
+    affects: {zone: bz, owner: you, filter: {types: [creature], civs: [light, fire]}}
+    mod: {grant: [speed_attacker]}
+  - kind: replace
+    when: {event: move, from: bz, to: graveyard, reason: destroy, subject: {owner: you, filter: {types: [creature], civs: [light, fire], cost_le: 5, evolution: false}}}
+    instead:
+    - op: move
+      select: {ref: subject, count: 1}
+      to: shield
+      reason: charge
+      face_up: true
+- id: T1743
+  name: 試験用スプレー型
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 4000
+  races: [アーマード・ワイバーン, チームボンバー]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - op: may
+      body:
+      - op: move
+        select: {zone: [hand, deck], from_top: 1, owner: you, filter: {types: [creature], not_types: [evolution], cost_le: 3}, count: 1}
+        to: bz
+        reason: put
+        as: put_one
+      - op: if
+        cond: {exists: {ref: put_one}}
+        then:
+        - op: may
+          body:
+          - op: choose
+            select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+            as: foe
+          - op: force_battle
+            a: {ref: put_one}
+            b: {ref: foe}
+- id: T1744
+  name: 試験用ダイナボルト型
+  types: [creature]
+  civs: [light, fire]
+  cost: 7
+  power: 9500
+  races: [ダイナマイト・ドラゴン, チームボンバー]
+  mana: 1
+  keywords: [speed_attacker, double_breaker]
+  abilities:
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - op: choose
+      select: {zone: deck, owner: you, from_top: 2, look: true, count: all}
+      as: pile
+    - op: may
+      body:
+      - op: move
+        select: {zone: [hand, deck], from_top: 2, owner: you, filter: {types: [creature], not_types: [evolution], cost_le: 6}, count: 2, up_to: true}
+        to: bz
+        reason: put
+    - op: move
+      select: {ref: pile, count: all}
+      to: deck
+      reason: put
+      order: choose
+- id: T1745
+  name: 試験用玄渦型
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3500
+  races: [メタリカ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: graveyard, owner: opp}
+    mod: {no_leave: true}
+- id: T1746
+  name: 試験用サルベージ獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: graveyard, owner: you, filter: {types: [creature]}, count: 1}
+      to: hand
+      reason: put
+- id: T1747
+  name: 試験用シェルフォ型
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  races: [コロニー・ビートル, ディスタス]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {sac_reduce: 2}
+  - kind: static
+    affects: {zone: mana, owner: opp}
+    mod: {no_leave: true}
+- id: T1748
+  name: 試験用マナ割り獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: mana, owner: opp, count: 1}
+      to: graveyard
+      reason: put
+- id: T1749
+  name: 試験用かぼちゃ型
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 4000
+  races: [グランセクト, レクスターズ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: modify
+      select: {ref: self}
+      mod: {allow: [{action: attack_creature, other: {tapped: false}}]}
+      duration: end_of_turn
+  - kind: static
+    affects: {zone: graveyard, owner: any}
+    mod: {no_leave: true}
+  - kind: static
+    affects: {zone: graveyard, owner: any, filter: {types: [spell]}}
+    mod: {deny: [cast]}
+- id: T1750
+  name: 試験用墓地詠唱者
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: play_free
+      select: {zone: graveyard, owner: you, filter: {types: [spell]}, count: 1}
+- id: T1751
+  name: 試験用テルス型
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2500
+  races: [ガーディアン]
+  mana: 1
+  keywords: [blocker, cannot_attack_player]
+  abilities:
+  - kind: replace
+    when: {event: move, from: mana, to: graveyard, by: opp, subject: {owner: you}}
+    instead: []
+- id: T1752
+  name: 試験用自マナ割り獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: mana, owner: you, count: 1}
+      to: graveyard
+      reason: put

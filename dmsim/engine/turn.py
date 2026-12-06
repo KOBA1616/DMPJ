@@ -2113,6 +2113,14 @@ def h_play(eng, t):
                                    "effect": [{"op": "move", "select": {"ref": "self_entered"},
                                                "to": "graveyard", "reason": "destroy"}]}],
                                  {"you": p, "self": ref, "vars": {}}))
+        elif then == "attack_destroy_require":   # 第726弾: 減らして実行したら、このターンこのクリーチャーは可能なら攻撃し、その攻撃の後で破壊する（我我我ガイアール・ブランド型）。attack_destroy に「可能なら攻撃する」を重ねた形: require [attack] は出場時に付ける必要があるため、move to bz の delayed_trigger で modify を登録する（entry_destroy と同じ登録方式）
+            eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "attack_end", "subject": "self"},
+                                   "effect": [{"op": "move", "select": {"ref": "self_entered"},
+                                               "to": "graveyard", "reason": "destroy"}]},
+                                  {"op": "delayed_trigger", "when": {"event": "move", "to": "bz", "subject": "self"},
+                                   "effect": [{"op": "modify", "select": {"ref": "self_entered"},
+                                               "mod": {"require": ["attack"]}, "duration": "end_of_turn"}]}],
+                                 {"you": p, "self": ref, "vars": {}}))
         else:
             end = [{"op": "move", "select": {"ref": "self_entered"}, "to": "graveyard", "reason": "destroy"}] if then == "destroy" else \
                   [{"op": "move", "select": {"ref": "self_entered"}, "to": "deck", "reason": "put", "position": "bottom"},
