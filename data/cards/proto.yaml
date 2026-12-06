@@ -58681,3 +58681,32 @@ cards:
   text: "G・ストライク。このクリーチャーがバトルゾーンに出た時、相手の手札を見て１枚選び、捨てさせる。その後、その捨てたカードと同じコストの相手のクリーチャーを１体選び、破壊する。"
   source:
     official: pilot729
+- id: T1714
+  name: サーフィー型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - コスモ・ウォーカー
+  mana: 1
+  abilities:
+  - kind: trigger
+    accel: true
+    when:
+      event: move
+      subject: self
+      to: graveyard
+      reason: destroy
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          crossed_count:
+            ref: self
+  text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーが破壊された時、このクリーチャーにクロスされていたクロスギアの数と同じ枚数、カードを引いてもよい。"
+  source:
+    official: pilot731

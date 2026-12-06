@@ -500843,3 +500843,36 @@ cards:
     - dm24ex1-050
     - dm24ex3-td14
     - promoy24-017
+- id: dm17-037
+  name: 巡霊者サーフィー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - コスモ・ウォーカー
+  mana: 1
+  abilities:
+  - kind: trigger
+    accel: true
+    when:
+      event: move
+      subject: self
+      to: graveyard
+      reason: destroy
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          crossed_count:
+            ref: self
+  text: アクセル(このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る) / このクリーチャーが破壊された時、このクリーチャーにクロスされていたクロスギアの数と同じ枚数、カードを引いてもよい。
+  source:
+    official: dm17-037
+    review: pending
+    aliases:
+    - promoy4-032
+    notes: ラウンド765（第731弾）で解消。accel は第175弾で実装済みの能力キーで、クロス枚数の式 crossed_count（LKI 参照）も第170弾で検証済みだった（ラベル・ドリフト）。新語彙なし。
