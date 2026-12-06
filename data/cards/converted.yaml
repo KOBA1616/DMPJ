@@ -500918,3 +500918,45 @@ cards:
     review: pending
     notes: ラウンド766（第732弾）で解消。「攻撃してブロックされなかった時」は既存のイベント attack_unblocked（第229弾）で、accel
       も第175弾で実装済みだった（両ラベルともドリフト）。新語彙なし。
+- id: dm28-035
+  name: 白虎神テンセイ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ゴッド
+  - サムライ
+  mana: 1
+  keywords:
+  - right_g_link
+  abilities:
+  - kind: static
+    accel: true
+    affects: self
+    mod:
+      breaks_add: 1
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      allow:
+      - action: cross_free
+  text: 'アクセル(このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る)
+
+    このクリーチャーは、シールドをさらに１枚ブレイクする。
+
+    G・リンク 《朱雀神ガリョウ》の右横。
+
+    このクリーチャーがリンクしている時、このクリーチャーにクロスギアをコストを支払わずにクロスしてもよい。'
+  source:
+    official: dm28-035
+    review: pending
+    notes: ラウンド768（第734弾）で解消。accel は第175弾で実装済み、リンク中の無償クロスは allow [cross_free]（dmex03-018
+      の形）に link_count 条件を付けた既存の組合せで、新語彙なし。partial の text が「G・リンク」だけに欠けていたため、原文の全文で補った。

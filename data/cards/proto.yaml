@@ -58749,3 +58749,36 @@ cards:
   text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、相手の山札を見る。その中から１枚選び、持ち主の墓地に置いてもよい。その後、相手は山札をシャッフルする。"
   source:
     official: pilot732
+- id: T1716
+  name: テンセイ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ゴッド
+  - サムライ
+  mana: 1
+  keywords:
+  - right_g_link
+  abilities:
+  - kind: static
+    accel: true
+    affects: self
+    mod:
+      breaks_add: 1
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      allow:
+      - action: cross_free
+  text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーは、シールドをさらに１枚ブレイクする。G・リンク。このクリーチャーがリンクしている時、このクリーチャーにクロスギアをコストを支払わずにクロスしてもよい。"
+  source:
+    official: pilot734
