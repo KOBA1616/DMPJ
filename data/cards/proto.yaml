@@ -60085,3 +60085,37 @@ cards:
   text: マナゾーンに置く時、このカードはタップして置く。進化V―自分の多色クリーチャー２体の上に置く。Ｗ・ブレイカー / メテオバーン―自分の進化ではない多色クリーチャーを召喚した時、このクリーチャーの下に重ねたカードを１枚墓地に置いてもよい。そうしたら、自分の山札を見る。その中から、墓地に置いたクリーチャーと同じ名前のクリーチャーを１体、バトルゾーンに出してもよい。その後、山札をシャッフルする。
   source:
     official: pilot755
+- id: T1741
+  name: 試験用AQC型
+  types: [creature]
+  civs: [light]
+  cost: 7
+  power: 8500
+  races: [メタリカ, スペシャルズ]
+  mana: 1
+  keywords: [blocker, double_breaker]
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: bz, owner: opp, filter: {types: [creature], evolution: false}, count: 1}
+      to: shield
+      reason: put
+      face_up: true
+      stack_on: {zone: shield, owner: opp, count: 1}
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: deck, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: graveyard, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: mana, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: shield, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
+    mod: {deny: [enter_bz]}

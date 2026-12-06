@@ -585,6 +585,10 @@ class Checker:
                 if isinstance(v, dict) and set(v) != {"ref"}:
                     return self.selector(v, where)
                 return
+            if k == "names_of":   # 参照カード群の名前の集合（第756弾。civs_of の名前版）。値は "self" / 変数名 / {ref: 名前} / セレクタ
+                if isinstance(v, dict) and set(v) != {"ref"}:
+                    return self.selector(v, where)
+                return
             if k == "link_count":   # リンクしているカードの枚数（値は self 固定で無視される）
                 return
             if k == "seals":   # そのプレイヤーの封印の総数 {owner: you/opp}

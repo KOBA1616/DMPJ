@@ -15483,3 +15483,23 @@ T1740 キリン型。進化元は多色の T415 を2体、誘発役は進化で�
 新規登録1件: dmx22b-056（alias なし）。submit は警告なしで合格し、旧形式の rejects 行も submit が除去した。照合: converted **10,085 → 10,086** / rejects **1,501 → 1,500**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置）。エンジン変更なし。
 
 dynamic_name_reference_filter は残り dmrp07-002 Ａ.Ｑ.Ｃ 1件のみ: 「相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない」という静的禁止で、名前の集合が相手のシールド（表向き）から動的に決まる。filter に名前集合をセレクタで引く形（name_in 相当の新キー）＋ deny enter_bz の組合せが要り、filter_match・defs・スキーマ・Rust 追随を伴うため、次ラウンドで規模を判断する。次の番号: パイロット756 / ラウンド790 / プロト T1741。
+
+## 第756弾: names_of（参照カード群の名前の集合）＋ deny enter_bz のゾーン列挙 — dynamic_name_reference_filter 完結（1名前1枚）
+
+対象: dmrp07-002 Ａ.Ｑ.Ｃ（partial あり。出た時の重ね置き stack_on は第148弾で変換済みで、静的禁止だけが残っていた）。
+
+新設: 式 names_of（dmsim/engine/selectors.py の eval_expr と _EXPR_KEYS、dmsim/cards/defs.py の式検証）。civs_of の名前版で、値はセレクタ / {ref: 名前} / 変数名。セレクタ形は候補カード群の名前の和集合（ソート済みリスト）を返す。合わせて filter_match の name がリスト値を受けると「いずれかの名前と一致」で照合するよう拡張した（name の式値として {names_of: ...} を書ける。FILTER_EXPR_KEYS には name が既にあるため追加不要。JSON スキーマは filter の値が汎用オブジェクトのため変更なし）。
+
+形: 静的禁止は deny enter_bz（dmr18-s01 絶十の型）を出場元のゾーン（hand / deck / graveyard / mana / shield）ごとに列挙し、各 affects {zone: Z, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}} とする。名前の集合は「相手自身のシールドにある表向きのクリーチャー」から引く（owner: opp は A.Q.C のコントローラーから見た相手＝出場しようとする側と一致する）。
+
+Rust 追随: dmcore の filter_ok は filter の name キー自体を Unsupported とする既存の扱いで、name を使うカードは plain にならず Python 経路に落ちる。names_of はその上に乗る式のため Rust 側の変更は不要と判断し、再ビルド＋test_rust_* 全ファイル通過（stamp ゲートで落ちていた test_rust_connect の6件は再記録後に通過）を確認して stamp **18af910516464c5f** を再記録した。なお tools/rust_sync.py はテスト→記録の順のため、stamp ゲートで connect 系が落ちて自動では記録まで進まない。今回は先に rust_stamp.py で記録し、直後に test_rust_* 全件の通過を別途確認した（順序の入れ替えであり検証内容は同じ）。
+
+T1741 AQC型。実挙動: (1) CIP で相手の T001 を表向きに相手のシールドの上に重ねた後、相手の main の選択肢に play:T001 が無く（同名は出せない）、別名の play:T004 はある。(2) 対照: 重ねる対象が居なければ play:T001 がある。
+
+テスト: tests/test_vocab_pilot756.py 4 passed。
+
+### 再変換ラウンド790（第756弾）: Ａ.Ｑ.Ｃ 1件 — 結果（新規登録1件、names_of 新設）
+
+新規登録1件: dmrp07-002（alias なし）。submit は警告なしで合格。照合: converted **10,086 → 10,087** / rejects **1,500 → 1,499**。
+
+dynamic_name_reference_filter は全5件（dm24ex3-rp2010＋alias3件、dmx19-s39、dmx22b-056、dmrp07-002）が解消し**クラスタ完結**。次の番号: パイロット757 / ラウンド791 / プロト T1742。残候補は cross_free_op（複合のみ）、deck_bottom_order_owner（複合のみ）、negate_cannot_attack、opponent_reveal_choice 残2件（複合）、小クラスタ（victory_icon_filter 4、pandora_shift 4、dokindam_gacha 4、climax_dorongo 4、copy_abilities 3、wd_field 3、historic_field 3、negate_effects 3、majibomber 3、trigger_suppression 1）から精査する。

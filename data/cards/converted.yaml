@@ -502530,3 +502530,126 @@ cards:
       paid}（第140弾）を渡す。出してもよいは内側の may、その後 shuffle {player: you}。新語彙なし。'
     aliases:
     - dm26-s05
+- id: dmrp07-002
+  name: Ａ.Ｑ.Ｃ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 8500
+  races:
+  - メタリカ
+  - スペシャルズ
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          evolution: false
+        count: 1
+      to: shield
+      reason: put
+      face_up: true
+      stack_on:
+        zone: shield
+        owner: opp
+        count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          names_of: &id338
+            zone: shield
+            owner: opp
+            filter:
+              types:
+              - creature
+              face_up: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          names_of: *id338
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          names_of: *id338
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          names_of: *id338
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: opp
+      filter:
+        types:
+        - creature
+        name:
+          names_of: *id338
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmrp07-002
+    review: pending
+    notes: 'ラウンド790（第756弾）で解消。出た時の重ね置きは既存の stack_on（第148弾）。残っていた静的禁止「相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない」は、新設の式
+      names_of（参照カード群の名前の集合、civs_of の名前版）＋ deny enter_bz で表した。deny は出場元のゾーン（hand /
+      deck / graveyard / mana / shield）ごとに static を列挙し（dmr18-s01 絶十の型）、各 affects の
+      filter に name: {names_of: {zone: shield, owner: opp, filter: {types: [creature],
+      face_up: true}}} を置く。filter の name はリスト値（names_of の評価結果）を受けると「いずれかの名前と一致」で照合する。エンジン変更:
+      dmsim/engine/selectors.py（eval_expr に names_of、filter_match の name にリスト対応、_EXPR_KEYS
+      追加）と dmsim/cards/defs.py（式の検証に names_of）。dmcore は filter の name 自体を Unsupported
+      とする既存の扱いのため Rust 側の変更なし（該当カードは Python 経路に落ちる）。再ビルド＋test_rust_* 全通過のうえ stamp
+      18af910516464c5f を再記録した。'
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、相手の進化ではないクリーチャーを１体選び、表向きにして持ち主のシールド１つの上に置く。（そのシールドの束は１つと数える）
+
+    相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない。'

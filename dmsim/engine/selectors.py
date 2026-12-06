@@ -291,6 +291,11 @@ class SelectorMixin:
                 if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（第537弾）: ゾーン内のカード群の文明の和集合（「自分のクリーチャーと同じ文明」）
                     return sorted({cv for c in self.candidates(v, env) for cv in self._chars_val(c, "civs")})
                 return sorted({cv for c in self._expr_refs(v, env) for cv in self._chars_val(c[0], "civs")})
+            if "names_of" in x:   # 参照カード群の名前の集合（「シールドにある表向きのクリーチャーと同じ名前」のような集合参照、name_of の集合版。第756弾）。filter の name に渡すと「いずれかの名前と一致」で照合する
+                v = x["names_of"]
+                if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（civs_of と同じ）: ゾーン内のカード群の名前の和集合
+                    return sorted({self._chars_val(c, "name") for c in self.candidates(v, env)})
+                return sorted({self._chars_val(c[0], "name") for c in self._expr_refs(v, env)})
             if "sum" in x:
                 return sum(self.eval_expr(v, env) for v in x["sum"])
             if "mul" in x:
@@ -308,7 +313,7 @@ class SelectorMixin:
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "sum", "mul", "min", "max", "bundles", "declared",
+                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
@@ -548,8 +553,10 @@ class SelectorMixin:
             return False
         if "races_all" in f and not set([f["races_all"]] if isinstance(f["races_all"], str) else f["races_all"]) <= set(ch["races"]):
             return False
-        if "name" in f and f["name"] not in names:   # 追加の名前（add_names）にも当たる
-            return False
+        if "name" in f:   # 追加の名前（add_names）にも当たる。リスト形（{names_of: ...} の評価結果。第756弾）は「いずれかの名前と一致」
+            want = f["name"] if isinstance(f["name"], list) else [f["name"]]
+            if not any(w in names for w in want):
+                return False
         if "not_name" in f and f["not_name"] in names:
             return False
         for k, key, cmp in (("cost_le", "cost", int.__le__), ("cost_ge", "cost", int.__ge__),
