@@ -497974,3 +497974,142 @@ cards:
     notes: 「そのターンにシールドをブレイクしていた」は turn_count の broke_by_self で表した
     aliases:
     - promoy25-049
+- id: dmrp04m-018
+  name: グングン☆マグネットマン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: カードが、その持ち主の手札以外のゾーンからマナゾーンに置かれた時、そのプレイヤーはカードを１枚、自身のマナゾーンから墓地に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      from:
+      - deck
+      - bz
+      - graveyard
+      - shield
+      subject:
+        owner: any
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner_of: event.subject
+        count: 1
+      to: graveyard
+      reason: put
+  source:
+    official: dmrp04m-018
+    review: pending
+    notes: '手札以外からのマナ置きを from のゾーン列挙で表し、置いたプレイヤーは owner_of: event.subject で追った'
+- id: dmex04-062
+  text: '赤攻銀 ハムラービ: このクリーチャーがバトルゾーンに出た時、光のコスト３以下の進化ではないクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。
+    / ハムラティス・ジャッジ: 相手は、自身のマナゾーンにあるカードの枚数よりコストが大きい自身のクリーチャーをすべて、好きな順序で山札の一番下に置く。'
+  faces:
+  - name: 赤攻銀 ハムラービ
+    types:
+    - creature
+    civs:
+    - light
+    cost: 3
+    power: 3000
+    races:
+    - メタリカ
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              civs:
+              - light
+              cost_le: 3
+              not_types:
+              - evolution
+            count: 1
+          to: bz
+          reason: put
+  - name: ハムラティス・ジャッジ
+    types:
+    - spell
+    civs:
+    - light
+    cost: 2
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            sum:
+            - count:
+                zone: mana
+                owner: opp
+            - 1
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+  source:
+    official: dmex04-062
+    review: pending
+    notes: 呪文面は dm23rp3-047 の呪文面と同文・同型
+- id: dm28-038
+  name: 暖氷妖精カオルン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: ターン中に自分のマナゾーンからカードが１枚でも離れていれば、そのターンの終わりに、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    optional: true
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - turn_count:
+            kind: leave
+            owner: you
+            from: mana
+        - '>='
+        - 1
+    effect:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+  source:
+    official: dm28-038
+    review: pending
+    notes: '「マナゾーンから離れた」は turn_count の leave に zone: mana を付けて表した。任意は trigger の optional
+      で表した'
