@@ -502329,3 +502329,50 @@ cards:
     notes: 'ラウンド786（第752弾）で解消。「破壊された時、それがアンタップしていたら」は、イベントの lki（移動直前の姿）を読む条件 if: {subject_tapped:
       false} で判定する（第330弾の確立形。墓地に置かれた後の 姿はアンタップに戻っているため、現在の姿を見る判定では誤る）。墓地にいる自分自身は ref:
       self_moved （離れた後の姿）で指し、move {to: bz, reason: put, tapped: true} でタップして出す。新語彙なし。'
+- id: dmsd16-011
+  name: 暴毛猫 ギリゾンビ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - マフィ・ギャング
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    カードが自分の墓地からバトルゾーンに置かれた時、このクリーチャーが自分の墓地にあれば、そのターンの終わりに、このクリーチャーをバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: move
+      from: graveyard
+      to: bz
+      subject:
+        owner: you
+    effect:
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: bz
+          reason: put
+  source:
+    official: dmsd16-011
+    review: pending
+    notes: 'ラウンド787（第753弾）で解消。墓地で機能する誘発は zone: graveyard の trigger（dm22ex1-085 グルルの確立形）で、when
+      {event: move, from: graveyard, to: bz, subject: {owner: you}} とし、自分の墓地からバトルゾーンに置かれるカード全般を見る。「そのターンの終わりに」は
+      delayed_trigger {when: {event: turn_end}}（忍者ストライクの確立形）で、遅延効果の中では ref: self が墓地の自分自身を指し（グルルの
+      move {ref: self} と同じ）、残っていれば may で出す。ブロッカーは keywords のまま。新語彙なし。'
+    aliases:
+    - dmrp11-022

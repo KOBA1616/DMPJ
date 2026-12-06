@@ -59921,3 +59921,41 @@ cards:
   text: このクリーチャーが破壊された時、それがアンタップしていたら、自分の墓地からバトルゾーンにタップして出す。
   source:
     official: pilot752
+- id: T1738
+  name: ギリゾンビ型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - マフィ・ギャング
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: move
+      from: graveyard
+      to: bz
+      subject:
+        owner: you
+    effect:
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: bz
+          reason: put
+  mana: 1
+  text: ブロッカー / カードが自分の墓地からバトルゾーンに置かれた時、このクリーチャーが自分の墓地にあれば、そのターンの終わりに、このクリーチャーをバトルゾーンに出してもよい。
+  source:
+    official: pilot753
