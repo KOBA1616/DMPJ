@@ -501367,3 +501367,77 @@ cards:
   source:
     official: dmex17-083
     review: pending
+- id: dmx04-s02
+  name: 暗黒GUY・ゼロ・ロマノフ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 8000
+  races:
+  - ダークロード
+  - ドラゴン・ゾンビ
+  - ハンター
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: pile
+          filter:
+            civs:
+            - darkness
+          count: 1
+        as: a
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: graveyard
+        reason: put
+    - op: shuffle
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: you
+          count: 1
+          filter:
+            types:
+            - spell
+            civs:
+            - darkness
+            cost_le: 6
+        resolve_to: deck
+        resolve_position: bottom
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、自分の山札を見る。その中から闇のカードを１枚選び、自分の墓地に置いてもよい。その後、山札をシャッフルする。
+
+    このクリーチャーが攻撃する時、コスト６以下の闇の呪文を１枚、自分の墓地からコストを支払わずに唱えてもよい。その後、その呪文を自分の山札の一番下に置く。
+
+    W・ブレイカー'
+  source:
+    official: dmx04-s02
+    review: pending
