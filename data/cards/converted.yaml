@@ -499513,3 +499513,42 @@ cards:
     aliases:
     - dm23rp1-042
     - promoy24-045
+- id: dmc37-008
+  name: 風撃の求道者ラ・バイル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 5000
+  races:
+  - メカサンダー
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    このクリーチャーがブロックした時、バトルの後でアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+        target: self
+      duration: during_attack
+      effect:
+      - op: untap
+        select:
+          ref: self
+  source:
+    official: dmc37-008
+    review: pending
+    notes: ブロッカーは known_keywords として処理済み。「バトルの後」は dmr06-043 の確立形（block 誘発 + attack_end
+      の delayed_trigger）で表した
+    aliases:
+    - dm05-001
+    - dm18-001
+  keywords:
+  - blocker
