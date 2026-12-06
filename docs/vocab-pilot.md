@@ -14984,3 +14984,25 @@ T1705 ピーチ型。実挙動: (1) 1体目 T001 は通常コスト2（reduce �
 ### 再変換ラウンド757（第723弾）: ピーチ・プリンセス／フレッシュ・レモン／ネタナラク 3件 — 結果（新規登録3件、alias畳み込み2件、新語彙なし）
 
 新規登録3件: dmr19-083（alias 畳み込み2件）、dmr07-018、dmrp15-093。reopen〔nth_summon_cost_reduction〕の出力は対象3件ちょうど＝巻き込みなし。submit はピーチ・レモンが1回で合格、ネタナラクは turn_count filter の制約で1回差し戻され、filter を外して合格。照合: converted **10,048 → 10,051** / rejects **1,538 → 1,535**。**nth_summon_cost_reduction は解消**。テスト: 第723弾本体 4 passed＋1 skipped。次の番号: パイロット724 / ラウンド758 / プロト T1706。
+
+## 第724弾: must_be_chosen（相手がクリーチャーを選ぶなら、可能ならこのクリーチャーを選ぶ。pure 1件・同名11収録）
+
+対象: dm26ex2-039 同期の妖精 / ド浮きの動悸（水 / ツインパクト）。reject 行は gaps＋text のみの短縮形（partial なし）。同名は全11収録（dm23rp3-013、dm24bd5-022、dm24ex2-cho025、dm26ex2-039、dm26rp2-sp004、dm26sd1-q009、dm26sd1-i008、dm26sd1-u007、dmart22-004、promoy23-029、promoy23-076）で、いずれも by_product で実在と faces を確認した。
+
+形: 新語彙なし（ラベル・ドリフトの解消）。mod must_be_chosen: true は第199弾で実装済み（defs の MOD_KEYS・chars 集約・セレクタの候補制限、登録先例 dmrp20-067）。ツインパクトの形は dm23rp3-034（蛙紙の聖沌 fr09）と proto T018 の確立形:
+- クリーチャー面: keywords [mega_last_burst] ＋ static {affects: self, mod: {must_be_chosen: true}}。
+- 呪文面（コスト4）: keywords [s_trigger]、spell は bounce（相手1体を手札へ）＋ draw 1。
+
+文面差: 収録により「相手が自分のクリーチャーを選ぶ時」「相手がクリーチャーを選ぶ時」「相手がクリーチャーを選ぶなら」の3表記がある。現行セレクタは must_be_chosen を持つ候補がいるコントローラーの他のクリーチャーを候補から外す実装で、3表記とも同じ mod で受ける。
+
+T1706。実挙動: (1) 相手の単体破壊呪文（T056）は対象選択が提示されず T1706 に自動で決まり、横の T001 は無事。(2) 呪文面を唱えると相手の T004 が手札に戻り、カードを1枚引く（手札は −1＋1 で不変）。
+
+テスト: tests/test_vocab_pilot724.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第724弾で追加）:
+- マナに置くカードの文明を取り違えると main 自体が提示されない（選択肢が pass だけの main は諮問が出ない）。T008 は闇。テスト setup のマナは文明まで確認すること。
+- reopen が0件でも、submit が登録時に reject 行を消す場合がある（本弾: gaps のみの短縮行）。照合は converted / rejects の実数で行うこと。
+
+### 再変換ラウンド758（第724弾）: dm26ex2-039 同期の妖精 / ド浮きの動悸 1件 — 結果（新規登録1件、alias畳み込み10件、新語彙なし）
+
+新規登録1件: dm26ex2-039（alias 畳み込み10件）。submit は直列1回で合格（警告なし）。照合: converted **10,051 → 10,052** / rejects **1,535 → 1,534**。**must_be_chosen は解消**（第199弾の実装済み語彙のラベル・ドリフトだった）。テスト: 第724弾本体 5 passed＋1 skipped。次の番号: パイロット725 / ラウンド759 / プロト T1707。

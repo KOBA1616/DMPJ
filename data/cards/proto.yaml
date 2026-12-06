@@ -58284,3 +58284,48 @@ cards:
         min: 1
   source:
     official: pilot723
+- id: T1706
+  name: 同期の妖精 / ド浮きの動悸
+  mana: 1
+  text: '同期の妖精: 相手がクリーチャーを選ぶなら、可能ならこのクリーチャーを選ぶ。メガ・ラスト・バースト（このクリーチャーが離れて、手札、マナゾーン、または墓地に置かれた時、このカードの呪文側をコストを支払わずに唱えてもよい）／ド浮きの動悸: S・トリガー。相手のクリーチャーを１体選び、持ち主の手札に戻す。カードを１枚引く。'
+  faces:
+  - name: 同期の妖精
+    types:
+    - creature
+    civs:
+    - water
+    cost: 2
+    power: 2000
+    races:
+    - ジャイアント・スノーフェアリー
+    keywords:
+    - mega_last_burst
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        must_be_chosen: true
+  - name: ド浮きの動悸
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    races:
+    - ジャイアント・スキル
+    keywords:
+    - s_trigger
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: draw
+      player: you
+      count: 1
+  source:
+    official: pilot724

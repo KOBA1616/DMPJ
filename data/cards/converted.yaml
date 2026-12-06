@@ -500251,3 +500251,62 @@ cards:
     review: pending
     notes: '再変換ラウンド757。第723弾 nth_summon_cost_reduction の再変換。２体目以降形（turn_count >= 1、強制は
       cost_may must）。turn_count の filter は kind: cast では付けられないため外した（cast は呪文詠唱のみを数える）。'
+- id: dm26ex2-039
+  faces:
+  - name: 同期の妖精
+    types:
+    - creature
+    civs:
+    - water
+    cost: 2
+    power: 2000
+    races:
+    - ジャイアント・スノーフェアリー
+    keywords:
+    - mega_last_burst
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        must_be_chosen: true
+  - name: ド浮きの動悸
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    races:
+    - ジャイアント・スキル
+    keywords:
+    - s_trigger
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: draw
+      player: you
+      count: 1
+  mana: 1
+  text: '同期の妖精: 相手がクリーチャーを選ぶなら、可能ならこのクリーチャーを選ぶ。メガ・ラスト・バースト（このクリーチャーが離れて、手札、マナゾーン、または墓地に置かれた時、このカードの呪文側をコストを支払わずに唱えてもよい）／ド浮きの動悸:
+    S・トリガー。相手のクリーチャーを１体選び、持ち主の手札に戻す。カードを１枚引く。'
+  source:
+    official: dm26ex2-039
+    review: pending
+    notes: 再変換ラウンド758。第724弾 must_be_chosen の再変換。新語彙なし（mod は第199弾で実装済みのラベル・ドリフト）。文面は収録により3表記あるが同義として同じ
+      mod で受ける。
+    aliases:
+    - dm23rp3-013
+    - dm24bd5-022
+    - dm24ex2-cho025
+    - dm26rp2-sp004
+    - dm26sd1-i008
+    - dm26sd1-q009
+    - dm26sd1-u007
+    - dmart22-004
+    - promoy23-029
+    - promoy23-076
