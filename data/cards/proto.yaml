@@ -59547,3 +59547,52 @@ cards:
   text: このクリーチャーが攻撃する時、自分のマナゾーンにあるクリーチャーと同じ名前を持つクリーチャーを１体、自分の手札から出してもよい。
   source:
     official: pilot745
+- id: T1730
+  name: ヤバスギル型
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 4
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: may
+    player: opp
+    body:
+    - op: move
+      select:
+        ref: target
+        count: 1
+      to: graveyard
+      reason: destroy
+  - op: if
+    cond:
+      exists:
+        ref: target
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        to: bz
+        reason: put
+  mana: 1
+  text: バトルゾーンにある相手のクリーチャーを１体選ぶ。相手はそのクリーチャーを破壊してもよい。相手が破壊しなかった場合、自分はクリーチャーを１体、自分の手札または墓地からバトルゾーンに出してもよい。
+  source:
+    official: pilot746

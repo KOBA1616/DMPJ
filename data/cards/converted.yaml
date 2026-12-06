@@ -501914,6 +501914,60 @@ cards:
     - dm24rp2-010
     - dm24rp2-sec11
     notes: 'ラウンド779（第745弾）で解消。ハイパー面の攻撃時能力「マナゾーンにあるクリーチャーと同じ名前を持つクリーチャーを手札から出す」は、参照するクリーチャーを先に
-      choose で as: ref に束ね、move（to: bz, reason: put）の filter に name: {name_of: ref} を渡して表現（第763弾の
-      cost_of と同形、第140弾の name_of）。「出す」は召喚ではないため play_free ではなく move を使う（submit の summon_lint 警告を受けて修正）。trigger には {hyper: true} 条件を付けた。出た時の条項は distinct_costs（第147弾）、ハイパー面のパワー差分と
+      choose で as: ref に束ね、move（to: bz, reason: put）の filter に name: {name_of: ref}
+      を渡して表現（第763弾の cost_of と同形、第140弾の name_of）。「出す」は召喚ではないため play_free ではなく move
+      を使う（submit の summon_lint 警告を受けて修正）。trigger には {hyper: true} 条件を付けた。出た時の条項は distinct_costs（第147弾）、ハイパー面のパワー差分と
       T・ブレイカーは {hyper: true} 条件の修整・付与（partial の変換済み）。新語彙なし。'
+- id: dmr05-058
+  name: ヤバスギル・ラップ
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 4
+  mana: 1
+  text: バトルゾーンにある相手のクリーチャーを１体選ぶ。相手はそのクリーチャーを破壊してもよい。相手が破壊しなかった場合、自分はクリーチャーを１体、自分の手札または墓地からバトルゾーンに出してもよい。
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: may
+    player: opp
+    body:
+    - op: move
+      select:
+        ref: target
+        count: 1
+      to: graveyard
+      reason: destroy
+  - op: if
+    cond:
+      exists:
+        ref: target
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmr05-058
+    review: pending
+    notes: 'ラウンド780（第746弾）で解消。「相手はそのクリーチャーを破壊してもよい」は may の player: opp で表現（may は決める人を
+      player で指定できる）。「相手が破壊しなかった場合」は対象がまだ バトルゾーンに残っているかで判定し、if {exists: {ref: target}}
+      とした（破壊されれば対象の参照は失効する）。出す側は zone: [hand, graveyard] の複合ゾーンから move reason: put。新語彙なし。'
