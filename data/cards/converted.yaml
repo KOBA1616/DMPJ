@@ -497939,3 +497939,38 @@ cards:
     aliases:
     - dm29-050
     - promoy19-090
+- id: dmx04-015
+  name: 冒険妖精ポレゴン・ジョーンズ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 4000
+  races:
+  - スノーフェアリー
+  - ハンター
+  mana: 1
+  text: 自分のターンの終わりに、そのターン、このクリーチャーがシールドをブレイクしていた場合、このクリーチャーを手札に戻す。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - turn_count:
+            kind: broke_by_self
+        - '>='
+        - 1
+    effect:
+    - op: bounce
+      select:
+        ref: self
+  source:
+    official: dmx04-015
+    review: pending
+    notes: 「そのターンにシールドをブレイクしていた」は turn_count の broke_by_self で表した
+    aliases:
+    - promoy25-049
