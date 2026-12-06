@@ -497494,3 +497494,2316 @@ cards:
   source:
     official: dmex01-078
     review: pending
+- id: dmex08-004
+  text: 蓮根の槌 / S・トリガー 自分の山札の上から５枚を見る。その中からハンターを１体選び、相手に見せてから自分の手札に加えてもよい。その後、残りを好きな順序で山札の一番下に置く。
+  faces:
+  - name: 蓮根の槌
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 3
+    power: 3000
+    races:
+    - ビーストフォーク
+    - ハンター
+  - name: 番長大号令
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 1
+    keywords:
+    - s_trigger
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: ハンター
+        count: 1
+        up_to: true
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+  source:
+    official: dmex08-004
+    review: pending
+    notes: 見た5枚を pile に保持し、ハンター1体まで手札へ、残りは山札の下へ
+- id: dmex08-112
+  text: 激竜王 / このターン、自分のクリーチャー１体に「パワード・ブレイカー」を与える。
+  faces:
+  - name: 激竜王
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 7
+    power: 25000
+    races:
+    - レッド・コマンド・ドラゴン
+    - ハンター
+  - name: ガイアール流激烈竜王破・滅
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 1
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        grant:
+        - powered_breaker
+      duration: end_of_turn
+  source:
+    official: dmex08-112
+    review: pending
+    notes: 呪文面はターン終了時まで powered_breaker を付与
+- id: dmex04-032
+  text: '暗黒の騎士ザガーン: W・ブレイカー / 「一方的に勝つに決まっている」: 相手のクリーチャーを１体破壊する。その後、相手の墓地にクリーチャーが20体以上あれば、自分はゲームに勝つ。この呪文を唱えた後、墓地に置くかわりにこのカードをバトルゾーンに出す。'
+  faces:
+  - name: 暗黒の騎士ザガーン
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 6
+    power: 7000
+    races:
+    - デーモン・コマンド
+    keywords:
+    - double_breaker
+  - name: 「一方的に勝つに決まっている」
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 7
+    resolve_to: bz
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: graveyard
+            owner: opp
+            filter:
+              types:
+              - creature
+        - '>='
+        - 20
+      then:
+      - op: win
+  source:
+    official: dmex04-032
+    review: pending
+    notes: '唱えた後にバトルゾーンに出る点は面の resolve_to: bz で表した'
+- id: dmbd07-b-014
+  name: ハヤテノ裁徒
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  races:
+  - メタリカ
+  - サバキスト
+  mana: 1
+  text: 各ターンに自分が唱える１枚目の呪文のコストを１少なくする。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+        must: true
+  source:
+    official: dmbd07-b-014
+    review: pending
+    notes: 「各ターン1枚目」は cost_may の once で表した（ザパンプと同型）
+    aliases:
+    - dmrp04m-042
+    - promoy16-079
+- id: dm23rp3-047
+  text: '照明野郎カンタ: バトル中、このクリーチャーのパワーは+3000される。 / 「どうだ、明るくなったろう？」: S・トリガー 相手は、自身のマナゾーンにあるカードの枚数よりコストが大きい自身のクリーチャーをすべて、好きな順序で山札の下に置く。'
+  faces:
+  - name: 照明野郎カンタ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 2
+    power: 2000
+    races:
+    - アーマード・ヒューマノイド
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        battle_power:
+          amount: 3000
+  - name: 「どうだ、明るくなったろう？」
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    keywords:
+    - s_trigger
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            sum:
+            - count:
+                zone: mana
+                owner: opp
+            - 1
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+  source:
+    official: dm23rp3-047
+    review: pending
+    notes: バトル中のみのため battle_power に only は付けていない。「マナ枚数より大きい」は cost_ge に count+1 の
+      sum 式で表した
+- id: dmex18-018
+  text: 'エターナル・ブレイン: 自分の山札の上から２枚を見て、好きな順序で戻す。この呪文を唱えた後、墓地に置くかわりに手札に戻す。 / ブレイン珊瑚の仙樹:
+    カードを３枚引く。その後、自分の手札の枚数以下のコストを持つ水のカードを、自分の手札から１枚選んでもよい。そうしたら、そのカードをコストを支払わずに使う。'
+  faces:
+  - name: エターナル・ブレイン
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    resolve_to: hand
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: top
+      reason: put
+  - name: ブレイン珊瑚の仙樹
+    types:
+    - spell
+    civs:
+    - water
+    cost: 8
+    spell:
+    - op: draw
+      count: 3
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - water
+            cost_le:
+              count:
+                zone: hand
+                owner: you
+          count: 1
+  source:
+    official: dmex18-018
+    review: pending
+    notes: '「唱えた後、墓地に置くかわりに手札に戻す」は面の resolve_to: hand で表した。見た2枚は好きな順序で山札の上へ戻す'
+- id: dmx24-040
+  name: 一撃奪取 アクロアイト
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の光のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - light
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx24-040
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmd23-012
+    - dmd30-013
+    - dmr09-076
+    - dmx16-056
+- id: dmx24-041
+  name: 一撃奪取 マイパッド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の水のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - water
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx24-041
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmr09-084
+    - dmx16-060
+    - dmx20-057
+    - dmx23-053
+- id: dmx24-043
+  name: 一撃奪取 ブラッドレイン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の闇のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - darkness
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx24-043
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmd22-012
+    - dmr09-092
+    - dmx16-028
+    - dmx23-060
+- id: dmx20-067
+  name: 一撃奪取 ケラサス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の自然のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - nature
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx20-067
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmr09-108
+    - dmr09-108m
+    - dmx16-068
+    - promoy17-sp5d09
+- id: dmx22a-050
+  name: ニンプウ・タイフーン
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: 自分の手札の枚数を数え、それを自分の山札の一番下に好きな順序で置く。その後、その枚数より１枚多くカードを引く。
+  spell:
+  - op: move
+    select:
+      zone: hand
+      owner: you
+      count: all
+    to: deck
+    position: bottom
+    order: choose
+    reason: put
+    as: d
+  - op: draw
+    count:
+      sum:
+      - var: d
+      - 1
+  source:
+    official: dmx22a-050
+    review: pending
+    notes: 手札全枚を var d に数え、ドローは sum で d+1 枚
+    aliases:
+    - dm29-050
+    - promoy19-090
+- id: dmx04-015
+  name: 冒険妖精ポレゴン・ジョーンズ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 4000
+  races:
+  - スノーフェアリー
+  - ハンター
+  mana: 1
+  text: 自分のターンの終わりに、そのターン、このクリーチャーがシールドをブレイクしていた場合、このクリーチャーを手札に戻す。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - turn_count:
+            kind: broke_by_self
+        - '>='
+        - 1
+    effect:
+    - op: bounce
+      select:
+        ref: self
+  source:
+    official: dmx04-015
+    review: pending
+    notes: 「そのターンにシールドをブレイクしていた」は turn_count の broke_by_self で表した
+    aliases:
+    - promoy25-049
+- id: dmrp04m-018
+  name: グングン☆マグネットマン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: カードが、その持ち主の手札以外のゾーンからマナゾーンに置かれた時、そのプレイヤーはカードを１枚、自身のマナゾーンから墓地に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      from:
+      - deck
+      - bz
+      - graveyard
+      - shield
+      subject:
+        owner: any
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner_of: event.subject
+        count: 1
+      to: graveyard
+      reason: put
+  source:
+    official: dmrp04m-018
+    review: pending
+    notes: '手札以外からのマナ置きを from のゾーン列挙で表し、置いたプレイヤーは owner_of: event.subject で追った'
+- id: dmex04-062
+  text: '赤攻銀 ハムラービ: このクリーチャーがバトルゾーンに出た時、光のコスト３以下の進化ではないクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。
+    / ハムラティス・ジャッジ: 相手は、自身のマナゾーンにあるカードの枚数よりコストが大きい自身のクリーチャーをすべて、好きな順序で山札の一番下に置く。'
+  faces:
+  - name: 赤攻銀 ハムラービ
+    types:
+    - creature
+    civs:
+    - light
+    cost: 3
+    power: 3000
+    races:
+    - メタリカ
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              civs:
+              - light
+              cost_le: 3
+              not_types:
+              - evolution
+            count: 1
+          to: bz
+          reason: put
+  - name: ハムラティス・ジャッジ
+    types:
+    - spell
+    civs:
+    - light
+    cost: 2
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            sum:
+            - count:
+                zone: mana
+                owner: opp
+            - 1
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+  source:
+    official: dmex04-062
+    review: pending
+    notes: 呪文面は dm23rp3-047 の呪文面と同文・同型
+- id: dm28-038
+  name: 暖氷妖精カオルン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: ターン中に自分のマナゾーンからカードが１枚でも離れていれば、そのターンの終わりに、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    optional: true
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - turn_count:
+            kind: leave
+            owner: you
+            from: mana
+        - '>='
+        - 1
+    effect:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+  source:
+    official: dm28-038
+    review: pending
+    notes: '「マナゾーンから離れた」は turn_count の leave に zone: mana を付けて表した。任意は trigger の optional
+      で表した'
+- id: dmrp04m-021
+  name: ソイルピンプ・キャベッジ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  text: このターン、次に召喚する自然のパワー12000以上のクリーチャーのコストを最大８少なくしてもよい。ただし、コストは０以下にはならない。
+  spell:
+  - op: may
+    body:
+    - op: modify
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - nature
+          power_ge: 12000
+      mod:
+        cost_may:
+          amount: 8
+          min: 0
+          once: true
+      duration: end_of_turn
+      dynamic: true
+  source:
+    official: dmrp04m-021
+    review: pending
+    notes: 「このターン、次に召喚する1体」は modify の cost_may once + duration end_of_turn + dynamic
+      で表した（dm24ex2-062 と同型）
+- id: dmex04-056
+  text: '口寄の化身: このクリーチャーがバトルゾーンに出た時、バトルゾーンにある自分の、ミステリー・トーテム以外の種族１種類につき１枚、カードを引いてもよい。
+    / 強欲の王国: 自分の手札を好きな枚数、タップしてマナゾーンに置く。'
+  faces:
+  - name: 口寄の化身
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 6
+    power: 4000
+    races:
+    - ミステリー・トーテム
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: draw
+          count:
+            distinct_race_count:
+              selector:
+                zone: bz
+                owner: you
+              exclude_races:
+              - ミステリー・トーテム
+  - name: 強欲の王国
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    spell:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        count: any
+      as: m
+    - op: mana_put
+      select:
+        ref: m
+        count: all
+    - op: tap
+      select:
+        ref: m
+        count: all
+  source:
+    official: dmex04-056
+    review: pending
+    notes: クリーチャー面は単体版 dmx12b-058 と同型。呪文面のタップしてマナに置く処理は choose→mana_put→tap で表した
+- id: dm36-044
+  name: ピュアカパーラ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 5000
+  races:
+  - シャイン・モンスター
+  mana: 1
+  text: 'ブロッカー
+
+    このターン、自分の(H・ソウル)クリーチャーをバトルゾーンに出していなければ、このクリーチャーは相手プレイヤーを攻撃できない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: you
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: dm36-044
+    review: pending
+    notes: ブロッカーは known_keywords としてルール処理済み。「出していなければ」は turn_count の enter == 0 で表した
+  keywords:
+  - blocker
+- id: dm24bd5-045
+  name: 聖夜妖精メリリス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: 相手のクリーチャーが出た時、それが相手がこのターン出した１体目のクリーチャーでなければ、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: opp
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+  source:
+    official: dm24bd5-045
+    review: pending
+    notes: 「1体目でなければ」は turn_count の enter（相手）が2以上で表した
+    aliases:
+    - dmrp16-046
+- id: dmex04-051
+  text: '大勇者「ふたつ牙」: 進化：自分のビーストフォーク１体の上に置く。W・ブレイカー このクリーチャーがバトルゾーンに出た時、自分の山札の上から２枚をマナゾーンに置く。
+    / ビースト・チャージ: このターンの終わりに、自分の山札を見る。その中から、このターンに自分のクリーチャーがブレイクした相手のシールド１つにつき、クリーチャーを１体、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする。'
+  faces:
+  - name: 大勇者「ふたつ牙」
+    types:
+    - creature
+    - evolution
+    civs:
+    - nature
+    cost: 6
+    power: 8000
+    races:
+    - ビーストフォーク
+    evolve_from:
+      races:
+      - ビーストフォーク
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          count: 2
+  - name: ビースト・チャージ
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 2
+    spell:
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          filter:
+            types:
+            - creature
+          count:
+            turn_count:
+              kind: broken
+              owner: you
+          up_to: true
+        to: hand
+        reason: return
+      - op: shuffle
+  source:
+    official: dmex04-051
+    review: pending
+    notes: 呪文面は遅延誘発でターン終了時に解決し、枚数は turn_count の broken（自分）で数えた
+- id: dmc34-051
+  name: フル・コマンド
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  text: 種族を１つ選ぶ。このターン、その種族のクリーチャーは、アンタップされているクリーチャーを攻撃することができ、クリーチャーを攻撃する時ブロックされない。
+  spell:
+  - op: choose_race
+    as: kind
+  - op: modify
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        races:
+          race: kind
+      count: all
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+      deny:
+      - action: be_blocked
+    duration: end_of_turn
+  source:
+    official: dmc34-051
+    review: pending
+    notes: '種族選択は choose_race + races: {race: kind}（dm09-033 と同型）。アンタップへの攻撃許可は allow
+      の attack_creature で表した'
+    aliases:
+    - dm09-051
+- id: dmex09-008
+  name: ブレイン珊瑚の仙樹
+  types:
+  - spell
+  civs:
+  - water
+  cost: 8
+  mana: 1
+  text: カードを３枚引く。その後、自分の手札の枚数以下のコストを持つ水のカードを１枚、自分の手札から選んでもよい。そうしたら、そのカードをコストを支払わずに使う。
+  spell:
+  - op: draw
+    count: 3
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          civs:
+          - water
+          cost_le:
+            count:
+              zone: hand
+              owner: you
+        count: 1
+  source:
+    official: dmex09-008
+    review: pending
+    notes: dmex18-018 の呪文面と同型
+    aliases:
+    - dmrp05-018
+- id: dm23rp2x-049
+  name: 罰打の妖精
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 相手の、このターン２体目以降のクリーチャーが出た時、このクリーチャーをマナゾーンに置いてもよい。そうしたら、相手のそのクリーチャーを持ち主のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: opp
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: mana
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: move
+          select:
+            ref: event.subject
+          to: mana
+          reason: put
+  source:
+    official: dm23rp2x-049
+    review: pending
+    notes: 「2体目以降」は turn_count の enter（相手）が2以上で表した
+    aliases:
+    - dm23rp2-049
+- id: dmrp12-092
+  name: キグルミ・チュリス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: このクリーチャーが攻撃する時、それがそのターンはじめての攻撃でなければ、バトルゾーンにある相手の、コスト５以下のカードを１枚選び、持ち主の墓地に置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le: 5
+          count: 1
+        to: graveyard
+        reason: put
+  source:
+    official: dmrp12-092
+    review: pending
+    notes: 「はじめての攻撃でなければ」は turn_count の attack（自分）が2以上で表した
+- id: dmr14-011
+  name: アクア大尉 ガリレオ・ガリレイ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - リキッド・ピープル閃
+  mana: 1
+  text: マナ武装 ５：自分のマナゾーンに水のカードが５枚以上あれば、各ターンに自分が唱える最初の呪文のコストを３少なくしてもよい。ただし、コストは１より少なくならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - water
+      - '>='
+      - 5
+    mod:
+      cost_may:
+        amount: 3
+        once: true
+        min: 1
+  source:
+    official: dmr14-011
+    review: pending
+    notes: マナ武装5は if で表し、最初の呪文は cost_may の once で表した
+- id: dmrp05-093
+  name: フルール・ライフ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    自分の山札の上から２枚を見て、そのうちの１枚をマナゾーンに置く。'
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 2
+      look: true
+      count: all
+    as: pile
+  - op: mana_put
+    select:
+      ref: pile
+      count: 1
+  source:
+    official: dmrp05-093
+    review: pending
+    notes: S・トリガーは known_keywords として処理済み。見た2枚のうち1枚をマナへ、残りは山札の上に残る
+  keywords:
+  - s_trigger
+- id: dmr12-019
+  name: 倍返し アザミ
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  tap_entry: true
+  text: マナゾーンに置く時、このカードはタップして置く。相手のマナゾーンに、手札以外のどこからでもカードが置かれた時、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      from:
+      - deck
+      - bz
+      - graveyard
+      - shield
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+  source:
+    official: dmr12-019
+    review: pending
+    notes: タップして置くは tap_entry で表した。手札以外からのマナ置きは from のゾーン列挙で表した
+- id: dm22rp2x-040
+  name: 深淵の手紙
+  types:
+  - tamaseed
+  civs:
+  - darkness
+  cost: 2
+  races:
+  - アビスロイヤル
+  mana: 1
+  text: 自分のターンの終わりに、自分のクリーチャーを１体、山札の下に置いてもよい。その後、このターン中に自分のクリーチャーが１体でも離れていたら、カードを１枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        to: deck
+        position: bottom
+        reason: put
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: leave
+            owner: you
+            from: bz
+        - '>='
+        - 1
+      then:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  source:
+    official: dm22rp2x-040
+    review: pending
+    notes: '「離れていたら」は turn_count の leave（from: bz）で表した。2つの任意は独立に may で表した'
+    aliases:
+    - dm22rp2-040
+- id: dmx01-036
+  name: ゴーオン・ピッピー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 1000
+  races:
+  - ファイアー・バード
+  - ハンター
+  mana: 1
+  text: バトルゾーンにある自分の、ドラゴンとハンター両方を持つクリーチャーはすべて「スピードアタッカー」を得る。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races_all:
+        - ドラゴン
+        - ハンター
+    mod:
+      grant:
+      - speed_attacker
+  source:
+    official: dmx01-036
+    review: pending
+    notes: 「両方を持つ」は filter の races_all で表した
+- id: dmrp20-006
+  name: オンセン・ディス・カイザー
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - レインボー・ドラゴン
+  - エイリアン
+  mana: 1
+  text: 'スピードアタッカー
+
+    このクリーチャーはブロックされない。
+
+    このクリーチャーが出た時、自分の手札を１枚捨ててもよい。そうしたら、そのカードが持つ文明の数、カードを引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: draw
+          count:
+            civ_count:
+              ref: d
+  source:
+    official: dmrp20-006
+    review: pending
+    notes: キーワード2つは known_keywords として処理済み。捨てたカードの文明数は civ_count の ref で表した
+    aliases:
+    - dmrp20-a08
+    - dmrp20-b08
+  keywords:
+  - speed_attacker
+  - unblockable
+- id: dm26ex3-022
+  name: 恋葉ココア
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 3
+  power: 12000
+  races:
+  - レインボー・ドラゴン
+  mana: 1
+  text: 'スピードアタッカー
+
+    T・ブレイカー
+
+    このクリーチャーは、破壊以外の方法で離れない。
+
+    相手のターンのはじめに、相手の手札を見てクリーチャーを１体選ぶ。相手はそれを出してもよい。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      no_leave:
+        except_destroy: true
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: may
+      player: opp
+      body:
+      - op: move
+        select:
+          ref: c
+        to: bz
+        reason: put
+  source:
+    official: dm26ex3-022
+    review: pending
+    notes: 'キーワード2つは known_keywords として処理済み。「破壊以外で離れない」は no_leave で、「相手は出してもよい」は may
+      の player: opp で表した'
+  keywords:
+  - speed_attacker
+  - triple_breaker
+- id: dmex04-067
+  text: '凶鬼12号 ジャーゴン: ブロッカー 自分のクリーチャーが攻撃する時、攻撃の後、このクリーチャーを破壊する。 / 邪魂創世: 自分のクリーチャーを１体破壊してもよい。そうしたら、カードを３枚引く。'
+  faces:
+  - name: 凶鬼12号 ジャーゴン
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 4000
+    races:
+    - マフィ・ギャング
+    keywords:
+    - blocker
+    abilities:
+    - kind: trigger
+      when:
+        event: attack_end
+        subject:
+          owner: you
+      effect:
+      - op: destroy
+        select:
+          ref: self
+  - name: 邪魂創世
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    spell:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: draw
+          count: 3
+  source:
+    official: dmex04-067
+    review: pending
+    notes: 「攻撃の後」は attack_end の誘発で表した
+- id: dmx11-018
+  name: 怪盗パクルパン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 4000
+  races:
+  - デーモン・コマンド
+  - アンノイズ
+  mana: 1
+  text: 自分のターンの終わりに、そのターン、このクリーチャーがシールドをブレイクしていた場合、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに加える。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - turn_count:
+            kind: broke_by_self
+        - '>='
+        - 1
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: shield
+      reason: put
+      face_down: true
+  source:
+    official: dmx11-018
+    review: pending
+    notes: ブレイクしていた条件は turn_count の broke_by_self（dmx04-015 と同型）
+- id: dm26rp1-t007
+  name: 月光電人オボロカゲロウ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - グレートメカオー
+  mana: 1
+  text: このクリーチャーが出た時、自分のマナゾーンにある文明１つにつき、カードを１枚引いてもよい。その後、引いたのと同じ枚数のカードを、自分の手札から好きな順序で山札の下に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          civ_count:
+            zone: mana
+            owner: you
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count:
+            civ_count:
+              zone: mana
+              owner: you
+        to: deck
+        position: bottom
+        order: choose
+        reason: put
+  source:
+    official: dm26rp1-t007
+    review: pending
+    notes: 引く枚数と戻す枚数はどちらも civ_count（マナの文明種類数）で数えた（引いた枚数と同数になる）
+    aliases:
+    - dm23ex2-cho033
+    - dm27-043
+    - dmex03-065
+    - promoy20-081
+- id: dm24ex2-067
+  text: '学校男: W・ブレイカー このクリーチャーが出た時、自分のクリーチャーを２体破壊する。その後、相手は自身のクリーチャーを１体選び、破壊する。 /
+    ゾンビ・カーニバル: S・トリガー 種族を１つ選ぶ。その種族のクリーチャーを３体まで、自分の墓地から手札に戻す。'
+  faces:
+  - name: 学校男
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 8000
+    races:
+    - ヘドリアン
+    - エイリアン
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 2
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          chooser: opp
+          count: 1
+  - name: ゾンビ・カーニバル
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 5
+    keywords:
+    - s_trigger
+    spell:
+    - op: choose_race
+      as: kind
+    - op: bounce
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+            race: kind
+        count: 3
+        up_to: true
+  source:
+    official: dm24ex2-067
+    review: pending
+    notes: '相手の破壊は chooser: opp、種族選択は choose_race + races: {race: kind} で表した'
+    aliases:
+    - dm22ex1-081
+    - dm23bd3-011
+    - dm23bd5-040
+- id: dm25ex1-066
+  name: 魂の呼び声
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 種族を１つ選び、自分の山札を見る。その中から、選んだ種族を持ち名前が異なるクリーチャーを３体まで表向きにする。その後、自分の山札をシャッフルし、それらを好きな順序で山札の上に置く。
+  spell:
+  - op: choose_race
+    as: kind
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+          race: kind
+      count: 3
+      up_to: true
+      distinct_names: true
+      look: true
+    as: hit
+  - op: shuffle
+  - op: move
+    select:
+      ref: hit
+      count: all
+    to: deck
+    position: top
+    order: choose
+    reason: put
+  source:
+    official: dm25ex1-066
+    review: pending
+    notes: '名前が異なるは distinct_names: true、シャッフル後に山札の上へ好きな順序で置くは move の position: top
+      + order: choose で表した'
+    aliases:
+    - dm21-035
+    - dmc55-064
+    - dmx09-042
+- id: dm24ex2-020
+  name: 暴嵐竜 Susano-O-Dragon
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 10
+  power: 21000
+  races:
+  - キング・コマンド・ドラゴン
+  - オリジン
+  mana: 1
+  text: 'Q・ブレイカー
+
+    自分のクリーチャーすべてに「スピードアタッカー」を与える。
+
+    相手のクリーチャーが攻撃する時、可能ならクリーチャーを攻撃する。
+
+    相手はこのクリーチャーを呪文で選べない。'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - speed_attacker
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+    mod:
+      must_attack_creature: true
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+  source:
+    official: dm24ex2-020
+    review: pending
+    notes: 'Q・ブレイカーは known_keywords として処理済み。「可能ならクリーチャーを攻撃する」は must_attack_creature、呪文で選べないは
+      deny be_chosen（other: spell）で表した'
+    aliases:
+    - dm24sp1-006
+    - dmbd18-006
+    - dmbd18-be05
+  keywords:
+  - quad_breaker
+- id: dmd02-004
+  name: 虚空の翼ダークモルダー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 7000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  text: 'このクリーチャーは、クリーチャーを攻撃できない。
+
+    W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+
+    このクリーチャーがバトルする時、バトルの後、このクリーチャーを破壊する。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_creature
+  - kind: trigger
+    when:
+      event: battle_end
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmd02-004
+    review: pending
+    notes: W・ブレイカーは known_keywords として処理済み。バトルの後は battle_end 誘発で表した
+    aliases:
+    - dm06-027
+    - dm18-031
+  keywords:
+  - double_breaker
+- id: dm24ex3-tf34
+  name: リツイーギョ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 3000
+  races:
+  - トリックス
+  - チームウェイブ
+  mana: 1
+  text: 相手のクリーチャーが出る時、そのターン、相手が自身の他のクリーチャーを２体以上出していれば、相手はかわりにそれをマナゾーンに置く。相手のターン中、このクリーチャーのパワーを+4000する。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: opp
+      - '>='
+      - 2
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  - kind: static
+    affects: self
+    if:
+      is_turn: opp
+    mod:
+      power: 4000
+  source:
+    official: dm24ex3-tf34
+    review: pending
+    notes: 「他のクリーチャーを2体以上」は置換評価時点の turn_count enter（相手）が2以上で表した。パワーは相手ターン中のみの static
+      で表した
+    aliases:
+    - dm24rp1-t10
+    - dmrp13-046
+- id: dmd26-004
+  name: 光器ペトローバ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 3500
+  races:
+  - メカ・デル・ソル
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、メカ・デル・ソル以外の種族を１つ選ぶ。その種族を持つクリーチャーすべてのパワーを+4000する。相手がクリーチャーを選ぶ時、このクリーチャーは選べない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_race
+      as: petro_race
+      exclude:
+      - メカ・デル・ソル
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        race_has:
+          declared: petro_race
+    mod:
+      power: 4000
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen
+  source:
+    official: dmd26-004
+    review: pending
+    notes: 'dm22ex1-073 のツインパクト面と同じ確立形（choose_race の exclude + race_has: {declared:
+      ...}）で表した'
+    aliases:
+    - dm09-s01
+    - dmc34-s01
+    - dmc43-008
+    - dmc66-005
+- id: dmex04-036
+  text: '龍聖霊ウルフェウス: W・ブレイカー このクリーチャーがバトルゾーンに出た時、自分の墓地にエンジェル・コマンドまたはドラゴンがあれば、「S・トリガー」付きの呪文を１枚、自分の手札からコストを支払わずに唱えてもよい。
+    / ヘブンの衝撃: S・トリガー 相手の進化ではないクリーチャーを１体選び、裏向きにして持ち主のシールドゾーンに新しいシールドとして置く。'
+  faces:
+  - name: 龍聖霊ウルフェウス
+    types:
+    - creature
+    civs:
+    - light
+    cost: 7
+    power: 6000
+    races:
+    - アポロニア・ドラゴン
+    - エンジェル・コマンド
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      if:
+        any:
+        - exists:
+            zone: graveyard
+            owner: you
+            filter:
+              races:
+              - エンジェル・コマンド
+        - exists:
+            zone: graveyard
+            owner: you
+            filter:
+              race_has: ドラゴン
+      effect:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - spell
+              keyword: s_trigger
+            count: 1
+  - name: ヘブンの衝撃
+    types:
+    - spell
+    civs:
+    - light
+    cost: 7
+    keywords:
+    - s_trigger
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          evolution: false
+        count: 1
+      to: shield
+      reason: put
+      face_down: true
+  source:
+    official: dmex04-036
+    review: pending
+    notes: 'ドラゴンの有無は race_has: ドラゴン で、シールド化は move の to: shield + face_down で表した'
+- id: dm28-s10
+  name: 動脈の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - ジャイアント
+  mana: 1
+  text: 'W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    このターン、自分のマナゾーンから１枚でもカードが離れていれば、このクリーチャーのパワーは+7000され、「T・ブレイカー」を得る。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: leave
+          from: mana
+          owner: you
+      - '>='
+      - 1
+    mod:
+      power: 7000
+      grant:
+      - triple_breaker
+  source:
+    official: dm28-s10
+    review: pending
+    notes: 'W・ブレイカーは known_keywords として処理済み。マナから離れたかは turn_count の leave（from: mana）で表した'
+  keywords:
+  - double_breaker
+- id: dmrp04s-043
+  name: ディアブラ・リング
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 5000
+  races:
+  - ブレインジャッカー
+  mana: 1
+  text: ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）このクリーチャーは、可能ならブロックする。このクリーチャーがバトルする時、バトルの後破壊する。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      require:
+      - block
+  - kind: trigger
+    when:
+      event: battle_end
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmrp04s-043
+    review: pending
+    notes: 'ブロッカーは known_keywords として処理済み。「可能ならブロックする」は require: [block]、バトルの後は battle_end
+      誘発で表した'
+  keywords:
+  - blocker
+- id: dm26rp2-056
+  name: 熱血の親衛隊ラプソディ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 1
+  power: 4000
+  races:
+  - イニシエート
+  - ハンター
+  - エイリアン
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このターンに自分がクリーチャーではないカードを実行していなければ、このクリーチャーは攻撃できない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: cast
+          owner: you
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+  source:
+    official: dm26rp2-056
+    review: pending
+    notes: ブロッカーは known_keywords として処理済み。「クリーチャーではないカードの実行」は呪文の詠唱（turn_count の cast）で近似した
+  keywords:
+  - blocker
+- id: dm26ex2-059
+  text: 'レーホウ・衛・デカッチ: ガードマン このクリーチャーが破壊された時、自分のドラゴンをすべてアンタップする。 / 「暴竜爵様のお出ましだッチ！」:
+    自分の山札の上から４枚を見る。その中から、ドラゴン・カードまたはファイアー・バード・カードを１枚、表向きにしてから手札に加えてもよい。残りを好きな順序で山札の上か下に置く。'
+  faces:
+  - name: レーホウ・衛・デカッチ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 3
+    power: 4000
+    races:
+    - アーマード・ファイアー・バード
+    keywords:
+    - guardman
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        subject: self
+      effect:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ドラゴン
+          count: all
+  - name: 「暴竜爵様のお出ましだッチ！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 2
+    races:
+    - アーマード・アーツ
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          any_of:
+          - race_has: ドラゴン
+          - races:
+            - ファイアー・バード
+        count: 1
+      as: hit
+    - op: may
+      body:
+      - op: bounce
+        select:
+          ref: hit
+          count: all
+    - op: modal
+      modes:
+      - - op: move
+          select:
+            ref: pile
+            count: all
+          to: deck
+          position: top
+          order: choose
+          reason: put
+      - - op: move
+          select:
+            ref: pile
+            count: all
+          to: deck
+          position: bottom
+          order: choose
+          reason: put
+  source:
+    official: dm26ex2-059
+    review: pending
+    notes: 「残りを上か下」は既存の modal 形（第243099行付近の先例）で表した
+    aliases:
+    - dm23rp1-042
+    - promoy24-045
+- id: dmc37-008
+  name: 風撃の求道者ラ・バイル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 5000
+  races:
+  - メカサンダー
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    このクリーチャーがブロックした時、バトルの後でアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+        target: self
+      duration: during_attack
+      effect:
+      - op: untap
+        select:
+          ref: self
+  source:
+    official: dmc37-008
+    review: pending
+    notes: ブロッカーは known_keywords として処理済み。「バトルの後」は dmr06-043 の確立形（block 誘発 + attack_end
+      の delayed_trigger）で表した
+    aliases:
+    - dm05-001
+    - dm18-001
+  keywords:
+  - blocker
+- id: dmr22-007
+  name: 護聖古龍 ボンガボンガ
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ガーディアン
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。ブロッカー W・ブレイカー 自分の他の多色カードがバトルゾーンに出た時、カードを１枚引いてもよい。自分の多色カードをマナゾーンに置いた時、カードを１枚引いてもよい。
+  keywords:
+  - blocker
+  - double_breaker
+  enter_mana_tapped: true
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmr22-007
+    review: pending
+    notes: '多色は filter の multicolor: true で照合した'
+- id: promoy17-105
+  text: '侵略開始!! にゃんこ軍団: スピードアタッカー ワールド・ブレイカー このクリーチャーがバトルに勝った時、自分の手札をすべて捨て、カードを５枚引く。
+    / にゃんこ砲発射！: 相手のパワー25000以下のクリーチャーを１体、破壊する。このカードをバトルゾーンに出す。'
+  faces:
+  - name: 侵略開始!! にゃんこ軍団
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 13
+    power: 25000
+    races:
+    - にゃんこ
+    keywords:
+    - speed_attacker
+    - world_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: battle_win
+        subject: self
+      effect:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: all
+      - op: draw
+        count: 5
+  - name: にゃんこ砲発射！
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 15
+    resolve_to: bz
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 25000
+        count: 1
+  source:
+    official: promoy17-105
+    review: pending
+    notes: '唱えた後にバトルゾーンに出る点は面の resolve_to: bz（dmex04-032 の確立形）で表した'
+- id: dmex08-266
+  text: '天井院さま: S・トリガー このクリーチャーが破壊される時、墓地に置くかわりに、表向きのまま新しいシールドとして自分のシールドゾーンに置く。自分のシールドゾーンに表向きのカードがあれば、このクリーチャーに「ブロッカー」を与える。
+    / 床弾坊: 相手の墓地にあるカードの枚数以下のコストを持つ、相手のクリーチャーを１体、破壊する。その後、相手は自身の墓地を山札に加えてシャッフルする。'
+  faces:
+  - name: 天井院さま
+    types:
+    - creature
+    civs:
+    - light
+    cost: 10
+    power: 1000
+    races:
+    - ヒューマノイド
+    keywords:
+    - s_trigger
+    abilities:
+    - kind: replace
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject: self
+      instead:
+      - op: move
+        select:
+          ref: self
+        to: shield
+        reason: put
+        face_up: true
+    - kind: static
+      affects: self
+      if:
+        exists:
+          zone: shield
+          owner: you
+          filter:
+            face_up: true
+      mod:
+        grant:
+        - blocker
+  - name: 床弾坊
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 3
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            count:
+              zone: graveyard
+              owner: opp
+        count: 1
+    - op: move
+      select:
+        zone: graveyard
+        owner: opp
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+      player: opp
+  source:
+    official: dmex08-266
+    review: pending
+    notes: '破壊置換は dm10-035 の確立形（reason: destroy の replace）、シールド化は face_up: true で表した'
+- id: dmx12b-083
+  name: ビースト・チャージ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  text: このターンの終わりに、自分の山札を見る。その中から、このターンに自分のクリーチャーがブレイクした相手のシールド１枚につきクリーチャーを１体選び、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする。
+  spell:
+  - op: delayed_trigger
+    when:
+      event: turn_end
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        filter:
+          types:
+          - creature
+        count:
+          turn_count:
+            kind: broken
+            owner: you
+        up_to: true
+      to: hand
+      reason: return
+    - op: shuffle
+  source:
+    official: dmx12b-083
+    review: pending
+    notes: '「ターンの終わりに」は delayed_trigger（turn_end）、ブレイクしたシールド数は turn_count の broken（owner:
+      you）で数えた。山札から手札への移動で相手への公開を兼ねる'
+    aliases:
+    - dm05-020
+    - dmc27-020
+- id: dmex16-062
+  text: '罪無 ズゴブ垓: ムゲンクライム ２ スレイヤー / 堕呪 バケドゥ: S・トリガー コスト５以下のクリーチャーを１体選び、持ち主の手札に戻す。'
+  faces:
+  - name: 罪無 ズゴブ垓
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 4
+    power: 4000
+    races:
+    - マフィ・ギャング
+    - 魔導具
+    - チーム零
+    keywords:
+    - slayer
+    mugen_climb:
+      tap: 2
+      cost: 2
+      civs:
+      - darkness
+  - name: 堕呪 バケドゥ
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    races:
+    - 魔導具
+    keywords:
+    - s_trigger
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          cost_le: 5
+        count: 1
+  source:
+    official: dmex16-062
+    review: pending
+    notes: ムゲンクライムは面の宣言 mugen_climb（dm22ex1-108 の確立形）で表した
