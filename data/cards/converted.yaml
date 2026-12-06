@@ -498113,3 +498113,125 @@ cards:
     review: pending
     notes: '「マナゾーンから離れた」は turn_count の leave に zone: mana を付けて表した。任意は trigger の optional
       で表した'
+- id: dmrp04m-021
+  name: ソイルピンプ・キャベッジ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  text: このターン、次に召喚する自然のパワー12000以上のクリーチャーのコストを最大８少なくしてもよい。ただし、コストは０以下にはならない。
+  spell:
+  - op: may
+    body:
+    - op: modify
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - nature
+          power_ge: 12000
+      mod:
+        cost_may:
+          amount: 8
+          min: 0
+          once: true
+      duration: end_of_turn
+      dynamic: true
+  source:
+    official: dmrp04m-021
+    review: pending
+    notes: 「このターン、次に召喚する1体」は modify の cost_may once + duration end_of_turn + dynamic
+      で表した（dm24ex2-062 と同型）
+- id: dmex04-056
+  text: '口寄の化身: このクリーチャーがバトルゾーンに出た時、バトルゾーンにある自分の、ミステリー・トーテム以外の種族１種類につき１枚、カードを引いてもよい。
+    / 強欲の王国: 自分の手札を好きな枚数、タップしてマナゾーンに置く。'
+  faces:
+  - name: 口寄の化身
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 6
+    power: 4000
+    races:
+    - ミステリー・トーテム
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: draw
+          count:
+            distinct_race_count:
+              selector:
+                zone: bz
+                owner: you
+              exclude_races:
+              - ミステリー・トーテム
+  - name: 強欲の王国
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    spell:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        count: any
+      as: m
+    - op: mana_put
+      select:
+        ref: m
+        count: all
+    - op: tap
+      select:
+        ref: m
+        count: all
+  source:
+    official: dmex04-056
+    review: pending
+    notes: クリーチャー面は単体版 dmx12b-058 と同型。呪文面のタップしてマナに置く処理は choose→mana_put→tap で表した
+- id: dm36-044
+  name: ピュアカパーラ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 5000
+  races:
+  - シャイン・モンスター
+  mana: 1
+  text: 'ブロッカー
+
+    このターン、自分の(H・ソウル)クリーチャーをバトルゾーンに出していなければ、このクリーチャーは相手プレイヤーを攻撃できない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: you
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: dm36-044
+    review: pending
+    notes: ブロッカーは known_keywords としてルール処理済み。「出していなければ」は turn_count の enter == 0 で表した
+  keywords:
+  - blocker
