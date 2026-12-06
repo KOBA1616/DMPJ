@@ -499389,3 +499389,127 @@ cards:
       誘発で表した'
   keywords:
   - blocker
+- id: dm26rp2-056
+  name: 熱血の親衛隊ラプソディ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 1
+  power: 4000
+  races:
+  - イニシエート
+  - ハンター
+  - エイリアン
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このターンに自分がクリーチャーではないカードを実行していなければ、このクリーチャーは攻撃できない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: cast
+          owner: you
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+  source:
+    official: dm26rp2-056
+    review: pending
+    notes: ブロッカーは known_keywords として処理済み。「クリーチャーではないカードの実行」は呪文の詠唱（turn_count の cast）で近似した
+  keywords:
+  - blocker
+- id: dm26ex2-059
+  text: 'レーホウ・衛・デカッチ: ガードマン このクリーチャーが破壊された時、自分のドラゴンをすべてアンタップする。 / 「暴竜爵様のお出ましだッチ！」:
+    自分の山札の上から４枚を見る。その中から、ドラゴン・カードまたはファイアー・バード・カードを１枚、表向きにしてから手札に加えてもよい。残りを好きな順序で山札の上か下に置く。'
+  faces:
+  - name: レーホウ・衛・デカッチ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 3
+    power: 4000
+    races:
+    - アーマード・ファイアー・バード
+    keywords:
+    - guardman
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        subject: self
+      effect:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ドラゴン
+          count: all
+  - name: 「暴竜爵様のお出ましだッチ！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 2
+    races:
+    - アーマード・アーツ
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          any_of:
+          - race_has: ドラゴン
+          - races:
+            - ファイアー・バード
+        count: 1
+      as: hit
+    - op: may
+      body:
+      - op: bounce
+        select:
+          ref: hit
+          count: all
+    - op: modal
+      modes:
+      - - op: move
+          select:
+            ref: pile
+            count: all
+          to: deck
+          position: top
+          order: choose
+          reason: put
+      - - op: move
+          select:
+            ref: pile
+            count: all
+          to: deck
+          position: bottom
+          order: choose
+          reason: put
+  source:
+    official: dm26ex2-059
+    review: pending
+    notes: 「残りを上か下」は既存の modal 形（第243099行付近の先例）で表した
+    aliases:
+    - dm23rp1-042
+    - promoy24-045
