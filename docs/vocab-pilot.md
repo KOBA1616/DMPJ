@@ -15047,3 +15047,25 @@ T1710 我我我型。実挙動: (1) reduce で召喚すると攻撃判断が表�
 ### 再変換ラウンド760（第726弾）: 我我我ガイアール・ブランド／オプティマスプライマル 2件 — 結果（新規登録2件、alias畳み込み7件、新語彙 attack_destroy_require）
 
 新規登録2件: dm25ex3-sp1（alias 畳み込み7件）、dmart10-002。reopen〔after_attack_destroy〕の出力は対象2件ちょうど＝巻き込みなし。submit は全件直列1回で合格（警告なし）。照合: converted **10,055 → 10,057** / rejects **1,531 → 1,529**。**after_attack_destroy は解消**（新語彙 attack_destroy_require を opt_reduce.then に追加）。Rust 手順: dmcore 再ビルド→test_rust_* は 429 passed／6 failed（失敗6件は全て stamp 前提テストで、stale の間 maybe_rust が Python に落ちる仕様そのもの。エンジン一致テストは全通過）→ rust_stamp 再記録（f006bb0b45524d8b）→ test_rust_connect の当該6件が全通過。テスト: 第726弾本体 4 passed＋1 skipped。次の番号: パイロット727 / ラウンド761 / プロト T1711。
+
+## 第727弾: conditional_s_trigger_grant（このターン中に自分のクリーチャーが出ていれば、シールドのこの呪文に「S・トリガー」を与える。pure 1件・1名前4枚）
+
+対象: dm23rp3-004 禁呪と聖句の決断（光/闇 / 呪文コスト6、alias dm23rp3-10a・dm23rp3-12b・dmart21-003）。
+
+形: 新語彙なし。精査時の想定は「enter 履歴フィルタの新設（events＋defs＋selectors＋Rust）」だったが、実地の確認で既存の式 {entered: {owner, other?, filter?}} がそのまま使えると判明した:
+- entered のリストは出場の適用経路（events）でクリーチャーだけが記録され、第515弾で filter 対応済み。「自分のクリーチャーが出ていれば」は {cmp: [{entered: {owner: you}}, ">=", 1]}（記録対象がクリーチャーのみのため filter 不要）。
+- 付与は static {affects: self, zone: shield, if: 上記, mod: {grant: [s_trigger]}}。
+- 試作した turn_count {kind: enter, filter} の拡張は entered 式と二重になるため不採用とし、入れた変更は全て差し戻した（エンジン変更なし）。
+- 呪文本体は modal {count: 2, repeat: true} の確立形（dm23rp1-008 荒廃と豊穣の決断と同形）。モードは destroy（相手1体）／play_free（手札からブロッカー）／choose pile（山札上2枚→1枚シールド化・1枚墓地）。
+
+T1711 禁呪型。実挙動: (1) 出ていないターンでは chars に s_trigger が付かず、出たターンでは付く。(2) 実戦形: 相手ターンに先に割れたシールドの T207（S・トリガー獣）が出ると、同じターンに続けて割れた T1711 にも S・トリガーが付き、modal を2回とも破壊で選んで攻撃獣2体を破壊できた。(3) 対照: 何も出ていないターンに割れると付かず手札に加わる。
+
+テスト: tests/test_vocab_pilot727.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第727弾で追加）:
+- 「このターンに出た」は turn_count ではなく専用の式 entered がある。履歴系の条件は、まず式の一覧（entered / drew / used_count 等）に専用式が無いか確認すること。
+- entered:{p} の記録は _record_history ではなく出場の適用経路にある。turn_counters のリストが二重に増えたら、記録経路が複数ある兆候。
+
+### 再変換ラウンド761（第727弾）: 禁呪と聖句の決断 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dm23rp3-004（alias 畳み込み3件）。reopen〔conditional_s_trigger_grant〕の出力は対象1件ちょうど＝巻き込みなし。submit は直列1回で合格（警告なし）。照合: converted **10,057 → 10,058** / rejects **1,529 → 1,528**。**conditional_s_trigger_grant は解消**（既存の式 entered で表現可能だった）。エンジン変更なしのため Rust 手順は不要。テスト: 第727弾本体 5 passed＋1 skipped。次の番号: パイロット728 / ラウンド762 / プロト T1712。

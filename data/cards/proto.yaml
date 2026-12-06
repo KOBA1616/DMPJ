@@ -58526,3 +58526,70 @@ cards:
   text: "このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーは可能なら攻撃し、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。スピードアタッカー。"
   source:
     official: pilot726
+- id: T1711
+  name: 禁呪型
+  types:
+  - spell
+  civs:
+  - light
+  - darkness
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: shield
+    if:
+      cmp:
+      - entered:
+          owner: you
+      - '>='
+      - 1
+    mod:
+      grant:
+      - s_trigger
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+    - - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            keyword: blocker
+          count: 1
+    - - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          count: 1
+        to: shield
+        reason: charge
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+  text: "このターン中に自分のクリーチャーが出ていれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）▶相手のクリーチャーを１体選び、破壊する。▶「ブロッカー」を持つクリーチャーを１体、自分の手札から出す。▶自分の山札の上から２枚を見る。そのうちの１枚をシールド化し、もう１枚を墓地に置く。"
+  source:
+    official: pilot727

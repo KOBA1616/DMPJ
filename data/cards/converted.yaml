@@ -500662,3 +500662,77 @@ cards:
       partial 構築済みの形。'
   keywords:
   - double_breaker
+- id: dm23rp3-004
+  name: 禁呪と聖句の決断
+  types:
+  - spell
+  civs:
+  - light
+  - darkness
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: shield
+    if:
+      cmp:
+      - entered:
+          owner: you
+      - '>='
+      - 1
+    mod:
+      grant:
+      - s_trigger
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+    - - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            keyword: blocker
+          count: 1
+    - - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          count: 1
+        to: shield
+        reason: charge
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+  text: このターン中に自分のクリーチャーが出ていれば、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。次の中から２回選ぶ。（同じものを選んでもよい）相手のクリーチャーを１体選び、破壊する。「ブロッカー」を持つクリーチャーを１体、自分の手札から出す。自分の山札の上から２枚を見る。そのうちの１枚をシールド化し、もう１枚を墓地に置く。
+  source:
+    official: dm23rp3-004
+    review: pending
+    notes: 'ラウンド761（第727弾）で解消。条件付き S・トリガー付与は既存の式 entered（このターンに出たクリーチャーの数）で表現でき、新語彙なし。呪文本体は
+      modal {count: 2, repeat: true} の確立形（dm23rp1-008 と同形）。'
+    aliases:
+    - dm23rp3-10a
+    - dm23rp3-12b
+    - dmart21-003
