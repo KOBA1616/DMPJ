@@ -15313,3 +15313,19 @@ T1727 大和型／T1728 ソファ型。実挙動: (1) 大和型: 上2枚 T004+T0
 新規登録2件: dmsd17-001、dm23sp1-003（alias promoy20-022 を畳み込み）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,073 → 10,075** / rejects **1,513 → 1,511**。reopen〔cost_sum_of_revealed〕で外した dmex15-b001 の行は復旧済み（残置。下記）。エンジン変更なし。
 
 dmex15-b001 切札ジョー&ジョラゴン（残置の評価）: 選択そのものは新機構ではない。「コストの合計がその2枚の合計より少なくなるよう好きな数選ぶ」は selector の total_cost_le（第144弾）に式 {sum: [{total_cost: {ref: pile}}, -1]} を渡せば表せる。残る詰まりは「相手はそれらを好きな順序で山札の下に置く」の順序決定者が相手である点で、move の order: choose は効果の使用者に聞く実装になっており、所有者が順序を決める形は既存 gap の deck_bottom_order_owner（dmx22a-010・dmx12a-013 が同 gap のみで残置）と同根。op_move の order の問い先を所有者へ切り替える引数の追加（＋語彙検証・スキーマ・Rust 追随）で b001 と合わせて3件が解ける見込みだが、エンジン変更を伴うため別ラウンドで扱う。次の番号: パイロット745 / ラウンド779 / プロト T1729。
+
+## 第745弾: dynamic_name_reference_filter（マナゾーンのクリーチャーと同じ名前を持つクリーチャーを手札から出す。pure 1件・1名前1枚＋alias 3枚）
+
+対象: dm24ex3-rp2010 超炎怒 アゲブロム（alias dm24ex3-rp2sec11・dm24rp2-010・dm24rp2-sec11）。
+
+形: 新語彙なし。第763弾（捨てたカードと同じコストで cost_of を使う形）と同形で、参照するクリーチャーを先に choose {zone: mana, owner: you, filter: {types: [creature]}, count: 1} で as: ref に束ね、move {zone: hand, to: bz, reason: put} の filter に name: {name_of: ref}（第140弾）を渡す。参照先の選び直しは探索で全分岐を辿るため、「いずれかのマナゾーンのクリーチャーと同じ名前」という到達可能な結果の集合は変わらない。「出す」は召喚ではないため play_free ではなく move reason: put（submit の summon_lint 警告を受けて確定）。ハイパー面の能力なので trigger に if: {hyper: true}（第742弾の流儀）。
+
+T1729 アゲブロム型。実挙動: (1) ハイパー時: マナに T001、手札に同名 T001 と別名 T004 → 攻撃時に T001 が出て T004 は残る。(2) 非ハイパーでは誘発しない（対照）。(3) マナが T004 で手札に同名が無ければ何も出ない（対照）。
+
+テスト: tests/test_vocab_pilot745.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド779（第745弾）: アゲブロム 1件 — 結果（新規登録1件・alias 3件、新語彙なし）
+
+新規登録1件: dm24ex3-rp2010（alias 3枚を畳み込み）。submit は合格（summon_lint の警告を受けたため、登録後に converted 側を play_free → move reason: put へ修正し、パイロットも同形に直して再検証済み）。照合: converted **10,075 → 10,076** / rejects **1,511 → 1,510**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置。下記）。旧形式の2件（dmx22b-056・dmx19-s39）は reason 欄が無いため reopen の対象にならず rejects に残ったまま。エンジン変更なし。
+
+dmrp07-002 Ａ.Ｑ.Ｃ（残置の評価）: 出た時の重ね置きは変換済みで、残るは「相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない」。名前の集合がゾーン（相手のシールド・表向き）から動的に決まる禁止で、filter に名前集合をセレクタで引く形（name_in のようなキー）が要る。deny enter_bz のゾーン列挙（絶十の型）と組み合わせる形になるが、filter_match への新キー追加＋スキーマ＋Rust 追随を伴うため別ラウンドで扱う。次の番号: パイロット746 / ラウンド780 / プロト T1730。

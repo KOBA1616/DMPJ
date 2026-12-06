@@ -501790,3 +501790,130 @@ cards:
     notes: 'ラウンド778（第744弾）で解消。クリーチャー面の「タップした時」は event: tap で照合。「墓地に置いた2枚のコスト合計」は大和モモキングと同形（choose→move
       as: milled→total_cost）で、「2体まで」は destroy 側 select の count: 2, up_to: true。呪文面は
       partial の変換済みをそのまま使う。新語彙なし。'
+- id: dm24ex3-rp2010
+  name: 超炎怒 アゲブロム
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 7
+  power: 9000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  mana: 1
+  keywords:
+  - double_breaker
+  hyper: true
+  text: 'マッハファイター
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中からコストが異なるクリーチャーを好きな数、手札に加え、残りをマナゾーンに置く。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）
+
+    T・ブレイカー
+
+    このクリーチャーが攻撃する時、自分のマナゾーンにあるクリーチャーと同じ名前を持つクリーチャーを１体、自分の手札から出してもよい。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 6000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - triple_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - creature
+        count: any
+        distinct_costs: true
+      to: hand
+      reason: put
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: mana
+      reason: put
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: ref
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+          filter:
+            types:
+            - creature
+            name:
+              name_of: ref
+        to: bz
+        reason: put
+  source:
+    official: dm24ex3-rp2010
+    review: pending
+    aliases:
+    - dm24ex3-rp2sec11
+    - dm24rp2-010
+    - dm24rp2-sec11
+    notes: 'ラウンド779（第745弾）で解消。ハイパー面の攻撃時能力「マナゾーンにあるクリーチャーと同じ名前を持つクリーチャーを手札から出す」は、参照するクリーチャーを先に
+      choose で as: ref に束ね、move（to: bz, reason: put）の filter に name: {name_of: ref} を渡して表現（第763弾の
+      cost_of と同形、第140弾の name_of）。「出す」は召喚ではないため play_free ではなく move を使う（submit の summon_lint 警告を受けて修正）。trigger には {hyper: true} 条件を付けた。出た時の条項は distinct_costs（第147弾）、ハイパー面のパワー差分と
+      T・ブレイカーは {hyper: true} 条件の修整・付与（partial の変換済み）。新語彙なし。'

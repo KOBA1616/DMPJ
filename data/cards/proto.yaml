@@ -59499,3 +59499,51 @@ cards:
   text: このクリーチャーがタップした時、自分の山札の上から２枚を墓地に置く。その２枚のコストの合計よりコストが少なくなるように、相手のクリーチャーを２体まで選び、破壊する。
   source:
     official: pilot744
+- id: T1729
+  name: アゲブロム型
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 7
+  power: 9000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  hyper: true
+  abilities:
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: ref
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            name:
+              name_of: ref
+          count: 1
+        to: bz
+        reason: put
+  mana: 1
+  text: このクリーチャーが攻撃する時、自分のマナゾーンにあるクリーチャーと同じ名前を持つクリーチャーを１体、自分の手札から出してもよい。
+  source:
+    official: pilot745
