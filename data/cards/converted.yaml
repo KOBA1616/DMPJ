@@ -502653,3 +502653,96 @@ cards:
     このクリーチャーがバトルゾーンに出た時、相手の進化ではないクリーチャーを１体選び、表向きにして持ち主のシールド１つの上に置く。（そのシールドの束は１つと数える）
 
     相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない。'
+- id: dmex14-s03
+  name: 超救命主 タイヨー
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 5
+  power: 5500
+  races:
+  - エンジェル・コマンド
+  - チームボンバー
+  - スペシャルズ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - deck
+          from_top: 1
+          owner: you
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - <=
+      - 2
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - light
+        - fire
+    mod:
+      grant:
+      - speed_attacker
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - light
+          - fire
+          cost_le: 5
+          evolution: false
+    instead:
+    - op: move
+      select:
+        ref: subject
+        count: 1
+      to: shield
+      reason: charge
+      face_up: true
+  source:
+    official: dmex14-s03
+    review: pending
+    notes: 'ラウンド791（第757弾）で解消。マジボンバーは partial に既存の確立形（dm26rp3-024 のルール変換と同じ、select
+      の zone を [hand, deck] にし from_top: 1 を付けた move）が入っており、キーワードの申告だけが残っていた。見る行為と残りを戻す行為は、上1枚を見る形では状態を変えないため形に現れない。手札2枚以下でスピードアタッカーを与える静的と、破壊の置換（表向きにして新しいシールドとして置く）も
+      partial の形のまま。新語彙なし・エンジン変更なし。'
+  text: 'マジボンバー ５（このクリーチャーが攻撃する時、自分の山札の上から１枚目を見る。その後、コスト５以下のクリーチャーを１体、自分の手札または山札の上から、バトルゾーンに出してもよい）
+
+    自分の手札が２枚以下なら、自分の光または火のクリーチャーすべてに「スピードアタッカー」を与える。
+
+    自分の光または火の、コスト５以下の進化ではないクリーチャーが破壊される時、かわりに表向きにして、新しいシールドとしてシールドゾーンに置く。'

@@ -60119,3 +60119,33 @@ cards:
   - kind: static
     affects: {zone: shield, owner: opp, filter: {types: [creature], name: {names_of: {zone: shield, owner: opp, filter: {types: [creature], face_up: true}}}}}
     mod: {deny: [enter_bz]}
+- id: T1742
+  name: 試験用タイヨー型
+  types: [creature]
+  civs: [light, fire]
+  cost: 5
+  power: 5500
+  races: [エンジェル・コマンド, チームボンバー, スペシャルズ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - op: may
+      body:
+      - op: move
+        select: {zone: [hand, deck], from_top: 1, owner: you, filter: {types: [creature], not_types: [evolution], cost_le: 5}, count: 1}
+        to: bz
+        reason: put
+  - kind: static
+    if: {cmp: [{count: {zone: hand, owner: you}}, <=, 2]}
+    affects: {zone: bz, owner: you, filter: {types: [creature], civs: [light, fire]}}
+    mod: {grant: [speed_attacker]}
+  - kind: replace
+    when: {event: move, from: bz, to: graveyard, reason: destroy, subject: {owner: you, filter: {types: [creature], civs: [light, fire], cost_le: 5, evolution: false}}}
+    instead:
+    - op: move
+      select: {ref: subject, count: 1}
+      to: shield
+      reason: charge
+      face_up: true

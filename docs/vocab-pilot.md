@@ -15503,3 +15503,19 @@ T1741 AQC型。実挙動: (1) CIP で相手の T001 を表向きに相手のシ�
 新規登録1件: dmrp07-002（alias なし）。submit は警告なしで合格。照合: converted **10,086 → 10,087** / rejects **1,500 → 1,499**。
 
 dynamic_name_reference_filter は全5件（dm24ex3-rp2010＋alias3件、dmx19-s39、dmx22b-056、dmrp07-002）が解消し**クラスタ完結**。次の番号: パイロット757 / ラウンド791 / プロト T1742。残候補は cross_free_op（複合のみ）、deck_bottom_order_owner（複合のみ）、negate_cannot_attack、opponent_reveal_choice 残2件（複合）、小クラスタ（victory_icon_filter 4、pandora_shift 4、dokindam_gacha 4、climax_dorongo 4、copy_abilities 3、wd_field 3、historic_field 3、negate_effects 3、majibomber 3、trigger_suppression 1）から精査する。
+
+## 第757弾: majibomber（マジボンバー。partial に確立形が入っており申告だけが残っていた。1名前1枚）
+
+対象: dmex14-s03 超救命主 タイヨー。
+
+形: 新語彙なし。マジボンバーは dm26rp3-024（ルール変換）の確立形が partial にそのまま入っていた: 攻撃時 may の move で select の zone を [hand, deck] とし from_top: 1、filter は types [creature] ＋ not_types [evolution] ＋ cost_le（ボンバーの数）。「山札の上から1枚を見る」と「残りを戻す」は上1枚形では状態を変えないため形に現れない。手札2枚以下で自分の光/火クリーチャーすべてにスピードアタッカーを与える静的（if: cmp count hand）と、破壊の置換（表向きにして新しいシールドとして置く replace）も partial の形のまま採用した。
+
+T1742 タイヨー型。実挙動: (1) 召喚したターン、手札0枚でスピードアタッカーを得て攻撃でき、マジボンバーで山札の上の T001 を出す。(2) 使わない対照: 何も出ない。(3) 山札の上が進化クリーチャー（候補外）のときは手札の T004 を出す。検証上の注意: 多色カードの支払いは全文明のマナが要る（need は文明の集合）うえ、多色カードはマナに置く時タップして置かれる（405.1）ため、支払い用の火マナは単色の T1345 で用意した。
+
+テスト: tests/test_vocab_pilot757.py 5 passed＋1 skipped（jsonschema 有りでスキーマ検証も通過）。
+
+### 再変換ラウンド791（第757弾）: タイヨー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmex14-s03（alias なし）。submit は警告なしで合格。照合: converted **10,087 → 10,088** / rejects **1,499 → 1,498**。reopen〔majibomber〕で外した残り2件（dmex19-m4・dmrp14-020）は復旧済み（残置）。エンジン変更なし。
+
+majibomber の残り: dmrp14-020 砕砕-スプレー（partial にマジボンバー形はあるが第2能力「マジボンバーで出したクリーチャーと相手のクリーチャーをバトルさせる」が未収録で、トリガーをマジボンバーの move の内側に畳む形で表せる見込み。次ラウンド）、dmex19-m4 ダイナボルト（W・マジボンバー: 上2枚を見て2体まで出し、残りを好きな順序で上に戻す。順序づけが要り別途評価）。次の番号: パイロット758 / ラウンド792 / プロト T1743。
