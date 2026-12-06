@@ -498377,3 +498377,129 @@ cards:
       の attack_creature で表した'
     aliases:
     - dm09-051
+- id: dmex09-008
+  name: ブレイン珊瑚の仙樹
+  types:
+  - spell
+  civs:
+  - water
+  cost: 8
+  mana: 1
+  text: カードを３枚引く。その後、自分の手札の枚数以下のコストを持つ水のカードを１枚、自分の手札から選んでもよい。そうしたら、そのカードをコストを支払わずに使う。
+  spell:
+  - op: draw
+    count: 3
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          civs:
+          - water
+          cost_le:
+            count:
+              zone: hand
+              owner: you
+        count: 1
+  source:
+    official: dmex09-008
+    review: pending
+    notes: dmex18-018 の呪文面と同型
+    aliases:
+    - dmrp05-018
+- id: dm23rp2x-049
+  name: 罰打の妖精
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 相手の、このターン２体目以降のクリーチャーが出た時、このクリーチャーをマナゾーンに置いてもよい。そうしたら、相手のそのクリーチャーを持ち主のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: opp
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: mana
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: move
+          select:
+            ref: event.subject
+          to: mana
+          reason: put
+  source:
+    official: dm23rp2x-049
+    review: pending
+    notes: 「2体目以降」は turn_count の enter（相手）が2以上で表した
+    aliases:
+    - dm23rp2-049
+- id: dmrp12-092
+  name: キグルミ・チュリス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: このクリーチャーが攻撃する時、それがそのターンはじめての攻撃でなければ、バトルゾーンにある相手の、コスト５以下のカードを１枚選び、持ち主の墓地に置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le: 5
+          count: 1
+        to: graveyard
+        reason: put
+  source:
+    official: dmrp12-092
+    review: pending
+    notes: 「はじめての攻撃でなければ」は turn_count の attack（自分）が2以上で表した
