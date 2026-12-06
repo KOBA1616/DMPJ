@@ -59596,3 +59596,66 @@ cards:
   text: バトルゾーンにある相手のクリーチャーを１体選ぶ。相手はそのクリーチャーを破壊してもよい。相手が破壊しなかった場合、自分はクリーチャーを１体、自分の手札または墓地からバトルゾーンに出してもよい。
   source:
     official: pilot746
+- id: T1731
+  name: 東大センセー型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 3000
+  races:
+  - ジョーカーズ
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: shown
+    - op: may
+      player: opp
+      label: 見せた1枚を選ぶ
+      body:
+      - op: move
+        select:
+          ref: shown
+          count: all
+        to: hand
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: shown
+          count: all
+        to: graveyard
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: hand
+        reason: put
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を見て、そのうちの１枚を見せる。見せた１枚か見せなかった２枚のどちらかを相手に選ばせる。選ばれた方を自分の手札に加え、残りを墓地に置く。
+  source:
+    official: pilot747

@@ -501971,3 +501971,73 @@ cards:
     notes: 'ラウンド780（第746弾）で解消。「相手はそのクリーチャーを破壊してもよい」は may の player: opp で表現（may は決める人を
       player で指定できる）。「相手が破壊しなかった場合」は対象がまだ バトルゾーンに残っているかで判定し、if {exists: {ref: target}}
       とした（破壊されれば対象の参照は失効する）。出す側は zone: [hand, graveyard] の複合ゾーンから move reason: put。新語彙なし。'
+- id: dmrp02-012
+  name: 東大センセー
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を見て、そのうちの１枚を見せる。見せた１枚か見せなかった２枚のどちらかを相手に選ばせる。選ばれた方を自分の手札に加え、残りを墓地に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: shown
+    - op: may
+      player: opp
+      label: 見せた1枚を選ぶ
+      body:
+      - op: move
+        select:
+          ref: shown
+          count: all
+        to: hand
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: shown
+          count: all
+        to: graveyard
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: hand
+        reason: put
+  source:
+    official: dmrp02-012
+    review: pending
+    notes: 'ラウンド781（第747弾）で解消。「見せた1枚か見せなかった2枚のどちらかを相手に選ばせる」は may の player: opp で表現し、本文（yes）を「見せた1枚」、else（no）を「見せなかった2枚」とした。山札の上3枚は
+      choose {from_top: 3, look: true, count: all} で as: pile に束ね、見せる1枚は choose {ref:
+      pile, count: 1} で as: shown に束ねる（第452弾の参照束の部分選択）。「残り」は先に shown を 移動して世代を変えてから
+      move {ref: pile} とすることで残りの2枚だけを指す（第777弾の形）。新語彙なし。'
+    aliases:
+    - promoy16-043
