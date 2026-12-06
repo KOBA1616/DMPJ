@@ -499602,3 +499602,126 @@ cards:
     official: dmr22-007
     review: pending
     notes: '多色は filter の multicolor: true で照合した'
+- id: promoy17-105
+  text: '侵略開始!! にゃんこ軍団: スピードアタッカー ワールド・ブレイカー このクリーチャーがバトルに勝った時、自分の手札をすべて捨て、カードを５枚引く。
+    / にゃんこ砲発射！: 相手のパワー25000以下のクリーチャーを１体、破壊する。このカードをバトルゾーンに出す。'
+  faces:
+  - name: 侵略開始!! にゃんこ軍団
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 13
+    power: 25000
+    races:
+    - にゃんこ
+    keywords:
+    - speed_attacker
+    - world_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: battle_win
+        subject: self
+      effect:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: all
+      - op: draw
+        count: 5
+  - name: にゃんこ砲発射！
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 15
+    resolve_to: bz
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 25000
+        count: 1
+  source:
+    official: promoy17-105
+    review: pending
+    notes: '唱えた後にバトルゾーンに出る点は面の resolve_to: bz（dmex04-032 の確立形）で表した'
+- id: dmex08-266
+  text: '天井院さま: S・トリガー このクリーチャーが破壊される時、墓地に置くかわりに、表向きのまま新しいシールドとして自分のシールドゾーンに置く。自分のシールドゾーンに表向きのカードがあれば、このクリーチャーに「ブロッカー」を与える。
+    / 床弾坊: 相手の墓地にあるカードの枚数以下のコストを持つ、相手のクリーチャーを１体、破壊する。その後、相手は自身の墓地を山札に加えてシャッフルする。'
+  faces:
+  - name: 天井院さま
+    types:
+    - creature
+    civs:
+    - light
+    cost: 10
+    power: 1000
+    races:
+    - ヒューマノイド
+    keywords:
+    - s_trigger
+    abilities:
+    - kind: replace
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject: self
+      instead:
+      - op: move
+        select:
+          ref: self
+        to: shield
+        reason: put
+        face_up: true
+    - kind: static
+      affects: self
+      if:
+        exists:
+          zone: shield
+          owner: you
+          filter:
+            face_up: true
+      mod:
+        grant:
+        - blocker
+  - name: 床弾坊
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 3
+    spell:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            count:
+              zone: graveyard
+              owner: opp
+        count: 1
+    - op: move
+      select:
+        zone: graveyard
+        owner: opp
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+      player: opp
+  source:
+    official: dmex08-266
+    review: pending
+    notes: '破壊置換は dm10-035 の確立形（reason: destroy の replace）、シールド化は face_up: true で表した'
