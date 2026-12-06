@@ -502098,3 +502098,88 @@ cards:
     aliases:
     - dm23rp1-16a
     - dm23rp1-18b
+- id: dmrp08-g02
+  name: 水晶邪龍 デスティニア
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - デーモン・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  - unblockable
+  text: 'W・ブレイカー
+
+    このクリーチャーはブロックされない。
+
+    マナ武装 ４：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンに多色カードが４枚以上あれば、自分の手札を山札に加えてシャッフルし、カードを４枚引き、その後、相手に自分の手札を１枚見ないで選ばせてから、それを見せる。それがクリーチャーなら、バトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              multicolor: true
+        - '>='
+        - 4
+      then:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: all
+        to: deck
+        reason: put
+      - op: shuffle
+        player: you
+      - op: draw
+        player: you
+        count: 4
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          chooser: opp
+          count: 1
+        as: picked
+      - op: if
+        cond:
+          exists:
+            ref: picked
+            filter:
+              types:
+              - creature
+        then:
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: picked
+              count: all
+            to: bz
+            reason: put
+  source:
+    official: dmrp08-g02
+    review: pending
+    notes: 'ラウンド783（第749弾）で解消。マナ武装4は if {cmp: [{count: {zone: mana, owner: you, filter:
+      {multicolor: true}}}, >=, 4]} の分岐（dm24bd4-011 の先例）。手札を山札に加えるは move {zone: hand,
+      count: all, to: deck, reason: put}、続けて shuffle と draw {count: 4}。「相手に自分の手札を1枚見ないで
+      選ばせて」は chooser: opp の choose（手札は相手から見えないため選択肢は伏せて提示される）で as: picked に束ね、「それがクリーチャーなら出してもよい」は
+      if {exists: {ref: picked, filter: {types: [creature]}}} の中の may の move reason:
+      put。W・ブレイカーと「ブロックされない」は keywords [double_breaker, unblockable]。新語彙なし。'
+    aliases:
+    - dmr22-s06

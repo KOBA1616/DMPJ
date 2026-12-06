@@ -15375,3 +15375,17 @@ T1732 破壊兵タクヤ型。実挙動: ord はターン内の通算なので�
 新規登録1件: dm23rp1-044（alias なし）。submit は警告なしで合格。照合: converted **10,078 → 10,079** / rejects **1,508 → 1,507**。reopen〔opponent_choice_branch〕で外した dmrp08-g02 の行は復旧済み（残置）。エンジン変更なし。
 
 opponent_choice_branch は残り dmrp08-g02 デスティニア 1件: マナ武装4（自分のマナゾーンに多色カードが4枚以上）の CIP で、手札をすべて山札に加えてシャッフルし4枚引いた後、相手に手札を1枚「見ないで」選ばせて見せ、それがクリーチャーなら出してもよい、という複合形。部品は chooser: opponent の非公開選択・shuffle・draw・条件付き move で個別には存在する見込みだが、W・ブレイカーと「ブロックされない」の常在も含め次ラウンドで精査する。次の番号: パイロット749 / ラウンド783 / プロト T1733。
+
+## 第749弾: opponent_choice_branch（相手に手札を「見ないで」選ばせる。pure 1件・1名前1枚）
+
+対象: dmrp08-g02 水晶邪龍 デスティニア（alias なし）。opponent_choice_branch の最後の1件。
+
+形: 新語彙なし。部品はすべて既存: マナ武装4は if {cmp: [{count: {zone: mana, owner: you, filter: {multicolor: true}}}, >=, 4]} の分岐（dm24bd4-011 の先例）。手札をすべて山札に加えるは move {zone: hand, owner: you, count: all, to: deck, reason: put}、続けて shuffle {player: you} と draw {player: you, count: 4}。「相手に自分の手札を1枚見ないで選ばせて」は chooser: opp の choose（手札は相手から見えないため、選択肢は伏せて提示される selector の hidden 処理）で as: picked に束ねる。「それがクリーチャーなら、バトルゾーンに出してもよい」は if {exists: {ref: picked, filter: {types: [creature]}}} の中の may の move reason: put。W・ブレイカーと「ブロックされない」は partial の keywords [double_breaker, unblockable] のまま。
+
+T1733 デスティニア型。実挙動: (1) マナ武装成立（多色マナ T415×7）＋山札がクリーチャー: 相手が選んだ T001 が手札から出て、手札は4→3枚。(2) マナ武装成立＋山札がすべて呪文: 選ばれても出ず、手札は4枚のまま。(3) マナ武装不成立（多色3枚）: 手札は動かない（対照）。
+
+テスト: tests/test_vocab_pilot749.py 5 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド783（第749弾）: デスティニア 1件 — 結果（新規登録1件、新語彙なし。opponent_choice_branch 全4件解消）
+
+新規登録1件: dmrp08-g02（alias なし）。submit は警告なしで合格（submit が rejects の当該行も除去）。照合: converted **10,079 → 10,080** / rejects **1,507 → 1,506**。エンジン変更なし。これで opponent_choice_branch の4件（dmr05-058・dmrp02-012・dm23rp1-044・dmrp08-g02）はすべて解消した。次の番号: パイロット750 / ラウンド784 / プロト T1734。

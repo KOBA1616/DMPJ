@@ -59708,3 +59708,75 @@ cards:
   text: 相手がこのターンで２枚目以降のカードをマナゾーンに置いた時、相手は自身のクリーチャー１体または自身のマナゾーンにあるカードを１枚選び、墓地に置く。
   source:
     official: pilot748
+- id: T1733
+  name: デスティニア型
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - デーモン・コマンド・ドラゴン
+  keywords:
+  - double_breaker
+  - unblockable
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              multicolor: true
+        - '>='
+        - 4
+      then:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: all
+        to: deck
+        reason: put
+      - op: shuffle
+        player: you
+      - op: draw
+        player: you
+        count: 4
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          chooser: opp
+          count: 1
+        as: picked
+      - op: if
+        cond:
+          exists:
+            ref: picked
+            filter:
+              types:
+              - creature
+        then:
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: picked
+              count: all
+            to: bz
+            reason: put
+  mana: 1
+  text: W・ブレイカー / このクリーチャーはブロックされない。 / マナ武装 ４：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンに多色カードが４枚以上あれば、自分の手札を山札に加えてシャッフルし、カードを４枚引き、その後、相手に自分の手札を１枚見ないで選ばせてから、それを見せる。それがクリーチャーなら、バトルゾーンに出してもよい。
+  source:
+    official: pilot749
