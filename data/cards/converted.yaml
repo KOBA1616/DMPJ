@@ -503022,3 +503022,42 @@ cards:
     カードは墓地を離れない。
 
     墓地から呪文を唱えられない。'
+- id: dmx11-068
+  name: 光波の守護者テルス・ルース
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2500
+  races:
+  - ガーディアン
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: mana
+      to: graveyard
+      by: opp
+      subject:
+        owner: you
+    instead: []
+  source:
+    official: dmx11-068
+    review: pending
+    notes: 'ラウンド797（第763弾）で解消。「自分のマナゾーンのカードが、相手によって墓地に置かれる時、そのカードは墓地に置かれるかわりにマナゾーンにとどまる」は、発生源をこのクリーチャー自身とする置換
+      replace {when: {event: move, from: mana, to: graveyard, by: opp, subject: {owner:
+      you}}, instead: []} で表した。instead: [] が「とどまる」形（ミハイルの置換と同じ）。by: opp により自分の効果で自分のマナを墓地に置く時は置換されないことをパイロットで確認した。ブロッカーと「相手プレイヤーを攻撃できない」は
+      partial のキーワードのまま。新語彙なし・エンジン変更なし。'
+    aliases:
+    - dm23-023
+    - dmx01-017
+  text: 'ブロッカー
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    自分のマナゾーンのカードが、相手によって墓地に置かれる時、そのカードは墓地に置かれるかわりにマナゾーンにとどまる。'

@@ -60298,3 +60298,31 @@ cards:
     effect:
     - op: play_free
       select: {zone: graveyard, owner: you, filter: {types: [spell]}, count: 1}
+- id: T1751
+  name: 試験用テルス型
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2500
+  races: [ガーディアン]
+  mana: 1
+  keywords: [blocker, cannot_attack_player]
+  abilities:
+  - kind: replace
+    when: {event: move, from: mana, to: graveyard, by: opp, subject: {owner: you}}
+    instead: []
+- id: T1752
+  name: 試験用自マナ割り獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: mana, owner: you, count: 1}
+      to: graveyard
+      reason: put
