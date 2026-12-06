@@ -58631,3 +58631,53 @@ cards:
   text: "W・ブレイカー。このクリーチャーがバトルゾーンに出た時、《あたりポン型》以外のクリーチャーのカード名を１つ選ぶ。選んだ名前を持つクリーチャーの能力をすべて無視する。"
   source:
     official: pilot728
+- id: T1713
+  name: ハンプティ型
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 3
+  power: 3500
+  races:
+  - アーマード・ファイアー・バード
+  mana: 1
+  keywords:
+  - g_strike
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+      as: d
+    - op: move
+      select:
+        ref: d
+        count: all
+      to: graveyard
+      reason: discard
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            cost_of: d
+          cost_le:
+            cost_of: d
+        count: 1
+  text: "G・ストライク。このクリーチャーがバトルゾーンに出た時、相手の手札を見て１枚選び、捨てさせる。その後、その捨てたカードと同じコストの相手のクリーチャーを１体選び、破壊する。"
+  source:
+    official: pilot729

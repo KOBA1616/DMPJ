@@ -500783,3 +500783,63 @@ cards:
       static の filter {name: {declared: pon}} で読み、mod ignore [all] で両プレイヤーの同名クリーチャーの能力を無視する。'
     aliases:
     - dmrp04m-s01
+- id: dm25ex2-cho037
+  name: ハンプティ・ルピア
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 3
+  power: 3500
+  races:
+  - アーマード・ファイアー・バード
+  mana: 1
+  keywords:
+  - g_strike
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+      as: d
+    - op: move
+      select:
+        ref: d
+        count: all
+      to: graveyard
+      reason: discard
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            cost_of: d
+          cost_le:
+            cost_of: d
+        count: 1
+  text: '{GS} G・ストライク
+
+    このクリーチャーが出た時、相手の手札を見て１枚選び、捨てさせる。その後、その捨てたカードと同じコストの相手のクリーチャーを１体選び、破壊する。'
+  source:
+    official: dm25ex2-cho037
+    review: pending
+    notes: 'ラウンド763（第729弾）で解消。「捨てたカードと同じコスト」は filter の cost_ge/cost_le が式を値に取れるため
+      {cost_ge: {cost_of: d}, cost_le: {cost_of: d}} で表現でき、新語彙なし。手札を見て選んで捨てさせる部分は
+      choose（look）＋move（reason: discard）の確立イディオム。'
+    aliases:
+    - dm24ex1-050
+    - dm24ex3-td14
+    - promoy24-017

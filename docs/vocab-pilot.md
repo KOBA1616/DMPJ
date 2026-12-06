@@ -15092,3 +15092,21 @@ T1712 あたりポン型。実挙動: (1) choose_name の選択肢はゲーム�
 ### 再変換ラウンド762（第728弾）: あたりポンの助 1件 — 結果（新規登録1件、alias畳み込み1件、choose_name へ exclude 追加）
 
 新規登録1件: dmex03-s01（alias 畳み込み1件）。reopen〔ignore_abilities〕は対象外のゲンム系2件を巻き込んだため、当該2行を rejects へ復旧（件数は差し引きで照合）。submit は直列1回で合格（警告なし）。照合: converted **10,058 → 10,059** / rejects **1,528 → 1,527**。**ignore_abilities（名前指定の能力無視）は解消**。残る ignore_abilities の reject はゲンム系2件のみで、呪文効果の無視はエンジン大改修級のため別案件として見送り。テスト: 第728弾本体 4 passed＋1 skipped、rust_sync 429 passed＋stamp 前提6件（再記録後に全通過）。次の番号: パイロット729 / ラウンド763 / プロト T1713。
+
+## 第729弾: cost_matching_selection（捨てたカードと同じコストのクリーチャーを破壊する。pure 1件・1名前4枚）
+
+対象: dm25ex2-cho037 ハンプティ・ルピア（光/闇/火 / クリーチャーコスト3、alias dm24ex1-050・dm24ex3-td14・promoy24-017）。
+
+形: 新語彙なし。精査で判明したとおり、filter の cost_ge / cost_le は式を値に取れるため、「参照カードと同じコスト」は {cost_ge: {cost_of: d}, cost_le: {cost_of: d}} で書ける（cost_of の使用前例は converted 内に既存）。手札を見て1枚選んで捨てさせる部分は choose {zone: hand, owner: opp, look: true, count: 1, as: d} ＋ move {ref: d, to: graveyard, reason: discard} の確立イディオム（dm24-053 闇風の狙撃手ミミズークと同形）。
+
+T1713 ハンプティ型。実挙動: (1) コスト3の手札（T004）を捨てさせると、場のコスト3の相手クリーチャーが破壊され、コスト2（T001）は残る。(2) コスト2の手札を捨てさせると破壊対象もコスト2に追随し、コスト3は残る。
+
+注意: 多色カードの支払いには、そのカードの文明すべてのマナが要る（このエンジンの扱い）。3色獣のシナリオでは同名カードをマナに3枚置くのが手早い。
+
+テスト: tests/test_vocab_pilot729.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+残り: 同ラベルの dm25ex2-066（公開3枚それぞれと同コストを repeat で選ぶ長大な組合せ。不足語彙は無い見込みだが未検証）、promoy16-085（公開した複数枚のいずれかと一致する集合照合で、filter キー cost_in の小拡張が必要）、dmex15-b023（duplicate_name_detection との複合）は本ラウンドでは対象外として rejects の行を復旧した。
+
+### 再変換ラウンド763（第729弾）: ハンプティ・ルピア 1件 — 結果（新規登録1件、alias畳み込み3件、新語彙なし）
+
+新規登録1件: dm25ex2-cho037（alias 畳み込み3件）。reopen〔cost_matching_selection〕で巻き込まれた対象外3件（dm25ex2-066・promoy16-085・dmex15-b023）の行は復旧し、ID 集合の差分で裏取り済み（差分は対象行の除去のみ）。submit は直列1回で合格（警告なし）。照合: converted **10,059 → 10,060** / rejects **1,527 → 1,526**。エンジン変更なし。次の番号: パイロット730 / ラウンド764 / プロト T1714。
