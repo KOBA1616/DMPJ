@@ -58782,3 +58782,80 @@ cards:
   text: "アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の能力を得る）。このクリーチャーは、シールドをさらに１枚ブレイクする。G・リンク。このクリーチャーがリンクしている時、このクリーチャーにクロスギアをコストを支払わずにクロスしてもよい。"
   source:
     official: pilot734
+- id: T1717
+  name: イメン型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ビーストフォーク號
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+    mod:
+      add_civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+    mod:
+      add_civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  text: "W・ブレイカー。このクリーチャーが出た時または攻撃する時、コスト５以下のクリーチャーを１体、自分のマナゾーンから出してもよい。バトルゾーンと山札にある自分のカードを、すべての文明のカードとして扱う。"
+  source:
+    official: pilot735

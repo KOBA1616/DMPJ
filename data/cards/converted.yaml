@@ -500960,3 +500960,82 @@ cards:
     review: pending
     notes: ラウンド768（第734弾）で解消。accel は第175弾で実装済み、リンク中の無償クロスは allow [cross_free]（dmex03-018
       の形）に link_count 条件を付けた既存の組合せで、新語彙なし。partial の text が「G・リンク」だけに欠けていたため、原文の全文で補った。
+- id: dmex16-031
+  name: 覇王類虹色目 イメン＝ボアロ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ビーストフォーク號
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+    mod:
+      add_civs: &id335
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+    mod:
+      add_civs: *id335
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、コスト５以下のクリーチャーを１体、自分のマナゾーンから出してもよい。
+
+    バトルゾーンと山札にある自分のカードを、すべての文明のカードとして扱う。'
+  source:
+    official: dmex16-031
+    review: pending
+    notes: ラウンド769（第735弾）で解消。「すべての文明として扱う」は第123弾の mod add_civs をゾーンごとに常在型を分けた形（dm24ex3-tf32
+      の分割形）で、新語彙なし。
