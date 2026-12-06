@@ -14899,3 +14899,25 @@ T1701 TOYザマス型。実挙動: (1) T1701 を召喚すると CIP で相手の
 - 停止点がターンを跨ぐと次のターンの開始ドローが手札・山札の数に混ざる（本弾では自分のターン2の攻撃決定で止めたため、自分のターン開始ドロー＋1枚と相手のターン開始ドローで山札−1枚を見込んだ）。
 - draw の count は省略可能（省略時は1枚）だが、count に文字列を入れると DefError（bad expr）。move.position は top/bottom のみ（"middle" は unknown position で DefError）。
 - 候補家族の見送り記録: reveal_top_put_or_mana（dm25ex3-td05 イミッシュ・イツァヤナ）は CIP 句だけなら既存語彙で表せるが、攻撃時誘発「自分のミステリー・トーテム・クリーチャー１体につき、そのクリーチャーの出た時にトリガーする能力を１つ使ってもよい」が他者の ETB 能力の再利用という新語彙を要するため、1枚では完遂できず見送り（partial は abilities 空・unsupported に CIP 句のみ記載の退化値で、攻撃時句の不足が記録されていない点にも注意）。
+
+## 第720弾: choose_number（このクリーチャーが出た時、数字を１つ選ぶ。その数字と同じコストの相手のクリーチャーをすべて、持ち主の手札に戻す。呪文面は数字を１つ選ぶ。次の自分のターンのはじめまで、相手はその数字と同じコストのクリーチャーを召喚できず、同じコストの呪文を唱えられない。pure 2件）
+
+対象: dm23ex2-cho009 機術士ディール / 「本日のラッキーナンバー！」（水 / クリーチャー面コスト6・パワー6000・マジック・コマンド・W・ブレイカー、呪文面コスト3）。text は公式行に一致。partial あり（両面とも骨格のみで、unsupported は choose_number のみ）。同名の別刷り dm22bd2-011・dmrp05-003 は partial の aliases にあり、同名・同文明・同コスト・同パワー・同種族・同一機構（dmrp05-003 の呪文面は「召喚したり唱えたりできない」の文言差のみ）を by_product で確認済みのため alias として畳み込む。もう1件の対象 dm36-028 アンラッキーダーツ（闇 / 呪文コスト3）も gaps=[choose_number] の pure で、partial は骨格のみ。
+
+形: 新語彙なし（既存語彙の組み合わせ）。choose_number は実装済みで、rejects の申告が語彙追加前の stale なものだった。
+- クリーチャー面: CIP で {op: choose_number, as: n} ＋ move {select: {zone: bz, owner: opp, filter: {types: [creature], cost_le: {declared: n}, cost_ge: {declared: n}}, count: all}, to: hand, reason: return}（ハヨダイス・フレア dm12-027 の destroy 版と同形のバウンス版）。
+- 呪文面: choose_number ＋ modify 2本（手札の同コストクリーチャーに deny: [summon]、手札の同コスト呪文に deny: [cast]、duration: until_next_own_turn_start。シャッフ dm26rp2-tr008 の cast 版と同形で、summon 版も手札への modify で効くことを実挙動で確認）。
+- アンラッキーダーツ: choose_number ＋ discard {select: {zone: hand, owner: opp, count: 1, chooser: random}, as: hit}（ギガバルザ dm12-025 の確立形）＋ if {cmp: [{cost_of: {ref: hit}}, "==", {declared: n}]} → draw。
+
+T1702 ディール型。実挙動: (1) クリーチャー面を召喚し数字3を選ぶと、相手のコスト3クリーチャー T004 が手札に戻り、コスト2の T001 は場に残る。(2) 呪文面を唱え数字2を選ぶと、相手のメイン決定でコスト2クリーチャー T001 の play が出ず、コスト3の T004 は出る。
+
+テスト: tests/test_vocab_pilot720.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略。parse 1＋invalid 3＋実挙動2のうち parse/invalid/実挙動が通過）。
+
+教訓（第720弾で追加）:
+- キーワード（double_breaker）は parse で static 能力に展開されるため、faces の abilities 件数を数える時はキーワード由来の static を見込むこと。
+- bz の zlist は両プレイヤー共有で、player 引数では相手の場だけに絞れない。相手クリーチャーの残存確認は defn の集合で見ること。
+- choose_number の rejects 申告は語彙実装後も残ることがある（stale）。report_gaps の上位でも、まず現行の opvocab に実在するか確認してから語彙追加に進むこと（本弾は追加ゼロで解消）。
+
+### 再変換ラウンド754（第720弾）: dm23ex2-cho009 機術士ディール / 「本日のラッキーナンバー！」・dm36-028 アンラッキーダーツ 2件 — 結果（新規登録2件、alias畳み込み2件、新語彙なし）
+
+新規登録2件: dm23ex2-cho009（alias 畳み込み2件: dm22bd2-011・dmrp05-003 を回答の source.aliases に格納）、dm36-028。reopen〔choose_number〕の出力は対象2件ちょうど＝巻き込みなし（♪ハックより… dm25ex3-td07 は first_cast_this_game が残るため対象外）。submit は直列1回で2件とも合格（警告なし）。照合: converted **10,044 → 10,046** / rejects **1,542 → 1,540**（reopen で除去された2件）。**choose_number は解消**（残る dm25ex3-td07 は first_cast_this_game 単独の案件）。テスト: 第720弾本体 4 passed＋1 skipped。次の番号: パイロット721 / ラウンド755 / プロト T1703。なお本ラウンドは PR #733（OPEN・未マージ）からスタックしたブランチ claude/vocab-batch-20261206 上の作業で、PR 閾値はこのブランチの新規登録50件。
