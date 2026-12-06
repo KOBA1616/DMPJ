@@ -15551,3 +15551,21 @@ T1744 ダイナボルト型。実挙動: (1) 見た2枚（T001・T004）を両�
 新規登録1件: dmex19-m4（alias なし）。submit は警告なしで合格。照合: converted **10,089 → 10,090** / rejects **1,497 → 1,496**。エンジン変更なし。
 
 majibomber は全3件（タイヨー・スプレー・ダイナボルト）が解消し**クラスタ完結**。次の番号: パイロット760 / ラウンド794 / プロト T1745。残候補は小クラスタ（victory_icon_filter 4、pandora_shift 4、dokindam_gacha 4、climax_dorongo 4、copy_abilities 3、negate_effects 3、effect_negation 3、trigger_suppression 3 ほか pure 2件・1件の多数）から精査する。
+
+## 第760弾: no_leave の一般化（バトルゾーン以外を離れない）— graveyard_lock（1名前1枚）
+
+対象: dmrp08-014 封鎖の誓い 玄渦（partial に能力が無く全文構築）。
+
+エンジン変更: dmsim/engine/events.py の移動判定で no_leave を見る条件を「バトルゾーンから出る時（from_zone == "bz"）」から「ゾーンを離れる時（to != from_zone）」へ一般化した。no_leave の印は常在型の affects が届くカードにだけ付くため、対象ゾーンは affects 側で決まる。従来の no_leave はすべてバトルゾーンのカードに付く形だったので既存の挙動は変わらない。dmcore は no_leave の移動阻止自体を扱わない（chars の no_leave は常に空で、該当カードは plain にならず Python 経路に落ちる）ため Rust 側の変更はなく、再ビルド＋test_rust_* 全通過（429件＋stamp ゲート6件を再記録後に確認）で stamp **12faecec7be5dc86** を再記録した。
+
+形: 「相手の墓地にあるカードは、墓地を離れない」は static {affects: {zone: graveyard, owner: opp}, mod: {no_leave: true}}。
+
+T1745 玄渦型＋T1746 サルベージ獣（出た時に自分の墓地のクリーチャーを手札に戻す）。実挙動: (1) 玄渦型が場にあると、相手がサルベージ獣を出しても墓地の T004 は離れず墓地に残る。(2) 対照: 玄渦型が居なければ手札に戻る。
+
+テスト: tests/test_vocab_pilot760.py 4 passed＋1 skipped。
+
+### 再変換ラウンド794（第760弾）: 玄渦 1件 — 結果（新規登録1件、no_leave 一般化）
+
+新規登録1件: dmrp08-014（alias なし）。submit は警告なしで合格。照合: converted **10,090 → 10,091** / rejects **1,496 → 1,495**。reopen〔graveyard_lock〕で外した dmrp20-020 は復旧済み（残置。墓地から呪文を唱えられない deny の検証が別途要る）。
+
+同じ一般化で mana_zone_lock（dmrp18-050 シェルフォ-2、partial にササゲールの sac_reduce 済み）が次に処理できる。次の番号: パイロット761 / ラウンド795 / プロト T1747。

@@ -502907,3 +502907,29 @@ cards:
     W・ブレイカー
 
     W・マジボンバー ６（このクリーチャーが攻撃する時、自分の山札の上から２枚を見る。コスト６以下のクリーチャーを２体まで、その山札の２枚または自分の手札から選んで出す。見た山札の残りを好きな順序で山札の上に戻す）'
+- id: dmrp08-014
+  name: 封鎖の誓い 玄渦
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 3500
+  races:
+  - メタリカ
+  mana: 1
+  abilities:
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: opp
+    mod:
+      no_leave: true
+  source:
+    official: dmrp08-014
+    review: pending
+    notes: 'ラウンド794（第760弾）で解消。「相手の墓地にあるカードは、墓地を離れない」は static {affects: {zone: graveyard,
+      owner: opp}, mod: {no_leave: true}} で表した。合わせてエンジン側で no_leave の判定を「バトルゾーンを離れる時」から「ゾーンを離れる時」へ一般化した（dmsim/engine/events.py）。印は常在型の
+      affects が届くカードにだけ付くため対象ゾーンは affects 側で決まり、従来のバトルゾーンの札の挙動は変わらない。dmcore は no_leave
+      の移動阻止を扱わない（該当カードは plain にならず Python 経路）ため Rust 側の変更なし。再ビルド＋test_rust_* 全通過のうえ
+      stamp 12faecec7be5dc86 を再記録した。'

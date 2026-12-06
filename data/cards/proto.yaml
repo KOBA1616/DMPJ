@@ -60206,3 +60206,30 @@ cards:
       to: deck
       reason: put
       order: choose
+- id: T1745
+  name: 試験用玄渦型
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3500
+  races: [メタリカ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: graveyard, owner: opp}
+    mod: {no_leave: true}
+- id: T1746
+  name: 試験用サルベージ獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: move
+      select: {zone: graveyard, owner: you, filter: {types: [creature]}, count: 1}
+      to: hand
+      reason: put

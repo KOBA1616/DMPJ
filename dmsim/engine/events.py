@@ -394,8 +394,10 @@ class EventMixin:
                     and ev.get("by") is not None and ev["by"] != c.controller \
                     and self._hand_protected(c.controller, ev):
                 return []   # 「相手の呪文やクリーチャーの能力によって、自分の手札は捨てられない」（第253弾）
-            if from_zone == "bz" and ev["to"] != "bz":
-                # 「バトルゾーンを離れない」（第49弾）: 置換を経た最終的な移動に対して判定し、該当すれば移動自体が起こらない
+            if ev["to"] != from_zone:
+                # 「〜ゾーンを離れない」（第49弾はバトルゾーン。第760弾で墓地・マナなど他のゾーンにも一般化）:
+                # 置換を経た最終的な移動に対して判定し、該当すれば移動自体が起こらない。
+                # no_leave の印は常在型の affects が届くカードにだけ付くので、対象ゾーンは affects 側で決まる
                 for nl in self.chars_ro(cid)["no_leave"]:
                     if nl.get("except_destroy") and ev["reason"] == "destroy":
                         continue   # 「破壊される以外は離れない」型: 破壊だけは通す
