@@ -497709,3 +497709,165 @@ cards:
     review: pending
     notes: バトル中のみのため battle_power に only は付けていない。「マナ枚数より大きい」は cost_ge に count+1 の
       sum 式で表した
+- id: dmex18-018
+  text: 'エターナル・ブレイン: 自分の山札の上から２枚を見て、好きな順序で戻す。この呪文を唱えた後、墓地に置くかわりに手札に戻す。 / ブレイン珊瑚の仙樹:
+    カードを３枚引く。その後、自分の手札の枚数以下のコストを持つ水のカードを、自分の手札から１枚選んでもよい。そうしたら、そのカードをコストを支払わずに使う。'
+  faces:
+  - name: エターナル・ブレイン
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    resolve_to: hand
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: top
+      reason: put
+  - name: ブレイン珊瑚の仙樹
+    types:
+    - spell
+    civs:
+    - water
+    cost: 8
+    spell:
+    - op: draw
+      count: 3
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            civs:
+            - water
+            cost_le:
+              count:
+                zone: hand
+                owner: you
+          count: 1
+  source:
+    official: dmex18-018
+    review: pending
+    notes: '「唱えた後、墓地に置くかわりに手札に戻す」は面の resolve_to: hand で表した。見た2枚は好きな順序で山札の上へ戻す'
+- id: dmx24-040
+  name: 一撃奪取 アクロアイト
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の光のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - light
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx24-040
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmd23-012
+    - dmd30-013
+    - dmr09-076
+    - dmx16-056
+- id: dmx24-041
+  name: 一撃奪取 マイパッド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の水のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - water
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx24-041
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmr09-084
+    - dmx16-060
+    - dmx20-057
+    - dmx23-053
+- id: dmx24-043
+  name: 一撃奪取 ブラッドレイン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 各ターン、自分の闇のクリーチャー１体目の召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        civs:
+        - darkness
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  source:
+    official: dmx24-043
+    review: pending
+    notes: 一撃奪取トップギアと同型（文明のみ差）
+    aliases:
+    - dmd22-012
+    - dmr09-092
+    - dmx16-028
+    - dmx23-060
