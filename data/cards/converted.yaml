@@ -498235,3 +498235,145 @@ cards:
     notes: ブロッカーは known_keywords としてルール処理済み。「出していなければ」は turn_count の enter == 0 で表した
   keywords:
   - blocker
+- id: dm24bd5-045
+  name: 聖夜妖精メリリス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: 相手のクリーチャーが出た時、それが相手がこのターン出した１体目のクリーチャーでなければ、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: enter
+          owner: opp
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+  source:
+    official: dm24bd5-045
+    review: pending
+    notes: 「1体目でなければ」は turn_count の enter（相手）が2以上で表した
+    aliases:
+    - dmrp16-046
+- id: dmex04-051
+  text: '大勇者「ふたつ牙」: 進化：自分のビーストフォーク１体の上に置く。W・ブレイカー このクリーチャーがバトルゾーンに出た時、自分の山札の上から２枚をマナゾーンに置く。
+    / ビースト・チャージ: このターンの終わりに、自分の山札を見る。その中から、このターンに自分のクリーチャーがブレイクした相手のシールド１つにつき、クリーチャーを１体、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする。'
+  faces:
+  - name: 大勇者「ふたつ牙」
+    types:
+    - creature
+    - evolution
+    civs:
+    - nature
+    cost: 6
+    power: 8000
+    races:
+    - ビーストフォーク
+    evolve_from:
+      races:
+      - ビーストフォーク
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          count: 2
+  - name: ビースト・チャージ
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 2
+    spell:
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          filter:
+            types:
+            - creature
+          count:
+            turn_count:
+              kind: broken
+              owner: you
+          up_to: true
+        to: hand
+        reason: return
+      - op: shuffle
+  source:
+    official: dmex04-051
+    review: pending
+    notes: 呪文面は遅延誘発でターン終了時に解決し、枚数は turn_count の broken（自分）で数えた
+- id: dmc34-051
+  name: フル・コマンド
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  text: 種族を１つ選ぶ。このターン、その種族のクリーチャーは、アンタップされているクリーチャーを攻撃することができ、クリーチャーを攻撃する時ブロックされない。
+  spell:
+  - op: choose_race
+    as: kind
+  - op: modify
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        races:
+          race: kind
+      count: all
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+      deny:
+      - action: be_blocked
+    duration: end_of_turn
+  source:
+    official: dmc34-051
+    review: pending
+    notes: '種族選択は choose_race + races: {race: kind}（dm09-033 と同型）。アンタップへの攻撃許可は allow
+      の attack_creature で表した'
+    aliases:
+    - dm09-051
