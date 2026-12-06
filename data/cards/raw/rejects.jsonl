@@ -1089,7 +1089,6 @@
 {"id": "dmex08-285", "gaps": ["conditional_deny_while_attacking_creature"], "note": "クリーチャーを攻撃中ブロックされない。攻撃対象による条件付き deny の語彙なし", "source": "round67"}
 {"id": "dmex15-a034", "gaps": ["break_caused_replace_destination"], "note": "シールドブレイク時に手札の代わりに墓地。ブレイク起因の移動を特定する語彙なし", "source": "round67"}
 {"id": "dmr14-s04", "gaps": ["dynamic_power_comparison_filter"], "note": "このクリーチャーよりパワーが小さい。動的パワー比較の語彙なし", "source": "round67"}
-{"id": "dmx22b-056", "gaps": ["dynamic_name_reference_filter"], "note": "墓地に置いたクリーチャーと同じ名前。動的名前参照の語彙なし", "source": "round67"}
 {"id": "dmrp15-031", "gaps": ["win_all_battles", "ability_ignore"], "note": "オシオキムーン: そのターン、このクリーチャーはすべてのバトルに勝ち、このクリーチャーが相手プレイヤーを攻撃できない能力を無視する。両方とも語彙なし", "source": "round68"}
 {"id": "dm26ex2-spr004", "gaps": ["sss_class_invasion", "dynamic_power_comparison_filter"], "note": "SSS級侵略[覇道]：水、火、または自然の進化コマンド。このクリーチャーよりパワーが小さい自身のクリーチャー", "source": "round69"}
 {"id": "dm32-059", "gaps": ["choose_number_reveal_top_conditional_put"], "note": "数字をひとつ選んで、山札の上から１枚目を表向きに。そのカードが選んだ数字と同じコストのクリーチャーなら出す", "source": "round69"}

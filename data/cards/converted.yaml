@@ -502441,3 +502441,92 @@ cards:
       渡して count: any で選ぶ。その後 shuffle {player: you}。新語彙なし。'
     aliases:
     - dm33-s05
+- id: dmx22b-056
+  name: 双流星キリン・レガシー
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 5
+  power: 12000
+  races:
+  - フェニックス
+  evolve_from:
+  - types:
+    - creature
+    multicolor: true
+  - types:
+    - creature
+    multicolor: true
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    進化V―自分の多色クリーチャー２体の上に置く。
+
+    Ｗ・ブレイカー
+
+    メテオバーン―自分の進化ではない多色クリーチャーを召喚した時、このクリーチャーの下に重ねたカードを１枚墓地に置いてもよい。そうしたら、自分の山札を見る。その中から、墓地に置いたクリーチャーと同じ名前のクリーチャーを１体、バトルゾーンに出してもよい。その後、山札をシャッフルする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: false
+          multicolor: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          under_of: self
+          count: 1
+        to: graveyard
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            look: true
+            count: all
+          as: pile
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: pile
+              filter:
+                types:
+                - creature
+                name:
+                  name_of: paid
+              count: 1
+            to: bz
+            reason: put
+        - op: shuffle
+          player: you
+  source:
+    official: dmx22b-056
+    review: pending
+    notes: 'ラウンド789（第755弾）で解消。進化Vは evolve_from のフィルタのリスト（多色クリーチャー×2。dm24-007 の確立形）。「マナゾーンに置く時タップして置く」は多色カードの規則（405.1）で自動的に満たされるため書かない。メテオバーン亜種の誘発は
+      when {event: summon, subject: {owner: you, filter: {types: [creature], evolution:
+      false, multicolor: true}}}。核は dm19-007 の確立形で、may の body に move {select: {under_of:
+      self, count: 1}, to: graveyard, reason: put, as: paid} ＋ if {exists: {ref: paid}}。「墓地に置いたクリーチャーと同じ名前」は、山札を
+      choose {look: true, count: all} で as: pile に束ね、move の filter に name: {name_of:
+      paid}（第140弾）を渡す。出してもよいは内側の may、その後 shuffle {player: you}。新語彙なし。'
+    aliases:
+    - dm26-s05

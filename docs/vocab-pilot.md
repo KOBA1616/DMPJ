@@ -15467,3 +15467,19 @@ T1739 パンゲア型。実挙動: (1) 自分のターンに T001 を召喚 → 
 新規登録1件: dmx19-s39（alias なし）。submit は警告なしで合格し、旧形式の rejects 行も submit が除去した。照合: converted **10,084 → 10,085** / rejects **1,502 → 1,501**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置）。エンジン変更なし。
 
 dynamic_name_reference_filter の残り: dmx22b-056 双流星キリン・レガシー（進化V＋メテオバーン亜種の全文構築）と dmrp07-002 Ａ.Ｑ.Ｃ（名前集合を引く新フィルタ name_in 相当＋ deny enter_bz の組合せ、エンジン変更を伴う）。次の番号: パイロット755 / ラウンド789 / プロト T1740。
+
+## 第755弾: dynamic_name_reference_filter（墓地に置いたクリーチャーと同じ名前のクリーチャーを山札から出す。旧形式行・1名前1枚）
+
+対象: dmx22b-056 双流星キリン・レガシー（alias なし、旧形式の rejects 行で partial なし。全文を公式テキストから構築）。
+
+形: 新語彙なし。進化Vは evolve_from のフィルタのリスト（多色クリーチャー×2。dm24-007 の確立形）。「マナゾーンに置く時、このカードはタップして置く」は多色カードの規則（405.1）で自動的に満たされるため書かない。メテオバーン亜種の誘発は when {event: summon, subject: {owner: you, filter: {types: [creature], evolution: false, multicolor: true}}}。核は dm19-007 のメテオバーン確立形で、may の body に move {select: {under_of: self, count: 1}, to: graveyard, reason: put, as: paid} ＋ if {exists: {ref: paid}}。「墓地に置いたクリーチャーと同じ名前のクリーチャー」は、山札を choose {zone: deck, owner: you, look: true, count: all} で as: pile に束ね、move の filter に name: {name_of: paid}（第140弾）を渡す。出してもよいは内側の may、その後 shuffle {player: you}。W・ブレイカーは keyword double_breaker。
+
+T1740 キリン型。進化元は多色の T415 を2体、誘発役は進化ではない多色の T792。実挙動: (1) T792 を召喚し、メテオバーンで下の T415 を墓地に置く → 山札の同名 T415 が出て、下は1枚になり、墓地に T415 が行く。(2) メテオバーンを使わない → 下は2枚のままで何も出ない（対照）。検証上の注意: 進化元のカードもバトルゾーンの並びに残るため、「場に出た」判定は top_of < 0 の一番上のカードだけで見ること。また同名カードが誘発前にドローで手札へ行かないよう山札の上の埋め方に注意（末尾が上）。
+
+テスト: tests/test_vocab_pilot755.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド789（第755弾）: キリン・レガシー 1件 — 結果（新規登録1件、新語彙なし）
+
+新規登録1件: dmx22b-056（alias なし）。submit は警告なしで合格し、旧形式の rejects 行も submit が除去した。照合: converted **10,085 → 10,086** / rejects **1,501 → 1,500**。reopen〔dynamic_name_reference_filter〕で外した dmrp07-002 の行は復旧済み（残置）。エンジン変更なし。
+
+dynamic_name_reference_filter は残り dmrp07-002 Ａ.Ｑ.Ｃ 1件のみ: 「相手は、自身のシールドゾーンにある表向きのクリーチャーと同じ名前のクリーチャーをバトルゾーンに出せない」という静的禁止で、名前の集合が相手のシールド（表向き）から動的に決まる。filter に名前集合をセレクタで引く形（name_in 相当の新キー）＋ deny enter_bz の組合せが要り、filter_match・defs・スキーマ・Rust 追随を伴うため、次ラウンドで規模を判断する。次の番号: パイロット756 / ラウンド790 / プロト T1741。
