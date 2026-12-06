@@ -498503,3 +498503,110 @@ cards:
     official: dmrp12-092
     review: pending
     notes: 「はじめての攻撃でなければ」は turn_count の attack（自分）が2以上で表した
+- id: dmr14-011
+  name: アクア大尉 ガリレオ・ガリレイ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - リキッド・ピープル閃
+  mana: 1
+  text: マナ武装 ５：自分のマナゾーンに水のカードが５枚以上あれば、各ターンに自分が唱える最初の呪文のコストを３少なくしてもよい。ただし、コストは１より少なくならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - water
+      - '>='
+      - 5
+    mod:
+      cost_may:
+        amount: 3
+        once: true
+        min: 1
+  source:
+    official: dmr14-011
+    review: pending
+    notes: マナ武装5は if で表し、最初の呪文は cost_may の once で表した
+- id: dmrp05-093
+  name: フルール・ライフ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    自分の山札の上から２枚を見て、そのうちの１枚をマナゾーンに置く。'
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 2
+      look: true
+      count: all
+    as: pile
+  - op: mana_put
+    select:
+      ref: pile
+      count: 1
+  source:
+    official: dmrp05-093
+    review: pending
+    notes: S・トリガーは known_keywords として処理済み。見た2枚のうち1枚をマナへ、残りは山札の上に残る
+  keywords:
+  - s_trigger
+- id: dmr12-019
+  name: 倍返し アザミ
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  tap_entry: true
+  text: マナゾーンに置く時、このカードはタップして置く。相手のマナゾーンに、手札以外のどこからでもカードが置かれた時、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      from:
+      - deck
+      - bz
+      - graveyard
+      - shield
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+  source:
+    official: dmr12-019
+    review: pending
+    notes: タップして置くは tap_entry で表した。手札以外からのマナ置きは from のゾーン列挙で表した
