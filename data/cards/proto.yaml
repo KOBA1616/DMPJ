@@ -58485,3 +58485,44 @@ cards:
       until: opp_next_turn
   source:
     official: pilot725
+- id: T1710
+  name: 我我我型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 9000
+  races:
+  - ビートジョッキー
+  - レクスターズ
+  mana: 1
+  keywords:
+  - double_breaker
+  - speed_attacker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy_require
+        floor: 0
+  text: "このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーは可能なら攻撃し、その攻撃の後でこのクリーチャーを破壊する。ただし、コストは０以下にはならない。スピードアタッカー。"
+  source:
+    official: pilot726

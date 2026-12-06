@@ -15028,3 +15028,22 @@ T1707 シャダン型 / T1708 メイ型 / T1709 紋章型。実挙動: (1) コ�
 ### 再変換ラウンド759（第725弾）: シャダンＱ／お目覚めメイ様／賢者の紋章 3件 — 結果（新規登録3件、alias畳み込み6件、新語彙なし）
 
 新規登録3件: dm24ex3-tf18（alias 畳み込み3件）、dm24ex1-024（alias 畳み込み3件）、dmr22-024。reopen〔cancel_attack〕の出力は対象3件ちょうど＝巻き込みなし（全件登録したため行の復旧は不要）。submit は全件直列1回で合格（警告なし）。照合: converted **10,052 → 10,055** / rejects **1,534 → 1,531**。**cancel_attack は解消**（op は既存で、不足は変換の未実施だった）。テスト: 第725弾本体 8 passed＋1 skipped。次の番号: パイロット726 / ラウンド760 / プロト T1710。
+
+## 第726弾: after_attack_destroy（可能なら攻撃し、その攻撃の後で破壊する。pure 2件・2名前9枚）
+
+対象: dm25ex3-sp1 我我我ガイアール・ブランド（火 / スター進化コスト8、alias 7件: dm22bd2-001・dm24sd1-001・dmex19-m1・dmrp18-b02・dmrp18-km2・promoy22-031・promoy22-055）と dmart10-002 オプティマスプライマル [我我我ガイアール・ブランド]。両 partial は離脱時誘発（全アンタップ＋スピードアタッカー付与）まで構築済みで、残りはコスト条項のみだった（ラウンド245差し戻し）。
+
+形: 新語彙 attack_destroy_require を opt_reduce.then に追加する最小変更:
+- defs.py: opt_reduce.then の許可値に attack_destroy_require を追加。
+- schema.py: 同 enum を追加し card.schema.json を再生成。
+- turn.py: h_play の then 分岐に attack_destroy_require を追加。attack_destroy の delayed_trigger（attack_end で自壊）に加え、move to bz の delayed_trigger で modify {require: [attack], duration: end_of_turn} を登録する（entry_destroy と同じ登録方式。require は st_attack が pass 選択肢を消す既存機構で消費される）。
+- 金額式は第545弾（promoy20-cp04 ブランド ＜ガイアール・ゼロ.Star＞）と同形: sum [3, mul [3, min [turn_count {kind: summon, owner: you, filter: {types: [creature], civs: [fire]}}, 1]]]、floor 0。第545弾との差分は「可能なら攻撃し」の強制が付く点だけ。
+- Rust: delayed が残る局面は dmcore が uns("delayed") で Python に落とすため鏡像実装は不要（attack_destroy と同じ）。rust_sync で等価性と stamp を確認する（結果はラウンド760の記録に追記）。
+
+T1710 我我我型。実挙動: (1) reduce で召喚すると攻撃判断が表面化せず自動で攻撃が実行され（pass は require で消えている）、W・ブレイカーでシールドが2枚ブレイクされ、攻撃後に T1710 は破壊される。(2) normal で召喚すると pass があり、攻撃しても破壊されない。
+
+テスト: tests/test_vocab_pilot726.py 4 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+### 再変換ラウンド760（第726弾）: 我我我ガイアール・ブランド／オプティマスプライマル 2件 — 結果（新規登録2件、alias畳み込み7件、新語彙 attack_destroy_require）
+
+新規登録2件: dm25ex3-sp1（alias 畳み込み7件）、dmart10-002。reopen〔after_attack_destroy〕の出力は対象2件ちょうど＝巻き込みなし。submit は全件直列1回で合格（警告なし）。照合: converted **10,055 → 10,057** / rejects **1,531 → 1,529**。**after_attack_destroy は解消**（新語彙 attack_destroy_require を opt_reduce.then に追加）。Rust 手順: dmcore 再ビルド→test_rust_* は 429 passed／6 failed（失敗6件は全て stamp 前提テストで、stale の間 maybe_rust が Python に落ちる仕様そのもの。エンジン一致テストは全通過）→ rust_stamp 再記録（f006bb0b45524d8b）→ test_rust_connect の当該6件が全通過。テスト: 第726弾本体 4 passed＋1 skipped。次の番号: パイロット727 / ラウンド761 / プロト T1711。

@@ -500486,3 +500486,179 @@ cards:
     notes: '再変換ラウンド759。第725弾 cancel_attack の再変換。革命０トリガーは declare + play_free、唱えた後の戻し先は
       replace（dmc64-011 先例）で partial 構築済み。本体は choose（上3枚 look）＋ if exists（any_of）→
       cancel_attack ＋ action_limit {attack: 0, until: opp_next_turn}（そのターンの後続攻撃を止め、次の相手ターンには切れることを実挙動で確認）。'
+- id: dm25ex3-sp1
+  name: 我我我ガイアール・ブランド
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 8
+  power: 9000
+  races:
+  - ビートジョッキー
+  - レッド・コマンド・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+  text: 'このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーは可能なら攻撃し、その攻撃の後でこのクリーチャーを破壊する。
+
+    スター進化：レクスターズまたは火の、クリーチャー１体の上に置く。
+
+    W・ブレイカー
+
+    このクリーチャーが離れた時、自分のクリーチャーをすべてアンタップし、このターンそれらに「スピードアタッカー」を与える。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy_require
+        floor: 0
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        grant:
+        - speed_attacker
+      duration: end_of_turn
+  source:
+    official: dm25ex3-sp1
+    review: pending
+    aliases:
+    - dm22bd2-001
+    - dm24sd1-001
+    - dmex19-m1
+    - dmrp18-b02
+    - dmrp18-km2
+    - promoy22-031
+    - promoy22-055
+    notes: 'ラウンド245で差し戻し → ラウンド760（第726弾）で解消。コスト条項は第545弾（promoy20-cp04）と同形の金額式に opt_reduce.then:
+      attack_destroy_require（第726弾で追加。「可能なら攻撃し、その攻撃の後で破壊する」）を適用。離脱時誘発（全アンタップ＋スピードアタッカー付与）は
+      partial 構築済みの形。'
+  keywords:
+  - double_breaker
+- id: dmart10-002
+  name: オプティマスプライマル [我我我ガイアール・ブランド]
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 8
+  power: 9000
+  races:
+  - ビートジョッキー
+  - レッド・コマンド・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+  text: 'このクリーチャーを、コストを３少なくし、さらに、このターン自分の他の火のクリーチャーを召喚していれば、追加で３少なくして召喚してもよい。そうしたら、このターンこのクリーチャーは可能なら攻撃し、その攻撃の後でこのクリーチャーを破壊する。
+
+    スター進化：レクスターズまたは火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー
+
+    このカードが離れた時、自分のクリーチャーをすべてアンタップし、このターンそれらに「スピードアタッカー」を与える。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          sum:
+          - 3
+          - mul:
+            - 3
+            - min:
+              - turn_count:
+                  kind: summon
+                  owner: you
+                  filter:
+                    types:
+                    - creature
+                    civs:
+                    - fire
+              - 1
+        then: attack_destroy_require
+        floor: 0
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        grant:
+        - speed_attacker
+      duration: end_of_turn
+  source:
+    official: dmart10-002
+    review: pending
+    notes: 'ラウンド245で差し戻し → ラウンド760（第726弾）で解消。コスト条項は第545弾（promoy20-cp04）と同形の金額式に opt_reduce.then:
+      attack_destroy_require（第726弾で追加。「可能なら攻撃し、その攻撃の後で破壊する」）を適用。離脱時誘発（全アンタップ＋スピードアタッカー付与）は
+      partial 構築済みの形。'
+  keywords:
+  - double_breaker
