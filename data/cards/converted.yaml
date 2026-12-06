@@ -501127,3 +501127,111 @@ cards:
     review: pending
     notes: ラウンド771（第737弾）で解消。スペース・チャージは第10弾の型の多色版（dmr04-019 と同弾・同型）で、「このターン、すべての文明として扱う」は
       modify の add_civs（第123弾）。新語彙なし。
+- id: dmex17-074
+  faces:
+  - name: 魔光王機デ・バウラ伯
+    types:
+    - creature
+    civs:
+    - light
+    cost: 4
+    power: 4000
+    races:
+    - グレートメカオー
+    - ナイト
+    keywords:
+    - blocker
+    - cannot_attack_player
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - spell
+            count: 1
+          to: hand
+          reason: return
+  - name: 魔弾グローリー・ゲート
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: ナイト
+        count: 1
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: return
+      position: bottom
+      order: choose
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ナイト
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            from_top: 3
+            look: true
+            count: all
+          as: pile
+        - op: move
+          select:
+            ref: pile
+            filter:
+              race_has: ナイト
+            count: 1
+          to: hand
+          reason: return
+        - op: move
+          select:
+            ref: pile
+            count: all
+          to: deck
+          reason: return
+          position: bottom
+          order: choose
+  mana: 1
+  text: '魔光王機デ・バウラ伯: ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい） / このクリーチャーは、相手プレイヤーを攻撃できない。
+    / このクリーチャーが出た時、呪文を１枚、自分の墓地から手札に戻してもよい。 ／ 魔弾グローリー・ゲート: 自分の山札の上から３枚を表向きにする。その中からナイトを１枚手札に加え、残りを好きな順序で山札の下に置く。
+    / ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の k 能力をもう一度使ってもよい）'
+  source:
+    official: dmex17-074
+    review: pending
+    notes: 'ラウンド772（第738弾）で解消。ナイト・マジックは if {exists: 自分のナイト} → may で呪文本体を再実行するイディオムとして登録済みで、呪文面は単体版
+      dmpcd02-b02（同一テキスト）と同形。新語彙なし。'
