@@ -58329,3 +58329,159 @@ cards:
       count: 1
   source:
     official: pilot724
+- id: T1707
+  name: シャダン型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 6
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  free_if:
+    exists:
+      zone: bz
+      owner: you
+      filter:
+        races:
+        - ジョーカーズ
+        cost_ge: 5
+  text: "G・ゼロ：自分のコスト５以上のジョーカーズがあれば、このクリーチャーをコストを支払わずに召喚してもよい。クリーチャーが自分を攻撃する時、このクリーチャーをタップしてその攻撃を中止してもよい。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            ref: self
+            filter:
+              tapped: false
+        then:
+        - op: tap
+          select:
+            ref: self
+        - op: cancel_attack
+  source:
+    official: pilot725
+- id: T1708
+  name: メイ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 1
+  power: 1000
+  races:
+  - ドリームメイト
+  - ハンター
+  mana: 1
+  text: "このクリーチャーが相手プレイヤーを攻撃してブロックされなかった時、自分のドリームメイト・クリーチャーが７体以上あれば、自分はゲームに勝つ。そうでなければ、その攻撃を中止する。"
+  abilities:
+  - kind: trigger
+    when:
+      event: attack_unblocked
+      subject: self
+      target: player
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              races:
+              - ドリームメイト
+        - '>='
+        - 7
+      then:
+      - op: win
+      else:
+      - op: cancel_attack
+  source:
+    official: pilot725
+- id: T1709
+  name: 紋章型
+  types:
+  - spell
+  civs:
+  - light
+  - water
+  cost: 3
+  mana: 1
+  text: "マナゾーンに置く時、このカードはタップして置く。革命０トリガー：クリーチャーが自分を攻撃する時、自分のシールドが１つもなければ、この呪文をコストを支払わずに唱えてもよい。自分の山札の上から３枚を表向きにする。その中に光のクリーチャー、水のクリーチャー、呪文があれば、この攻撃を中止させ、自分はこのターン、もう攻撃されない。この呪文を、唱えた後、自分の墓地に置くかわりに山札に加えてシャッフルする。"
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      target: player
+    if:
+      all:
+      - is_turn: opp
+      - cmp:
+        - count:
+            zone: shield
+            owner: you
+        - ==
+        - 0
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  - kind: replace
+    zone: hold
+    when:
+      event: move
+      to: graveyard
+      reason: resolve
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: return
+    - op: shuffle
+      player: you
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        filter:
+          any_of:
+          - civs:
+            - light
+            types:
+            - creature
+          - civs:
+            - water
+            types:
+            - creature
+          - types:
+            - spell
+    then:
+    - op: cancel_attack
+    - op: action_limit
+      player: opp
+      attack: 0
+      until: opp_next_turn
+  source:
+    official: pilot725

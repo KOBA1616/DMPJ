@@ -15006,3 +15006,25 @@ T1706。実挙動: (1) 相手の単体破壊呪文（T056）は対象選択が�
 ### 再変換ラウンド758（第724弾）: dm26ex2-039 同期の妖精 / ド浮きの動悸 1件 — 結果（新規登録1件、alias畳み込み10件、新語彙なし）
 
 新規登録1件: dm26ex2-039（alias 畳み込み10件）。submit は直列1回で合格（警告なし）。照合: converted **10,051 → 10,052** / rejects **1,535 → 1,534**。**must_be_chosen は解消**（第199弾の実装済み語彙のラベル・ドリフトだった）。テスト: 第724弾本体 5 passed＋1 skipped。次の番号: パイロット725 / ラウンド759 / プロト T1707。
+
+## 第725弾: cancel_attack（その攻撃を中止する。pure 3件・3名前）
+
+対象: dm24ex3-tf18 シャダンＱ（ゼロ / コスト6、alias 3件）、dm24ex1-024 お目覚めメイ様（自然 / コスト1、alias 3件）、dmr22-024 賢者の紋章（光/水 / 呪文コスト3）。いずれも text・能力は by_product と partial で確認した。
+
+形: 新語彙なし。op cancel_attack は現行エンジンに存在し、イディオムは確立済み:
+- シャダンＱ: 自分をタップして相手の攻撃を中止 = dmsd01-010 バッテン親父（ラウンド285）と同一形。trigger {when: {event: attack, subject: {owner: opp}}} → may [if {exists: {ref: self, filter: {tapped: false}}} then [tap self, cancel_attack]]。G・ゼロは free_if {exists: {zone: bz, owner: you, filter: {races: [ジョーカーズ], cost_ge: 5}}}。
+- メイ様: attack_unblocked（第229弾バイオ・K のイディオム。ブレイク前に発火する）に if {cmp: [count ドリームメイト, ">=", 7]} then [win] else [cancel_attack]。
+- 賢者の紋章: partial 構築済みの declare（革命０トリガー）＋ replace（山札に戻しシャッフル）に、本体 spell を追加: choose {select: {zone: deck, owner: you, from_top: 3, look: true, count: all}, as: pile} → if {exists: {ref: pile, filter: {any_of: [{civs: [light], types: [creature]}, {civs: [water], types: [creature]}, {types: [spell]}]}}} then [cancel_attack, action_limit {player: opp, attack: 0, until: opp_next_turn}]。「このターンもう攻撃されない」は action_limit のこの使い方が登録先例なしだったため実挙動で検証した（そのターンの後続攻撃は止まり、次の相手ターンには切れる）。
+
+T1707 シャダン型 / T1708 メイ型 / T1709 紋章型。実挙動: (1) コスト5以上のジョーカーズがいれば play:T1707:free が出て、いなければ出ない。(2) 中止するとシールドは減らず、中止しない対照では1枚ブレイクされる。(3) ドリームメイト7体で攻撃が通ると勝ち、(4) 7体未満では中止され相手シールドは減らない。(5) 紋章型はシールド0でも攻撃を中止して負けず、そのターンの2体目の攻撃判断自体が出ない。次の相手ターンには制限が切れて攻撃が通る。(6) 山札上がすべて闇なら条件不成立で直接攻撃が通る。
+
+テスト: tests/test_vocab_pilot725.py 8 passed＋1 skipped（jsonschema 無しでスキーマ検証を省略）。
+
+教訓（第725弾で追加）:
+- タップして中止する型のコスト（タップ）は、次の自分のターン開始のアンタップで解けてしまうため、観測はシールド枚数と対照実験（中止しない場合）で行うこと。
+- yes_no の汎用フォールバック（先頭を選ぶ）は "yes" になる。対照実験では yes/no を明示的に選ぶこと。
+- declare の決定は kind: declare_attack、キーは declare:<id>:0。空回答は不発になる。
+
+### 再変換ラウンド759（第725弾）: シャダンＱ／お目覚めメイ様／賢者の紋章 3件 — 結果（新規登録3件、alias畳み込み6件、新語彙なし）
+
+新規登録3件: dm24ex3-tf18（alias 畳み込み3件）、dm24ex1-024（alias 畳み込み3件）、dmr22-024。reopen〔cancel_attack〕の出力は対象3件ちょうど＝巻き込みなし（全件登録したため行の復旧は不要）。submit は全件直列1回で合格（警告なし）。照合: converted **10,052 → 10,055** / rejects **1,534 → 1,531**。**cancel_attack は解消**（op は既存で、不足は変換の未実施だった）。テスト: 第725弾本体 8 passed＋1 skipped。次の番号: パイロット726 / ラウンド760 / プロト T1710。
