@@ -1,0 +1,159 @@
+{
+ "time": "2026-12-07T18:39:22+0000",
+ "head": "84365b64",
+ "games": 62,
+ "errors": 7,
+ "regression": {
+  "akashic": {
+   "skipped": "no_certificate"
+  },
+  "akashic_hd2": {
+   "skipped": "no_certificate"
+  },
+  "akashic_hd2_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, "
+  },
+  "jashin_ore_deckout": {
+   "ok": true,
+   "detail": "証明書を再生して 34/34 周が回帰（山札の差分 [-1, -1, -1, 3"
+  },
+  "jashin_part_a_w1": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3,"
+  },
+  "jashin_part_a_w2": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3,"
+  },
+  "knight_dmc": {
+   "skipped": "no_certificate"
+  },
+  "saga": {
+   "skipped": "no_certificate"
+  },
+  "saga_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 12/1 周が回帰（山札の差分 [-1, -1, -1, -1"
+  },
+  "saga_user_v1_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 10/1 周が回帰（山札の差分 [-2, -2, -2, -2"
+  }
+ },
+ "regression_failed": [],
+ "stages": {
+  "none": 96,
+  "registered": 17
+ },
+ "skipped": {
+  "registered": 5,
+  "seen": 34,
+  "no_winner": 1
+ },
+ "registered": [
+  "lw-1d5e97df3cec",
+  "lw-cfba5b95ebfd",
+  "lw-feab507ab03b",
+  "lw-1c89946a2f6e",
+  "lw-f6401001d62a",
+  "lw-ca4c4bcf93d4",
+  "lw-b5376d8c4d64",
+  "lw-88e1b2ede2ee",
+  "lw-d95c04c1c12e",
+  "lw-f4b3219c4e14",
+  "lw-2513f8579af2",
+  "lw-83692b30a61b",
+  "lw-e4027f9fbf19",
+  "lw-7567f2bf292e",
+  "lw-6d9453febaea",
+  "lw-e89fda5df917",
+  "lw-05232228fad2"
+ ],
+ "certified": [],
+ "seconds": 1216.5,
+ "config": {
+  "decks": [
+   "data/decks/akashic.yaml",
+   "data/decks/akashic_focus.yaml",
+   "data/decks/auto/akashic_cert.yaml",
+   "data/decks/auto/akashic_hd2_cert.yaml",
+   "data/decks/auto/jashin_abyss_user1_cert.yaml",
+   "data/decks/auto/jashin_abyss_user2_cert.yaml",
+   "data/decks/auto/jashin_cycle_abyss.yaml",
+   "data/decks/auto/jashin_obri.yaml",
+   "data/decks/auto/jashin_ore_deckout.yaml",
+   "data/decks/auto/jashin_part_a.yaml",
+   "data/decks/auto/jashin_part_a_w1.yaml",
+   "data/decks/auto/jashin_part_a_w2.yaml",
+   "data/decks/auto/ore_cyc.yaml",
+   "data/decks/auto/rebuilt_saga_basebuild_saga_v3.yaml",
+   "data/decks/auto/saga_cert.yaml",
+   "data/decks/auto/saga_user_v1_cert.yaml",
+   "data/decks/basebuild_akashic.yaml",
+   "data/decks/basebuild_akashic_v1.yaml",
+   "data/decks/basebuild_akashic_v2.yaml",
+   "data/decks/basebuild_akashic_v3.yaml",
+   "data/decks/basebuild_drill_lock.yaml",
+   "data/decks/basebuild_jashin_abyss_routes.yaml",
+   "data/decks/basebuild_jashin_abyss_routes_fire.yaml",
+   "data/decks/basebuild_jashin_abyss_routes_obri.yaml",
+   "data/decks/basebuild_saga.yaml",
+   "data/decks/basebuild_saga_v1.yaml",
+   "data/decks/basebuild_saga_v2.yaml",
+   "data/decks/basebuild_saga_v3.yaml",
+   "data/decks/drill_lock.yaml",
+   "data/decks/jashin_abyss.yaml",
+   "data/decks/jashin_abyss_user1.yaml",
+   "data/decks/jashin_abyss_user2.yaml",
+   "data/decks/knight_dmc.yaml",
+   "data/decks/lock_tune.yaml",
+   "data/decks/saga.yaml",
+   "data/decks/saga_doom.yaml",
+   "data/decks/saga_doom_b.yaml",
+   "data/decks/saga_doom_c.yaml",
+   "data/decks/saga_doom_d.yaml",
+   "data/decks/saga_doom_e.yaml",
+   "data/decks/saga_entry.yaml",
+   "data/decks/saga_entry2.yaml",
+   "data/decks/saga_legacy.yaml",
+   "data/decks/saga_user_v1.yaml"
+  ],
+  "games_per_deck": 4,
+  "seed": 20261207,
+  "seconds": 1200,
+  "total_seconds": 1500,
+  "tail": 3,
+  "max_decisions": 20000,
+  "regression": true,
+  "exclude_decks": [
+   "*fill*"
+  ],
+  "killrate": true,
+  "certgap": true,
+  "certgap_seconds": 540,
+  "certgap_item_seconds": 240,
+  "rebuild": true,
+  "rebuild_measure_games": 24,
+  "killrate_games": 24,
+  "killrate_seconds": 1200,
+  "killrate_max_search": 2,
+  "killrate_max_pairs": null,
+  "policy": "mix",
+  "search_ratio": 0.5,
+  "macro": false,
+  "max_turn": 8,
+  "budget": 200,
+  "n_det": 4
+ },
+ "partial_phases": [],
+ "certgap": {
+  "jashin_abyss": "error",
+  "jashin_abyss_user1": "timeout",
+  "jashin_abyss_user2": "timeout"
+ },
+ "rust_sync": {
+  "code": 0,
+  "status": "ok"
+ }
+}
