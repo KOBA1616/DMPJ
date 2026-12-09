@@ -96,3 +96,10 @@ def test_killrate_order_pairs_thins_heavy_and_duplicates(monkeypatch):
     assert {e for e, _, _ in dropped} == {"b", "e", "f"}
     todo, dropped = KR.order_pairs(prs, cost, max_pairs=1)
     assert todo == [("a", "d1")] and ("c", "d1", "max_pairs") in dropped
+
+
+def test_daily_killrate_compact():
+    s = {"time": "2026-12-09T03:17:00+0900", "head": "abc", "killrate": {"target": 0.15, "measured": 1, "errors": 0, "best": None, "meets_target": False, "seconds": 5,
+         "rows": [{"entry": "e", "deck": "d", "kill_estimate": 0.04}, {"entry": "e", "deck": "x", "skipped": "budget"}]}}
+    d = AH.daily_killrate(s)
+    assert d["date"] == "2026-12-09" and d["pairs"] == {"e|d": 0.04} and d["target"] == 0.15
