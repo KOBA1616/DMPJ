@@ -1,0 +1,107 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm01-083"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm10-076"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ c0cdf52b53bb（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 27,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm01-083",
+     "dm01-083",
+     "dm10-076",
+     "dm10-076"
+    ],
+    "graveyard": [],
+    "hand": [
+     "dm24ex1-038",
+     "dm01-083",
+     "dm23bd7-035",
+     "dmrp12-s01",
+     "dm01-083"
+    ],
+    "mana": [
+     "dm01-090",
+     "dm23bd7-035",
+     "dmrp12-s01",
+     "dm10-076"
+    ],
+    "shield": [
+     "dm01-090",
+     "dm01-083",
+     "dm01-083",
+     "dm23bd7-035",
+     "dm10-076"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm01-083": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm10-076": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-c0cdf52b53bb.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=7 資源変化=loop_deck_out,loop_break,resource_mana,resource_board 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {'bz': ['dm01-083', 'dm01-083', 'dm10-076', 'dm10-076'], 'graveyard': [], 'hand': []}、起点 attack:dm01-083:player、seed 1"
+ }
+}

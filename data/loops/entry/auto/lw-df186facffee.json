@@ -1,0 +1,111 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm25sd1-001"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ df186facffee（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 22,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [],
+    "graveyard": [],
+    "hand": [
+     "dm25sd1-001",
+     "dm25sd1-001",
+     "dm26ex1-018",
+     "dm25sd1-001",
+     "dm25ex2-045"
+    ],
+    "mana": [
+     "dm25sd1-003",
+     "dm26ex1-018",
+     "dm26ex1-018",
+     "dm25rp4-066",
+     "dm25ex2-045",
+     "dm23rp4-017",
+     "dm26ex2-pr004",
+     "dm26ex2-pr004",
+     "dm23rp4-017"
+    ],
+    "shield": [
+     "dm20-013",
+     "dm25ex2-045",
+     "dm25rp4-066",
+     "dm25sd1-001",
+     "dm26ex2-pr004"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm25ex2-045": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm25sd1-001": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26ex2-pr004": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-df186facffee.yaml",
+  "note": "対戦ログ監視: 勝ち=deck_out turn=22 資源変化=loop_discard,resource_hand,loop_deck_out,resource_mana,resource_board,loop_break,loop_removal 合成手の証明書: finite、2周（見積り 21）、山札の差分Δ [-1, -1]、最小盤面M {'bz': [], 'graveyard': [], 'hand': ['dm25sd1-001', 'dm25sd1-001']}、起点 play:dm25sd1-001、seed 1"
+ }
+}
