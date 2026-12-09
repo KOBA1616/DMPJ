@@ -1,0 +1,28 @@
+name: auto_auto_akashic_cert_2ddd833d
+generated: backplan.staged_route
+stages:
+- name: handまで
+  weight: 100.0
+  all:
+  - &id001
+    match:
+      name: dm23bd7-035
+    n: 2
+    op: '>='
+    owner: 0
+    zone: hand
+    zones: []
+- name: bzまで
+  weight: 100.0
+  all:
+  - *id001
+  - match:
+      name: dm23ex2-009
+    n: 1
+    op: '>='
+    owner: 0
+    zone: bz
+    zones: []
+- name: 入口
+  weight: 300.0
+  entry: auto/akashic_cert

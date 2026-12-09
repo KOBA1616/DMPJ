@@ -1,0 +1,47 @@
+name: auto_auto_jashin_cycle_abyss_256a5633
+generated: backplan.Plan.to_route
+stages:
+- name: 3ターン目までに部品
+  weight: 100.0
+  all:
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+- name: 4ターン目までに部品
+  weight: 100.0
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+- name: 5ターン目までに部品
+  weight: 100.0
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+- name: 入口
+  weight: 300.0
+  entry: auto/jashin_cycle_abyss
