@@ -1,4 +1,13 @@
 {
+ "auto_akashic_cert": {
+  "_obs": {},
+  "chain": {
+   "prior": 0.8082,
+   "reached": 0,
+   "tries": 24,
+   "turn": 5
+  }
+ },
  "auto_akashic_hd2_cert": {
   "chain": {
    "prior": 0.6557,

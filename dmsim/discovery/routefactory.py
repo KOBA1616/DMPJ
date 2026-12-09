@@ -30,6 +30,7 @@ def ensure_route(rules, entry: str, deck: list[str]) -> str:
     minimal = json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"]
     goal = B.Goal.from_minimal(minimal, entry)
     route = B.staged_route(minimal, entry, rname) if not goal.parts else (B.plan(rules, goal, deck)).to_route(entry, rname)
+    rp.parent.mkdir(parents=True, exist_ok=True)
     rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
     prune_auto_routes(RG.ROUTE_DIR, protect=(rp.name,))
     return rname

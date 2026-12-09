@@ -184,6 +184,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     rp = RG.ROUTE_DIR / f"{rname}.yaml"
     import yaml
     route = obs_route or (B.staged_route(json.loads((ROOT / "data/loops/entry" / f"{entry}.json").read_text(encoding="utf-8"))["minimal"], entry, rname) if no_parts else plan.to_route(entry, rname))
+    rp.parent.mkdir(parents=True, exist_ok=True)
     rp.write_text(yaml.safe_dump(route, allow_unicode=True, sort_keys=False), encoding="utf-8")
     prune_auto_routes(RG.ROUTE_DIR, protect=(rp.name,))
     T.ROUTE_WANT = T.KEEP_HAND = None
