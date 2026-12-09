@@ -1,20 +1,20 @@
 {
  "jashin_abyss": {
-  "attempts": 2,
-  "seconds": 2.1,
+  "attempts": 1,
+  "seconds": 2.9,
   "status": "error",
-  "ts": "2026-12-09T08:00:42"
+  "ts": "2026-12-09T07:43:21"
  },
  "jashin_abyss_user1": {
-  "attempts": 2,
-  "seconds": 2.2,
+  "attempts": 1,
+  "seconds": 2.8,
   "status": "error",
-  "ts": "2026-12-09T08:00:45"
+  "ts": "2026-12-09T07:43:23"
  },
  "jashin_abyss_user2": {
-  "attempts": 2,
-  "seconds": 2.1,
+  "attempts": 1,
+  "seconds": 2.9,
   "status": "error",
-  "ts": "2026-12-09T08:00:47"
+  "ts": "2026-12-09T07:43:26"
  }
 }

@@ -70,7 +70,7 @@ class Plan:
     notes: list = field(default_factory=list)
     chosen: dict = field(default_factory=dict)
     hand_prob: float | None = None   # 手札に要る札が最速ターンまでの引きで全部そろう確率の見積もり（先攻、独立と見なす）
-    reach_prob: float | None = None  # 最速ターンまでに M へ届く確率の上限の見積もり = hand_prob × gy_prob（理想の手の選択でも引きで決まる上限）
+    reach_prob: float | None = None  # この1経路で最速ターンまでに M へ届く確率の見積もり = hand_prob × gy_prob（上限ではない。他経路・連鎖のミル・行動回数は未反映）
     signature: str = ""
     gy_prob: float | None = None   # 墓地に要る札がミルの引きで墓地に落ちる確率の見積もり（要る札が無ければ 1.0）
 
@@ -376,12 +376,13 @@ def _finish(rules, goal, bz, gy, pool, edges, best, by_turn, root_cost) -> Plan:
     notes.append(f"最速 {t} ターン目、使うマナ合計 {spent}（毎ターン1チャージの近似、手札に要る札は引けている前提）")
     gp = _gy_prob(rules, combo, aux_all, pool, raw=raw_cards)
     notes.append(f"墓地に要る札がミルの引きで落ちる確率の見積もり {gp:.2f}（山札28枚の近似・独立と見なす）")
+    cast_hand = [c for st in out_steps for c in st["cast"] if ":" not in c]   # 手札から唱える札のみ（墓地から出す札 ':gy' は gy_prob 側。二重に数えない）
     tut: dict = {}
     for e in edges:
-        if e["kind"] == "tutor" and e["src"] != e["dst"] and e["dst"] in need_hand:
+        if e["kind"] == "tutor" and e["src"] != e["dst"] and e["dst"] in cast_hand:
             tut.setdefault(e["dst"], set()).add(e["src"])
-    hp = hand_prob(pool, need_hand, t, deck_size=len(pool) or 40, tutors=tut)
-    notes.append(f"最速 {t} ターン目までに M へ届く確率の上限の見積もり {hp * gp:.3f}（手札に要る札が引ける {hp:.3f} × 墓地 {gp:.2f}、理想の手の選択でも引きで決まる分）")
+    hp = hand_prob(pool, cast_hand, t, deck_size=len(pool) or 40, tutors=tut)
+    notes.append(f"最速 {t} ターン目までに「この1経路」で M へ届く確率の見積もり {hp * gp:.3f}（手札から唱える札が引ける {hp:.3f} × 墓地 {gp:.2f}。上限ではない: 他経路・連鎖によるミルの上振れ・行動回数は未反映）")
     pl = Plan(goal, t, out_steps, unresolved, need_hand, notes, chosen, gy_prob=gp)
     pl.hand_prob, pl.reach_prob = hp, round(hp * gp, 4)
     pl.signature = route_signature(pl)

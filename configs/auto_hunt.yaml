@@ -2,8 +2,8 @@
 decks: auto           # auto = data/decks と data/decks/auto の40枚デッキ全部。個別指定ならパスの並び
 games_per_deck: 4     # 1デッキあたりの対局数（同じ設定・同じシードなら同じ対局）
 seed: date            # date = 実行日（毎日違う対局）。数字なら固定
-seconds: 1200         # 予算（局の切れ目で確認する。1候補の探索中は止まらない）
-total_seconds: 1500   # 全体の上限（対局＋証明書＋キル率＋組み直しの合計。各段は残りで切る）
+seconds: 600          # 予算（局の切れ目で確認する。1候補の探索中は止まらない）
+total_seconds: 3000   # 全体の上限（対局＋証明書＋キル率＋組み直しの合計。各段は残りで切る）
 tail: 3               # 勝者の最後の何ターン分の盤面を候補にするか
 policy: mix           # random=完全ランダム / search=公平探索(play_api) / mix=局ごとに混ぜる
 search_ratio: 0.5     # mix のとき search にする局の割合
