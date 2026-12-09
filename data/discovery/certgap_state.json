@@ -1,0 +1,20 @@
+{
+ "jashin_abyss": {
+  "attempts": 1,
+  "seconds": 4.3,
+  "status": "error",
+  "ts": "2026-12-07T18:39:29"
+ },
+ "jashin_abyss_user1": {
+  "attempts": 1,
+  "seconds": 240.2,
+  "status": "timeout",
+  "ts": "2026-12-07T18:43:30"
+ },
+ "jashin_abyss_user2": {
+  "attempts": 1,
+  "seconds": 39.1,
+  "status": "timeout",
+  "ts": "2026-12-07T18:44:09"
+ }
+}

@@ -1,14 +1,18 @@
 {
- "time": "2026-12-03T18:38:39+0000",
- "head": "ea4fd648",
- "games": 26,
- "errors": 7,
+ "time": "2026-12-08T18:47:10+0000",
+ "head": "84365b64",
+ "games": 22,
+ "errors": 0,
  "regression": {
   "akashic": {
    "skipped": "no_certificate"
   },
   "akashic_hd2": {
    "skipped": "no_certificate"
+  },
+  "akashic_hd2_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, "
   },
   "jashin_ore_deckout": {
    "ok": true,
@@ -27,28 +31,42 @@
   },
   "saga": {
    "skipped": "no_certificate"
+  },
+  "saga_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 12/1 周が回帰（山札の差分 [-1, -1, -1, -1"
+  },
+  "saga_user_v1_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 10/1 周が回帰（山札の差分 [-2, -2, -2, -2"
   }
  },
  "regression_failed": [],
  "stages": {
-  "none": 23,
-  "registered": 2
+  "none": 46,
+  "registered": 5
  },
  "skipped": {
-  "registered": 6,
   "no_winner": 1,
-  "seen": 11
+  "registered": 4
  },
  "registered": [
-  "lw-dd00e0098808",
-  "lw-5e9fd9f5e578"
+  "lw-f98a22db9bc0",
+  "lw-1b9b2c2dd285",
+  "lw-899186f17758",
+  "lw-e80f947d180a",
+  "lw-04dfb41fa53a"
  ],
  "certified": [],
- "seconds": 1208.7,
+ "seconds": 1716.4,
  "config": {
   "decks": [
    "data/decks/akashic.yaml",
    "data/decks/akashic_focus.yaml",
+   "data/decks/auto/akashic_cert.yaml",
+   "data/decks/auto/akashic_hd2_cert.yaml",
+   "data/decks/auto/jashin_abyss_user1_cert.yaml",
+   "data/decks/auto/jashin_abyss_user2_cert.yaml",
    "data/decks/auto/jashin_cycle_abyss.yaml",
    "data/decks/auto/jashin_obri.yaml",
    "data/decks/auto/jashin_ore_deckout.yaml",
@@ -56,6 +74,9 @@
    "data/decks/auto/jashin_part_a_w1.yaml",
    "data/decks/auto/jashin_part_a_w2.yaml",
    "data/decks/auto/ore_cyc.yaml",
+   "data/decks/auto/rebuilt_saga_basebuild_saga_v3.yaml",
+   "data/decks/auto/saga_cert.yaml",
+   "data/decks/auto/saga_user_v1_cert.yaml",
    "data/decks/basebuild_akashic.yaml",
    "data/decks/basebuild_akashic_v1.yaml",
    "data/decks/basebuild_akashic_v2.yaml",
@@ -70,6 +91,8 @@
    "data/decks/basebuild_saga_v3.yaml",
    "data/decks/drill_lock.yaml",
    "data/decks/jashin_abyss.yaml",
+   "data/decks/jashin_abyss_user1.yaml",
+   "data/decks/jashin_abyss_user2.yaml",
    "data/decks/knight_dmc.yaml",
    "data/decks/lock_tune.yaml",
    "data/decks/saga.yaml",
@@ -84,15 +107,39 @@
    "data/decks/saga_user_v1.yaml"
   ],
   "games_per_deck": 4,
-  "seed": 20261203,
+  "seed": 20261208,
   "seconds": 1200,
+  "total_seconds": 1500,
   "tail": 3,
   "max_decisions": 20000,
   "regression": true,
+  "exclude_decks": [
+   "*fill*"
+  ],
+  "killrate": true,
+  "certgap": true,
+  "certgap_seconds": 540,
+  "certgap_item_seconds": 240,
+  "rebuild": true,
+  "rebuild_measure_games": 24,
+  "killrate_games": 24,
+  "killrate_seconds": 1200,
+  "killrate_max_search": 2,
+  "killrate_max_pairs": null,
   "policy": "mix",
   "search_ratio": 0.5,
+  "macro": false,
   "max_turn": 8,
   "budget": 200,
   "n_det": 4
+ },
+ "partial_phases": [
+  "certgap",
+  "killrate",
+  "rebuild"
+ ],
+ "rust_sync": {
+  "code": 0,
+  "status": "ok"
  }
 }
