@@ -95,6 +95,33 @@ def play_game_watched(rules, deck, opp, seed: int, policy: str, w: LW.GameWatche
     return end.s.result
 
 
+def fit_board(cand: dict, deck: list[str]) -> dict | None:
+    """候補の盤面（bz・graveyard・hand）を、対局のデッキに収まる形に直す。デッキに無い札（試験用ダミー等）・枚数を超える札は落とし、
+    中核を bz に残った札で作り直す。盤面がデッキ（手札5・シールド5・マナ分を除く）に収まらない、または bz が空になる時は None。"""
+    from collections import Counter
+    left = Counter(deck)
+    out = {}
+    for z in ("bz", "graveyard", "hand"):
+        keep = []
+        for c in cand.get(z, []):
+            if left[c] > 0:
+                left[c] -= 1
+                keep.append(c)
+        out[z] = keep
+    if not out["bz"] or sum(len(v) for v in out.values()) > len(deck) - 10 - cand.get("mana", 5):
+        return None
+    ids = set(out["bz"])
+    core = [c for c in cand.get("core", []) if c["id"] in ids] or [{"id": i} for i in sorted(ids)]
+    return {**cand, **out, "core": core}
+
+
+def _run_in_deck(base, rules, cand: dict, deck: list[str], **kw) -> dict:
+    fitted = fit_board(cand, deck)
+    if fitted is None:   # デッキに収まらない盤面（山札切れ・生成物だけの盤面）は候補にしない
+        return {"id": cand.get("id"), "stage": "none", "note": "盤面がデッキに収まらない"}
+    return base(rules, {**fitted, "deck": list(deck)}, **kw)
+
+
 def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry.PATH, run=None) -> dict:
     policy = pick_policy(cfg, seed)
     w = LW.GameWatcher()
@@ -102,7 +129,7 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
     if run is None:
         from .pipeline import run_candidate as run
     base = run
-    run = lambda r, c, **k: base(r, {**c, "deck": list(deck)}, **k)   # 盤面の札は対局のデッキから配る（中核4枚ずつのデッキでは足りない）
+    run = lambda r, c, **k: _run_in_deck(base, r, c, deck, **k)   # 盤面の札は対局のデッキから配る（中核4枚ずつのデッキでは足りない）
     out = LW.watch_game(rules, w, res, run=run, tail=cfg["tail"], path=path, seen=seen)
     for r in out["reports"]:   # 回帰が無かった候補の入口・デッキは残さない（候補ごとに書かれるため溜まる）
         if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-"):
