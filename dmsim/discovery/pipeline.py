@@ -64,12 +64,39 @@ def _zones(spec: dict) -> dict:
     return {z: list(p0.get(z) or []) for z in ("bz", "graveyard", "hand")}
 
 
+def _fit_to_deck(board: dict, deck: list[str] | None, keep: set[str]) -> dict:
+    """縮約した盤面の札のうち、指定デッキの枚数を超える札（縮約用の穴埋め札など、デッキに無い札）を、デッキに残っている札（keep=中核は除く）で代用する。
+    足りなければ落とす。deck が None なら何もしない。"""
+    if not deck:
+        return board
+    have, used = Counter(deck), Counter()
+    out = {z: [] for z in board}
+    over = []
+    for z, ids in board.items():
+        for c in ids:
+            if used[c] < have[c]:
+                used[c] += 1
+                out[z].append((c, False))
+            else:
+                out[z].append((c, True))
+    spare = [c for c, n in (have - used).items() if c not in keep for _ in range(n)]
+    res = {}
+    for z, items in out.items():
+        res[z] = []
+        for c, bad in items:
+            if not bad:
+                res[z].append(c)
+            elif spare:
+                res[z].append(spare.pop(0))
+    return res
+
+
 def _at_origin(eng, k: str):
     """起点キー k が自分（プレイヤー0）の選択肢に出る選択点まで、パスで進めたエンジンの複製。着く前に終われば None。"""
     e0 = eng.clone()
     while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
         ks = [o["key"] for o in d["options"]]
-        e0.answer([ks.index("pass") if "pass" in ks else 0])
+        e0.answer([ks.index("pass")] if "pass" in ks else ([0] if d["min"] <= 1 <= d["max"] and ks else list(range(max(d["min"], 0)))[: d["max"]]))
     return e0 if d is not None else None
 
 
@@ -129,11 +156,12 @@ def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, s
             mb = MB.minimal_board(rules, MB.board_spec(ls, seed), k, name=name, cycle=bool(cand.get("cycle", "auto")) and not r.get("inner"), **kw)
         except AssertionError:   # 縮約の判定が元の盤面で成り立たない（inner の証明書の再生が盤面の作り方でずれる）: 縮約せず渡された盤面を M とする
             if not r.get("inner"):
-                raise
+                rep["stage"], rep["note"] = "none", "縮約の判定が元の盤面で成り立たない（ループが再現しない）"
+                return rep
             rep["minimal"] = {"from": "given_board", "note": "証明書の再生が縮約用の盤面で通らないので、渡された盤面を M とする"}
             mb = None
     if mb is not None and shrink:
-        board = _zones(mb.spec)
+        board = _fit_to_deck(_zones(mb.spec), cand.get("deck"), {c["id"] for c in core})   # 縮約用の穴埋め札がデッキに無い時は、デッキの札で代用する
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "hand_required": dict(mb.hand_required), "hand_any": mb.hand_any, "board": board}
         rep["tests"] = mb.tests
         entry, _ = S.build_entry(rules, id=cid, name=name, core=core, mana=mana, note=cand.get("note", ""), root=root, deck=cand.get("deck"), **board)

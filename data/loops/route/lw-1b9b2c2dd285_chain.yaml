@@ -1,0 +1,19 @@
+# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）
+name: lw-1b9b2c2dd285_chain
+via: うごめく者ボーン・グール を手から出す; 予言者クルト を手から出す
+generated: entryroute.route_from_chains
+stages:
+- name: M の場の札がすべて場
+  weight: 250
+  all:
+  - zone: bz
+    match:
+      name: dm01-090
+    n: 2
+  - zone: bz
+    match:
+      name: dm10-076
+    n: 1
+- name: 入口
+  weight: 300
+  entry: auto/lw-1b9b2c2dd285

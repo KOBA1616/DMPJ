@@ -1,0 +1,111 @@
+# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）
+name: lw-04dfb41fa53a_chain
+via: オア:ナテハ を手から出す; 漆黒の深淵 ジャシン帝 を手から出す; 愛・爆・発 を出す → 愛・爆・発 の spell（graveyardから）で 邪魂龍
+  ジャビビルブラッド を出す; 愛・爆・発 を出す → 愛・爆・発 の spell（graveyardから）で アビスベル=ジャシン帝 を出す
+generated: entryroute.route_from_chains
+stages:
+- name: 鎖が墓地から出す札が墓地
+  weight: 60
+  all:
+  - zone: graveyard
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26sd1-m004
+    n: 1
+- name: 加えて鎖の起点が場
+  weight: 150
+  all:
+  - zone: graveyard
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26sd1-m004
+    n: 1
+  - zone: bz
+    match:
+      name: dm25ex3-044
+    n: 1
+- name: M の場の札がすべて場
+  weight: 250
+  all:
+  - zone: bz
+    match:
+      name: dm25rp4-066
+    n: 2
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 2
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm26sd1-m004
+    n: 1
+- name: 加えて墓地を肥やす札が場、墓地が部品の数以上
+  weight: 265
+  all:
+  - zone: bz
+    match:
+      name: dm25rp4-066
+    n: 2
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 2
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm26sd1-m004
+    n: 1
+  - zone: bz
+    match:
+      name: dm25ex3-044
+    n: 1
+  - zone: graveyard
+    match:
+      types:
+      - creature
+      - tamaseed
+      - spell
+    n: 2
+- name: 加えて M の墓地の部品
+  weight: 280
+  all:
+  - zone: bz
+    match:
+      name: dm25rp4-066
+    n: 2
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 2
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: bz
+    match:
+      name: dm26sd1-m004
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm25sd1-010
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26sd1-m005
+    n: 1
+- name: 入口
+  weight: 300
+  entry: auto/lw-04dfb41fa53a

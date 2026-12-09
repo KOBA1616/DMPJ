@@ -18,7 +18,7 @@ def auto_origins(eng, steps: int = 60, me: int = 0) -> list[tuple]:
         if d["player"] == me and d["kind"] == "attack":
             atk = [(eng.clone(), k) for k in ks if k.startswith("attack:")][:1]
             break
-        eng.answer([ks.index("pass") if "pass" in ks else 0])
+        eng.answer([ks.index("pass")] if "pass" in ks else ([0] if d["min"] <= 1 <= d["max"] and ks else list(range(max(d["min"], 0)))[: d["max"]]))   # 選べる数が[0]と合わない選択（並べ替えなど）は最小数だけ先頭から
     return atk + mains
 
 

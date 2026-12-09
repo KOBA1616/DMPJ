@@ -37,6 +37,17 @@ def _pick_default(d):
     return [i for i in range(max(d["min"], 0))]
 
 
+def _legal(d, idx) -> bool:
+    return d["min"] <= len(idx) <= d["max"] and len(set(idx)) == len(idx) and all(0 <= i < len(d["options"]) for i in idx)
+
+
+def _opp_default(d):
+    """相手の選択への既定の答え。先頭1つが許されるならそれ（従来どおり）、選べる数が0〜0・選択肢なしなら空（[0] は IllegalAnswer になる）。"""
+    if d["options"] and d["min"] <= 1 <= d["max"]:
+        return [0]
+    return _pick_default(d)[: d["max"]]
+
+
 def _subsets(options: list, k: int, cap: int) -> list[list[int]]:
     """複数枚を選ぶ点の候補。選ぶ札の名前の多重集合が同じ選び方は1つにまとめる（同名の札や、結果が同じ選び方を区別しない）。
     それでも cap を超える時は等間隔に間引く。札の名前や効果の名前はコードに書かない（key の札名部分だけを見る）。"""
@@ -101,7 +112,7 @@ def _enumerate_dfs(eng, origin_key: str, *, player: int = 0, max_nodes: int = 30
             moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
             return
         if d["player"] != player:
-            e.answer([0]); rec(e, keys, depth + 1, dev); return
+            e.answer(_opp_default(d)); rec(e, keys, depth + 1, dev); return
         if dedup:
             k = state_key(e, player)
             if k in seen:
@@ -160,7 +171,7 @@ def enumerate_moves_tt(eng, origin_key: str, *, player: int = 0, max_nodes: int 
             moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
             return
         if d["player"] != player:
-            e.answer([0]); rec(e, keys, depth + 1); return
+            e.answer(_opp_default(d)); rec(e, keys, depth + 1); return
         k = state_key(e, player)
         if k in seen:
             return
@@ -251,7 +262,7 @@ def enumerate_moves_bf(eng, origin_key: str, *, player: int = 0, max_nodes: int 
             kept -= 1
         d = e.advance()
         while d is not None and not e.s.result and d["player"] != player:
-            e.answer([0]); d = e.advance()
+            e.answer(_opp_default(d)); d = e.advance()
         if d is None or e.s.result:
             moves.append({"keys": keys, "end": "result", "eng": e, "core": core(e, player), "counts": counts(e, player)})
             continue
@@ -324,7 +335,7 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         if d is None or e.s.result:
             return e, "result"
         if d["player"] != player:
-            e.answer([0]); continue
+            e.answer(_opp_default(d)); continue
         if d["kind"] in END_KINDS:
             return (e, d["kind"]) if i == len(keys) else None
         if i >= len(keys):
@@ -336,7 +347,7 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         if any(w not in have for w in want):
             from . import roles as RL
             idx = RL.pick(want, have, *roles) if roles else None
-            if idx is None:
+            if idx is None or not _legal(d, idx):
                 return None
             e.answer(idx); i += 1
             continue
@@ -346,6 +357,8 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
             if j is None:
                 return None
             used.add(j); idx.append(j)
+        if not _legal(d, idx):   # 記録した選択の枚数が今の選択点で許されない（盤面が変わった）: 再生できない
+            return None
         e.answer(idx); i += 1
 
 
@@ -382,7 +395,7 @@ def repeat_lap(eng, origin_key: str, keys: list, *, player: int = 0, accept: boo
         if d is None or e.s.result:
             return None
         if d["player"] != player:
-            e.answer([0]); continue
+            e.answer(_opp_default(d)); continue
         if d["kind"] in END_KINDS:
             return (e, used) if i == len(keys) else None
         have = [o["key"] for o in d["options"]]
@@ -400,6 +413,8 @@ def repeat_lap(eng, origin_key: str, keys: list, *, player: int = 0, accept: boo
             if j is None:
                 return None
             taken.add(j); idx.append(j)
+        if not d["min"] <= len(idx) <= d["max"]:   # 記録した選択の枚数が今の選択点で許されない（山札や盤面が変わった）: この繰り返しは成り立たない
+            return None
         used.append((d["kind"], want))
         e.answer(idx)
 
@@ -746,7 +761,7 @@ def procedure_lap(eng, origin_key: str, proc: dict, *, player: int = 0, max_step
         if d is None or e.s.result:
             return None
         if d["player"] != player:
-            e.answer([0]); continue
+            e.answer(_opp_default(d)); continue
         if d["kind"] in END_KINDS:
             again = origin_key in [o["key"] for o in d["options"]]
             return {"keys": keys, "eng": e, "core": core(e, player), "counts": counts(e, player), "again": again, "end": d["kind"]}

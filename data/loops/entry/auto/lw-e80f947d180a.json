@@ -1,0 +1,116 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm01-083"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm01-090"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm01-108"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ e80f947d180a（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 27,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm01-083",
+     "dm01-083",
+     "dm01-090"
+    ],
+    "graveyard": [],
+    "hand": [
+     "dm01-108",
+     "dm01-090",
+     "dm01-090",
+     "dm23bd7-035",
+     "dmrp07-009"
+    ],
+    "mana": [
+     "dm01-108",
+     "dm23bd7-035",
+     "dmrp07-009",
+     "dm01-083"
+    ],
+    "shield": [
+     "dm01-108",
+     "dm01-090",
+     "dm01-090",
+     "dm23bd7-035",
+     "dm01-083"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm01-083": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm01-090": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-e80f947d180a.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=8 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {'bz': ['dm01-083', 'dm01-083', 'dm01-090'], 'graveyard': [], 'hand': ['dm01-108']}、起点 attack:dm01-083:player、seed 1"
+ }
+}

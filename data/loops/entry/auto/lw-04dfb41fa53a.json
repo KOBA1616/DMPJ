@@ -1,0 +1,174 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm25rp4-066"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm25sd1-001"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26ex1-018"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26sd1-m004"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm25sd1-010"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26sd1-m005"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ 04dfb41fa53a（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 25,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm25rp4-066",
+     "dm25rp4-066",
+     "dm25sd1-001",
+     "dm25sd1-001",
+     "dm26ex1-018",
+     "dm26sd1-m004"
+    ],
+    "graveyard": [
+     "dm25sd1-010",
+     "dm26sd1-m005"
+    ],
+    "hand": [
+     "dm25rp4-066",
+     "dm26ex1-018",
+     "dm26sd1-m004",
+     "dm26sd1-m004",
+     "dm26ex2-pr004"
+    ],
+    "mana": [
+     "dm25ex3-044",
+     "dm25ex3-044",
+     "dm20-013",
+     "dm26ex2-pr004",
+     "dm26sd1-m005",
+     "dm25sd1-001"
+    ],
+    "shield": [
+     "dm26ex1-018",
+     "dm25ex3-044",
+     "dm25sd1-003",
+     "dm25sd1-003",
+     "dm25rp4-066"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm25rp4-066": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm25sd1-001": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26ex1-018": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26sd1-m004": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-04dfb41fa53a.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=11 資源変化=loop_deck_out,loop_discard,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {'bz': ['dm25rp4-066', 'dm25rp4-066', 'dm25sd1-001', 'dm25sd1-001', 'dm26ex1-018', 'dm26sd1-m004'], 'graveyard': ['dm25sd1-010', 'dm26sd1-m005'], 'hand': []}、起点 attack:dm25rp4-066:player、seed 1"
+ }
+}
