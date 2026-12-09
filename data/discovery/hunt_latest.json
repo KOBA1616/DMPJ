@@ -1,0 +1,98 @@
+{
+ "time": "2026-12-03T18:38:39+0000",
+ "head": "ea4fd648",
+ "games": 26,
+ "errors": 7,
+ "regression": {
+  "akashic": {
+   "skipped": "no_certificate"
+  },
+  "akashic_hd2": {
+   "skipped": "no_certificate"
+  },
+  "jashin_ore_deckout": {
+   "ok": true,
+   "detail": "証明書を再生して 34/34 周が回帰（山札の差分 [-1, -1, -1, 3"
+  },
+  "jashin_part_a_w1": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3,"
+  },
+  "jashin_part_a_w2": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [-3, -3, -3, -3,"
+  },
+  "knight_dmc": {
+   "skipped": "no_certificate"
+  },
+  "saga": {
+   "skipped": "no_certificate"
+  }
+ },
+ "regression_failed": [],
+ "stages": {
+  "none": 23,
+  "registered": 2
+ },
+ "skipped": {
+  "registered": 6,
+  "no_winner": 1,
+  "seen": 11
+ },
+ "registered": [
+  "lw-dd00e0098808",
+  "lw-5e9fd9f5e578"
+ ],
+ "certified": [],
+ "seconds": 1208.7,
+ "config": {
+  "decks": [
+   "data/decks/akashic.yaml",
+   "data/decks/akashic_focus.yaml",
+   "data/decks/auto/jashin_cycle_abyss.yaml",
+   "data/decks/auto/jashin_obri.yaml",
+   "data/decks/auto/jashin_ore_deckout.yaml",
+   "data/decks/auto/jashin_part_a.yaml",
+   "data/decks/auto/jashin_part_a_w1.yaml",
+   "data/decks/auto/jashin_part_a_w2.yaml",
+   "data/decks/auto/ore_cyc.yaml",
+   "data/decks/basebuild_akashic.yaml",
+   "data/decks/basebuild_akashic_v1.yaml",
+   "data/decks/basebuild_akashic_v2.yaml",
+   "data/decks/basebuild_akashic_v3.yaml",
+   "data/decks/basebuild_drill_lock.yaml",
+   "data/decks/basebuild_jashin_abyss_routes.yaml",
+   "data/decks/basebuild_jashin_abyss_routes_fire.yaml",
+   "data/decks/basebuild_jashin_abyss_routes_obri.yaml",
+   "data/decks/basebuild_saga.yaml",
+   "data/decks/basebuild_saga_v1.yaml",
+   "data/decks/basebuild_saga_v2.yaml",
+   "data/decks/basebuild_saga_v3.yaml",
+   "data/decks/drill_lock.yaml",
+   "data/decks/jashin_abyss.yaml",
+   "data/decks/knight_dmc.yaml",
+   "data/decks/lock_tune.yaml",
+   "data/decks/saga.yaml",
+   "data/decks/saga_doom.yaml",
+   "data/decks/saga_doom_b.yaml",
+   "data/decks/saga_doom_c.yaml",
+   "data/decks/saga_doom_d.yaml",
+   "data/decks/saga_doom_e.yaml",
+   "data/decks/saga_entry.yaml",
+   "data/decks/saga_entry2.yaml",
+   "data/decks/saga_legacy.yaml",
+   "data/decks/saga_user_v1.yaml"
+  ],
+  "games_per_deck": 4,
+  "seed": 20261203,
+  "seconds": 1200,
+  "tail": 3,
+  "max_decisions": 20000,
+  "regression": true,
+  "policy": "mix",
+  "search_ratio": 0.5,
+  "max_turn": 8,
+  "budget": 200,
+  "n_det": 4
+ }
+}
