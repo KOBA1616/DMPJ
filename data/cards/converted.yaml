@@ -504118,3 +504118,84 @@ cards:
     - dmbd06-007
     - dmex17-cho21
     - dmr06-s02
+- id: dm24ex3-rp2001
+  name: 光器カタリナ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 6000
+  races:
+  - メカ・デル・ソル
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'このターンアンタップしたクリーチャー１体につき、このクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない。
+
+    ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中から超化獣１枚と呪文を１枚手札に加える。残りを好きな順序で山札の下に置く。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -2
+        count:
+          sum:
+          - turn_count:
+              kind: untap_creature
+              owner: you
+          - turn_count:
+              kind: untap_creature
+              owner: opp
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: 超化獣
+        count: 1
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - spell
+        count: 1
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dm24ex3-rp2001
+    review: pending
+    notes: 召喚コスト軽減は turn_count untap_creature を cost の count に使用。出た時は上3枚から超化獣と呪文を1枚ずつ手札へ、残りを下へ。
+    aliases:
+    - dm24rp2-001
