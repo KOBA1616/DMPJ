@@ -505820,3 +505820,259 @@ cards:
     aliases:
     - dmex08-168
     - dmrp04m-s06
+- id: dm26rp2-s009
+  name: 完璧団長 オーパーツ銃
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 8
+  power: 13000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - 革命軍
+  - ハムカツ団
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: '革命チェンジ：水または闇の、パワー8000以上のクリーチャー
+
+    ジャストダイバー
+
+    T・ブレイカー
+
+    カードがどこからでも相手の墓地に置かれた時、カードを１枚引いてもよい。
+
+    ファイナル革命：このクリーチャーが「革命チェンジ」によって出た時、そのターンに他の「ファイナル革命」を使っていなければ、数字を１つ選ぶ。その数字と同じコストの相手のエレメントをすべて破壊する。次の自分のターンのはじめまで、相手はその数字と同じコストのカードを実行できない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - water
+          - darkness
+          power_ge: 8000
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      via: revolution_change
+    if:
+      not:
+        marked: final_revolution
+    effect:
+    - op: mark
+      name: final_revolution
+    - op: choose_number
+      as: n
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - cast
+        - summon
+        - generate
+      duration: until_next_own_turn_start
+  source:
+    official: dm26rp2-s009
+    review: pending
+    notes: ファイナル革命は mark で使用判定。数字のコスト一致は cost_le/cost_ge の declared で表現し、実行禁止は deny（cast/summon/generate）。
+    aliases:
+    - dm26rp2-sec010
+- id: dm23rp2x-014
+  name: Kl’avia Mondo
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - マジック・コマンド
+  mana: 1
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    自分のターンのはじめに、カードを１枚引いてもよい。
+
+    各ターンの終わりに、このターン中に自分が呪文を唱え、クリーチャーを召喚していれば、マジック・メクレイド８する。（マジック・メクレイド８：自分の山札の上から３枚を見る。その中から、コスト８以下のマジックを１枚、コストを支払わずに使ってもよい。残りを好きな順序で山札の下に置く）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: turn_end
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: cast
+            owner: you
+        - '>='
+        - 1
+      then:
+      - op: if
+        cond:
+          cmp:
+          - turn_count:
+              kind: summon
+              owner: you
+          - '>='
+          - 1
+        then:
+        - op: mekurade
+          filter:
+            race_has: マジック
+          cost_le: 8
+  source:
+    official: dm23rp2x-014
+    review: pending
+    notes: 呪文と召喚の両条件は turn_count の if を入れ子にして判定。メクレイドは op mekurade。
+    aliases:
+    - dm23rp2-014
+- id: dmr21-024
+  name: 【問３】 ジーン
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 6
+  power: 6000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - 革命軍
+  - テック団
+  mana: 1
+  keywords:
+  - double_breaker
+  text: マナゾーンに置く時、このカードはタップして置く。革命チェンジ-水または闇のドラゴン（自分の水または闇のドラゴンが攻撃する時、そのクリーチャーと手札にあるこのクリーチャーを入れ替えてもよい）W・ブレイカー（このクリーチャーはシールドを２つブレイクする）このクリーチャーがバトルゾーンに出た時、相手は、自分の墓地からクリーチャーを２体選んでもよい。相手がそうしたら、それらを自分の手札に戻す。相手がそうしなかったら、もしくはできなければ、カードを２枚引く。
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          race_has: ドラゴン
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      player: opp
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+          count: 2
+        to: hand
+        reason: return
+        as: r
+    - op: if
+      cond:
+        not:
+          exists:
+            ref: r
+      then:
+      - op: draw
+        count: 2
+  source:
+    official: dmr21-024
+    review: pending
+    notes: 相手の任意は may player opp で表し、戻さなかった場合は if not exists で2枚引く。
