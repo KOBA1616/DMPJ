@@ -507636,3 +507636,326 @@ cards:
     review: pending
     notes: use_cip はどのゾーンのカードでも「出た時」能力を1つ使える（エンジン ops.py の仕様どおり）ので、手札に戻されたジョーカーズにも適用できる。reuse_entry_ability
       の新語彙は不要だった
+- id: dm13-036
+  name: 宣凶師ルベルス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - グラディエーター
+  mana: 1
+  text: 自分のクリーチャーがブレイクしたシールドを、相手は見せる。
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    continue: true
+    instead:
+    - op: choose
+      select:
+        ref: event.shield
+        count: 1
+      as: sh
+      reveal: true
+  source:
+    official: dm13-036
+    review: pending
+    notes: 'ブレイク時の置換（continue: true でブレイク自体は続行）は登録先例 dmr04-005（ガイアール・ベイビー）／dm24ex2
+      系の break 置換と同形で、対象を「自分のクリーチャー全般」に広げたもの。「見せる」は op: choose の reveal: true（束縛したカードを全プレイヤーに公開する既存オプション）で表す。reveal_broken_shields
+      の申告は stale。'
+- id: dm23bd7-029
+  name: 龍素記号Bg ニュートン専用パンツァー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 6000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    相手がカードを引いた時、同じ枚数のカードを引いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dm23bd7-029
+    review: pending
+    notes: エンジンの draw イベントは1枚単位で記録される（events.py の draw レコードは1枚ずつ。登録先例 dmr14-002 ドロダブルBros.「相手がカードを１枚引いた時」も同じ
+      per-card 誘発形）。相手がN枚引けばこの誘発もN回発生し、各回1枚引く選択ができるため、合計は原文の「同じ枚数」と一致する。mirror_opponent_draw
+      の申告は stale。
+    aliases:
+    - dmx17-012
+    - dmx20-025
+    - promoy18-071
+- id: dm25ex2-cho005
+  name: 完全水中要塞 アカシック3
+  types:
+  - field
+  civs:
+  - water
+  cost: 10
+  mana: 1
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - spell
+    mod:
+      allow:
+      - cast_free
+  text: 自分は呪文をコストを支払わずに唱えてもよい。
+  source:
+    official: dm25ex2-cho005
+    review: pending
+    notes: 手書き変換先例 data/cards/real_akashic.yaml の dm23ex2-009（同名・同効果）と同形。permissions
+      の cast_free（アカシック3の常在型として用意された action）を手札の呪文に allow する常在型で原文どおり表せる。free_spells_static
+      の申告は stale。
+    aliases:
+    - dm23ex2-009
+- faces:
+  - name: 清浄のカルマ インカ
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 2
+    power: 2000
+    races:
+    - オラクル・セレス
+    - スノーフェアリー
+    abilities:
+    - kind: static
+      affects:
+        zone: deck
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: graveyard
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: mana
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: shield
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: hyper
+        owner: opp
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+  - name: オキヨメ・水晶チャージャー
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    keywords:
+    - crystal_charger
+    spell:
+    - op: choose_player
+      as: tp
+    - op: move
+      select:
+        zone: graveyard
+        owner:
+          var: tp
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+      player:
+        var: tp
+  id: dm26sd1-v006
+  mana: 1
+  text: '清浄のカルマ インカ: 相手のクリーチャーは、相手の手札以外から出ない。 ／ オキヨメ・水晶チャージャー: プレイヤーを１人選ぶ。そのプレイヤーは、自身の墓地を山札に加えてシャッフルする。
+    / 水晶チャージャー'
+  source:
+    official: dm26sd1-v006
+    review: pending
+    notes: クリーチャー面は登録先例 dmrp19-s01（絶十）の「手札以外から出せない」を affects の zone を手札以外のゾーン列挙＋deny
+      enter_bz で表す形を、対象を相手のクリーチャーだけに絞ったもの（enter_bz は召喚・効果すべてを含む action）。呪文面は choose_player＋{var}
+      参照の登録先例（dm24bd2-007 等）と同形で、水晶チャージャーはキーワード crystal_charger。entry_restriction
+      の申告は stale。
+    aliases:
+    - dm23ex3-024
+    - dm24bd5-030
+    - promoy23-074
+- id: dm27-051
+  name: 無双霊樹メサイダグラス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ミステリー・トーテム
+  - アース・ドラゴン
+  mana: 1
+  text: 相手は、このクリーチャーがブレイクするシールドの「S・トリガー」を使えない。
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    continue: true
+    instead:
+    - op: strigger
+      select:
+        ref: shield
+      mode: 'off'
+  source:
+    official: dm27-051
+    review: pending
+    notes: '登録先例 dm20-s03（ドルザバード）のフォートE付与形と同文の効果（「このクリーチャーがブレイクしたシールドの『S・トリガー』を相手は使えない」＝
+      break 置換＋continue: true＋op: strigger mode: off）。本カードはターン限定・付与ではなく常在の本体能力なので、gain
+      を介さず同じ置換を直接書く。s_trigger_suppression の申告は stale。'
+- id: dm38-048
+  name: チェン・アイニー XX
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - ファイアー・バード
+  mana: 1
+  text: 自分の、名前に《XX》とあるクリーチャーは攻撃されない。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        name_has: XX
+    mod:
+      deny:
+      - be_attacked
+  source:
+    official: dm38-048
+    review: pending
+    notes: '「名前に《XX》とある」はフィルタ name_has: XX の登録先例（dmc67-010 等）でそのまま判定できる。「攻撃されない」は
+      deny: [be_attacked]（登録先例 dm23rp2x-022 と同形）。placeholder_name の申告は stale。'
+- id: dmex08-036
+  name: 瞬封の使徒サグラダ・ファミリア
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1500
+  races:
+  - イニシエート
+  - ハンター
+  mana: 1
+  text: このクリーチャーがタップしている時、相手は呪文の「S・トリガー」を使えない。
+  abilities:
+  - kind: static
+    affects:
+      zone: shield
+      owner: opp
+      filter:
+        types:
+        - spell
+    if:
+      tapped: true
+    mod:
+      deny:
+      - s_trigger
+  source:
+    official: dmex08-036
+    review: pending
+    notes: 'S・トリガー使用禁止は登録先例 dm28-025（ヤミノリミット）の static {affects: {zone: shield, owner:
+      opp}, mod: {deny: [s_trigger]}} と同形で、対象を呪文だけに filter {types: [spell]} で絞り、条件「このクリーチャーがタップしている時」は常在型条件
+      cond の tapped: true（defs.py 第687弾・このカード自身のタップ状態）で付ける。s_trigger_restriction の申告は
+      stale。'
+    aliases:
+    - dmr07-022
+    - dmx22a-025
+    - promoy16-005
+- id: dmr05-052
+  name: スーパーハッカー養成プラン
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: このターン、自分のクリーチャーが攻撃する時、カードを１枚引いてもよい。
+  spell:
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    duration: end_of_turn
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmr05-052
+    review: pending
+    notes: 'ターン持続の誘発仕掛けは op: delayed_trigger（duration: end_of_turn）の登録先例 dm13-008（同文のサイレントスキル版）／dm23rp1-036（呪文版）と同形。「引いてもよい」なので
+      effect は may で包む。turn_wide_trigger_grant の申告は stale。'
