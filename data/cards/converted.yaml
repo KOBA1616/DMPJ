@@ -503605,3 +503605,62 @@ cards:
     official: dmrp06-067
     review: pending
     notes: 召喚コスト軽減は zone hand の static に turn_count（cast）条件を付けた。
+- id: dmex12-024
+  name: 錦糸王子 テンセル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 5500
+  races:
+  - オラクル
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    各ターン１体目の自分の他のクリーチャーがバトルゾーンに出た時、クリーチャーを１体選び、タップまたはアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - entered:
+          owner: you
+      - ==
+      - 1
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: modal
+      count: 1
+      modes:
+      - - op: tap
+          select:
+            ref: c
+      - - op: untap
+          select:
+            ref: c
+  source:
+    official: dmex12-024
+    review: pending
+    notes: 「各ターン1体目」は entered 式の == 1 で表現。タップ/アンタップは modal で選択。
