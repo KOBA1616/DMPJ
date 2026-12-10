@@ -503360,3 +503360,100 @@ cards:
     official: dmx11-032
     review: pending
     notes: ハンターとエイリアンの両方は races_all で表現。残りは position bottom + order choose で山札の下へ。
+- id: dmex04-046
+  name: ストロング・ゴライアス/ 氷結ハンマー
+  cost: 8
+  mana: 1
+  text: マッハファイター T・ブレイカー このクリーチャーがバトルに勝った時、自分の山札の上から３枚を見る。その中から、自然のパワー12000以上の進化ではないクリーチャーを１体、バトルゾーンに出してもよい。残りを好きな順序で山札の一番下に置く。
+    / バトルゾーンにある相手の闇または水のクリーチャーを１体選び、持ち主のマナゾーンに置く。
+  faces:
+  - name: ストロング・ゴライアス
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 8
+    power: 12000
+    races:
+    - グランセクト
+    mana: 1
+    keywords:
+    - triple_breaker
+    text: マッハファイター T・ブレイカー このクリーチャーがバトルに勝った時、自分の山札の上から３枚を見る。その中から、自然のパワー12000以上の進化ではないクリーチャーを１体、バトルゾーンに出してもよい。残りを好きな順序で山札の一番下に置く。
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: battle_win
+        subject: self
+      effect:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 3
+          look: true
+          count: all
+        as: pile
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: pile
+            filter:
+              types:
+              - creature
+              not_types:
+              - evolution
+              civs:
+              - nature
+              power_ge: 12000
+            count: 1
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        position: bottom
+        order: choose
+        reason: put
+  - name: 氷結ハンマー
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    mana: 1
+    text: バトルゾーンにある相手の闇または水のクリーチャーを１体選び、持ち主のマナゾーンに置く。
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          civs:
+          - darkness
+          - water
+        count: 1
+      to: mana
+      reason: charge
+  source:
+    official: dmex04-046
+    review: pending
+    notes: ツインパクト。バトル勝利時は battle_win 誘発、残りは山札の下へ好きな順序。呪文面は闇または水の相手クリーチャーをマナへ。
