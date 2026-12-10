@@ -507959,3 +507959,374 @@ cards:
     review: pending
     notes: 'ターン持続の誘発仕掛けは op: delayed_trigger（duration: end_of_turn）の登録先例 dm13-008（同文のサイレントスキル版）／dm23rp1-036（呪文版）と同形。「引いてもよい」なので
       effect は may で包む。turn_wide_trigger_grant の申告は stale。'
+- id: dm10-011
+  name: 聖天使グライス・メジキューラ
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 2
+  power: 5500
+  races:
+  - イニシエート
+  mana: 1
+  evolve_from:
+    races:
+    - イニシエート
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: shield
+      reason: break
+      subject:
+        owner: you
+    instead:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 2
+  text: 進化-自分のイニシエート１体の上に置く。 / 自分のシールドがブレイクされる時、自分の手札を２枚捨ててもよい。そうした場合、そのシールドはブレイクされない。
+  source:
+    official: dm10-011
+    review: pending
+- id: dm23ex3-t11
+  faces:
+  - name: 透明妖精リリン
+    types:
+    - creature
+    civs:
+    - zero
+    cost: 2
+    power: 2000
+    races:
+    - オラクル
+    - スノーフェアリー
+    abilities:
+    - kind: static
+      affects:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          colorless: true
+      mod:
+        cost: -1
+    - kind: static
+      affects:
+        zone: mana
+        owner: you
+        filter:
+          races:
+          - スノーフェアリー
+      mod:
+        add_civs:
+        - light
+        - water
+        - darkness
+        - fire
+        - nature
+  - name: 妖精のプレリュード
+    types:
+    - spell
+    civs:
+    - zero
+    cost: 3
+    spell:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            colorless: true
+        mod:
+          cost_may:
+            amount: 5
+            min: 0
+            once: true
+        duration: end_of_turn
+        dynamic: true
+  mana: 1
+  text: '透明妖精リリン: 自分の無色クリーチャーの召喚コストを１少なくする。ただしコストは０以下にはならない。 / 自分のマナゾーンにあるスノーフェアリーはすべての文明を持つ。
+    ／ 妖精のプレリュード: このターン、次に召喚する自分の無色クリーチャーの召喚コストを最大５少なくする。'
+  source:
+    official: dm23ex3-t11
+    review: pending
+    aliases:
+    - dmex12-052
+- id: dm26-007
+  name: 疾走の化身
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - nature
+    mod:
+      deny:
+      - action: be_blocked
+        other:
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+  text: '自分の自然のクリーチャーは、それよりパワーの小さいクリーチャーにブロックされない。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dm26-007
+    review: pending
+- id: dm26rp3-tr009
+  name: ニクジール・ブッシャー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  alt_cost:
+    do:
+    - zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+      to: deck
+      reason: put
+      position: bottom
+    - zone: shield
+      owner: you
+      count: 1
+      to: deck
+      reason: put
+      position: bottom
+    - zone: hand
+      owner: you
+      count: 1
+      to: deck
+      reason: put
+      position: bottom
+  text: 'コストを支払うかわりに、自分のクリーチャーとシールドと手札を１つずつ山札の下に置いて、このクリーチャーを召喚してもよい。
+
+    W・ブレイカー'
+  source:
+    official: dm26rp3-tr009
+    review: pending
+    aliases:
+    - dmex09-004
+    - dmrp04s-008
+- id: dm26sd1-i007
+  faces:
+  - name: ボン・キゴマイム
+    types:
+    - creature
+    civs:
+    - water
+    cost: 3
+    power: 4000
+    races:
+    - マジック・マーフォーク
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: opp
+      effect:
+      - op: modify
+        select:
+          ref: event.subject
+        mod:
+          deny:
+          - attack_player
+          - attack_creature
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: opp
+        unpaid: true
+      effect:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  - name: ♪やせ蛙 ラッキーナンバー ここにあり
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    races:
+    - マジック・ソング
+    spell:
+    - op: choose_number
+      as: n
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+        count: all
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  mana: 1
+  text: 'ボン・キゴマイム: 相手のクリーチャーが出た時、そのターン、そのクリーチャーは攻撃できない。そのクリーチャーがコストを支払わずに出ていたら、カードを１枚引いてもよい。
+    ／ ♪やせ蛙 ラッキーナンバー ここにあり: 数字を１つ選ぶ。次の自分のターンのはじめまで、その数字と同じコストの相手のクリーチャーは攻撃もブロックもできない。'
+  source:
+    official: dm26sd1-i007
+    review: pending
+    aliases:
+    - dm23rp1-013
+    - dm24ex2-cho024
+    - dm24ex3-tf08
+    - dm24ex4-044
+    - dm24ex4-pr004
+    - dm24rp2-t03
+    - dmart22-003
+    - promoy23-069
+    - promoy23-072
+- id: dmbd21-025
+  name: 終断Δ ドルハカバ
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 5
+  power: 3000
+  races:
+  - ソニック・コマンド
+  - イニシャルズX
+  mana: 1
+  keywords:
+  - speed_attacker
+  abilities:
+  - kind: static
+    zone: graveyard
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - field
+    mod:
+      allow:
+      - summon_from_graveyard
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    バトルゾーンに自分のフィールドがあれば、このクリーチャーを自分の墓地から召喚してもよい。'
+  source:
+    official: dmbd21-025
+    review: pending
+    aliases:
+    - dmex06-088
+    - dmr23-043
+- id: dmr13-064
+  name: 熱血トレーニング
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    mod:
+      gain:
+      - kind: static
+        affects:
+          ref: self
+        mod:
+          battle_power:
+            amount: 1000
+            only: attacking
+            count:
+              zone: graveyard
+              owner: you
+              filter:
+                civs:
+                - fire
+    duration: end_of_turn
+  text: このターン、バトルゾーンにある自分のクリーチャー１体は「攻撃中、このクリーチャーのパワーは、自分の墓地にある火のカード１枚につき+1000される」を得る。
+  source:
+    official: dmr13-064
+    review: pending
+- id: dmx19-s17
+  name: 龍素記号Cg ダイシャリン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 7000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - spell
+    mod:
+      grant:
+      - charger
+  text: 自分が唱える呪文は「チャージャー」を得る。（「チャージャー」を持つ呪文を唱えた後、墓地に置くかわりに自分のマナゾーンに置く）W・ブレイカー
+  source:
+    official: dmx19-s17
+    review: pending
