@@ -504792,3 +504792,214 @@ cards:
     - dm25ex3-rp4sec03
     - dm25rp4-s02
     - dm25rp4-sec03
+- id: dm23rp4x-018
+  name: 機深天 クロフェシー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 6000
+  races:
+  - メカ・アビス・セレス
+  mana: 1
+  keywords:
+  - double_breaker
+  - opp_mana_tapped
+  text: '革命チェンジ：コスト３以上のアビスまたはコスト３以上のメカ（自分のコスト３以上のアビスまたはコスト３以上のメカが攻撃する時、そのクリーチャーと手札にあるこのクリーチャーを入れ替えてもよい）
+
+    W・ブレイカー
+
+    このクリーチャーが「革命チェンジ」によって出た時、相手の手札を１枚見ないで選び、捨てさせる。
+
+    相手のカードはマナゾーンにタップして置かれる。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          any_of:
+          - race_has: アビス
+            cost_ge: 3
+          - race_has: メカ
+            cost_ge: 3
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      via: revolution_change
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+  source:
+    official: dm23rp4x-018
+    review: pending
+    notes: 革命チェンジは declare+swap（条件は any_of）。革命チェンジで出た時は via revolution_change で照合。相手マナタップは
+      opp_mana_tapped キーワード。
+    aliases:
+    - dm23rp4-018
+    - dm23rp4-13a
+    - dm23rp4-15b
+    - dm23rp4x-13a
+    - dm23rp4x-15b
+- id: dmrp08-006
+  name: ドクロデルス
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 6000
+  races:
+  - スペシャルズ
+  - マフィ・ギャング
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時または攻撃する時、自分の手札を１枚捨ててもよい。
+
+    クリーチャーを自分の手札から捨てた時、そのターン、このクリーチャーはパワーを+6000され、シールドをさらに１つブレイクする。
+
+    呪文を自分の手札から捨てた時、相手のクリーチャーを１体選ぶ。そのターン、そのクリーチャーのパワーは－6000される。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power:
+          amount: 6000
+        breaks: 1
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power:
+          amount: -6000
+      duration: end_of_turn
+  source:
+    official: dmrp08-006
+    review: pending
+    notes: 捨てたカードの種類で分岐する誘発は reason discard の move 誘発を2つに分けて記述。
+- id: dmex09-001
+  name: イニシャッフチブ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 6000
+  races:
+  - マジック・コマンド
+  - チームウェイブ
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'バズレンダ [cc02] （このクリーチャーのコストを支払う時、追加で [cc02] を好きな回数支払ってもよい。このクリーチャーがバトルゾーンに出た時、その{OL}
+    能力を１回と、追加で [cc02] 支払った回数、使う）
+
+    {OL} 数字を１つ言う。次の自分のターンのはじめまで、相手はその数字と同じコストを持つ呪文を唱えられない。
+
+    W・ブレイカー'
+  bazurenda:
+    cost: 2
+    civs: []
+  abilities:
+  - kind: trigger
+    bazurenda: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_number
+      as: n
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - spell
+          cost_le:
+            declared: n
+          cost_ge:
+            declared: n
+      mod:
+        deny:
+        - cast
+      duration: until_next_own_turn_start
+  source:
+    official: dmex09-001
+    review: pending
+    notes: バズレンダのOL能力。数字の宣言は choose_number、同じコストの呪文への詠唱禁止は deny cast を次の自分のターン開始まで。
