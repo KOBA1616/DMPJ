@@ -503061,3 +503061,151 @@ cards:
     このクリーチャーは、相手プレイヤーを攻撃できない。
 
     自分のマナゾーンのカードが、相手によって墓地に置かれる時、そのカードは墓地に置かれるかわりにマナゾーンにとどまる。'
+- id: dmr17-051
+  name: 音速 スパナー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 1
+  races:
+  - ヒューマノイド爆
+  - 侵略者
+  mana: 1
+  text: このクリーチャーのパワーを、相手のシールドゾーンにあるカード１枚につき-1000する。（パワー０以下のクリーチャーは破壊される）
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: -1000
+        count:
+          zone: shield
+          owner: opp
+  source:
+    official: dmr17-051
+    review: pending
+    notes: パワーの減少は static の power amount/count（相手シールド数）で表現。パワー0以下の破壊はルール処理。
+- id: dm22ex2-004
+  name: 悪遊 ノチェス＝アルトゥス
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 66666
+  races:
+  - アビスロイヤル
+  mana: 1
+  keywords:
+  - must_attack
+  text: H・ブレイカー（このクリーチャーはシールドを６つブレイクする） このクリーチャーが攻撃する時、クリーチャーを６体破壊する。（６体になるよう最大数選ぶ。自分のクリーチャーも含めてよい。）
+    このクリーチャーは、可能なら攻撃する。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      breaks: 6
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: 6
+        up_to: true
+  source:
+    official: dm22ex2-004
+    review: pending
+    notes: H・ブレイカーは breaks 6、攻撃時破壊は最大6体（up_to）で表現。
+- id: dmc55-053
+  name: 凶刻の刃狼ガル・ヴォルフ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 6000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'このクリーチャーをバトルゾーンに出した時、種族をひとつ選び、相手の手札を見る。その中から、選んだ種族を持つカードを１枚選んでもよい。そうした場合、相手はそのカードを捨て、自身のシールドを１枚選んで墓地に置く。
+
+    W・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_race
+      as: kind
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: peek
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: peek
+          filter:
+            races:
+              race: kind
+          count: 1
+        as: hit
+      - op: if
+        cond:
+          exists:
+            ref: hit
+        then:
+        - op: discard
+          select:
+            ref: hit
+            count: all
+        - op: move
+          select:
+            zone: shield
+            owner: opp
+            chooser: opp
+            count: 1
+          to: graveyard
+          reason: put
+  source:
+    official: dmc55-053
+    review: pending
+    notes: 種族選択は choose_race、手札確認は choose で peek に束縛し、種族一致の選択・破棄と相手自身のシールド選択を if exists
+      で接続。
+    aliases:
+    - dm29-027
+    - dm29-027hc
+    - promoy19-062
+- id: dm39-042
+  name: シンカイレジスト
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  races:
+  - ブルー・モンスター
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  text: ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする) このクリーチャーは攻撃することができない。
+  source:
+    official: dm39-042
+    review: pending
+    notes: 攻撃できないは cannot_attack キーワードで表現。
