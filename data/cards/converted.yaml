@@ -504199,3 +504199,131 @@ cards:
     notes: 召喚コスト軽減は turn_count untap_creature を cost の count に使用。出た時は上3枚から超化獣と呪文を1枚ずつ手札へ、残りを下へ。
     aliases:
     - dm24rp2-001
+- id: dm13-032
+  name: 永刻のクイーン・メイデン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - nature
+  cost: 3
+  power: 6000
+  races:
+  - スピリット・クォーツ
+  mana: 1
+  keywords:
+  - double_breaker
+  evolve_from:
+    races:
+    - スピリット・クォーツ
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    進化-自分のスピリット・クォーツ１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、カード名を１つ選んで言う。自分の山札の上から１枚目を表向きにする。それが選んだカードであれば、自分の手札に加える。それ以外のカードであれば、自分のマナゾーンに置く。
+
+    W・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_name
+      as: x
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          name:
+            declared: x
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: mana
+      reason: charge
+  source:
+    official: dm13-032
+    review: pending
+    notes: 名前当ては choose_name + filter name declared で照合し、一致は手札、残りはマナへ。
+    aliases:
+    - promoy3-038
+- id: dmrp03-009
+  name: 絶対音 カーン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: Ｊ・Ｏ・Ｅ ２ (このクリーチャーを、コストを２少なくして召喚してもよい。そうしたら、このターンの終わりに、これを自分の山札の一番下に置く。下に置いたら、カードを１枚引く)スピードアタッカーW・ブレイカーこのクリーチャーが攻撃する時、攻撃の後、各プレイヤーは自身の手札をすべて捨ててもよい。そうしたプレイヤーはカードを３枚引く。
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: deck_bottom_draw
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    effect:
+    - op: may
+      player: you
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: all
+        as: gone_y
+      - op: if
+        cond:
+          exists:
+            ref: gone_y
+        then:
+        - op: draw
+          count: 3
+    - op: may
+      player: opp
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: opp
+          count: all
+        as: gone_o
+      - op: if
+        cond:
+          exists:
+            ref: gone_o
+        then:
+        - op: draw
+          player: opp
+          count: 3
+  source:
+    official: dmrp03-009
+    review: pending
+    notes: 各プレイヤーの任意は may の player を you/opp に分けて記述し、捨てた場合のみ if exists で3枚引く。
