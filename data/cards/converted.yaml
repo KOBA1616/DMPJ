@@ -506901,3 +506901,738 @@ cards:
   source:
     official: dmrp04s-s04
     review: pending
+- id: dm06-038
+  name: 戦いの化身
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 4000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  text: このクリーチャーがバトルゾーンにある間、相手の攻撃クリーチャーは、可能であればミステリー・トーテムを攻撃する。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - ミステリー・トーテム
+    mod:
+      must_be_attacked: true
+  source:
+    official: dm06-038
+    review: pending
+    notes: 攻撃先の強制は must_be_attacked（dmrp08-052 の登録先例）を、自分のミステリー・トーテム全員に常在型で適用した形。どのトーテムも
+      must_be_attacked を持つため、相手の攻撃は可能であればいずれかのミステリー・トーテムに向けられる。
+- id: dm15-022
+  name: 聖騎士ウラヌス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2000
+  races:
+  - レインボー・ファントム
+  mana: 1
+  text: 相手がバトルゾーンにあるクロスギアを１枚選ぶ時、このクリーチャーにクロスしてあるクロスギアを選ぶことはできない。
+  abilities:
+  - kind: static
+    affects:
+      crossed_to: self
+    mod:
+      deny:
+      - be_chosen
+  source:
+    official: dm15-022
+    review: pending
+    notes: '保護対象はセレクタ crossed_to: self（このクリーチャーにクロスされているクロスギア。第170弾 crossed_state
+      のセレクタ）で指定し、相手に選ばれないことは deny [be_chosen]（ジャストダイバーの登録先例と同じ「相手に選ばれず」の deny 形）で表した。'
+- id: dm24ex3-tf35
+  name: 式神シシマイ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ワンダー・トリック
+  - W・ソウル
+  mana: 1
+  text: '【W・ソウル】
+
+    このクリーチャーがタップしていれば、相手は自身のクリーチャーの「S・トリガー」を使えない。'
+  abilities:
+  - kind: static
+    affects:
+      owner: opp
+      filter:
+        types:
+        - creature
+    if:
+      tapped: true
+    mod:
+      deny:
+      - s_trigger
+  source:
+    official: dm24ex3-tf35
+    review: pending
+    aliases:
+    - dm24rp2-t09
+    - dm37-035
+    - promoy14-031
+    notes: 'W・ソウルは種族として races に入れた（dm36-067 等の登録先例どおり）。S・トリガー否定は dm07-019 の static
+      deny [s_trigger] 形に、対象を相手のクリーチャーに絞る filter と、タップしている間の条件 if {tapped: true}（dmrp01-008
+      の先例）を付けた。'
+- id: dm25ex4-t01
+  name: 全員集合！アクア・三兄弟 / 超次元ジェイシーエイ・ホール
+  mana: 1
+  text: '全員集合！アクア・三兄弟: 相手のターンに、相手のクリーチャーがコストを支払わずに出た時、そのクリーチャーを持ち主の手札に戻してもよい。 / 超次元ジェイシーエイ・ホール:
+    S・トリガー カードを２枚引き、自分の手札を１枚山札の下に置く。水のコスト７以下のサイキック・クリーチャーを１体、自分の超次元ゾーンから出す。'
+  faces:
+  - name: 全員集合！アクア・三兄弟
+    types:
+    - creature
+    civs:
+    - water
+    cost: 3
+    power: 3000
+    races:
+    - リキッド・ピープル
+    - ハンター
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: opp
+          filter:
+            types:
+            - creature
+        unpaid: true
+      if:
+        is_turn: opp
+      effect:
+      - op: may
+        body:
+        - op: bounce
+          select:
+            ref: event.subject
+  - name: 超次元ジェイシーエイ・ホール
+    types:
+    - spell
+    civs:
+    - water
+    cost: 7
+    keywords:
+    - s_trigger
+    spell:
+    - op: draw
+      count: 2
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: deck
+      reason: put
+      position: bottom
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - water
+          cost_le: 7
+        count: 1
+      to: bz
+      reason: put
+  source:
+    official: dm25ex4-t01
+    review: pending
+    aliases:
+    - dmbd13-012
+    - dmex17-055
+    notes: '「コストを支払わずに出た時」は when の unpaid: true で判定（dmex10-006 等の登録先例どおり）。超次元ゾーンは
+      zone: hyper、「出す」は召喚ではないので reason: put。'
+- id: dm29-049
+  name: 不死火フウタ・ドラグーン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - ティラノ・ドレイク
+  - シノビ
+  mana: 1
+  text: バトルゾーンにある自分のシノビが山札の一番下に置かれる時、自分のマナゾーンのカードを１枚、かわりに墓地に置いてもよい。
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: deck
+      position: bottom
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - シノビ
+    instead:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count: 1
+      to: graveyard
+      reason: put
+  source:
+    official: dm29-049
+    review: pending
+    notes: '「山札の一番下に置かれる時」は when の position: bottom で照合できる（第290弾で照合用に導入された位置指定）。置換は
+      kind: replace + optional: true、instead でマナゾーンのカード１枚を墓地に置く形（シールド・セイバー等の登録先例と同型）。'
+- id: dm33-033
+  name: ハープーン・ランチャー
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  text: 相手が自身の前のターンでシールドを加えていた場合、相手のシールドを３枚選び、それ以外をすべて持ち主の墓地に置く。
+  spell:
+  - op: if
+    cond:
+      cmp:
+      - prev_shield_added:
+          owner: opp
+      - '>='
+      - 1
+    then:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 3
+      as: keep
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: all
+        exclude:
+          ref: keep
+      to: graveyard
+      reason: put
+  source:
+    official: dm33-033
+    review: pending
+    notes: '「前のターンにシールドを加えていた」は式 prev_shield_added {owner: opp}（proto T244 の確立形）で判定。「３枚選び、それ以外をすべて」は
+      choose で as: keep に束縛し、残りを exclude: {ref: keep} で除外する形（dmrp07-040 呪文面の登録先例と同型）。'
+- id: dmrp10-080
+  name: 隠密ピーピング
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: 'このターン、自分の水のクリーチャーはブロックされない。
+
+    相手の手札を１枚、見ないで選び、相手はそれを見せる。'
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - water
+      count: all
+    mod:
+      deny:
+      - be_blocked
+    duration: end_of_turn
+    dynamic: true
+  - op: choose
+    select:
+      zone: hand
+      owner: opp
+      count: 1
+      chooser: random
+    as: shown
+    reveal: true
+  source:
+    official: dmrp10-080
+    review: pending
+    notes: '「見ないで選び」は chooser: random（見ないで選んで捨てさせる登録先例と同型）、「相手はそれを見せる」は choose の reveal:
+      true で表した。ブロックされないは modify の deny [be_blocked]、このターン中に出たクリーチャーにも及ぶよう dynamic:
+      true。'
+- id: dmrp10-g05
+  name: 調和と繁栄の罠
+  types:
+  - spell
+  civs:
+  - light
+  - nature
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    文明を１つ選ぶ。次の自分のターンのはじめまで、自分はその文明を持つクリーチャーに攻撃されない。'
+  spell:
+  - op: choose_civ
+    as: c
+  - op: modify
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        civs:
+          declared: c
+      count: all
+    mod:
+      deny:
+      - attack_player
+    duration: until_next_own_turn_start
+    dynamic: true
+  source:
+    official: dmrp10-g05
+    review: pending
+    aliases:
+    - dm11-005
+    notes: '文明の選択は op: choose_civ、選んだ文明の参照は filter の civs: {declared: c}（dm24-073
+      の not_civs: {declared: c} と同型）。「自分は攻撃されない」は、その文明を持つ相手クリーチャー全体への deny [attack_player]
+      を duration: until_next_own_turn_start・dynamic: true の modify で表した（dm25ex1-mc001
+      の登録先例と同型）。'
+- id: dmrp17-084
+  name: U・S・A・BOX
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ビートジョッキー
+  - レクスターズ
+  mana: 1
+  text: シンカパワー：このクリーチャーが進化する時、このターン、バトル中、このクリーチャーのパワーを+2000する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      stacked: true
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        battle_power:
+          amount: 2000
+      duration: end_of_turn
+  source:
+    official: dmrp17-084
+    review: pending
+    notes: 'シンカパワーは stacked: true の誘発型（dmrp17-070 等の登録先例どおり）。「このターン、バトル中、パワーを+2000」は
+      battle_power（バトル中専用の修整）を duration: end_of_turn の modify で与えた（dm20-051 の登録先例と同型）。'
+    aliases:
+    - dmrp17-coro05
+- id: dmx15-011
+  name: 害悪のカルマ スタバック
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 7000
+  races:
+  - オラクル
+  - グレートメカオー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 誰も自身のマナゾーンにある呪文をアンタップできない。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  abilities:
+  - kind: static
+    affects:
+      zone: mana
+      owner: any
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - untap_at_start
+  source:
+    official: dmx15-011
+    review: pending
+    notes: dm16-002（同一文面「誰も、自分自身のマナゾーンの呪文カードをアンタップできない」）の登録形と完全に同型：両プレイヤーのマナゾーンの呪文への
+      deny [untap_at_start]。
+- id: dmx22b-067
+  name: パシフィック・チャンピオン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 2
+  power: 5000
+  races:
+  - マーフォーク
+  mana: 1
+  evolve_from:
+    races:
+    - マーフォーク
+  text: 進化―自分のマーフォーク１体の上に置く。このクリーチャーは、進化ではないクリーチャーから攻撃またはブロックされない。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_attacked
+        other:
+          evolution: false
+      - action: be_blocked
+        other:
+          evolution: false
+  source:
+    official: dmx22b-067
+    review: pending
+    aliases:
+    - dm13-009
+    notes: '「進化ではない」は filter の evolution: false（登録先例多数）。攻撃元・ブロック元で絞る deny は対象形式 {action,
+      other} で表した（dm26rp3-tr001 の be_attacked + other の登録先例と同型）。'
+- id: dm14-084
+  name: ワープ・ライフル
+  types:
+  - spell
+  civs:
+  - water
+  cost: 7
+  mana: 1
+  text: バトルゾーンにあるクロスギアを１枚選び、持ち主の手札に戻す。そのクロスギアをクロスしていたクリーチャーも持ち主の手札に戻す。
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - cross_gear
+      count: 1
+    to: hand
+    reason: return
+    as: g
+  - op: move
+    select:
+      host_of: g
+    to: hand
+    reason: return
+  source:
+    official: dm14-084
+    review: pending
+    notes: dmc42-050《ドリル・ボウガン》と同じ host_of セレクタで、選んだクロスギアをクロスしていたクリーチャーを指す。クロスされていないギアを選んだ場合は2つ目は対象なし
+- id: dm23ex3-tf09
+  name: 神聖鬼 デトロイト・テクノ
+  types:
+  - creature
+  civs: []
+  cost: 7
+  power: 7000
+  races:
+  - オラクリオン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    自分のマナゾーンにある無色カードをタップする時、そのうちの好きな枚数のカードのマナの数字を２にしてもよい。'
+  abilities:
+  - kind: static
+    mana_boost:
+      value: 2
+      filter:
+        colorless: true
+  source:
+    official: dm23ex3-tf09
+    review: pending
+    notes: dmx06-002《不知火横綱ニバイ・ニバーイ》と同じ常在型 mana_boost（任意でその値でもよい選択肢を足す形）に対象を無色カードに絞る
+      filter を付けた。全カード強制置換の mod mana_number は使わない。文明ゼロ＝無色として civs は空
+    aliases:
+    - dmr11-001
+- id: dm24-018
+  name: センジュ・スプラッシュ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: プレイヤーをひとり選ぶ。そのプレイヤーは、バトルゾーンまたはマナゾーンから自分自身のカードを１枚選び、持ち主の山札の一番上に置く。
+  spell:
+  - op: choose_player
+    as: tp
+  - op: move
+    select:
+      zone:
+      - bz
+      - mana
+      owner:
+        var: tp
+      chooser:
+        var: tp
+      count: 1
+    to: deck
+    reason: put
+    position: top
+  source:
+    official: dm24-018
+    review: pending
+    notes: 'dm24ex4-025《水晶の祈り》と同じ choose_player＋owner/chooser の {var} 参照。選ばれたプレイヤー自身が自分のカードを選ぶ構造を
+      chooser: {var: tp} で表す'
+- id: dm25ex4-051
+  name: アカシック・マップ
+  types:
+  - spell
+  civs: []
+  cost: 1
+  mana: 1
+  text: 自分の山札の上から５枚を見る。その中からデュエリストを１つ表向きにし、手札に加えてもよい。残りを好きな順序で山札の下に置く。
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 5
+      look: true
+      count: all
+    as: pile
+  - op: may
+    body:
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          races:
+          - デュエリスト
+        count: 1
+      as: a
+      reveal: true
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: hand
+      reason: draw
+  - op: move
+    select:
+      ref: pile
+      count: all
+    to: deck
+    reason: put
+  source:
+    official: dm25ex4-051
+    review: pending
+    notes: デュエリストは dm25ex4-064《次元戴冠プリンプリン》の先例どおり races フィルタで表す。上から5枚の処理と残りを山札の下へ置く形は
+      dm23bd5-052 等の pile イディオム
+- id: dm26ex3-019
+  name: 無双と竜機の伝説
+  types:
+  - spell
+  civs:
+  - fire
+  - nature
+  cost: 7
+  mana: 1
+  text: 'パワー6000のクリーチャーをすべて破壊する。
+
+    このターンの後に自分のターンを追加する。
+
+    追加ターンにこの呪文を唱えられない。'
+  cast_if:
+    extra_turn: false
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        power_ge: 6000
+        power_le: 6000
+      count: all
+  - op: extra_turn
+  source:
+    official: dm26ex3-019
+    review: pending
+    notes: '「追加ターンに唱えられない」は面の cast_if に cond の extra_turn: false で表した。パワー6000ちょうどの全体破壊は
+      dmex17-w02 と同じ power_ge/power_le 6000 のフィルタ'
+    aliases:
+    - dm25rp1-td01
+    - dmex01-013
+    - dmex15-a035
+- id: dmex08-077
+  name: 龍素知新
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: コスト７以下の呪文を１枚、自分の墓地からコストを支払わずに唱える。唱えた後、その呪文を墓地に置くかわりに山札の一番下に置く。
+  spell:
+  - op: play_free
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - spell
+        cost_le: 7
+      count: 1
+      up_to: true
+    resolve_to: deck
+    resolve_position: bottom
+  source:
+    official: dmex08-077
+    review: pending
+    notes: 'dmx24-017《目的不明の作戦》と同一テキスト。play_free の resolve_to: deck / resolve_position:
+      bottom で唱えた後の行き先変更を表す（cast_redirect の語彙は不要だった）'
+    aliases:
+    - dmr16g-009
+    - dmr16s-010
+- id: dmex10-041
+  name: 禁断X ナーグル
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 2
+  power: 1000
+  races:
+  - イニシャルズ
+  mana: 1
+  text: 相手のクリーチャーが攻撃してブロックされなかった時、このクリーチャーを破壊する。その後、攻撃しているクリーチャーを破壊する。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack_unblocked
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: destroy
+      select:
+        ref: self
+    - op: destroy
+      select:
+        ref: event.subject
+  source:
+    official: dmex10-041
+    review: pending
+    notes: 第229弾の attack_unblocked イベントで、プレイヤー攻撃・クリーチャー攻撃の両方（ブロックされなかった場合）を一括して受ける。partial
+      に残っていた break 遅延誘発の迂回は不要になった
+    aliases:
+    - dmd35-007
+- id: dmrp07-057
+  name: はねるのポりん
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 5
+  power: 4000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 相手のクリーチャーがこのクリーチャーとバトルして破壊される時、相手はそのクリーチャーを自身の墓地に置くかわりに山札の一番下に置く。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: deck
+      reason: put
+      position: bottom
+  source:
+    official: dmrp07-057
+    review: pending
+    notes: 'バトル中の破壊は when の battle: true（第332弾）、バトルの相手がこのクリーチャーであることは opponent: self
+      で指す。置換の適用はそのクリーチャーのコントローラー（相手）側の処理になる'
+- id: dmrp12-043
+  name: 滝水仙人
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 自分のジョーカーズがバトルゾーンから手札に戻された時、その「このクリーチャーがバトルゾーンに出た時」で始まる能力を１つ使ってもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: hand
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - ジョーカーズ
+    effect:
+    - op: use_cip
+      select:
+        ref: event.subject
+      optional: true
+  source:
+    official: dmrp12-043
+    review: pending
+    notes: use_cip はどのゾーンのカードでも「出た時」能力を1つ使える（エンジン ops.py の仕様どおり）ので、手札に戻されたジョーカーズにも適用できる。reuse_entry_ability
+      の新語彙は不要だった
