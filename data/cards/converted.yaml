@@ -506076,3 +506076,142 @@ cards:
     official: dmr21-024
     review: pending
     notes: 相手の任意は may player opp で表し、戻さなかった場合は if not exists で2枚引く。
+- id: dm26sd1-c010
+  name: 忍蛇の聖沌 c0br4
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 5000
+  races:
+  - メカ・デル・ステラ
+  - シノビ
+  mana: 1
+  keywords:
+  - s_trigger
+  - blocker
+  text: 'S・トリガー（このカードを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーが出た時、自分の山札の上から２枚を墓地に置く。その後、コスト５以下のクリーチャーを１体、自分の墓地から出す。
+
+    相手のターンにこのクリーチャーが出た時、このターンに２つ以上自分のシールドがブレイクされていなければ、このクリーチャーを破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: mill
+      owner: you
+      count: 2
+    - op: play_free
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_le: 5
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - is_turn: opp
+      - cmp:
+        - turn_count:
+            kind: broken
+            owner: you
+        - <
+        - 2
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dm26sd1-c010
+    review: pending
+    notes: 相手ターンに出てシールドブレイク2未満なら自己破壊（dm26sd1-g008 と同型）。
+    aliases:
+    - dm23rp4-017
+    - dm23rp4x-017
+    - dm24bd6-034
+    - dm24ex2-cho027
+    - dm24ex3-sp4
+    - dm25sd1-007
+    - dm26sd1-s010
+    - dm26sd1-w009
+- id: dmrp14-s01
+  name: 「王宮の処罰者」
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 8000
+  races:
+  - メタリカ
+  - チーム銀河
+  mana: 1
+  keywords:
+  - double_breaker
+  galaxy_shield:
+    cost: 5
+    civs:
+    - light
+    - light
+  text: 'ギャラクシールド [ll05]（このカードを使うコストの代わりに、[ll05]を支払ってもよい。そうしたら、このカードを表向きにし、新しいシールドとしてシールドゾーンに置く）
+
+    自分のターンのはじめに、このクリーチャーが表向きで自分のシールドゾーンにあれば、コストを支払ったものとして召喚する。
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンを離れる時、かわりにカードを１枚、自分のシールドゾーンから墓地に置いてもよい。
+
+    手札に加える自分の、表向きのシールドカードすべてに「S・トリガー」を与える。'
+  abilities:
+  - kind: trigger
+    zone: shield
+    when:
+      event: turn_start
+      player: you
+    if:
+      face_up: true
+    effect:
+    - op: summon_self
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      subject: self
+    optional: true
+    instead:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: graveyard
+      reason: put
+  - kind: static
+    zone: shield
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        face_up: true
+    mod:
+      allow:
+      - s_trigger
+  source:
+    official: dmrp14-s01
+    review: pending
+    notes: ギャラクシールドは面宣言。離れる時の置換はシールド1枚を墓地へ。表向きシールドへのS・トリガー付与は zone shield の static（allow
+      s_trigger）。
