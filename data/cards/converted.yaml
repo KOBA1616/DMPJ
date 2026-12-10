@@ -506272,3 +506272,80 @@ cards:
     aliases:
     - dm23bd5-033
     - dmrp19-023
+- id: dm24ex3-rp2002
+  name: アクア・ツヴァイソード
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 6000
+  races:
+  - リキッド・ピープル
+  mana: 1
+  keywords:
+  - double_breaker
+  - unblockable
+  text: 'このターンアンタップしたクリーチャー１体につき、このクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない。
+
+    W・ブレイカー
+
+    このクリーチャーはブロックされない。
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選ぶ。相手はそれを山札の上か下に置く。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -2
+        count:
+          sum:
+          - turn_count:
+              kind: untap_creature
+              owner: you
+          - turn_count:
+              kind: untap_creature
+              owner: opp
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: modal
+      player:
+        owner_of: c
+      count: 1
+      modes:
+      - - op: move
+          select:
+            ref: c
+            count: all
+          to: deck
+          position: top
+          reason: put
+      - - op: move
+          select:
+            ref: c
+            count: all
+          to: deck
+          position: bottom
+          reason: put
+  source:
+    official: dm24ex3-rp2002
+    review: pending
+    notes: 再変換（reopen opponent_chooses_deck_position）。置く位置の選択は modal の player owner_of
+      で持ち主に委ねる形が既存語彙にあった。コスト軽減は untap_creature の両プレイヤー合計。
+    aliases:
+    - dm24rp2-002
