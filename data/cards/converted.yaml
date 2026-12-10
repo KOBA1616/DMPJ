@@ -504493,3 +504493,302 @@ cards:
     official: dm23ex3-037
     review: pending
     notes: 手札または墓地からの唱えは zone を [hand, graveyard] とした play_free。裏向き化は flip_down。
+- id: dm24bd6-047
+  name: 驚異的終斗 アレキサンドライト
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 4000
+  races:
+  - オラクル・セレス
+  - エンジェル・コマンド
+  mana: 1
+  text: このクリーチャーが出た時、自分の山札の上から１枚目をシールド化し、その後、カードを１枚引く。 各ターンの終わりに、このターン、自分のシールドゾーンにカードが置かれていれば、自分のマナゾーンにあるカードを１枚、裏向きにしてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: shield
+      reason: charge
+    - op: draw
+      count: 1
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_put
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  source:
+    official: dm24bd6-047
+    review: pending
+    notes: シールド化は deck から shield への move、置かれたかは turn_count shield_put で判定。裏向き化は flip_down。
+    aliases:
+    - dm23ex3-032
+- id: dm24ex3-rp2005
+  name: 緑神龍デアラブル・ボルス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 1000
+  races:
+  - アース・ドラゴン
+  mana: 1
+  keywords:
+  - powered_breaker
+  text: 'このターンアンタップしたクリーチャー１体につき、このクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない。
+
+    マッハファイター
+
+    パワード・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から３枚をタップしてマナゾーンに置いてもよい。
+
+    自分のマナゾーンにあるカード１枚につき、このクリーチャーのパワーを+1000する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -2
+        count:
+          sum:
+          - turn_count:
+              kind: untap_creature
+              owner: you
+          - turn_count:
+              kind: untap_creature
+              owner: opp
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        count: all
+      as: t
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          ref: t
+          count: all
+      - op: tap
+        select:
+          ref: t
+          count: all
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 1000
+        count:
+          zone: mana
+          owner: you
+  source:
+    official: dm24ex3-rp2005
+    review: pending
+    notes: 印刷パワー1000+はマナ枚数による power 修整で表現。タップしてマナは mana_put の後に tap。
+    aliases:
+    - dm24ex3-sec09
+    - dm24rp2-005
+- id: dmrp21-004
+  name: ドラゴン流鬼 ＜パンドラ.鬼＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 8
+  power: 14000
+  races:
+  - デモニオ
+  - 鬼レクスターズ
+  mana: 1
+  keywords:
+  - triple_breaker
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - darkness
+  text: 'スター進化：レクスターズまたは闇のクリーチャー１体の上に置く。
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    このクリーチャーが出た時、進化ではないクリーチャーをすべて破壊する。
+
+    自分のターンの終わりに、このターン、クリーチャーが３体以上破壊されていたら、クリーチャーまたはタマシードを合計２枚まで自分の墓地から手札に戻す。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          not_types:
+          - evolution
+        count: all
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: destroyed
+          owner: any
+      - '>='
+      - 3
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          - tamaseed
+        count: 2
+        up_to: true
+      to: hand
+      reason: return
+  source:
+    official: dmrp21-004
+    review: pending
+    notes: スター進化は star true + evolve_from any_of。破壊総数は turn_count destroyed（owner
+      any）で判定。
+- id: dm25ex3-rp4s02
+  name: ～大邪眼は称えすぎる～
+  types:
+  - creature
+  civs:
+  - water
+  cost: 8
+  power: 17000
+  races:
+  - ダークロード
+  - スチーム・ナイト
+  mana: 1
+  keywords:
+  - blocker
+  - triple_breaker
+  - unblockable
+  - g_neo
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - darkness
+  text: 'G-NEO進化：光、水、または闇のクリーチャー１体の上に置いてもよい。
+
+    ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーはブロックされない。
+
+    各ターンの終わりに、そのターン、シールドが離れていれば、カードを１枚引く。その後、そのターン、シールドが３つ以上離れていれば、コスト６以下のカードを３枚まで、自分の手札からコストを支払わずに実行してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - sum:
+        - turn_count:
+            kind: shield_left
+            owner: you
+        - turn_count:
+            kind: shield_left
+            owner: opp
+      - '>='
+      - 1
+    effect:
+    - op: draw
+      count: 1
+    - op: if
+      cond:
+        cmp:
+        - sum:
+          - turn_count:
+              kind: shield_left
+              owner: you
+          - turn_count:
+              kind: shield_left
+              owner: opp
+        - '>='
+        - 3
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              cost_le: 6
+            count: 3
+            up_to: true
+  source:
+    official: dm25ex3-rp4s02
+    review: pending
+    notes: G-NEOは neo true + evolve_from civs + g_neo。シールドが離れた数は shield_left の両プレイヤー合計で判定。
+    aliases:
+    - dm25ex3-rp4sec03
+    - dm25rp4-s02
+    - dm25rp4-sec03
