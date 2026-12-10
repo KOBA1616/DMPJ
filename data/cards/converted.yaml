@@ -505378,3 +505378,291 @@ cards:
     aliases:
     - dm23bd5-022
     - dmex12-025
+- id: dm22rp2x-012
+  name: ルナ・ゲリラライブ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - マジック・サイバー・ムーン
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'このターンに使った自分の呪文またはタマシード１枚につき、このクリーチャーの召喚コストを３少なくする。ただしコストは０以下にはならない。
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、カードを１枚引き、その後、相手のクリーチャーを１体選んで持ち主の手札に戻す。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -3
+        count:
+          used_count:
+            owner: you
+            filter:
+              types:
+              - spell
+              - tamaseed
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: hand
+      reason: return
+  source:
+    official: dm22rp2x-012
+    review: pending
+    notes: 使った呪文/タマシード数は used_count で数えた。
+    aliases:
+    - dm22rp2-012
+- id: dm24ex3-052
+  name: スクリュー・ドライバー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - スプラッシュ・クイーン
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    バラバラエティ３：相手のターンのはじめに、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーは攻撃できない。（コストが異なる自分のエレメントが３つ以上あれば、このクリーチャーにこの能力を与える）
+
+    相手のターンの終わりに、そのターン中にクリーチャーが攻撃していなければ、カードを１枚引いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    if:
+      cmp:
+      - distinct_cost_count:
+          zone:
+          - bz
+          - mana
+          owner: you
+      - '>='
+      - 3
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: turn_end
+      player: opp
+    if:
+      cmp:
+      - distinct_cost_count:
+          zone:
+          - bz
+          - mana
+          owner: you
+      - '>='
+      - 3
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: attack
+            owner: any
+        - ==
+        - 0
+      then:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  source:
+    official: dm24ex3-052
+    review: pending
+    notes: バラバラエティ3は distinct_cost_count（bz+mana）で条件付け。攻撃不可は deny、攻撃ゼロは turn_count
+      attack で判定。
+    aliases:
+    - dm24rp4-034
+- id: dm26rp3-s008
+  name: キング∞エンペラー(DM26RP3 S8/S11)
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 8
+  power: 8888
+  races:
+  - エクスドリーマー
+  - ディスペクター
+  - トリックス
+  - ∞マスター・ドラゴン
+  - チームウェイブ
+  - チーム零
+  mana: 1
+  keywords:
+  - ex_life
+  - blocker
+  - double_breaker
+  text: 'EXライフ（このクリーチャーを出す時、自分の山札の上から１枚をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    ブロッカー
+
+    マッハファイター　W・ブレイカー
+
+    このクリーチャーはすべてのバトルに勝つ。
+
+    自分のターンの終わりに、自分の山札をシャッフルし、上から自分のエレメントの数だけ見る。その中からカードを１枚、コストを支払わずに実行してもよい。残りを好きな順序で山札の下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      win_all_battles: true
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: shuffle
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top:
+          sum:
+          - count:
+              zone: bz
+              owner: you
+          - count:
+              zone: mana
+              owner: you
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: pile
+          count: 1
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dm26rp3-s008
+    review: pending
+    notes: エレメント数はバトルゾーンとマナゾーンの合計で from_top の式にした。
+    aliases:
+    - dm26rp3-sec009
+- id: dm23ex3-044
+  name: 終斗する巨砲 クロムウェル
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 4000
+  races:
+  - オラクル・セレス
+  - アーマロイド
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    このクリーチャーが攻撃する時、自分のシールドを１つ手札に加えてもよい。ただし、その「S・トリガー」は使えない。
+
+    各ターンの終わりに、このターン、自分のシールドがシールドゾーンを離れていれば、自分のマナゾーンのカードを１枚、裏向きにしてもよい。（マナゾーンにある裏向きのカードは、マナの数字が１の無色カードとして扱う。その持ち主はそれをいつでも見てもよい）'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: shield
+          owner: you
+          count: 1
+        to: hand
+        reason: return
+        strigger: 'off'
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_left
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  source:
+    official: dm23ex3-044
+    review: pending
+    notes: S・トリガー不可は move の strigger off の印。シールドが離れたかは turn_count shield_left で判定。
