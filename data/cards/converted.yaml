@@ -505156,3 +505156,125 @@ cards:
     - dm22rp2x-5b
     - dm22rp2x-s3
     - dm22rp2x-s3x
+- id: dm23rp2x-04a
+  name: 深淵の襲傘 アンブレラ＝イザベラ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 9000
+  races:
+  - アビスロイヤル
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、次のうちいずれか１つを選ぶ。
+
+    ▶相手のエレメントを１つ選び、破壊する。その後、そのエレメントのコストと同じ枚数のカードを自分の山札の上から墓地に置いてもよい。
+
+    ▶自分の墓地にあるカードを13枚、シャッフルして山札の下に置いてもよい。そうしたら、相手は手札とバトルゾーンから自身のカードを13枚選び、シャッフルして山札の下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            count: 1
+          as: e
+        - op: may
+          body:
+          - op: mill
+            owner: you
+            count:
+              cost_of:
+                ref: e
+      - - op: may
+          body:
+          - op: move
+            select:
+              zone: graveyard
+              owner: you
+              count: 13
+            to: deck
+            position: bottom
+            order: shuffle
+            reason: put
+          - op: move
+            select:
+              zone:
+              - hand
+              - bz
+              owner: opp
+              chooser: opp
+              count: 13
+            to: deck
+            position: bottom
+            order: shuffle
+            reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            count: 1
+          as: e
+        - op: may
+          body:
+          - op: mill
+            owner: you
+            count:
+              cost_of:
+                ref: e
+      - - op: may
+          body:
+          - op: move
+            select:
+              zone: graveyard
+              owner: you
+              count: 13
+            to: deck
+            position: bottom
+            order: shuffle
+            reason: put
+          - op: move
+            select:
+              zone:
+              - hand
+              - bz
+              owner: opp
+              chooser: opp
+              count: 13
+            to: deck
+            position: bottom
+            order: shuffle
+            reason: put
+  source:
+    official: dm23rp2x-04a
+    review: pending
+    notes: モード選択は modal。出た時と攻撃時で同一の2モード。ミル枚数は cost_of で破壊したエレメントのコストを参照。山札の下へは order
+      shuffle。
+    aliases:
+    - dm23rp2-04a
+    - dm23rp2-06b
+    - dm23rp2-s04
+    - dm23rp2x-06b
+    - dm23rp2x-s04
+    - dm23rp2x-s04x
