@@ -508330,3 +508330,328 @@ cards:
   source:
     official: dmx19-s17
     review: pending
+- id: dm23bd1-016
+  name: 大地門ライフ・ゲート
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 6
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。その後、そのクリーチャーよりコストが小さい進化ではないクリーチャーを１体、自分のマナゾーンから出してもよい。'
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: move
+    select:
+      ref: target
+    to: mana
+    reason: put
+  - op: may
+    body:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: false
+          cost_le:
+            sum:
+            - cost_of: target
+            - -1
+        count: 1
+      to: bz
+      reason: put
+  source:
+    official: dm23bd1-016
+    review: pending
+    aliases:
+    - dmex17-098
+    - promoy21-072
+- id: dm23ex2-chog008
+  name: 無双恐皇ガラムタ
+  types:
+  - creature
+  civs:
+  - darkness
+  - nature
+  cost: 6
+  power: 5000
+  races:
+  - ダークロード
+  - アース・ドラゴン
+  mana: 1
+  text: シンパシー：デスパペットとビーストフォーク / このクリーチャーが攻撃する時、そのターン中、誰も「S・トリガー」を使えない。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            races:
+            - デスパペット
+            - ビーストフォーク
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: shield
+        owner: any
+        count: all
+      mod:
+        deny:
+        - s_trigger
+      duration: end_of_turn
+      dynamic: true
+  source:
+    official: dm23ex2-chog008
+    review: pending
+    aliases:
+    - dm13-s05
+- id: dm24ex2-037
+  name: モモキング -旅丸-
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ヒーロー・ドラゴン
+  - ジョーカーズ
+  - レクスターズ
+  mana: 1
+  text: 相手のターン中、相手がマナゾーンのカードをタップせずにクリーチャーを出す時、相手はかわりにそのクリーチャーをマナゾーンに置く。 / シンカパワー：このクリーチャーが進化する時、次の相手のターン中、相手は自身のマナゾーンのカードをタップせずにクリーチャーを出せない。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      unpaid: true
+    if:
+      is_turn: opp
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+        count: 1
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      stacked: true
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        deny:
+        - action: summon
+          free: true
+        - action: enter_bz
+          free: true
+      duration: until_next_opp_turn_end
+      dynamic: true
+  source:
+    official: dm24ex2-037
+    review: pending
+    aliases:
+    - dmex16-012
+    - dmex19-020
+- id: dm24ex2-053
+  name: 無垢の地版
+  types:
+  - tamaseed
+  civs:
+  - nature
+  cost: 4
+  races:
+  - ビーストフォーク
+  - レクスターズ
+  mana: 1
+  keywords:
+  - shinka_rise
+  text: シンカライズ：このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい。 / このタマシードから進化するクリーチャーのコストを２少なくする。ただしコストは０以下にはならない。
+    / このタマシードの上に、どの種族の進化クリーチャーを置いてもよい。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      evo_reduce:
+        amount: 2
+  - kind: static
+    affects: self
+    mod:
+      allow:
+      - evolve_base_any
+  source:
+    official: dm24ex2-053
+    review: pending
+- id: dm25ex2-070
+  name: 聖霊王ノ裁キ
+  types:
+  - spell
+  civs:
+  - light
+  cost: 5
+  races:
+  - 裁きの紋章
+  mana: 1
+  text: 相手のパワー3000以下のクリーチャーをすべて表向きにシールド化する。こうしてシールド化したカード１枚につき、自分はカードを１枚引く。 / この呪文を自分の手札から唱えた後、墓地のかわりに、表向きのまま自分のシールド１つの上に置く。（そのシールドの束は１つと数える）
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        power_le: 3000
+      count: all
+    to: shield
+    reason: put
+    face_up: true
+    as: moved
+  - op: draw
+    count:
+      var: moved
+  abilities:
+  - kind: replace
+    zone: hold
+    when:
+      event: move
+      subject: self
+      to: graveyard
+      reason: resolve
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: shield
+      reason: put
+      face_up: true
+      stack_on:
+        zone: shield
+        owner: you
+        count: 1
+  source:
+    official: dm25ex2-070
+    review: pending
+- id: dm25ex3-tf24
+  name: 忠犬な騎士スゴイワン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - ドリームメイト
+  mana: 1
+  text: このクリーチャーが出た時、自分の山札の上から１枚を表向きにする。それがクリーチャーなら手札に加える。それ以外なら山札の下に置く。 / 相手のクリーチャーが出る時、このターン、相手の他のクリーチャーが２体以上出ていれば、相手はかわりにそのクリーチャーをマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: top
+    - op: if
+      cond:
+        exists:
+          ref: top
+          filter:
+            types:
+            - creature
+      then:
+      - op: move
+        select:
+          ref: top
+        to: hand
+        reason: return
+      else:
+      - op: move
+        select:
+          ref: top
+        to: deck
+        reason: put
+        position: bottom
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - entered:
+          owner: opp
+          other: true
+          filter:
+            types:
+            - creature
+      - '>='
+      - 2
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+        count: 1
+      to: mana
+      reason: put
+  source:
+    official: dm25ex3-tf24
+    review: pending
+    aliases:
+    - dm24ex4-074
+    - dm24ex4-pr034
+    - dm25rp4-t08
