@@ -505003,3 +505003,156 @@ cards:
     official: dmex09-001
     review: pending
     notes: バズレンダのOL能力。数字の宣言は choose_number、同じコストの呪文への詠唱禁止は deny cast を次の自分のターン開始まで。
+- id: dmrp02-001
+  name: チョモランマッチョ
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 8
+  power: 18000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - quad_breaker
+  neo: true
+  evolve_from:
+    races:
+    - ジョーカーズ
+  text: NEO進化：自分のジョーカーズ・クリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）Q・ブレイカー（このクリーチャーはシールドを４つブレイクする）自分は呪文を唱えられない。自分の他のクリーチャーは、パワーを+10000され、シールドをさらに２つブレイクし、可能であれば毎ターン、クリーチャーを攻撃する。
+  abilities:
+  - kind: static
+    zone: hand
+    affects:
+      owner: you
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+    mod:
+      power:
+        amount: 10000
+      breaks: 2
+      must_attack_creature: true
+  source:
+    official: dmrp02-001
+    review: pending
+    notes: NEO進化は neo true + evolve_from。呪文詠唱不可は手札の呪文への deny cast。他クリーチャー強化は power/breaks/must_attack_creature。
+    aliases:
+    - promoy16-032
+- id: dm22rp2x-3a
+  name: Eine k’Reine
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 6000
+  races:
+  - マジック・スプラッシュ・クイーン
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'シビルカウント３：自分の水のクリーチャーまたは水のタマシードが合計３つ以上あれば、このクリーチャーを召喚するコストは３少なくなる。
+
+    ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の手札が４枚以下なら、５枚になるようカードを引く。
+
+    このクリーチャーが攻撃する時、相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              civs:
+              - water
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - tamaseed
+              civs:
+              - water
+      - '>='
+      - 3
+    mod:
+      cost:
+        amount: -3
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: hand
+            owner: you
+        - <=
+        - 4
+      then:
+      - op: draw
+        count:
+          sum:
+          - 5
+          - mul:
+            - -1
+            - count:
+                zone: hand
+                owner: you
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  source:
+    official: dm22rp2x-3a
+    review: pending
+    notes: シビルカウント3は水クリーチャーと水タマシードの合計で判定。手札5枚までの補充は draw の式で表現。
+    aliases:
+    - dm22rp2-3a
+    - dm22rp2-5b
+    - dm22rp2-s3
+    - dm22rp2x-5b
+    - dm22rp2x-s3
+    - dm22rp2x-s3x
