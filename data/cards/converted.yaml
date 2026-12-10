@@ -504061,3 +504061,60 @@ cards:
     notes: 召喚で出た時は summon 誘発。すべてのバトルに勝つは win_all_battles をそのターン付与。
     aliases:
     - promoy11-055
+- id: dm24bd6-012
+  name: 「祝」の頂 ウェディング
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 11
+  power: 13000
+  races:
+  - アンノウン
+  - ゼニス
+  mana: 1
+  keywords:
+  - triple_breaker
+  - eternal_omega
+  text: 'T・ブレイカー
+
+    このクリーチャーが召喚によって出た時、相手は自身のクリーチャーまたは自身の手札から合計４つ選び、シールド化する。
+
+    このクリーチャーがシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに墓地に置く。
+
+    エターナル・Ω（このクリーチャーが離れる時、かわりに手札に戻す）'
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: event.shield
+        count: 1
+      to: graveyard
+      reason: put
+  - kind: trigger
+    when:
+      event: summon
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone:
+        - bz
+        - hand
+        owner: opp
+        chooser: opp
+        count: 4
+      to: shield
+      reason: charge
+  source:
+    official: dm24bd6-012
+    review: pending
+    notes: 相手が自身のクリーチャー/手札から合計4つ選ぶため zone を [bz, hand] とし chooser opp で表現。
+    aliases:
+    - dmbd06-007
+    - dmex17-cho21
+    - dmr06-s02
