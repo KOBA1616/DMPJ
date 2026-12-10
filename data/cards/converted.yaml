@@ -503664,3 +503664,215 @@ cards:
     official: dmex12-024
     review: pending
     notes: 「各ターン1体目」は entered 式の == 1 で表現。タップ/アンタップは modal で選択。
+- id: dm24ex4-019
+  name: 爆裂英雄 A・R・T
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - マジック・フレイム・コマンド
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: 'スピードアタッカー
+
+    ジャストダイバー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、カードを３枚まで引く。このターン、自分がカードを７枚以上引いていれば、相手のエレメントを２つまで選び、持ち主の手札に戻す。その後、このクリーチャーは相手のシールドを１つブレイクしてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: draw
+            owner: you
+        - '>='
+        - 7
+      then:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          count: 2
+          up_to: true
+        to: hand
+        reason: return
+    - op: may
+      body:
+      - op: break
+        player: opp
+        count: 1
+  source:
+    official: dm24ex4-019
+    review: pending
+    notes: 「3枚まで引く」は repeat 3 + may draw。「7枚以上引いていれば」は turn_count draw で判定。
+    aliases:
+    - dm24ex4-chosec006
+    - dm24ex4-sec006
+- id: dm26ex4-032
+  name: 剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ
+  cost: 8
+  mana: 1
+  text: シンパシー：自分のアースイーター・クリーチャーまたはジャイアント・クリーチャー W・ブレイカー このクリーチャーが出た時、自分のアースイーター・クリーチャー１体につき、カードを１枚引いてもよい。その後、自分のジャイアント・クリーチャー１体につき、カードを１枚引いてもよい。
+    / S・トリガー 自分の山札の上から５枚を見る。その中から１枚を表向きにして手札に加え、残りを好きな順序で山札の下に置く。こうして火または自然のカードを表向きにしたら、クリーチャーを１体選び、持ち主の手札に戻してもよい。
+  faces:
+  - name: 剛撃戦攻ドルゲーザ
+    types:
+    - creature
+    civs:
+    - water
+    - nature
+    cost: 8
+    power: 9000
+    races:
+    - アースイーター
+    - ジャイアント
+    mana: 1
+    keywords:
+    - double_breaker
+    text: シンパシー：自分のアースイーター・クリーチャーまたはジャイアント・クリーチャー W・ブレイカー このクリーチャーが出た時、自分のアースイーター・クリーチャー１体につき、カードを１枚引いてもよい。その後、自分のジャイアント・クリーチャー１体につき、カードを１枚引いてもよい。
+    abilities:
+    - kind: static
+      zone: hand
+      affects: self
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              races:
+              - アースイーター
+              - ジャイアント
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: repeat
+        times:
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              races:
+              - アースイーター
+        body:
+        - op: may
+          body:
+          - op: draw
+            count: 1
+      - op: repeat
+        times:
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              races:
+              - ジャイアント
+        body:
+        - op: may
+          body:
+          - op: draw
+            count: 1
+  - name: ドンドン吸い込むナウ
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    mana: 1
+    keywords:
+    - s_trigger
+    text: S・トリガー 自分の山札の上から５枚を見る。その中から１枚を表向きにして手札に加え、残りを好きな順序で山札の下に置く。こうして火または自然のカードを表向きにしたら、クリーチャーを１体選び、持ち主の手札に戻してもよい。
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        count: 1
+      to: hand
+      reason: return
+      as: hit
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    - op: if
+      cond:
+        exists:
+          ref: hit
+          filter:
+            civs:
+            - fire
+            - nature
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+            count: 1
+          to: hand
+          reason: return
+  source:
+    official: dm26ex4-032
+    review: pending
+    notes: ツインパクト。シンパシーは zone hand の cost count（アースイーター/ジャイアント）。出た時は種族ごとの repeat+may
+      draw を2段。呪文面は上5枚から1枚を手札、残りを下へ、火/自然ならバウンス任意。
