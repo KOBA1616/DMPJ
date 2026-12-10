@@ -15617,3 +15617,20 @@ T1751 テルス型＋T1748 マナ割り獣＋T1752 自マナ割り獣。実挙�
 新規登録1件: dmx11-068（alias なし）。submit は警告なしで合格。照合: converted **10,093 → 10,094** / rejects **1,493 → 1,492**。エンジン変更なし。mana_zone_lock は全2件（シェルフォ-２・テルス・ルース）が解消し**クラスタ完結**。
 
 **このラウンドで語彙追加バッチの新規登録が累計50件に到達した**ため、区切りとして PR を作成する（スタック先は PR #733 のブランチ claude/convert-batch-20261206）。
+
+## 語彙追加バッチ20261210（再変換ラウンド798〜、一括記録）
+
+2026-12-10 の語彙追加バッチ（ブランチ claude/vocab-batch-20261210、PR #742 のブランチへスタック）。新規登録 +50件（converted 10,144→10,194、rejects 1,544→1,493）。
+
+特徴: **新規語彙・エンジン変更はゼロ**。対象とした語彙不足の申告はすべて stale で、既存語彙の組合せと登録済み先例のイディオムで原文どおりに解消した。検証は agent_convert submit の validate + vocab_reject（＝従来のパイロット相当の検証は既存イディオムの流用であるため新規パイロットテストは追加せず、答案は提出前に validate で事前確認したものを含む）。
+
+主な解消イディオム:
+- battle_substitute 標準形（自分の他のクリーチャーのバトルを代わる形。第1弾 dmrp01-001 と同形）: ステージュラ、ゴルファンタジスタ。逆方向（このクリーチャーのバトルを他のクリーチャーに代わらせる形: パコネコ、シアン）は未対応のまま残課題。
+- deny 系: s_trigger（shield/owner フィルタ＋if tapped）、enter_bz（手札以外の5ゾーン）、be_blocked（other の power 比較）、attack_creature/attack_player/block（modify + until_next_own_turn_start）。
+- セレクタ/参照: crossed_to / host_of / name_of / name_has / prev_shield_added / entered 式 / cost_of sum 式。
+- 置換: not_from（mana→bz、shield break→手札捨て）、position: bottom、stack_on（resolve→shield）、unpaid 出場置換。
+- その他: cast_free allow、delayed_trigger、alt_cost 複数ゾーン、evo_reduce / evolve_base_any、grant charger、mod.gain battle_power、choose_number、twinpact フィルタ、mugon_used 誘発、use_cip、play_free の resolve_to。
+
+未投入の検証済み答案11件（F班: dm26ex4-027、dm31-003、dm39-009、dmd24-029、dmex04-041、dmex16-047、dmr20-016、dmr21-014、dmrp04s-026、dmrp04s-044、promoy22-073）が ~/workspace/dmpj_work/vocab_answers_20261210/F/ に保管されており、次のバッチはこれらの submit から始められる。
+
+残課題（機構が無く見送り、詳細は vocab_answers_20261210/{A,B,C,D,E2,F}/NOTES.md）: (ビクトリー)特性フィルタ、be_tapped の deny、山札の上から2枚目への挿入、レアリティフィルタ、ガチンコ・ジャッジ勝敗イベント、イラストレーターフィルタ、ネクスト・ブレイカー、継続アンタップ封じの duration、deck_bottom_order_owner の順序決定者一般化、cross_free_op の複合形、destroyed_this_turn_filter（このターン破壊されたカードの履歴フィルタ）、hyper_mode のパワー変化を伴う形、negate 系（効果無効化そのもの）、trigger_suppression の常在形ほか。
