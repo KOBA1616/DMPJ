@@ -503876,3 +503876,188 @@ cards:
     review: pending
     notes: ツインパクト。シンパシーは zone hand の cost count（アースイーター/ジャイアント）。出た時は種族ごとの repeat+may
       draw を2段。呪文面は上5枚から1枚を手札、残りを下へ、火/自然ならバウンス任意。
+- id: dm37-007
+  name: 霊騎パドマ・ロマサ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 1000
+  races:
+  - アーク・セラフィム
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー(このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい)
+
+    ターン中、自分のシールドが２枚以上ブレイクされていた場合、そのターンの終わりに、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに加える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: broken
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: shield
+      reason: charge
+  source:
+    official: dm37-007
+    review: pending
+    notes: シールドがブレイクされた枚数は turn_count broken で判定し、山札上1枚をシールド化。
+- id: dmrp03-016
+  name: 龍装者 キリバイ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 6000
+  races:
+  - ドラゴンギルド
+  - ムートピア
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）W・ブレイカー（このクリーチャーはシールドを２つブレイクする）クリーチャーを自分の手札から捨てた時、それよりコストが小さいクリーチャーを１体選び、持ち主の手札に戻してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: event.subject
+              - -1
+          count: 1
+        to: hand
+        reason: return
+  source:
+    official: dmrp03-016
+    review: pending
+    notes: 捨てたクリーチャーのコストは cost_of（event.subject）で参照し、それ未満を cost_le の式で表現。
+- id: dmrp05-041
+  name: 連続魔導技術 ミタマ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    相手のクリーチャーを１体選ぶ。その後、このターンに自分が唱えた他の呪文１枚につき、相手のクリーチャーをさらに１体選ぶ。次の自分のターンのはじめまで、それらは攻撃もブロックもできない。'
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count:
+        turn_count:
+          kind: cast
+          owner: you
+    as: t
+  - op: modify
+    select:
+      ref: t
+      count: all
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - block
+    duration: until_next_own_turn_start
+  source:
+    official: dmrp05-041
+    review: pending
+    notes: 対象総数は1+他の呪文数で、この呪文自身を含む turn_count cast と一致。攻撃・ブロック不可は deny を次の自分のターン開始まで。
+- id: dm24bd6-025
+  name: 「勝利」の頂 バトル・ザ・クライマックス
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 11
+  power: 12000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ゼニス
+  - ハンター
+  - エイリアン
+  mana: 1
+  keywords:
+  - triple_breaker
+  - eternal_omega
+  text: 'T・ブレイカー
+
+    このクリーチャーが召喚によって出た時、このターン、このクリーチャーに「スピードアタッカー」を与え、このクリーチャーはすべてのバトルに勝つ。
+
+    このクリーチャーがバトルに勝った時、アンタップしてもよい。
+
+    エターナル・Ω（このクリーチャーが離れる時、かわりに手札に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        grant:
+        - speed_attacker
+        win_all_battles: true
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: untap
+        select:
+          ref: self
+  source:
+    official: dm24bd6-025
+    review: pending
+    notes: 召喚で出た時は summon 誘発。すべてのバトルに勝つは win_all_battles をそのターン付与。
+    aliases:
+    - promoy11-055
