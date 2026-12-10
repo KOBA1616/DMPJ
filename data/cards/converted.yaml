@@ -505666,3 +505666,157 @@ cards:
     official: dm23ex3-044
     review: pending
     notes: S・トリガー不可は move の strigger off の印。シールドが離れたかは turn_count shield_left で判定。
+- id: dm24-017
+  name: フォール・クロウラー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - アースイーター
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、カードを１枚、自分のマナゾーンから手札に戻す。その後、相手もカードを１枚、自分自身のマナゾーンから手札に戻す。
+    O・ドライブ 闇x２ (このクリーチャーを召喚する時、自分のマナゾーンで闇のカードをさらに２枚タップしてもよい。そうした場合、次の能力を得る) このクリーチャーをバトルゾーンに出した時、文明をひとつ選ぶ。その後、相手の手札を見て、その中から選んだ文明のカードを１枚選び、捨てさせる。
+  o_drive:
+    civ: darkness
+    count: 2
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+    - op: move
+      select:
+        zone: mana
+        owner: opp
+        chooser: opp
+        count: 1
+      to: hand
+      reason: return
+  - kind: trigger
+    odrive: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_civ
+      as: c
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: all
+      as: peek
+    - op: discard
+      select:
+        ref: peek
+        filter:
+          civs:
+            declared: c
+        count: 1
+  source:
+    official: dm24-017
+    review: pending
+    notes: O・ドライブは o_drive 宣言 + odrive true の誘発で表現。相手のマナ戻しは chooser opp。
+- id: dmbd14-009
+  name: “乱振”舞神 G・W・D
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ビートジョッキー
+  mana: 1
+  keywords:
+  - speed_attacker
+  - must_attack
+  text: 'B・A・D２（このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりにこのクリーチャーを破壊する）
+
+    スピードアタッカー
+
+    このクリーチャーがバトルゾーンに出た時または攻撃する時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。
+
+    このクリーチャーは、可能なら毎ターン、相手プレイヤーを攻撃する。
+
+    自分のクリーチャーがバトルに勝った時、カードを１枚引く。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_creature
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: draw
+      count: 1
+  source:
+    official: dmbd14-009
+    review: pending
+    notes: 強制バトルは force_battle（a=self）。プレイヤーへの攻撃強制は must_attack + cannot_attack_creature
+      の組合せ。
+    aliases:
+    - dmex08-168
+    - dmrp04m-s06
