@@ -503457,3 +503457,151 @@ cards:
     official: dmex04-046
     review: pending
     notes: ツインパクト。バトル勝利時は battle_win 誘発、残りは山札の下へ好きな順序。呪文面は闇または水の相手クリーチャーをマナへ。
+- id: dm25ex2-cho008
+  name: ドンジャングルS７
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 8000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マッハファイター
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、パワー7000以下のクリーチャーを１体、自分のマナゾーンから出してもよい。
+
+    バトル中、このクリーチャーのパワーを+6000する。
+
+    相手のクリーチャーが攻撃する時、可能ならこのクリーチャーを攻撃する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            power_le: 7000
+          count: 1
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 6000
+  - kind: static
+    affects: self
+    mod:
+      must_be_attacked: true
+  source:
+    official: dm25ex2-cho008
+    review: pending
+    notes: 印刷パワー8000+の「+」分は battle_power +6000 で表現。攻撃先の強制は must_be_attacked。
+    aliases:
+    - dm24ex3-rp3tr5
+    - dm24rp3-tr05
+    - dmex19-s16
+    - dmrp07-s10
+    - dmrp12-g04
+- id: dmd02-014
+  name: ブラッディ・イヤリング
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 4000
+  races:
+  - ブレインジャッカー
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  text: 'ブロッカー（相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする）
+
+    このクリーチャーは攻撃することができない。
+
+    このクリーチャーがバトルする時、バトルの後、このクリーチャーを破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_end
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmd02-014
+    review: pending
+    notes: バトルの後の自己破壊は battle_end 誘発で表現。
+    aliases:
+    - dm01-089
+    - dm18-114
+    - dmc58-015
+    - promoy21-903
+- id: dmrp06-067
+  name: 貝獣 アッカイ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - ムートピア
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  text: 'このターン、自分が呪文を唱えていれば、このクリーチャーを召喚するコストは３少なくなる。ただし、コストは０以下にならない。
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーは攻撃できない。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: cast
+          owner: you
+      - '>='
+      - 1
+    mod:
+      cost:
+        amount: -3
+  source:
+    official: dmrp06-067
+    review: pending
+    notes: 召喚コスト軽減は zone hand の static に turn_count（cast）条件を付けた。
