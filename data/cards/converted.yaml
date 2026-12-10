@@ -506215,3 +506215,60 @@ cards:
     review: pending
     notes: ギャラクシールドは面宣言。離れる時の置換はシールド1枚を墓地へ。表向きシールドへのS・トリガー付与は zone shield の static（allow
       s_trigger）。
+- id: dm24bd5-032
+  name: 常氷接続 オプティマス・ブリザード
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 6
+  power: 7500
+  races:
+  - ディスペクター
+  - グレートメカオー
+  - スノーフェアリー
+  mana: 1
+  keywords:
+  - g_strike
+  - ex_life
+  - double_breaker
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    EXライフ（このクリーチャーを出す時、自分の山札の上から１枚目をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    W・ブレイカー
+
+    自分のターンの終わりに、このターン、自分のシールドゾーンにカードが置かれていたら、自分の山札の上から１枚目をマナゾーンに置き、その後、カードを１枚、自分のマナゾーンから手札に戻す。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_put
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+  source:
+    official: dm24bd5-032
+    review: pending
+    notes: シールドに置かれたかは turn_count shield_put で判定。
+    aliases:
+    - dm23bd5-033
+    - dmrp19-023
