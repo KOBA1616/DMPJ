@@ -506349,3 +506349,108 @@ cards:
       で持ち主に委ねる形が既存語彙にあった。コスト軽減は untap_creature の両プレイヤー合計。
     aliases:
     - dm24rp2-002
+- id: dm37-s04
+  name: 龍聖大河・L・デストラーデ
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - サイバー・コマンド
+  - アポロニア・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    自分のターン中、このクリーチャーまたは自分の他のクリーチャーをバトルゾーンに出した時、それがそのターンに出す１体目のクリーチャーであれば、次のうちいずれかひとつを選ぶ。
+
+    自分のシールドの数が相手以上であれば、自分の山札の上から１枚目を見る。そのカードが、バトルゾーンに出したクリーチャーよりコストが小さいクリーチャーであれば、そのカードをバトルゾーンに出してもよい。
+
+    自分のシールドの数が相手より少ない場合、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに加えてもよい。
+
+    W・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - entered:
+            owner: you
+        - ==
+        - 1
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: if
+          cond:
+            cmp:
+            - count:
+                zone: shield
+                owner: you
+            - '>='
+            - count:
+                zone: shield
+                owner: opp
+          then:
+          - op: choose
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+              look: true
+              count: all
+            as: pile
+          - op: may
+            body:
+            - op: play_free
+              select:
+                ref: pile
+                filter:
+                  types:
+                  - creature
+                  cost_le:
+                    sum:
+                    - cost_of:
+                        ref: event.subject
+                    - -1
+                count: 1
+      - - op: if
+          cond:
+            cmp:
+            - count:
+                zone: shield
+                owner: you
+            - <
+            - count:
+                zone: shield
+                owner: opp
+          then:
+          - op: may
+            body:
+            - op: move
+              select:
+                zone: deck
+                owner: you
+                from_top: 1
+                count: 1
+              to: shield
+              reason: charge
+  source:
+    official: dm37-s04
+    review: pending
+    notes: 再変換（reopen first_enter_modal_choice）。1体目は entered==1、モード内の条件はシールド数の cmp
+      でゲートし、コスト比較は cost_of（event.subject）で表現。
