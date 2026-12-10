@@ -503209,3 +503209,154 @@ cards:
     official: dm39-042
     review: pending
     notes: 攻撃できないは cannot_attack キーワードで表現。
+- id: dm22rp2x-036
+  name: どこまでも声乗るマイク（ライブ用）
+  types:
+  - tamaseed
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: このタマシードが出た時、相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。 相手のターンの終わりに、そのターン、クリーチャーが１体も攻撃していなければ、カードを１枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: turn_end
+      player: opp
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+          owner: any
+      - ==
+      - 0
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dm22rp2x-036
+    review: pending
+    notes: 攻撃・ブロック不可は deny（attack_player/attack_creature/block）を次の自分のターン開始まで。攻撃ゼロ条件は
+      turn_count で表現。
+    aliases:
+    - dm22rp2-036
+- id: dm25rp2-064
+  name: ～脅威の盾～
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - デーモン・コマンド
+  - スチーム・ナイト
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    自分の、NEOクリーチャーまたは進化クリーチャーが出た時、このクリーチャーを、自分の墓地からそのクリーチャーの下に置いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+          any_of:
+          - neo: true
+          - evolution: true
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          ref: self
+        onto:
+          ref: event.subject
+  source:
+    official: dm25rp2-064
+    review: pending
+    notes: NEOまたは進化の条件は filter の any_of（neo/evolution）で表現し、墓地の自身を put_under でその下に置く。
+- id: dmx11-032
+  name: 鬼ライダー モエル
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 2000
+  races:
+  - ヒューマノイド
+  - ハンター
+  - エイリアン
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、自分の山札の上から４枚を見る。その中からハンターとエイリアンを種族に持つクリーチャーを１体選び、相手に見せてから自分の手札に加えてもよい。その後、残りを好きな順序で自分の山札の一番下に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          filter:
+            types:
+            - creature
+            races_all:
+            - ハンター
+            - エイリアン
+          count: 1
+        to: hand
+        reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dmx11-032
+    review: pending
+    notes: ハンターとエイリアンの両方は races_all で表現。残りは position bottom + order choose で山札の下へ。
