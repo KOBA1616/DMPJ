@@ -1,0 +1,38 @@
+# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）
+name: lw-18ea10222833_chain
+via: 冥土人形ウォカンナ・ピエール を手から出す
+generated: entryroute.route_from_chains
+stages:
+- name: M の場の札がすべて場
+  weight: 250
+  all:
+  - zone: bz
+    match:
+      name: dm24ex1-038
+    n: 2
+  - zone: bz
+    match:
+      name: dm24ex1-043
+    n: 2
+- name: 加えて M の墓地の部品
+  weight: 280
+  all:
+  - zone: bz
+    match:
+      name: dm24ex1-038
+    n: 2
+  - zone: bz
+    match:
+      name: dm24ex1-043
+    n: 2
+  - zone: graveyard
+    match:
+      name: dm06-085
+    n: 1
+  - zone: graveyard
+    match:
+      name: dmrp07-009
+    n: 1
+- name: 入口
+  weight: 300
+  entry: auto/lw-18ea10222833
