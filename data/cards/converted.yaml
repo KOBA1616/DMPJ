@@ -505278,3 +505278,103 @@ cards:
     - dm23rp2x-06b
     - dm23rp2x-s04
     - dm23rp2x-s04x
+- id: dm24bd6-030
+  name: 裏斬隠 カタビラ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 3500
+  races:
+  - オラクル
+  - シノビ
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ニンジャ・ストライク ８（相手のクリーチャーが攻撃またはブロックした時、自分のマナゾーンにカードが８枚以上あり、その攻撃中に「ニンジャ・ストライク」を使っていなければ、このシノビをコストを支払わずに召喚してもよい。そのターンの終わりに、このシノビを山札の下に置く）
+
+    ブロッカー
+
+    このクリーチャーが出た時、自分のクリーチャーを１体選ぶ。そのターン、そのクリーチャーはすべてのバトルに勝つ。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 8
+    effect:
+    - op: play_free
+      select:
+        ref: self
+      as: ninja
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: ninja
+        to: deck
+        reason: put
+        position: bottom
+  - kind: declare
+    zone: hand
+    when:
+      event: block
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 8
+    effect:
+    - op: play_free
+      select:
+        ref: self
+      as: ninja
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: ninja
+        to: deck
+        reason: put
+        position: bottom
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        win_all_battles: true
+      duration: end_of_turn
+  source:
+    official: dm24bd6-030
+    review: pending
+    notes: すべてのバトルに勝つは win_all_battles をそのターン付与。
+    aliases:
+    - dm23bd5-022
+    - dmex12-025
