@@ -521722,3 +521722,81 @@ cards:
     - promoy19-019
   keywords:
   - speed_attacker
+- id: dm22ex1-004
+  name: 光霊姫アレフティナ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 8000
+  races:
+  - メカ・デル・ソル
+  - アークセラフィム
+  mana: 1
+  text: '自分のシールド１つにつき、このクリーチャーの召喚コストを１多くする。
+
+    W・ブレイカー
+
+    相手のクリーチャーが自分を攻撃する時、それがそのターンはじめての自分への攻撃で、自分のシールドが１つもなければ、自分の山札の上から１枚目をシールド化する。
+
+    自分のシールドが10以上あれば、自分はゲームに勝つ。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: 1
+        count:
+          zone: shield
+          owner: you
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      target: player
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - &id344
+        count:
+          zone: shield
+          owner: you
+      - ==
+      - 0
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: shield
+      reason: put
+  - kind: state
+    if:
+      cmp:
+      - *id344
+      - '>='
+      - 10
+    effect:
+    - op: win
+  source:
+    official: dm22ex1-004
+    review: pending
+    notes: 'gaps は stale の見込み（first_time の適用範囲は NOTES 参照）。シールド1つにつきコスト+1はシンパシーの mod
+      cost {amount, count} 形（符号のみ逆）。はじめての自分への攻撃は dm24bd5-007 の first_time: true +
+      when {event: attack, target: player} 形に subject owner: opp を付け、シールド0枚条件を if
+      に置いた。シールド10以上で勝利は dm25ex1-021 の kind: state + op: win の先例形。W・ブレイカーは split の
+      known_keywords。'
+    aliases:
+    - dm36-s02
+    - dmex08-107
+    - dmx12b-031
