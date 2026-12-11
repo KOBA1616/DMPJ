@@ -60326,3 +60326,147 @@ cards:
       select: {zone: mana, owner: you, count: 1}
       to: graveyard
       reason: put
+- id: T1753
+  name: 試験用破壊回収呪文
+  types: [spell]
+  civs: [nature]
+  cost: 2
+  mana: 1
+  spell:
+  - op: move
+    select: {zone: graveyard, owner: you, count: all, filter: {types: [creature], destroyed_this_turn: true}}
+    to: hand
+    reason: put
+- id: T1754
+  name: 試験用離脱回収呪文
+  types: [spell]
+  civs: [nature]
+  cost: 2
+  mana: 1
+  spell:
+  - op: move
+    select: {zone: [graveyard, mana], owner: you, count: all, filter: {left_bz_this_turn: true}}
+    to: hand
+    reason: put
+- id: T1755
+  name: 試験用墓地置き観測呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: if
+    cond: {cmp: [{turn_count: {kind: graveyard_put, owner: any}}, '>=', 1]}
+    then:
+    - op: draw
+      player: you
+      count: 2
+- id: T1756
+  name: 試験用NEO進化獣
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 8000
+  races: [テスト]
+  mana: 1
+  neo: true
+  evolve_from: {types: [creature], name_not_has: ・}
+- id: T1757
+  name: 試験・ダミー
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  mana: 1
+- id: T1758
+  name: 試験用文明宣言呪文
+  types: [spell]
+  civs: [water]
+  cost: 1
+  mana: 1
+  spell:
+  - op: choose_civ
+    as: c
+    exclude: [darkness, fire, water, nature]
+- id: T1759
+  name: 試験用OVERハイパー獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  races: [テスト]
+  mana: 1
+  hyper: true
+  over_hyper: true
+- id: T1760
+  name: 試験用ゴッド甲
+  types: [creature]
+  civs: [light]
+  cost: 8
+  power: 8000
+  races: [ゴッド, テスト]
+  mana: 1
+  keywords: [left_g_link]
+- id: T1761
+  name: 試験用ゴッド乙
+  types: [creature]
+  civs: [darkness]
+  cost: 8
+  power: 8000
+  races: [ゴッド, テスト]
+  mana: 1
+  keywords: [right_g_link]
+- id: T1762
+  name: 試験用リンク解除呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: unlink
+    select: {zone: bz, owner: you, count: all, filter: {linked_god: true}}
+- id: T1763
+  name: 試験用同名一掃呪文
+  types: [spell]
+  civs: [light]
+  cost: 4
+  mana: 1
+  spell:
+  - op: destroy
+    select: {zone: bz, owner: any, count: all, filter: {types: [creature], duplicate_name: true}}
+- id: T1764
+  name: 試験用末尾一掃呪文
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  mana: 1
+  spell:
+  - op: destroy
+    select: {zone: bz, owner: opp, count: all, filter: {types: [creature], name_suffix: ・ダミー}}
+- id: T1765
+  name: 試験用複合名一掃呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 3
+  mana: 1
+  spell:
+  - op: destroy
+    select: {zone: bz, owner: opp, count: all, filter: {types: [creature], name_has: [試験, ・]}}
+- id: T1766
+  name: 試験用リンク解除報酬呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: may
+    body:
+    - op: unlink
+      select: {zone: bz, owner: you, count: 1, filter: {linked_god: true}}
+      as: g
+    - op: if
+      cond: {exists: {ref: g}}
+      then:
+      - op: draw
+        count: 1
