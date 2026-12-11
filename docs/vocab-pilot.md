@@ -15634,3 +15634,13 @@ T1751 テルス型＋T1748 マナ割り獣＋T1752 自マナ割り獣。実挙�
 未投入の検証済み答案11件（F班: dm26ex4-027、dm31-003、dm39-009、dmd24-029、dmex04-041、dmex16-047、dmr20-016、dmr21-014、dmrp04s-026、dmrp04s-044、promoy22-073）が ~/workspace/dmpj_work/vocab_answers_20261210/F/ に保管されており、次のバッチはこれらの submit から始められる。
 
 残課題（機構が無く見送り、詳細は vocab_answers_20261210/{A,B,C,D,E2,F}/NOTES.md）: (ビクトリー)特性フィルタ、be_tapped の deny、山札の上から2枚目への挿入、レアリティフィルタ、ガチンコ・ジャッジ勝敗イベント、イラストレーターフィルタ、ネクスト・ブレイカー、継続アンタップ封じの duration、deck_bottom_order_owner の順序決定者一般化、cross_free_op の複合形、destroyed_this_turn_filter（このターン破壊されたカードの履歴フィルタ）、hyper_mode のパワー変化を伴う形、negate 系（効果無効化そのもの）、trigger_suppression の常在形ほか。
+
+## 語彙追加バッチ第12弾（2026-12-12、再変換ラウンド相当・一括記録）
+
+ブランチ work/resume-20261212（PR #754 のブランチ claude/vocab-batch-20261211-10 へスタック）。新規登録 +50件（converted 10,662→10,712、rejects 1,000→949。ほかに alias 吸収済み promoy17-057 の rejects 行掃除1件は新規登録に含めない）。
+
+特徴: 新規語彙・エンジン変更はゼロ。在範囲 pure gap の残り299枚をA〜Y班で全件検討し、申告 gap が stale で既存語彙・登録先例のイディオムで原文どおり解消した50件を投入した（第764・765弾で入った graveyard_put / ignore_cannot_attack 等の新機構で解消した分を含む）。検証は agent_convert submit の validate + vocab_reject。
+
+保留・判断待ち: dm22ex1-079 ドンドン選べナウ（「相手はその5枚を2つの束に分ける」を部分集合選択で表す答案は検証済みだが、空の束も選べる形になるため原文一致の判断待ちとして未投入）。dmr19-016 は原文に「???」の伏せ字があり変換不能。dmx22b-021 パーロック・dmx22b-109・dm23rp1-t4 はパズル/外部入力系で変換対象外が妥当。
+
+残課題（機構が無く見送り、詳細は ~/workspace/dmpj_work/vocab_answers_20261212/{A..Y}/NOTES.md）: (ビクトリー)特性フィルタ（victory_icon_filter 4・victory_trait 2、カード側の特性保持が前提）、ガチンコ公開/勝敗イベント（gachinko_reveal_trigger 3ほか）、copy_abilities 3、attack_cost（攻撃時の支払いゲート、dm06-s06/dmc66-016/dmrp08-013）、be_tapped の deny、cross イベント誘発、extra_turn 制限、power_mod フィルタ（パワー下3桁500、2件）、ムゲンクライム支払いタップの via 区別（3件）、choice_replacement 2、rarity_filter 2、battle_substitute 逆方向 2 ほか。
