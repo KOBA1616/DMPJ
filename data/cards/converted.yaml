@@ -525364,3 +525364,796 @@ cards:
     - dmex14-019
   keywords:
   - triple_breaker
+- id: dm22ex1-050
+  name: 漂流大陸の復活
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  text: 各プレイヤーは、「ウェーブストライカー」を持つクリーチャー、サバイバー、ダイナモをすべて、自身の墓地から出す。
+  spell:
+  - op: move
+    select:
+      zone: graveyard
+      owner: any
+      filter:
+        types:
+        - creature
+        any_of:
+        - keyword: wave_striker
+        - race_has: サバイバー
+        - keyword: dynamo
+      count: all
+    to: bz
+    reason: put
+  source:
+    official: dm22ex1-050
+    review: pending
+    notes: 'gaps の survivor_filter は stale。対象はフィルタ any_of [keyword: wave_striker /
+      race_has: サバイバー / keyword: dynamo] で表せる（サバイバーは種族、ダイナモはキーワード）。「各プレイヤーは自身の墓地からすべて出す」は
+      owner: any・count: all の move（to: bz, reason: put）。'
+- id: dm22ex1-109
+  name: 薔薇公爵ハザリア / ファントム・ベール
+  mana: 1
+  text: 'ウェーブストライカー（「ウェーブストライカー」を持つクリーチャーが他に２体以上あれば、このクリーチャーに次のw能力を与える）
+
+    wこのクリーチャーが出た時、相手は自身のクリーチャーを１体選んで破壊する。'
+  faces:
+  - name: 薔薇公爵ハザリア
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 4
+    power: 2000
+    races:
+    - ダークロード
+    keywords:
+    - wave_striker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      if:
+        cmp:
+        - count:
+            zone: bz
+            owner: any
+            other: true
+            filter:
+              keyword: wave_striker
+        - '>='
+        - 2
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - name: ファントム・ベール
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 1
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        require:
+        - attack
+      duration: until_next_opp_turn_end
+      dynamic: true
+  source:
+    official: dm22ex1-109
+    review: pending
+    notes: 'gaps の until_next_opp_turn_end は stale（DURATIONS_FIXED に存在）。クリーチャー面: ウェーブストライカーは
+      keywords [wave_striker]＋能力への if（他にWSが2体以上、規則の定型）。「相手は自身のクリーチャーを1体選んで破壊する」は destroy
+      の chooser: opp（dmr18-057 等の先例）。呪文面: 「次の相手のターン中、相手のクリーチャーはすべて可能なら攻撃する」は modify
+      の require [attack]・duration: until_next_opp_turn_end（dmr01-025 の先例）に、後から出たクリーチャーにも及ぶよう
+      dynamic: true を付けた。'
+- id: dm23ex3-026
+  name: ベートーベン・キューブ
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 6
+  mana: 1
+  text: 'S・トリガー
+
+    自分の山札の上から２枚をマナゾーンに置く。
+
+    次の自分のターンのはじめまで、相手のクリーチャーが攻撃する時、可能ならクリーチャーを攻撃する。
+
+    水晶武装４：自分のマナゾーンに裏向きのカードが４枚以上あれば、自分の山札の上から３枚を見る。その中からアンノウンまたはゼニスを１枚出してもよい。それをタップしてもよい。残りを好きな順序で山札の下に置く。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 2
+    to: mana
+    reason: put
+  - op: modify
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: all
+    mod:
+      must_attack_creature: true
+    duration: until_next_own_turn_start
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+      - '>='
+      - 4
+    then:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: pile
+          filter:
+            any_of:
+            - race_has: アンノウン
+            - race_has: ゼニス
+          count: 1
+        as: pick
+      - op: move
+        select:
+          ref: pick
+          count: 1
+        to: bz
+        reason: put
+      - op: may
+        body:
+        - op: tap
+          select:
+            ref: pick
+            count: 1
+    - op: move
+      select:
+        ref: pile
+        count: rest
+      to: deck
+      reason: put
+      position: bottom
+  source:
+    official: dm23ex3-026
+    review: pending
+    notes: 'gaps の force_attack_creature_duration は stale。「次の自分のターンのはじめまで、相手のクリーチャーが攻撃する時、可能ならクリーチャーを攻撃する」は
+      modify {mod: {must_attack_creature: true}, duration: until_next_own_turn_start}
+      の登録先例（dmr23-022 の呪文モードと同一文面・同型）。残りの条項（山札上2枚をマナ、水晶武装4）は rejects の partial の変換をそのまま採用。'
+- id: dm24ex3-011
+  name: 急襲魚
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: 'ブロッカー
+
+    ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    自分のターンの終わりに、自分のタップしているクリーチャーが３体以上あり、このターン自分の《急襲魚》が出ていなければ、このクリーチャーを自分の手札から出してもよい。
+
+    このクリーチャーが破壊される時、墓地に置くかわりに手札に戻す。'
+  power: 5000
+  races:
+  - フィッシュ
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              tapped: true
+        - '>='
+        - 3
+      - cmp:
+        - entered:
+            owner: you
+            filter:
+              name: 急襲魚
+        - ==
+        - 0
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  source:
+    official: dm24ex3-011
+    review: pending
+    notes: 'gaps の turn_end_self_play_condition は stale。「このターン自分の《急襲魚》が出ていなければ」は式
+      entered {owner: you, filter: {name: 急襲魚}} == 0（第515弾: 同名が出ていない判定用に filter が付いた
+      entered）で表せる。ターン終わりの手札誘発は zone: hand + when turn_end（player: you）。ジャストダイバーと破壊時手札置換は
+      rule_convert.split 側で処理済み。ブロッカーは known_keywords 側。'
+    aliases:
+    - dm24rp2-014
+- id: dm25-042
+  name: 電影封魔ラルファス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: 'このクリーチャーで攻撃するかわりに、タップして次の能力を使ってもよい。
+
+    バトルゾーンにある自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーに、好きな文明をひとつ追加する。'
+  power: 1000
+  races:
+  - グランド・デビル
+  - マーフォーク
+  abilities:
+  - kind: activate
+    cost:
+      tap: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: modal
+      count: 1
+      modes:
+      - - op: modify
+          select:
+            ref: t
+            count: 1
+          mod:
+            add_civs:
+            - light
+          duration: end_of_turn
+      - - op: modify
+          select:
+            ref: t
+            count: 1
+          mod:
+            add_civs:
+            - water
+          duration: end_of_turn
+      - - op: modify
+          select:
+            ref: t
+            count: 1
+          mod:
+            add_civs:
+            - darkness
+          duration: end_of_turn
+      - - op: modify
+          select:
+            ref: t
+            count: 1
+          mod:
+            add_civs:
+            - fire
+          duration: end_of_turn
+      - - op: modify
+          select:
+            ref: t
+            count: 1
+          mod:
+            add_civs:
+            - nature
+          duration: end_of_turn
+  source:
+    official: dm25-042
+    review: pending
+    notes: 'gaps の choose_civ_addition は一部 stale。タップ能力は kind: activate / cost {tap:
+      self}（規則の定型）。「好きな文明をひとつ追加」は add_civs が文明リスト固定のため、文明ごとの modify を modal で選ぶ形にした（choose_civ
+      + {declared} はフィルタ参照専用で add_civs には渡せない）。modal による文明選択は先例のない組合せ（NOTES 参照）。'
+- id: dm25rp2-049
+  name: 選舞音愛 タテロール
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 3
+  mana: 1
+  text: 'S・トリガー（このカードをシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。
+
+    ブロッカー
+
+    このクリーチャーが、進化して出た時、または進化元になる時、相手のクリーチャーを１体選んでもよい。そのクリーチャーを持ち主の手札に戻すか、マナゾーンに置くか、シールド化する。'
+  power: 5000
+  races:
+  - マジック・マーメイド
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+    types:
+    - creature
+  keywords:
+  - s_trigger
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      stacked: true
+    effect: &id347
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: t
+      - op: modal
+        count: 1
+        modes:
+        - - op: move
+            select:
+              ref: t
+            to: hand
+            reason: return
+        - - op: move
+            select:
+              ref: t
+            to: mana
+            reason: put
+        - - op: move
+            select:
+              ref: t
+            to: shield
+            reason: charge
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject: self
+    effect: *id347
+  source:
+    official: dm25rp2-049
+    review: pending
+    notes: 'rejects の unsupported 申告 become_evolution_base_trigger は stale。「進化元になる時」は
+      when {event: evolve_base, subject: self}、「進化して出た時」は move to bz の stacked: true（dm25rp2-058
+      の登録先例と同型）。行き先の3択は modal（手札=return／マナ=put／シールド化=charge）。S・トリガー・ブロッカーは known_keywords
+      側。'
+- id: dm26ex3-042
+  name: 庵野しゅうら
+  types:
+  - creature
+  civs:
+  - light
+  cost: 8
+  mana: 1
+  text: 'ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、次の自分のターンのはじめまで、相手はコスト４以下のクリーチャーを召喚できない。'
+  power: 13000
+  races:
+  - キング・コマンド・ドラゴン
+  keywords:
+  - blocker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le: 4
+      mod:
+        deny:
+        - summon
+      duration: until_next_own_turn_start
+  source:
+    official: dm26ex3-042
+    review: pending
+    notes: 'gaps の opponent_cost_le4_summon_denial_until_next_own_turn_start_on_entry
+      は stale。出た時誘発で相手の手札のコスト4以下クリーチャーへ deny [summon] を duration: until_next_own_turn_start
+      で与える形は dm26rp2-053（コスト3以下の呪文版、deny [cast]）の登録先例と同型。ブロッカー・T・ブレイカーは known_keywords
+      側。'
+    aliases:
+    - dm25sp1-007
+    - dm25sp1-td1
+    - promoy24-087
+- id: dm26ex4-051
+  name: ペダンティック・クラフト
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: 'この呪文を[ff01]支払って唱えてもよい。そうしたら、自分のエレメントを１つ破壊する。
+
+    相手のコスト４以下のエレメントを１つ選び、破壊する。'
+  alt_cost:
+    cost: 1
+    civs:
+    - fire
+  spell:
+  - op: if
+    cond:
+      alt_paid: true
+    then:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        count: 1
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        cost_le: 4
+      count: 1
+  source:
+    official: dm26ex4-051
+    review: pending
+    notes: 'gaps の element_filter は stale。エレメントはバトルゾーンのカード全般で、フィルタに types を付けない形が登録先例（dm23rp1-067「相手のコスト4以下のエレメント」=
+      filter {cost_le: 4} のみ）。代替コスト [ff01] は alt_cost {cost: 1, civs: [fire]}、「そうしたら」は
+      if {alt_paid: true}（同弾のペダンティック系呪文 dm26ex4-043/-053 の確立形）。'
+- id: dm26rp3-030
+  name: ヒトリダチ キャンベロ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  mana: 1
+  text: 'このクリーチャーが出た時、次の中から１回選ぶ。
+
+    ▶自分のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーはバトル中破壊されない。
+
+    ▶Jビッグ１する。（自分の他のジョーカーズの、Jビッグ１以外の、出た時にトリガーする能力を１つ使う）
+
+    相手のマナゾーンにあるカードの枚数よりコストが大きい相手のクリーチャーが出た時、相手はそれを山札の下に置く。'
+  power: 2000
+  races:
+  - ジョーカーズ
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: choose
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+          as: t
+        - op: modify
+          select:
+            ref: t
+            count: 1
+          mod:
+            battle_indestructible: true
+          duration: until_next_own_turn_start
+      - - op: use_cip
+          select:
+            zone: bz
+            owner: you
+            other: true
+            count: 1
+            filter:
+              race_has: ジョーカーズ
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - cost_of:
+            ref: subject
+        - '>'
+        - count:
+            zone: mana
+            owner: opp
+      then:
+      - op: move
+        select:
+          ref: subject
+        to: deck
+        position: bottom
+        reason: put
+  source:
+    official: dm26rp3-030
+    review: pending
+    notes: 'gaps の opp_enter_cost_gt_mana_to_bottom は stale。「相手のマナの枚数よりコストが大きい相手のクリーチャーが出た時」は
+      dm24ex1-019 の登録先例（cost_of {ref: subject} と count {zone: mana, owner: opp} の
+      cmp）と同型で、行き先が破壊ではなく山札の下（move to deck, position: bottom）。Jビッグ1は op: use_cip（規則の定型セレクタ）。バトル中破壊されないは
+      mod battle_indestructible を duration: until_next_own_turn_start で付与。'
+- id: dmpcd02-b15
+  name: 魔光ドラム・トレボール
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  text: 自分の「ナイト・マジック」を持つ呪文を唱えるコストを１少なくしてもよい。ただし、コストは０以下にはならない。
+  power: 1000
+  races:
+  - ガーゴイル
+  - ナイト
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - spell
+        pattern: knight_magic
+    mod:
+      opt_reduce:
+        amount: 1
+        floor: 1
+  source:
+    official: dmpcd02-b15
+    review: pending
+    notes: 'gaps の night_magic_spell_filter は stale。「ナイト・マジックを持つ呪文」はフィルタ pattern:
+      knight_magic（第528弾 PATTERN_FILTERS）で判定できる。「コストを1少なくしてもよい。ただし0以下にはならない」は手札常在型の
+      opt_reduce {amount: 1, floor: 1}。pattern フィルタと opt_reduce の組合せは先例のない組合せ（NOTES
+      参照）。'
+    aliases:
+    - dm30-047
+- id: dmr14-s04
+  name: 超熱血 ギラギラ・ドガッツ
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  text: 進化V-自分のドラゴン２体の上に置く。このクリーチャーが攻撃する時、このクリーチャーよりパワーが小さい相手のクリーチャーを２体まで破壊する。T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）
+  power: 15000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  evolve_from:
+    races:
+    - ドラゴン
+  evolve_count: 2
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+        count: 2
+        up_to: true
+  source:
+    official: dmr14-s04
+    review: pending
+    notes: 'gaps の dynamic_power_comparison_filter は stale。「このクリーチャーよりパワーが小さい」は filter
+      power_le: {sum: [{power_of: {ref: self}}, -1]} の登録先例（dmr23-010、第116弾イディオム）と同型。進化Vは
+      evolve_from {races: [ドラゴン]} + evolve_count: 2。T・ブレイカーは known_keywords 側。'
+- id: dmr17-002
+  name: 精霊龍 ライトデュエル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  mana: 1
+  text: ブロッカーW・ブレイカー自分の光のコスト６以下のクリーチャーはすべてのバトルに勝つ。呪文の効果によって相手がクリーチャーを選ぶ時、このクリーチャーは選べない。
+  power: 7000
+  races:
+  - エンジェル・コマンド・ドラゴン
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - light
+        cost_le: 6
+    mod:
+      win_all_battles: true
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+  source:
+    official: dmr17-002
+    review: pending
+    notes: 'gaps の deny_be_chosen_by_opponent_spell_effect は stale。「すべてのバトルに勝つ」は mod
+      win_all_battles（dmex11-s01 等の先例）。「呪文の効果によって相手が選ぶ時選べない」は deny の {action: be_chosen,
+      other: {types: [spell]}}（発生源フィルタつき be_chosen 保護、第164弾の登録先例群と同型）。ブロッカー・W・ブレイカーは
+      known_keywords 側。'
+- id: dmrp09-074
+  name: フェイント・クロウラー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: このクリーチャーがバトルした時、バトルの後、勝ったクリーチャーを持ち主の手札に戻す。
+  power: 5000
+  races:
+  - アースイーター
+  abilities:
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: bounce
+      select:
+        ref: event.subject
+  - kind: trigger
+    when:
+      event: battle_win
+      opponent: self
+    effect:
+    - op: bounce
+      select:
+        ref: event.subject
+  source:
+    official: dmrp09-074
+    review: pending
+    notes: 'gaps の after_battle_trigger は stale。「バトルの後、勝ったクリーチャーを持ち主の手札に戻す」は battle_win
+      誘発2本で表した。自軍が勝った場合は subject: self、相手が勝った場合は opponent: self で勝者（event.subject）を
+      bounce。相打ちでは battle_win が発生せず何も起きない（原文どおり）。when の opponent: self と battle_win
+      の組合せは先例のない組合せ（NOTES 参照）。'
+- id: dmrp14-013
+  name: 閃閃-ダセンゼ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  text: 相手は自身のクリーチャーを各ターン２体しかバトルゾーンに出せない。
+  power: 4500
+  races:
+  - ガーディアン
+  - チームボンバー
+  abilities:
+  - kind: static
+    enter_limit:
+      count: 2
+  source:
+    official: dmrp14-013
+    review: pending
+    notes: 'gaps の opponent_own_creature_battle_zone_entry_limit_two_per_turn は stale。「相手は各ターン2体しか出せない」は
+      static の enter_limit {count: 2} で表す登録先例（dm26ex4-cho031「相手は各ターン1体までしかクリーチャーを出せない」）と同型。新語彙なし。'
