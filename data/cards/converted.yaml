@@ -547617,3 +547617,131 @@ cards:
       name: neromanov_first_attacked
       of_self: true
     - *id372
+- id: dmrp21-016
+  name: ZEROの急襲 フォールアウト
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 6000
+  races:
+  - ソニック・コマンド
+  mana: 1
+  keywords:
+  - g_strike
+  - blocker
+  - double_breaker
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分のターンの終わりに、このターン、相手のカードが３枚以上どこからでも墓地に置かれていたら、このクリーチャーを手札から出してもよい。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: graveyard_put
+          owner: opp
+      - '>='
+      - 3
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  source:
+    official: dmrp21-016
+    review: pending
+    notes: 'gap turn_end_self_play_condition は stale。「このターン、相手のカードが3枚以上どこからでも墓地に置かれていたら」は
+      turn_count {kind: graveyard_put, owner: opp} >= 3（第764弾、dm23rp2x-064 の同型条件。行き先が墓地の全移動を数えるため「どこからでも」を含む）。手札からの出場は
+      zone: hand の turn_end 誘発＋may で move {ref: self, to: bz, reason: put}（dm25ex3-rp4s01
+      の手札から出す形。召喚ではないため play_free は使わない）。G・ストライク／ブロッカー／W・ブレイカーは partial のキーワードのまま。原文どおり厳密。'
+- id: dm25ex3-032
+  name: コアラ大佐の虹勲章
+  types:
+  - tamaseed
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 5
+  mana: 1
+  text: 'シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    このタマシードが出た時、自分の山札の上から４枚を見る。その中からクリーチャーを、コストの合計が４以下になるように２体まで出してもよい。残りを好きな順序で山札の下に置く。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    自分のクリーチャーすべてのパワーを+3000し、「スピードアタッカー」と「パワード・ブレイカー」を与え、自分のクリーチャーが持つ、攻撃できない能力を無視する。'
+  source:
+    official: dm25ex3-032
+    review: pending
+    notes: 'gap negate_cannot_attack_abilities は mod ignore_cannot_attack: true（第765弾、dm26rp2-027
+      等の登録先例と同型）で解消。超魂Xの常在型（choukon: true）にパワー+3000・スピードアタッカー／パワード・ブレイカー付与と併記し、「自分のクリーチャーが持つ、攻撃できない能力を無視する」を原文どおり表す。出た時の山札上4枚から合計コスト4以下2体まで出す処理は
+      partial のまま。'
+    aliases:
+    - dm25rp4-026
+  races:
+  - ドリームメイト
+  - フュージョナー
+  keywords:
+  - shinka_rise
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: a
+    - op: move
+      select:
+        ref: a
+        filter:
+          types:
+          - creature
+        total_cost_le: 4
+        count: 2
+      to: bz
+      reason: put
+  - kind: static
+    choukon: true
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      power: 3000
+  - kind: static
+    choukon: true
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      grant:
+      - speed_attacker
+      - powered_breaker
+      ignore_cannot_attack: true
