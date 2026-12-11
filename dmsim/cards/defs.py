@@ -485,8 +485,9 @@ class Checker:
         for k in ("destroyed_this_turn", "left_bz_this_turn", "duplicate_name"):   # 第764弾: 真偽フィルタ（移動履歴の cid リスト／同名の重複で照合）
             if k in f and not isinstance(f[k], bool):
                 raise DefError(f"{where}: {k} must be a bool")
-        if "name_suffix" in f and not isinstance(f["name_suffix"], str):   # 第764弾: 名前の末尾（「名前の最後が『ん』」用）
-            raise DefError(f"{where}: name_suffix must be a string")
+        if "name_suffix" in f and not (isinstance(f["name_suffix"], str)   # 第764弾: 名前の末尾（「名前の最後が『ん』の音」用。リスト形はいずれかの末尾）
+                                        or (isinstance(f["name_suffix"], list) and f["name_suffix"] and all(isinstance(x, str) for x in f["name_suffix"]))):
+            raise DefError(f"{where}: name_suffix must be a string or a non-empty list of strings")
         if "sforce" in f and not isinstance(f["sforce"], bool):
             raise DefError(f"{where}: sforce must be a bool")
         if "pattern" in f and f["pattern"] not in PATTERN_FILTERS:

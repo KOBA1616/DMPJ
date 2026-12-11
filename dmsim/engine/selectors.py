@@ -581,8 +581,9 @@ class SelectorMixin:
                 lst = self.s.turn_counters.get(f"{lstkey}:{c.controller}", [])
                 if (cid in lst) != bool(f[k]):
                     return False
-        if "name_suffix" in f:   # 第764弾: 名前の末尾がその文字列か（「名前の最後が『ん』の音」用）
-            if not any(nm.endswith(f["name_suffix"]) for nm in names):
+        if "name_suffix" in f:   # 第764弾: 名前の末尾がその文字列か（「名前の最後が『ん』の音」用。リスト形はいずれかの末尾に一致）
+            sufs = f["name_suffix"] if isinstance(f["name_suffix"], list) else [f["name_suffix"]]
+            if not any(nm.endswith(suf) for suf in sufs for nm in names if isinstance(suf, str)):
                 return False
         if "duplicate_name" in f:   # 第764弾: 同じゾーン・同じ側に同名のカードが他にもあるか（「同じ名前のクリーチャーが2体以上あれば、それらをすべて」用）
             side = c.controller if c.zone == "bz" else c.owner
