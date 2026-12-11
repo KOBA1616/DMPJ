@@ -520193,3 +520193,795 @@ cards:
   keywords:
   - speed_attacker
   - triple_breaker
+- id: dm23bd7-012
+  faces:
+  - name: 龍装艦 チェンジザ
+    types:
+    - creature
+    civs:
+    - water
+    cost: 6
+    power: 6000
+    races:
+    - ドラゴンギルド
+    - ムートピア
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: draw
+        count: 2
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: draw
+        count: 2
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+    - kind: trigger
+      first_time: true
+      when:
+        event: move
+        from: hand
+        to: graveyard
+        reason: discard
+        subject:
+          owner: you
+          filter:
+            types:
+            - spell
+            cost_le: 5
+      effect:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: event.subject
+  - name: 六奇怪の四 ～土を割る逆瀧～
+    types:
+    - spell
+    civs:
+    - water
+    cost: 4
+    spell:
+    - op: action_limit
+      player: opp
+      attack: 1
+      block: 1
+      until: caster_next_turn_start
+  mana: 1
+  text: '龍装艦 チェンジザ: W・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、カードを２枚引き、その後、自分の手札を１枚捨てる。
+
+    各ターン、はじめて自分の手札からコスト５以下の呪文を捨てた時、その呪文をコストを支払わずに唱えてもよい。 ／ 六奇怪の四 ～土を割る逆瀧～: 次の自分のターンのはじめまで、相手は各ターンに一度しか、クリーチャーで攻撃もブロックもできない。'
+  source:
+    official: dm23bd7-012
+    review: pending
+    notes: 'gaps（attack_limit_once_per_turn）は stale。呪文面は dmrp16-015（夢罪放免）の確立形 {op:
+      action_limit, player: opp, attack: 1, block: 1, until: caster_next_turn_start}
+      そのまま（「次の自分のターンのはじめまで、相手は各ターンに一度しか攻撃もブロックもできない」と同文）。クリーチャー面は partial の変換（出た時／攻撃時のドロー＋捨て札、捨てた呪文の無料使用は
+      first_time + play_free {ref: event.subject}）を採用。'
+    aliases:
+    - dm23ex2-007
+    - dmbd17-004
+    - dmex12-s08
+    - dmrp06-s05
+    - dmrp18-a15
+    - dmrp18-b15
+- id: dm23bd7-015
+  name: 電磁魔天イエス・ザナドゥ
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  cost: 9
+  power: 11500
+  races:
+  - エンジェル・コマンド
+  - デーモン・コマンド
+  - サイバー・コマンド
+  mana: 1
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、または攻撃する時、「S・トリガー」を持つ呪文を１枚、自分の墓地からコストを支払わずに唱えてもよい。そうしたら、唱えた後、墓地に置くかわりに表向きのままシールド化する。
+
+    自分が呪文を唱えた時、それよりコストが小さい相手のクリーチャーを１体選び、破壊する。'
+  source:
+    official: dm23bd7-015
+    review: pending
+    notes: 'gaps（shield_face_up_spell）は stale と判定。墓地の S・トリガー呪文を choose で束縛（filter
+      keyword: s_trigger）→ play_free で唱える → 解決後に墓地にあるそのカードを move で表向きシールド化（face_up:
+      true。表向きシールド化の先例形）という op 列で表した。呪文を唱えた時の破壊は when: {event: cast, subject: {owner:
+      you, filter: {types: [spell]}}} の先例形で、対象フィルタは event.subject を束縛し cost_le: {sum:
+      [{cost_of: sp2}, -1]}（コスト参照の先例形）。'
+    aliases:
+    - dm22ex2-s11
+    - dmart12-004
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            keyword: s_trigger
+          count: 1
+        as: sp
+      - op: play_free
+        select:
+          ref: sp
+      - op: move
+        select:
+          ref: sp
+        to: shield
+        reason: put
+        face_up: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            keyword: s_trigger
+          count: 1
+        as: sp
+      - op: play_free
+        select:
+          ref: sp
+      - op: move
+        select:
+          ref: sp
+        to: shield
+        reason: put
+        face_up: true
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: sp2
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - cost_of: sp2
+            - -1
+        count: 1
+- id: dm23ex2-065
+  name: 試作品 クロコギア
+  types:
+  - creature
+  civs: []
+  cost: 0
+  power: 0
+  races:
+  - アーマード・ヘドリアン
+  - サムライ
+  mana: 1
+  text: '（パワー０以下のクリーチャーは破壊される）
+
+    このクリーチャーを出す時、自分のクロスギアを好きな枚数これにクロスする。
+
+    アクセル（このクリーチャーにクロスギアがクロスされている時、このクリーチャーは次の a 能力を得る）
+
+    a このクリーチャーのパワーは、+500される。'
+  source:
+    official: dm23ex2-065
+    review: pending
+    notes: 'gaps（cross_free_op, accel）はどちらも stale（単体形）。無償クロスは dm31-006／dmc42-010 の
+      op: cross_free 確立形で、対象は「好きな枚数」なので choose の count: any で束縛してまとめてクロスする（出す時は出た時誘発で表した。dmc42-010
+      の「出した時」先例と同形）。アクセルは dm28-083／dm28-097 の確立形（能力に accel: true を付け、条件はエンジン側がクロス状態で判定）で、静的のパワー+500
+      は affects: self, mod: {power: 500}。文明ゼロは partial どおり civs を空にした。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - cross_gear
+        count: any
+      as: gs
+    - op: cross_free
+      gear:
+        ref: gs
+      to:
+        ref: self
+  - kind: static
+    accel: true
+    affects: self
+    mod:
+      power: 500
+- id: dm23ex3-t05
+  name: 運 命
+  types:
+  - spell
+  civs: []
+  cost: 10
+  mana: 1
+  text: 'アタック・チャンス：《「戦慄」の頂 ベートーベン》（自分の《「戦慄」の頂 ベートーベン》が攻撃する時、この呪文をコストを支払わずに唱えてもよい）
+
+    カードを５枚まで引く。その後、自分の手札を３枚、相手に見ないで選ばせ、それを表向きにする。その中から好きな枚数のドラゴンを出してもよい。'
+  source:
+    official: dm23ex3-t05
+    review: pending
+    notes: 'gaps（opponent_reveal_choice）は stale と判定。アタック・チャンスは partial の declare を採用。「５枚まで引く」は
+      partial の repeat 5＋may draw の先例形。後段は choose の chooser: opp（相手が自分の手札から選ぶ）と reveal:
+      true（選んだ束を表向きにする。op: choose の reveal は束縛カードの公開が定義）の組合せで表し、公開した中からのドラゴンの「出す」は
+      may の中で ref: pile から race_has: ドラゴンを count: any で選び move to bz reason: put（出す＝置く形）。選ばれなかった公開カードは手札に残る（公開は表示だけ）。'
+    aliases:
+    - dmex15-b055
+    - dmr07-006
+    - dmx25-013
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          name: 「戦慄」の頂 ベートーベン
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+  spell:
+  - op: repeat
+    times: 5
+    body:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - op: choose
+    select:
+      zone: hand
+      owner: you
+      count: 3
+      chooser: opp
+    reveal: true
+    as: pile
+  - op: may
+    body:
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          race_has: ドラゴン
+        count: any
+      as: dr
+    - op: move
+      select:
+        ref: dr
+        count: all
+      to: bz
+      reason: put
+- id: dm25ex3-rp1004
+  name: ～歴史ある王騎士～
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - グランド・デビル
+  - スチーム・ナイト
+  - フュージョナー
+  mana: 1
+  text: 'このクリーチャーが出た時、カードを１枚引いてもよい。
+
+    このクリーチャーが破壊される時、墓地に置くかわりに手札に戻す。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    このクリーチャーが攻撃する時、このクリーチャーの「このクリーチャーが出た時」で始まる能力を１つ使ってもよい。'
+  source:
+    official: dm25ex3-rp1004
+    review: pending
+    notes: 'gaps（reuse_own_etb_ability）は stale と判定。出た時能力の再使用は system 指示文の {op: use_cip,
+      select: <そのカード>} の形で、自分自身を選ぶ形にした（use_cip の登録先例は Jビッグ１等の他者指定のみで、自分指定は組合せ新規。要確認として
+      NOTES に明記）。出た時ドローと破壊置換は partial の変換を採用（partial に重複していた同2能力は原文どおり各1件に整理）。'
+    aliases:
+    - dm25rp1-004
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: use_cip
+        select:
+          ref: self
+- id: dm25ex3-td07
+  name: ♪ハックより 一時ずらして じゅうとなな
+  types:
+  - spell
+  civs:
+  - water
+  - darkness
+  cost: 13
+  races:
+  - マジック・ソング
+  mana: 1
+  text: 'ハイパーエナジー
+
+    13までの数字を１つ選び、自分の山札の上からその枚数のカードを墓地に置く。その後、クリーチャーを１体、自分の墓地から出す。
+
+    バラバラエティ３：この呪文が、このゲーム中はじめて自分が唱えた《♪ハックより 一時ずらして じゅうとなな》なら、このターンの後に自分のターンを追加する。'
+  source:
+    official: dm25ex3-td07
+    review: pending
+    notes: 'gaps（choose_number, first_cast_this_game）はどちらも stale。(1) 数字宣言は system
+      指示文の確立形 {op: choose_number, max: 13, as: n}、枚数参照は from_top: {declared: n}（宣言値の式参照は
+      dm26ex4-cho023 等の先例）。(2)「このゲーム中はじめて」は mark の scope: game（第216弾。プレイヤー単位のゲーム履歴で、極限ファイナル革命の使用履歴先例と同基盤）で、未印なら追加ターン（op:
+      extra_turn）→その後に印を付ける順序にした。ハイパーエナジーは partial のキーワードを採用。'
+    aliases:
+    - dm24ex3-rp4s08
+    - dm24ex3-rp4sec09
+    - dm24rp4-s08
+    - dm24rp4-sec09
+  keywords:
+  - hyper_energy
+  spell:
+  - op: choose_number
+    max: 13
+    as: n
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top:
+        declared: n
+      count: all
+    to: graveyard
+    reason: put
+  - op: move
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    to: bz
+    reason: put
+  - op: if
+    cond:
+      not:
+        marked:
+          name: hack_first_cast
+          scope: game
+    then:
+    - op: extra_turn
+  - op: mark
+    name: hack_first_cast
+    scope: game
+- id: dm26sd1-f011
+  name: カレイコの黒像
+  types:
+  - tamaseed
+  civs:
+  - darkness
+  cost: 3
+  races:
+  - オラクル
+  - レクスターズ
+  mana: 1
+  text: 'シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    いずれかのプレイヤーの山札から、手札以外のゾーンにカードが置かれる時、かわりにそのプレイヤーはそのカードを墓地に置く。'
+  source:
+    official: dm26sd1-f011
+    review: pending
+    notes: 'gaps（zone_move_replacement）は stale。山札から手札以外のゾーンへの移動の置換は dmex08-182（禁術のカルマ
+      カレイコ）の確立形そのまま（kind: replace、when は event: move、from: deck、to は手札以外の全ゾーン）。instead
+      は移動するカード（event.subject）を墓地に置く形に変えただけ（move の行き先はカードの持ち主の墓地になる）。シンカライズは partial
+      のキーワード shinka_rise を採用。'
+    aliases:
+    - dm22ex1-086
+    - promoy24-105
+  keywords:
+  - shinka_rise
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: deck
+      to:
+      - bz
+      - graveyard
+      - mana
+      - shield
+      - abyss
+      - gr
+      - hyper
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+- id: dm26sd1-v007
+  name: 極楽鳥
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - マナ・バード
+  mana: 1
+  text: '飛行（このクリーチャーは、「飛行」を持たないクリーチャーから攻撃もブロックもされない）
+
+    このクリーチャーはシールドをブレイクできない。
+
+    このクリーチャーを、自分のマナゾーンにあり、すべての文明を持つかのようにタップしてもよい。（この能力を出たターンに使ってもよい）'
+  source:
+    official: dm26sd1-v007
+    review: pending
+    notes: 'gaps（flying）は stale。(1) 飛行は dmex18-035 の登録先例どおりテキストのみ（エンジン側に委ねる形で converted
+      済み）。(2)「シールドをブレイクできない」は dmex03-061／dmex17-106 の確立形 static affects: self, mod:
+      {breaks: 0}。(3) マナゾーンで全文明としてタップは常在キー mana_all_civs: {}（第260弾。チャージャー先例は for 付き、本カードは用途無制限なので
+      for 無し）。'
+    aliases:
+    - dm22rp2-t12
+    - dm22rp2-tf12
+    - dm22rp2x-tf12
+    - dm24ex2-cho031
+    - dm24ex4-048
+    - dm24ex4-pr008
+    - dmex18-029
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      breaks: 0
+  - kind: static
+    mana_all_civs: {}
+- id: dm34-012
+  name: ギガジャドウ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 14000
+  races:
+  - キマイラ
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーをバトルゾーンに出した時、自分のシールドをすべて墓地に置く。このようにして墓地に置いたシールド１枚につき、相手は自身のクリーチャーを１体選んで破壊し、それができない場合、このクリーチャーは相手のシールドを１枚ブレイクする。
+
+    T・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)'
+  source:
+    official: dm34-012
+    review: pending
+    notes: 'gaps（shield_count_break）は stale。自分のシールド全部を墓地へ置く移動を as: gone で束縛し、{op:
+      repeat, times: {count: {ref: gone}}} で枚数分繰り返す確立形の組合せ。各回は「相手のクリーチャーがあれば相手が選んで破壊（destroy,
+      chooser: opp）、なければブレイク（op: break, player: opp, count: 1）」を op: if の exists 条件で分岐した。break
+      の形は自分のシールドをブレイクする先例（player／count 指定）と同形で、相手側に向けたもの。'
+    aliases:
+    - dm34-012hc
+  keywords:
+  - blocker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: all
+      to: graveyard
+      reason: put
+      as: gone
+    - op: repeat
+      times:
+        count:
+          ref: gone
+      body:
+      - op: if
+        cond:
+          exists:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+            chooser: opp
+        else:
+        - op: break
+          player: opp
+          count: 1
+- id: dmex18-017
+  name: 完璧城 シルヴァー・グローリー
+  types:
+  - field
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: '城：自分のシールドを１つ選び、このカードを付けて要塞化する。その要塞化されたシールドがシールドゾーンから離れた時、このカードを自分の墓地に置く。（「S・トリガー」を使う場合は、このカードを墓地に置く前に使う）
+
+    バトルゾーンに自分のクリーチャーが５体以上あれば、自分の要塞化されたシールドはブレイクされない。
+
+    自分のクリーチャーはすべてのバトルに勝つ。'
+  source:
+    official: dmex18-017
+    review: pending
+    notes: 'gaps（fortified_shield_unbreakable）は stale。城の基本形は dm30-032／dm31-011 の確立形（types:
+      [field]、出た時 op: castle_link。要塞化シールドが離れた時の墓地行きは castle_link のエンジン側処理）。ブレイクされないは
+      dmr09-v01 の確立形 kind: replace, when: {event: break, player: you}, instead: []
+      に、第178弾の when.shield 条件（ブレイクされるシールドの照合）を {owner: you, filter: {fortified: true}}
+      で付け、条件「自分のクリーチャー5体以上」を if の cmp で付けた形。「すべてのバトルに勝つ」は partial の static mod: {win_all_battles:
+      true} を採用。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: castle_link
+  - kind: replace
+    when:
+      event: break
+      player: you
+      shield:
+        owner: you
+        filter:
+          fortified: true
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+      - '>='
+      - 5
+    instead: []
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      win_all_battles: true
+- id: dmrp04m-002
+  name: コンゴウノ裁徒
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 7500
+  races:
+  - ドラゴンギルド
+  - メタリカ
+  - サバキスト
+  mana: 1
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、または表向きのカードが相手のシールドゾーンから離れた時、自分の山札の上から１枚目を表向きにして、新しいシールドとして自分のシールドゾーンに置いてもよい。
+
+    相手のクリーチャーがブレイクするシールドを、相手のかわりに自分が選ぶ。'
+  source:
+    official: dmrp04m-002
+    review: pending
+    notes: 'gaps（shield_leave_event）は stale。(1) シールド離脱の誘発は dm23rp1-1a の確立形 when: {event:
+      move, from: shield, subject: {owner, filter}} で、相手・表向きに合わせて subject: {owner:
+      opp, filter: {face_up: true}} とした。効果は山札上1枚を表向きでシールド化（move to shield, face_up:
+      true。表向きシールド化の先例形）で任意（may）。出た時も同じ効果なので誘発を2件書いた。(2)「ブレイクするシールドを自分が選ぶ」は dm06-021（キュロロ）の確立形
+      static affects: self, mod: {break_chooser: victim}（攻撃者のかわりに被害者が選ぶ）。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+        face_up: true
+  - kind: trigger
+    when:
+      event: move
+      from: shield
+      subject:
+        owner: opp
+        filter:
+          face_up: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+        face_up: true
+  - kind: static
+    affects: self
+    mod:
+      break_chooser: victim
+- id: dmrp08-008
+  name: “T-風” 戦車 ガンデルン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 7000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、自分の手札をすべて捨てる。
+
+    G・G・G：自分の手札が１枚以下なら、自分の山札の上から１枚目を見てもよい。自分のターン中、攻撃する前ならいつでも、そのカードがクリーチャーなら召喚してもよい。それが呪文なら唱えてもよい。（コストは支払う）'
+  source:
+    official: dmrp08-008
+    review: pending
+    notes: 'gaps（top_card_play_permission）は stale。出た時の全捨ては partial を採用。山札の上からの使用許可は
+      dm26sd1-j009（summon_from_deck_top）と dm22rp2x-002（cast_from_deck_top）の確立形の組合せで、affects:
+      {zone: deck, owner: you, filter: {types: [creature, spell]}} に allow を2件並べ、G・G・G
+      の条件を if: {all: [{is_turn: you}, {cmp: [{count: {zone: hand, owner: you}}, <=,
+      1]}]} で付けた。「いつでも見てもよい」は先例どおり原文のみ。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: all
+      to: graveyard
+      reason: discard
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        - spell
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - count:
+            zone: hand
+            owner: you
+        - <=
+        - 1
+    mod:
+      allow:
+      - action: summon_from_deck_top
+      - action: cast_from_deck_top
