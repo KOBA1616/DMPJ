@@ -549253,3 +549253,177 @@ cards:
   - kind: static
     no_lose:
       non_attack_only: true
+- id: dm39-023
+  name: ファイブスター・ブラスター
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: 'S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)
+
+    このターン、自分の、パワーの最後の三桁が「500」のクリーチャーはすべて、「このクリーチャーはすべてのバトルに勝つ」を得る。'
+  keywords:
+  - s_trigger
+  source:
+    official: dm39-023
+    review: pending
+    notes: '第767弾 power_mod {mod: 1000, eq: 500}（パワーの最後の三桁が500、現在のパワーで判定）。「このターン、自分の〜クリーチャーはすべて」は
+      modify＋duration: end_of_turn＋dynamic: true（このターン中に出る分にも及ぶ）。S・トリガーはキーワード。原文どおり厳密。'
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+        power_mod:
+          mod: 1000
+          eq: 500
+    mod:
+      win_all_battles: true
+    duration: end_of_turn
+    dynamic: true
+- id: dm38-006
+  name: 幸運の精霊ファイブスター
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 5500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  text: W・シールド・プラス?自分の他の、パワーの最後の三桁が「500」のクリーチャーをバトルゾーンに出した時、自分の山札の上から２枚まで、裏向きのまま、自分のシールドいずれか１枚の下に置いてもよい。(こうして重ねたカードの束を１枚のシールドとみなす)
+  source:
+    official: dm38-006
+    review: pending
+    notes: '第767弾 power_mod {mod: 1000, eq: 500} で誘発条件を表す。W・シールド・プラスは may＋shield_plus
+      count: 2（第295弾、選んだ1つのシールドの下に最大2枚、2枚目は続けるか諮問＝「2枚まで」と等価）。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+          power_mod:
+            mod: 1000
+            eq: 500
+    effect:
+    - op: may
+      body:
+      - op: shield_plus
+        count: 2
+- id: dmrp16-073
+  name: 戯具 ドゥメンゴ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 2000
+  mana: 1
+  races:
+  - キマイラ
+  - チーム零
+  text: 「ムゲンクライム」能力を使ってこのクリーチャーをタップした時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを－2000する。
+  source:
+    official: dmrp16-073
+    review: pending
+    notes: '第768弾 when.via: mugen_climb（ムゲンクライムの支払いタップのイベント化）。相手クリーチャー1体にこのターン パワー-2000（modify
+      duration: end_of_turn）。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+      via: mugen_climb
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+        filter:
+          types:
+          - creature
+      mod:
+        power: -2000
+      duration: end_of_turn
+- id: dmrp16-091
+  name: 戯具 ドゥパーボ
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 2
+  power: 2000
+  mana: 1
+  races:
+  - マフィ・ギャング
+  - チーム零
+  text: 「ムゲンクライム」能力を使ってこのクリーチャーをタップした時、自分の山札の上から１枚目を墓地に置く。その後、カードを１枚、自分の墓地から手札に戻す。
+  source:
+    official: dmrp16-091
+    review: pending
+    notes: '第768弾 when.via: mugen_climb。山札上1枚を墓地へ（mill）、その後墓地から1枚手札へ。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+      via: mugen_climb
+    effect:
+    - op: mill
+      owner: you
+      count: 1
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+- id: dmsd16-012
+  name: 戯具 ザンボロン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 1
+  power: 3000
+  mana: 1
+  races:
+  - マフィ・ギャング
+  - チーム零
+  keywords:
+  - cannot_attack
+  text: 'このクリーチャーは攻撃できない。
+
+    「ムゲンクライム」能力を使ってこのクリーチャーをタップした時、カードを１枚引く。'
+  source:
+    official: dmsd16-012
+    review: pending
+    notes: '第768弾 when.via: mugen_climb。攻撃できないはキーワード cannot_attack。原文どおり厳密。'
+    aliases:
+    - dmrp15-067
+    - promoy19-087
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+      via: mugen_climb
+    effect:
+    - op: draw
+      count: 1

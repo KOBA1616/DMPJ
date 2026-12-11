@@ -15660,3 +15660,11 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 新規登録3件: dmex14-s01、dm23bd1-004（alias dm23bd1-be002）、dm25ex1-054。照合: converted **10,729 → 10,732** / rejects **932 → 929**。extra_turn_restriction は伏せ字の dmr19-016 を除き解消。
 
 次の番号: パイロット767 / プロト T1777。
+
+## 第767弾: power_mod フィルタ（パワーの剰余）／第768弾: ムゲンクライム支払いタップの via イベント化
+
+第767弾: filter power_mod: {mod: 1000, eq: 500}（「パワーの最後の三桁が500」）。現在のパワー（常在修整込み）で判定。defs FILTER_KEYS＋検証、selectors 照合、Rust filter_ok にも同判定。あわせて events._subject_match の式評価を FILTER_EXPR_KEYS のみに限定（辞書形フィルタ値を式と誤認しないため）。対象 dm39-023（modify dynamic＋win_all_battles）、dm38-006（誘発条件＋may shield_plus count: 2）。T1777-T1779、tests/test_vocab_pilot767.py 5 passed。
+
+第768弾: ムゲンクライムの支払いタップを ev_task に載せ via: mugen_climb を付ける（第436弾マナタップと同じ作法）。when: {event: tap, subject: self, via: mugen_climb} で「ムゲンクライム能力を使ってこのクリーチャーをタップした時」を表す。VIAS に mugen_climb 追加、tap レコードへ via を引き継ぐ。対象 dmrp16-073、dmrp16-091、dmsd16-012。T1780-T1781、tests/test_vocab_pilot768.py 3 passed。
+
+照合: converted **10,732 → 10,737** / rejects **932 → 924**（第766弾分含む累計は各コミット参照）。次の番号: パイロット769 / プロト T1782。rust_sync スタンプは次の機構追加とまとめて再記録する。
