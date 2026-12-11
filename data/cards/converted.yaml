@@ -525220,3 +525220,147 @@ cards:
       dmex10-007・dm24ex3-tf22 の解釈どおり cost_min: 1。出た時／攻撃時のドローは rejects partial の2誘発そのまま。'
     official: dmex18-020
     review: pending
+- id: dm32-059
+  name: 神羅マグマ・ムーン
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 7
+  power: 11000
+  races:
+  - ルナティック・エンペラー
+  - アーマード・ドラゴン
+  mana: 1
+  evolve_from:
+    types:
+    - evolution
+  text: '究極進化-自分の進化クリーチャー１体の上に置く。
+
+    自分のクリーチャーが攻撃する時、数字をひとつ選んで、自分の山札の上から１枚目を表向きにする。そのカードが、選んだ数字と同じ数のコストを持つクリーチャーであれば、バトルゾーンに出してもよい。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose_number
+      as: n
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: t
+    - op: if
+      cond:
+        exists:
+          ref: t
+          filter:
+            types:
+            - creature
+            cost_le:
+              declared: n
+            cost_ge:
+              declared: n
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: t
+            count: all
+          to: bz
+          reason: put
+  source:
+    notes: 'gaps（choose_number_reveal_top_conditional_put）は stale。数字の宣言は op: choose_number、照合は
+      filter の cost_le/cost_ge: {declared: n} の併用（指示文の宣言イディオム）。山札の上1枚の公開は dm23bd4-025
+      の choose {from_top: 1, look: true} 形で束縛し、出さない場合は上に残る。「出す」は召喚ではないため move reason:
+      put。究極進化は evolve_from {types: [evolution]}（dm23ex2-006 等の先例）。'
+    official: dm32-059
+    review: pending
+    aliases:
+    - dm32-059hc
+  keywords:
+  - double_breaker
+- id: dm22ex1-cho25
+  name: 樹食の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 12000
+  races:
+  - ジャイアント
+  - 不死樹王国
+  mana: 1
+  text: 'このクリーチャーを召喚する時、自分のマナゾーンまたは手札から、好きな枚数の他のカードを選んでもよい。このようにして選んだカード１枚につき、このクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。このクリーチャーが出た時、選んだカードを墓地に置く。
+
+    T・ブレイカー
+
+    マッハファイター'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 1
+        per: true
+        floor: 1
+        do:
+          select:
+            zone:
+            - mana
+            - hand
+            owner: you
+          min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        ref: fuel
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    notes: 'gaps（summon_cost_reduction_by_choosing_cards）は stale。召喚時の選択は dm26ex2-016
+      の確立形 opt_reduce {per: true, do: {select, min: 0}}（支払い時に選んだカードは summon_fuel に記録され、出た時に
+      ref: fuel で参照できる。第189弾）。本カードは選択ゾーンがマナゾーンまたは手札のため zone: [mana, hand] の複合セレクタ（指示文の複数ゾーン形）にし、行き先は墓地（reason:
+      put）。「コストは０以下にはならない」は floor: 1。マッハファイターは dm26ex2-016 と同じく出た時の modify で明記。支払い選択ではエンジンがこのカード自身を候補から外す（turn.py
+      の fuel 選択）ため「他のカード」は満たされる。'
+    official: dm22ex1-cho25
+    review: pending
+    aliases:
+    - dmex14-019
+  keywords:
+  - triple_breaker
