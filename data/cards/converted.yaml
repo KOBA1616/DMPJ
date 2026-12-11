@@ -549095,3 +549095,161 @@ cards:
   keywords:
   - speed_attacker
   - triple_breaker
+- id: dmex14-s01
+  name: 「新時代の福音」
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 7
+  power: 9500
+  races:
+  - メタリカ
+  - エンジェル・コマンド
+  - チーム銀河
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'ギャラクシールド [lw03]（このカードを使うコストの代わりに、 [lw03]を支払ってもよい。そうしたら、このカードを表向きにし、新しいシールドとしてシールドゾーンに置く）
+
+    自分のターンのはじめに、このクリーチャーが表向きで自分のシールドゾーンにあれば、コストを支払ったものとして召喚する。
+
+    W・ブレイカー
+
+    誰もターンを追加できない。
+
+    自分のクリーチャーがバトルゾーンを離れる時、かわりにいずれかのシールドゾーンにある表向きのカードを１枚選び、持ち主の墓地に置いてもよい。'
+  source:
+    official: dmex14-s01
+    review: pending
+    notes: '第766弾 no_extra_turn: true（誰もターンを追加できない）。ギャラクシールド・表向きシールドからの召喚・離脱置換は partial
+      の形のまま。原文どおり厳密。'
+  galaxy_shield:
+    cost: 3
+    civs:
+    - light
+    - water
+  abilities:
+  - kind: trigger
+    zone: shield
+    when:
+      event: turn_start
+      player: you
+    if:
+      face_up: true
+    effect:
+    - op: summon_self
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    optional: true
+    instead:
+    - op: move
+      select:
+        zone: shield
+        owner: any
+        filter:
+          face_up: true
+        count: 1
+      to: graveyard
+      reason: put
+  - kind: static
+    no_extra_turn: true
+- id: dm23bd1-004
+  name: 頂災混成 セーゼン・ザ・フメイト
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 6
+  power: 8000
+  races:
+  - ディスペクター
+  - エンジェル・コマンド
+  - ジ・アンサー
+  mana: 1
+  text: 'EXライフ
+
+    ブロッカー
+
+    W・ブレイカー
+
+    各ターン、はじめてクリーチャーが出た時、カードを１枚引いてもよい。
+
+    誰もターンを追加できない。
+
+    誰もクリーチャーで攻撃される以外の方法でゲームに負けない。'
+  source:
+    official: dm23bd1-004
+    review: pending
+    notes: '第766弾 no_extra_turn: true（誰もターンを追加できない）。「誰もクリーチャーで攻撃される以外の方法でゲームに負けない」は
+      no_lose {non_attack_only: true}（第533弾）を自分用と {player: opp} の2本で両プレイヤー分。はじめてクリーチャーが出た時の誘発は
+      partial のまま。原文どおり厳密。'
+    aliases:
+    - dm23bd1-be002
+  keywords:
+  - ex_life
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: move
+      to: bz
+      subject:
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    no_extra_turn: true
+  - kind: static
+    no_lose:
+      non_attack_only: true
+  - kind: static
+    no_lose:
+      non_attack_only: true
+      player: opp
+- id: dm25ex1-054
+  name: ヴァルハラの天宝
+  types:
+  - tamaseed
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  text: 'シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    相手はターンを追加できない。
+
+    自分は攻撃される以外の方法でゲームに負けない。'
+  source:
+    official: dm25ex1-054
+    review: pending
+    notes: '第766弾 no_extra_turn: {player: opp}（相手はターンを追加できない）。「自分は攻撃される以外の方法でゲームに負けない」は
+      no_lose {non_attack_only: true}（第533弾）。シンカライズはキーワードのまま。原文どおり厳密。'
+  races:
+  - エンジェル・コマンド・ドラゴン
+  keywords:
+  - shinka_rise
+  abilities:
+  - kind: static
+    no_extra_turn:
+      player: opp
+  - kind: static
+    no_lose:
+      non_attack_only: true

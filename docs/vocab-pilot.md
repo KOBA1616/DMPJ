@@ -15644,3 +15644,19 @@ T1751 テルス型＋T1748 マナ割り獣＋T1752 自マナ割り獣。実挙�
 保留・判断待ち: dm22ex1-079 ドンドン選べナウ（「相手はその5枚を2つの束に分ける」を部分集合選択で表す答案は検証済みだが、空の束も選べる形になるため原文一致の判断待ちとして未投入）。dmr19-016 は原文に「???」の伏せ字があり変換不能。dmx22b-021 パーロック・dmx22b-109・dm23rp1-t4 はパズル/外部入力系で変換対象外が妥当。
 
 残課題（機構が無く見送り、詳細は ~/workspace/dmpj_work/vocab_answers_20261212/{A..Y}/NOTES.md）: (ビクトリー)特性フィルタ（victory_icon_filter 4・victory_trait 2、カード側の特性保持が前提）、ガチンコ公開/勝敗イベント（gachinko_reveal_trigger 3ほか）、copy_abilities 3、attack_cost（攻撃時の支払いゲート、dm06-s06/dmc66-016/dmrp08-013）、be_tapped の deny、cross イベント誘発、extra_turn 制限、power_mod フィルタ（パワー下3桁500、2件）、ムゲンクライム支払いタップの via 区別（3件）、choice_replacement 2、rarity_filter 2、battle_substitute 逆方向 2 ほか。
+
+## 第766弾: no_extra_turn（追加ターンの禁止。常在型キー、no_lose と同型）
+
+対象: dmex14-s01「新時代の福音」（誰もターンを追加できない）、dm23bd1-004 頂災混成 セーゼン・ザ・フメイト（誰も追加できない＋誰も攻撃される以外の方法で負けない）、dm25ex1-054 ヴァルハラの天宝（相手は追加できない＋自分は攻撃される以外の方法で負けない）。dmr19-016 は原文に「???」の伏せ字があり対象外。
+
+形: kind: static, no_extra_turn: true（誰も）／{player: opp}（持ち主の相手だけ）。判定は op extra_turn の追加時点で events._extra_turn_blocked が両プレイヤーのバトルゾーンの常在型を走査する（if があれば評価）。既に積まれた追加ターンは取り消さない。敗北防止側は既存の no_lose {non_attack_only: true}（第533弾）で、セーゼンは {player: opp} の2本目を併記して両プレイヤー分とした。
+
+エンジン変更: defs.py ABILITY_KEYS＋検証、schema.py 経由で card.schema.json 再生成、events.py _extra_turn_blocked、ops.py op_extra_turn、ability_features.py トークン追加。no_extra_turn 常在型は affects を持たないため rustcore._is_plain にならず Python 経路に落ちる（Rust 側変更なし）。rust_sync は test_rust_* 429 passed＋スタンプ起因6件、スタンプ再記録後に test_rust_connect 全通過で stamp 1539d20e558d17c1 を再記録。
+
+T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 追加ターン呪文＋T1776 相手追加ターン呪文。実挙動: (1) 対照では追加ターンが積まれ次のチャージが再び自分、(2) T1773 が居ると積まれず相手のターンへ、(3) T1774 では自分は追加でき相手はできない。テスト: tests/test_vocab_pilot766.py 6 passed。
+
+### 再変換ラウンド相当（第766弾）: 3件 — 結果（新規登録3件）
+
+新規登録3件: dmex14-s01、dm23bd1-004（alias dm23bd1-be002）、dm25ex1-054。照合: converted **10,729 → 10,732** / rejects **932 → 929**。extra_turn_restriction は伏せ字の dmr19-016 を除き解消。
+
+次の番号: パイロット767 / プロト T1777。
