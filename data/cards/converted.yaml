@@ -540819,3 +540819,288 @@ cards:
       affects に other: true＋filter {keyword: blocker} を付けた。進化V（光1体＋水1体）は evolve_from
       のリスト形 [{civs: [light]}, {civs: [water]}]（defs の evolve_count=len(list) 仕様）。※affects
       の other＋keyword 組合せと、文明ペアのリスト形 evolve_from は登録先例が薄いため要確認。'
+- id: dmx17-020
+  name: ドラゴン・ラボ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 2
+  mana: 1
+  text: 自分の山札の上から３枚をすべてのプレイヤーに見せる。その中からドラゴンを１体手札に加え、残りを好きな順序で自分の山札の一番下に戻す。３枚ともドラゴンでない場合、この呪文を唱えた後、墓地に置くかわりに自分の手札に戻す。
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: if
+    cond:
+      not:
+        exists:
+          ref: pile
+          filter:
+            race_has: ドラゴン
+    then:
+    - op: set_var
+      name: returned
+      value: true
+  - op: move
+    select:
+      ref: pile
+      filter:
+        race_has: ドラゴン
+      count: 1
+    to: hand
+    reason: put
+  - op: move
+    select:
+      ref: pile
+      count: all
+    to: deck
+    position: bottom
+    order: choose
+    reason: return
+  after_resolve:
+  - op: if
+    cond:
+      var: returned
+    then:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+  source:
+    official: dmx17-020
+    review: pending
+    notes: 'gaps（spell_return_condition）は stale。条件つき自己帰還は dm25ex2-103 の登録先例（U88 条件形:
+      set_var で記録し after_resolve で手札へ動かす。dmr14-046／promoy22-073 と同型）で表現。山札上3枚の処理は
+      dmr13-040 の pile 形式（choose from_top＋look で束縛し、filter つき move で1枚を手札へ、残りを order:
+      choose で山札の下へ）。「3枚ともドラゴンでない」は移動前の pile への exists（filter race_has: ドラゴン）の否定で判定した。'
+    aliases:
+    - dm22-026
+- id: dm23rp4x-007
+  faces:
+  - name: 芸魔獅子 レオジンロ
+    types:
+    - creature
+    civs:
+    - water
+    - fire
+    cost: 5
+    power: 5000
+    races:
+    - マジック・モンスター
+    - ゲーム・コマンド
+    keywords:
+    - mega_last_burst
+    abilities:
+    - kind: declare
+      zone: hand
+      when:
+        event: attack
+        subject:
+          owner: you
+          filter:
+            race_has: マジック
+      effect:
+      - op: swap
+        out:
+          ref: event.subject
+        in:
+          ref: self
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: any
+          count: 3
+        as: s
+      - op: move
+        select:
+          ref: s
+          count: all
+        to: deck
+        reason: return
+        position: bottom
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le: 3
+          count: 1
+  - name: ♪限りなく 透明に近い このワタシ
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    spell:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: modify
+      select:
+        ref: c
+      mod:
+        deny:
+        - be_attacked
+        - be_blocked
+        - action: be_chosen
+          other:
+            types:
+            - spell
+      duration: until_next_own_turn_start
+  mana: 1
+  text: '芸魔獅子 レオジンロ: 革命チェンジ：マジック／このクリーチャーが出た時、いずれかのプレイヤーの墓地からカードを３枚選び、そのプレイヤーはそれらを好きな順序で山札の下に置く。その後、コスト３以下の相手のエレメントを１つ選び、破壊する。／メガ・ラスト・バースト
+    ／ ♪限りなく 透明に近い このワタシ: 自分のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもされず、相手の呪文によって選ばれない。'
+  source:
+    official: dm23rp4x-007
+    review: pending
+    notes: 'gaps は2件とも stale と判断。墓地3枚の山札の下置きは dm25ex3-017（プレイヤー1人の墓地から選び、持ち主が好きな順序で山札の下に置く）の
+      choose {owner: any}＋move to deck の登録先例に従い、行き先だけ原文どおり position: bottom を明記した（順序の決め手は先例どおり
+      move 側に委ねる。要確認）。呪文側の範囲つき保護は dmr17-002／dm26rp3-035 の deny {action: be_chosen,
+      other: {types: [spell]}}（発生源フィルタつき be_chosen）で表し、攻撃・ブロック不可は deny [be_attacked,
+      be_blocked] を同じ modify に併記した。革命チェンジと CIP 破壊は rejects partial の形を採用。'
+    aliases:
+    - dm23rp4-007
+    - dm23rp4x-007x
+- id: dm25-034
+  name: 失われし鎧亜の秘術
+  types:
+  - spell
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 6
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    マナゾーンに置く時、このカードはタップして置く。
+
+    相手に文明をひとつ選ばせる。その後、自分の山札を上から６枚、表向きにする。その中から、相手が選んだ文明のカードを好きな数自分の手札に加え、残りを好きな順序で山札の一番下に戻す。'
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 6
+      look: true
+      count: all
+    as: pile
+  - op: modal
+    player: opp
+    count: 1
+    modes:
+    - - op: move
+        select:
+          ref: pile
+          filter:
+            civs:
+            - light
+          count: any
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+    - - op: move
+        select:
+          ref: pile
+          filter:
+            civs:
+            - water
+          count: any
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+    - - op: move
+        select:
+          ref: pile
+          filter:
+            civs:
+            - darkness
+          count: any
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+    - - op: move
+        select:
+          ref: pile
+          filter:
+            civs:
+            - fire
+          count: any
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+    - - op: move
+        select:
+          ref: pile
+          filter:
+            civs:
+            - nature
+          count: any
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+  source:
+    official: dm25-034
+    review: pending
+    notes: 'gap（choose_civ_by_opponent）は stale と判断。choose_civ 自体は解決者固定で相手に選ばせられないが、文明選択を
+      modal {player: opp} の5モード（各文明）に展開する形（modal の player: opp で相手に選ばせる登録先例、第338弾の
+      player: {owner_of} 系と同基盤）で表した。各モードは表向きにした pile からその文明のカードを好きな数（count: any）手札に加え、残りを
+      order: choose で山札の一番下に戻す。表向き6枚は choose {from_top: 6, look: true, count: all}
+      で pile に束縛する標準形。マナゾーンに置く時のタップは多色カードの一般ルールのため能力に書かない。要確認（NOTES 参照）。'
