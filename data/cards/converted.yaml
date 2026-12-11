@@ -542048,3 +542048,983 @@ cards:
         total_cost_le: 4
       to: bz
       reason: put
+- id: dm07-039
+  name: ミラクル・ポータル
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: バトルゾーンにある自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーはブロックされない。また、「このクリーチャーは攻撃することができない」または「このクリーチャーは相手プレイヤーを攻撃できない」と書かれていても、このターンそのクリーチャーは相手プレイヤーを攻撃することができる。
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: 1
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - be_blocked
+      ignore_cannot_attack: player
+    duration: end_of_turn
+  source:
+    official: dm07-039
+    review: pending
+    notes: gap override_cannot_attack_restrictions は第765弾の mod ignore_cannot_attack（player）で解消。「ブロックされない」はキーワード
+      unblockable の展開形 deny [be_blocked]。「書かれていても攻撃できる」は印刷された攻撃不可の無効化のみで、召喚酔いへの言及が無いため
+      player_rush は付けない。
+- id: dm18-057
+  name: ダイヤモンド・カッター
+  types:
+  - spell
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: このターン、相手プレイヤーを攻撃することができない効果はすべて無効になる。(召喚酔いや、「このクリーチャーは攻撃することができない」または「このクリーチャーは、相手プレイヤーを攻撃できない」などの効果が無効になる)
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: player
+      player_rush: true
+    duration: end_of_turn
+  source:
+    official: dm18-057
+    review: pending
+    notes: gap override_cannot_attack_restrictions は第765弾の mod ignore_cannot_attack（player）＋
+      player_rush で解消。括弧書きが「召喚酔いも無効になる」と明示するため player_rush を併記（dm02-023 と同型）。無効化の目的は相手プレイヤーへの攻撃のため
+      player 形とした。
+    aliases:
+    - dm02-023
+- id: dm22rp2x-031
+  name: ネオマッハ・ダイヤエンジン
+  types:
+  - tamaseed
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: 'このタマシードが出た時、自分の山札の上から３枚を表向きにする。その中から「ブロッカー」を持つクリーチャーをすべて手札に加え、残りを好きな順序で山札の下に置く。
+
+    自分のクリーチャーが持つ、攻撃できない能力を無効にする。（ただし、そのクリーチャーの召喚酔いは無効にならない）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - creature
+          keyword: blocker
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: true
+  source:
+    official: dm22rp2x-031
+    review: pending
+    notes: 'gap negate_cannot_attack_abilities は第765弾の mod ignore_cannot_attack（true）で解消。出た時の処理は「山札上3枚を表向き→該当を手札→残りを下」の確立形（choose
+      look＋move pile の登録先例と同型、対象フィルタは keyword: blocker）。'
+    aliases:
+    - dm22rp2-031
+- id: dm24ex2-cho021
+  name: 覚醒の精霊ダイヤモンド・エイヴン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 5500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack_player
+  text: 'ブロッカー
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    このクリーチャーが出た時、そのターン、自分の他のクリーチャーが相手プレイヤーを攻撃できない効果を無視する。（召喚酔いや、「このクリーチャーは攻撃できない」または「このクリーチャーは相手プレイヤーを攻撃できない」などの効果が無効になる。ただし、この効果でクリーチャーを攻撃することはできない）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        other: true
+        filter:
+          types:
+          - creature
+      mod:
+        ignore_cannot_attack: player
+        player_rush: true
+      duration: end_of_turn
+  source:
+    official: dm24ex2-cho021
+    review: pending
+    notes: gap ignore_restriction_effects は第765弾の mod ignore_cannot_attack（player）＋
+      player_rush で解消（dmc61-001 と同型）。自身の「相手プレイヤーを攻撃できない」は keyword cannot_attack_player。
+    aliases:
+    - dmc52-001
+    - dmc68-004
+    - dmd32-010
+    - dmx10-014
+    - promoy13-002
+- id: dm24ex3-rp3s01
+  name: 喜びの夜 エルボロム・ハッピー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 9500
+  races:
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - hyper_energy
+  - blocker
+  - double_breaker
+  text: 'ハイパーエナジー（このクリーチャーを召喚する時、コストが異なる自分のクリーチャーを好きな数タップしてもよい。こうしてタップしたクリーチャー１体につき、このクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない）
+
+    ブロッカー　W・ブレイカー
+
+    このクリーチャーが出た時、自分のタップしているクリーチャー１体につき、カードを１枚引く。
+
+    自分のクリーチャーが持つ、攻撃できない能力をすべて無視する。（ただし、召喚酔いは無視されない）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            tapped: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: true
+  source:
+    official: dm24ex3-rp3s01
+    review: pending
+    notes: gap ignore_cannot_attack_abilities は第765弾の mod ignore_cannot_attack（true）で解消。出た時のドローは
+      rejects partial の解消済み形のまま。ハイパーエナジーは keyword。
+    aliases:
+    - dm24ex3-rp3sec02
+    - dm24rp3-s01
+    - dm24rp3-sec002
+- id: dm26rp2-027
+  name: 獣音類武士目 グローバル・ステージ
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 4
+  power: 8000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - スノーフェアリー風
+  mana: 1
+  text: 'スーパーガードマン（自分の他のクリーチャーがバトルする時、かわりにこのクリーチャーをタップしてバトルさせてもよい）
+
+    自分の「ガードマン」を持つクリーチャーすべてに「スピードアタッカー」と「パワード・ブレイカー」を与え、それらが持つ攻撃できない能力を無視する。（「パワード・ブレイカー」を持つクリーチャーは、そのパワー6000ごとにシールドをもう１つブレイクする）'
+  abilities:
+  - kind: replace
+    when:
+      event: battle
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+        other: true
+    instead:
+    - op: battle_substitute
+      tap: true
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        keyword: guardman
+    mod:
+      grant:
+      - speed_attacker
+      - powered_breaker
+      ignore_cannot_attack: true
+  source:
+    official: dm26rp2-027
+    review: pending
+    notes: gap ignore_cannot_attack_abilities は第765弾の mod ignore_cannot_attack（true）で解消。rejects
+      partial の解消済み形（スーパーガードマンの replace＋grant 常在型）に、同じ常在型の mod へ ignore_cannot_attack
+      を併記した。
+- id: dmc61-001
+  name: 光神龍ダイヤモンド・グロリアス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 8
+  power: 7000
+  races:
+  - アポロニア・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'このクリーチャーをバトルゾーンに出した時、そのターン、自分の他のクリーチャーが相手プレイヤーを攻撃することができない効果はすべて無効になる。(召喚酔いや、「このクリーチャーは攻撃することができない」または「このクリーチャーは相手プレイヤーを攻撃できない」などの効果が無効になる。ただし、この能力によってクリーチャーを攻撃することは可能にならない)
+
+    W・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        other: true
+        filter:
+          types:
+          - creature
+      mod:
+        ignore_cannot_attack: player
+        player_rush: true
+      duration: end_of_turn
+  source:
+    official: dmc61-001
+    review: pending
+    notes: 'gap negate_cannot_attack は第765弾の mod ignore_cannot_attack（player）＋ player_rush
+      で解消。対象は「自分の他のクリーチャー」のため select に other: true。括弧書きで召喚酔いも無効になるとされるため player_rush
+      を併記し、クリーチャー攻撃は可能にならないため player 形。'
+    aliases:
+    - dmc46-001
+    - promoy5-048
+- id: dmd06-001
+  name: 偽りの名オレワレオ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 9500
+  races:
+  - エンジェル・コマンド
+  - アンノウン
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    自分の「ブロッカー」を持つクリーチャーの、相手を攻撃できない能力を無効にする。ただし、そのクリーチャーの召喚酔いは無効にならない。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        keyword: blocker
+    mod:
+      ignore_cannot_attack: player
+  source:
+    official: dmd06-001
+    review: pending
+    notes: gap negate_cannot_attack は第765弾の mod ignore_cannot_attack（player）で解消。原文は「相手を攻撃できない能力」の無効化のため
+      player 形。召喚酔いは _can_attack 側の判定で元々対象外。
+- id: dmex17-cho12
+  name: ダイヤモンド・ソード
+  types:
+  - spell
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  text: このターン、自分のクリーチャーが相手プレイヤーを攻撃することができない効果はすべて無効になる。（召喚酔いや、「このクリーチャーは攻撃することができない」または「このクリーチャーは、相手プレイヤーを攻撃できない」などの効果が無効になる。ただし、この効果によってクリーチャーを攻撃することは可能にならない）
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: player
+      player_rush: true
+    duration: end_of_turn
+  source:
+    official: dmex17-cho12
+    review: pending
+    notes: gap negate_effects は第765弾の mod ignore_cannot_attack（player）＋ player_rush
+      で解消。「クリーチャーを攻撃することは可能にならない」ため player 形。召喚酔いは括弧書きで無効になると明示されるため player_rush を併記。
+    aliases:
+    - dm26-006
+    - dmc68-006
+    - dmex01-029
+    - dmex11-008
+    - dmx18-023
+- id: dmr08-025
+  name: ヘブンズ・サンダー
+  types:
+  - spell
+  civs:
+  - light
+  cost: 2
+  mana: 1
+  text: このターン、バトルゾーンにある自分の「ブロッカー」を持つクリーチャー１体のパワーは+4000され、「W・ブレイカー」を得、そのクリーチャーの攻撃できない効果はすべて無効になる。(ただし、召喚酔いは無効にならない)
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: 1
+      filter:
+        types:
+        - creature
+        keyword: blocker
+    mod:
+      power: 4000
+      grant:
+      - double_breaker
+      ignore_cannot_attack: true
+    duration: end_of_turn
+  source:
+    official: dmr08-025
+    review: pending
+    notes: gap negate_effects は第765弾の mod ignore_cannot_attack（true）で解消。「攻撃できない効果はすべて無効」のため全形を
+      power/grant と同じ modify に併記。
+- id: dmr10-010
+  name: 光器の裏技ディーヴァ・ライブ
+  types:
+  - spell
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  free_if:
+    exists:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - メカ・デル・ソル
+  text: G・ゼロ - バトルゾーンに自分のメカ・デル・ソルがあれば、この呪文をコストを支払わずに唱えてもよい。このターン、自分のクリーチャーの、攻撃できない能力はすべて無効になる。（ただし、召喚酔いは無効にならない）ターンの終わりに、バトルゾーンにある自分のクリーチャーをすべてアンタップする。
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: true
+    duration: end_of_turn
+  - op: delayed_trigger
+    when:
+      event: turn_end
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+  source:
+    official: dmr10-010
+    review: pending
+    notes: 'gap negate_effects は第765弾の mod ignore_cannot_attack（true）で解消。G・ゼロは free_if（dm23ex1-075
+      の登録先例と同型、条件は自分のメカ・デル・ソルの存在）。「ターンの終わりに」は delayed_trigger {event: turn_end} の確立形。'
+- id: dmx02-006
+  name: 白騎士の開眼者ウッズ
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 7
+  power: 10500
+  races:
+  - メカサンダー
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  evolve_from:
+    types:
+    - creature
+    keyword: blocker
+  text: 'ブロッカー
+
+    進化-自分の「ブロッカー」を持つクリーチャー１体の上に置く。
+
+    W・ブレイカー
+
+    自分の「ブロッカー」を持つクリーチャーの、攻撃できない効果は無効になる。
+
+    自分のターンの終わりに、バトルゾーンにある自分の、名前に《白騎士》とあるクリーチャーをすべてアンタップする。'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        keyword: blocker
+    mod:
+      ignore_cannot_attack: true
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+          name_has: 白騎士
+  source:
+    official: dmx02-006
+    review: pending
+    notes: 'gap effect_negation は第765弾の mod ignore_cannot_attack（true）で解消。原文は「攻撃できない効果は無効になる」で対象を限定しないため全形。進化元は
+      evolve_from {types: [creature], keyword: blocker}。'
+    aliases:
+    - dm33-006
+    - dm33-006hc
+- id: dmx11-066
+  name: 大行進・スパーク
+  types:
+  - spell
+  civs:
+  - light
+  cost: 6
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)
+
+    バトルゾーンにある相手のクリーチャーをすべてタップする。
+
+    このターン、自分のガーディアンが相手プレイヤーを攻撃することができない効果はすべて無効になる。(ただし、召喚酔いは無効にならない。また、この効果でクリーチャーを攻撃することはできない)'
+  spell:
+  - op: tap
+    select:
+      zone: bz
+      owner: opp
+      count: all
+      filter:
+        types:
+        - creature
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: all
+      filter:
+        types:
+        - creature
+        races:
+        - ガーディアン
+    mod:
+      ignore_cannot_attack: player
+    duration: end_of_turn
+  source:
+    official: dmx11-066
+    review: pending
+    notes: gap effect_negation は第765弾の mod ignore_cannot_attack（player）で解消。「召喚酔いは無効にならない」と明示されるため
+      player_rush は付けない。対象は自分のガーディアン（種族フィルタ）。
+- id: dmrp16-007
+  name: 震空の鎖 メタルモグラ
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 6
+  power: 7000
+  races:
+  - ビーストフォーク
+  - 暴拳王国
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    自分のクリーチャーが攻撃できない効果をすべて無視する。（ただし、召喚酔いは無効にならない）
+
+    アバレチェーン：自分の攻撃しているクリーチャーがバトルに勝った時、それがこのターン最初の攻撃なら、相手のシールドを１つブレイクしてもよい。'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: true
+  - kind: trigger
+    when:
+      event: battle_win
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+      attacking: true
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+          owner: you
+      - <=
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: break
+        player: opp
+        count: 1
+  source:
+    official: dmrp16-007
+    review: pending
+    notes: 'gap ignore_restriction_effects は第765弾の mod ignore_cannot_attack（true）で解消。アバレチェーンは
+      battle_win 誘発＋条件「このターン自分の攻撃回数<=1」（turn_count kind: attack（owner のクリーチャー全体の攻撃回数。attack_by
+      は個体単位で ref 必須のため不適））で「それがこのターン最初の攻撃なら」を厳密に表し、効果は break {player: opp, count:
+      1} の確立形。※battle_win の attacking: true（勝者が攻撃側）の組合せは要確認。'
+- id: dm22rp1-001
+  name: 赤翼の精霊エルラ・ルージュ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 6500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    各ターン、はじめてクリーチャーが攻撃する時、カードを１枚引いてもよい。そうしたら、相手のクリーチャーを１体タップする。
+
+    シビルカウント３：自分の光のクリーチャーまたは光のタマシードが合計３つ以上あれば、自分の「ブロッカー」を持つクリーチャーは、そのクリーチャーが持つ相手プレイヤーを攻撃できない能力を無視する。また、それらのクリーチャーのパワーを+6000し、「パワード・ブレイカー」を与える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: any
+        filter:
+          types:
+          - creature
+    first_time: true
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+      - op: tap
+        select:
+          zone: bz
+          owner: opp
+          count: 1
+          filter:
+            types:
+            - creature
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        keyword: blocker
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            civs:
+            - light
+            types:
+            - creature
+            - tamaseed
+      - '>='
+      - 3
+    mod:
+      power: 6000
+      grant:
+      - powered_breaker
+      ignore_cannot_attack: player
+  source:
+    official: dm22rp1-001
+    review: pending
+    notes: 'gap ignore_cannot_attack_player は第765弾の mod ignore_cannot_attack（player）で解消。シビルカウント3は常在型の
+      if（光のクリーチャー/タマシードの合計 count>=3）。はじめての攻撃誘発は first_time の確立形で、ドローした場合のみタップが続くよう
+      may の body に両方を入れた。※filter の types: [creature, tamaseed] が「いずれか」の意味になる前提（要確認）。'
+- id: dmex04-061
+  faces:
+  - name: 金剛の断ち 那暮
+    types:
+    - creature
+    civs:
+    - light
+    cost: 8
+    power: 11500
+    races:
+    - メタリカ
+    keywords:
+    - blocker
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      if:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - count:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+      effect:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 4
+          look: true
+          count: all
+        as: pile
+      - op: move
+        select:
+          ref: pile
+          filter:
+            races:
+            - メタリカ
+            cost_le: 4
+          count: all
+        to: bz
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+  - name: ダイヤモンド・カッター
+    types:
+    - spell
+    civs:
+    - light
+    cost: 5
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        ignore_cannot_attack: player
+        player_rush: true
+      duration: end_of_turn
+  mana: 1
+  text: '金剛の断ち 那暮: ブロッカー\nW・ブレイカー\nこのクリーチャーがバトルゾーンに出た時、バトルゾーンにある自分のクリーチャーの数が相手より多ければ、自分の山札の上から４枚を表向きにする。その中から、コスト４以下のメタリカをすべてバトルゾーンに出し、残りを好きな順序で山札の一番下に置く。
+    ／ ダイヤモンド・カッター: このターン、相手プレイヤーを攻撃することができない効果をすべて無視する。（召喚酔いや、「このクリーチャーは攻撃できない」または「このクリーチャーは相手プレイヤーを攻撃できない」などの効果を無視する）'
+  source:
+    official: dmex04-061
+    review: pending
+    notes: gap ignore_cannot_attack_abilities は呪文面（ダイヤモンド・カッター）の効果で、第765弾の mod ignore_cannot_attack（player）＋
+      player_rush で解消（dm18-057 と同型）。クリーチャー面は choose look＋pile 移動の確立形（条件は両者のクリーチャー数の
+      cmp）。
+- id: dmex19-004
+  faces:
+  - name: 奇石 トランキー
+    types:
+    - creature
+    civs:
+    - light
+    cost: 7
+    power: 6500
+    races:
+    - メタリカ
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      affects:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          keyword: blocker
+      mod:
+        ignore_cannot_attack: true
+    - kind: trigger
+      when:
+        event: turn_end
+        player: you
+      effect:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          count: all
+          filter:
+            types:
+            - creature
+            keyword: blocker
+  - name: アイ・オブ・ザ・タイガー
+    types:
+    - spell
+    civs:
+    - light
+    cost: 4
+    spell:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+          filter:
+            types:
+            - creature
+            keyword: blocker
+            cost_le: 5
+        to: bz
+        reason: put
+  mana: 1
+  text: '奇石 トランキー: W・ブレイカー\n自分の「ブロッカー」を持つクリーチャーの、攻撃できない能力を無効にする。（ただし、そのクリーチャーの召喚酔いは無効にならない）\n自分のターンの終わりに、自分の「ブロッカー」を持つクリーチャーをすべてアンタップする。
+    ／ アイ・オブ・ザ・タイガー: カードを１枚引く。その後、コスト５以下の「ブロッカー」を持つクリーチャーを１体、自分の手札から出してもよい。'
+  source:
+    official: dmex19-004
+    review: pending
+    notes: gap negate_cannot_attack は第765弾の mod ignore_cannot_attack（true）で解消（ツインパクト。クリーチャー面の常在型＋ターン終了時アンタップ誘発、呪文面はドロー＋ブロッカー踏み倒しの確立形）。
+    aliases:
+    - dmrp06-002
+- id: dmr12-028
+  name: 神撃の カツドン DASH
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - fire
+  cost: 7
+  power: 5000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: クライマックス・ドロン・ゴー：自分のエグザイル・クリーチャーが破壊された時、このクリーチャーを自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《神撃のカツドン
+    DASH》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。スピードアタッカー（このクリーチャーは召喚酔いしない）このクリーチャーが破壊された時、すべてのゴッドのリンクを外す。
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - exile_creature
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 神撃の カツドン DASH
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 神撃の カツドン DASH
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 神撃の カツドン DASH
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 神撃の カツドン DASH
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 神撃の カツドン DASH
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: unlink
+      select:
+        zone: bz
+        owner: any
+        count: all
+        filter:
+          linked_god: true
+  source:
+    official: dmr12-028
+    review: pending
+    notes: 'gap climax_dorongo は新規機構なしで解消。手札からの誘発は zone: hand の trigger＋play_free（dm25ex3-td11
+      の墓地版の確立形と同型、対象は自分のエグザイル・クリーチャーの破壊）。「他の同名エグザイルを出せない」は affects の zone を各ゾーンに列挙した
+      deny [enter_bz] 常在型（dmrp19-s01 の登録先例と同型）。破壊時は op unlink（第764弾）で全ゴッドのリンクを外す。同名・同文の
+      promoy12-090 を alias とした。※deny の name は登録名（神撃の カツドン DASH、空白あり）に合わせた。'
+    aliases:
+    - dmr12-028m
+    - promoy12-090
