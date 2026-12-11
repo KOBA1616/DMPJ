@@ -533379,3 +533379,165 @@ cards:
   keywords:
   - g_strike
   - double_breaker
+- id: dm23ex3-or1
+  name: クリス=タブラ=ラーサ
+  types:
+  - creature
+  civs: []
+  cost: 18
+  power: 28482
+  races:
+  - ゼニス・セレス
+  mana: 1
+  crystal_soul: 3
+  text: '水晶ソウル３（このクリーチャーを召喚する時、自分のマナゾーンにある裏向きのカードのマナの数字は３になる）
+
+    ブロッカー
+
+    ワールド・ブレイカー
+
+    このクリーチャーが召喚によって出た時、バトルゾーンと墓地にある相手のクリーチャーを好きな数選ぶ。その選んだクリーチャーの「このクリーチャーが出た時」で始まる能力をすべて、自分が使う。
+
+    クリスターナル・Κ（このクリーチャーが離れる時、または自分がゲームに負ける時、かわりに自分のマナゾーンにある裏向きのカードを３枚、表向きにしてもよい）'
+  source:
+    official: dm23ex3-or1
+    review: pending
+    notes: 'gaps（use_opponent_etb_abilities）は stale。出た時能力をすべて使うは op: use_entry_abilities（dmrp08-010／dm25ex3-rp3007
+      の登録先例、第261弾）。好きな数は choose の count: any で束縛し、対象ゾーンはバトルゾーンと墓地の配列。召喚によって出た時は when
+      の reason: summon で限定した。クリスターナル・Κと負ける時の置換は partial のキーワード＋replace をそのまま採用。'
+    aliases:
+    - dm23ex3-orsec1
+  keywords:
+  - blocker
+  - world_breaker
+  - eternal_kappa
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+      - '>='
+      - 3
+    instead:
+    - op: flip_up
+      select:
+        zone: mana
+        owner: you
+        filter:
+          face_down: true
+        count: 3
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: choose
+      select:
+        zone:
+        - bz
+        - graveyard
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: any
+      as: taken
+    - op: use_entry_abilities
+      select:
+        ref: taken
+- id: dm24ex3-rp4s10
+  name: 爆翠竜 ゴルファンタジスタ
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 15000
+  races:
+  - ジャイアント・ドラゴン
+  mana: 1
+  text: 'ハイパーエナジー（このクリーチャーを召喚する時、コストが異なる自分のクリーチャーを好きな数タップしてもよい。こうしてタップしたクリーチャー１体につき、このクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない）
+
+    マッハファイター
+
+    T・ブレイカー
+
+    各ターン、はじめてクリーチャーが自分を攻撃する時、このクリーチャーとそのクリーチャーをバトルさせてもよい。
+
+    相手のターン中に、このクリーチャーが離れた時、コスト７以下のクリーチャーを１体、自分のマナゾーンから出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject:
+        owner: opp
+      target: player
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          ref: event.attacker
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    if:
+      is_turn: opp
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 7
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm24ex3-rp4s10
+    review: pending
+    notes: 'gaps（first_attack_reaction_battle）は stale。各ターン初めて自分を攻撃する時は first_time:
+      true の誘発（when {event: attack, subject: {owner: opp}, target: player}）で、バトルさせるは
+      op: force_battle {a: self, b: {ref: event.attacker}} の may 形で表した。ハイパーエナジー／マッハファイター／離れた時のマナ出しは
+      partial のまま。'
+    aliases:
+    - dm24ex3-rp4sec11
+    - dm24rp4-s10
+    - dm24rp4-sec11
+  keywords:
+  - hyper_energy
+  - triple_breaker
