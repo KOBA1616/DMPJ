@@ -533866,3 +533866,486 @@ cards:
           types:
           - creature
         count: 1
+- id: dm26rp2-011
+  name: 武将利と威嚇命の決断
+  types:
+  - spell
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 6
+  mana: 1
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - fire
+          - nature
+          power_ge: 8000
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  text: アタック・チャンス：水、火、または自然の、パワー8000以上のクリーチャー / 次の中から２回選ぶ。同じものを選んでもよい。 / ▶数字を１つ選ぶ。次の自分のターンのはじめまで、相手はその数字と同じコストの呪文を唱えられない。
+    / ▶相手のパワー8000以下のクリーチャーを１体選び、破壊する。 / ▶自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを２倍にし、「パワード・ブレイカー」を与える。
+  source:
+    official: dm26rp2-011
+    review: pending
+    notes: 'gaps（number_choice／power_doubling）は両方 stale。数字宣言は op: choose_number＋フィルタの
+      cost_le/cost_ge {declared: n}＋modify の deny [cast]（dm26ex4-cho023 の登録先例そのまま）。パワー2倍は
+      mod {double_power: true}（第141弾）で、「パワード・ブレイカー」を与えるは同じ modify の grant [powered_breaker]。2回選ぶ（同じもの可）は
+      op: modal {count: 2, repeat: true}。アタック・チャンスは partial の declare のまま。'
+    aliases:
+    - dm26rp2-sec015
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: choose_number
+        as: n
+      - op: modify
+        select:
+          zone: hand
+          owner: opp
+          filter:
+            types:
+            - spell
+            cost_le:
+              declared: n
+            cost_ge:
+              declared: n
+          count: all
+        mod:
+          deny:
+          - cast
+        duration: until_next_own_turn_start
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 8000
+          count: 1
+    - - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: c
+      - op: modify
+        select:
+          ref: c
+        mod:
+          double_power: true
+          grant:
+          - powered_breaker
+        duration: end_of_turn
+- id: dm26sd1-n002
+  name: MMM-ジョーキング
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 5
+  mana: 1
+  text: '相手のクリーチャーが自分を攻撃する時、自分のシールドが１つもなく、自分のマナゾーンに光と自然文明があれば、このクリーチャーを自分の手札から出してもよい。
+
+    ブロッカー
+
+    マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが攻撃する時、カードを１枚引く。その後、コスト４以下の、クリーチャーまたはタマシードを１つ、自分の手札から出してもよい。'
+  source:
+    official: dm26sd1-n002
+    review: pending
+    notes: 'gaps（reaction_entry）は stale。手札からの反応登場は kind: trigger＋zone: hand の確立形（dmrp22-020
+      等）で、when {event: attack, subject: {owner: opp}, target: player} に、条件（シールド0＝count
+      の cmp、光と自然がマナにある＝exists の all）を if に置いた。攻撃時の引く＋コスト4以下のクリーチャー/タマシードを出す効果も partial
+      に欠けていたため通常の誘発で補った。マッハファイターは partial の出た時 modify 形のまま。'
+    aliases:
+    - dm23ex2-017
+    - dm26sd1-n002f
+    - dm26sd1-n002sec
+    - dmart20-002
+  power: 6000
+  races:
+  - ジョーカーズ・ドラゴン
+  - レクスターズ
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+      target: player
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: shield
+            owner: you
+        - ==
+        - 0
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - light
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - nature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            - tamaseed
+            cost_le: 4
+          count: 1
+        to: bz
+        reason: put
+- id: dmex03-010
+  name: 「邪」の化神ペインティ・モッフモフ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 9
+  power: 13000
+  races:
+  - デスパペット
+  - ファンキー・ナイトメア
+  - スペシャルズ
+  mana: 1
+  neo: true
+  evolve_from:
+    owner: you
+    civs:
+    - darkness
+    types:
+    - creature
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: any
+        other: true
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        power: -10000
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+      broke: true
+    effect:
+    - op: repeat
+      times:
+        turn_count:
+          kind: broke_by_self_attack
+      body:
+      - op: may
+        body:
+        - op: discard
+          select:
+            zone: hand
+            owner: opp
+            count: 1
+  text: 'NEO進化：自分の闇のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時、そのターン、他のクリーチャーすべてのパワーを －10000する。
+
+    ブレイク・ボーナス（このクリーチャーの攻撃が終わった時、その攻撃中にブレイクしたシールド１枚につき、次のb能力を１回使ってもよい）
+
+    b相手の手札を１枚見ないで選び、捨てさせる。'
+  source:
+    official: dmex03-010
+    review: pending
+    notes: 'unsupported の break_bonus は stale。ブレイク・ボーナスは dm33-004 等の登録先例どおり、when {event:
+      attack_end, subject: self, broke: true}＋repeat {times: {turn_count: {kind: broke_by_self_attack}}}
+      の body に may＋b能力（相手の手札を1枚見ないで選び捨てさせる＝discard select hand/opp）を置く形で表した。NEO進化と出た時の全体-10000は
+      partial のまま。'
+  keywords:
+  - triple_breaker
+- id: dmex06-003
+  name: ブラッキング・ザ・ジョニー
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 8
+  power: 5000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'マスター・ブレイカー（このクリーチャーがバトルゾーンに出たターン、各ブレイクの前に、相手のクリーチャーを１体破壊する）
+
+    このクリーチャーは、バトルゾーンに出たターン、相手プレイヤーを攻撃できる。
+
+    このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚を表向きにする。こうして表向きにした無色クリーチャー１体につき、このターン、このクリーチャーはパワーを+5000され、シールドをさらに１つブレイクする。表向きにしたカードはすべて、好きな順序で自分の山札の一番上または下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        player_rush: true
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+      reveal: true
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power:
+          amount: 5000
+          count:
+            ref: pile
+            filter:
+              types:
+              - creature
+              colorless: true
+        breaks_add:
+          amount: 1
+          count:
+            ref: pile
+            filter:
+              types:
+              - creature
+              colorless: true
+      duration: end_of_turn
+    - op: repeat
+      over: pile
+      as: cur
+      body:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              ref: cur
+            to: deck
+            reason: put
+            position: top
+        - - op: move
+            select:
+              ref: cur
+            to: deck
+            reason: put
+            position: bottom
+  source:
+    official: dmex06-003
+    review: pending
+    notes: 'gaps（break_pre_event）は stale。各ブレイクの前は when {event: break_before, subject:
+      self} の誘発（dm26sd1-i001 等、第239弾）で、出たターンの限定は if {exists: {ref: self, filter: {entered_this_turn:
+      true}}} で付けた。出たターンにプレイヤーを攻撃できるは player_rush を出た時 modify で付与。出た時の公開3枚は choose
+      {from_top: 3, look, reveal} で束縛し、無色クリーチャーの数は mod power／breaks_add の {amount,
+      count: {ref: pile, filter}} で数え、戻す位置は repeat {over}＋modal（top／bottom）で1枚ずつ選ぶ形にした。'
+    aliases:
+    - promoy18-037
+- id: dmrp08-047
+  name: ゴゴゴ“Z-滅”ドライブ
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    自分のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを+2000する。その後、相手のクリーチャーを１体選び、その２体をバトルさせる。
+
+    G・G・G：自分の手札が１枚以下なら、このターン、自分のクリーチャー１体を+2000するかわりに、自分のクリーチャーすべてのパワーを+4000する。これらのクリーチャー１体につき相手のクリーチャーを１体選び、その２体をバトルさせる。'
+  source:
+    official: dmrp08-047
+    review: pending
+    notes: 'gaps（per_creature_battle）は stale。G・G・G は手札1枚以下の条件を op: if の cond {cmp:
+      [{count: hand/you}, "<=", 1]} で分岐し、then 側は全体+4000の modify の後、自分のクリーチャー全員を choose
+      で束縛して repeat {over} で1体ずつ相手クリーチャーを選ばせ force_battle させる形（dmrp01-s07 の repeat
+      over 先例と同型）。通常節は partial の spell を else にそのまま置いた。'
+  keywords:
+  - s_trigger
+  abilities: []
+  spell:
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - <=
+      - 1
+    then:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        power: 4000
+      duration: end_of_turn
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+      as: mine
+    - op: repeat
+      over: mine
+      as: c
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: d
+      - op: force_battle
+        a:
+          ref: c
+        b:
+          ref: d
+    else:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: c
+    - op: modify
+      select:
+        ref: c
+      mod:
+        power: 2000
+      duration: end_of_turn
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: d
+    - op: force_battle
+      a:
+        ref: c
+      b:
+        ref: d
