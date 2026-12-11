@@ -547745,3 +547745,1353 @@ cards:
       - speed_attacker
       - powered_breaker
       ignore_cannot_attack: true
+- id: dm23bd6-004
+  name: クック・ポロッチ＆ドラッケン / スクランブル・チャージャー
+  mana: 1
+  faces:
+  - name: クック・ポロッチ＆ドラッケン
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 5
+    power: 5000
+    races:
+    - ファイアー・バード炎
+    keywords:
+    - speed_attacker
+  - name: スクランブル・チャージャー
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 3
+    keywords:
+    - charger
+    spell:
+    - op: modify
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        cost_may:
+          amount: 1
+          min: 0
+          once: true
+          must: true
+      duration: end_of_turn
+      dynamic: true
+    - op: delayed_trigger
+      when:
+        event: move
+        to: bz
+        reason: summon
+        subject:
+          owner: you
+      effect:
+      - op: modify
+        select:
+          ref: subject
+        mod:
+          grant:
+          - speed_attacker
+        duration: end_of_turn
+  text: 'クック・ポロッチ＆ドラッケン: スピードアタッカー
+
+    各ターンに一度、このクリーチャーが相手のシールドをブレイクした時、他の各相手のシールドを１つずつブレイクする。 ／ スクランブル・チャージャー: このターン、次に自分が召喚するクリーチャーのコストを１少なくする。ただし、コストは０以下にはならない。そのクリーチャーが出た時、このターン、そのクリーチャーに「スピードアタッカー」を与える。
+
+    チャージャー'
+  source:
+    official: dm23bd6-004
+    review: pending
+    notes: '呪文面は同文の登録先例 dm26ex3-066（キリモミ・ヤマアラシ）の形（modify cost_may once＋delayed_trigger
+      で次に召喚したクリーチャーに speed_attacker 付与）で、原文が「少なくする」と強制のため cost_may に must: true を付け
+      may で包まない（must の先例 dm23rp2x-035）。下限 min: 0 は「コストは０以下にはならない」。クリーチャー面の「他の各相手のシールドを１つずつブレイクする」は同文の登録先例
+      dm23bd4-002 と同じく、2人対戦では『他の相手』が存在せず対象が空集合になるため能力自体を置かない（多人数戦対応は別途必要）。スピードアタッカーとチャージャーはキーワード。'
+- id: dm26rp1-t003
+  name: 暴発秘宝ベンゾ / 星龍の暴発
+  mana: 1
+  faces:
+  - name: 暴発秘宝ベンゾ
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 4
+    power: 2000
+    races:
+    - パンドラボックス
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: break
+        player: you
+        count: 1
+  - name: 星龍の暴発
+    types:
+    - spell
+    civs:
+    - light
+    cost: 7
+    keywords:
+    - s_trigger
+    spell:
+    - op: modify
+      select:
+        zone: shield
+        owner: you
+        count: all
+      mod:
+        grant:
+        - s_trigger
+      duration: until_next_own_turn_start
+      dynamic: true
+  after_resolve:
+  - op: if
+    cond:
+      is_turn: you
+    then:
+    - op: move
+      select:
+        ref: self
+      to: bz
+      reason: put
+  text: '暴発秘宝ベンゾ: このクリーチャーが出た時、このクリーチャーは自分のシールドを１つブレイクする。 ／ 星龍の暴発: S・トリガー
+
+    次の自分のターンのはじめまで、自分の手札に加えるシールドカードすべてに「S・トリガー」を与える。このターンが自分のターンなら、クリーチャー側を出す。'
+  source:
+    official: dm26rp1-t003
+    review: pending
+    notes: 'シールドへの S・トリガー付与は登録先例 dmrp18-010（次の自分のターンのはじめまで、自分の手札に加えるシールドカードすべてに付与）の形で、シールドゾーン全体への
+      modify grant: [s_trigger]＋duration: until_next_own_turn_start＋dynamic: true（期間中に新たに置かれたシールドにも及ぶ）。「このターンが自分のターンなら、クリーチャー側を出す」は条件付きの解決後移動の登録先例（dm25bd3-018／dmr14-046
+      の set_var＋after_resolve 形）と同じ受け口 after_resolve で、cond: {is_turn: you} の時だけ自身をバトルゾーンへ
+      move reason: put する（召喚ではなく「出す」）。after_resolve は呪文面の解決時にだけ発火する。クリーチャー面の出た時ブレイクは
+      partial のまま。'
+    aliases:
+    - dm22ex1-061
+    - dm24ex1-047
+    - promoy22-048
+- id: dm25ex1-028
+  name: 運命の決闘
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 6
+  races:
+  - ファイアー・バード・ワード
+  mana: 1
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: フェニックス
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  text: アタック・チャンス：フェニックス / 自分の墓地にある好きな数のクリーチャーを、好きな数のフェニックス・クリーチャーの下に置いてもよい。 / 次の自分のターンのはじめまで、自分のフェニックス・クリーチャーがあれば、自分はゲームに負けない。
+  source:
+    official: dm25ex1-028
+    review: pending
+    notes: アタック・チャンスは partial の declare+play_free。「好きな数を好きな数のフェニックスの下に」は墓地クリーチャー枚数ぶん
+      repeat＋may＋put_under（1枚ずつ重ね先を選ぶ形で任意の配分と一致）。敗北防止は自分のフェニックス全体（後から出るもの含む dynamic:true）へ
+      static no_lose を gain する modify（until_next_own_turn_start）で、フェニックスがいる間だけ負けない条件と一致（gain+no_lose
+      の組合せは要確認）。
+  spell:
+  - op: repeat
+    times:
+      count:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+    body:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        onto:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: フェニックス
+          count: 1
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        race_has: フェニックス
+      count: all
+    mod:
+      gain:
+      - kind: static
+        no_lose: true
+    duration: until_next_own_turn_start
+    dynamic: true
+- id: dm26ex1-n001
+  name: バザガベルグ・閃光・ドラゴン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - サムライ
+  mana: 1
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    侍流ジェネレート（このクリーチャーが出た時、クロスギアを１つ、自分の手札からコストを支払わずにジェネレートしてもよい）
+
+    このクリーチャーが出た時、自分のクロスギアを好きな数、コストを支払わずに自分のクリーチャーにクロスしてもよい。
+
+    このクリーチャーにクロスギアが４つ以上クロスされていれば、このクリーチャーは離れない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - cross_gear
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - cross_gear
+      body:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - cross_gear
+            count: 1
+          as: g
+        - op: cross_free
+          gear:
+            ref: g
+          to:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+  - kind: static
+    affects: self
+    if:
+      exists:
+        ref: self
+        filter:
+          crossed_ge: 4
+    mod:
+      no_leave: true
+  source:
+    official: dm26ex1-n001
+    review: pending
+    notes: 侍流ジェネレートは partial の play_free 形。無償クロスは自分のクロスギア枚数ぶん repeat＋may＋cross_free（dmex16-043
+      先例、1枚ずつクロス先を選ぶ形で好きな数・任意の配分と一致）。離れないは crossed_ge:4 の if＋static no_leave。
+    aliases:
+    - dm26ex1-secn001
+    - dm26ex1-secn001cho
+  keywords:
+  - blocker
+  - double_breaker
+- id: dmex15-a032
+  name: ジョラゴン・ビッグ100
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  power: 15000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、このターン、自分のクリーチャー１体のパワーを２倍する。その後、相手のクリーチャーを１体選んでもよい。その２体をバトルさせる。相手のクリーチャーがそのバトルに負けたら、それと同じコストを持つ相手のクリーチャーをすべて、持ち主の山札の下に置く。'
+  source:
+    official: dmex15-a032
+    review: pending
+    notes: 'マッハファイターは partial の modify 形。パワー2倍は mod double_power（dm23rp1-007 等の先例）、バトルは
+      force_battle、負けたらは delayed_trigger {event: battle_lose, subject: {ref: foe}}
+      once:true（dmc42-051 の battle_win 遅延形の鏡像）。同じコストは filter cost_ge/cost_le に {cost_of:
+      foe}（dm25ex2-cho037 先例）。相手クリーチャー選択は may の中。'
+    aliases:
+    - promoy17-081
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: mine
+    - op: modify
+      select:
+        ref: mine
+      mod:
+        double_power: true
+      duration: end_of_turn
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: foe
+      - op: delayed_trigger
+        when:
+          event: battle_lose
+          subject:
+            ref: foe
+        once: true
+        effect:
+        - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              cost_ge:
+                cost_of: foe
+              cost_le:
+                cost_of: foe
+            count: all
+          to: deck
+          reason: put
+          position: bottom
+      - op: force_battle
+        a:
+          ref: mine
+        b:
+          ref: foe
+- id: dmr18-s02
+  name: 超奇天烈 マスターG
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 7
+  power: 9000
+  races:
+  - マジック・コマンド
+  - 侵略者
+  mana: 1
+  evolve_from:
+    civs:
+    - water
+  keywords:
+  - double_breaker
+  text: 進化―自分の水のクリーチャー１体の上に置く。侵略―水のコマンドW・ブレイカーこのクリーチャーはブロックされない。このクリーチャーがバトルゾーンを離れる時、偶数か奇数のどちらかを選ぶ。その後。相手は自身の山札の上から１枚目を表向きにし、山札の一番下に置く。そのカードのコストが選んだ側なら、このクリーチャーはバトルゾーンを離れるかわりにとどまる。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_blocked
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      subject: self
+    instead:
+    - op: choose_number
+      min: 0
+      max: 1
+      as: parity
+    - op: choose
+      select:
+        zone: deck
+        owner: opp
+        from_top: 1
+        count: 1
+      reveal: true
+      as: top
+    - op: move
+      select:
+        ref: top
+      to: deck
+      reason: put
+      position: bottom
+    - op: if
+      cond:
+        any:
+        - not:
+            exists:
+              ref: top
+        - all:
+          - exists:
+              ref: top
+              filter:
+                cost_odd: true
+          - cmp:
+            - declared: parity
+            - ==
+            - 0
+        - all:
+          - not:
+              exists:
+                ref: top
+                filter:
+                  cost_odd: true
+          - cmp:
+            - declared: parity
+            - ==
+            - 1
+      then:
+      - op: move_to_event
+        select:
+          ref: event.subject
+  source:
+    official: dmr18-s02
+    review: pending
+    notes: '侵略は declare+invade（dmd27-015 先例、水のコマンド）。離脱とどまりは replace（from: bz）＋choose_number
+      {min:0,max:1}（0=偶数/1=奇数）＋相手山札上1枚を reveal して山札下へ＋不一致（山札なし含む）なら move_to_event
+      で元の移動を再適用（dmx15-006 の形）。偶奇は filter cost_odd と declared の照合。'
+- id: dmrp21-031
+  name: 一番星 ザエッサ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - ムートピア
+  - レクスターズ
+  mana: 1
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    各ターン、はじめて使う自分のクリーチャー以外のカードのコストを１少なくしてもよい。ただし、コストは０以下にはならない。
+
+    自分のターン中、はじめて自分がクリーチャー以外のカードを使った時、カードを１枚引いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: static
+    if:
+      cmp:
+      - used_count:
+          owner: you
+          filter:
+            not_types:
+            - creature
+      - ==
+      - 0
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        not_types:
+        - creature
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          not_types:
+          - creature
+    if:
+      all:
+      - is_turn: you
+      - &id373
+        cmp:
+        - used_count:
+            owner: you
+            filter:
+              not_types:
+              - creature
+        - ==
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      via: generate
+      subject:
+        owner: you
+        filter:
+          not_types:
+          - creature
+    if:
+      all:
+      - is_turn: you
+      - *id373
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmrp21-031
+    review: pending
+    notes: ジャストダイバーは partial（重複していた誘発を1つに畳んだ）。軽減は used_count（非クリーチャー使用履歴、dm25rp4-029
+      先例）==0 の間だけ効く static cost_may {amount:1, once:true, min:1}（0以下にはならない=最低1。dm23ex2-097
+      の1体目軽減形）で、1枚目で見送れば2枚目には効かない。誘発は非クリーチャー実行の分解（cast＋move via:generate、dm25ex3-rp3s07
+      先例）に is_turn:you と used_count==1 を付けた（履歴記録タイミングは要確認）。
+    aliases:
+    - dmrp21-16a
+- id: dm25ex3-rp3004
+  name: 邪幽 ジャジーガイスト
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 5000
+  races:
+  - アビスドラゴン
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - water
+    - darkness
+    - fire
+  keywords:
+  - blocker
+  - g_neo
+  text: 'G-NEO進化：水、闇、または火のクリーチャー１体の上に置いてもよい。（カードが下にあれば、NEO進化クリーチャーとして扱い、離れる時、かわりに下のカードすべてが離れる）
+
+    ブロッカー
+
+    各プレイヤーのターンの終わりに、そのターン、カードがどこからでもそのプレイヤーの墓地に置かれていれば、自分はカードを１枚引いてもよい。
+
+    自分がカードを引く時、自分の山札が３枚以下なら、かわりにカードを１枚、自分の墓地から手札に戻してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: graveyard_put
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: turn_end
+      player: opp
+    if:
+      cmp:
+      - turn_count:
+          kind: graveyard_put
+          owner: opp
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: replace
+    optional: true
+    when:
+      event: draw
+      player: you
+    if:
+      cmp:
+      - count:
+          zone: deck
+          owner: you
+      - <=
+      - 3
+    instead:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+  source:
+    official: dm25ex3-rp3004
+    review: pending
+    notes: 'gaps は stale。「そのターン、カードがどこからでもそのプレイヤーの墓地に置かれていれば」は turn_count kind: graveyard_put（第764弾、dm23rp2x-064
+      先例）をターン終了プレイヤーごとに分けた2誘発で表した。ドロー置換は kind: replace＋when event: draw＋if 山札枚数（dmx15-s05
+      先例と同型、条件を ==1 から <=3 に変えただけ）。'
+    aliases:
+    - dm25rp3-004
+- id: dm25ex3-rp4s05
+  name: 「K」-9+9+9
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 12000
+  races:
+  - グランセクト
+  - テクノ・サムライ
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'D・D・D [nn12]
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーが「D・D・D」によって出た時、クリーチャーを12体まで、自分のマナゾーンから出す。これらのクリーチャーが出ることによって起こる効果やルールはすべて無視する。
+
+    このクリーチャーが出た時または攻撃する時、自分の山札の上から２枚をマナゾーンに置く。
+
+    各ターン、相手のクリーチャーがはじめて攻撃する時、可能ならこのクリーチャーを攻撃する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect: &id374
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect: *id374
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 12
+        civs:
+        - nature
+        via: d_d_d
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+      via: d_d_d
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 12
+        up_to: true
+      to: bz
+      reason: put
+      no_trigger: true
+  - kind: static
+    affects: self
+    mod:
+      must_be_attacked:
+        first_only: true
+  source:
+    official: dm25ex3-rp4s05
+    review: pending
+    notes: 'gaps は stale。「出ることによって起こる効果やルールはすべて無視する」は move の no_trigger: true（第213弾、dm23rp2x-018・dm26sd1-y004
+      先例）で表した。「各ターン、相手のクリーチャーがはじめて攻撃する時、可能ならこのクリーチャーを攻撃する」は同文言の dm26ex4-052 先例どおり
+      mod must_be_attacked {first_only: true}（第160弾）。マッハファイターは出た時の modify allow attack_creature（other
+      tapped: false、end_of_turn）。partial に重複していた誘発は1組に整理した。'
+    aliases:
+    - dm25ex3-rp4sec06
+    - dm25rp4-s05
+    - dm25rp4-sec06
+- id: dmc59-006
+  name: 維新の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 8000
+  races:
+  - ジャイアント
+  - サムライ
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、クロスギアを１枚、自分のマナゾーンからバトルゾーンに出してもよい。その後、そのクロスギアをこのクリーチャーに、コストを支払わずにクロスする。
+    / このクリーチャーは、このクリーチャーにクロスされたクロスギア１枚につき、シールドをさらに１枚ブレイクする。 / 相手の呪文によってこのクリーチャーがバトルゾーンを離れる時、かわりに、このクリーチャーにクロスしてあるクロスギアを１枚墓地に置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - cross_gear
+          count: 1
+        to: bz
+        reason: put
+        as: gear
+      - op: cross_free
+        gear:
+          ref: gear
+        to:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      breaks_add:
+        amount: 1
+        count:
+          crossed_count: self
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+      cause:
+        by: opp
+        kind: spell
+    if:
+      exists:
+        crossed_to: self
+    instead:
+    - op: move
+      select:
+        crossed_to: self
+        count: 1
+      to: graveyard
+      reason: put
+  source:
+    official: dmc59-006
+    review: pending
+    notes: 'gaps は stale。無償クロスは op: cross_free（第195弾、dmc42-010 先例のマナから出して as で束縛し
+      cross_free する形）。クロス枚数連動ブレイクは mod breaks_add {amount: 1, count: {crossed_count:
+      self}}（crossed_count は第170弾）。離脱置換は kind: replace＋when cause {by: opp, kind:
+      spell}（dmrp14-040 先例の cause 限定）＋if exists crossed_to: self（ギアが無い時に無料でとどまれないよう候補を絞る）＋instead
+      で crossed_to: self を墓地へ。'
+    aliases:
+    - dm29-019
+    - dm29-019hc
+- id: dmc66-034
+  name: プロミネンス・カタストロフィー
+  types:
+  - cross_gear
+  - evolution
+  civs:
+  - fire
+  - nature
+  cost: 6
+  mana: 1
+  evolve_from:
+    civs:
+    - fire
+    - nature
+  text: マナゾーンに置く時、このカードはタップして置く。 / 進化-自分の火または自然のクロスギア１枚の上に置く。 / これをクロスしたクリーチャーは、「パワーアタッカー+11000」と「T・ブレイカー」を得る。
+    / これをクロスしたクリーチャーが進化ではないアーマード・ドラゴンの場合、そのクリーチャーが攻撃する時、自分の山札を見る。その中から同じ名前のクリーチャーを１体、バトルゾーンにタップして出してもよい。その後、山札をシャッフルする。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      power_when:
+        amount: 11000
+        when: attacking
+      grant:
+      - triple_breaker
+  - kind: trigger
+    when:
+      event: attack
+      subject: crossed
+    if:
+      exists:
+        host_of: self
+        filter:
+          race_has: アーマード・ドラゴン
+          evolution: false
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          name:
+            name_of: event.subject
+          types:
+          - creature
+        count: 1
+      as: found
+    - op: if
+      cond:
+        exists:
+          ref: found
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: found
+          to: bz
+          reason: put
+          tapped: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+      player: you
+  source:
+    official: dmc66-034
+    review: pending
+    notes: 'gaps は stale。進化クロスギアは types [cross_gear, evolution]＋evolve_from {civs:
+      [fire, nature]}（dmc42-017 先例、文明リストは「または」）。同名参照は filter name {name_of: event.subject}（dm29-s03
+      先例の山札サーチ形）。クロス先の条件は when subject: crossed＋if exists host_of: self の filter（race_has＋evolution:
+      false）。シャッフルは may の外で常に行う。'
+    aliases:
+    - dm17-005
+- id: dmx15-s04
+  name: 反転する不完全 ギャラクシー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 9000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: ブロッカーW・ブレイカー相手がバトルゾーンにあるクリーチャーを選ぶ時、「シールド・ゴー」を持つカードが自分のシールドゾーンに表向きであれば、このクリーチャーを選ぶことはできない。（ただし、このクリーチャーを攻撃またはブロックしてもよい）自分のシールドがブレイクされる時、「シールド・ゴー」を持つカードがそのシールドに表向きであれば、そのシールドのかわりに自分の他のシールドを手札に加えてもよい。（その「S・トリガー」を使ってもよい）
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      exists:
+        bundle_of:
+          zone: shield
+          owner: you
+        filter:
+          keyword: shield_go
+          face_up: true
+    mod:
+      deny:
+      - be_chosen
+  - kind: replace
+    optional: true
+    when:
+      event: break
+      player: you
+    if:
+      all:
+      - exists:
+          bundle_of: shield
+          filter:
+            keyword: shield_go
+            face_up: true
+      - cmp:
+        - bundles:
+            owner: you
+        - '>='
+        - 2
+    instead:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+        exclude:
+          ref: event.shield
+      to: hand
+      reason: return
+  source:
+    official: dmx15-s04
+    review: pending
+    notes: 'gaps は stale。シールド・ゴー条件は if exists bundle_of {zone: shield, owner: you}＋filter
+      {keyword: shield_go, face_up: true}（dmr10-022 先例と同文言・同形）、選ばれないことは deny [be_chosen]（dm15-022
+      先例、攻撃・ブロックは be_chosen の対象外）。ブレイク置換は kind: replace＋when {event: break, player:
+      you}、条件は bundle_of: shield（ブレイクされる束の変数）で当のシールド内の表向きシールド・ゴーを判定し、他のシールドが無ければ候補にならないよう
+      bundles >= 2 を併記。「他のシールド」は exclude {ref: event.shield}（dmex01-033 先例）、S・トリガー使用可は
+      reason: return（dmex13-073 先例）。'
+- id: dm24ex2-cho005
+  name: 禁断英雄 モモキングダムX
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 2
+  power: 99999
+  races:
+  - ジョーカーズ
+  - 禁断
+  - レクスターズ
+  mana: 1
+  star: true
+  text: '禁断スター進化：このクリーチャーが出た時、自分の山札の上から進化ではないレクスターズが出るまで表向きにし、それをこのクリーチャーの下に置く。その後、山札をシャッフルする。
+
+    自分の他のレクスターズが出た時、自分の山札の上から１枚目を表向きにしてこのクリーチャーの下に置いてもよい。
+
+    このクリーチャーは、カードが６枚以上含まれていなければ、攻撃できず、相手に選ばれない。
+
+    このクリーチャーに含まれるカードが６枚になった時、このターン、相手のクリーチャーすべてのパワーを－99999する。
+
+    T・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      filter:
+        race_has: レクスターズ
+        evolution: false
+      as: found
+      rest_as: rest
+    - op: put_under
+      select:
+        ref: found
+        count: all
+      onto:
+        ref: self
+    - op: shuffle
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        other: true
+        filter:
+          race_has: レクスターズ
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          count: 1
+          from_top: 1
+        onto:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - be_chosen
+    if:
+      not:
+        cmp:
+        - count:
+            under_of: self
+        - '>='
+        - 5
+  - kind: trigger
+    when:
+      event: evolve_base
+      top: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - ==
+      - 5
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        power: -99999
+      duration: end_of_turn
+  source:
+    official: dm24ex2-cho005
+    review: pending
+    notes: '禁断スター進化は出た時誘発で reveal_until（filter: レクスターズかつ evolution:false）→ put_under
+      onto:self → shuffle（公開カードは山札に残るため shuffle で原文の「その後、山札をシャッフルする」に一致）。「含まれるカードが６枚になった時」は
+      evolve_base top:self（効果で下に置いても発火する既存機構）＋ if under_of:self ==5（自身含め6枚）の登録先例（4枚版）と同型。パワー-99999は
+      modify count:all duration:end_of_turn。'
+    aliases:
+    - dmex19-m7
+    - dmrp19-b01
+    - dmrp19-km1
+  keywords:
+  - triple_breaker
+- id: dm26rp1-008
+  name: 聖竜鎧 シデンズ・ソウル
+  types:
+  - cross_gear
+  civs:
+  - light
+  - fire
+  cost: 3
+  races:
+  - サムライ
+  mana: 1
+  text: '{GS} G・ストライク
+
+    クロスギア（自分のターン中、このクロスギアのコストを支払ってクリーチャー１体にクロスしてもよい。そのクリーチャーが離れても、このクロスギアは残る）
+
+    自分のクリーチャーが出た時、このクロスギアをコストを支払わずにそのクリーチャーにクロスしてもよい。その後、相手は自身のアンタップしているクリーチャーを１体選び、タップする。
+
+    これをクロスしたクリーチャーに「スピードアタッカー」を与え、そのクリーチャーが攻撃する時、このクロスギアをコストを支払わずに自分の他のクリーチャーにクロスしてもよい。
+
+    これをクロスしたクリーチャーが離れる時、かわりにこのクロスギアを外してもよい。'
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - speed_attacker
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: cross_free
+        gear:
+          ref: self
+        to:
+          ref: event.subject
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+          tapped: false
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: crossed
+    effect:
+    - op: may
+      body:
+      - op: cross_free
+        gear:
+          ref: self
+        to:
+          zone: bz
+          owner: you
+          exclude:
+            ref: crossed
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: crossed
+    instead:
+    - op: uncross
+      select:
+        ref: self
+  source:
+    official: dm26rp1-008
+    review: pending
+    notes: 無償クロスは op:cross_free（gear:self、to:対象）で表す。出た時誘発は may cross_free to:event.subject、その後の相手タップは
+      chooser:opp で相手自身がアンタップのクリーチャーを選ぶ。攻撃時誘発は subject:crossed、may cross_free to:自分の他のクリーチャー1体。「離れる時、かわりにこのクロスギアを外してもよい」は
+      kind:replace optional when move from:bz subject:crossed instead:[uncross self]（置換で離脱自体が置き換わる）。
+  keywords:
+  - g_strike
+- id: dm26rp2-s011
+  name: V頂神話 カツムゲン
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 13000
+  races:
+  - アウトレイジ・コマンドMAX
+  - 革命軍
+  - ハムカツ団
+  mana: 1
+  text: '革命チェンジ：火または自然の、パワー8000以上のクリーチャー
+
+    スピードアタッカーT・ブレイカー
+
+    相手のクリーチャーがコストを支払わずに出た時、このクリーチャーとそのクリーチャーをバトルさせてもよい。
+
+    バトル中、またはこれを山札で表向きにしている間、これのパワーを∞にする。
+
+    このクリーチャーがバトルに勝った時、自分の手札を１枚捨ててもよい。そうしたら、カードを２枚引く。こうしてパワー6000以上のクリーチャーを捨てたら、このクリーチャーをアンタップする。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - fire
+          - nature
+          power_ge: 8000
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        as: d
+    - op: if
+      cond:
+        exists:
+          ref: d
+      then:
+      - op: draw
+        count: 2
+      - op: if
+        cond:
+          exists:
+            ref: d
+            filter:
+              types:
+              - creature
+              power_ge: 6000
+        then:
+        - op: untap
+          select:
+            ref: self
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 1073741824
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      unpaid: true
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          ref: event.subject
+  - kind: static
+    zone: deck
+    affects: self
+    if:
+      face_up: true
+    mod:
+      power_set: 1073741824
+  source:
+    official: dm26rp2-s011
+    review: pending
+    notes: 「相手のクリーチャーがコストを支払わずに出た時」は when move to bz subject opp creature unpaid:true（登録先例と同型）、バトルは
+      may+force_battle a:self b:event.subject。「山札で表向きにしている間パワー∞」は zone:deck の常在型 affects:self
+      if:{face_up:true} mod:{power_set:1073741824}（chars は自ゾーン一致の静的を集め、face_up 条件は
+      self の表向き状態を見る。∞は power_set の既存表現）。バトル中∞は partial の battle_power のまま。
+    aliases:
+    - dm26rp2-sec012
+  keywords:
+  - speed_attacker
+  - triple_breaker
