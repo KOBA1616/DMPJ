@@ -512289,3 +512289,877 @@ cards:
         ref: subject
         count: 1
       no_untap_next: true
+- id: dm26ex4-071
+  faces:
+  - name: 心山の炎 ボルメテウス・ピアラ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 3
+    power: 1000
+    races:
+    - ミリオン・フレイム
+    keywords:
+    - s_trigger
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le: 3
+          count: 1
+  - name: マウンテン・チャージャー
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    keywords:
+    - charger
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: a
+    - op: if
+      cond:
+        exists:
+          ref: a
+          filter:
+            any_of:
+            - types:
+              - spell
+            - name_has: ボルメテウス
+      then:
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: hand
+        reason: draw
+  mana: 1
+  text: '心山の炎 ボルメテウス・ピアラ: S・トリガー（このカードを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    このクリーチャーが出た時、相手のコスト３以下のエレメントを１つ選び、破壊する。／マウンテン・チャージャー: 自分の山札の上から１枚を表向きにする。それが呪文または名前に《ボルメテウス》とあるカードなら、手札に加える。
+
+    チャージャー（この呪文を唱えた後、墓地のかわりにマナゾーンに置く）'
+  source:
+    official: dm26ex4-071
+    review: pending
+    notes: 'ツインパクト。gaps の conditional_or_filter は stale: フィルタの OR は any_of（convert_cards.py
+      の明記どおり）で、呪文面は {any_of: [{types: [spell]}, {name_has: ボルメテウス}]}。表向きイディオムは dm25ex3-tf23（ヒートブレス・チャージャー）の
+      choose look + if exists。条件に合わなければ山札の上に戻る（移動しない）。エレメント破壊は dm23sd1-011 と同型（types
+      を絞らない）。'
+- id: dmex17-046
+  faces:
+  - name: サイバー・K・ウォズレック
+    types:
+    - creature
+    civs:
+    - water
+    cost: 6
+    power: 6000
+    races:
+    - サイバー・コマンド
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: any
+          filter:
+            types:
+            - spell
+            cost_le: 3
+          count: 2
+          up_to: true
+        resolve_to: deck
+        resolve_position: bottom
+  - name: ウォズレックの審問
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    spell:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        filter:
+          cost_le: 3
+        count: 1
+  mana: 1
+  text: 'サイバー・K・ウォズレック: W・ブレイカー
+
+    このクリーチャーが出た時、コスト３以下の呪文を合計２枚まで、両プレイヤーの墓地から選ぶ。それらをコストを支払わずに唱え、その後、持ち主の山札の下に置く。／ウォズレックの審問:
+    相手の手札を見て、コスト３以下のカードを１枚選び、捨てさせる。'
+  source:
+    official: dmex17-046
+    review: pending
+    notes: 'ツインパクト。gaps の cast_from_both_graveyards_total は stale の可能性: play_free
+      の select は owner: any で両プレイヤーの墓地を1つの選択にでき、count: 2 + up_to: true が「合計2枚まで」、resolve_to:
+      deck / resolve_position: bottom（dmex08-077・dmx24-017 の先例）が「唱えた後、持ち主の山札の下に置く」に対応する。ただし
+      owner: any × count 2 × resolve_to の組合せ自体は converted に先例が無いため統括 check で要確認（各カードが持ち主の山札に行くか）。呪文面は相手の手札からコスト3以下を自分が選んで捨てさせる通常形。'
+    aliases:
+    - dmrp09-003
+- id: dmrp10-030
+  faces:
+  - name: 虹色妖精ポミリン
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 2
+    power: 2000
+    races:
+    - スノーフェアリー
+    abilities:
+    - kind: static
+      affects: self
+      if:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+        - ==
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              multicolor: true
+      mod:
+        cost: -1
+    - kind: trigger
+      when:
+        event: move
+        to: mana
+        subject:
+          owner: any
+          filter:
+            multicolor: true
+            tapped: true
+      effect:
+      - op: untap
+        select:
+          ref: event.subject
+  - name: レイニー・アトラス
+    types:
+    - spell
+    civs:
+    - water
+    cost: 1
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          multicolor: true
+        count: 1
+      as: hit
+    - op: move
+      select:
+        ref: hit
+        count: all
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+  mana: 1
+  text: '虹色妖精ポミリン: 自分のマナゾーンにあるカードがすべて多色なら、このクリーチャーを召喚するコストを１少なくする。
+
+    多色カードがタップしてマナゾーンに置かれた時、それをアンタップする。／レイニー・アトラス: 自分の山札の上から３枚を見る。その中から多色カードを１枚、相手に見せてから自分の手札に加える。残りを好きな順序で山札の一番下に置く。'
+  source:
+    official: dmrp10-030
+    review: pending
+    notes: 'ツインパクト。gaps の all_mana_multicolor_cond は stale: 「すべて多色」は count（マナ全体）==
+      count（マナの多色） の cmp で表せる（static+if+mod cost は dm23rp1-008 等の先例形）。マナ置き誘発は when
+      move to mana の subject フィルタ {multicolor: true, tapped: true} で「タップして置かれた多色カード」を絞り
+      untap {ref: event.subject}。呪文面は dm21-013 の見る→選ぶ→残りを下へ のイディオム。'
+- id: dm22ex1-042
+  faces:
+  - name: 偽りの名 スネーク
+    types:
+    - creature
+    civs:
+    - water
+    - darkness
+    - nature
+    cost: 8
+    power: 11000
+    races:
+    - アンノウン
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject:
+          owner: you
+          filter:
+            types:
+            - creature
+      effect:
+      - op: draw
+        count: 1
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: shuffle
+  - name: アンノウン・プログラム
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 4
+    spell:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: destroy
+      select:
+        ref: t
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_ge:
+            sum:
+            - cost_of: t
+            - 1
+          cost_le:
+            sum:
+            - cost_of: t
+            - 1
+        count: 1
+      to: bz
+      reason: put
+  mana: 1
+  text: '偽りの名 スネーク: W・ブレイカー / 自分のクリーチャーが出た時、カードを１枚引き、その後、自分の山札の上から１枚目をマナゾーンに置く。 /
+    このクリーチャーが攻撃する時、自分の墓地のカードをシャッフルし、山札の下に置く。 / アンノウン・プログラム: 自分のクリーチャーを１体破壊し、それよりコストが１大きいクリーチャーを１体、自分の墓地から出す。'
+  source:
+    official: dm22ex1-042
+    review: pending
+    notes: 'クリーチャー面は単独版 dmx22a-009 と同型（出た時ドロー+マナ置き、攻撃時に墓地すべてをシャッフルして山札の下）。呪文面の「それよりコストが１大きい」は
+      dmex15-b067《蝕王の晩餐》と同文で、choose で束縛した t の cost_ge / cost_le 両方に {sum: [{cost_of:
+      t}, 1]} を置く先例どおり。gaps の play_free_cost_plus_one_of_destroyed は stale。'
+- id: dm24bd5-007
+  name: 秘密妖精ウツギ
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - スノーフェアリー
+  mana: 1
+  text: '各ターン、クリーチャーがはじめて自分以外のプレイヤーを攻撃する時、そのクリーチャーの持ち主は、自身の山札の上から１枚目を見て、手札に加えるかマナゾーンに置いてもよい。
+
+    相手はこのクリーチャーを選べない。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      target: player
+      subject:
+        owner: any
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: atk
+    - op: choose
+      select:
+        zone: deck
+        owner_of: atk
+        from_top: 1
+        look: true
+        count: 1
+      as: top
+    - op: modal
+      player:
+        owner_of: atk
+      modes:
+      - - op: move
+          select:
+            ref: top
+          to: hand
+          reason: draw
+      - - op: mana_put
+          select:
+            ref: top
+      - []
+  source:
+    official: dm24bd5-007
+    review: pending
+    notes: '「選べない」は partial のとおり deny be_chosen。はじめてのプレイヤー攻撃は first_time: true + when
+      {event: attack, target: player}（dm24ex3-rp4001 の先例。攻撃先がプレイヤーなら、そのクリーチャーの持ち主以外のプレイヤーになる）。持ち主の行動は
+      dm26rp1-tr005 の先例どおり、攻撃クリーチャーを atk に束縛し、山札の上1枚を owner_of: atk + look で束縛、行き先の選択は
+      modal {player: {owner_of: atk}} + 空モード（行わない選択）で持ち主自身に選ばせた。gaps の subject_owner_may_action
+      は stale。'
+- id: dm24rp1-018
+  name: 霊淵 ゴツンマ＝ダンマ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - アビスロイヤル
+  - 超化獣
+  mana: 1
+  hyper: true
+  keywords:
+  - opp_mana_tapped
+  text: '相手のカードはマナゾーンにタップして置かれる。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。（自分のメインステップ中に、ハイパーモードを解放できる。ハイパーモードは次の自分のターンのはじめまで続く）'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      hyper: true
+    mod:
+      power: 3000
+  - kind: static
+    affects: self
+    if:
+      hyper: true
+    mod:
+      grant:
+      - double_breaker
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      hyper: true
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 2
+  source:
+    official: dm24rp1-018
+    review: pending
+    notes: 'ハイパー面（raw faces[1]）のパワー差分+3000と W・ブレイカー、攻撃時2枚捨ては dm24ex1-019 等の先例どおり {hyper:
+      true} 条件で表現。「相手のカードはマナゾーンにタップして置かれる」は opp_mana_tapped キーワード（dm26sd1-w012 等の先例）。'
+    aliases:
+    - dm24rp1-sec15
+    - promoy23-024
+    - promoy23-075
+- id: dmc55-049
+  name: 天神シャイン・バルキリー
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 4000
+  races:
+  - ゴッド
+  mana: 1
+  keywords:
+  - blocker
+  link_to:
+  - name: 地神エメラルド・ファラオ
+    pos: right
+  - name: 海神ブルー・ポセイドン
+    pos: left
+  text: 'ブロッカー
+
+    G・リンク《地神エメラルド・ファラオ》の右横または《海神ブルー・ポセイドン》の左横。
+
+    このクリーチャーがゴッドとリンクした時、バトルゾーンにある相手のクリーチャーを１体選びタップしてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: link_established
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: tap
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: dmc55-049
+    review: pending
+    notes: '名前指定G・リンクは dm35-021 等の先例どおり面フィールド link_to（第197弾）で表現。リンクした時の誘発は event:
+      link_established（変換指示のイディオム）。gaps の g_link_five_god_chain / link_establish_event
+      はいずれも stale。'
+    aliases:
+    - dm27-021
+    - dm27-021cc
+- id: dmrp01-044
+  name: 凶鬼33号 ブスート
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - マフィ・ギャング
+  mana: 1
+  text: このクリーチャーが自分の手札からバトルゾーンに出た時、他のクリーチャーを１体破壊してもよい。そうしたら、そのクリーチャーの持ち主は、それと同じ名前のクリーチャーを１体、自身の墓地からバトルゾーンに出す。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: any
+          other: true
+          filter:
+            types:
+            - creature
+          count: 1
+        as: t
+      - op: destroy
+        select:
+          ref: t
+      - op: move
+        select:
+          zone: graveyard
+          owner_of: t
+          filter:
+            types:
+            - creature
+            name:
+              name_of:
+                ref: t
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmrp01-044
+    review: pending
+    notes: '手札から出た時は dmrp13-010 / dmrp03-010 の先例どおり when {event: move, from: hand,
+      to: bz}。gaps の from_hand_trigger は stale。破壊したクリーチャーの持ち主は owner_of（dm23bd7-055
+      の先例）、同じ名前は name: {name_of: {ref: t}}（dmr09-055 の先例）で表した。'
+    aliases:
+    - promoy25-050
+- id: dm22rp2x-064
+  name: スケルトン・デバイス
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  text: クリーチャーを１体、自分の手札から捨ててもよい。そうしたら、相手のクリーチャーを１体選ぶ。このターン、その捨てたクリーチャーのパワーと同じだけ、選んだクリーチャーのパワーを少なくする。
+  source:
+    official: dm22rp2x-064
+    review: pending
+    notes: '捨てたクリーチャーは discard の as で束縛し（dmex17-cho34 の先例）、そのパワーは power_of で参照できる（dm31-018
+      の power {amount, count: power_of式} の先例を amount: -1 にした形）。gaps の power_reduction_equal_to_discarded_power
+      は stale。'
+    aliases:
+    - dm22rp2-064
+  spell:
+  - op: may
+    body:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: paid
+    - op: if
+      cond:
+        exists:
+          ref: paid
+      then:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: tgt
+      - op: modify
+        select:
+          ref: tgt
+        mod:
+          power:
+            amount: -1
+            count:
+              sum:
+              - power_of:
+                  ref: paid
+        duration: end_of_turn
+- id: dm24ex3-rp1s05
+  name: 超霊淵 ヤバーダン＝ロウ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  text: 'このクリーチャーが出た時、相手のクリーチャーを１体選び、破壊する。その後、こうして選んだクリーチャーのコストと同じ枚数、自分の山札の上から墓地に置いてもよい。
+
+    ハイパー化：自分の他のクリーチャーを１体タップする。'
+  power: 5000
+  races:
+  - アビスロイヤル
+  - 超化獣
+  hyper: true
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 4000
+    if:
+      hyper: true
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - double_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: dead
+    - op: destroy
+      select:
+        ref: dead
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top:
+            cost_of: dead
+        to: graveyard
+        reason: put
+  - kind: trigger
+    if:
+      hyper: true
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 8
+          count: 1
+        to: bz
+        reason: put
+        as: putc
+      - op: if
+        cond:
+          exists:
+            ref: putc
+        then:
+        - op: modify
+          select:
+            ref: putc
+          mod:
+            player_rush: true
+          duration: end_of_turn
+  source:
+    official: dm24ex3-rp1s05
+    review: pending
+    notes: 選んで破壊したクリーチャーは choose の as で束縛し、そのコストは cost_of 式で参照できる（filter の cost_of
+      先例と同系）。墓地に置く枚数は move の from_top に式を渡した。「このターン、そのクリーチャーは相手プレイヤーを攻撃できる」は mod player_rush（promoy17-sp4d01
+      の登録済み語彙）を modify でそのターンだけ付与する形。gaps の2件はいずれも stale。
+    aliases:
+    - dm24ex3-rp1sec05
+    - dm24rp1-s05
+    - dm24rp1-sec05
+- id: dm24ex3-td04
+  name: 龍素記号Sr スペルサイクリカ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時、コスト７以下の呪文を１枚、自分の墓地からコストを支払わずに唱えてもよい。そうしたら、唱えた後、墓地に置くかわりに手札に加える。
+
+    このクリーチャーが破壊される時、かわりに山札の下に置く。'
+  source:
+    official: dm24ex3-td04
+    review: pending
+    aliases:
+    - dm23bd7-013
+    - dm23ex2-008
+    - dmbd09-005
+    - dmbd13-010
+    - dmr13-s02
+    - dmrp05-g01
+    - dmx24-s04
+    notes: '墓地から唱えた後の行き先変更は play_free の resolve_to: hand で表せる（resolve_to: deck の先例
+      dm26rp3-015 等と同型）。破壊置換は replace（reason: destroy → 山札の下）の定型。gaps の cast_from_graveyard_with_redirect
+      は stale。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            cost_le: 7
+          count: 1
+        resolve_to: hand
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      position: bottom
+      reason: put
+- id: dm25rp4-035
+  name: ブリザド＝ザルド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 5000
+  races:
+  - アズールアビス
+  mana: 1
+  keywords:
+  - blocker
+  text: 'このクリーチャーを召喚する時、自分の手札を３枚まで捨てる。こうして捨てたカード１枚につき、このクリーチャーの召喚コストを２少なくする。ただし、コストは０以下にはならない。
+
+    ブロッカー
+
+    自分のターンのはじめに、カードを１枚引く。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        per: true
+        floor: 1
+        do:
+          select:
+            zone: hand
+            owner: you
+          min: 0
+          max: 3
+          move_to: graveyard
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: draw
+      count: 1
+  source:
+    official: dm25rp4-035
+    review: pending
+    notes: '召喚時の任意の手札捨ては opt_reduce の do（支払い時に選んで墓地へ）＋ per（選んだ数×amount）で表せる（dmr18-039
+      等の per 先例、B・A・D・S の do 先例と同型）。「コストは０以下にはならない」は dmr18-039 の解釈どおり floor: 1。gaps
+      の mandatory_discard_cost_reduction は stale。'
+    aliases:
+    - dm25rp4-sec19
+- id: dmr12-016
+  name: 大地のイザナイ エベレスト
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  mana: 1
+  text: W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）マナ光臨-自分のターンの終わりに、このクリーチャーがタップされていれば、自分のマナゾーンからコスト８以下の進化ではないクリーチャーを１体、バトルゾーンに出してもよい。
+  source:
+    official: dmr12-016
+    review: pending
+    notes: 'マナ光臨は光臨の登録済みイディオム（turn_end 誘発＋self タップ条件。dm24ex1-063 等）と同型で、出す元が山札でなくマナゾーンなだけ。進化ではないクリーチャーは
+      not_types: [evolution]、コスト8以下は cost_le。gaps の mana_kourin は stale。'
+  power: 6000
+  races:
+  - オラクル
+  - ガイア・コマンド
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      exists:
+        ref: self
+        filter:
+          tapped: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+            cost_le: 8
+          count: 1
+        to: bz
+        reason: put
+- id: dmx22a-039
+  name: 聖鐘の翼 ティグヌス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  mana: 1
+  text: ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）このクリーチャーは、相手プレイヤーを攻撃できない。自分の手札は、相手の呪文の効果またはクリーチャーの能力によって捨てられない。
+  source:
+    official: dmx22a-039
+    review: pending
+    notes: 手札破壊の保護は protect_hand（第253弾で dm24ex3-051 等を登録済みの語彙）で表せるため gaps の discard_protection
+      は stale。ブロッカーと「相手プレイヤーを攻撃できない」はキーワード側。
+    aliases:
+    - dmr14-036
+  power: 3000
+  races:
+  - ジャスティス・ウイング
+  keywords:
+  - blocker
+  - cannot_attack_player
+  abilities:
+  - kind: static
+    protect_hand: true
