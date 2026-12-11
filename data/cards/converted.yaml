@@ -518235,3 +518235,189 @@ cards:
             count: 1
             filter:
               race_has: ジョーカーズ
+- id: dm23bd7-001
+  name: サファイア・ペンダット
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  cost: 5
+  power: 7500
+  races:
+  - スターノイド
+  - エンジェル・コマンド
+  - デーモン・コマンド
+  mana: 1
+  text: 'ブロッカー
+
+    スレイヤー
+
+    W・ブレイカー
+
+    相手がこのクリーチャーを選んだ時、相手は自身の手札を１枚捨てる。
+
+    各ターン、クリーチャーがはじめて自分以外のプレイヤーを攻撃する時、自分の山札の上から１枚目をシールド化してもよい。その後、攻撃クリーチャーの持ち主はカードを１枚引いてもよい。
+
+    自分のシールドゾーンにある呪文すべてに「S・トリガー」を与える。'
+  source:
+    official: dm23bd7-001
+    review: pending
+    notes: 'gaps は3件とも stale。(1)「相手がこのクリーチャーを選んだ時」は when: {event: choose, subject:
+      self} の先例群（例: 相手が選んだ時に相手のマナを墓地に置く変換済みカード）で、効果は相手自身に1枚選ばせる discard（chooser: opp）。(2)「各ターン、クリーチャーがはじめて自分以外のプレイヤーを攻撃する時」は
+      dm24bd5-007（秘密妖精ウツギ）の確立形 first_time: true + when: {event: attack, target: player,
+      subject: {owner: any, filter: {types: [creature]}}}。シールド化は自分の任意（may）、ドローは攻撃クリーチャーの持ち主の任意で、同カード先例の
+      modal {player: {owner_of: atk}} + 空モードで表した。(3) シールドゾーンの呪文への S・トリガー付与は system
+      指示文の確立形 static affects {zone: shield, owner: you, filter: {types: [spell]}}
+      mod {allow: [s_trigger]}。'
+  keywords:
+  - blocker
+  - slayer
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: opp
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      target: player
+      subject:
+        owner: any
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: atk
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+    - op: modal
+      player:
+        owner_of: atk
+      modes:
+      - - op: draw
+          player:
+            owner_of: atk
+          count: 1
+      - []
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        types:
+        - spell
+    mod:
+      allow:
+      - s_trigger
+- id: dm24ex3-tf02
+  name: 破界秘伝ナッシング・ゼロ
+  types:
+  - spell
+  civs:
+  - zero
+  cost: 7
+  races:
+  - 裁きの紋章
+  mana: 1
+  text: 'アタック・チャンス：無色クリーチャー（自分の無色クリーチャーが攻撃する時、この呪文をコストを支払わずに唱えてもよい）
+
+    自分の山札の上から３枚を表向きにする。こうして表向きにした無色カード１枚につき、このターン、自分のクリーチャー１体はシールドをさらに１つブレイクする。表向きにしたカードをすべて、好きな順序で自分の山札の上か下のどちらかに置く。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - zero
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      count: all
+    as: pile
+    reveal: true
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    as: c
+  - op: modify
+    select:
+      ref: c
+    mod:
+      breaks_add:
+        amount: 1
+        count:
+          ref: pile
+          filter:
+            colorless: true
+    duration: end_of_turn
+  - op: modal
+    modes:
+    - - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: top
+        order: choose
+    - - op: move
+        select:
+          ref: pile
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+  source:
+    official: dm24ex3-tf02
+    review: pending
+    notes: 'gaps は stale。アタック・チャンスは partial の declare を採用。呪文本体: 上から3枚を choose（reveal:
+      true）で pile に束縛し、自分のクリーチャー1体への付与は modify の breaks_add {amount: 1, count: {ref:
+      pile, filter: {colorless: true}}}（breaks_add は amount×count で集約される＝無色1枚につき+1）。配置の「上か下のどちらか」は
+      modal の2モード（position: top / bottom、どちらも order: choose）で表した。'
+    aliases:
+    - dm24rp3-t02
+    - dmsp01-028
+    - dmx13-013
+    - promoy16-073
