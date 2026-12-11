@@ -515228,3 +515228,403 @@ cards:
       {sum: [{power_of: 対象}, -1]}}。dmr06-052 の先例）を、攻撃クリーチャーを event.subject から atk
       に束縛して modify で付与する形にした。アバレチェーンは first_time（gaps の dynamic_power_comparison_deny_block
       は第126弾より前の判定で stale）。'
+- id: dm22rp1-048
+  name: ダイコン・リーガー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  power: 1000
+  races:
+  - ワイルド・ベジーズ
+  text: 'このクリーチャーが出た時、名前に《ダイコン・リーガー》とあるカードを１枚、自分のマナゾーンから出してもよい。
+
+    シビルカウント３：このクリーチャーがバトルする時、自分の自然のクリーチャーまたは自然のタマシードが合計３つ以上あれば、バトルするかわりにその２体を持ち主のマナゾーンに置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            name_has: ダイコン・リーガー
+          count: 1
+        to: bz
+        reason: put
+  - kind: replace
+    when:
+      event: battle
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            civs:
+            - nature
+            types:
+            - creature
+            - tamaseed
+      - '>='
+      - 3
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+    - op: move
+      select:
+        ref: event.opponent
+      to: mana
+      reason: put
+  source:
+    official: dm22rp1-048
+    review: pending
+    notes: 'バトル置換は dmrp02-010 先例（replace when event battle）と同型。原文に「てもよい」が無いため optional
+      は付けない。相手側は攻撃／防御どちらの場合でもバトルの相手を指す ref: event.opponent を使った（先例は event.attacker
+      で防御側固定の形。本カードは自分が攻撃するバトルにも適用されるため event.opponent を採用。要確認の組合せとして NOTES にも明記）。シビルカウント３は
+      if の count cmp で表した（合計には自身も含む）。'
+- id: dm24bd6-038
+  name: グレート・流星弾
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    自分の手札を１枚捨て、カードを２枚引く。コストの合計がその捨てた手札のコスト以下になるよう、相手のエレメントを２つまで選び、破壊する。
+
+    水晶武装４：自分のマナゾーンに裏向きのカードが４枚以上あれば、このターン自分の墓地に置かれた火のクリーチャーを好きな数墓地から出す。'
+  spell:
+  - op: discard
+    select:
+      zone: hand
+      owner: you
+      count: 1
+    as: d
+  - op: draw
+    count: 2
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      count: 2
+      up_to: true
+      total_cost_le:
+        cost_of: d
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+      - '>='
+      - 4
+    then:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - fire
+          entered_this_turn: true
+        count: any
+      to: bz
+      reason: put
+  source:
+    official: dm24bd6-038
+    review: pending
+    notes: '捨てた手札のコスト参照は dmex17-cho34 先例の total_cost_le {cost_of: d}、「２つまで」は count:
+      2 ＋ up_to: true の併記先例に従った。エレメントは種別を絞らない。「このターン自分の墓地に置かれた」は既存フィルタ entered_this_turn（そのゾーンに入ったターン＝現ターン）で表した。水晶武装４は
+      if で表した。'
+    aliases:
+    - dm23ex3-023
+- id: dm35-018
+  name: 大勇者「銀河の誘発」
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  power: 5000
+  races:
+  - ビーストフォーク
+  - オリジン
+  evolve_from:
+    races:
+    - ビーストフォーク
+    - オリジン
+  text: '進化-自分のビーストフォークまたはオリジン１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、自分の山札を見る。その中から究極進化クリーチャーまたは究極進化MAXクリーチャーを好きな組み合わせで２体まで選び、相手に見せてから手札に加えてもよい。その後、山札をシャッフルする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          filter:
+            ultimate_evolution: true
+          count:
+            upto: 2
+        as: pick
+        reveal: true
+      - op: move
+        select:
+          ref: pick
+          count: all
+        to: hand
+        reason: put
+    - op: shuffle
+      player: you
+  source:
+    official: dm35-018
+    review: pending
+    notes: 究極進化の判定は既存フィルタ ultimate_evolution（第265弾、evolve_from が進化クリーチャーを要求するカード。究極進化MAXクリーチャーも
+      evolve_from が究極進化を要求するためこの判定に含まれる）で表した。シャッフルは「加えてもよい」を選ばなかった場合も行うため may の外に置いた。
+- id: dmex02-002
+  name: マツぽっくん
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  power: 13000
+  races:
+  - グランセクト
+  keywords:
+  - triple_breaker
+  text: 'このクリーチャーは、召喚できない。
+
+    T・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、自分の山札の上から１枚目をマナゾーンに置く。
+
+    相手がクリーチャーを選ぶ時、自分の自然のコスト２以下のクリーチャーは選べない。（ただし、そのクリーチャーを攻撃またはブロックしてもよい）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: mana
+      reason: put
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      deny:
+      - summon
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - nature
+        cost_le: 2
+    mod:
+      deny:
+      - be_chosen
+  source:
+    official: dmex02-002
+    review: pending
+    notes: '「召喚できない」は dm24rp4-075 先例どおり zone: hand の常在 deny summon（このカードにはマナ／墓地からの召喚手段が無いため手札からの召喚禁止で原文と一致）。「選べない」は
+      dmr21-012 先例どおり affects で対象を絞った deny be_chosen。'
+- id: dmrp10-s06
+  name: 黒神龍装 ダフトファントマ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  mana: 1
+  power: 7000
+  races:
+  - ドラゴンギルド
+  - マフィ・ギャング
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、相手のクリーチャーを１体破壊する。
+
+    他のクリーチャーが破壊された時、自分の山札の上から１枚目を墓地に置いてもよい。
+
+    このクリーチャーが破壊される時、かわりにカードを４枚、自分の墓地から山札の一番下に、好きな順序で置いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: any
+        other: true
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: graveyard
+        reason: put
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    optional: true
+    instead:
+    - op: choose
+      select:
+        zone: graveyard
+        owner: you
+        count: 4
+      as: cost4
+    - op: move
+      select:
+        ref: cost4
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dmrp10-s06
+    review: pending
+    notes: '破壊置換は破壊される時の replace 先例群と同型（when move bz→graveyard reason destroy subject
+      self、optional）。代償は墓地４枚を choose で束縛し山札下へ move（order: choose で好きな順序）。「他のクリーチャーが破壊された時」は
+      subject に owner: any ＋ other: true を使った。'
+- id: dmrp21-026
+  name: MAX鬼無双
+  types:
+  - spell
+  civs:
+  - darkness
+  - fire
+  cost: 4
+  mana: 1
+  text: 自分のクリーチャー１体またはタマシードを１枚破壊する。その後、その破壊したカードよりコストが１大きい、クリーチャー１体またはタマシードを１枚、自分の墓地から出す。こうして出したカードがクリーチャーなら、このターン「スピードアタッカー」を与え、タマシードならカードを１枚引く。
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        - tamaseed
+      count: 1
+    as: dead
+  - op: move
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+        - tamaseed
+        cost_ge:
+          sum:
+          - cost_of: dead
+          - 1
+        cost_le:
+          sum:
+          - cost_of: dead
+          - 1
+      count: 1
+    to: bz
+    reason: put
+    as: putc
+  - op: if
+    cond:
+      exists:
+        ref: putc
+        filter:
+          types:
+          - creature
+    then:
+    - op: modify
+      select:
+        ref: putc
+      mod:
+        grant:
+        - speed_attacker
+      duration: end_of_turn
+  - op: if
+    cond:
+      exists:
+        ref: putc
+        filter:
+          types:
+          - tamaseed
+    then:
+    - op: draw
+      count: 1
+  source:
+    official: dmrp21-026
+    review: pending
+    notes: '「コストが１大きい」は cost_ge と cost_le の両方に sum(cost_of dead, 1) を渡して完全一致に絞った（dm24ex2-027
+      の cost_le に cost_of−1 の式を使う先例の応用）。出したカードの種別分岐は exists {ref: putc, filter} の
+      if で表した。'
