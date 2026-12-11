@@ -535816,3 +535816,432 @@ cards:
         amount: 1000000
         opponent_filter:
           race_has: ディスペクター
+- id: dmc55-050
+  name: 海神ブルー・ポセイドン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - ゴッド
+  mana: 1
+  text: 'このクリーチャーはブロックされない。
+
+    自分のターンに最初のドローをする時、このカードにリンクしているカード１枚につき、さらに１枚引いてもよい。
+
+    G・リンク《天神シャイン・バルキリー》の右横または《黒神ダーク・インドラ》の左横。'
+  keywords:
+  - unblockable
+  link_to:
+  - name: 天神シャイン・バルキリー
+    pos: right
+  - name: 黒神ダーク・インドラ
+    pos: left
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: draw
+      player: you
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count:
+          sum:
+          - link_count: self
+          - -1
+  source:
+    official: dmc55-050
+    review: pending
+    notes: 'gaps は2件とも stale。G・リンク（名前指定・位置つき）は面フィールド link_to で表す登録先例（dm35-037「《起源神ニュートロン》の右横、または《起源神プロトン》の下側」と同型）で変換し、位置キーワードではない。最初のドローの追加ドローは
+      draw 誘発＋first_time＋is_turn の登録先例（dm22ex1-095「自身のターンに最初のカードを引いた時」と同型）で表し、枚数は
+      link_count（リンクしていなければ1）から1を引いた『リンクしているカードの枚数』。要確認の組合せ: 原文は『ドローをする時』で、先例は『引いた時』。追加分は
+      may で包んだ（引く枚数の途中までの選択は表していない）。'
+    aliases:
+    - dm27-023
+    - dm27-023cc
+- id: dm23ex2-068
+  name: 隻眼ノ裁キ
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  races:
+  - 裁きの紋章
+  mana: 1
+  text: 'S・トリガー
+
+    相手のクリーチャーを１体選び、タップする。次の相手のターンのはじめに、そのクリーチャーはアンタップしない。
+
+    この呪文を自分の手札から唱えた後、墓地に置くかわりにシールド１つの上に表向きにして置く。（そのシールドの束は１つと数える）'
+  keywords:
+  - s_trigger
+  spell:
+  - op: tap
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    no_untap_next: true
+  abilities:
+  - kind: replace
+    zone: hold
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: resolve
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: shield
+      face_up: true
+      stack_on:
+        zone: shield
+        owner: you
+        count: 1
+      reason: put
+  source:
+    official: dm23ex2-068
+    review: pending
+    notes: 'gaps（resolve_to_shield_face_up）は stale。「次の相手のターンのはじめにアンタップしない」は tap の
+      no_untap_next（フリーズ条項の登録先例と同型）。「手札から唱えた後、墓地に置くかわりにシールド１つの上に表向きにして置く」は dm23ex2-042《煌世主ノ正裁Z》の裁キ型
+      replace（zone: hold、when の from: hand で手札から唱えた場合だけに絞る形）と同型で表した。S・トリガーで唱えた場合は
+      from が shield になるため置換は働かず墓地に置かれる。'
+    aliases:
+    - dmbd04-008
+    - dmbd07-b-009
+    - dmex02-026
+- id: dm26ex4-076
+  name: 死を超えた森 ベランド
+  types:
+  - field
+  civs:
+  - darkness
+  - nature
+  cost: 2
+  mana: 1
+  text: '自分のクリーチャーが破壊された時、次の中から、このターンにこのフィールドの効果で選んでいないものを１回選ぶ。
+
+    ▶自分の山札の上から１枚をマナゾーンに置く。
+
+    ▶相手の手札を１枚見ないで選び、捨てさせる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: if
+      cond:
+        all:
+        - not:
+            self_marked: berand_mana
+        - not:
+            self_marked: berand_discard
+      then:
+      - op: modal
+        modes:
+        - - op: mana_put
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+              count: 1
+          - op: mark
+            name: berand_mana
+            of_self: true
+        - - op: discard
+            select:
+              zone: hand
+              owner: opp
+              chooser: random
+              count: 1
+          - op: mark
+            name: berand_discard
+            of_self: true
+      else:
+      - op: if
+        cond:
+          all:
+          - self_marked: berand_mana
+          - not:
+              self_marked: berand_discard
+        then:
+        - op: discard
+          select:
+            zone: hand
+            owner: opp
+            chooser: random
+            count: 1
+        - op: mark
+          name: berand_discard
+          of_self: true
+      - op: if
+        cond:
+          all:
+          - not:
+              self_marked: berand_mana
+          - self_marked: berand_discard
+        then:
+        - op: mana_put
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+            count: 1
+        - op: mark
+          name: berand_mana
+          of_self: true
+  source:
+    official: dm26ex4-076
+    review: pending
+    notes: 'gaps（historic_field）は stale。ヒストリック・フィールドは dm23ex2-056《命の集う聖域 フィオナの森》の登録先例どおり
+      types: [field] で表す。「このターンにこのフィールドの効果で選んでいないものを１回選ぶ」は、選択済みを印（op: mark の of_self＋cond
+      の self_marked、ターンで消える）で記録し、両方未選択なら op: modal、片方だけ残っていればその効果を直接実行する if/else 構造で表した（残り１つの場合は選択の余地が無いため等価）。「見ないで選び、捨てさせる」は
+      chooser: random の discard（dmrp10-080 の登録先例と同型）。※ modal のモード自体に選択可否条件を付ける先例は無いため、この
+      if/else＋印の組合せは要確認の組合せとして NOTES.md にも明記した。'
+- id: dmex18-041
+  name: フューチャー・ハンド
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 7
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    次のうちいずれか１つを選ぶ。
+
+    ▶相手のクリーチャーを１体破壊する。
+
+    ▶相手のデュエリストを１つ破壊する。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: modal
+    modes:
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            races:
+            - デュエリスト
+          count: 1
+  source:
+    official: dmex18-041
+    review: pending
+    notes: 'gaps（duelist_destroy）は stale。デュエリストは独立した対象種別ではなく種族であり、dm25ex4-064《次元戴冠プリンプリン》・dm25ex4-051
+      の登録先例どおり filter の races: [デュエリスト] で表せる。「次のうちいずれか１つを選ぶ」は op: modal（dm22ex2-028
+      等の先例）。破壊先はバトルゾーンの相手のエレメントで、種族フィルタのみ（種類は限定しない）。'
+- id: dm26sd1-u002f
+  faces:
+  - name: キングダム・オウ禍武斗
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 9
+    power: 14000
+    races:
+    - グランセクト
+    keywords:
+    - triple_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: battle_win
+        subject: self
+      effect:
+      - op: break
+        player: opp
+        count: 9
+  - name: 轟破天九十九語
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 10
+    spell:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+      to: bz
+      reason: put
+      no_trigger: true
+    - op: move
+      select:
+        zone: mana
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      to: bz
+      reason: put
+      no_trigger: true
+  mana: 1
+  text: 'キングダム・オウ禍武斗: マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    破天九語：このクリーチャーがバトルに勝った時、相手のシールドを９つブレイクする。 ／ 轟破天九十九語: 各プレイヤーは、クリーチャーをすべて、自身のマナゾーンから出す。これらのクリーチャーが出ることによって起こる効果やルールはすべて無視する。（「マッハファイター」などの、そのターンの間働く能力は無視されない）'
+  source:
+    official: dm26sd1-u002f
+    review: pending
+    notes: 'gaps（ignore_cip_effects）は stale。「出ることによって起こる効果やルールはすべて無視する」は move の no_trigger:
+      true（第213弾。dm26sd1-y004・dmrp14-016 の登録先例）で表せる。呪文面は各プレイヤーについて move {zone: mana,
+      owner: you/opp, filter: {types: [creature]}, count: all, to: bz, reason: put,
+      no_trigger: true}。クリーチャー面は dmsd05-001（同名能力の登録先例）と同型で、マッハファイターは keyword_patterns
+      の展開形、破天九語は when {event: battle_win, subject: self}＋op: break {player: opp, count:
+      9}。candidates.json では name が null だったが、原文（data/cards/raw/by_product/26sd1.jsonl）に両面の完全なデータがあることを確認した。'
+    aliases:
+    - dmex15-a018
+    - dmex19-ms08
+    - dmrp05-m01
+- id: dmx22b-125
+  name: 瞬速のアタカマイトβ
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 6
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。oS S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）超サバイバー（すべてのゾーンにある自分のサバイバーは、このクリーチャーのoS
+    能力を得る）
+  power: 3000
+  races:
+  - ロスト・クルセイダー
+  - サバイバー
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      grant:
+      - s_trigger
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      grant:
+      - s_trigger
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      grant:
+      - s_trigger
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      grant:
+      - s_trigger
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      grant:
+      - s_trigger
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      grant:
+      - s_trigger
+  source:
+    official: dmx22b-125
+    review: pending
+    notes: 'gaps（super_survivor）は stale と判断した。サバイバー共有は dm23ex2-103 等の先例で「oS 能力を他のサバイバーへ与える」常在型として表されており、本カードの
+      oS 能力は S・トリガー（召喚）そのものなので、与える側は mod: {grant: [s_trigger]} で足りる（シールドゾーンのカードへの
+      S・トリガー付与は dm35-037 の affects {zone: shield}＋grant s_trigger が先例）。「すべてのゾーン」は
+      affects の zone をゾーンごとに分けた常在型6件で表した（zone: any／ゾーン配列は affects では検証を通らないことを確認済み）。多色カードのマナタップ置きはエンジンの多色ルールで処理されるため
+      abilities に書かない。ゾーン別に分けた grant の組合せは先例が薄いため要確認（NOTES 参照）。'
