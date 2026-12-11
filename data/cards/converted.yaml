@@ -521527,3 +521527,198 @@ cards:
       reason: charge
       stack_on:
         ref: self
+- id: dm26ex2-mc011
+  name: DG ～裁キノ刻～
+  types:
+  - creature
+  civs: []
+  cost: 2
+  power: 2000
+  races:
+  - メタリカ
+  mana: 1
+  text: 'このクリーチャーは攻撃できない。
+
+    名前に《DG》とある自分の他のクリーチャーすべてのパワーを+5000する。
+
+    いずれかのプレイヤーの山札から、バトルゾーンまたはマナゾーンにカードが置かれる時、かわりにそのプレイヤーはそのカードを山札の下に置く。'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+        name_has: DG
+    mod:
+      power: 5000
+  - kind: replace
+    when:
+      event: move
+      from: deck
+      to:
+      - bz
+      - mana
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: deck
+      reason: put
+      position: bottom
+  source:
+    official: dm26ex2-mc011
+    review: pending
+    notes: 'gaps は stale。山札からの配置の置換は dmex08-182（禁術のカルマ カレイコ）の確立形（kind: replace, when
+      {event: move, from: deck, to: [対象ゾーン]}、instead で event.subject を山札へ）。本カードは対象ゾーンがバトルゾーンとマナゾーンのみで、代わりに山札の下（position:
+      bottom、シャッフルなし）。dm26rp2-024（ロビンフッド）の bottom 形と同型。「名前に《DG》とある自分の他のクリーチャーすべてのパワーを+5000」は
+      static affects {zone: bz, owner: you, other: true, filter: {name_has: DG}} +
+      mod power の通常形。'
+    aliases:
+    - promoy16-054
+    - promoy17-009
+  keywords:
+  - cannot_attack
+- id: dm36-001
+  name: 神託の精霊アルメリック
+  types:
+  - creature
+  civs:
+  - light
+  cost: 8
+  power: 7500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  text: 'ブロッカー
+
+    自分のクリーチャーが攻撃する時、カード名をひとつ選んで言う。その後、自分のシールドを１枚見る。そのシールドの中に選んだカードがあれば、相手に見せ、そのシールドを手札に加えてもよい。そうした場合、自分の山札の上から２枚を裏向きのまま、それぞれ新しいシールドとして自分のシールドゾーンに加える。
+
+    W・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose_name
+      as: n
+    - op: choose
+      select:
+        zone: shield
+        owner: you
+        count: 1
+        up_to: true
+      as: sh
+    - op: if
+      cond:
+        exists:
+          ref: sh
+          filter:
+            name:
+              declared: n
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: sh
+          to: hand
+          reason: return
+          as: got
+      - op: if
+        cond:
+          exists:
+            ref: got
+        then:
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 2
+            count: 2
+          to: shield
+          reason: charge
+  source:
+    official: dm36-001
+    review: pending
+    notes: 'gaps は stale。カード名の宣言は op: choose_name（dm19-055 の確立形）で、照合は filter {name:
+      {declared: n}}。シールドを１枚見るのは choose {zone: shield, count: 1, up_to: true} で束縛する
+      dmex08-064 の形。名前が合えば may で手札に加え（as: got）、そうした場合だけ山札の上から２枚をシールド化する move {from_top:
+      2, count: 2} to shield reason: charge（dmex13-022 の確立形）。'
+  keywords:
+  - blocker
+  - double_breaker
+- id: dmex16-069
+  name: キズグイ変怪
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 4000
+  races:
+  - デモニオ
+  - 鬼札王国
+  mana: 1
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    このクリーチャーが攻撃する時、自分のシールドを１つ、手札に加える。ただし、その「S・トリガー」は使えない。
+
+    鬼タイム ：自分と相手のシールドの数が合計６つ以下なら、このクリーチャーの攻撃中、自分のカードはシールドゾーンを離れない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: break
+      strigger: 'off'
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: shield
+            owner: you
+        - count:
+            zone: shield
+            owner: opp
+      - <=
+      - 6
+    effect:
+    - op: modify
+      select:
+        zone: shield
+        owner: you
+        count: all
+      mod:
+        no_leave: true
+      duration: during_attack
+  source:
+    official: dmex16-069
+    review: pending
+    notes: 'gaps は stale。攻撃時のシールド手札化は move reason: break + strigger: off の先例形（dm26ex4-cho049
+      等）。鬼タイムの条件は両プレイヤーのシールド合計の cmp（dmex10-002 と同型）。「攻撃中、自分のカードはシールドゾーンを離れない」は、攻撃誘発で
+      modify（duration: during_attack）を付ける dmex13-064 の確立形に、no_leave を組み合わせた。no_leave
+      は第760弾でバトルゾーン以外のゾーンにも一般化済み（エンジン events.py の移動判定は affects／付与先のゾーンで決まる）ため、シールドゾーンのカードへの付与で表せる。'
+    aliases:
+    - dmsd15-006
+    - promoy19-019
+  keywords:
+  - speed_attacker
