@@ -543288,3 +543288,188 @@ cards:
       [field] で表す（型印の語彙は無く、フィールドとしての扱いは同一）。多色マナの数字を1にする常在型は mod mana_number（第212弾、dm26rp1-006
       のマナゾーン対象 static と同形）に対象を multicolor フィルタで絞った形。「すべての文明が揃っていれば」は dmx16-064 の登録形（5文明それぞれ
       count>=1 の all）そのまま。出た時誘発の if は誘発時に見るため、出た時点で揃っている場合だけ誘発する。'
+- id: dm24rp1-067
+  name: 解盗プーパン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - マシン・イーター
+  mana: 1
+  alt_cost:
+    cost: 3
+    civs:
+    - fire
+    - fire
+    do:
+    - zone: shield
+      count: 1
+      to: hand
+      reason: return
+  keywords:
+  - double_breaker
+  text: '自分のシールドを１つ手札に加え、[ff03]を支払ってこのクリーチャーを召喚してもよい。 ただし、その「S・トリガー」は使えない。
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）'
+  source:
+    official: dm24rp1-067
+    review: pending
+    notes: 'gap summon_from_shield は stale。alt_cost 混合形（cost+civs+do、dm24ex3-rp3s11
+      の {df04}＋シールド1つを墓地の先例）の do をシールド→手札に替えた形。エンジンは do の行動（シールド1つを手札へ）を先に行い、その後 cost_override
+      3・火2で通常支払いする（turn.py alt_cost 混合形）。シールドを手札に加える移動はブレイクではないので S・トリガーは発生しない（dmex10-020
+      の先例 notes と同根拠、「使えない」はその確認）。[ff03] は alt_cost {cost: 3, civs: [fire, fire]}（第29弾の型）。'
+- id: dmd26-006
+  name: 宣凶師ラッセルズβ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 3000
+  races:
+  - グラディエーター
+  - サバイバー
+  mana: 1
+  text: oS ウルトラ・セイバー：サバイバー（自分のサバイバーがバトルゾーンを離れる時、かわりにこのクリーチャーを破壊してもよい）サバイバー（自分のサバイバーはすべて、上のoS
+    能力を持つ）
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject:
+        zone: bz
+        owner: you
+        filter:
+          race_has: サバイバー
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: destroy
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        race_has: サバイバー
+    mod:
+      gain:
+      - kind: replace
+        optional: true
+        when:
+          event: move
+          from: bz
+          subject:
+            zone: bz
+            owner: you
+            filter:
+              race_has: サバイバー
+        instead:
+        - op: move
+          select:
+            ref: self
+          to: graveyard
+          reason: destroy
+  source:
+    official: dmd26-006
+    review: pending
+    notes: 'gap survivor_leave_replacement は組合せで解消。ウルトラ・セイバーは from: bz（行き先を問わない離脱、dmr08-038/dmr20-030
+      等の先例形。墓地行き限定の旧形は使わない）の任意置換で、かわりに自身を破壊。サバイバー共有は dmd26-002 等の先例どおり static affects
+      自分のサバイバー全員へ mod.gain で同じ置換能力を与える形（gain した置換は abilities(kind=replace) に展開され置換諮問の候補になる）。oS
+      は能力の標識で実体は括弧内の定義どおり。'
+- id: promoy16-001
+  name: ジョニー・ザ・ビギニング
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 7
+  power: 5000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: マスター・ブレイカー（このクリーチャーがバトルゾーンに出たターン、各ブレイクの前に、相手クリーチャーを１体破壊する）このクリーチャーは、バトルゾーンに出たターン、相手プレイヤーを攻撃できる。
+  abilities:
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        player_rush: true
+      duration: end_of_turn
+  source:
+    official: promoy16-001
+    review: pending
+    notes: 'gap master_breaker は stale。同一文面の dmex06-003（マスター・ブレイカー＋出たターンに相手プレイヤーを攻撃できる）登録先例どおり、出たターンの
+      break_before 誘発（if: entered_this_turn）で各ブレイク前に相手クリーチャー1体破壊、出た時の modify player_rush（end_of_turn）で相手プレイヤー攻撃可。マスター・ブレイカー単体はブレイク数加算を含まない（括弧内が定義の全て、dmex06-003
+      と同一）。'
+- id: dm14-s09
+  name: 闘匠メサイヤ
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 7
+  power: 13000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  evolve_from:
+    races:
+    - ミステリー・トーテム
+  keywords:
+  - triple_breaker
+  text: '進化-自分のミステリー・トーテム１体の上に置く。
+
+    誰も、このクリーチャーがブレイクしたシールドの｢S・トリガー｣を使うことはできない。
+
+    T・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)'
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    continue: true
+    instead:
+    - op: strigger
+      select:
+        ref: shield
+      mode: 'off'
+  source:
+    official: dm14-s09
+    review: pending
+    notes: '厳密一致。進化は evolve_from races [ミステリー・トーテム]、T・ブレイカーは keywords [triple_breaker]。「誰も、このクリーチャーがブレイクしたシールドのS・トリガーを使うことはできない」は登録先例
+      dm27-051（無双霊樹メサイダグラス）・dm19-065（霊騎ガリウム）の確立形そのもの: kind: replace, when: {event:
+      break, subject: self}, continue: true, instead: [{op: strigger, select: {ref:
+      shield}, mode: off}]。ブレイク自体は続行し、ブレイクされるシールド束（ref: shield）に strigger off の印を付けるため、シールドの持ち主がどちらでも（相手のシールドでも自分のシールドでも）そのS・トリガーは使えず、「誰も」と一致する。gaps
+      の broken_shields_no_s_trigger は stale。'
