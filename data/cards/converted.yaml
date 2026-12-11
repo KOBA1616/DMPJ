@@ -536245,3 +536245,402 @@ cards:
       S・トリガー付与は dm35-037 の affects {zone: shield}＋grant s_trigger が先例）。「すべてのゾーン」は
       affects の zone をゾーンごとに分けた常在型6件で表した（zone: any／ゾーン配列は affects では検証を通らないことを確認済み）。多色カードのマナタップ置きはエンジンの多色ルールで処理されるため
       abilities に書かない。ゾーン別に分けた grant の組合せは先例が薄いため要確認（NOTES 参照）。'
+- id: dmex19-m18
+  name: 煌世主 サッヴァーク†
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  power: 17000
+  races:
+  - マスター・ドラゴン
+  - メタリカ
+  mana: 1
+  text: '相手のクリーチャーが攻撃する時、自分のシールドゾーンにある表向きのカードを３枚、裏向きにしてもよい。そうしたら、このクリーチャーを自分の手札から出す。
+
+    ブロッカー
+
+    ドラゴン・T・ブレイカー（このクリーチャーはシールドを３つブレイクする。各ブレイクの前に、自分の山札の上から１枚目をシールド化するか、表向きにして自分のシールド１つの上に置く）
+
+    自分のシールドゾーンに表向きのカードが３枚以上あれば、このクリーチャーは離れない。'
+  source:
+    official: dmex19-m18
+    review: pending
+    notes: 'gap（break_preparation）は stale。第8弾R3答案 dmex19-s5《煌終龍 サッヴァーク》の確立形どおり、各ブレイクの前は
+      break_before 誘発、2択は op: modal、表向きにしてシールドの上に置くは move の face_up + stack_on（シールド・ゴーの確立形）で表した。手札反応（flip_down＋bundle_of）と離れない条件は
+      partial のまま。原文に「してもよい」が無いブレイク前処理を may で包んだ点は dmex19-s5 答案と同じ解釈（要確認）。'
+    aliases:
+    - dmrp07-m02
+  keywords:
+  - blocker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      cmp:
+      - count:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      - '>='
+      - 3
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+          count: 3
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      - '>='
+      - 3
+    mod:
+      no_leave: true
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+              count: 1
+            to: shield
+            reason: put
+        - - op: move
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+              count: 1
+            to: shield
+            reason: put
+            face_up: true
+            stack_on:
+              zone: shield
+              owner: you
+              count: 1
+- id: dm14-025
+  name: 外道秘宝ラングル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 3000
+  races:
+  - パンドラボックス
+  mana: 1
+  text: 相手は、自分自身の墓地にある自然または光の呪文と同じ名前の呪文を唱えることはできない。
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        name:
+          names_of:
+            zone: graveyard
+            owner: opp
+            filter:
+              types:
+              - spell
+              civs:
+              - light
+              - nature
+    mod:
+      deny:
+      - cast
+  source:
+    official: dm14-025
+    review: pending
+    notes: 'gaps（cast_lock_by_graveyard_names）は stale。第756弾の names_of（参照カード群の名前の集合）で解消できる。先例
+      dmrp07-002（相手のシールドの表向きクリーチャーと同じ名前のクリーチャーを出せない。affects + filter.name.names_of
+      + deny）と同型で、参照先を相手の墓地の光または自然の呪文にし、deny を cast にした。唱え禁止の affects ゾーンは dmx17-001（誰も光以外の呪文を唱えることができない。zone:
+      hand + deny cast）の先例どおり hand のみ。'
+- id: promoy20-cp09
+  name: モモスター -熱丸- <トリプル.Star>
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  - nature
+  cost: 7
+  power: 13000
+  races:
+  - ジョーカーズ
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+    - civs:
+      - nature
+  text: 'スター進化：レクスターズ、火のクリーチャー、または自然のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    バトル中、このクリーチャーのパワーを+3000する。
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選んでもよい。このクリーチャーとその選んだクリーチャーをバトルさせる。
+
+    このクリーチャーが攻撃する時、自分の山札の上から１枚目をマナゾーンに置いてもよい。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 3000
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: mana_put
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+  source:
+    official: promoy20-cp09
+    review: pending
+    notes: 'gaps（opponent_creatures_never_untap）は stale（誤申告）。rejects partial の unsupported
+      文「相手のクリーチャーは、自分のターンのはじめにアンタップしない」は本カードの公式原文のどこにも無い文であり、原文の全条項は既存語彙で表せる。スター進化は
+      partial どおり star: true＋evolve_from の any_of。「バトル中、パワーを+3000」は dm24rp2-068 の先例どおり
+      static の battle_power {amount: 3000}（only なし）。出た時のバトルは dmrp14-021 の先例どおり may＋force_battle
+      {a: {ref: self}, b: 相手クリーチャー}。攻撃時のマナ置きは may＋mana_put（山札上1枚）。'
+- id: dm25ex3-rp1007
+  name: 悪魔神フレアスポーン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - darkness
+    - fire
+    - nature
+  cost_reduce_per_evo: 2
+  text: 'NEO進化：闇、火、または自然のクリーチャー１体の上に置いてもよい。
+
+    NEO進化クリーチャーとして召喚するなら、このクリーチャーの召喚コストを２少なくする。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の手札を１枚捨て、その後、自分の山札の上から２枚を表向きにする。こうして表向きにしたカードがすべてクリーチャーで、コストの合計がその捨てたカードのコスト以下なら、表向きにした２体を出す。そうでなければ、表向きにした２枚を手札に加える。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      as: d
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        all:
+        - exists:
+            ref: pile
+        - cmp:
+          - count:
+              ref: pile
+              filter:
+                types:
+                - creature
+          - ==
+          - count:
+              ref: pile
+        - cmp:
+          - total_cost:
+              ref: pile
+          - <=
+          - cost_of:
+              ref: d
+      then:
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: bz
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: hand
+        reason: return
+  source:
+    official: dm25ex3-rp1007
+    review: pending
+    aliases:
+    - dm25rp1-007
+    notes: 'gaps は2件とも stale。neo_summon_cost_reduction は面フィールド cost_reduce_per_evo:
+      2（convert_cards の明記どおり。dm25rp1-001 の登録先例と同型）。reveal_cost_sum_condition は、捨て札を
+      discard の as: d で束縛し、山札上2枚を choose {from_top: 2, look: true, count: all, as:
+      pile} で公開集合として保持（dm21-013 の表向き手順と同型）、条件を「pile のクリーチャー数が pile 全数と等しい（すべてクリーチャー）」かつ「{total_cost:
+      {ref: pile}} <= {cost_of: {ref: d}}」の cmp で判定し、then で pile をすべて出し、else で手札に加える形で表した。total_cost
+      は対象群のコスト合計の式（公開集合の保持つき）、cost_of は参照カードのコストの式で、いずれも既存の式語彙。※ total_cost／cost_of／count
+      同士の cmp 組合せは登録先例が薄いため要確認（NOTES.md 参照）。'
+- id: dm26-029
+  name: 地震と火事の雷親父
+  types:
+  - spell
+  civs:
+  - darkness
+  - fire
+  cost: 5
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    相手は、自分自身のマナゾーンからカードを２枚選んで墓地に置いてもよい。相手がそうしなければ、バトルゾーンにある相手のクリーチャーを１体破壊する。
+
+    O・ドライブ - 闇x１ と火x１:(この呪文を唱える時、自分のマナゾーンでさらに闇１枚と火１枚をタップしてもよい。そうした場合、次の能力を得る)
+
+    相手は、このようにして墓地に置かれたカード１枚につき自分自身のシールドを１枚選び、墓地に置く。'
+  o_drive:
+    civs:
+      darkness: 1
+      fire: 1
+  spell:
+  - op: may
+    player: opp
+    body:
+    - op: move
+      select:
+        zone: mana
+        owner: opp
+        chooser: opp
+        count: 2
+      to: graveyard
+      reason: put
+      as: paid
+  - op: if
+    cond:
+      not:
+        exists:
+          ref: paid
+    then:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  odrive_spell:
+  - op: repeat
+    times:
+      count:
+        ref: paid
+    body:
+    - op: if
+      cond:
+        exists:
+          zone: shield
+          owner: opp
+      then:
+      - op: move
+        select:
+          zone: shield
+          owner: opp
+          chooser: opp
+          count: 1
+        to: graveyard
+        reason: put
+  source:
+    official: dm26-029
+    review: pending
+    notes: 'gaps（o_drive_multiple_costs）は stale。O・ドライブの複数文明コストは面フィールド o_drive の civs
+      辞書形 {civs: {darkness: 1, fire: 1}} で表せる（defs の multi 形。each を付けないので闇1＋火1の両方をタップした場合だけ得る。クリーチャー側の複合形は
+      dm25-004 の登録先例）。得る能力は odrive_spell（第47弾の呪文側型）に置いた。本体の相手任意分岐は dmr21-024 の先例どおり
+      may {player: opp}＋move の as: paid＋直後の if {not: {exists: {ref: paid}}} で「そうしなければ」を判定（マナが2枚未満で置けない場合も
+      paid が空になり破壊側に倒れる）。O・ドライブ側の「このようにして墓地に置かれたカード１枚につき」は repeat {times: {count:
+      {ref: paid}}} で表し、シールドが無い回は if で読み飛ばす。odrive_spell から本体の変数 paid を参照する形は dm24-102（本体の
+      t を odrive_spell で参照）の先例と同型。'
