@@ -537738,3 +537738,252 @@ cards:
           count: 1
         to: bz
         reason: put
+- id: dm26sd1-q005
+  name: 完璧妖精マリニャンX
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  text: 'このクリーチャーを自分のマナゾーンから召喚してもよい。
+
+    マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    相手のクリーチャーが出て、その能力がトリガーする時、自分のスノーフェアリーが５つ以上あれば、かわりにその能力はトリガーしない。'
+  source:
+    official: dm26sd1-q005
+    review: pending
+    notes: 'gaps(trigger_nullification)は stale。誘発抑制は常在型 suppress_triggers {whose:
+      opp, events: [enter]}（第213弾、dm26ex1-026／dm25ex3-rp3s09 の登録先例）で表し、条件「自分のスノーフェアリーが5つ以上」は
+      suppress 内 if に count(bz/you, race_has: スノーフェアリー)>=5 を置いた。マナゾーンからの召喚は keywords
+      の summon_from_mana（ルール処理済み）。マッハファイターは partial の出た時 modify 形のまま。'
+    aliases:
+    - dm24ex1-007
+  power: 8000
+  races:
+  - ジャイアント・スノーフェアリー
+  keywords:
+  - summon_from_mana
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    suppress_triggers:
+      whose: opp
+      events:
+      - enter
+      if:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              race_has: スノーフェアリー
+        - '>='
+        - 5
+- id: dm26sd1-y007
+  name: 星空に浮かぶニンギョ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
+
+    相手のターン中に相手が自身の手札以外から自身のマナゾーンにカードを置く時、かわりに墓地に置く。'
+  source:
+    official: dm26sd1-y007
+    review: pending
+    notes: 'gaps(mana_placement_replacement)は stale。マナ配置の置換は kind: replace（when {event:
+      move, to: mana, from: [手札以外のゾーン], subject: {owner: opp}}、if {is_turn: opp}、instead
+      で墓地へ move）で表す。from の列挙形は dm26sd1-q013 の置換先例と同型（手札以外から出る時の置換）。G・ストライク／スレイヤーは
+      partial の keywords のまま。'
+    aliases:
+    - dm23ex2-cho029
+    - dm24ex4-070
+    - dm24ex4-pr030
+    - dmrp22-033
+  power: 1000
+  races:
+  - マフィ・ギャング
+  - レクスターズ
+  keywords:
+  - g_strike
+  - slayer
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: mana
+      from:
+      - bz
+      - deck
+      - graveyard
+      - shield
+      - hyper
+      subject:
+        owner: opp
+    if:
+      is_turn: opp
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+- id: dmr16s-s01
+  name: 聖英雄 ゴール・ド・レイユ(DMR16真 S1/S2)
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  mana: 1
+  text: ブロッカーW・ブレイカーバトルゾーンにある自分の光のクリーチャーはすべて「セイバー：エンジェル・コマンド」を得る。（自分のエンジェル・コマンドが破壊される時、「セイバー：エンジェル・コマンド」を持つクリーチャーをかわりに破壊してもよい）マナ武装
+    ７：自分のマナゾーンに光のカードが７枚以上あれば、自分の手札に加える光のクリーチャーのシールドカードはすべて「S・トリガー」を得る。
+  source:
+    official: dmr16s-s01
+    review: pending
+    notes: 'gaps(s_trigger_grant_all)は stale。「セイバー：エンジェル・コマンド」の付与は static の mod gain
+      [replace]（dmx11-065 のセイバー付与先例と同型。when は自分のエンジェル・コマンドの破壊、instead で gain した側＝セイバー持ち自身をかわりに破壊）。マナ武装7の
+      S・トリガー付与は static（affects {zone: shield, owner: you, filter: {civs: [light],
+      types: [creature]}}、if にマナの光7枚以上の cmp、mod grant [s_trigger]）で表す（dmsp02-008／dm24ex4-015
+      のシールドへの grant 先例と同型）。ブロッカー／W・ブレイカーは partial の keywords のまま。'
+  power: 7500
+  races:
+  - エンジェル・コマンド・ドラゴン
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        civs:
+        - light
+        types:
+        - creature
+    mod:
+      gain:
+      - kind: replace
+        when:
+          event: move
+          from: bz
+          to: graveyard
+          reason: destroy
+          subject:
+            owner: you
+            filter:
+              races:
+              - エンジェル・コマンド
+        optional: true
+        instead:
+        - op: move
+          select:
+            ref: self
+          to: graveyard
+          reason: destroy
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        civs:
+        - light
+        types:
+        - creature
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - light
+      - '>='
+      - 7
+    mod:
+      grant:
+      - s_trigger
+- id: dmr22-045
+  name: パペット・ナイト
+  types:
+  - spell
+  civs:
+  - darkness
+  - fire
+  cost: 7
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。 S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）このターン、自分のクリーチャーすべてに「スレイヤー」を与える。（「スレイヤー」を持つクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）バトルゾーンにある自分のクリーチャー１体につき、相手のクリーチャーを１体選んでもよい。それらのクリーチャー同士をバトルさせる。
+  source:
+    official: dmr22-045
+    review: pending
+    notes: gaps(battle_pairing)は stale。複数ペアのバトルは、自分のクリーチャー全員を choose で束縛し repeat {over}
+      で1体ずつ相手を選ばせ force_battle させる形（dmrp08-047／dmrp01-s07 の登録先例と同型）。「選んでもよい」は repeat
+      の body を may で包んだ。スレイヤー付与は modify grant [slayer]（end_of_turn）、S・トリガーは keywords。
+  keywords:
+  - s_trigger
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: all
+    mod:
+      grant:
+      - slayer
+    duration: end_of_turn
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: all
+    as: mine
+  - op: repeat
+    over: mine
+    as: c
+    body:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: d
+      - op: force_battle
+        a:
+          ref: c
+        b:
+          ref: d
