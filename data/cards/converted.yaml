@@ -510747,3 +510747,634 @@ cards:
     notes: '「マナゾーンのカードをタップせずに」は when の unpaid: true（dm26rp1-038 の先例どおり、出した時＝move to
       bz unpaid と唱えた時＝cast unpaid に分解）。「いずれかのプレイヤー」は対象プレイヤーごとに誘発を分け、破壊はそのプレイヤー自身が選ぶ（chooser
       を一致させた）。gaps の free_play_punish は stale。'
+- id: dm22ex1-cho30
+  name: ツネキン☆ゲームス
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - トリックス
+  - チームウェイブ
+  mana: 1
+  text: このクリーチャーが出た時、クリーチャーを１体選び、持ち主の手札に戻してもよい。 / 相手は、自身のマナゾーンにあるカードの枚数よりコストが大きいクリーチャーを出す時、かわりにそのクリーチャーをマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: bounce
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_ge:
+            sum:
+            - count:
+                zone: mana
+                owner: opp
+            - 1
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  source:
+    official: dm22ex1-cho30
+    review: pending
+    aliases:
+    - dmex09-012
+    notes: 'gaps の opponent_summon_replaced_by_mana_put は stale。登場置換の骨格は「相手は多色以外のクリーチャーを出す時かわりに墓地に置く」登録カードと同型（kind:
+      replace、when move to bz subject owner: opp、instead move ref: event.subject）。条件「マナゾーンの枚数よりコストが大きい」はフィルタの式キー
+      cost_ge に {sum: [{count: マナゾーン（相手）}, 1]} を書いて「枚数+1以上＝枚数より大きい」とした（FILTER_EXPR_KEYS
+      で cost_ge は式可）。'
+- id: dm23ex2-063
+  name: 超越男
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 5
+  power: 2000
+  races:
+  - アウトレイジ
+  - ヘドリアン
+  - シノビ
+  - ダイナモ
+  - ハンター
+  - チルドレン
+  - ロスト・クルセイダー
+  - カレーパン
+  - ピアニスト
+  - ワールドアイドル
+  - U・ソウル
+  mana: 1
+  s_back:
+    multicolor: true
+  keywords:
+  - s_trigger
+  - shield_go
+  - guardman
+  - slayer
+  - escape
+  - hunting
+  - dynamo
+  text: '[U Souls]
+
+    S・トリガー
+
+    S・バック：多色
+
+    {SG} シールド・ゴー
+
+    ニンジャ・ストライク ５
+
+    ロスト・プリズム
+
+    ガードマン
+
+    スレイヤー
+
+    エスケープ
+
+    パワーアタッカー+1000
+
+    ハンティング
+
+    ダイナモ'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 5
+    effect:
+    - op: play_free
+      select:
+        ref: self
+      as: ninja
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: ninja
+        to: deck
+        reason: put
+        position: bottom
+  - kind: declare
+    zone: hand
+    when:
+      event: block
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 5
+    effect:
+    - op: play_free
+      select:
+        ref: self
+      as: ninja
+    - op: delayed_trigger
+      when:
+        event: turn_end
+      effect:
+      - op: move
+        select:
+          ref: ninja
+        to: deck
+        reason: put
+        position: bottom
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 1000
+        when: attacking
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: reveal_until
+        filter:
+          multicolor: true
+        count: 1
+        limit: 1
+        as: hit
+      - op: move
+        select:
+          ref: hit
+          count: all
+        to: hand
+        reason: put
+  source:
+    official: dm23ex2-063
+    review: pending
+    notes: 'gaps の s_back / lost_prism / soul はいずれも stale。S・バック：多色は面フィールド s_back にフィルタ
+      {multicolor: true}（捨てるカードの条件形。第52弾で複合条件に対応）。ロスト・プリズムは reveal_until {filter:
+      multicolor, count: 1, limit: 1} の登録イディオム（dm24-033 等）。[U Souls] は dmex04-058
+      究極男の先例どおり種族「U・ソウル」として races に含めた（ソウル自体に固有のルール効果は無い）。ニンジャ・ストライク５とパワーアタッカーは partial
+      の形を整理して採用（partial は同一能力が重複していた）。'
+    aliases:
+    - dmx22b-115
+- id: dm24bd6-017
+  name: 黙示録の水晶
+  types:
+  - spell
+  civs: []
+  cost: 10
+  races:
+  - ゼニス
+  mana: 1
+  crystal_soul: 3
+  text: 水晶ソウル３ / 相手は、自身のコスト５以下の無色ではないエレメントをすべて、好きな順序で山札の下に置く。 / カードを３枚引く。
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: opp
+      chooser: opp
+      filter:
+        cost_le: 5
+        colorless: false
+      count: all
+    to: deck
+    position: bottom
+    reason: put
+    order: choose
+  - op: draw
+    count: 3
+  source:
+    official: dm24bd6-017
+    review: pending
+    aliases:
+    - dm23ex3-002
+    notes: 'gaps の opponent_elements_to_deck_bottom は stale。相手のエレメントすべて（bz の全カード、フィルタ
+      {cost_le: 5, colorless: false}）を move で山札の下へ、「好きな順序で」は move の order: choose（並べるのは相手なので
+      chooser: opp）で表した。水晶ソウル３は面の宣言 crystal_soul: 3（partial の形を維持）。'
+- id: dm25ex2-074
+  name: シラハノトキメキ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（このカードをシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    各プレイヤー１人につき、そのプレイヤーのクリーチャーを２体選び、そのうち１体をもう１体の下に置いてもよい。'
+  spell:
+  - op: may
+    body:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        chooser: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: a
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        chooser: you
+        filter:
+          types:
+          - creature
+        count: 1
+        exclude:
+          ref: a
+      as: b
+    - op: put_under
+      select:
+        ref: a
+      onto:
+        ref: b
+  - op: may
+    player: opp
+    body:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: a
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+        exclude:
+          ref: a
+      as: b
+    - op: put_under
+      select:
+        ref: a
+      onto:
+        ref: b
+  source:
+    official: dm25ex2-074
+    review: pending
+    notes: 'gaps の put_under_other は stale。「下に置く」は op: put_under（select / onto。dm25ex3-tf09
+      時空の庭園の先例どおり choose で重ね先を束縛する形）。各プレイヤーの分は may（相手分は player: opp）で分け、選ぶのも各プレイヤー自身（chooser
+      を owner に一致。dm23bd4-007 の「各プレイヤーは自身のクリーチャーを選ぶ」先例と同解釈）とした。原文に「自身の」の明記が無いため、選択者が各プレイヤー自身である点は要確認。'
+- id: dm25ex2-082
+  name: 煉獄魔弾エターナル・ソード
+  types:
+  - spell
+  civs:
+  - water
+  - darkness
+  cost: 5
+  races:
+  - ナイト
+  mana: 1
+  text: 相手のエレメントを１つ選び、持ち主の手札に戻す。その後、相手の手札を１枚見ないで選び、捨てさせる。 / キング・ナイト・マジック
+  spell:
+  - op: bounce
+    select:
+      zone: bz
+      owner: opp
+      count: 1
+  - op: discard
+    select:
+      zone: hand
+      owner: opp
+      chooser: random
+      count: 1
+  - op: repeat
+    times:
+      count:
+        zone: bz
+        owner: you
+        filter:
+          race_has: ナイト
+    body:
+    - op: may
+      body:
+      - op: bounce
+        select:
+          zone: bz
+          owner: opp
+          count: 1
+      - op: discard
+        select:
+          zone: hand
+          owner: opp
+          chooser: random
+          count: 1
+  source:
+    official: dm25ex2-082
+    review: pending
+    notes: 'gaps の king_knight_magic は stale と判断した。通常のナイト・マジックは「ナイトがいれば能力をもう一度使ってもよい」を
+      if + may で表す先例（dm28-016 等）があり、キング・ナイト・マジックはその回数が「自分のナイト１つにつき１回」なので、repeat の
+      times にナイト数の count 式を入れ、各回を may で包んだ（repeat + may の組み合わせは dm23bd6-055 の先例あり）。「見ないで選び」は
+      chooser: random。'
+- id: dm28-052
+  name: 魔光神ルドヴィカII世
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - ナイト
+  - ゴッド
+  mana: 1
+  text: このクリーチャーは、このターンに自分が唱えた呪文１枚につき、シールドをさらに１枚ブレイクする。 / G・リンク《魔光神レオパルドII世》の左横。 /
+    このクリーチャーは、リンクしている時「W・ブレイカー」を得る。
+  link_to:
+  - name: 魔光神レオパルドII世
+    pos: left
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      breaks_add:
+        amount: 1
+        count:
+          turn_count:
+            kind: cast
+            owner: you
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    mod:
+      breaks: 2
+  source:
+    official: dm28-052
+    review: pending
+    aliases:
+    - dm28-052hc
+    notes: 'gaps の g_link は stale。名前指定リンクは面フィールド link_to（dm35-021 起源神プロトンの先例どおり pos:
+      left）で表し、「リンクしている時」は link_count>=2 の static（dmc58-001 邪神C・ロマノフと同型）で W・ブレイカー（breaks:
+      2）を与えた。「唱えた呪文１枚につき」は breaks_add の count に turn_count {kind: cast, owner: you}
+      の式を使った。'
+- id: dm29-023
+  name: 紅玉の守護者リオ・レンティス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 2000
+  races:
+  - ガーディアン
+  mana: 1
+  text: 相手のクリーチャーが攻撃する時、そのターンすでに自分のシールドが１枚でもブレイクされていれば、このクリーチャーをアンタップする。そのターン、このクリーチャーのパワーは+5000され、「ブロッカー」を得る。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+    if:
+      cmp:
+      - turn_count:
+          kind: broken
+          owner: you
+      - '>='
+      - 1
+    effect:
+    - op: untap
+      select:
+        ref: self
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 5000
+        grant:
+        - blocker
+      duration: end_of_turn
+  source:
+    official: dm29-023
+    review: pending
+    notes: 'gaps の shield_broken_this_turn_condition は stale。「そのターン自分のシールドがブレイクされていた」は式
+      turn_count {kind: broken, owner: you} で数えられる（S・トリガー・プラス系の登録先例と同じ形）。partial の申告（turn_count
+      は broke_by_self のみ）は古い。'
+- id: dmbd01-002
+  name: 闇鎧亜クイーン・アルカディアス
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 6
+  power: 9000
+  races:
+  - エンジェル・コマンド
+  - ロスト・クルセイダー
+  mana: 1
+  evolve_from:
+    multicolor: true
+  keywords:
+  - double_breaker
+  text: 進化：自分の多色クリーチャー１体の上に置く。 / W・ブレイカー / 相手は、コストを支払わずに呪文を唱えられない。 / 相手の多色ではない呪文を唱えるコストは５多くなる。
+  abilities:
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast_free
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - spell
+        multicolor: false
+    mod:
+      cost: 5
+  source:
+    official: dmbd01-002
+    review: pending
+    notes: gaps の no_free_cast は stale。「コストを支払わずに唱えられない」は permissions の cast_free
+      を deny する常在型で表せる（許可側は dm25ex2-cho005 アカシック3 の allow cast_free が先例）。コスト+5 の常在型は
+      partial の形を維持。「マナゾーンに置く時、このカードはタップして置く」は多色の一般ルール（405.1）で処理されるため能力として書かない。
+- id: dmr23-034
+  name: Mの悪魔龍 カラムバイン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 3000
+  races:
+  - デーモン・コマンド・ドラゴン
+  - イニシャルズ
+  mana: 1
+  keywords:
+  - slayer
+  text: スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）このクリーチャーが破壊された時、コスト５以下のD２フィールドを１枚、自分の手札または墓地からバトルゾーンに出してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - d2_field
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmr23-034
+    review: pending
+    notes: 'gaps の d2_field_play は stale。D2フィールドはフィルタ {types: [d2_field]} で指せ、「手札または墓地から」はセレクタの
+      zone 配列 [hand, graveyard] で表せる（いずれも system の語彙どおり）。出すは召喚ではないので move reason:
+      put。'
+- id: dmrp14-016
+  name: ジャストアイデア・ステートメント
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  races:
+  - チームウェイブ
+  mana: 1
+  text: 相手の手札を見る。その中から、クリーチャーを１体選んでもよい。そうしたら、相手はそれをバトルゾーンに出し、自分はカードを５枚引く。そのクリーチャーがバトルゾーンに出ることによって起こる効果はすべて無視する。
+  spell:
+  - op: may
+    body:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: if
+      cond:
+        exists:
+          ref: t
+      then:
+      - op: move
+        select:
+          ref: t
+        to: bz
+        reason: put
+        no_trigger: true
+      - op: draw
+        count: 5
+  source:
+    official: dmrp14-016
+    review: pending
+    notes: 'gaps の opponent_play_from_hand は stale。相手の手札を見る選択は look: true の choose（パクリオ等の先例）、相手が出す処理は
+      move reason: put（dm22ex1-cho13 の「そのプレイヤーは出す」を move で表した先例どおり）、「出ることによって起こる効果はすべて無視する」は
+      move の no_trigger: true で表した。'
+- id: dmx24-017
+  name: 目的不明の作戦
+  types:
+  - spell
+  civs:
+  - water
+  cost: 7
+  mana: 1
+  keywords:
+  - s_trigger
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）自分の墓地にあるコスト７以下の呪文を１枚、コストを支払わずに唱える。唱えた後、墓地に置くかわりに山札の一番下に置く。
+  spell:
+  - op: play_free
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - spell
+        cost_le: 7
+      count: 1
+    resolve_to: deck
+    resolve_position: bottom
+  source:
+    official: dmx24-017
+    review: pending
+    aliases:
+    - dmx21-066
+    notes: 'gaps の cast_result_replacement は stale。墓地の呪文を無料で唱えて解決後に山札の下へ置く形は play_free
+      の resolve_to: deck / resolve_position: bottom で表せる（system の語彙どおり。dmc58-001 のメテオバーン節にも同型あり）。原文に「てもよい」が無いので
+      may で包まない。'
