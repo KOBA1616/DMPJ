@@ -534984,3 +534984,835 @@ cards:
               races:
               - ドラゴン
             count: 1
+- id: dm26rp3-s001
+  name: SUPREME-GUN・ザ・ジョニー
+  types:
+  - creature
+  - evolution
+  civs:
+  - zero
+  cost: 7
+  power: 10000
+  races:
+  - ジョーカーズ
+  - レクスターズ
+  - スプリガン
+  mana: 1
+  s_max: true
+  text: 'S-MAX進化：自分がゲームに負ける時、かわりにこのクリーチャーを破壊するか、自分の手札から《SUPREME-GUN・ザ・ジョニー》を１枚捨てる。（このクリーチャーは進化元を必要としない。自分のS-MAX進化クリーチャーが２体以上あれば、１体を残し、残りをすべて手札に戻す）
+
+    マスター・G・ブレイカー（このクリーチャーは、相手のシールドをすべてブレイクし、その攻撃の後、自分のシールドをすべてブレイクする。このクリーチャーが出たターン、各ブレイクの前に、相手のクリーチャーを１体選び、破壊する）
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選び、持ち主の山札の下に置く。その後、自分はカードを１枚引いてもよい。'
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+    instead:
+    - op: if
+      cond:
+        exists:
+          zone: hand
+          owner: you
+          filter:
+            name: SUPREME-GUN・ザ・ジョニー
+      then:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              ref: self
+              count: 1
+            to: graveyard
+            reason: destroy
+        - - op: discard
+            select:
+              zone: hand
+              owner: you
+              chooser: you
+              filter:
+                name: SUPREME-GUN・ザ・ジョニー
+              count: 1
+      else:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: graveyard
+        reason: destroy
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: deck
+      position: bottom
+      reason: put
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dm26rp3-s001
+    review: pending
+    notes: 'gap（master_g_breaker）は stale と判断した。土台の『相手のシールドをすべてブレイクし、その後自分のシールドをすべてブレイク』はキーワード
+      g_breaker（第252弾）そのもので、出たターンの『各ブレイクの前に相手クリーチャー1体を破壊』は break_before 誘発に if {exists:
+      {ref: self, filter: {entered_this_turn}}} を付けた組合せで表した（自シールドのブレイク前にも誘発する点は原文の『各ブレイク』の読みとして要確認）。S-MAX
+      の敗北置換と出た時能力は partial のまま。'
+    aliases:
+    - dm26rp3-sec002
+  keywords:
+  - g_breaker
+- id: dm26sd1-x006
+  name: 大魔王 ウラギリダムス
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 13
+  mana: 1
+  text: 'シンパシー：自分の墓地にあるクリーチャー（このカードの実行コストを、自分の墓地にあるクリーチャー１体につき１少なくする。ただしコストは０以下にならない）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    このクリーチャーが出た時または自分のターンのはじめに、クリーチャーを５体、自分の墓地からこのクリーチャーの下に置いてもよい。そうしたら、相手のクリーチャーを１体選び、破壊する。
+
+    このクリーチャーが離れる時または自分がゲームに負ける時、かわりにこのクリーチャーの下にあるカードを５枚、好きな順序で山札の下に置いてもよい。'
+  source:
+    official: dm26sd1-x006
+    review: pending
+    notes: 'gap（put_under_storage）は stale。「墓地から5体を下に置く」は choose で束縛（as: pile）→ op:
+      put_under（onto: self）→ exists で「そうしたら」を判定する組合せで表した。離れる時／敗北時の置換は replace（optional）の
+      instead で下のカード5枚を order: choose で山札の下へ（メテオバーン型の『かわりに下のカードを動かして留まる』置換と同型）。'
+    aliases:
+    - dmbd21-019
+    - dmrp11-s07
+  power: 13000
+  races:
+  - マフィ・ギャング
+  - デーモン・コマンド
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 5
+        as: pile
+      - op: put_under
+        select:
+          ref: pile
+          count: all
+        onto:
+          ref: self
+      - op: if
+        cond:
+          exists:
+            ref: pile
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 5
+        as: pile
+      - op: put_under
+        select:
+          ref: pile
+          count: all
+        onto:
+          ref: self
+      - op: if
+        cond:
+          exists:
+            ref: pile
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+    if: &id362
+      cmp:
+      - count:
+          under_of: self
+      - '>='
+      - 5
+    instead:
+    - op: move
+      select:
+        under_of: self
+        count: 5
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+    if: *id362
+    instead:
+    - op: move
+      select:
+        under_of: self
+        count: 5
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+- id: dmc66-012
+  name: 神羅ライジング・NEX
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 6
+  power: 13000
+  races:
+  - ルナティック・エンペラー
+  - アーマード・ドラゴン
+  mana: 1
+  evolve_from:
+    types:
+    - evolution
+    races:
+    - アーマード・ドラゴン
+    - ファイアー・バード
+  text: '究極進化-自分の進化アーマード・ドラゴンまたは進化ファイアー・バード１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、相手は自身のパワーが一番小さいクリーチャーを１体選んで破壊する。
+
+    ゴッドスレイヤー（このクリーチャーがゴッドとバトルする時、バトルの後、そのゴッドを破壊する）
+
+    T・ブレイカー
+
+    このクリーチャーが破壊された時、相手は自身のパワーが一番小さいクリーチャーを１体選んで破壊する。その後、自分のパワーが一番小さいクリーチャーを１体破壊する。その後、進化ではないドラゴンを１体、自分の墓地からバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+        chooser: opp
+        extremal: min_power
+  - kind: trigger
+    when:
+      event: battle_end
+      subject: self
+    if:
+      exists:
+        ref: event.opponent
+        filter:
+          races:
+          - ゴッド
+    effect:
+    - op: destroy
+      select:
+        ref: event.opponent
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+        chooser: opp
+        extremal: min_power
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+        extremal: min_power
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          not_types:
+          - evolution
+          race_has: ドラゴン
+        count: 1
+        up_to: true
+      to: bz
+      reason: put
+  source:
+    official: dmc66-012
+    review: pending
+    notes: 'gaps は stale。select_min_power は selector の extremal: min_power（第162弾・再変換ラウンド198
+      の確立形。相手の選択は chooser: opp、自分の側は既定の自分選択）で解消。god_slayer は battle_end 誘発＋ event.opponent
+      のゴッド判定（exists の ref+filter）＋ destroy の組合せで表した（バトルで自身が破壊された場合にも誘発するかは要確認の組合せ）。究極進化は
+      partial の evolve_from {types: [evolution], races: [...]} のまま。33-sec001 は同名旧版で正本は本カード（canon）のため、答案は
+      dmc66-012 で作成。'
+    aliases:
+    - 33-sec001
+    - dm33-s04
+    - dmc64-009
+  keywords:
+  - triple_breaker
+- id: dmex19-s5
+  name: 煌終龍 サッヴァーク
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 11000
+  races:
+  - マスター・ドラゴン
+  - メタリカ
+  mana: 1
+  text: 'サバキZ（裁きの紋章が自分のシールドゾーンから手札に加えられた時、そのカードを捨ててもよい。そうしたら、このクリーチャーをコストを支払わずに召喚する）
+
+    ドラゴン・W・ブレイカー（このクリーチャーはシールドを２つブレイクする。各ブレイクの前に、自分の山札の上から１枚目をシールド化するか、表向きにして自分のシールド１つの上に置く）
+
+    自分のシールドゾーンに表向きのカードが３枚以上あれば、このクリーチャーは破壊されない。
+
+    自分の、表向きのカードを含むシールドがブレイクされる時、かわりにそのシールドに含まれる表向きのカードをすべて裏返す。'
+  source:
+    official: dmex19-s5
+    review: pending
+    notes: 'gap（break_preparation）は stale。各ブレイクの前は break_before 誘発（dm26sd1-s004 の確立形）、2択は
+      op: modal、表向きにしてシールドの上に置くは move の face_up + stack_on（シールド・ゴーの確立形）で表した。原文に「してもよい」が無い点は、ドラゴン・ブレイカー系の準備処理として
+      may で包んだ（要確認）。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      from: shield
+      to: hand
+      emblem: true
+      subject:
+        owner: you
+        other: true
+    effect:
+    - op: if
+      cond:
+        exists:
+          ref: event.subject
+          zone: hand
+      then:
+      - op: may
+        body:
+        - op: discard
+          select:
+            ref: event.subject
+            zone: hand
+        - op: play_free
+          select:
+            ref: self
+  - kind: static
+    if:
+      cmp:
+      - count:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      - '>='
+      - 3
+    affects: self
+    mod:
+      indestructible: true
+  - kind: replace
+    when:
+      event: break
+      player: you
+    if:
+      exists:
+        ref: shield
+        filter:
+          face_up: true
+    instead:
+    - op: flip_down
+      select:
+        ref: shield
+        filter:
+          face_up: true
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+              count: 1
+            to: shield
+            reason: put
+        - - op: move
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+              count: 1
+            to: shield
+            reason: put
+            face_up: true
+            stack_on:
+              zone: shield
+              owner: you
+              count: 1
+- id: dmr11-v02
+  name: 無法伝説 カツマスター
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 12
+  power: 15000
+  races:
+  - アウトレイジMAX
+  mana: 1
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  text: スピードアタッカー（このクリーチャーは召喚酔いしない）このクリーチャーが攻撃する時、自分の山札の上から３枚を墓地に置いてもよい。そうした場合、相手のクリーチャーを、コストの合計がその３枚のコストの合計以下になるように好きな枚数選び、破壊する。T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）ドロン・ゴー：このクリーチャーが破壊された時、名前に《無》または《法》とあるエグザイル・クリーチャーを１体、自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《無法》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 3
+          count: 3
+        to: graveyard
+        reason: put
+        as: milled
+      - op: if
+        cond:
+          exists:
+            ref: milled
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: any
+            total_cost_le:
+              total_cost:
+                ref: milled
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            any_of:
+            - name_has: 無
+              races:
+              - アウトレイジMAX
+            - name_has: 法
+              races:
+              - アウトレイジMAX
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 無法
+        races:
+        - アウトレイジMAX
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 無法
+        races:
+        - アウトレイジMAX
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 無法
+        races:
+        - アウトレイジMAX
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 無法
+        races:
+        - アウトレイジMAX
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 無法
+        races:
+        - アウトレイジMAX
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmr11-v02
+    review: pending
+    notes: 'gap（milled_total_cost_selection）は stale。山札の上から3枚を move（as: milled で束縛。mill
+      マクロは as を持たないため move で書いた）、破壊側は selector の total_cost_le に式 {total_cost: {ref:
+      milled}} を渡す組合せで表した（total_cost_le へ式を渡すのは要確認の組合せ）。ドロン・ゴーと無法の進化元制限は partial のまま。'
+- id: dmrp16-011
+  name: スパダチ ケントナークR
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 5
+  power: 6000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: 'キリフダッシュ [fn10]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを
+    [fn10]支払って召喚してもよい）
+
+    スピードアタッカー
+
+    マッハファイター
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、自分の山札の上から３枚をマナゾーンにタップして置き、その後、自分のマナゾーンから３枚を好きな順序で山札の下に置く。
+
+    キリフダReVo：このクリーチャーが「キリフダッシュ」能力によってバトルゾーンに出たターンの間、相手がクリーチャーをバトルゾーンに出す時、相手はかわりにそれをマナゾーンに置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    zone: hand
+    optional: true
+    when:
+      event: attack_end
+      broke: true
+      subject:
+        owner: you
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 10
+        civs:
+        - fire
+        - nature
+        via: kirifudash
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        count: 3
+      to: mana
+      reason: charge
+      tapped: true
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        count: 3
+      as: back
+    - op: move
+      select:
+        ref: back
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      via: kirifudash
+    effect:
+    - op: mark
+      name: kirifuda_revo
+      of_self: true
+  - kind: replace
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    if:
+      self_marked: kirifuda_revo
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  source:
+    official: dmrp16-011
+    review: pending
+    notes: 'gap（kirifudash_revo）は stale。キリフダッシュで出た照合は when の via: kirifudash（dmrp16-020
+      の確立形。play_self にも via を追加）。『出たターンの間』の相手クリーチャーの出る置換は、出た時誘発で op: mark（of_self、既定
+      scope: turn）を付け、replace 側で if {self_marked} を門番にする組合せで表した（mark + replace の組合せは要確認）。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+- id: promoy20-cp16
+  name: 究極英雄 キング・モモキング
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 17000
+  races:
+  - ジョーカーズ
+  - ヒーロー・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    race_has: レクスターズ
+    evolution: true
+  text: '究極スター進化：進化レクスターズ１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    名前に《モモキング》とある、コスト６以上の進化クリーチャーが出た時、このクリーチャーを自分の手札からその上に重ねてもよい。
+
+    このクリーチャーが出た時、相手のディスペクターを１体選んでもよい。そのクリーチャーの「EXライフ」シールドをすべて持ち主の墓地に置き、その後、その選んだクリーチャーとこのクリーチャーをバトルさせる。
+
+    ディスペクターとのバトル中、このクリーチャーのパワーを+1000000する。
+
+    T・ブレイカー'
+  source:
+    official: promoy20-cp16
+    review: pending
+    notes: 'gap（stack_self_on_evolution_entry）は stale。手札から出たクリーチャーの上に重ねる処理は op: invade（侵略の確立形。onto
+      は event.subject）の組合せで表した（攻撃時以外での invade 使用は要確認の組合せ）。EXライフの除去は selector の exlife_of（束縛変数
+      t）、バトルさせるは force_battle、ディスペクターとのバトル中のパワー+1000000 は battle_power の opponent_filter
+      で表した。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - evolution
+          name_has: モモキング
+          cost_ge: 6
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            race_has: ディスペクター
+          count: 1
+        as: t
+      - op: move
+        select:
+          exlife_of: t
+          count: all
+        to: graveyard
+        reason: put
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          ref: t
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 1000000
+        opponent_filter:
+          race_has: ディスペクター
