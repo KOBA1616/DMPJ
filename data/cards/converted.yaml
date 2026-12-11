@@ -514025,3 +514025,713 @@ cards:
           filter:
             keyword: s_trigger
           count: 1
+- id: dm19-020
+  name: 封魔ダンリモス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - グランド・デビル
+  mana: 1
+  text: 自分のグランド・デビルがシールドをブレイクする時、シールドをブレイクするかわりにカード名をひとつ選んで言う。その後、相手のシールドを１枚選んで見る。それが選んだカード名と同じカードであれば、持ち主の墓地に置く。それ以外のカードであれば、持ち主の手札に加える。
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: break
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: グランド・デビル
+    instead:
+    - op: choose_name
+      as: n
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      as: sh
+    - op: if
+      cond:
+        exists:
+          ref: sh
+          filter:
+            name:
+              declared: n
+      then:
+      - op: move
+        select:
+          ref: sh
+        to: graveyard
+        reason: put
+      else:
+      - op: move
+        select:
+          ref: sh
+        to: hand
+        reason: return
+  source:
+    official: dm19-020
+    review: pending
+    notes: 'ブレイク置換は replace {when: {event: break, subject: {owner: you, filter: {race_has:
+      グランド・デビル}}}} の確立形。カード名宣言は choose_name＋filter の name: {declared: n}（dm19-055
+      の先例。gaps の break_replace_name_guess は stale）。選んだシールドの振り分けは exists の名前照合で分岐した。'
+- id: dm23bd1-008
+  name: 真槍電融 ソウル・ヴァイラックス
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 7
+  power: 13000
+  races:
+  - ディスペクター
+  - リキッド・ピープル
+  - フェニックス
+  mana: 1
+  keywords:
+  - ex_life
+  - speed_attacker
+  - triple_breaker
+  text: 'このクリーチャーを召喚する時、自分のクリーチャーを１体手札に戻してもよい。そうしたら、このクリーチャーの召喚コストを２少なくする。
+
+    EXライフ
+
+    スピードアタッカー
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーは、出たターンの間、ブロックされない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        do:
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+          min: 1
+          max: 1
+          move_to: hand
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_blocked
+      duration: end_of_turn
+  source:
+    official: dm23bd1-008
+    review: pending
+    notes: '召喚時のバウンスと引き換えのコスト軽減は opt_reduce の do（dmr07-037 の先例の move_to: hand 版。支払い時行動として自分のクリーチャー１体を手札に戻す。gaps
+      の summon_cost_reduction_by_bouncing は stale）。マッハファイターは keyword_patterns の自動処理。出たターンの間ブロックされないは
+      ETB 誘発の modify deny be_blocked（duration: end_of_turn）。'
+    aliases:
+    - dm23bd1-be007
+- id: dm23ex2-cho018
+  name: 転生スイッチ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    クリーチャーを１体選び、持ち主の手札に戻す。その後、そのプレイヤーは、選ばれたクリーチャーよりコストが小さいクリーチャーを１体、自身の手札から出してもよい。'
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+      count: 1
+    as: c
+  - op: move
+    select:
+      ref: c
+    to: hand
+    reason: return
+  - op: modal
+    player:
+      owner_of: c
+    modes:
+    - - op: move
+        select:
+          zone: hand
+          owner_of: c
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: c
+              - -1
+          count: 1
+        to: bz
+        reason: put
+    - []
+  source:
+    official: dm23ex2-cho018
+    review: pending
+    notes: '持ち主が自身の手札から出す形は dm26rp1-tr005 の先例（modal {player: {owner_of: c}}＋空モード）で持ち主に選ばせた。「選ばれたクリーチャーよりコストが小さい」は
+      cost_le: {sum: [{cost_of: {ref: c}}, -1]}（gaps の owner_plays_cheaper_from_hand
+      は stale）。出すは召喚ではないため move reason: put。'
+    aliases:
+    - dmex06-061
+    - dmr02-008
+  keywords:
+  - s_trigger
+- id: dm25ex1-061
+  faces:
+  - name: 蛛紙の聖沌 009um0
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 2
+    power: 2000
+    races:
+    - メカ・デル・ステラ
+    - シノビ
+    keywords:
+    - g_strike
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        reason: put
+        subject:
+          owner: opp
+          filter:
+            types:
+            - creature
+      effect:
+      - op: destroy
+        select:
+          ref: event.subject
+  - name: 「それがシノビのサダメ…」
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 5
+    races:
+    - シノビ・ワード
+    spell:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - シノビ
+          cost_le: 7
+        count: 1
+      to: bz
+      reason: put
+  mana: 1
+  text: '蛛紙の聖沌 009um0: {GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+    / 相手のクリーチャーが、召喚以外の方法で出た時、そのクリーチャーを破壊する。 ／ 「それがシノビのサダメ…」: コスト７以下のシノビを１つ、自分の墓地から出す。'
+  source:
+    official: dm25ex1-061
+    review: pending
+    notes: '「召喚以外の方法で出た時」は dm25ex3-015 の登録先例どおり when の reason: put で照合（gaps の enters_from_non_hand
+      は stale）。G・ストライクはキーワード。呪文面は墓地からシノビを出す move（reason: put）。'
+- id: dm26-035
+  name: 闘具の精トリエール
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  - nature
+  cost: 3
+  power: 1000
+  races:
+  - ティラノ・ドレイク
+  - ゼノパーツ
+  - スノーフェアリー
+  mana: 1
+  keywords:
+  - enters_tapped
+  text: マナゾーンに置く時、このカードはタップして置く。 / このクリーチャーが攻撃する時、自分のマナゾーンにあるタップされていない闇、火、自然のカードを１枚ずつタップしてもよい。そうした場合、各プレイヤーは自分自身のシールドを１枚選び、持ち主のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - darkness
+            tapped: false
+          count: 1
+        as: d
+      - op: choose
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+            tapped: false
+          count: 1
+        as: f
+      - op: choose
+        select:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - nature
+            tapped: false
+          count: 1
+        as: n
+      - op: if
+        cond:
+          any:
+          - exists:
+              ref: d
+          - exists:
+              ref: f
+          - exists:
+              ref: n
+        then:
+        - op: tap
+          select:
+            ref: d
+        - op: tap
+          select:
+            ref: n
+        - op: tap
+          select:
+            ref: f
+        - op: move
+          select:
+            zone: shield
+            owner: you
+            count: 1
+          to: mana
+          reason: put
+        - op: move
+          select:
+            zone: shield
+            owner: opp
+            chooser: opp
+            count: 1
+          to: mana
+          reason: put
+  source:
+    official: dm26-035
+    review: pending
+    notes: '「各文明１枚ずつタップ」は文明ごとに choose で束縛してから tap する形に分解し、「そうした場合」は束縛が１つでも存在すること（＝実際にタップできたこと）を
+      if の条件にした（gaps の mana_tap_choice は stale）。各プレイヤーのシールド選択は、相手分は chooser: opp で相手自身に選ばせる。'
+- id: dm26ex1-007
+  faces:
+  - name: 超機動罠 デンジャデオン
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 6
+    power: 6000
+    races:
+    - グランセクト
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      zone: mana
+      when:
+        event: turn_start
+        subject: self
+      if:
+        is_turn: you
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: hand
+          reason: return
+    - kind: trigger
+      first_time: true
+      when:
+        event: attack
+        subject:
+          owner: any
+          filter:
+            types:
+            - creature
+      effect:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - spell
+              name_has: トラップ
+            count: 1
+  - name: 地獄極楽トラップ黙示録
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 8
+    keywords:
+    - s_trigger
+    spell:
+    - op: modal
+      count: 1
+      modes:
+      - - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          to: mana
+          reason: put
+      - - op: move
+          select:
+            zone: shield
+            owner: opp
+            count: 1
+          to: mana
+          reason: put
+  mana: 1
+  text: '超機動罠 デンジャデオン: W・ブレイカー / 自分のターンのはじめに、このクリーチャーを自分のマナゾーンから手札に戻してもよい。 / 罠金乱舞：クリーチャーが攻撃する時、それがこのターン最初の攻撃なら、名前に《トラップ》とある呪文を１枚、自分の手札からコストを支払わずに唱えてもよい。
+    ／ 地獄極楽トラップ黙示録: Ｓ・トリガー / 相手の、クリーチャー１体またはシールドを１つ選び、持ち主のマナゾーンに置く。'
+  source:
+    official: dm26ex1-007
+    review: pending
+    notes: 'マナゾーンにいる間のターン開始誘発は dm26sd1-p003 の登録先例（zone: mana＋turn_start＋is_turn: you）。罠金乱舞はアバレチェーンの確立形（attack
+      誘発＋first_time）で、対象が名前に《トラップ》とある呪文の play_free（gaps の trap_king_ranbu は stale）。呪文面の「クリーチャー１体またはシールドを１つ」は
+      modal の2モード。'
+    aliases:
+    - dmex03-m01
+    - dmex15-a019
+    - dmex19-m38
+- id: dm26ex1-015
+  faces:
+  - name: 卍 ギ・ルーギリン 卍
+    types:
+    - creature
+    civs:
+    - water
+    cost: 8
+    power: 9000
+    races:
+    - ムートピア
+    - ドルスザク
+    keywords:
+    - blocker
+    - double_breaker
+    abilities:
+    - kind: static
+      affects:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - be_blocked
+    - kind: trigger
+      zone: hand
+      when:
+        event: cast
+        subject:
+          owner: you
+          filter:
+            types:
+            - spell
+            races:
+            - 魔導具
+      if:
+        cmp:
+        - sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                races:
+                - 魔導具
+          - count:
+              zone: graveyard
+              owner: you
+              filter:
+                races:
+                - 魔導具
+        - '>='
+        - 4
+      effect:
+      - op: may
+        body:
+        - op: summon_on
+          parts:
+          - zones:
+            - bz
+            - graveyard
+            count: 4
+            filter:
+              races:
+              - 魔導具
+    - kind: trigger
+      zone: graveyard
+      when:
+        event: cast
+        subject:
+          owner: you
+          filter:
+            types:
+            - spell
+            races:
+            - 魔導具
+      if:
+        cmp:
+        - sum:
+          - count:
+              zone: bz
+              owner: you
+              filter:
+                races:
+                - 魔導具
+          - count:
+              zone: graveyard
+              owner: you
+              filter:
+                races:
+                - 魔導具
+        - '>='
+        - 4
+      effect:
+      - op: may
+        body:
+        - op: summon_on
+          parts:
+          - zones:
+            - bz
+            - graveyard
+            count: 4
+            filter:
+              races:
+              - 魔導具
+  - name: 卍獄ブレイン
+    types:
+    - spell
+    civs:
+    - water
+    cost: 1
+    spell:
+    - op: draw
+      count: 1
+  mana: 1
+  text: '卍 ギ・ルーギリン 卍: 虚無月の門：自分の魔導具呪文を唱えた時、自分の、魔導具と墓地にある魔導具カードを合計４つ選び、その上にこのクリーチャーを、自分の、手札または墓地からコストを支払わずに召喚してもよい。
+    / ブロッカー / W・ブレイカー / 自分のクリーチャーはブロックされない。 ／ 卍獄ブレイン: カードを１枚引く。'
+  source:
+    official: dm26ex1-015
+    review: pending
+    notes: '虚無月の門は無月の門の第45弾標準形（zone: hand / graveyard の誘発＋summon_on、parts は zones
+      合算、門番は sum の cmp）。誘発点だけが「魔導具呪文を唱えた時」（event: cast＋races: 魔導具）で、合計４つ（gaps の madougu_gate
+      は stale）。「自分のクリーチャーはブロックされない」は static の deny be_blocked。'
+    aliases:
+    - dmbd08-b-001
+    - dmex19-s9
+- id: dm26ex3-012
+  name: クリム・美心・ギャラクシー＜アガる！＞
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  mana: 1
+  hyper: true
+  keywords:
+  - speed_attacker
+  - double_breaker
+  - z_rush
+  text: スピードアタッカー / W・ブレイカー / 各ターン、はじめてクリーチャーが自分を攻撃する時、そのクリーチャーとこのクリーチャーをバトルさせてもよい。
+    / Zラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      target: player
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: event.subject
+        b:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      power: 6000
+    if:
+      hyper: true
+  - kind: static
+    affects: self
+    mod:
+      grant:
+      - triple_breaker
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      hyper: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+          filter:
+            types:
+            - creature
+            race_has: ドラゴン
+        to: bz
+        reason: put
+  source:
+    official: dm26ex3-012
+    review: pending
+    notes: 'ハイパー面（raw faces[1]）のパワー差分は {hyper: true} 条件の power 修整、ハイパー時だけの能力・キーワードは
+      {hyper: true} 条件で表現。期限は文面どおり（次の自分のターンのはじめまで）。迎撃バトルは「クリーチャーが自分を攻撃する時」＝ when {event:
+      attack, target: player}（革命０トリガーの先例）＋ first_time、バトルは force_battle {a: event.subject,
+      b: self}（gaps の battle_intercept は stale）。'
+    aliases:
+    - dm26ex3-sec005
+    - dm26ex3-sec005cho
+- id: dm26ex3-086
+  name: 庵野水晶
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 6
+  power: 7000
+  races:
+  - キング・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - blocker
+  - speed_attacker
+  - double_breaker
+  text: 'ブロッカー
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、カードを２枚引く。
+
+    このクリーチャーが攻撃する時、コスト６以下の呪文を１枚、自分の手札または墓地からコストを支払わずに唱えてもよい。それを唱えた後、墓地のかわりに山札の下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            cost_le: 6
+          count: 1
+        resolve_to: deck
+        resolve_position: bottom
+  source:
+    official: dm26ex3-086
+    review: pending
+    notes: '唱えた後の行き先置換は dmex13-010 の登録先例どおり play_free の resolve_to: deck＋resolve_position:
+      bottom（gaps の cast_replacement_destination は stale）。手札または墓地は zone のリストで表す。'
+    aliases:
+    - dm25sp1-014
+    - dm25sp1-td5
+    - promoy24-019
