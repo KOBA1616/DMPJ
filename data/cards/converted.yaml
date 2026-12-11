@@ -549427,3 +549427,260 @@ cards:
     effect:
     - op: draw
       count: 1
+- id: dm26sd1-r008
+  name: 戦術の天才 マロク
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2500
+  races:
+  - スターノイド
+  - マシン・イーター
+  - アーマード・サムライ
+  mana: 1
+  text: '自分のターンのはじめに、このクリーチャーにクロスギアがクロスされていれば、サムライ・メクレイド５する。こうしてクロスギアを出したら、それを自分のクリーチャー１体にコストを支払わずにクロスしてもよい。（自分の山札の上から３枚を見る。その中から、指定の種族で指定のコスト以下のカードを１枚、コストを支払わずに実行してもよい。残りを好きな順序で山札の下に置く）
+
+    エスケープ（このクリーチャーが破壊される時、かわりに自分のシールドを１つ手札に加えてもよい。その「S・トリガー」は使えない）'
+  keywords:
+  - escape
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      subject: self
+    if:
+      cmp:
+      - crossed_count: self
+      - '>='
+      - 1
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          race_has: サムライ
+          cost_le: 5
+        count:
+          upto: 1
+      as: picked
+    - op: play_free
+      select:
+        ref: picked
+      as: played
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+    - op: if
+      cond:
+        exists:
+          ref: played
+          filter:
+            types:
+            - cross_gear
+      then:
+      - op: may
+        body:
+        - op: cross_free
+          gear:
+            ref: played
+          to:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+  source:
+    official: dm26sd1-r008
+    review: pending
+    notes: 自分のターンのはじめは turn_start subject:self、クロスされている条件は crossed_count:self>=1。サムライ・メクレイド5は
+      op mekurade では出したカードを束縛できないため、山札上3枚を choose(look) で束縛→サムライかつコスト5以下を upto:1 で選び
+      play_free(as:played)→残りを好きな順序で山札の下（mekurade の内部順序と同じ）へ展開した。こうして出したカードがクロスギアなら
+      may+cross_free で自分のクリーチャー1体に無償クロス。エスケープは known_keywords 側。
+    aliases:
+    - dm23ex1-033
+- id: dmrp14-s08
+  name: ファビュラス一番ドリップ
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 9
+  power: 12000
+  races:
+  - トリックス
+  - チームウェイブ
+  mana: 1
+  text: 'バズレンダ [cc03]
+
+    [OL]カードを５枚引く。
+
+    T・ブレイカー
+
+    このクリーチャーの[OL]能力を使った時、それがこのターン中３回目なら、自分のマナゾーンのカードをすべてアンタップする。
+
+    このクリーチャーがバトルゾーンを離れる時、かわりに自分の手札を５枚、山札に加えてシャッフルしてもよい。
+
+    自分の山札にカードがなくなっても、自分はゲームに負けない。'
+  bazurenda:
+    cost: 3
+    civs: []
+  abilities:
+  - kind: trigger
+    bazurenda: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 5
+    - op: if
+      cond:
+        all:
+        - self_marked: fab_ol_2
+        - not:
+            self_marked: fab_ol_3
+      then:
+      - op: mark
+        name: fab_ol_3
+        of_self: true
+      - op: untap
+        select:
+          zone: mana
+          owner: you
+          count: all
+    - op: if
+      cond:
+        all:
+        - self_marked: fab_ol_1
+        - not:
+            self_marked: fab_ol_2
+      then:
+      - op: mark
+        name: fab_ol_2
+        of_self: true
+    - op: if
+      cond:
+        not:
+          self_marked: fab_ol_1
+      then:
+      - op: mark
+        name: fab_ol_1
+        of_self: true
+  - kind: static
+    no_lose:
+      deck_out_only: true
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - '>='
+      - 5
+    instead:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        count: 5
+      as: t
+    - op: move
+      select:
+        ref: t
+      to: deck
+      reason: put
+    - op: shuffle
+  source:
+    official: dmrp14-s08
+    review: pending
+    notes: '[OL]（5枚ドロー）は bazurenda:true の誘発で支払い回数分繰り返される。各回の解決末尾で self_marked の印を逆順（3→2→1）に判定して使用回数を数え、3回目の回だけ自分のマナをすべてアンタップする（印はターンで消え、of_self
+      でこのクリーチャーごとに数える）。離脱置換は partial のまま（手札5枚を山札に加えてシャッフル、任意）。「山札にカードがなくなっても負けない」は
+      dm26sd1-j008 と同一文面の static no_lose {deck_out_only:true}。T・ブレイカーは known_keywords
+      側。※3回目のアンタップは3回目のドロー直後（[OL]の残り回数の前）に行われる点は要確認。'
+  keywords:
+  - triple_breaker
+- id: dm17-010
+  name: ラグーン・マーメイド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - スプラッシュ・クイーン
+  mana: 1
+  text: 各プレイヤーは、山札の上から１枚目を表向きにしてプレイする。(山札の１番上のカードが入れ替わった場合、その新しく上になったカードを表向きにする) /
+    このクリーチャーで攻撃するかわりに、タップして次の能力を使ってもよい。 / プレイヤーを１人選ぶ。そのプレイヤーは自分自身の山札の上から１枚目を、一番下に置く。
+  abilities:
+  - kind: static
+    affects:
+      zone: deck
+      owner: any
+      filter:
+        types:
+        - creature
+        - spell
+        - tamaseed
+        - field
+        - cross_gear
+    mod:
+      allow:
+      - action: summon_from_deck_top
+      - action: cast_from_deck_top
+      - action: generate_from_deck_top
+  - kind: activate
+    cost:
+      tap: self
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+            count: 1
+          to: deck
+          position: bottom
+          reason: put
+      - - op: move
+          select:
+            zone: deck
+            owner: opp
+            from_top: 1
+            count: 1
+          to: deck
+          position: bottom
+          reason: put
+  source:
+    official: dm17-010
+    review: pending
+    notes: gap deck_top_reveal_play は山札上からの使用許可 allow（summon_from_deck_top／cast_from_deck_top／generate_from_deck_top、第334弾
+      dm26sd1-j009・dm22rp2x-002 の確立形）を affects zone deck・owner any・全カードタイプに広げて表した（各プレイヤーが自身の山札上をプレイできる形。表向きは情報的条項で先例どおり
+      op 化しない）。gap choose_player_effect はプレイヤー選択を modal 2モード（dm26sd1-o011 の先例）で表し、各モードでそのプレイヤーの山札上1枚を一番下へ
+      move する。タップ能力は kind activate・cost tap self の定型。owner any と deck_top allow の組合せは登録先例が無いため要確認。
