@@ -7,17 +7,20 @@ from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import op, task
 
 
-@op("unlink", select="selector")
+@op("unlink", select="selector", **{"as": "str?"})
 def op_unlink(eng, t, op, env):
     """リンクを外す（第764弾）: 選んだゴッドの G・リンクを外す（eng.unlink の効果 op 化。
     中央G・リンクの宣言手順にある unlink とは別に、効果で「ゴッド1体のリンクを外す／
     すべてのゴッドのリンクを外す」ために使う。残りが1枚だけになればそのリンクも解消する
-    （eng.unlink の既定）。リンクしていない対象には何もしない。"""
+    （eng.unlink の既定）。リンクしていない対象には何もしない。
+    as を付けると、外したカードの参照を変数に入れる（「そうした場合」の分岐用）。"""
     cids, d = eng.select(t, op["select"], env)
     if d:
         return d
     for cid in cids:
         eng.unlink(cid)
+    if op.get("as"):
+        env.setdefault("vars", {})[op["as"]] = [eng.s.ref(c) for c in cids]
     return None
 
 @op("uncross", select="selector")

@@ -476,6 +476,9 @@ class Checker:
             raise DefError(f"{where}: crossed must be a bool")
         if "cost_odd" in f and not isinstance(f["cost_odd"], bool):   # 第692弾: コストが奇数か
             raise DefError(f"{where}: cost_odd must be a bool")
+        if "name_has" in f and not (isinstance(f["name_has"], str)   # 第764弾: リスト形は「すべてを含む」（「名前に《ゼン》と《アク》とある」用）
+                                    or (isinstance(f["name_has"], list) and f["name_has"] and all(isinstance(x, str) for x in f["name_has"]))):
+            raise DefError(f"{where}: name_has must be a string or a non-empty list of strings")
         if "name_not_has" in f and not (isinstance(f["name_not_has"], str)   # 第764弾: 名前にその文字列を含まない（name_has の否定。文字列かそのリスト）
                                         or (isinstance(f["name_not_has"], list) and f["name_not_has"] and all(isinstance(x, str) for x in f["name_not_has"]))):
             raise DefError(f"{where}: name_not_has must be a string or a non-empty list of strings")

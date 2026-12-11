@@ -28,7 +28,7 @@ from dmsim.cards.defs import DefError, load_tables, parse_card  # noqa: E402
 from tests._conv_cache import full_rules, proto_card  # noqa: E402
 from tests.conftest import setup  # noqa: E402
 
-PROTO_IDS = [f"T{i}" for i in range(1753, 1765)]
+PROTO_IDS = [f"T{i}" for i in range(1753, 1767)]
 TABLES = load_tables()
 
 
@@ -270,6 +270,57 @@ def test_pilot764_duplicate_name_and_suffix(rules764):
     _drive_play(e, 0, "T1764")
     assert _zone(e, "bz", 1) == ["T001"]
     assert _zone(e, "graveyard", 1) == ["T1757"]
+
+
+def test_pilot764_name_has_list_and(rules764):
+    # name_has リスト形: 「試験」と「・」の両方を含む名前だけが対象（T001 試験用ダミーは「・」を含まない）
+    e = setup(rules764, {"hand": ["T1765"], "mana": ["T008", "T008", "T001"]}, {"bz": ["T1757", "T001"]})
+    _drive_play(e, 0, "T1765")
+    assert _zone(e, "bz", 1) == ["T001"]
+    assert _zone(e, "graveyard", 1) == ["T1757"]
+
+
+def _drive_cast_may_yes(e, player, defn):
+    """may の yes_no には yes と答える専用ドライバ。"""
+    started = False
+    for _ in range(300):
+        d = e.advance()
+        if d is None:
+            break
+        keys = [o["key"] for o in d["options"]]
+        if started and d["kind"] in ("charge", "main", "attack") \
+                and defn not in [e.s.cards[c].defn for c in e.zlist("hand", player)]:
+            return d
+        if d["kind"] == "main" and d["player"] == player and f"play:{defn}" in keys:
+            e.answer([keys.index(f"play:{defn}")])
+            started = True
+            continue
+        if d["kind"] == "yes_no" and "yes" in keys:
+            e.answer([keys.index("yes")])
+            continue
+        if "pass" in keys:
+            e.answer([keys.index("pass")])
+        else:
+            e.answer(list(range(d.get("min", 0))))
+    raise AssertionError(f"play:{defn} not resolved")
+
+
+def test_pilot764_unlink_as_branch(rules764):
+    # リンクを外せた場合だけ「そうした場合」のドローが起きる
+    e = setup(rules764, {"bz": ["T1760", "T1761"], "hand": ["T1766"], "mana": ["T009", "T009", "T001"]}, {})
+    left = next(c for c in e.zlist("bz", 0) if e.s.cards[c].defn == "T1760")
+    right = next(c for c in e.zlist("bz", 0) if e.s.cards[c].defn == "T1761")
+    e.s.cards[left].link = 999
+    e.s.cards[right].link = 999
+    deck_before = len(e.zlist("deck", 0))
+    _drive_cast_may_yes(e, 0, "T1766")
+    assert e.s.cards[left].link == 0 and e.s.cards[right].link == 0
+    assert len(e.zlist("deck", 0)) == deck_before - 1   # ドローした
+    # 対照: リンクしたゴッドがいなければドローしない
+    e = setup(rules764, {"bz": ["T001"], "hand": ["T1766"], "mana": ["T009", "T009", "T001"]}, {})
+    deck_before = len(e.zlist("deck", 0))
+    _drive_cast_may_yes(e, 0, "T1766")
+    assert len(e.zlist("deck", 0)) == deck_before
 
 
 def test_pilot764_unlink(rules764):

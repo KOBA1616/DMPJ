@@ -60444,3 +60444,29 @@ cards:
   spell:
   - op: destroy
     select: {zone: bz, owner: opp, count: all, filter: {types: [creature], name_suffix: ・ダミー}}
+- id: T1765
+  name: 試験用複合名一掃呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 3
+  mana: 1
+  spell:
+  - op: destroy
+    select: {zone: bz, owner: opp, count: all, filter: {types: [creature], name_has: [試験, ・]}}
+- id: T1766
+  name: 試験用リンク解除報酬呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: may
+    body:
+    - op: unlink
+      select: {zone: bz, owner: you, count: 1, filter: {linked_god: true}}
+      as: g
+    - op: if
+      cond: {exists: {ref: g}}
+      then:
+      - op: draw
+        count: 1

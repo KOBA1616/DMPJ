@@ -540,8 +540,10 @@ class SelectorMixin:
             pats = [p for p in pats if isinstance(p, str)]   # 第716弾: race_has と同型のガード
             if any(p in r for p in pats for r in ch["races"]):
                 return False
-        if "name_has" in f and not any(f["name_has"] in nm for nm in names):
-            return False
+        if "name_has" in f:   # リスト形（第764弾）: すべての部分文字列を含む（「名前に《ゼン》と《アク》とある」用。文字列形は従来どおり）
+            pats = f["name_has"] if isinstance(f["name_has"], list) else [f["name_has"]]
+            if not all(any(p in nm for nm in names) for p in pats if isinstance(p, str)):
+                return False
         if "twinpact" in f and bool(self.cdef(cid).faces) != bool(f["twinpact"]):
             return False
         if "vividraw" in f:
