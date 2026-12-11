@@ -534349,3 +534349,638 @@ cards:
         ref: c
       b:
         ref: d
+- id: dm22ex2-006
+  name: Dの禁断 ドキンダムエリア
+  types:
+  - field
+  - d2_field
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  text: 自分のクリーチャーが離れる時、かわりにそのクリーチャーに封印を１つ付ける。（他のD２フィールドが出た時、このD２フィールドを自分の墓地に置く）Dスイッチ：自分のターンのはじめに、このD２フィールドをゲーム中で一度上下逆さまにしてもよい。そうしたら、自分の封印を６枚まで墓地に置いてもよい。
+  source:
+    official: dm22ex2-006
+    review: pending
+    notes: 'gap（d2_field_seals）は stale。離れる代わりに封印を付けるは replace の instead で op: attach_seal（select
+      は event.subject）。Dスイッチの『封印を6枚まで墓地に置く』は remove_seal（宿主1体・1つ、dmx23-044 の確立形）を
+      repeat 6 + may で繰り返す形で表した。types は指示どおり [field, d2_field] に是正（partial は field
+      のみ）。他のD2フィールドが出た時の破壊はルール側の一意性処理。'
+    aliases:
+    - dmex15-a039
+    - dmr21-004
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    instead:
+    - op: attach_seal
+      select:
+        ref: event.subject
+      count: 1
+  - kind: trigger
+    dswitch: true
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: dswitch
+      - op: repeat
+        times: 6
+        body:
+        - op: may
+          body:
+          - op: remove_seal
+            select:
+              zone: bz
+              owner: you
+              filter:
+                sealed: true
+              count: 1
+            count: 1
+- id: dm23-s03
+  name: 超神星ブラックホール・サナトス
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 8
+  power: 13000
+  races:
+  - フェニックス
+  mana: 1
+  evolve_from:
+    races: &id361
+    - グランド・デビル
+    - ティラノ・ドレイク
+    - ディープ・マリーン
+    - ブレイブ・スピリット
+  evolve_count: 3
+  text: '進化GV-自分のグランド・デビル、ティラノ・ドレイク、ディープ・マリーン、ブレイブ・スピリットのいずれか３体を重ねた上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、進化クリーチャーの下にあるカードをすべて、持ち主の墓地に置く。
+
+    G・L・ゲート：グランド・デビル、ティラノ・ドレイク、ディープ・マリーン、ブレイブ・スピリット(このクリーチャーが破壊される時、墓地に置くかわりに、好きな数のグランド・デビル、ティラノ・ドレイク、ディープ・マリーン、ブレイブ・スピリットを、自分の墓地から手札に戻してもよい。そうした場合、このクリーチャーを山札の一番下に置く)
+
+    T・ブレイカー'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - evolution
+        count: all
+      as: evos
+    - op: move
+      select:
+        under_of: evos
+        count: all
+      to: graveyard
+      reason: put
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: choose
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          races: *id361
+        count: any
+      as: back
+    - op: move
+      select:
+        ref: back
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: put
+      position: bottom
+  source:
+    official: dm23-s03
+    review: pending
+    notes: 'gap（under_of_all）は組合せで解消できると判断した。全進化クリーチャー（両プレイヤー、自身を含む）を choose（count:
+      all, as: evos）で束縛し、その下のカードすべてを move（under_of: evos）で墓地へ（under_of へ複数束縛変数を渡すのは要確認の組合せ）。進化GVは
+      evolve_from の races（いずれか）＋ evolve_count: 3。G・L・ゲートは replace（optional）の instead
+      で、4種族を好きな数（count: any）墓地から手札に戻し、その後自身を山札の一番下へ（0枚戻した場合も置換を使えば一番下へ行く解釈。要確認）。'
+- id: dm24-s06
+  name: 鎧亜の邪聖ギル・ダグラス
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - ロスト・クルセイダー
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    ロスト・プリズム(このクリーチャーをバトルゾーンに出した時、自分の山札の上から１枚目を表向きにしてもよい。それが多色カードであれば、手札に加える)
+
+    W・ブレイカー
+
+    自分がカードを引いた時、そのカードを表向きにする。それが光のカードであれば、そのターン、このクリーチャーが破壊される時、墓地に置くかわりにバトルゾーンにとどまる。それが闇のカードであれば、バトルゾーンにある相手のクリーチャーを１体選ぶ。そのターン、選ばれたクリーチャーのパワーは-2000される。(パワー０以下のクリーチャーは破壊される)'
+  source:
+    official: dm24-s06
+    review: pending
+    notes: 'gap（draw_reveal_branch）は stale と判断した。引いたカードは draw イベントの event.subject（events.py
+      で subject に引いたカードの ref が入る）で束縛し、文明の分岐は exists の ref+filter、光側は modify の indestructible（そのターンのみ）、闇側は
+      modify の power: -2000 で表した。ただし event.subject の束縛と手札カードへの flip_up は先例のない組合せ（要確認）。ロスト・プリズムは
+      partial のまま。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: reveal_until
+        filter:
+          multicolor: true
+        count: 1
+        limit: 1
+        as: hit
+      - op: move
+        select:
+          ref: hit
+          count: all
+        to: hand
+        reason: put
+  - kind: trigger
+    when:
+      event: draw
+      player: you
+    effect:
+    - op: flip_up
+      select:
+        ref: event.subject
+    - op: if
+      cond:
+        exists:
+          ref: event.subject
+          filter:
+            civs:
+            - light
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          indestructible: true
+        duration: end_of_turn
+    - op: if
+      cond:
+        exists:
+          ref: event.subject
+          filter:
+            civs:
+            - darkness
+      then:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: t
+      - op: modify
+        select:
+          ref: t
+        mod:
+          power: -2000
+        duration: end_of_turn
+- id: dm25ex3-or1
+  name: ARC REALITY COMPLEX
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  cost: 3
+  power: 25000
+  races:
+  - パンドラボックス
+  - スチーム・ナイト
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - darkness
+    types:
+    - creature
+  text: 'NEO進化：光、水、または闇のクリーチャー１体の上に置いてもよい。
+
+    プレイヤーが手札を１枚捨てた時、または自分のターンのはじめに、自分の山札の上から１枚を表向きにし、このクリーチャーの下に置いてもよい。
+
+    このクリーチャーの下のカードが６枚以下なら、このクリーチャーはバトルを行えず、離れない。
+
+    このクリーチャーが攻撃する時、カードが７枚以上これの下にあれば、下にあるカードをすべて手札に戻してもよい。そうしたら、このターン、このクリーチャーに「ワールド・ブレイカー」を与える。その後、コスト９以下のカードを１枚、自分の手札からコストを支払わずに実行してもよい。'
+  source:
+    official: dm25ex3-or1
+    review: pending
+    aliases:
+    - dm25rp3-or1
+    - dm25rp3-sec01
+    notes: 'gaps は既存語彙の組合せで解消できると判断した。下に置く誘発は put_under（onto: self）、捨てた時は reason:
+      discard の move 誘発（subject owner: any）。『バトルを行えず、離れない』は deny [attack_player, attack_creature,
+      block, be_attacked] + no_leave: true（下のカード6枚以下の間だけ if で門番）。攻撃時は under_of の count
+      条件（7枚以上）で、すべて手札に戻す（as: u で束縛）→ exists で『そうしたら』を判定し、ワールド・ブレイカー付与（modify grant,
+      end_of_turn）とコスト9以下の無償実行（play_free）を続けた。『バトルを行えない』に be_attacked の deny を含める解釈と、『その後』の無償実行が『そうしたら』側に含まれる解釈は要確認。evolve_from
+      に types: [creature] を補った。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject:
+        owner: any
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        onto:
+          ref: self
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        onto:
+          ref: self
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - <=
+      - 6
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - block
+      - be_attacked
+      no_leave: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - '>='
+      - 7
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          under_of: self
+          count: all
+        to: hand
+        reason: return
+        as: u
+      - op: if
+        cond:
+          exists:
+            ref: u
+        then:
+        - op: modify
+          select:
+            ref: self
+          mod:
+            grant:
+            - world_breaker
+          duration: end_of_turn
+        - op: may
+          body:
+          - op: play_free
+            select:
+              zone: hand
+              owner: you
+              filter:
+                cost_le: 9
+              count: 1
+- id: dm25ex3-rp4005
+  name: 仙界の闘神将 ムロク
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 4000
+  races:
+  - スターノイド
+  - テクノ・サムライ
+  mana: 1
+  text: 'D・D・D [ff05]（自分のクリーチャーが攻撃する時、このカードを [ff05]支払って自分の手札から実行してもよい）
+
+    自分のターン中、自分の山札の上から１枚をいつでも見てもよい。
+
+    このクリーチャーが「D・D・D」によって出た時、このクリーチャーから進化できるコスト７以下のクリーチャーを１体、自分の手札または山札の上から、このクリーチャーの上に置いてもよい。
+
+    自分のターン中、NEOクリーチャーを自分の山札の上から召喚してもよい。（コストは支払う）
+
+    自分のNEOクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        race_has: NEO
+    mod:
+      cost: -1
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 5
+        civs:
+        - fire
+        via: d_d_d
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      via: d_d_d
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone:
+          - hand
+          - deck
+          owner: you
+          from_top: 1
+          filter:
+            types:
+            - creature
+            cost_le: 7
+            evo_source_of: self
+          count: 1
+        onto:
+          ref: self
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        neo: true
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: summon_from_deck_top
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        race_has: NEO
+    mod:
+      cost: -1
+      cost_min: 1
+  source:
+    official: dm25ex3-rp4005
+    review: pending
+    notes: 'gaps は stale。deck_top_look は dm26sd1-j009 の先例どおり原文のみ（能力として書かない）。山札の上からの
+      NEO 召喚は同先例の確立形（static, affects {zone: deck, filter {neo: true}}, if {is_turn:
+      you}, mod allow [summon_from_deck_top]）。原文に『1体』と無いため once: true は付けなかった（先例との差異。要確認）。D・D・D
+      で出た時の『手札または山札の上から、このクリーチャーから進化できるクリーチャーを上に置く』は when の via: d_d_d ＋ put_under（filter
+      の evo_source_of: self。ジャシン＝ジャシン dm26ex4-sec025 の確立形）で表した（zone 配列 [hand, deck]
+      と from_top の併用は要確認）。召喚コスト軽減は partial の重複を1件に是正し、『0以下にならない』を cost_min: 1（dmrp03-054
+      の確立形）で付けた。'
+    aliases:
+    - dm25rp4-005
+- id: dm25rp2-044
+  name: BUCKET-化決闘372
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 5000
+  races:
+  - スノーフェアリー
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+    types:
+    - creature
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+    mod:
+      must_attack_creature: true
+  - kind: static
+    affects: self
+    mod:
+      power: 10000
+      grant:
+      - triple_breaker
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - '>='
+      - 2
+  text: 'S・トリガー（このカードをシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    NEO進化：光、火、または自然のクリーチャー１体の上に置いてもよい。（カードが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    このクリーチャーをタップして出してもよい。
+
+    相手のクリーチャーが攻撃する時、可能ならクリーチャーを攻撃する。
+
+    このクリーチャーにカードが３枚以上含まれていれば、このクリーチャーのパワーを+10000し、「T・ブレイカー」を与える。（「T・ブレイカー」を持つクリーチャーはシールドを３つブレイクする）'
+  source:
+    official: dm25rp2-044
+    review: pending
+    notes: 'gaps は空だが unsupported の2件はいずれも stale。enters_tapped_optional は面の宣言 tap_entry:
+      true（第259弾。「タップして出してもよい」の確立形）。must_attack_creature は mod の must_attack_creature（第171弾）を相手クリーチャー全体への常在型で適用した。partial
+      の静的能力の if（under_of >= 2）は「カードが3枚以上含まれていれば」＝自身を含む重ね枚数3枚（下2枚）で原文どおりのため維持した。'
+  keywords:
+  - s_trigger
+  tap_entry: true
+- id: dm26ex3-027
+  name: 玖伍零壱
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - ドラゴン・コード
+  mana: 1
+  neo: true
+  evolve_from:
+    races:
+    - ドラゴン
+    types:
+    - creature
+  text: 'NEO進化：ドラゴン・クリーチャー１体の上に置いてもよい。
+
+    ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    このクリーチャーが出た時、カードを１枚引いてもよい。
+
+    このクリーチャーが攻撃する時、相手の墓地にある呪文を１枚、自分がコストを支払わずに唱えてもよい。そうしたら、唱えた後、相手はそれを墓地のかわりに山札の下に置く。
+
+    このクリーチャーの攻撃の終わりに、このカードを手札に戻してもよい。そうしたら、それを自分の手札から、進化元になれるドラゴン１つの上に置いてもよい。'
+  source:
+    official: dm26ex3-027
+    review: pending
+    notes: 'gaps は空だが unsupported の2件はいずれも stale。相手の墓地の呪文を唱えるは play_free（owner: opp
+      の墓地。先例あり）＋ resolve_to: deck / resolve_position: bottom（唱えた後の置き先は解決先指定で表す）。攻撃の終わりの手札戻し→再び重ねるは
+      move（reason: return）の後に op: invade（onto は進化元になれるドラゴン＝自身の evolve_from と同じフィルタ）で表した（攻撃終了時の
+      invade は要確認の組合せ）。ジャストダイバーとドローは partial のまま。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: opp
+          filter:
+            types:
+            - spell
+          count: 1
+        resolve_to: deck
+        resolve_position: bottom
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: hand
+        reason: return
+      - op: may
+        body:
+        - op: invade
+          onto:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              races:
+              - ドラゴン
+            count: 1
