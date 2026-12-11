@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ..base.types import CaptureTask, CloseWinTask, BattleRunTask, DoubleAskTask, EnqueueStTask, EventTask, GLinkTask, LoseReplaceTask, OpenWinTask, ResolvePendingTask, SbackTask, SealReleaseTask, SmaxReduceTask
+from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import task
 
 
@@ -699,7 +700,10 @@ class EventMixin:
             if c.link:   # G・リンク: グループは1体なので、タップ状態は全員で共有する
                 for m in self.link_members(ev["subject"][0]):
                     s.mut_card(m).tapped = c.tapped
-            return [{"ev": kind, "subject": ev["subject"], "controller": c.controller}]
+            rec = {"ev": kind, "subject": ev["subject"], "controller": c.controller}
+            if ev.get("via"):   # 第768弾: タップの理由の印（ムゲンクライムの支払い等）を when.via で照合できるよう載せる
+                rec["via"] = ev["via"]
+            return [rec]
         if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken"):
             return [dict(ev)]
         raise ValueError(kind)
@@ -1078,8 +1082,8 @@ class EventMixin:
         if pat.get("other") and env.get("self") and cid == env["self"][0]:
             return False
         f = pat.get("filter", {})
-        if any(isinstance(v, dict) for v in f.values()):   # 式の値は照合時に計算する（「マナの枚数よりコストが大きい」など）
-            f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+        if any(isinstance(v, dict) for k, v in f.items() if k in FILTER_EXPR_KEYS):   # 式の値は照合時に計算する（「マナの枚数よりコストが大きい」など）。power_mod のような辞書形フィルタ値は式ではない（第767弾）
+            f = {k: self.eval_expr(v, env) if isinstance(v, dict) and k in FILTER_EXPR_KEYS else v for k, v in f.items()}
         return self.filter_match(cid, f, lki, base)
 
     def _pattern_match(self, when, rec, src, lki_src) -> bool:

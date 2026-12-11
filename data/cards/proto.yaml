@@ -60559,3 +60559,48 @@ cards:
   mana: 1
   spell:
   - {op: extra_turn, player: opp}
+- id: T1777
+  name: 試験用パワー2500獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 2500
+  mana: 1
+- id: T1778
+  name: 試験用パワー2000獣
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2000
+  mana: 1
+- id: T1779
+  name: 試験用下三桁500卿
+  types: [creature]
+  civs: [light]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature], power_mod: {mod: 1000, eq: 500}}}
+    mod: {win_all_battles: true}
+- id: T1780
+  name: 試験用クライム誘発獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: tap, subject: self, via: mugen_climb}
+    effect:
+    - {op: draw, count: 1}
+- id: T1781
+  name: 試験用ムゲンクライム獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 3000
+  mana: 1
+  mugen_climb: {tap: 1, cost: 1, civs: [water]}

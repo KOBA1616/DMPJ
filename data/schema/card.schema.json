@@ -201,6 +201,7 @@
       "pattern": {},
       "power_ge": {},
       "power_le": {},
+      "power_mod": {},
       "race_has": {},
       "races": {},
       "races_all": {},
@@ -623,6 +624,7 @@
         "pattern": {},
         "power_ge": {},
         "power_le": {},
+        "power_mod": {},
         "race_has": {},
         "races": {},
         "races_all": {},
@@ -2764,6 +2766,7 @@
     "pattern": {},
     "power_ge": {},
     "power_le": {},
+    "power_mod": {},
     "race_has": {},
     "races": {},
     "races_all": {},
@@ -4666,6 +4669,7 @@
       "d_d_d",
       "generate",
       "kirifudash",
+      "mugen_climb",
       "revolution_change",
       "rinne"
      ]

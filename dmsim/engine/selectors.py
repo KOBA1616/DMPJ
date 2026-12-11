@@ -598,6 +598,10 @@ class SelectorMixin:
                 return False
         if "cost_odd" in f and ((ch["cost"] or 0) % 2 == 1) != bool(f["cost_odd"]):   # 第692弾: コストが奇数か
             return False
+        if "power_mod" in f:   # 第767弾: パワーの剰余（現在のパワーで判定。「最後の三桁が500」用）
+            pm = f["power_mod"]
+            if ch["power"] is None or ch["power"] % pm["mod"] != pm["eq"]:
+                return False
         if "spell_cost_le" in f or "spell_cost_ge" in f:   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
             d = self.cdef(cid)
             sp = next((fc for fc in d.faces if "spell" in fc.types), None)

@@ -810,6 +810,11 @@ impl Engine {
                 "cost_le" => d.cost <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_ge" => d.cost >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_odd" => (d.cost % 2 == 1) == v.as_bool().unwrap_or(false),   // 第692弾: コストが奇数か
+                "power_mod" => {   // 第767弾: パワーの剰余（現在のパワーで判定）
+                    let m = v.get("mod").and_then(|x| x.as_i64()).unwrap_or(0);
+                    let eq = v.get("eq").and_then(|x| x.as_i64()).unwrap_or(-1);
+                    m >= 2 && self.filter_power(cid) % m == eq
+                }
                 "power_le" => self.filter_power(cid) <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "power_ge" => self.filter_power(cid) >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "tapped" => c.tapped == v.as_bool().unwrap_or(false),

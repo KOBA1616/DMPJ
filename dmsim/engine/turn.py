@@ -1755,9 +1755,12 @@ def h_play(eng, t):
         ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in pool], mc["tap"], mc["tap"])
         if dd:
             return dd
-        for i in ans:
-            s.mut_card(pool[i]).tapped = True
         t["climb_done"] = True
+        # 第768弾: ムゲンクライムの支払いタップをイベント化する（via: mugen_climb）。
+        # 「ムゲンクライム能力を使ってこのクリーチャーをタップした時」の誘発を受けるため。
+        # タップの適用と誘発の収集を済ませてから後段へ進む（第436弾のマナタップと同じ作法）
+        eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(pool[i]), "via": "mugen_climb"} for i in ans]))
+        return None
     ch0 = eng.chars(cid, face)
     flag = f"last_play_creature:{p}"
     cyc = False
