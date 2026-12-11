@@ -543473,3 +543473,575 @@ cards:
       break, subject: self}, continue: true, instead: [{op: strigger, select: {ref:
       shield}, mode: off}]。ブレイク自体は続行し、ブレイクされるシールド束（ref: shield）に strigger off の印を付けるため、シールドの持ち主がどちらでも（相手のシールドでも自分のシールドでも）そのS・トリガーは使えず、「誰も」と一致する。gaps
       の broken_shields_no_s_trigger は stale。'
+- id: dm14-049
+  name: ブルータル・リベンジャー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - マーフォーク
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーは攻撃することができない。
+
+    メタモーフ(自分のマナゾーンに７枚以上カードがあれば、このクリーチャーは次の能力を得る)
+
+    このクリーチャーのパワーは+2000される。
+
+    このクリーチャーの｢このクリーチャーは攻撃することができない｣という効果を無効にする。'
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: static
+    affects: self
+    id: above
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+      - '>='
+      - 7
+    mod:
+      power: 2000
+      ignore_ids:
+      - above
+  source:
+    official: dm14-049
+    review: pending
+    notes: '攻撃不可はキーワード cannot_attack（無条件展開）ではなく id: above の常在型 deny [attack_player,
+      attack_creature] で書き、メタモーフ（マナ7枚以上）は if 付き常在型で power +2000 と ignore_ids: [above]
+      を与えた。自身の「攻撃できない」効果だけを無効化する形で、dmex14-042 のレインボーナス（ignore_ids で真上の攻撃不可を無視）の登録先例と同型。外部効果による攻撃禁止は
+      ignore_cannot_attack と違い残るため原文と一致する。注意: submit の merge_split が原文から cannot_attack
+      キーワードを自動追加すると無条件 deny が残ってメタモーフで攻撃できなくなるため、登録時は cannot_attack キーワードを付けないこと（答案の
+      id: above 形が正）。'
+- id: dmrp10-009
+  name: ジギー“TND”ボルト/雷雲ドワン
+  cost: 4
+  mana: 1
+  text: 'スピードアタッカー / このクリーチャーがシールドをブレイクする時、かわりに数字を１つ選んで言う。相手はそのシールドを表向きにし、その中にある、選ばれた数字と同じコストのカードをすべて自身の墓地に置く。その後、相手はそのシールドにある残りのカードをすべて、自身の手札に加える。
+    / 雷雲ドワン: シールドを１つ選んで見る。その持ち主にそれを、自身の山札の一番下に好きな順序で置かせてもよい。そうしたら、そのプレイヤーは、自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。'
+  faces:
+  - name: ジギー“TND”ボルト
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 4
+    power: 3000
+    races:
+    - ビートジョッキー
+    mana: 1
+    keywords:
+    - speed_attacker
+    text: スピードアタッカー / このクリーチャーがシールドをブレイクする時、かわりに数字を１つ選んで言う。相手はそのシールドを表向きにし、その中にある、選ばれた数字と同じコストのカードをすべて自身の墓地に置く。その後、相手はそのシールドにある残りのカードをすべて、自身の手札に加える。
+    abilities:
+    - kind: replace
+      when:
+        event: break
+        subject: self
+      instead:
+      - op: choose_number
+        as: n
+        max: 99
+      - op: move
+        select:
+          ref: shield
+          filter:
+            cost_le:
+              declared: n
+            cost_ge:
+              declared: n
+          count: all
+        to: graveyard
+        reason: put
+      - op: move
+        select:
+          ref: shield
+          zone: shield
+          count: all
+        to: hand
+        reason: return
+        strigger: 'off'
+  - name: 雷雲ドワン
+    types:
+    - spell
+    civs:
+    - water
+    cost: 1
+    mana: 1
+    text: シールドを１つ選んで見る。その持ち主にそれを、自身の山札の一番下に好きな順序で置かせてもよい。そうしたら、そのプレイヤーは、自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。
+    spell:
+    - op: choose
+      select:
+        zone: shield
+        owner: any
+        count: 1
+        look: true
+      as: sh
+    - op: may
+      body:
+      - op: move
+        select:
+          bundle_of: sh
+          count: all
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+      - op: move
+        select:
+          zone: deck
+          owner_of: sh
+          from_top: 1
+          count: 1
+        to: shield
+        reason: put
+  source:
+    official: dmrp10-009
+    review: pending
+    notes: 'クリーチャー面はブレイク置換 replace {when: {event: break, subject: self}}（dm24ex3-rp1001
+      / dm26rp2-tr003 の確立形、任意でないため optional なし）。数字宣言は choose_number＋cost_le/cost_ge:
+      {declared: n} のコスト一致（宣言プリミティブの規定形。原文に範囲指定が無いため max: 99 で全コストを覆う）。「そのシールド」はブレイク置換の
+      vars.shield（束の全カード）を ref: shield で指し、一致分を墓地へ、残りは zone: shield 併記で移動済みを除いて手札へ。置換されたシールドはブレイクされたことにならないため残りの手札化は
+      strigger off。呪文面は choose＋look（dmr20-049）、束ごとの山札下は bundle_of＋order: choose（dmrp15-061）、持ち主の山札上からの新規シールドは
+      owner_of（dmrp07-028）の登録先例の組み合わせ。'
+- id: dm24ex3-rp2008
+  name: 超楽識 フミビロム
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 5
+  power: 6000
+  races:
+  - デーモン・コマンド
+  - 超化獣
+  mana: 1
+  hyper: true
+  keywords:
+  - double_breaker
+  text: ジャストダイバー / W・ブレイカー / このクリーチャーが出た時、相手のクリーチャーを２体選び、そのうち１体をもう１体の下に置く。 / ハイパー化：自分の他のクリーチャーを１体タップする。
+    / このクリーチャーが攻撃する時、相手の手札を２枚見ないで選び、相手のクリーチャー１体を選ぶ。相手は選ばれた手札を好きな順序で、選ばれたクリーチャーの下に表向きで置く。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 4000
+    if:
+      hyper: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 2
+      as: pair
+    - op: choose
+      select:
+        ref: pair
+        count: 1
+      as: under_card
+    - op: put_under
+      select:
+        ref: under_card
+      onto:
+        ref: pair
+        exclude:
+          ref: under_card
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      hyper: true
+    effect:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: 2
+        chooser: random
+      as: picked
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: host
+    - op: choose
+      select:
+        ref: picked
+        count: 1
+        chooser: opp
+      as: first
+    - op: put_under
+      select:
+        ref: first
+      onto:
+        ref: host
+    - op: put_under
+      select:
+        ref: picked
+        exclude:
+          ref: first
+      onto:
+        ref: host
+  source:
+    official: dm24ex3-rp2008
+    review: pending
+    aliases:
+    - dm24ex3-rp2sec09
+    - dm24rp2-008
+    - dm24rp2-sec09
+    notes: 'ハイパー化は dm24ex1-019 等の登録先例どおり hyper: true（コストは自分の他のクリーチャー1体タップで規則側処理）＋ハイパー面のパワー差分+4000を
+      if: {hyper: true} の static、ハイパー時だけの攻撃時能力に if: {hyper: true}。ジャストダイバーは dm22rp1-056
+      型（出た時 modify deny be_chosen/be_attacked until_next_own_turn_start）。出た時の2体選択は
+      choose pair→choose under_card→put_under onto 残り（exclude）。ハイパー攻撃時は手札2枚を chooser:
+      random で選び、置く順序は相手が chooser: opp で先に置く1枚を選ぶ形で表した（表向きで下に置くは dm26rp3-sp002 の put_under
+      形）'
+- id: promoy14-056
+  name: メッチャ無敵なじーさん
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - ヒューマノイド邪
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: スピードアタッカー相手の攻撃クリーチャーによって、相手がゲームに勝つ時、かわりに自分はこのクリーチャーを破壊して「ターンをもう一回、やらせてくれ?！」と言ってもよい。そうしたら、相手はゲームに勝たず、クリーチャーはこのターン攻撃できず、次の自分のターンの終わりに自分はゲームに負ける。
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+      reason: direct_attack
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: destroy
+    - op: modify
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        grant:
+        - cannot_attack
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: turn_start
+        player: you
+      duration: permanent
+      effect:
+      - op: delayed_trigger
+        when:
+          event: turn_end
+          player: you
+        duration: end_of_turn
+        effect:
+        - op: lose
+          player: you
+  source:
+    official: promoy14-056
+    review: pending
+    notes: '勝利置換は dmex08-226 の登録先例と同文同型（kind: replace、when: {event: lose, reason:
+      direct_attack}、optional。instead に自身の破壊→全クリーチャー攻撃禁止（modify grant cannot_attack＋duration:
+      end_of_turn）→次の自分のターン終了時の遅延敗北）。「言ってもよい」は置換の optional に対応'
+- id: dm26sd1-n008
+  name: めっちゃ！デンヂャラスG３ / ケッシング・ゼロ
+  mana: 1
+  text: 'めっちゃ！デンヂャラスG３: G・ブレイカー / このクリーチャーがバトルゾーンに出た時、「シールドいらねえー！」と言ってもよい。そうしたら、そのターン、自分のクリーチャー３体に「G・ブレイカー」を与える。
+    / ケッシング・ゼロ: S・トリガー / 「気に入らねぇやつは消す」と言ってもよい。そうしたら、このターン、相手のクリーチャーの能力すべてを無視する。'
+  faces:
+  - name: めっちゃ！デンヂャラスG３
+    types:
+    - creature
+    civs:
+    - zero
+    cost: 10
+    power: 21300
+    races:
+    - ジョーカーズ
+    keywords:
+    - g_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: modify
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 3
+          mod:
+            grant:
+            - g_breaker
+          duration: end_of_turn
+  - name: ケッシング・ゼロ
+    types:
+    - spell
+    civs:
+    - zero
+    cost: 5
+    keywords:
+    - s_trigger
+    spell:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+        mod:
+          ignore:
+          - all
+        duration: end_of_turn
+        dynamic: true
+  source:
+    official: dm26sd1-n008
+    aliases:
+    - dmrp21-t1
+    - dmrp21-tf1
+    - promoy17-057
+    review: pending
+    notes: '対象 promoy17-057 は同名別刷りの正規ID dm26sd1-n008 に集約（load_rows の重複排除）し aliases
+      に入れた。G・ブレイカーはキーワード g_breaker（第252弾）。「〜と言ってもよい。そうしたら」は宣言の任意性のみで op: may、そのターン3体への付与は
+      modify grant＋duration: end_of_turn。「このターン、相手のクリーチャーの能力すべてを無視する」は dmex19-m13
+      の modify ignore [all]＋dynamic 形（対象は相手クリーチャー全体、このターン中に出る分も含む）で duration: end_of_turn
+      とした'
+- id: dm19-053
+  name: 獄竜凰ドラザルク
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 5
+  power: 7000
+  races:
+  - ティラノ・ドレイク
+  mana: 1
+  evolve_from:
+    races:
+    - ティラノ・ドレイク
+  text: '進化-自分のティラノ・ドレイク１体の上に置く。
+
+    メテオバーン - 自分のクリーチャーが攻撃できる時、このクリーチャーの下にあるカードを１枚選び墓地に置いてもよい。そうした場合、相手の「ブロッカー」を持つクリーチャーを１体破壊する。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: activate
+    any_attacker: true
+    cost:
+      under: 1
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          keyword: blocker
+        count: 1
+  source:
+    official: dm19-053
+    review: pending
+    notes: '原文「自分のクリーチャーが攻撃できる時」のメテオバーンは登録先例 sp-015 / sp-016 と完全同形の activate {any_attacker:
+      true, cost: {under: 1}}（下のカード1枚を墓地に置く支払い込みで、払った場合のみ後続が解決する）。後続は相手のブロッカー持ちクリーチャー1体破壊で、filter
+      keyword: blocker。進化・W・ブレイカーは partial どおり。'
+- id: dm25ex4-011
+  name: BOLSHA9-銅鑼-5
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - テクノ・サムライ
+  mana: 1
+  alt_cost:
+    cost: 4
+    civs:
+    - fire
+    - fire
+  text: 'このクリーチャーを[ff04]支払って召喚してもよい。そうしたら、このクリーチャーをバトルゾーンから超次元ゾーンに置く。
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、自分の山札の上から１枚を表向きにする。それがコスト５以下のクリーチャーなら出してもよい。こうして出さなければ、手札に加える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      alt_paid: true
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: hyper
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect: &id364
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: a
+    - op: if
+      cond:
+        exists:
+          ref: a
+          filter:
+            types:
+            - creature
+            cost_le: 5
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: a
+            count: 1
+          to: bz
+          reason: put
+    - op: move
+      select:
+        ref: a
+        count: all
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect: *id364
+  keywords:
+  - speed_attacker
+  - double_breaker
+  source:
+    official: dm25ex4-011
+    review: pending
+    notes: '代替コスト[ff04]＋超次元送りは同弾 dm25ex4-009 / dm25ex4-002 の alt_cost {cost: 4, civs:
+      [fire, fire]}＋if {alt_paid: true} で move to hyper の登録形。表向き1枚は dm26rp1-049 の
+      choose {from_top: 1, look: true}＋exists フィルタ（types creature, cost_le 5）形で、「出してもよい」は召喚でないため
+      move to bz reason: put、「こうして出さなければ手札に加える」は残りの変数 a を count: all で手札へ送る形（出した場合は
+      a が空）。出た時と攻撃時は2誘発に分割。'
+- id: dmrp18-032
+  name: 「天馬の騎兵」
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - メタリカ
+  - レクスターズ
+  mana: 1
+  keywords:
+  - g_strike
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    シンカパワー：このクリーチャーが進化する時、このターン、自分のクリーチャーが攻撃できない効果をすべて無視する。（ただし、召喚酔いは無効にならない）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      stacked: true
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        ignore_cannot_attack: true
+      duration: end_of_turn
+  source:
+    official: dmrp18-032
+    review: pending
+    notes: 'gap ignore_attack_prevention は第765弾の mod ignore_cannot_attack（true）で解消。シンカパワーは
+      stacked: true の誘発型（dmrp17-062 等の先例）で、効果は「このターン、自分のクリーチャーが攻撃できない効果をすべて無視する」を自分のクリーチャー全員への
+      modify（ignore_cannot_attack: true、duration: end_of_turn）で表現（dmrp16-007 の常在型・dmx11-066
+      のターン限定 modify と同型）。原文は対象を限定しないため全形 true。「召喚酔いは無効にならない」と明示されるため player_rush は付けない。G・ストライクはキーワード。'
