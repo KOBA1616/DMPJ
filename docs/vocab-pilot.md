@@ -15668,3 +15668,15 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第768弾: ムゲンクライムの支払いタップを ev_task に載せ via: mugen_climb を付ける（第436弾マナタップと同じ作法）。when: {event: tap, subject: self, via: mugen_climb} で「ムゲンクライム能力を使ってこのクリーチャーをタップした時」を表す。VIAS に mugen_climb 追加、tap レコードへ via を引き継ぐ。対象 dmrp16-073、dmrp16-091、dmsd16-012。T1780-T1781、tests/test_vocab_pilot768.py 3 passed。
 
 照合: converted **10,732 → 10,737** / rejects **932 → 924**（第766弾分含む累計は各コミット参照）。次の番号: パイロット769 / プロト T1782。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第769弾: be_tapped deny（by）／第770弾: cross イベント／第771弾: t2_field 型／第772弾: move position {from_top}
+
+第769弾: permissions.yaml に be_tapped 行為（default true）を追加し、allow/deny 項目に by: you/opp（行為の主体プレイヤー、持ち主から見た相対）を追加。「相手はこのクリーチャーをタップできない」は static affects self / mod {deny: [{action: be_tapped, by: opp}]}。op tap は実行時に permits(cid, "be_tapped", by_player=効果の使用者) で除外する（自分の効果のタップは止めない）。対象 dm10-066 不屈のウレックス。T1782、tests/test_vocab_pilot769.py（対照: deny 無しはタップされる）。
+
+第770弾: cross イベントを新設。通常クロス（turn の cross タスク、支払い／無料とも）と効果クロス（op cross_free）の両方で {ev: cross, subject: ギア, target: クリーチャー, controller} を発表する。「このクリーチャーにクロスギアをクロスする時」は when: {event: cross, target: self}。対象 dm16-033 式神シャーマン、dm30-034 閃光 イナズマ・カブト（zone: mana 誘発＋subject/target フィルタ＋cross_free）。T1783-T1784、tests/test_vocab_pilot770.py（対照: 別クリーチャーへのクロスでは誘発しない）。
+
+第771弾: t2_field 型を CARD_TYPES に追加。types: [field, t2_field] と併記し、D2フィールド（第151弾）と同じ一意性（両プレイヤー合わせて1枚、新しい T2 が出たら先の T2 は持ち主の墓地へ）を D2 とは別グループで適用。対象 dmex08-274 トミカタウン。T1785、tests/test_vocab_pilot771.py。
+
+第772弾: move の position に {from_top: N}（山札の上からN枚目の位置に挿入。山札が短ければ一番下）を追加。defs 検証＋schema＋core._raw_move。対象 dm38-024 アクア・リアクター。T1786、tests/test_vocab_pilot772.py。
+
+照合: converted **10,740 → 10,745** / rejects **921 → 916**。次の番号: パイロット773 / プロト T1787。rust_sync スタンプは次の機構追加とまとめて再記録する。

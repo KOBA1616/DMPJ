@@ -549684,3 +549684,182 @@ cards:
       dm26sd1-j009・dm22rp2x-002 の確立形）を affects zone deck・owner any・全カードタイプに広げて表した（各プレイヤーが自身の山札上をプレイできる形。表向きは情報的条項で先例どおり
       op 化しない）。gap choose_player_effect はプレイヤー選択を modal 2モード（dm26sd1-o011 の先例）で表し、各モードでそのプレイヤーの山札上1枚を一番下へ
       move する。タップ能力は kind activate・cost tap self の定型。owner any と deck_top allow の組合せは登録先例が無いため要確認。
+- id: dm10-066
+  name: 不屈のウレックス
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - スピリット・クォーツ
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。相手はこのクリーチャーをタップできない。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_tapped
+        by: opp
+  source:
+    official: dm10-066
+    review: pending
+    notes: '第769弾 be_tapped deny（by: opp）で登録。「マナゾーンに置く時タップして置く」は多色カードのルール処理（405.1）側。'
+- id: dm16-033
+  name: 式神シャーマン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 3000
+  races:
+  - ワンダー・トリック
+  mana: 1
+  text: このクリーチャーにクロスギアをクロスする時、自分の山札の上から１枚目を、タップして自分のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      target: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: mana
+      tapped: true
+      reason: put
+  source:
+    official: dm16-033
+    review: pending
+    notes: '第770弾 cross イベント（target: self）で登録。'
+- id: dm30-034
+  name: 閃光 イナズマ・カブト
+  types:
+  - cross_gear
+  civs:
+  - nature
+  cost: 3
+  races:
+  - サムライ
+  mana: 1
+  text: クロスギア / これをクロスしたクリーチャーのパワーは+3000される。 / 自分のクロスギアをサムライ・クリーチャーにクロスする時、このカードを自分のマナゾーンからバトルゾーンに出してもよい。そうした場合、このカードをそのサムライ・クリーチャーに、コストを支払わずにクロスする。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      power: 3000
+  - kind: trigger
+    zone: mana
+    when:
+      event: cross
+      subject:
+        owner: you
+        filter:
+          types:
+          - cross_gear
+      target:
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - サムライ
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        as: gear
+      - op: cross_free
+        gear:
+          ref: gear
+        to:
+          ref: event.target
+  source:
+    official: dm30-034
+    review: pending
+    notes: '第770弾 cross イベント（zone: mana の誘発、subject/target フィルタ）＋既存 cross_free で登録。クロスギア定型文は
+      types: [cross_gear] に含まれる。'
+- id: dmex08-274
+  name: トミカタウン
+  types:
+  - field
+  - t2_field
+  civs:
+  - light
+  - fire
+  cost: 4
+  mana: 1
+  text: 自分の「スピードアタッカー」を持つクリーチャーはすべて「ブロッカー」を得、ターンの終わりにアンタップする。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        keyword: speed_attacker
+    mod:
+      grant:
+      - blocker
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          keyword: speed_attacker
+        count: all
+  source:
+    official: dmex08-274
+    review: pending
+    notes: '第771弾 t2_field 型で登録。アンタップは「自分のターンの終わり」として turn_end player: you（原文「ターンの終わり」は自分のクリーチャー対象のため自分のターンと解釈）。'
+- id: dm38-024
+  name: アクア・リアクター
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 3000
+  races:
+  - リキッド・ピープル
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、自分の手札を１枚、自分の山札の上から２枚目に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: deck
+      position:
+        from_top: 2
+      reason: put
+  source:
+    official: dm38-024
+    review: pending
+    notes: '第772弾 move position {from_top: 2} で登録。'
