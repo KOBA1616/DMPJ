@@ -75185,14 +75185,14 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 1000
         count:
           zone: graveyard
           owner: you
           filter:
             race_has: ファイアー・バード
-        only: attacking
+        when: attacking
   source:
     official: dmbd15-se6
     review: pending
