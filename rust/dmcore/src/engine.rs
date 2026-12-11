@@ -2452,7 +2452,7 @@ impl Engine {
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
-            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "s_back": null,
+            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "ignore_cannot_attack": null, "s_back": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
     }
 

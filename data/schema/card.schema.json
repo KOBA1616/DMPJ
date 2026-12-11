@@ -4203,6 +4203,18 @@
       "type": "string"
      }
     },
+    "ignore_cannot_attack": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "enum": [
+        "player"
+       ]
+      }
+     ]
+    },
     "trigger_double": {
      "type": "object",
      "properties": {
@@ -4289,6 +4301,7 @@
      "gain",
      "grant",
      "ignore",
+     "ignore_cannot_attack",
      "ignore_ids",
      "indestructible",
      "mana_number",

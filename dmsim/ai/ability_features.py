@@ -487,6 +487,7 @@ BASE_VOCABULARIES = {
   "gain",
   "grant",
   "ignore",
+  "ignore_cannot_attack",
   "ignore_ids",
   "indestructible",
   "mana_number",
