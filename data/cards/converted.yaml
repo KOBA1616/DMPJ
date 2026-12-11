@@ -518056,3 +518056,182 @@ cards:
       if で門番）で解消。ハイパー化の能力は partial のまま。'
     aliases:
     - promoy23-000
+- id: dm26ex4-033
+  name: 切札連結 バロムレイズ
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 8
+  power: 12000
+  races:
+  - ディスペクター
+  - デーモン・コマンド
+  - ドラゴノイド
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - darkness
+    - fire
+    types:
+    - creature
+  abilities:
+  - kind: trigger
+    zone: hand
+    optional: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: true
+          cost_ge: 2
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 1
+        civs:
+        - darkness
+        - fire
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      require:
+      - attack
+  - kind: trigger
+    when:
+      event: attack_end
+      subject:
+        owner: any
+        filter:
+          types:
+          - creature
+          not_civs:
+          - darkness
+    effect:
+    - op: destroy
+      select:
+        ref: event.subject
+  text: '自分のコスト２以上の進化クリーチャーが攻撃する時、このクリーチャーを [ff01]支払って召喚してもよい。
+
+    NEO進化：闇または火のクリーチャー１体の上に置いてもよい。
+
+    EXライフ（このクリーチャーを出す時、自分の山札の上から１枚をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    T・ブレイカー
+
+    すべてのクリーチャーは、可能なら毎ターン攻撃する。
+
+    闇ではないクリーチャーの攻撃の終わりに、そのクリーチャーを破壊する。'
+  source:
+    official: dm26ex4-033
+    review: pending
+    notes: '「自分のコスト2以上の進化クリーチャーが攻撃する時、[ff01]支払って召喚してもよい」は zone: hand の誘発 + play_self
+      {cost: 1, civs: [darkness, fire]}（キリフダッシュの play_self 型・dmrp13-042 先例を攻撃時宣言に転用）で解消。他の条項は
+      partial のまま。'
+    aliases:
+    - dm26ex4-sec001
+  keywords:
+  - ex_life
+  - triple_breaker
+- id: dm26rp3-s002
+  name: ジョット・首魁・ジョラゴン(DM26RP3 S2/S11)
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 11500
+  races:
+  - マスター・ドラゴン
+  - ジョーカーズ
+  mana: 1
+  neo: true
+  evolve_from:
+    any_of:
+    - races:
+      - ジョーカーズ
+    - races:
+      - レクスターズ
+    types:
+    - creature
+  text: 'NEO進化クリーチャーとして召喚するなら、このクリーチャーの召喚コストを２少なくする。
+
+    NEO進化：ジョーカーズまたはレクスターズの、クリーチャー１体の上に置いてもよい。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、次の中から１回選ぶ。
+
+    ▶コスト５以下のジョーカーズを１つ、自分の手札から出す。
+
+    ▶Jビッグ１する。（自分の他のジョーカーズの、Jビッグ１以外の、出た時にトリガーする能力を１つ使う）'
+  source:
+    official: dm26rp3-s002
+    review: pending
+    notes: '「NEO進化クリーチャーとして召喚するなら2少なく」は cost_reduce_per_evo: 2（システム規定のイディオム）。「Jビッグ1」は
+      use_cip（dm26rp3-077 の modal 先例と同型）。出た時または攻撃する時は2つの誘発に分けた（ド:ニーワ dm23rp2x-062
+      と同型）。'
+    aliases:
+    - dm26rp3-sec003
+  keywords:
+  - double_breaker
+  cost_reduce_per_evo: 2
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+              cost_le: 5
+            count: 1
+      - - op: use_cip
+          select:
+            zone: bz
+            owner: you
+            other: true
+            count: 1
+            filter:
+              race_has: ジョーカーズ
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: play_free
+          select:
+            zone: hand
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+              cost_le: 5
+            count: 1
+      - - op: use_cip
+          select:
+            zone: bz
+            owner: you
+            other: true
+            count: 1
+            filter:
+              race_has: ジョーカーズ
