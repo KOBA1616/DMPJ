@@ -509730,3 +509730,1020 @@ cards:
     notes: '破壊されたクリーチャーは choose（ref: event.subject）で変数 d に束縛し、「それよりコストが１大きい」は dmrp16-010
       死刀露のイディオム（cost_ge / cost_le の両方に {sum: [{cost_of: d}, 1]}）で表した。墓地から出すのは召喚ではないので
       move（reason: put）。gaps の cost_plus_card は stale。'
+- id: dmex08-182
+  name: 禁術のカルマ カレイコ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - オラクル
+  mana: 1
+  text: いずれかのプレイヤーの山札から、手札以外のゾーンにカードが置かれる時、かわりにそのプレイヤーはそのカードを自身の山札に加えてシャッフルする。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: deck
+      to:
+      - bz
+      - graveyard
+      - mana
+      - shield
+      - abyss
+      - gr
+      - hyper
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: deck
+      reason: return
+      as: v
+    - op: shuffle
+      player_from: v
+  source:
+    official: dmex08-182
+    review: pending
+    notes: 'dmx12b-010（キクチ師範代）と同一効果。山札から手札以外のゾーンへの移動を全体に置換する形: kind: replace（when
+      は event: move、from: deck、to は手札以外の全ゾーン）で、instead で移動するカード（event.subject）を山札に戻し、その持ち主（player_from:
+      v）の山札をシャッフルする。'
+    aliases:
+    - dmd24-020
+    - dmx15-005
+    - promoy14-030
+- id: dmr05-094
+  name: ブチクダキ・ハンマー
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 3
+  mana: 1
+  text: 相手は自身の手札を１枚選んで捨てる。こうして捨てたカードが呪文であれば、自分はこの呪文を唱えた後で、墓地に置くかわりに手札に加える。
+  spell:
+  - op: discard
+    select:
+      zone: hand
+      owner: opp
+      chooser: opp
+      count: 1
+    as: d
+  - op: if
+    cond:
+      exists:
+        ref: d
+        filter:
+          types:
+          - spell
+    then:
+    - op: mark
+      name: buchikudaki_spell
+      of_self: true
+  abilities:
+  - kind: replace
+    zone: hold
+    when:
+      event: move
+      to: graveyard
+      reason: resolve
+      subject: self
+    if:
+      self_marked: buchikudaki_spell
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+  source:
+    official: dmr05-094
+    review: pending
+    notes: '条件つきの解決後自己回収は dmex08-050（ガチンコ・ルーレット）の確立形で表した: 捨てたカードが呪文なら呪文効果の中で自カードに印（mark,
+      of_self）を付け、解決で墓地へ置く移動を kind: replace（zone: hold、reason: resolve、if: self_marked）で手札へ戻す置換にした。相手の手札の選択は
+      chooser: opp。'
+- id: dmr12-008
+  name: 散舞する世界 パシフィック R
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 自分のターンのはじめに、このクリーチャーと自分の手札と自分の墓地のカードをすべて山札に加えてシャッフルする。その後、カードを３枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      is_turn: you
+    effect:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: deck
+      reason: put
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: all
+      to: deck
+      reason: put
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        count: all
+      to: deck
+      reason: put
+    - op: shuffle
+    - op: draw
+      count: 3
+  source:
+    official: dmr12-008
+    review: pending
+    notes: '手札・墓地の全カードを山札に加えてシャッフルする処理は dm23bd6-012（サイバー・Ｎ・ワールド）の先例どおり move count:
+      all（reason: put）＋shuffle で表し、対象にこのクリーチャー自身（ref: self の move to: deck）を加えた形。ターン開始の限定は
+      turn_start＋if is_turn: you。'
+- id: dmx12b-006
+  name: シガーロス
+  types:
+  - spell
+  civs:
+  - water
+  cost: 2
+  mana: 1
+  text: カードを１枚引く。 / プラチナ・ドライブ-バトルゾーンにある自分のクリーチャー１体のパワーは、バトルゾーンを離れるまで、+1000される。
+  spell:
+  - op: draw
+    count: 1
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    mod:
+      power: 1000
+    duration: permanent
+  source:
+    official: dmx12b-006
+    review: pending
+    notes: 'プラチナ・ドライブは「この能力を持った呪文の効果はターンの終了時にも終了しない」能力で、本文も『バトルゾーンを離れるまで』と明記する。modify
+      の duration: permanent で表した（対象カードはゾーン移動のたびに世代が変わって継続効果の対象から外れるため、『離れるまで』と一致する）。'
+- id: dmx12b-010
+  name: デュエマの鬼！キクチ師範代
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - ヒューマノイド
+  mana: 1
+  text: いずれかのプレイヤーの山札から、手札以外のゾーンにカードが置かれる時、かわりにそのプレイヤーはそのカードを山札に加えてシャッフルする。
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: deck
+      to:
+      - bz
+      - graveyard
+      - mana
+      - shield
+      - abyss
+      - gr
+      - hyper
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: deck
+      reason: return
+      as: v
+    - op: shuffle
+      player_from: v
+  source:
+    official: dmx12b-010
+    review: pending
+    notes: '山札から手札以外のゾーンへの移動を全体に置換する形: kind: replace（when は event: move、from: deck、to
+      は手札以外の全ゾーン）で、instead で移動するカード（event.subject）を山札に戻し、その持ち主（player_from: v＝移動したカードの持ち主）の山札をシャッフルする。置換は両プレイヤーの移動にエンジン側で照合される。'
+- id: dm22ex2-013
+  name: Disカルセ・ドニー
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - nature
+  cost: 4
+  power: 1000
+  races:
+  - スピリット・クォーツ
+  - ディスタス
+  mana: 1
+  text: 'マッハファイター
+
+    コスト５以下のクリーチャーを攻撃中、このクリーチャーに「スレイヤー」を与える。
+
+    このクリーチャーが出た時、コスト５以下のクリーチャーを１体、自分の手札から出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      target:
+        filter:
+          types:
+          - creature
+          cost_le: 5
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        grant:
+        - slayer
+      duration: during_attack
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm22ex2-013
+    review: pending
+    aliases:
+    - dmrp17-011
+    notes: 'マッハファイターは partial の分割形のまま。スレイヤーは attack 誘発で攻撃先（when の target）がコスト５以下のクリーチャーの時だけ
+      grant [slayer] を duration: during_attack で付けた（dm26-055 の攻撃中付与の形）。gaps の slayer_while_attacking_low_cost
+      はこの構成で解消できる見込みだが、target フィルタの照合は統括の check で要確認。'
+- id: dm23ex3-011
+  name: 水晶転生
+  types:
+  - spell
+  civs: []
+  cost: 4
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    エレメントを１つ選ぶ。その持ち主はそれを山札に加えてシャッフルし、その後、自身の山札の上から１枚目を表向きにする。それがエレメントなら出し、そうでなければ山札の下に置く。'
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: any
+      count: 1
+    as: t
+  - op: move
+    select:
+      ref: t
+    to: deck
+    reason: put
+  - op: shuffle
+    player_from: t
+  - op: choose
+    select:
+      zone: deck
+      owner_of: t
+      from_top: 1
+      look: true
+      count: 1
+    as: top
+  - op: if
+    cond:
+      exists:
+        ref: top
+        filter:
+          not_types:
+          - spell
+    then:
+    - op: move
+      select:
+        ref: top
+      to: bz
+      reason: put
+    else:
+    - op: move
+      select:
+        ref: top
+      to: deck
+      reason: put
+      position: bottom
+  source:
+    official: dm23ex3-011
+    review: pending
+    notes: '持ち主の山札への加え＋シャッフルは move to deck＋shuffle {player_from: t}（dmex17-053 の先例）。持ち主の山札の上１枚は
+      selector の owner_of: t＋from_top: 1＋look: true で選び（dm26rp2-s005 の表向き判定の形）、「エレメントなら」は呪文でないこと（not_types:
+      [spell]）で判定した。文明ゼロは civs: []。gaps の element_owner_shuffle_reveal は stale。'
+- id: dm24rp4-sp1
+  name: 完全不明
+  types:
+  - creature
+  civs:
+  - water
+  cost: 11
+  power: 16000
+  races:
+  - ???
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'T・ブレイカー
+
+    相手のターン中に、相手がマナゾーンにカードを置いた時またはカードを使った時、ターンの残りをとばす。
+
+    相手のクリーチャーが攻撃する時、その攻撃の後、ターンの残りをとばす。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: opp
+    if:
+      is_turn: opp
+    effect:
+    - op: end_turn
+  - kind: trigger
+    when:
+      event: cast
+      player: opp
+    if:
+      is_turn: opp
+    effect:
+    - op: end_turn
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      reason: summon
+      subject:
+        owner: opp
+    if:
+      is_turn: opp
+    effect:
+    - op: end_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+        subject:
+          ref: event.subject
+      duration: during_attack
+      once: true
+      effect:
+      - op: end_turn
+  source:
+    official: dm24rp4-sp1
+    review: pending
+    aliases:
+    - dmex09-s01
+    - dmr19-s04
+    notes: '「ターンの残りをとばす」は op: end_turn（ザ・クロックの先例）。「カードを使った時」は dmrp10-027 の分解（呪文＝cast、クリーチャー＝手札からの召喚
+      move）に従った。「その攻撃の後」は dm26-055 の形A（attack 時に delayed_trigger を attack_end へ仕掛ける）。'
+- id: dm25rp4-sp3
+  name: 連鎖類超連鎖目 チェインレックス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  power: 13000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'T・ブレイカー
+
+    このクリーチャーまたは自分の他の自然のクリーチャーが出た時、その出たクリーチャーよりコストが２小さい自然のクリーチャーを１体、自分のマナゾーンから出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          civs:
+          - nature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - nature
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: event.subject
+              - -2
+            cost_ge:
+              sum:
+              - cost_of:
+                  ref: event.subject
+              - -2
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm25rp4-sp3
+    review: pending
+    aliases:
+    - dmex02-016
+    - dmx19-s43
+    notes: '「コストが２小さい」は filter の cost_le／cost_ge に式 {sum: [{cost_of: {ref: event.subject}},
+      -2]} を置いてちょうど２小さいコストに絞った（式を filter 値に使う形は dmex17-053 の cost_le: {sum: [...]}
+      の先例どおり）。gaps の cost_relative_summon は stale。'
+- id: dm26ex3-013
+  name: 超神龍バイラス・カースド
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  power: 17000
+  races:
+  - アース・ドラゴン
+  - ミステリー・トーテム
+  - ハンター
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーがタップしていれば、相手は自身の「S・トリガー」を使えない。
+
+    相手のクリーチャーが攻撃するなら、可能ならこのクリーチャーを攻撃する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects:
+      zone: shield
+      owner: opp
+    if:
+      tapped: true
+    mod:
+      deny:
+      - s_trigger
+  - kind: static
+    affects: self
+    mod:
+      must_be_attacked: true
+  source:
+    official: dm26ex3-013
+    review: pending
+    aliases:
+    - dm24ex3-rp2tr06
+    - dm24rp2-tr06
+    - dm25rp2-td2
+    - dm26sd1-l006
+    - dmex17-019
+    notes: 'マッハファイターは partial の分割形（出たターンにタップされていないクリーチャーを攻撃できる modify）のまま。S・トリガー封じは
+      dm24ex3-tf35／dm07-019 の deny [s_trigger] 形を、原文が「自身の」とだけ言うため対象を相手のシールドゾーン全体（affects
+      zone: shield, owner: opp）にし、タップ条件 if {tapped: true} を付けた。攻撃先の強制は dmrp08-052
+      等の must_be_attacked。'
+- id: dm26ex4-cho008
+  name: 天革の騎令嬢 ミラクルステラ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 8000
+  races:
+  - エンジェル・コマンド・ドラゴン
+  - 革命軍
+  - ドレミ団
+  mana: 1
+  keywords:
+  - g_strike
+  - blocker
+  - double_breaker
+  text: '{GS} G・ストライク
+
+    ブロッカー
+
+    ジャストダイバー
+
+    W・ブレイカー
+
+    相手がカードを実行した時、自分はカードを１枚引いてもよい。このターン、相手のクリーチャーは攻撃できない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: cast
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        deny:
+        - attack_creature
+        - attack_player
+      duration: end_of_turn
+      dynamic: true
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      reason: summon
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        deny:
+        - attack_creature
+        - attack_player
+      duration: end_of_turn
+      dynamic: true
+  source:
+    official: dm26ex4-cho008
+    review: pending
+    notes: 'ジャストダイバーは partial の分割形のまま。「相手がカードを実行した時」は dm26rp3-std012／dmrp10-027 の分解（クリーチャー＝手札からの召喚
+      move、呪文＝cast）で２誘発に分けた。攻撃禁止は dm22rp1-035 の deny [attack_creature, attack_player]
+      を duration: end_of_turn・dynamic: true（そのターン後から出たクリーチャーも対象）で相手全体に付けた。gaps の play_reaction
+      は stale。'
+    aliases:
+    - dm25ex1-006
+    - dm26rp2-sp001
+    - promoy25-115
+- id: dm30-055
+  name: 獣達の輪舞
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 1
+  mana: 1
+  text: このターン、バトルゾーンにある自分のクリーチャー１体のパワーは+2000される。そのクリーチャーがこのターン、はじめてバトルに勝った時、そのクリーチャーをアンタップしてもよい。
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    as: t
+  - op: modify
+    select:
+      ref: t
+    mod:
+      power: 2000
+    duration: end_of_turn
+  - op: delayed_trigger
+    when:
+      event: battle_win
+      subject:
+        ref: t
+    duration: end_of_turn
+    once: true
+    effect:
+    - op: may
+      body:
+      - op: untap
+        select:
+          ref: t
+  source:
+    official: dm30-055
+    review: pending
+    notes: '対象は op: choose で変数 t に固定し、パワー修整と delayed_trigger の subject の両方から参照した。「はじめて」は
+      delayed_trigger の once: true、勝敗の照合は battle_win（dm08-001 の遅延形）。gaps の first_won_battle
+      は stale。'
+- id: dmex08-169
+  name: 緊急プレミアム殿堂
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: カードの名前を１つ選んで言う。次の自分のターンのはじめまで、誰もその名前のクリーチャーをバトルゾーンに出せず、その名前の呪文を唱えることができず、その名前のクリーチャーは無視される。
+  spell:
+  - op: choose_name
+    as: x
+  - op: modify
+    select:
+      zone:
+      - hand
+      - deck
+      - graveyard
+      - mana
+      - shield
+      - hyper
+      - gr
+      owner: any
+      filter:
+        types:
+        - creature
+        name:
+          declared: x
+      count: all
+    mod:
+      deny:
+      - enter_bz
+    duration: until_next_own_turn_start
+    dynamic: true
+  - op: modify
+    select:
+      zone:
+      - hand
+      - deck
+      - graveyard
+      - mana
+      - shield
+      - hyper
+      - gr
+      owner: any
+      filter:
+        types:
+        - spell
+        name:
+          declared: x
+      count: all
+    mod:
+      deny:
+      - cast
+    duration: until_next_own_turn_start
+    dynamic: true
+  - op: modify
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        name:
+          declared: x
+      count: all
+    mod:
+      ignore:
+      - all
+    duration: until_next_own_turn_start
+    dynamic: true
+  source:
+    official: dmex08-169
+    review: pending
+    notes: '名前宣言は op: choose_name＋filter name: {declared: x}（dm19-055 の先例）。出場禁止は deny
+      [enter_bz] を出場元ゾーン全体への modify で（dmrp07-002 のゾーン列挙の考え方を一時効果に転用）、詠唱禁止は deny [cast]、「無視される」は
+      mod {ignore: [all]}（第70弾の型）。期限はいずれも until_next_own_turn_start、dynamic: true
+      で期間中の移動・登場にも追随させた。gaps の name_based_entry_restriction は stale の見込みだが、ゾーン横断 modify
+      の照合は統括の check で要確認。'
+- id: dmex08-268
+  name: 偽りの名 ゾルゲ
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 8
+  power: 8000
+  races:
+  - アンノウン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーまたは自分の他のクリーチャーがバトルゾーンに出た時、バトルゾーンにある別のクリーチャーを１体選んでもよい。そうしたら、その２体をバトルさせる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: event.subject
+        b:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+          count: 1
+          exclude:
+            ref: event.subject
+  source:
+    official: dmex08-268
+    review: pending
+    aliases:
+    - dmr03-s05
+    notes: '「別のクリーチャー」は selector の exclude: {ref: event.subject} で出たクリーチャー自身を除いて表せる（gaps
+      の exclude_subject_selection は stale）。バトルは force_battle（a=出たクリーチャー、b=選んだクリーチャー）、任意性は
+      op: may で包んだ。'
+- id: dmex12-081
+  name: 無記のイザナイ ウェンディゴ・アパッチ
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 1000
+  races:
+  - オラクル
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札を見る。その中からコスト４以下でカードに能力が書かれていないクリーチャーを１体、バトルゾーンに出してもよい。その後、山札をシャッフルする。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          look: true
+          filter:
+            types:
+            - creature
+            cost_le: 4
+            vanilla: true
+          count: 1
+        as: t
+      - op: move
+        select:
+          ref: t
+        to: bz
+        reason: put
+    - op: shuffle
+  source:
+    official: dmex12-081
+    review: pending
+    aliases:
+    - dmx15-019
+    - dmx16-075
+    notes: '「カードに能力が書かれていない」は filter vanilla: true（第41弾の先例）。山札を見て出してもよい＋シャッフルは dmx22b-167
+      の choose(look)＋move＋shuffle の形。gaps の no_ability_filter は stale。'
+- id: dmex17-054
+  name: 月下旋壊 ド・リュミーズ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  races:
+  - ドルスザク
+  mana: 1
+  alt_cost:
+    do:
+    - zone: hand
+      filter:
+        race_has: 魔導具
+      count: 2
+      to: graveyard
+      reason: discard
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 4
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              race_has: 魔導具
+        - '>='
+        - 1
+  text: '自分のマナゾーンにカードが４枚以上あり、そのうち少なくとも１枚が魔導具なら、コストを支払うかわりに魔導具を２枚自分の手札から捨てて、この呪文を唱えてもよい。
+
+    カードを３枚引く。'
+  spell:
+  - op: draw
+    count: 3
+  source:
+    official: dmex17-054
+    review: pending
+    notes: '代替コストは alt_cost {do: [...]}（dm24ex3-tf07 の型）に、条件を if の all で付けた（dm24ex4-035
+      の条件付き alt_cost の先例を、魔導具１枚以上の条件まで含めて拡張）。魔導具は race_has: 魔導具。gaps の cast_alternative_cost
+      は stale。'
+- id: dmex17-cho10
+  name: 百発人形マグナム
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - デスパペット
+  mana: 1
+  text: いずれかのプレイヤーが、マナゾーンのカードをタップせずに、クリーチャーまたはクロスギアを出した時または呪文を唱えた時、そのプレイヤーは自身のクリーチャーを１体選んで破壊する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          - cross_gear
+      unpaid: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+        chooser: you
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          - cross_gear
+      unpaid: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+        chooser: opp
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+      unpaid: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+        chooser: you
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: opp
+      unpaid: true
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+        chooser: opp
+  source:
+    official: dmex17-cho10
+    review: pending
+    aliases:
+    - dm20-013
+    - dmc64-023
+    - dmex01-025
+    - dmx09-013
+    - promoy25-093
+    notes: '「マナゾーンのカードをタップせずに」は when の unpaid: true（dm26rp1-038 の先例どおり、出した時＝move to
+      bz unpaid と唱えた時＝cast unpaid に分解）。「いずれかのプレイヤー」は対象プレイヤーごとに誘発を分け、破壊はそのプレイヤー自身が選ぶ（chooser
+      を一致させた）。gaps の free_play_punish は stale。'
