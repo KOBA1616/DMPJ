@@ -532841,3 +532841,541 @@ cards:
   keywords:
   - blocker
   - double_breaker
+- id: dm25ex2-038
+  name: Dの妖艶 マッド・デッド・ウッド
+  types:
+  - field
+  - d2_field
+  civs:
+  - darkness
+  - fire
+  cost: 7
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    自分のクリーチャーすべてに「ウルトラ・セイバー：多色クリーチャー」を与える。（自分の多色クリーチャーが離れる時、かわりに「ウルトラ・セイバー：多色クリーチャー」を持つクリーチャーを破壊してもよい）
+
+    （他のD２フィールドが出た時、このD２フィールドを破壊する）
+
+    **Dスイッチ：自分のターンのはじめに、このD２フィールドをゲーム中で１度上下逆さまにしてもよい。そうしたら、各プレイヤーは自身のクリーチャーをすべて好きな順序で山札の下に置き、その後、進化ではないクリーチャーをすべて自身の墓地から出す。'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      gain:
+      - kind: replace
+        when:
+          event: move
+          to: graveyard
+          subject:
+            zone: bz
+            owner: you
+            other: true
+            filter:
+              types:
+              - creature
+              multicolor: true
+        optional: true
+        instead:
+        - op: move
+          select:
+            ref: self
+          to: graveyard
+          reason: destroy
+  - kind: trigger
+    dswitch: true
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: dswitch
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+        to: deck
+        position: bottom
+        order: choose
+        reason: put
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+          count: all
+        to: deck
+        position: bottom
+        order: choose
+        reason: put
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            evolution: false
+          count: all
+        to: bz
+        reason: put
+      - op: move
+        select:
+          zone: graveyard
+          owner: opp
+          filter:
+            types:
+            - creature
+            evolution: false
+          count: all
+        to: bz
+        reason: put
+  source:
+    official: dm25ex2-038
+    review: pending
+    aliases:
+    - dmr23-009
+    notes: 'ウルトラ・セイバー付与は partial の変換（dmex14-100 等と同様、離れる時は墓地へ行く場合で代表）を採用。gaps の each_player_deck_bottom_and_return
+      は stale：Dスイッチは kind: trigger の dswitch: true＋when {event: turn_start, player:
+      you}＋may の body 先頭に op: dswitch を置く登録先例（dm23ex3-017）があり、効果本体は各プレイヤーごとに、自身のクリーチャーすべてをmove（to:
+      deck, position: bottom, order: choose）で山札の下へ、その後、墓地の進化ではないクリーチャーすべてを move（to:
+      bz）で出す形で表せる。新語彙なし。'
+- id: dm25ex3-rp2005
+  name: BARUGA-雷増88
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 8000
+  races:
+  - アース・ドラゴン
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+  text: 'NEO進化：光、火、または自然のクリーチャー１体の上に置いてもよい。
+
+    超魂レイド（このクリーチャーが出た時、山札の上から３枚を表向きにする。その中からこのクリーチャーの進化元になれるカードを１枚、この下に置いてもよい。残りを好きな順序で山札の下に置く）
+
+    パワード・ブレイカー
+
+    このクリーチャーの下にあるカード１枚につき、このクリーチャーのパワーを+8000する。
+
+    このクリーチャーが出た時、次の自分のターンのはじめまで、自分はこのクリーチャーよりパワーが小さいクリーチャーに攻撃されない。'
+  source:
+    official: dm25ex3-rp2005
+    review: pending
+    aliases:
+    - dm25rp2-005
+    notes: '超魂レイドと下のカード枚数×+8000 は partial の変換を採用。gaps の dynamic_power_relative_attack_protection
+      は stale：「自分はこのクリーチャーよりパワーが小さいクリーチャーに攻撃されない」は dm26rp3-tr001 の登録イディオム（static affects:
+      self の mod deny [{action: be_attacked, other: {power_le: {sum: [power_of {ref:
+      self}, -1]}}}])と同型。本カードは出た時から次の自分のターンのはじめまでの限定なので、出た時 trigger の op: modify（duration:
+      until_next_own_turn_start）で同じ mod を自身に与える形にした。新語彙なし。'
+  keywords:
+  - powered_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      as: pile
+      filter: {}
+      count: 3
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          filter:
+            evo_source_of: self
+      then:
+      - op: may
+        body:
+        - op: put_under
+          select:
+            count: 1
+            up_to: true
+            ref: pile
+            filter:
+              evo_source_of: self
+          onto:
+            ref: self
+    - op: move
+      select:
+        count: all
+        ref: pile
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 8000
+        count:
+          under_of: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - action: be_attacked
+          other:
+            power_le:
+              sum:
+              - power_of:
+                  ref: self
+              - -1
+      duration: until_next_own_turn_start
+- id: dm25rp4-012
+  name: 創世竜 ゴルギーネクスト
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 4000
+  races:
+  - メカ・デル・ディネロ
+  - スーパーカー・ドラゴン
+  mana: 1
+  text: 'D・D・D [lwn04]（自分のクリーチャーが攻撃する時、このカードを [lwn04]支払って自分の手札から実行してもよい）
+
+    このクリーチャーが「D・D・D」によって出た時、自分の山札をシャッフルし、上から１枚を表向きにする。それをコストを支払わずに実行してもよい。そうしなければ、手札に加えるかマナゾーンに置く。
+
+    相手は各ターン、クリーチャーを２体までしか出せない。
+
+    エスケープ（このクリーチャーが破壊される時、墓地に置くかわりに自分のシールドを１つ手札に加えてもよい。ただし、その「S・トリガー」は使えない）'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 4
+        civs:
+        - light
+        - water
+        - nature
+        via: d_d_d
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+      via: d_d_d
+    effect:
+    - op: shuffle
+      player: you
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: top
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: top
+      else:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              ref: top
+            to: hand
+            reason: return
+        - - op: move
+            select:
+              ref: top
+            to: mana
+            reason: put
+  - kind: static
+    enter_limit:
+      count: 2
+  source:
+    official: dm25rp4-012
+    review: pending
+    notes: 'D・D・Dと出た時効果は partial の変換を採用。gaps の per_turn_entry_limit は stale：「相手は各ターン、クリーチャーを2体までしか出せない」は
+      static の enter_limit {count: 2} で表す登録先例（dmrp14-013「相手は自身のクリーチャーを各ターン2体しかバトルゾーンに出せない」・dm26ex4-cho031
+      と同型）。新語彙なし。'
+    aliases:
+    - dm25rp4-sec16
+    - promoy24-093
+  keywords:
+  - escape
+- id: dmrp15-s07
+  name: 我怒の鎖 パンサーベア
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - ビーストフォーク
+  - 暴拳王国
+  mana: 1
+  text: 'マッハファイター（このクリーチャーは、バトルゾーンに出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    T・ブレイカー
+
+    アバレチェーン：自分のクリーチャーが攻撃する時、それがこのターン最初の攻撃なら、このターン、そのクリーチャーのパワーを +20000し、「ワールド・ブレイカー」を与える。（「ワールド・ブレイカー」を持つクリーチャーは相手のシールドをすべてブレイクする）
+
+    相手は、自身のターンにクリーチャーを召喚するか呪文を唱えたら、そのターンの間、召喚も唱えることもできない。'
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+      ord:
+        kind: attack
+        eq: 1
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        power: 20000
+        grant:
+        - world_breaker
+      duration: end_of_turn
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - summon
+    if:
+      all:
+      - is_turn: opp
+      - any:
+        - cmp:
+          - turn_count:
+              kind: summon
+              owner: opp
+          - '>='
+          - 1
+        - cmp:
+          - turn_count:
+              kind: cast
+              owner: opp
+          - '>='
+          - 1
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast
+    if:
+      all:
+      - is_turn: opp
+      - any:
+        - cmp:
+          - turn_count:
+              kind: summon
+              owner: opp
+          - '>='
+          - 1
+        - cmp:
+          - turn_count:
+              kind: cast
+              owner: opp
+          - '>='
+          - 1
+  source:
+    official: dmrp15-s07
+    review: pending
+    notes: 'マッハファイターは keyword_patterns の mach_fighter 展開形（出た時 modify allow attack_creature
+      other {tapped: false}、end_of_turn）。アバレチェーンは「このターン最初の攻撃」を when の ord {kind: attack,
+      eq: 1}（dmr19-047 等の登録形）で表し、攻撃クリーチャー（ref: event.subject）に modify {power: 20000,
+      grant: [world_breaker]} を end_of_turn で与える。gaps の summoned_or_cast_this_turn_condition
+      は stale：相手の制限は、相手ターン中に相手の召喚または詠唱がこのターン既に1回起きたことを常在型の if に turn_count（kind: summon／cast、owner:
+      opp）の cmp で置き、affects {owner: opp, zone: hand} の deny [summon]／deny [cast] を分けて書く形で表せる（turn_count
+      の常在 if は第161弾、相手手札への deny は dm25ex3-rp1tr6 の登録形）。新語彙なし。'
+- id: dmrp20-a09
+  name: ミノガミ ＜サガ.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - nature
+  cost: 5
+  power: 9000
+  races:
+  - グランセクト
+  - クリエイター
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - water
+    - civs:
+      - nature
+  text: '{GS} G・ストライク
+
+    このクリーチャーを「G・ストライク」で相手に見せた時、自分の山札の上から１枚目を表向きにする。それが進化ではないレクスターズなら出してもよい。そうしたら、このクリーチャーをその上に置く。
+
+    スター進化：レクスターズ、水のクリーチャー、または自然のクリーチャー１体の上に置く。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。
+
+    このクリーチャーがバトルに勝った時、カードを１枚引いてもよい。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      from: shield
+      to: hand
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: all
+      as: top
+    - op: if
+      cond:
+        exists:
+          ref: top
+          filter:
+            types:
+            - creature
+            not_types:
+            - evolution
+            race_has: レクスターズ
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: top
+            count: 1
+          to: bz
+          reason: put
+          as: base
+        - op: invade
+          onto:
+            ref: base
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          count: 1
+          filter:
+            types:
+            - creature
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmrp20-a09
+    review: pending
+    aliases:
+    - dmrp20-b09
+    - dmrp20-s07
+    notes: '出た時バトルとバトル勝利時ドローは partial の変換を採用。gaps の g_strike_additional_effect は stale：「G・ストライクで相手に見せた時」は
+      G・ストライクの発火点（シールド→手札の移動）を when {event: move, from: shield, to: hand, subject:
+      self}、zone: hand の trigger で表す登録先例（dmrp17-003・dmrp19-005）がある。山札の上1枚は choose（look）で表向きにし、進化ではないレクスターズ・クリーチャーなら
+      may で出し（move to bz reason: put）、そうしたら自身をその上に op: invade で重ねる（革命0トリガーの「出し、このクリーチャーをその上に置く」と同型）。新語彙なし。'
+  keywords:
+  - g_strike
+  - double_breaker
