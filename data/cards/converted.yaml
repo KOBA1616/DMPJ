@@ -533541,3 +533541,328 @@ cards:
   keywords:
   - hyper_energy
   - triple_breaker
+- id: dm24sp2-001
+  name: 蠅の王 クリス=タブラ=ラーサ
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 15
+  mana: 1
+  text: '革命チェンジ：ゼニス（自分のゼニスが攻撃する時、そのクリーチャーと手札にあるこのクリーチャーを入れ替えてもよい）
+
+    ワールド・ブレイカー（このクリーチャーは相手のシールドをすべてブレイクする）
+
+    このクリーチャーが出た時、各プレイヤーは自身の手札をすべて裏向きでマナゾーンに置く。
+
+    相手は、自分のマナゾーンにある裏向きのカードの枚数よりコストが小さい呪文を唱えられない。
+
+    エターナル・Κ（このクリーチャーが離れる時、かわりに自分のマナゾーンにある裏向きのカードを３枚、表向きにしてもよい）'
+  races:
+  - ゼニス・セレス
+  power: 57975
+  keywords:
+  - world_breaker
+  - eternal_kappa
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: ゼニス
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: ゼニス
+    effect:
+    - op: may
+      body:
+      - op: swap
+        out:
+          ref: event.subject
+        in:
+          ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: any
+        count: all
+      to: mana
+      reason: put
+      face_down: true
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+      - '>='
+      - 3
+    instead:
+    - op: flip_up
+      select:
+        zone: mana
+        owner: you
+        filter:
+          face_down: true
+        count: 3
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        cost_le:
+          sum:
+          - count:
+              zone: mana
+              owner: you
+              filter:
+                face_down: true
+          - -1
+    mod:
+      deny:
+      - action: cast
+  source:
+    official: dm24sp2-001
+    review: pending
+    notes: 'gaps（deny_cast_below_facedown_mana_count）は stale。詠唱禁止は static affects
+      {zone: hand, owner: opp, filter: {types: [spell], cost_le: <式>}}＋mod deny [{action:
+      cast}] の確立形で、フィルタの cost_le には式が書けるため、「裏向きマナの枚数より小さい」を cost_le: {sum: [{count:
+      mana/you/face_down}, -1]} とした（枚数はこのカードのコントローラーのマナゾーンで数える）。partial に重複していた革命チェンジ
+      declare は may 形の1件に整理した。エターナル・Κの置換は partial のまま。'
+    aliases:
+    - dm24sp2-td01
+- id: dm26ex2-pr003
+  name: 超神星DOOM・ドラゲリオン
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 12
+  mana: 1
+  text: 'このクリーチャーの召喚コストを、進化元クリーチャー１体につき１少なくする。ただしコストは０以下にならない。
+
+    超無限墓地進化：クリーチャーを１体以上自分の墓地から選び、このクリーチャーをその上に重ねつつ出す。
+
+    T・ブレイカー
+
+    メテオバーン：このクリーチャーが攻撃する時、このクリーチャーの下にあるカードを１枚墓地に置いてもよい。そうしたら、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを－9000する。その後、進化ではないクリーチャーを１体、自分の墓地から出す。'
+  source:
+    official: dm26ex2-pr003
+    review: pending
+    notes: 'gaps（per_evolution_base_cost_reduction）は stale。進化元1体につき1軽減は面の evo_base_reduce
+      {amount: 1, per: base_cards, min: 1}（第672弾。dm26ex2-pr005 先例）で表した。墓地進化では進化元クリーチャーは1枚ずつのカードなので
+      base_cards の数えと一致する。「0以下にならない」は下限1の convention。メテオバーンの「墓地から出す」は召喚ではないため partial
+      の play_free を move（reason: put）に是正した。超無限墓地進化の面は partial のまま。'
+    aliases:
+    - dm22ex1-007
+    - dm23rp2-tr05
+    - dm23rp2x-tr05
+    - dm25ex3-rp2tr5
+    - dm25rp2-tr05
+    - dm26ex2-pr003cho
+    - dm26rp1-td002
+    - dm26sd1-x001star
+  power: 12000
+  races:
+  - フェニックス
+  - デーモン・コマンド
+  - ドラゴン・ゾンビ
+  evolve_from:
+    types:
+    - creature
+  keywords:
+  - triple_breaker
+  evolve_any: true
+  evolve_zone: graveyard
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          under_of: self
+          count: 1
+        to: graveyard
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: choose
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          as: x
+        - op: modify
+          select:
+            ref: x
+          mod:
+            power: -9000
+          duration: end_of_turn
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+              not_types:
+              - evolution
+            count: 1
+          to: bz
+          reason: put
+  evo_base_reduce:
+    amount: 1
+    per: base_cards
+    min: 1
+- id: dm26ex3-028
+  name: 蒼斬しのぶ＜やったるばい！＞
+  types:
+  - creature
+  civs:
+  - water
+  cost: 10
+  mana: 1
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    T・ブレイカー
+
+    相手がカードを実行した時、そのターン、相手のクリーチャーは攻撃もブロックもできない。
+
+    自分のアオハル組が攻撃する時、相手のクリーチャーを１体選び、持ち主の手札に戻す。'
+  source:
+    official: dm26ex3-028
+    review: pending
+    notes: 'gaps（play_reaction_lock）は stale。「相手がカードを実行した時」は dm26ex4-cho008 の登録先例どおり、呪文＝when
+      {event: cast, player: opp}、クリーチャー＝when {event: move, from: hand, to: bz, reason:
+      summon, subject: {owner: opp}} の2誘発に分解し、攻撃もブロックもできないは modify の deny [attack_creature,
+      attack_player, block]（duration: end_of_turn、dynamic: true）で相手全体に付けた。アオハル組の攻撃時のバウンスも
+      partial に欠けていたため通常の誘発で補った。ジャストダイバーは partial のまま。'
+    aliases:
+    - dm26ex3-sec010
+    - dm26ex3-sec010cho
+  power: 12000
+  races:
+  - ポセイディア・ドラゴン
+  - シノビ
+  - アオハル組
+  keywords:
+  - g_strike
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: cast
+      player: opp
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        deny:
+        - attack_creature
+        - attack_player
+        - block
+      duration: end_of_turn
+      dynamic: true
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      reason: summon
+      subject:
+        owner: opp
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        deny:
+        - attack_creature
+        - attack_player
+        - block
+      duration: end_of_turn
+      dynamic: true
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: アオハル組
+    effect:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
