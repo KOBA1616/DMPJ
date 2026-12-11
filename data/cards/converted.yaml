@@ -543028,3 +543028,263 @@ cards:
     aliases:
     - dmr12-028m
     - promoy12-090
+- id: dm19-065
+  name: 霊騎ガリウム
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 4000
+  races:
+  - アーク・セラフィム
+  mana: 1
+  text: 相手は、このクリーチャーがブレイクしたシールドの「S・トリガー」を使うことができない。
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    continue: true
+    instead:
+    - op: strigger
+      select:
+        ref: shield
+      mode: 'off'
+  source:
+    official: dm19-065
+    review: pending
+    notes: '登録先例 dm27-051（無双霊樹メサイダグラス「相手は、このクリーチャーがブレイクするシールドの『S・トリガー』を使えない」）と同文の効果。break
+      置換＋continue: true＋op: strigger mode: off（ref: shield はブレイクされるシールドの束）で、ブレイク自体は続行しつつそのシールドのS・トリガーだけを使えなくする。gaps
+      の broken_shields_no_s_trigger は stale。'
+- id: dm23rp4x-062
+  name: タンクリオ-L8
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - メカ・デル・ディネロ
+  mana: 1
+  text: 自分のメカ・クリーチャーを召喚する時、そのコストを２少なくしてもよい。そうしたら、このクリーチャーを破壊する。ただし、そのメカのコストは０以下にはならない。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      sac_reduce:
+        amount: 2
+        for:
+          race_has: メカ
+  source:
+    official: dm23rp4x-062
+    review: pending
+    notes: '原文一致。dm22rp2x-015（自分のアビスを召喚する時、コストを２少なくしてもよい。そうしたら、このクリーチャーを破壊する。ただし、そのアビスのコストは０以下にはならない）と同文型で、対象種族だけがメカに置き換わる。sac_reduce
+      dict形 {amount: 2, for: {race_has: メカ}}（第292弾、破壊して払う代替コスト）で表した。'
+    aliases:
+    - dm23rp4-062
+    - promoy22-067
+- id: dm22-018
+  name: 緑神龍ジオグラバニス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 6000
+  races:
+  - アース・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '攻撃中、バトルゾーンにあるタップされている自分の他のクリーチャーすべてのパワーを、このクリーチャーのパワーに加える。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 1
+        count:
+          total_power:
+            zone: bz
+            owner: you
+            other: true
+            filter:
+              types:
+              - creature
+              tapped: true
+        when: attacking
+  source:
+    official: dm22-018
+    review: pending
+    notes: '厳密一致。攻撃中のみ上がるパワーは mod power_when（when: attacking、規則の明示形）。加算量は amount 1
+      × count の式 total_power（タップされている自分の他のクリーチャー全員のパワー合計。count_spec は total_power
+      式を受け、count_of が式として評価するため常時再計算される）で、攻撃中に味方が離れる・アンタップする・パワーが変わる場合も追随する。W・ブレイカーはキーワード。'
+- id: dm24bd5-049
+  name: 慈愛妖精カーネ
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 各ターンはじめて、プレイヤーが呪文を唱えるかクリーチャーを召喚した時、自分はカードを１枚引いてもよい。 / このクリーチャーが破壊される時、墓地のかわりにマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: any
+        filter:
+          types:
+          - spell
+    if: &id363
+      cmp:
+      - sum:
+        - turn_count:
+            kind: cast
+            owner: you
+        - turn_count:
+            kind: cast
+            owner: opp
+        - turn_count:
+            kind: summon
+            owner: you
+        - turn_count:
+            kind: summon
+            owner: opp
+      - ==
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: any
+        filter:
+          types:
+          - creature
+    if: *id363
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  source:
+    official: dm24bd5-049
+    review: pending
+    notes: '厳密一致。「各ターンはじめて、唱えるか召喚した時」は first_time の共有キーが能力ごとに分かれるため使わず、cast 誘発と summon
+      誘発の2本に同じ if（両プレイヤーの cast+summon の turn_count 合計 == 1）を付けた。履歴は誘発収集前に記録される（events
+      の _record_history が _collect_triggers より先）ため、最初の1回だけ合計が1になり、2回目以降（唱えた後の召喚・召喚後の詠唱を含む）は合計2以上で誘発しない。turn_count
+      の owner: any は cast/summon では使えないため you/opp を分けて sum した（dmex14-054 の sum 形）。破壊置換は
+      partial の形（dm10-035 型）のまま。'
+    aliases:
+    - dm23bd6-009
+- id: dmex18-049
+  name: 大雪原だョ！全員集合！
+  types:
+  - field
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  text: 自分のマナゾーンにある多色カードのマナの数字を１にする。 / このフィールドが出た時、自分のマナゾーンにすべての文明が揃っていれば、自分の山札の上から１枚目をマナゾーンに置く。
+  abilities:
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        multicolor: true
+    mod:
+      mana_number: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - light
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - water
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - darkness
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - fire
+        - '>='
+        - 1
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              civs:
+              - nature
+        - '>='
+        - 1
+    effect:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+  source:
+    official: dmex18-049
+    review: pending
+    notes: '厳密一致。フェアリー・フィールドはヒストリック・フィールドの登録先例（dm23ex2-056、dm26ex4-076）どおり types:
+      [field] で表す（型印の語彙は無く、フィールドとしての扱いは同一）。多色マナの数字を1にする常在型は mod mana_number（第212弾、dm26rp1-006
+      のマナゾーン対象 static と同形）に対象を multicolor フィルタで絞った形。「すべての文明が揃っていれば」は dmx16-064 の登録形（5文明それぞれ
+      count>=1 の all）そのまま。出た時誘発の if は誘発時に見るため、出た時点で揃っている場合だけ誘発する。'
