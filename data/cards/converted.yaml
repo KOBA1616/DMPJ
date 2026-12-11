@@ -528592,3 +528592,269 @@ cards:
       move count: any＋as: put、ブレイク増加は breaks_add {amount: 1, count: {ref: put}} を
       duration permanent で self に modify。通常ファイナル革命（ターン単位 mark）との相互作用は要確認（NOTES 参照）。partial
       の革命チェンジ declare はそのまま。'
+- id: dm24bd3-004
+  name: 未来王龍 モモキングJO
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 5
+  power: 7000
+  races:
+  - ジョーカーズ
+  - ヒーロー・ドラゴン
+  - レクスターズ
+  mana: 1
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、このクリーチャーから進化できる、名前に《モモキング》とある進化クリーチャーを１体、自分の手札からこのクリーチャーの上に置いてもよい。
+
+    シンカパワー：このクリーチャーが進化する時、このターン、このクリーチャーの攻撃の終わりに、このクリーチャーの一番上のカードを墓地に置いてもよい。そうしたら、このクリーチャーをアンタップし、カードを１枚引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - evolution
+            name_has: モモキング
+          count: 1
+        to: bz
+        reason: put
+        stack_evo: true
+        evo_source:
+          ref: self
+  - kind: trigger
+    when:
+      event: evolve_base
+      subject: self
+    effect:
+    - op: choose
+      select:
+        ref: event.top
+      as: evo
+    - op: delayed_trigger
+      when:
+        event: attack_end
+        subject:
+          ref: evo
+      duration: end_of_turn
+      once: false
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: evo
+          to: graveyard
+          reason: put
+          card_only: true
+          as: peeled
+        - op: if
+          cond:
+            exists:
+              ref: peeled
+          then:
+          - op: untap
+            select:
+              ref: self
+          - op: draw
+            count: 1
+  source:
+    official: dm24bd3-004
+    review: pending
+    notes: '攻撃時の重ね進化は move の stack_evo: true ＋ evo_source: {ref: self}（第173弾、重ね先固定・解決時に進化元適格性を照合）で表現。シンカパワーは
+      rejects の partial に変換済みだった evolve_base 誘発＋ attack_end 遅延誘発をそのまま採用'
+    aliases:
+    - dmrp20-b01
+    - dmrp20-km1
+  keywords:
+  - speed_attacker
+  - double_breaker
+- id: dm25ex3-010
+  name: ～その怪物、害悪なり～
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - アースイーター
+  - スチーム・ナイト
+  mana: 1
+  text: 'D・D・D [lwd06]（自分のクリーチャーが攻撃する時、このカードを [lwd06]支払って自分の手札から実行してもよい）
+
+    ブロッカー
+
+    このクリーチャーが「D・D・D」によって出た時、コスト６以下のクリーチャーを１体、自分の、手札または墓地からコストを支払わずに召喚してもよい。そのクリーチャーの、出た時にトリガーする能力は、１度のかわりに２度トリガーする。
+
+    相手が呪文を唱えた時、自分はカードを１枚引いてもよい。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 6
+        civs:
+        - light
+        - water
+        - darkness
+        via: d_d_d
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+      via: d_d_d
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 6
+          count: 1
+        to: bz
+        reason: summon
+        as: s
+      - op: modify
+        select:
+          ref: s
+        mod:
+          trigger_double:
+            when:
+              event: move
+              to: bz
+              subject: self
+            source_subject: true
+        duration: end_of_turn
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: opp
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dm25ex3-010
+    review: pending
+    notes: 出た時誘発の2度トリガーは mod trigger_double（第264弾）の modify 付与で表現した。ただし「召喚と同一効果内で付与し、その召喚の出た時誘発に間に合うか」は先例のない組合せのため要確認。D・D・D
+      と相手詠唱時ドローは partial の変換をそのまま採用
+    aliases:
+    - dm25rp4-015
+    - promoy24-100
+  keywords:
+  - blocker
+- id: dm25ex3-rp2006
+  name: 王座の精霊 ファディオアル
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  power: 3500
+  races:
+  - エンジェル・コマンド
+  - フュージョナー
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーが出た時、自分の山札の上から４枚を表向きにする。その中からNEOクリーチャーまたはエンジェル・コマンド・カードを１枚手札に加え、残りを好きな順序で山札の下に置く。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    各ターンに一度、このクリーチャーが離れる時、かわりに自分のシールドを１つ手札に加えてもよい。ただし、その「S・トリガー」は使えない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: t
+    - op: move
+      select:
+        ref: t
+        filter:
+          any_of:
+          - neo: true
+          - race_has: エンジェル・コマンド
+        count: 1
+      to: hand
+      reason: put
+    - op: move
+      select:
+        ref: t
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  - kind: replace
+    choukon: true
+    once_per_turn: true
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+    instead:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: put
+      strigger: 'off'
+  source:
+    official: dm25ex3-rp2006
+    review: pending
+    notes: '「各ターンに一度」の置換は once_per_turn（第196弾で置換側にも対応済み。partial の「置換に付けられない」という申告は
+      stale）。出た時の残り処理（好きな順序で山札の下）は partial に欠けていたため補った。S・トリガー使用不可は move の strigger:
+      off。超魂Xの置換への choukon 付与は要確認'
+    aliases:
+    - dm25rp2-006
+  keywords:
+  - blocker
