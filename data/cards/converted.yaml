@@ -520985,3 +520985,545 @@ cards:
       allow:
       - action: summon_from_deck_top
       - action: cast_from_deck_top
+- id: dm13-007
+  name: 天恵の精霊アステリア
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 6000
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。
+
+    その後、その相手クリーチャーとバトルする)このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    ターンのはじめにカードを引く時以外に、相手がカードを引いた時、同じ枚数のカードを引く。'
+  source:
+    official: dm13-007
+    review: pending
+    notes: 'gaps は stale。「ターンのはじめに引く時以外」は when の turn_draw: false で除外できる（第219弾。エンジン
+      events.py の照合は turn_draw の真偽一致）。ドローはエンジンが1枚ずつイベント化する（ops.py の draw は枚数分 ev_task
+      を積む）ため、相手のドロー1枚ごとに1枚引く誘発で「同じ枚数」がそのまま再現される。ブロッカーと「相手プレイヤーを攻撃できない」は keywords（blocker
+      / cannot_attack_player）。'
+    aliases:
+    - promoy3-029
+  keywords:
+  - blocker
+  - cannot_attack_player
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+      turn_draw: false
+    effect:
+    - op: draw
+      count: 1
+- id: dm22rp2x-tf5
+  name: 裁キノ聖堂 ラ・ファミリエ
+  types:
+  - spell
+  civs:
+  - light
+  cost: 5
+  races:
+  - 裁きの紋章
+  mana: 1
+  text: 'この呪文を自分の手札から唱えた後、墓地に置くかわりに自分のシールド１つの上に表向きにして置く。（そのシールドの束は１つと数える）
+
+    自分のクリーチャーが攻撃する時、このカードが自分のシールドゾーンで表向きなら、光のコスト５以下のクリーチャーを１体、自分の手札から出してもよい。そうしなければ、カードを１枚引く。'
+  source:
+    official: dm22rp2x-tf5
+    review: pending
+    notes: 'gaps は stale。第1条は dmsd07-011／dmrp08-033（裁キノ聖堂）の確立形: kind: replace, zone:
+      hold, when move to graveyard reason: resolve, instead move to shield {face_up:
+      true, stack_on: 自分のシールド}。第2条は dmrp08-033 と同じく zone: shield の誘発として when {event:
+      attack, subject: {owner: you}} + if {face_up: true} とし、「出してもよい。そうしなければ引く」は may
+      の else に draw を置く形。呪文本体は置換とシールド在住誘発のみなので spell は空。'
+    aliases:
+    - dm22rp1-t8
+    - dm22rp1-tf8
+    - dm22rp2-t5
+    - dm22rp2-tf5
+    - dmrp08-015
+  spell: []
+  abilities:
+  - kind: replace
+    zone: hold
+    when:
+      event: move
+      subject: self
+      to: graveyard
+      reason: resolve
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: shield
+      reason: put
+      face_up: true
+      stack_on:
+        zone: shield
+        owner: you
+        count: 1
+  - kind: trigger
+    zone: shield
+    when:
+      event: attack
+      subject:
+        owner: you
+    if:
+      face_up: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+      else:
+      - op: draw
+        count: 1
+- id: dm25ex2-cho021
+  name: 悠久を統べる者 フォーエバー・プリンセス
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 8000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ハンター
+  - エイリアン
+  mana: 1
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    相手のクリーチャーがコストを支払わずに出た時、そのクリーチャーを持ち主のマナゾーンに置く。
+
+    このクリーチャーがどこからでも墓地に置かれる時、かわりにこのクリーチャーと自分の墓地を山札に加えてシャッフルする。'
+  source:
+    official: dm25ex2-cho021
+    review: pending
+    notes: 'gaps は stale。第1条は dm26ex2-022（メタル・アポロヌス）の確立形: when {event: move, to: bz,
+      subject: {owner: opp}, unpaid: true} でコストを支払わずに出た相手クリーチャーを ref: event.subject
+      で持ち主のマナゾーンへ（破壊ではなく move to mana）。第2条は dmc64-011（破壊される時かわりに山札に加えてシャッフル）の replace
+      形に、dm24bd5-018 の「墓地にあるカードをすべて山札に加えてシャッフル」の move {zone: graveyard, count: all}
+      を加えた形。「どこからでも」は dm23ex1-062 と同じく when に from を付けない。'
+    aliases:
+    - dm23ex1-028
+    - dmbd09-008
+    - dmd20-009
+    - dmex15-a045
+    - dmr08s-007
+    - dmx24-011
+    - promoy11-024
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+      unpaid: true
+    effect:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  - kind: replace
+    when:
+      event: move
+      to: graveyard
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: return
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        count: all
+      to: deck
+      reason: return
+    - op: shuffle
+      player: you
+- id: dm26ex4-078
+  name: 闇鎧亜ジャック・アルカディアス / 執拗なる鎧亜の牢獄
+  mana: 1
+  text: 'S・トリガー（このカードを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
+
+    このクリーチャーが出た時、バトルゾーンにある相手のコスト４以下のカードを１枚選び、破壊する。'
+  faces:
+  - name: 闇鎧亜ジャック・アルカディアス
+    types:
+    - creature
+    civs:
+    - darkness
+    - fire
+    cost: 4
+    power: 1000
+    races:
+    - スピリット・クォーツ
+    - ロスト・クルセイダー
+    keywords:
+    - s_trigger
+    - slayer
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le: 4
+          count: 1
+  - name: 執拗なる鎧亜の牢獄
+    types:
+    - spell
+    civs:
+    - water
+    - darkness
+    - fire
+    cost: 5
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: bounced
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+      as: dropped
+    - op: if
+      cond:
+        exists:
+          ref: dropped
+          filter:
+            name:
+              name_of:
+                ref: bounced
+      then:
+      - op: move
+        select:
+          zone: shield
+          owner: opp
+          count: 1
+        to: graveyard
+        reason: put
+  source:
+    official: dm26ex4-078
+    review: pending
+    notes: 'gaps は stale。名前の一致判定は filter {name: {name_of: {ref: 束縛変数}}} の確立形（dmr09-055
+      連弾スパイラル、dm19-036 等）。呪文面は戻したクリーチャーを bounce の as、捨てさせたカードを discard の as（dmex17-cho34
+      の先例）で束縛し、if + exists で同名を判定してから相手のシールドを墓地へ。クリーチャー面の出た時は「カード」なので types を絞らず cost_le:
+      4 のみ。'
+- id: dm27-s04
+  name: ミラクル・ルンバ
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 6
+  power: 11000
+  races:
+  - ワールド・バード
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    W・ブレイカー
+
+    相手のクリーチャーが自分を攻撃する時、相手は自分自身のマナゾーンにない文明の数、マナゾーンのカードをタップしてもよい。そうしない場合、その攻撃を中止する。'
+  source:
+    official: dm27-s04
+    review: pending
+    notes: 'gaps は stale。攻撃の中止は op: cancel_attack の確立形（dmd03-005 等）で、「相手はマナをタップしてもよい。そうしなければ攻撃を中止する」は
+      may {player: opp} の else に cancel_attack を置く形（dm26ex4-010 の may＋cancel_attack
+      と同系）。タップ枚数は「マナゾーンにない文明の数」= 5 − {civ_count: {zone: mana, owner: opp}}（civ_count
+      は dmc34-025 等の確立式）。マナゾーンにタップして置く点は多色カードのエンジン規定（promoy12-004 の notes と同じ）で abilities
+      に書かない。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: opp
+      target: player
+    effect:
+    - op: may
+      player: opp
+      body:
+      - op: tap
+        select:
+          zone: mana
+          owner: opp
+          filter:
+            tapped: false
+          count:
+            sum:
+            - 5
+            - mul:
+              - -1
+              - civ_count:
+                  zone: mana
+                  owner: opp
+      else:
+      - op: cancel_attack
+- id: dm28-039
+  name: 鬼装オーガ・フィスト
+  types:
+  - cross_gear
+  civs:
+  - nature
+  cost: 3
+  races:
+  - サムライ
+  mana: 1
+  text: 'クロスギア: このカードをバトルゾーンに置く。クリーチャーにクロスするには、このカードのコストをもう一度支払う。そのクリーチャーがバトルゾーンを離れても、このカードはバトルゾーンに残る。
+
+    これをクロスしたクリーチャーのパワーは、そのクリーチャーのコストの数だけ+1000され、それよりパワーの小さいクリーチャーにブロックされない。'
+  source:
+    official: dm28-039
+    review: pending
+    notes: 'gaps は stale の見込み（動的参照は既存式で表せる）。クロスギア定型文は規則（303）で処理済みなので書かない。常在型 affects:
+      crossed の mod は宿主クリーチャーの特性集約時に env self=宿主で評価される（エンジン core.py の power 集約）ため、「そのクリーチャーのコストの数だけ+1000」は
+      power {amount: 1000, count: {cost_of: self}}。「それよりパワーの小さいクリーチャーにブロックされない」は partial
+      の形を採用: deny [{action: be_blocked, other: {power_le: {sum: [{power_of: self},
+      -1]}}}]（other フィルタの式は許可側=self基準で前評価される。第126弾）。'
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      power:
+        amount: 1000
+        count:
+          sum:
+          - cost_of: self
+      deny:
+      - action: be_blocked
+        other:
+          power_le:
+            sum:
+            - power_of: self
+            - -1
+- id: dm32-033
+  name: 裂光戦士イザノミヒート
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ヒューマノイド
+  - オリジン
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、相手は自分自身のシールドを１枚選ぶ。このクリーチャーは、そのシールドをブレイクする。
+
+    このクリーチャーがバトルゾーンを離れた時、相手は自分自身の手札を１枚、裏向きにしてシールドゾーンに置いてもよい。'
+  source:
+    official: dm32-033
+    review: pending
+    notes: 'gaps は stale。第1条は dm26rp1-071（逆転の時!!）の確立形そのまま: 「相手は自身のシールドを1つ選ぶ。そのシールドをブレイクする」=
+      op: break {player: opp, count: 1}。第2条は opp_may（相手の視点で実行）の中で相手が自身の手札1枚を新しいシールドとして置く形（手札→シールドは
+      dmd30-004 の reason: charge の先例）。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: break
+      player: opp
+      count: 1
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: opp_may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        to: shield
+        reason: charge
+- id: dmc63-007
+  name: 蒼神龍チェンジ・ザ・ワールド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - ポセイディア・ドラゴン
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、自分の手札の枚数を数えてからすべて捨てる。その後、自分のシールドをすべて手札に加える。(ただし、その「S・トリガー」能力は使えない)その後、こうして捨てた手札１枚につき、自分の山札の上から裏向きのまま１枚ずつ、新しいシールドとして自分のシールドゾーンに加えてもよい。
+
+    W・ブレイカー'
+  source:
+    official: dmc63-007
+    review: pending
+    notes: 'gaps は stale。全手札を discard の as で束縛して枚数を保持し（dmex17-cho34 の discard+as の先例）、シールドをすべて手札へ（「そのS・トリガーは使えない」は戻す
+      move の strigger: ''off''。第296弾の先例）、その後 repeat {times: {count: {ref: dumped}}}
+      の中で1枚ずつ may で山札の上からシールド化する形（repeat+may は既存の確立形）。'
+    aliases:
+    - dm30-s02
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: all
+      as: dumped
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: all
+      to: hand
+      reason: return
+      strigger: 'off'
+    - op: repeat
+      times:
+        count:
+          ref: dumped
+      body:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+            count: 1
+          to: shield
+          reason: charge
+- id: dmr05-090
+  name: エラッピ・ジナン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - ファイアー・バード
+  - ハンター
+  mana: 1
+  text: 'ハンティング(バトル中、このクリーチャーのパワーは、バトルゾーンにある自分のハンター１体につき+1000される)
+
+    コスト６以下の呪文によって、相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。'
+  source:
+    official: dmr05-090
+    review: pending
+    notes: 'gaps は stale。呪文限定の被選択制限は dm25ex4-018 の確立形: static affects self + mod deny
+      [{action: be_chosen, other: {types: [spell], cost_le: 6}}]（発生源フィルタ。第164弾）。be_chosen
+      の deny は相手が選ぶ時にだけ効くエンジン仕様なので「相手が...選ぶ時」の限定も一致する。ハンティングは partial の keywords を採用。'
+  keywords:
+  - hunting
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+          cost_le: 6
+- id: dmrp02-032
+  name: 奇石 コントロ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 1000
+  races:
+  - メタリカ
+  mana: 1
+  text: NEO進化：自分の光のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）このクリーチャーが破壊される時、墓地に置くかわりに、このクリーチャーとその下にあるカードをすべて裏向きにして、新しい１つのシールドにまとめて自分のシールドゾーンに置く。
+  source:
+    official: dmrp02-032
+    review: pending
+    notes: 'gaps は stale の見込み（組合せは新規。要確認）。破壊置換で自分を新しいシールドにする形は dmex08-231 の確立形（replace,
+      when move to graveyard, instead move to shield reason: charge）。「下にあるカードもすべてまとめて1つのシールド」は
+      move の stack_on に自分自身（ref: self）を指定する形で表した: エンジン events.py は to: shield かつ shield_stack
+      付きの移動では下のカードを stack_unders として移動先カードの under に束ね、シールドの数に数えない（第148弾の shield_stack
+      処理）。NEO進化は partial（neo: true + evolve_from {civs: [light]}）を採用。'
+  neo: true
+  evolve_from:
+    civs:
+    - light
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: shield
+      reason: charge
+      stack_on:
+        ref: self
