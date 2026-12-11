@@ -514735,3 +514735,496 @@ cards:
     - dm25sp1-014
     - dm25sp1-td5
     - promoy24-019
+- id: dm26ex4-cho015
+  name: 極限の精霊インフィニティ・シリウス
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 10
+  power: 10000
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - infinite_breaker
+  - blocker
+  alt_cost:
+    do:
+    - zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - エンジェル・コマンド
+      count: 5
+      tap: true
+  text: 'コストを支払うかわりに、自分のエンジェル・コマンド・クリーチャーを５体タップして、このクリーチャーを召喚してもよい。
+
+    ∞ブレイカー
+
+    ブロッカー
+
+    ジャストダイバー
+
+    自分のコスト８以下のエンジェル・コマンドは攻撃もブロックもされず、呪文によって相手に選ばれない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - エンジェル・コマンド
+        cost_le: 8
+    mod:
+      deny:
+      - be_attacked
+      - be_blocked
+      - action: be_chosen
+        other:
+          types:
+          - spell
+  source:
+    official: dm26ex4-cho015
+    review: pending
+    notes: 'タップ代替コストは alt_cost {do: [{zone: bz, filter, count: 5, tap: true}]}（第29弾の型。gaps
+      の tap_alternative_cost は stale）。ジャストダイバーは keyword_patterns の自動処理。「呪文によって相手に選ばれない」は
+      deny be_chosen＋other {types: [spell]}（dm25ex3-009 の先例）。'
+    aliases:
+    - dm25bd2-007
+    - dm25bd2-sp3
+- id: dmc34-s04
+  name: 聖帝カシオペア・ストーリー
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 7
+  power: 6000
+  races:
+  - アーク・セラフィム
+  mana: 1
+  evolve_from:
+    races:
+    - アーク・セラフィム
+  keywords:
+  - double_breaker
+  text: '進化-自分のアーク・セラフィム１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、自分の山札の上から５枚を表向きにする。その中から、各文明１体までクリーチャーを選び、手札に加えてもよい。残りを好きな順序で山札の一番下に戻す。
+
+    W・ブレイカー'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: pile
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - light
+            count: 1
+          to: hand
+          reason: put
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - water
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - water
+            count: 1
+          to: hand
+          reason: put
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - darkness
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - darkness
+            count: 1
+          to: hand
+          reason: put
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - fire
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - fire
+            count: 1
+          to: hand
+          reason: put
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          zone: deck
+          filter:
+            types:
+            - creature
+            civs:
+            - nature
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pile
+            zone: deck
+            filter:
+              types:
+              - creature
+              civs:
+              - nature
+            count: 1
+          to: hand
+          reason: put
+    - op: move
+      select:
+        ref: pile
+        zone: deck
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  source:
+    official: dmc34-s04
+    review: pending
+    notes: '「各文明１体まで」は dm26ex2-mc007 の登録先例どおり文明ごとの if＋may に分解した（行き先が手札の分だけ異なる。gaps
+      の per_civ_selection は stale）。残りは position: bottom＋order: choose。'
+- id: dmr11-011
+  name: 傀儡のイザナイ メイプルシロップ
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 5
+  power: 6000
+  races:
+  - オラクル
+  - デスパペット
+  mana: 1
+  evolve_from:
+    races:
+    - デスパペット
+  keywords:
+  - double_breaker
+  text: 進化-自分のデスパペット１体の上に置く。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）墓地光臨-自分のターンの終わりに、このクリーチャーがタップされていれば、コスト５以下のデスパペットを１体、自分の墓地からバトルゾーンに出してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      exists:
+        ref: self
+        filter:
+          tapped: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            races:
+            - デスパペット
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmr11-011
+    review: pending
+    notes: '墓地光臨は光臨の確立形（turn_end＋player: you＋if: exists {ref: self, filter: {tapped:
+      true}}）で、出す先が墓地の分だけ異なる（gaps の graveyard_kourin は stale）。'
+- id: dmrp06-008
+  name: ワイルド・シールド・クライマックス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 自分の《ジョット・ガン・ジョラゴン》が破壊される時、かわりにこのカードを自分の手札から捨ててもよい。 / このクリーチャーがバトルゾーンに出た時、そのターン、自分のクリーチャー１体のパワーを２倍する。その後、相手のクリーチャーを１体選ぶ。その２体をバトルさせる。
+  abilities:
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          name: ジョット・ガン・ジョラゴン
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: graveyard
+      reason: discard
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: a
+    - op: modify
+      select:
+        ref: a
+      mod:
+        double_power: true
+      duration: end_of_turn
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: b
+    - op: force_battle
+      a:
+        ref: a
+      b:
+        ref: b
+  source:
+    official: dmrp06-008
+    review: pending
+    notes: 特定カードの身代わりは replace の subject フィルタに name を指定する形（subject フィルタ付き replace
+      の先例の name 版。gaps の named_replacement は stale）。instead は手札の自身を捨てる。ETB は choose
+      で束縛→double_power 付与→force_battle。
+- id: dmrp12-025
+  faces:
+  - name: チョウハツ・チュリス
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 6
+    power: 5000
+    races:
+    - ビートジョッキー
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: static
+      affects: self
+      mod:
+        power_when:
+          amount: 5000
+          when: attacking
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          must_be_attacked: true
+        duration: until_next_opp_turn_end
+  - name: ロンゲスト・ウェイ
+    types:
+    - spell
+    civs:
+    - light
+    cost: 4
+    keywords:
+    - s_trigger
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 5000
+        count: 1
+      to: shield
+      reason: put
+  mana: 1
+  text: 'チョウハツ・チュリス: パワーアタッカー+5000（攻撃中、このクリーチャーのパワーを+5000する） / W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+    / このクリーチャーがバトルゾーンに出た時、次の相手のターン、相手のクリーチャーはすべて、可能なら自分を攻撃する。 ／ ロンゲスト・ウェイ: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+    / 相手のパワー5000以下のクリーチャーを１体選んで裏向きにし、新しいシールドとして持ち主のシールドゾーンに置く。'
+  source:
+    official: dmrp12-025
+    review: pending
+    notes: '「次の相手のターン、可能なら自分を攻撃する」は第51弾の mod must_be_attacked を ETB で自身に期間つき付与（duration:
+      until_next_opp_turn_end）する形で表した（gaps の must_attack_self_next_turn は stale）。パワーアタッカー+5000は
+      power_when。呪文面は move to shield（裏向きはシールドの既定）。'
+- id: dmrp16-050
+  name: 降壱の鎖 テキサスパンダ
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ビーストフォーク
+  - 暴拳王国
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    アバレチェーン：自分のクリーチャーが攻撃する時、それがこのターン最初の攻撃なら、このターン、そのクリーチャーはそれよりパワーが小さいクリーチャーにブロックされない。'
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: atk
+    - op: modify
+      select:
+        ref: atk
+      mod:
+        deny:
+        - action: be_blocked
+          other:
+            power_le:
+              sum:
+              - power_of:
+                  ref: atk
+              - -1
+      duration: end_of_turn
+  source:
+    official: dmrp16-050
+    review: pending
+    notes: '「それよりパワーが小さいクリーチャーにブロックされない」は第126弾の deny be_blocked（other: {power_le:
+      {sum: [{power_of: 対象}, -1]}}。dmr06-052 の先例）を、攻撃クリーチャーを event.subject から atk
+      に束縛して modify で付与する形にした。アバレチェーンは first_time（gaps の dynamic_power_comparison_deny_block
+      は第126弾より前の判定で stale）。'
