@@ -678,8 +678,12 @@ def op_set_var(eng, t, op, env):
 
 @op("extra_turn", player="player?")
 def op_extra_turn(eng, t, op, env):
-    """追加ターン（500.5）。現在のターンの直後に1つずつ積む。"""
-    eng.s.extra_turns.insert(0, eng._rel(op.get("player", "you"), env))
+    """追加ターン（500.5）。現在のターンの直後に1つずつ積む。
+    第766弾: 常在型 no_extra_turn があれば追加できない（積まない）。"""
+    player = eng._rel(op.get("player", "you"), env)
+    if eng._extra_turn_blocked(player):
+        return
+    eng.s.extra_turns.insert(0, player)
 
 
 @op("step_mod", player="player", step="step", mode="str", turns="int?")

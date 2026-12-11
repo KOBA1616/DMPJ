@@ -60523,3 +60523,39 @@ cards:
   cost: 2
   power: 2000
   mana: 1
+- id: T1773
+  name: 試験用追加ターン禁止獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    no_extra_turn: true
+- id: T1774
+  name: 試験用相手追加ターン禁止獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    no_extra_turn: {player: opp}
+- id: T1775
+  name: 試験用追加ターン呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - {op: extra_turn}
+- id: T1776
+  name: 試験用相手追加ターン呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - {op: extra_turn, player: opp}

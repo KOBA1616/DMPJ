@@ -866,6 +866,27 @@ class EventMixin:
                     return True
         return False
 
+    def _extra_turn_blocked(self, player: int) -> bool:
+        """第766弾: 追加ターンの禁止。player の追加ターンが、バトルゾーンの常在型
+        no_extra_turn（true = 誰も、{player: opp} = 持ち主の相手だけ）で禁じられているか。
+        判定は op extra_turn の追加時点（既に積まれた追加ターンは取り消さない）。"""
+        s = self.s
+        for p in (0, 1):
+            for c in self.bz_tops(p):
+                ctrl = s.cards[c].controller
+                for _, ab in self.abilities(c, "static"):
+                    if "no_extra_turn" not in ab:
+                        continue
+                    nt = ab["no_extra_turn"]
+                    if isinstance(nt, dict) and nt.get("player") == "opp" and player != 1 - ctrl:
+                        continue
+                    if "if" in ab:
+                        env = {"you": ctrl, "self": s.ref(c), "vars": {}}
+                        if not self._static_cond(ab["if"], env):
+                            continue
+                    return True
+        return False
+
     def _lose_candidates(self, loser: int, reason: str | None = None) -> list[tuple[int, int, dict]]:
         """敗北を置換できる能力（when: {event: lose} の kind: replace）を持つ、敗北する側のカード。
         発生源はバトルゾーンのカードと、手札にあるカードのうち zone: hand を宣言した置換
