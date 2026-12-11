@@ -511378,3 +511378,159 @@ cards:
     notes: 'gaps の cast_result_replacement は stale。墓地の呪文を無料で唱えて解決後に山札の下へ置く形は play_free
       の resolve_to: deck / resolve_position: bottom で表せる（system の語彙どおり。dmc58-001 のメテオバーン節にも同型あり）。原文に「てもよい」が無いので
       may で包まない。'
+- id: dm24-014
+  name: シヴィル・バインド
+  types:
+  - spell
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)
+
+    文明をひとつ選ぶ。相手は、自分自身の次のターンの終わりまで、その文明の呪文を唱えることができない。'
+  spell:
+  - op: choose_civ
+    as: c
+  - op: modify
+    select:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        civs:
+          declared: c
+      count: all
+    mod:
+      deny:
+      - cast
+    duration: until_next_opp_turn_end
+    dynamic: true
+  source:
+    official: dm24-014
+    review: pending
+    notes: '文明選択は op: choose_civ、参照は filter の civs: {declared: c}（dm24-073 と同型）。唱え禁止は
+      dm26rp2-053 の hand への deny [cast] の形に、対象がプレイヤーへの制限であるため dmrp10-g05 と同様 dynamic:
+      true を付け、期間は「相手自身の次のターンの終わりまで」= until_next_opp_turn_end（dmr22-006 の用例どおり）。dynamic
+      つき deny [cast] の組合せは統括 check で要確認。'
+- id: dm24ex4-007
+  name: 絶海の虎将 ティガウォック
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - ムートピア
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'このクリーチャーの召喚コストを、このターン自分が引いたカード１枚につき１少なくする。ただし、コストは０以下にはならない。
+
+    ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、カードを３枚まで引く。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      cost:
+        amount: -1
+        count:
+          turn_count:
+            kind: draw
+            owner: you
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+  source:
+    official: dm24ex4-007
+    review: pending
+    notes: 'コスト軽減は dm26ex1-n024 と同型（cost の count に turn_count {kind: draw}、「０以下にならない」は
+      cost_min: 1＝ヤッタレマン等の同文先例どおり）。「３枚まで引く」は draw_up_to の確立形 repeat＋may＋draw（dmr09-v01
+      と同型）。'
+    aliases:
+    - dm24ex3-sp1
+    - dmex13-s07
+    - dmrp04m-s03
+- id: dm24rp4-023
+  name: 電磁賢者シリックス
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 2
+  power: 5500
+  races:
+  - サイバーロード
+  - グラディエーター
+  mana: 1
+  text: 'このターン中に、自分が呪文を唱えていなければ、このクリーチャーは攻撃できない。
+
+    各ターンに一度、自分が呪文を唱えた時、その呪文よりコストが小さいクリーチャーを１体、自分の手札から出してもよい。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - turn_count:
+          kind: cast
+          owner: you
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+  - kind: trigger
+    once_per_turn: true
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: event.subject
+              - -1
+          count: 1
+  source:
+    official: dm24rp4-023
+    review: pending
+    notes: '「その呪文よりコストが小さい」は cost_le に {sum: [{cost_of: {ref: event.subject}}, -1]}
+      の式を与えて表現（dmrp16-014 の「枚数より小さい」と同型）。第1文は partial の形をそのまま採用。'
+    aliases:
+    - dm24rp4-sec17
