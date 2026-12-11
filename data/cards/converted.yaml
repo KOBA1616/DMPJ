@@ -509344,3 +509344,389 @@ cards:
   source:
     official: promoy22-073
     review: pending
+- id: dm24ex3-td06
+  name: 黒神龍エンド・オブ・ザ・ワールド
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - ドラゴン・ゾンビ
+  - E・ソウル
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '【E・ソウル】
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札を見る。その中から３枚選び、残りをすべて墓地に置き、その後、選んだ３枚を好きな順序で山札に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: 3
+        up_to: true
+      as: keep
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        exclude:
+          ref: keep
+        count: all
+      to: graveyard
+      reason: put
+    - op: move
+      select:
+        ref: keep
+      to: deck
+      position: top
+      order: choose
+      reason: put
+  source:
+    official: dm24ex3-td06
+    review: pending
+    aliases:
+    - dm22ex1-cho06
+    - dm36-s06
+    - dmx22b-055
+    - promoy12-014
+    notes: 'E・ソウルは語彙ではなく種族（特性）として races に入れる（dm36-025 妖魔伯爵アンヴィル等の先例）。山札の残置選択は choose
+      ＋ exclude: {ref: keep}、戻す順序は move の order: choose で表した。gaps の e_soul は stale。'
+- id: dm24rp2-033
+  name: ワールプール・クロウラー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - アースイーター
+  mana: 1
+  text: 相手が自分のクリーチャーを選ぶ時、可能ならこのクリーチャーを選ぶ。 / 相手のクリーチャーが自分のクリーチャーを攻撃する時、可能ならこのクリーチャーを攻撃する。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      must_be_chosen: true
+  - kind: static
+    affects: self
+    mod:
+      must_be_attacked: true
+  source:
+    official: dm24rp2-033
+    review: pending
+    notes: 選択の強制は mod must_be_chosen（第199弾、dmrp20-067 等の先例）、攻撃先の強制は mod must_be_attacked
+      で表した。gaps の forced_target は stale。
+- id: dm26ex3-062
+  name: エクス・リボルバー・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時、自分のマナゾーンにあるカードを３枚選び、残りを墓地に置く。その後、相手は自身のマナゾーンにあるカードを３枚選び、残りを墓地に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        count:
+          upto: 3
+      as: keep
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        exclude:
+          ref: keep
+        count: all
+      to: graveyard
+      reason: put
+    - op: choose
+      select:
+        zone: mana
+        owner: opp
+        chooser: opp
+        count:
+          upto: 3
+      as: keep2
+    - op: move
+      select:
+        zone: mana
+        owner: opp
+        exclude:
+          ref: keep2
+        count: all
+      to: graveyard
+      reason: put
+  source:
+    official: dm26ex3-062
+    review: pending
+    aliases:
+    - dm16-015
+    - dm25rp3-td4
+    - promoy4-020
+    notes: '残す3枚は choose で変数に束縛し、残りは exclude: {ref: keep} ＋ count: all で墓地へ（dm22rp2x-039
+      の「選ばせて残り」イディオム）。相手分は chooser: opp で相手自身に選ばせる。マナが3枚未満の場合は upto: 3 で全て残る。gaps
+      の mana_keep_selection は stale。'
+- id: dm33-009
+  name: 巡霊者アテルイ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 4500
+  races:
+  - コスモ・ウォーカー
+  - オリジン
+  mana: 1
+  text: 相手がバトルゾーンにある自分のクリーチャーを選ぶ時、パワー6000以上のクリーチャーを選ぶことはできない。(ただし、そのクリーチャーを攻撃またはブロックしてもよい)
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        power_ge: 6000
+    mod:
+      deny:
+      - be_chosen
+  source:
+    official: dm33-009
+    review: pending
+    notes: 'dmr05-045 ピュアキャット（コスト7以上版）と同型。フィルタを power_ge: 6000 に替えただけ。攻撃・ブロックは be_chosen
+      の deny では塞がれないため括弧書きとも一致。gaps の power_based_restriction は stale。'
+- id: dm34-028
+  name: 時空男
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 1000
+  races:
+  - ヘドリアン
+  - オリジン
+  mana: 1
+  keywords:
+  - blocker
+  - cannot_attack
+  text: 'ブロッカー
+
+    このクリーチャーは攻撃することができない。
+
+    このクリーチャーが破壊される時、墓地に置くかわりに、バトルゾーンにある自分の進化クリーチャーの下に置いてもよい。'
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: e
+    - op: put_under
+      select:
+        ref: self
+      onto:
+        ref: e
+  source:
+    official: dm34-028
+    review: pending
+    notes: 破壊置換の下置きは op put_under（onto）で表した（dm25ex3-tf09 等の先例どおり、進化クリーチャーかどうかの判定はエンジン側に委ね、クリーチャーから選ぶ形）。gaps
+      の put_under_storage は stale。
+- id: dmex17-081
+  name: 堕呪 ウキドゥ
+  types:
+  - spell
+  civs:
+  - water
+  cost: 2
+  races:
+  - 魔導具
+  mana: 1
+  text: いずれかのプレイヤーのシールドを１つ見る。それを持ち主の墓地に置いてもよい。そうしたら、そのプレイヤーは自身の山札の上から１枚目をシールド化する。
+    / カードを１枚引く。
+  spell:
+  - op: choose
+    select:
+      zone: shield
+      owner: any
+      look: true
+      count: 1
+    as: sh
+  - op: may
+    body:
+    - op: move
+      select:
+        ref: sh
+      to: graveyard
+      reason: put
+      as: paid
+    - op: if
+      cond:
+        exists:
+          ref: paid
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner_of: sh
+          from_top: 1
+        to: shield
+        reason: charge
+  - op: draw
+    count: 1
+  source:
+    official: dmex17-081
+    review: pending
+    aliases:
+    - dmart24-005
+    - dmrp07-038
+    notes: '持ち主に応じた後続は、選んだシールドを変数 sh に束縛し山札の持ち主を owner_of: sh で指す形（dm23bd7-055 アウゼスの天黒筺の先例）。「そうしたら」は
+      move の as: paid ＋ exists（ref: paid）のメテオバーンイディオム。gaps の owner_specific_followup
+      は stale。'
+- id: dmr05-011
+  name: 光器ノーブル・アデル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 2500
+  races:
+  - メカ・デル・ソル
+  - エイリアン
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー(このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい)
+
+    このクリーチャーよりパワーが小さいクリーチャーは攻撃できない。'
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        power_le:
+          sum:
+          - power_of:
+              ref: self
+          - -1
+    mod:
+      deny:
+      - attack_creature
+      - attack_player
+  source:
+    official: dmr05-011
+    review: pending
+    notes: '自カード基準のパワー比較は第126弾の power_le 式（{sum: [{power_of: {ref: self}}, -1]}、dm25rp1-016
+      の常在型フィルタが先例）で表し、攻撃全般の禁止は deny: [attack_creature, attack_player]。自身はパワーが等しいため対象外。gaps
+      の power_relative_restriction は stale。'
+- id: dmrp04m-s04
+  name: 凶鬼07号 ジャバランガ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 6000
+  races:
+  - マフィ・ギャング
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーまたは自分の他のクリーチャーが破壊された時、それよりコストが１だけ大きい闇のクリーチャーを１体、自分の墓地からバトルゾーンに出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      as: d
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - darkness
+            cost_ge:
+              sum:
+              - cost_of:
+                  ref: d
+              - 1
+            cost_le:
+              sum:
+              - cost_of:
+                  ref: d
+              - 1
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dmrp04m-s04
+    review: pending
+    notes: '破壊されたクリーチャーは choose（ref: event.subject）で変数 d に束縛し、「それよりコストが１大きい」は dmrp16-010
+      死刀露のイディオム（cost_ge / cost_le の両方に {sum: [{cost_of: d}, 1]}）で表した。墓地から出すのは召喚ではないので
+      move（reason: put）。gaps の cost_plus_card は stale。'
