@@ -7,6 +7,19 @@ from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import op, task
 
 
+@op("unlink", select="selector")
+def op_unlink(eng, t, op, env):
+    """リンクを外す（第764弾）: 選んだゴッドの G・リンクを外す（eng.unlink の効果 op 化。
+    中央G・リンクの宣言手順にある unlink とは別に、効果で「ゴッド1体のリンクを外す／
+    すべてのゴッドのリンクを外す」ために使う。残りが1枚だけになればそのリンクも解消する
+    （eng.unlink の既定）。リンクしていない対象には何もしない。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for cid in cids:
+        eng.unlink(cid)
+    return None
+
 @op("uncross", select="selector")
 def op_uncross(eng, t, op, env):
     """クロスを外す（第170弾）: 選んだクロスギアの crossed を外す。ギアはバトルゾーンに残る（303.5）。
@@ -247,7 +260,7 @@ def op_hyper_release(eng, t, op, env):
     if d:
         return d
     for c in cids:
-        if eng.fdef(c).hyper:
+        if eng.fdef(c).hyper or eng.fdef(c).over_hyper:
             eng.s.mut_card(c).hyper = True
     return None
 
@@ -1733,11 +1746,16 @@ def op_choose_name(eng, t, op, env):
     return None
 
 
-@op("choose_civ", **{"as": "str"})
+@op("choose_civ", **{"as": "str", "exclude": "any?"})
 def op_choose_civ(eng, t, op, env):
     """「文明をひとつ選ぶ」（宣言プリミティブ）: 5文明から1つ選び、GameState.declares に入れる。
-    後段は式 {declared: 名前} で読む（filter の civs / not_civs は文字列を単一文明として扱う）。"""
-    civs = ["light", "water", "darkness", "fire", "nature"]
+    後段は式 {declared: 名前} で読む（filter の civs / not_civs は文字列を単一文明として扱う）。
+    exclude（第764弾: 「闇以外の文明をひとつ選ぶ」のように選べない文明の列。文字列1つでも可）で
+    指定した文明は選択肢から外す（choose_name の exclude と同形）。"""
+    excl = op.get("exclude") or []
+    if isinstance(excl, str):
+        excl = [excl]
+    civs = [cv for cv in ("light", "water", "darkness", "fire", "nature") if cv not in excl]
     opts = [{"key": f"civ:{cv}", "name": cv} for cv in civs]
     a, d = eng.ask(t, env["you"], "choose_civ", opts, 1, 1)
     if d:

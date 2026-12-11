@@ -13,6 +13,7 @@ ARG_TYPES = {'ability', 'any', 'bool', 'cond', 'duration', 'expr', 'filter', 'in
 
 OP_ARGS: dict[str, dict[str, str]] = {
     'uncross': {'select': 'selector'},
+    'unlink': {'select': 'selector'},
     'cross_free': {'gear': 'selector', 'to': 'selector'},
     'move': {'select': 'selector', 'to': 'zone', 'reason': 'reason', 'position': 'position?', 'card_only': 'bool?', 'order': 'str?', 'tapped': 'bool?', 'untapped': 'bool?', 'face_up': 'bool?', 'face_down': 'bool?', 'seal': 'int?', 'stack_on': 'selector?', 'stack_evo': 'bool?', 'evo_source': 'selector?', 'strigger': 'str?', 'as': 'str?', 'no_trigger': 'bool?'},
     'together': {'body': 'ops'},
@@ -77,7 +78,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'choose_race': {'as': 'str', 'exclude': 'any?'},
     'choose_number': {'min': 'int?', 'max': 'int?', 'as': 'str'},
     'choose_name': {'as': 'str', 'exclude': 'any?'},
-    'choose_civ': {'as': 'str'},
+    'choose_civ': {'as': 'str', 'exclude': 'any?'},
     'put_under': {'select': 'selector', 'onto': 'selector'},
     'battle_substitute': {'tap': 'bool?'},
     'force_battle': {'a': 'selector', 'b': 'selector?'},

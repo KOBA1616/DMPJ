@@ -167,6 +167,8 @@
       "crossed_ge": {},
       "crossed_le": {},
       "crossed_name": {},
+      "destroyed_this_turn": {},
+      "duplicate_name": {},
       "entered_from": {},
       "entered_this_turn": {},
       "evo_source_of": {},
@@ -180,11 +182,14 @@
       "fushigi": {},
       "hyper": {},
       "keyword": {},
+      "left_bz_this_turn": {},
       "linked_god": {},
       "mugen_climb": {},
       "multicolor": {},
       "name": {},
       "name_has": {},
+      "name_not_has": {},
+      "name_suffix": {},
       "neo": {},
       "not_civs": {},
       "not_keyword": {},
@@ -301,6 +306,9 @@
    "type": "boolean"
   },
   "hyper": {
+   "type": "boolean"
+  },
+  "over_hyper": {
    "type": "boolean"
   },
   "crystal_soul": {
@@ -581,6 +589,8 @@
         "crossed_ge": {},
         "crossed_le": {},
         "crossed_name": {},
+        "destroyed_this_turn": {},
+        "duplicate_name": {},
         "entered_from": {},
         "entered_this_turn": {},
         "evo_source_of": {},
@@ -594,11 +604,14 @@
         "fushigi": {},
         "hyper": {},
         "keyword": {},
+        "left_bz_this_turn": {},
         "linked_god": {},
         "mugen_climb": {},
         "multicolor": {},
         "name": {},
         "name_has": {},
+        "name_not_has": {},
+        "name_suffix": {},
         "neo": {},
         "not_civs": {},
         "not_keyword": {},
@@ -715,6 +728,9 @@
      "type": "boolean"
     },
     "hyper": {
+     "type": "boolean"
+    },
+    "over_hyper": {
      "type": "boolean"
     },
     "crystal_soul": {
@@ -1045,7 +1061,8 @@
        },
        "as": {
         "type": "string"
-       }
+       },
+       "exclude": {}
       },
       "required": [
        "op",
@@ -2444,6 +2461,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "unlink"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "untap"
        },
        "select": {
@@ -2695,6 +2728,8 @@
     "crossed_ge": {},
     "crossed_le": {},
     "crossed_name": {},
+    "destroyed_this_turn": {},
+    "duplicate_name": {},
     "entered_from": {},
     "entered_this_turn": {},
     "evo_source_of": {},
@@ -2708,11 +2743,14 @@
     "fushigi": {},
     "hyper": {},
     "keyword": {},
+    "left_bz_this_turn": {},
     "linked_god": {},
     "mugen_climb": {},
     "multicolor": {},
     "name": {},
     "name_has": {},
+    "name_not_has": {},
+    "name_suffix": {},
     "neo": {},
     "not_civs": {},
     "not_keyword": {},
@@ -3525,6 +3563,7 @@
            "dynamo_tap",
            "enter",
            "enter_unpaid",
+           "graveyard_put",
            "leave",
            "mana_put",
            "shield_left",
@@ -3668,6 +3707,7 @@
            "dynamo_tap",
            "enter",
            "enter_unpaid",
+           "graveyard_put",
            "leave",
            "mana_put",
            "shield_left",

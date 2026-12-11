@@ -656,14 +656,16 @@ class TurnMixin:
         return out
 
     def _hyper_options(self, p: int) -> list[dict]:
-        """ハイパー化: ハイパーモードでない自分のクリーチャーで、タップできる他の自分のクリーチャーがいるもの。"""
+        """ハイパー化: ハイパーモードでない自分のクリーチャーで、タップできる他の自分のクリーチャーがいるもの。
+        OVERハイパー化（over_hyper）は他の自分のクリーチャー2体が必要（第764弾）。"""
         s = self.s
         out = []
         allies = [c for c in self.bz_tops(p) if not s.cards[c].tapped]
         for c in self.bz_tops(p):
-            if self.is_hyper(c) or not self.fdef(c).hyper:
+            if self.is_hyper(c) or not (self.fdef(c).hyper or self.fdef(c).over_hyper):
                 continue
-            if any(a != c for a in allies):
+            need = 2 if self.fdef(c).over_hyper else 1
+            if sum(1 for a in allies if a != c) >= need:
                 out.append({"key": f"hyper:{s.cards[c].defn}", "cid": c, "hyper_act": True})
         return out
 
@@ -1390,24 +1392,26 @@ def h_untap_limit(eng, t):
 
 @task("hyper", HyperTask)
 def h_hyper(eng, t):
-    """ハイパーモードの解放: 自分の他のクリーチャーを1体タップし、このクリーチャーをハイパーモードにする。"""
+    """ハイパーモードの解放: 自分の他のクリーチャーを1体タップし、このクリーチャーをハイパーモードにする。
+    OVERハイパー化（over_hyper）は2体タップする（第764弾）。"""
     s = eng.s
     cid, p = t["cid"], t["player"]
     c = s.mut_card(cid)
     if c.zone != "bz" or eng.is_hyper(cid):
         eng._pop(t)
         return None
+    need = 2 if eng.fdef(cid).over_hyper else 1
     cands = [x for x in eng.bz_tops(p) if x != cid and not s.cards[x].tapped]
-    if not cands:
+    if len(cands) < need:
         eng._pop(t)
         return None
-    ans, d = eng.ask(t, p, "choose_cards", [eng._card_option(x) for x in cands], 1, 1)
+    ans, d = eng.ask(t, p, "choose_cards", [eng._card_option(x) for x in cands], need, need)
     if d:
         return d
-    target = cands[ans[0]]
+    targets = [cands[i] for i in ans]
     c.hyper = True
     eng._pop(t)
-    eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(target)}]))
+    eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(x)} for x in targets]))
     return None
 
 

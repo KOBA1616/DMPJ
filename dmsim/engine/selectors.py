@@ -415,6 +415,17 @@ class SelectorMixin:
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
+        if kind == "graveyard_put":   # 第764弾: このターンに墓地に置かれたカード（行き先が墓地の全移動。cid リスト＋filter 対応。記録は events の _record_history）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"grave_put:{p}", []))
+                f = spec.get("filter")
+                if f:
+                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
+                total += len(lst)
+            return total
         if kind == "shield_to_graveyard":   # 第512弾: このターンにシールドゾーンから墓地に置かれたカード（cid リスト＋filter 対応。enter_unpaid と同じ方式。記録は events の _record_history）
             total = 0
             for p in players:
@@ -559,6 +570,25 @@ class SelectorMixin:
                 return False
         if "not_name" in f and f["not_name"] in names:
             return False
+        if "name_not_has" in f:   # 第764弾: 名前にその文字列を含まない（name_has の否定。進化元の「名前に《・》を含まない」用）
+            pats = f["name_not_has"] if isinstance(f["name_not_has"], list) else [f["name_not_has"]]
+            if any(isinstance(p, str) and any(p in nm for nm in names) for p in pats):
+                return False
+        for k, lstkey in (("destroyed_this_turn", "destroyed"), ("left_bz_this_turn", "left_bz")):
+            if k in f:   # 第764弾: このターンの移動履歴（events の _record_history が turn_counters に残す cid リスト）で照合
+                lst = self.s.turn_counters.get(f"{lstkey}:{c.controller}", [])
+                if (cid in lst) != bool(f[k]):
+                    return False
+        if "name_suffix" in f:   # 第764弾: 名前の末尾がその文字列か（「名前の最後が『ん』の音」用）
+            if not any(nm.endswith(f["name_suffix"]) for nm in names):
+                return False
+        if "duplicate_name" in f:   # 第764弾: 同じゾーン・同じ側に同名のカードが他にもあるか（「同じ名前のクリーチャーが2体以上あれば、それらをすべて」用）
+            side = c.controller if c.zone == "bz" else c.owner
+            myname = self.cdef(cid).name
+            dup = any(o != cid and self.cdef(o).name == myname
+                      for o in self.s.zones[c.zone][side])
+            if dup != bool(f["duplicate_name"]):
+                return False
         for k, key, cmp in (("cost_le", "cost", int.__le__), ("cost_ge", "cost", int.__ge__),
                             ("power_le", "power", int.__le__), ("power_ge", "power", int.__ge__)):
             if k in f and not cmp(ch[key], f[k]):
