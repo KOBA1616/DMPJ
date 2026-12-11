@@ -528858,3 +528858,455 @@ cards:
     - dm25rp2-006
   keywords:
   - blocker
+- id: dm26ex2-002
+  name: 終来王鬼 ジャオウガ
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 5
+  power: 8000
+  races:
+  - デモニオ
+  - 鬼レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+  text: 'スター進化：レクスターズまたは火の、クリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から５枚を見る。その中から進化クリーチャーまたはタマシードを１つ表向きにしてから手札に加えてもよい。残りを好きな順序で山札の下に置く。その後、こうして表向きにしたカード以下のコストの相手のクリーチャーまたはタマシードを１つ選び、破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        look: true
+        count: all
+      as: t
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: t
+          filter:
+            any_of:
+            - types:
+              - evolution
+            - types:
+              - tamaseed
+          count: 1
+        to: hand
+        reason: put
+        face_up: true
+        as: p
+    - op: move
+      select:
+        ref: t
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+    - op: if
+      cond:
+        exists:
+          ref: p
+      then:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            any_of:
+            - types:
+              - creature
+            - types:
+              - tamaseed
+            cost_le:
+              cost_of: p
+          count: 1
+  source:
+    official: dm26ex2-002
+    review: pending
+    notes: 'コスト参照は filter の cost_le: {cost_of: p} の先例どおり。手札に加える対象は move の as: p で束縛し、加えなかった場合は
+      if exists で破壊を行わない'
+    aliases:
+    - dmsd21-001
+  keywords:
+  - double_breaker
+- id: dm26ex4-001
+  name: 切札連結 「修羅」「黄金」「覇」
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 10
+  power: 13000
+  races:
+  - ディスペクター
+  - レッド・コマンド・ドラゴン
+  - キング・コマンド・ドラゴン
+  - アンノウン
+  - ゼニス
+  mana: 1
+  neo: true
+  evolve_from:
+    races:
+    - ドラゴン
+    types:
+    - creature
+  text: 'NEO進化：ドラゴン・クリーチャー１体の上に置いてもよい。
+
+    EXライフ
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、相手のクリーチャーをすべて持ち主の手札に戻す。
+
+    このクリーチャーが攻撃する時、相手とガチンコ・ジャッジする。自分が勝ったら、このターンの後に自分のターンを追加する。（ガチンコ・ジャッジ：自分と相手は自身の山札の上から１枚を表向きにし、それを下に置く。そのカードのコストが相手以上なら、自分が勝つ）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: gachinko
+      times: 1
+      as: wins
+    - op: if
+      cond:
+        cmp:
+        - var: wins
+        - '>='
+        - 1
+      then:
+      - op: extra_turn
+  source:
+    official: dm26ex4-001
+    review: pending
+    notes: 'ガチンコ・ジャッジは op: gachinko times: 1 as: wins ＋ cmp var の先例どおり。追加ターンは op:
+      extra_turn'
+    aliases:
+    - dm26ex4-sec011
+  keywords:
+  - ex_life
+  - triple_breaker
+- id: dm26ex4-036
+  name: 切札縫合 零災
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - nature
+  cost: 8
+  power: 0
+  races:
+  - ディスペクター
+  - マスター・ドラゴンZ
+  - トリニティ・コマンド
+  mana: 1
+  text: 'EXライフ（このクリーチャーを出す時、自分の山札の上から１枚をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、次の能力を３回まで使う。
+
+    ▶自分の山札の上から３枚を見る。その中から１枚を手札に加え、１枚をマナゾーンに置き、残りの１枚を墓地に置く。
+
+    このクリーチャーは、パワーが０以下の間破壊されず、すべてのバトルに勝つ。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times: 3
+      body:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            from_top: 3
+            look: true
+            count: 3
+          as: a
+        - op: move
+          select:
+            ref: a
+            count: 1
+          to: hand
+          reason: draw
+        - op: mana_put
+          select:
+            ref: a
+            count: 1
+        - op: move
+          select:
+            ref: a
+            count: all
+          to: graveyard
+          reason: put
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - power_of:
+          ref: self
+      - <=
+      - 0
+    mod:
+      indestructible: true
+      win_all_battles: true
+  source:
+    official: dm26ex4-036
+    review: pending
+    notes: '「３回まで」は op: repeat times: 3 の body 先頭に may を置く先例形で表現。３枚の振り分けは天災 デドダム（dm26rp3-sp004）と同型。パワー０以下の条件付き
+      indestructible＋win_all_battles の組合せは先例なし（要確認）'
+    aliases:
+    - dm26ex4-sec018
+  keywords:
+  - ex_life
+  - blocker
+  - triple_breaker
+- id: dmex03-024
+  name: はさ目姉
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 6000
+  races:
+  - ジョーカーズ
+  - スペシャルズ
+  mana: 1
+  neo: true
+  evolve_from:
+    owner: you
+    races:
+    - ジョーカーズ
+    types:
+    - creature
+  text: 'NEO進化：自分のジョーカーズ・クリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーがタップした時、自分の手札を１枚、マナゾーンに置いてもよい。
+
+    相手のクリーチャーがこのクリーチャーとのバトルによって破壊される時、そのクリーチャーを墓地に置くかわりに持ち主のマナゾーンに置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        to: mana
+        reason: put
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      battle: true
+      opponent: self
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  source:
+    official: dmex03-024
+    review: pending
+    notes: 'バトルによる破壊の置換は dmrp07-057（はねるのポりん）と同型で、行き先を mana に変えたもの。タップ誘発は event: tap
+      の先例どおり'
+  keywords:
+  - double_breaker
+- id: dmex03-034
+  name: ピラミットーテム
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 5000
+  races:
+  - メタリカ
+  - スペシャルズ
+  mana: 1
+  text: 'サイレントスキル（自分のターンのはじめに、このクリーチャーがタップされていたら、アンタップするかわりに次のi能力を使ってもよい）
+
+    i相手のクリーチャーを１体選び、タップする。そのクリーチャーは、次の相手のターンのはじめにアンタップしない。
+
+    光臨：自分のターンの終わりに、このクリーチャーがタップしていれば、自分の山札を見る。その中からコスト８以下のメタリカを１体、バトルゾーンに出してもよい。その後、山札をシャッフルする。'
+  abilities:
+  - kind: silent
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      no_untap_next: true
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      exists:
+        ref: self
+        filter:
+          tapped: true
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          look: true
+          filter:
+            types:
+            - creature
+            races:
+            - メタリカ
+            cost_le: 8
+          count: 1
+        as: t
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: bz
+        reason: put
+    - op: shuffle
+  source:
+    official: dmex03-034
+    review: pending
+    notes: 'サイレントスキルは keywords: [silent_skill] ＋ kind: silent（501.1a。partial の「語彙が無い」は
+      stale）。フリーズは tap の no_untap_next。光臨は dmr09-047 等と同型（turn_end ＋ tapped 条件 ＋ 山札から出してシャッフル）'
+  keywords:
+  - silent_skill
+- id: dmrp22-022
+  name: グラスパー ＜チェインレック.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 5
+  power: 6000
+  races:
+  - グランセクト
+  - ジュラシック・コマンド・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - nature
+  text: 'スター進化：レクスターズまたは自然のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、山札の上から１枚目をマナゾーンに置く。
+
+    このクリーチャーが攻撃する時、このクリーチャーから進化できるコスト６以下のクリーチャーを１体、自分のマナゾーンからこのクリーチャーの上に置いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        count: 1
+        from_top: 1
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 6
+          count: 1
+        to: bz
+        reason: put
+        stack_evo: true
+        evo_source:
+          ref: self
+  source:
+    official: dmrp22-022
+    review: pending
+    notes: 'マナゾーンからの重ね進化は move の stack_evo: true ＋ evo_source: {ref: self}（第173弾）で表現し、進化元の適格性は解決時に照合される。出た時のマナ置きは
+      partial の変換をそのまま採用'
+  keywords:
+  - double_breaker
