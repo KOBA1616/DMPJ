@@ -22,7 +22,7 @@ def core_ops() -> dict[str, dict[str, str]]:
     from ..base.opvocab import OP_ARGS
     return OP_ARGS
 
-EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "untap",
+EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "untap", "cross",
           "turn_start", "turn_end", "battle_win", "battle_lose", "choose", "battle", "battle_start", "attack_end", "attack_unblocked", "break_before", "lose", "mugon_used", "evolve_base", "link_established",
           "use_s_trigger", "battle_end", "trigger", "janken"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
@@ -37,7 +37,7 @@ MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_ad
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
-CARD_TYPES = {"creature", "spell", "evolution", "d2_field", "dream_creature", "g_castle", "exile_creature", "dragonic_field"} | PERMANENT_TYPES   # d2_field: D2フィールドの型印（特殊タイプ D2。types には field と併記する。第151弾）。dream_creature: ドリーム・クリーチャーの型印（第174弾）。g_castle: G城の型印（第176弾）。exile_creature: エグザイル・クリーチャーの型印（第266弾。types には creature と併記する）。dragonic_field: ドラゴニック・フィールドの型印（第303弾。types には field と併記する）
+CARD_TYPES = {"creature", "spell", "evolution", "d2_field", "t2_field", "dream_creature", "g_castle", "exile_creature", "dragonic_field"} | PERMANENT_TYPES   # d2_field: D2フィールドの型印（特殊タイプ D2。types には field と併記する。第151弾）。dream_creature: ドリーム・クリーチャーの型印（第174弾）。g_castle: G城の型印（第176弾）。exile_creature: エグザイル・クリーチャーの型印（第266弾。types には creature と併記する）。dragonic_field: ドラゴニック・フィールドの型印（第303弾。types には field と併記する）
 CIVS = {"light", "water", "darkness", "fire", "nature", "zero"}
 SELECTOR_KEYS = {"zone", "owner", "owner_of", "filter", "count", "up_to", "from_top", "from_bottom", "chooser", "ref", "other",
                  "under_of", "bundle_of", "look", "exlife_of", "castle_of", "total_cost_le", "total_cost_ge", "total_power_le", "total_power_ge",
@@ -371,8 +371,11 @@ class Checker:
         if ty == "players" and v not in ("you", "opp", "each") and not _is_var_ref(v) \
                 and not (isinstance(v, dict) and set(v) == {"owner_of"} and isinstance(v.get("owner_of"), str)):
             raise DefError(f"{where}: players must be you/opp/each, {{var: name}}, or {{owner_of: name}}, got '{v}'")
-        if ty == "position" and v not in POSITIONS:
-            raise DefError(f"{where}: unknown position '{v}'")
+        if ty == "position" and not (isinstance(v, str) and v in POSITIONS):
+            # 第772弾: {from_top: N} = 山札の上からN枚目の位置に置く
+            if not (isinstance(v, dict) and set(v) == {"from_top"} and isinstance(v["from_top"], int)
+                    and not isinstance(v["from_top"], bool) and v["from_top"] >= 1):
+                raise DefError(f"{where}: unknown position '{v}'")
         if ty == "step" and v not in self.steps:
             raise DefError(f"{where}: unknown step '{v}'")
         if ty == "duration":
@@ -949,8 +952,10 @@ class Checker:
                         if not isinstance(e["free"], dict):
                             raise DefError(f"{where}: allow/deny entry 'free' must be a boolean or a filter")
                         self.filter(e["free"], where)   # 第510弾: 許可で使う時にコストを支払わない。true は無条件、辞書は「そのカードがフィルタに合えば無料」のフィルタ
-                    if set(e) - {"action", "other", "once", "max_per_turn", "count", "only", "free"}:
-                        raise DefError(f"{where}: allow/deny entry has unknown keys {sorted(set(e) - {'action', 'other', 'once', 'max_per_turn', 'count', 'only', 'free'})}")
+                    if "by" in e and e["by"] not in ("you", "opp"):   # 第769弾: 行為の主体プレイヤー（持ち主から見た you/opp）
+                        raise DefError(f"{where}: allow/deny entry 'by' must be you or opp")
+                    if set(e) - {"action", "other", "once", "max_per_turn", "count", "only", "free", "by"}:
+                        raise DefError(f"{where}: allow/deny entry has unknown keys {sorted(set(e) - {'action', 'other', 'once', 'max_per_turn', 'count', 'only', 'free', 'by'})}")
         if "cost" in m:   # 支払うコストの増減: 整数、または {amount: N, count: <selector>}（1体につきN。amount が負なら軽減）
             cm = m["cost"]
             if isinstance(cm, dict):

@@ -1133,7 +1133,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
     def _permits_face(self, cid: int, action: str, face: int | None) -> bool:
         return self.permits(cid, action, face=face)
 
-    def permits(self, cid: int, action: str, other: int | None = None, face: int | None = None) -> bool:
+    def permits(self, cid: int, action: str, other: int | None = None, face: int | None = None,
+                by_player: int | None = None) -> bool:
         """101.2:「できない」は「できる」に勝つ。禁止 → 許可 → 既定値の順に見る。
         other は相手側のカード（攻撃先・攻撃クリーチャー・ブロッカー）。要素の other フィルタはそれに当てる。"""
         if action == "enter_bz" and self._dream_duplicate(cid):
@@ -1145,7 +1146,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if isinstance(e, str):
                     if e == action:
                         return True
-                elif e["action"] == action and (other is None or self.filter_match(other, self._other_filter(e.get("other", {}), cid))) and self._only_ok(e, other):
+                elif e["action"] == action and (other is None or self.filter_match(other, self._other_filter(e.get("other", {}), cid))) and self._only_ok(e, other) \
+                        and ("by" not in e or (by_player is not None and (by_player != self.s.cards[cid].controller) == (e["by"] == "opp"))):   # 第769弾: by は行為の主体（持ち主から見た you/opp）
                     if "max_per_turn" in e:   # 第182弾（実行制限・回数型）: そのターンに count 種の出来事を
                         # max_per_turn 回以上していれば禁止。count 省略時は action 名を履歴 kind とする
                         kind = e.get("count", e["action"])
@@ -1305,7 +1307,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         c.vivid = False                             # ビビッドローの表向きも消える（引いたターンの記録 drawn_turn は残す）
         c.dswitched = False                         # Dスイッチの使用済みも消える（新しいオブジェクトとして出直したら再び使える。第151弾）
         dest = self.zlist(to, c.controller if self.zshared(to) else c.owner)
-        if position == "top" and self.rules.zones[to]["ordered"]:
+        if isinstance(position, dict) and "from_top" in position:   # 第772弾: 山札の上からN枚目に挿入
+            dest.insert(min(position["from_top"] - 1, len(dest)), cid)
+        elif position == "top" and self.rules.zones[to]["ordered"]:
             dest.insert(0, cid)
         else:
             dest.append(cid)

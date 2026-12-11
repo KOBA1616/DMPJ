@@ -24,7 +24,7 @@ def _build() -> dict:
     arg = {
         "selector": ref("selector"), "zone": {"enum": sorted(zones)}, "reason": {"enum": sorted(REASONS)},
         "expr": ref("expr"), "cond": ref("cond"), "ops": ref("ops"), "oplists": {"type": "array", "minItems": 2, "items": ref("ops")}, "player": {"anyOf": [{"enum": ["you", "opp"]}, VAR_REF]},
-        "players": {"anyOf": [{"enum": ["you", "opp", "each"]}, VAR_REF, {"type": "object", "properties": {"owner_of": {"type": "string"}}, "required": ["owner_of"], "additionalProperties": False}]}, "mod": ref("mod"), "duration": {"enum": sorted(DURATIONS_FIXED)}, "position": {"enum": sorted(POSITIONS)},
+        "players": {"anyOf": [{"enum": ["you", "opp", "each"]}, VAR_REF, {"type": "object", "properties": {"owner_of": {"type": "string"}}, "required": ["owner_of"], "additionalProperties": False}]}, "mod": ref("mod"), "duration": {"enum": sorted(DURATIONS_FIXED)}, "position": {"anyOf": [{"enum": sorted(POSITIONS)}, {"type": "object", "properties": {"from_top": {"type": "integer", "minimum": 1}}, "required": ["from_top"], "additionalProperties": False}]},
         "step": {"enum": steps}, "str": {"type": "string"}, "int": {"type": "integer"},
         "bool": {"type": "boolean"}, "any": {}, "ability": ref("ability"), "filter": ref("filter"),
     }
@@ -44,7 +44,7 @@ def _build() -> dict:
                       {"type": "object", "properties": {"action": {"enum": sorted(actions)}, "other": ref("filter"), "only": VAR_REF, "once": {"type": "boolean"},
                                                        "max_per_turn": {"type": "integer", "minimum": 1},
                                                        "free": {"anyOf": [{"type": "boolean"}, ref("filter")]},
-                                                       "count": {"enum": sorted(TURN_COUNT_KINDS)}},
+                                                       "count": {"enum": sorted(TURN_COUNT_KINDS)}, "by": {"enum": ["you", "opp"]}},
                        "required": ["action"], "additionalProperties": False}]}
     face_props = {
         "name": {"type": "string"}, "types": {"type": "array", "items": {"enum": sorted(CARD_TYPES)}},

@@ -24,6 +24,7 @@ actions:
   cast:                  {default: true,  rule: "601",    ja: 唱えられる}
   slayer:                {default: false, rule: "unverified", ja: バトルで負けた時、相手も破壊する}
   be_chosen:             {default: true,  rule: "unverified", ja: 相手に選ばれる}
+  be_tapped:             {default: true,  rule: "unverified", ja: "タップされる（第769弾。相手はこのクリーチャーをタップできない、は deny by:opp）"}
   guardman:              {default: false, rule: "507.1a", other: attacker, ja: 攻撃先を自分の他のクリーチャーからこのクリーチャーに変更できる（ガードマン）}
   generate:              {default: true,  rule: "303.1, 308.1, 315.1", ja: タマシード・フィールド・クロスギアを実行できる}
   d_switch:              {default: true,  rule: "308.3", ja: Dスイッチを使える（D2フィールド。第151弾）}

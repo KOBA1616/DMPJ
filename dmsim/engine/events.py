@@ -523,14 +523,15 @@ class EventMixin:
             new = s.ref(cid)
             if ev["to"] == "bz" and (self.link_side(cid) is not None or self.link_spec(cid)):   # ゴッドが出たらリンク手順を行う
                 self._push({"t": "g_link", "cid": cid, "player": c.controller, "step": "start"})
-            if ev["to"] == "bz" and "d2_field" in self.fdef(cid).types:
+            if ev["to"] == "bz" and ("d2_field" in self.fdef(cid).types or "t2_field" in self.fdef(cid).types):   # 第771弾: T2フィールドも一意（D2とは別グループ）
                 # 703.4l: 他のD2フィールドが出たら、先にあったD2フィールドは持ち主の墓地に置かれる（両プレイヤー合わせて1つ。
                 # 行き先は破壊＝701.6＋109.1＋公式 QA 47896）。D2でないフィールド（DG・ドラゴニック・通常など）には
                 # 枚数制限がない（2026-11-27 koba 裁定。旧実装は通常フィールド同士も1枚にしていた）。
                 # 適用は出現イベントごとに1回だけ（このフックは move の適用時にだけ走る）: 置換で生き残った
                 # D2 は、次の新しい D2 が出るまで残る（QA 47896）
+                _grp = "t2_field" if "t2_field" in self.fdef(cid).types else "d2_field"
                 others = [x for p in (0, 1) for x in self.bz_tops(p)
-                          if x != cid and "d2_field" in self.fdef(x).types]
+                          if x != cid and _grp in self.fdef(x).types]
                 if others:
                     self._push(self.ev_task([{"ev": "move", "subject": s.ref(x), "to": "graveyard",
                                               "reason": "destroy"} for x in others]))
@@ -704,7 +705,7 @@ class EventMixin:
             if ev.get("via"):   # 第768弾: タップの理由の印（ムゲンクライムの支払い等）を when.via で照合できるよう載せる
                 rec["via"] = ev["via"]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross"):
             return [dict(ev)]
         raise ValueError(kind)
 

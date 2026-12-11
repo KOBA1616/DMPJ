@@ -60604,3 +60604,50 @@ cards:
   power: 3000
   mana: 1
   mugen_climb: {tap: 1, cost: 1, civs: [water]}
+- id: T1782
+  name: 試験用ビータップド獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {deny: [{action: be_tapped, by: opp}]}
+- id: T1783
+  name: 試験用クロス誘発獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: cross, target: self}
+    effect:
+    - {op: draw, count: 1}
+- id: T1784
+  name: 試験用クロスギア
+  types: [cross_gear]
+  civs: [nature]
+  cost: 1
+  mana: 1
+- id: T1785
+  name: 試験用T2フィールド
+  types: [field, t2_field]
+  civs: [water]
+  cost: 2
+  mana: 1
+- id: T1786
+  name: 試験用山札挿入呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: move
+    select: {zone: graveyard, owner: you, count: 1}
+    to: deck
+    position: {from_top: 2}
+    reason: put

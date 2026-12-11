@@ -59,6 +59,9 @@ def op_cross_free(eng, t, op, env):
     tg = eng.s.ref(targets[0])
     for cid in gears:
         eng.s.mut_card(cid).crossed = list(tg)
+    # 第770弾: クロスしたことをイベントとして発表する（when: {event: cross, subject: ギア, target: クリーチャー}）
+    eng._defer(t, [eng.ev_task([{"ev": "cross", "subject": eng.s.ref(cid), "target": list(tg),
+                                 "controller": eng.s.cards[cid].controller} for cid in gears], env)])
     return None
 
 
@@ -238,6 +241,8 @@ def op_tap(eng, t, op, env, kind="tap"):
     cids, d = eng.select(t, op["select"], env)
     if d:
         return d
+    if kind == "tap":   # 第769弾: 「相手はこのクリーチャーをタップできない」（be_tapped の deny）は効果のタップを止める
+        cids = [c for c in cids if eng.permits(c, "be_tapped", by_player=env["you"])]
     if kind == "tap" and op.get("no_untap_next"):
         for c in cids:
             eng.s.mut_card(c).no_untap_next = True

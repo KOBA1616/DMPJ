@@ -1495,6 +1495,7 @@ def h_cross(eng, t):
     if t.get("free"):   # cross_free 許可によるクロス（第195弾）: 支払いは無い
         s.mut_card(g[0]).crossed = list(tg)
         eng._pop(t)
+        eng._push(eng.ev_task([{"ev": "cross", "subject": s.ref(g[0]), "target": list(tg), "controller": p}]))   # 第770弾
         return None
     seen, choices = set(), []
     for cp in eng._cross_costs(g[0], tg[0]):
@@ -1511,8 +1512,10 @@ def h_cross(eng, t):
         return dd
     s.mut_card(g[0]).crossed = list(tg)
     eng._pop(t)
+    evs = [{"ev": "cross", "subject": s.ref(g[0]), "target": list(tg), "controller": p}]   # 第770弾
     if opts[ans[0]]["cids"]:   # 支払いのマナタップをイベント化する（第436弾）
-        eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]]))
+        evs += [{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]]
+    eng._push(eng.ev_task(evs))
     return None
 
 

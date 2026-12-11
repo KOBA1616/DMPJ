@@ -36,6 +36,7 @@
      "field",
      "g_castle",
      "spell",
+     "t2_field",
      "tamaseed"
     ]
    }
@@ -459,6 +460,7 @@
        "field",
        "g_castle",
        "spell",
+       "t2_field",
        "tamaseed"
       ]
      }
@@ -1773,9 +1775,26 @@
         ]
        },
        "position": {
-        "enum": [
-         "bottom",
-         "top"
+        "anyOf": [
+         {
+          "enum": [
+           "bottom",
+           "top"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "from_top": {
+            "type": "integer",
+            "minimum": 1
+           }
+          },
+          "required": [
+           "from_top"
+          ],
+          "additionalProperties": false
+         }
         ]
        },
        "card_only": {
@@ -1979,9 +1998,26 @@
         ]
        },
        "resolve_position": {
-        "enum": [
-         "bottom",
-         "top"
+        "anyOf": [
+         {
+          "enum": [
+           "bottom",
+           "top"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "from_top": {
+            "type": "integer",
+            "minimum": 1
+           }
+          },
+          "required": [
+           "from_top"
+          ],
+          "additionalProperties": false
+         }
         ]
        },
        "face": {
@@ -3459,6 +3495,7 @@
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_tapped",
          "block",
          "cast",
          "cast_free",
@@ -3495,6 +3532,7 @@
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_tapped",
            "block",
            "cast",
            "cast_free",
@@ -3580,6 +3618,12 @@
            "tap_by",
            "untap",
            "untap_creature"
+          ]
+         },
+         "by": {
+          "enum": [
+           "you",
+           "opp"
           ]
          }
         },
@@ -3603,6 +3647,7 @@
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_tapped",
          "block",
          "cast",
          "cast_free",
@@ -3639,6 +3684,7 @@
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_tapped",
            "block",
            "cast",
            "cast_free",
@@ -3724,6 +3770,12 @@
            "tap_by",
            "untap",
            "untap_creature"
+          ]
+         },
+         "by": {
+          "enum": [
+           "you",
+           "opp"
           ]
          }
         },
@@ -4346,6 +4398,7 @@
       "break_before",
       "cast",
       "choose",
+      "cross",
       "draw",
       "evolve_base",
       "janken",
