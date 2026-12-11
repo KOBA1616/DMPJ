@@ -517261,3 +517261,176 @@ cards:
       reason: put
       position: bottom
       order: choose
+- id: dm22ex2-044
+  name: 蒼黒神龍バビロン・ヴェイル
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - ポセイディア・ドラゴン
+  - デーモン・コマンド
+  - オリジン
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    相手がカードを引いた時、それがそのターンに相手が引く１枚目でなければ、相手は自身の手札を１枚選んで捨てる。
+
+    各ターン、自分がはじめてカードを引く時、１枚のかわりに２枚引いてもよい。そうしたら、自分の手札を１枚捨てる。'
+  source:
+    official: dm22ex2-044
+    review: pending
+    notes: 'ドロー置換は promoy12-004 の replace {when: {event: draw, player: you}, instead:
+      [draw 2, discard 1]} と同型で、「はじめて」は when の ord {kind: draw, eq: 1} で限定。相手の2枚目以降は
+      ord {kind: draw, ge: 2} の誘発で捨てさせる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+      ord:
+        kind: draw
+        ge: 2
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+  - kind: replace
+    optional: true
+    when:
+      event: draw
+      player: you
+      ord:
+        kind: draw
+        eq: 1
+    instead:
+    - op: draw
+      count: 2
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+- id: dm25ex2-067
+  name: Dの隕石 デンジャラス・コメット
+  types:
+  - field
+  - d2_field
+  civs: []
+  cost: 3
+  mana: 1
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    自分の、イニシャルズ・クリーチャーと名前に《禁断》とあるクリーチャーの召喚コストを２少なくする。
+
+    （他のD２フィールドが出た時、このD２フィールドを破壊する）'
+  source:
+    official: dm25ex2-067
+    review: pending
+    notes: '種族と名前の OR は filter の any_of [{race_has: イニシャルズ}, {name_has: 禁断}] で解消（システム規定）。原文にコストの下限条項が無いため
+      cost_min は付けていない。'
+  keywords:
+  - g_strike
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        any_of:
+        - types:
+          - creature
+          race_has: イニシャルズ
+        - types:
+          - creature
+          name_has: 禁断
+    mod:
+      cost: -2
+- id: dm26ex3-033
+  name: 地封院ギャイ＜まかしとき！＞
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 8000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - 生徒会組
+  mana: 1
+  text: 'マッハファイター
+
+    W・ブレイカー
+
+    各ターンに１度、自分のドラゴンが出た時、自分の山札の上から２枚をマナゾーンにタップして置いてもよい。その後、ドラゴン・カードを１枚、自分のマナゾーンから手札に戻してもよい。
+
+    自分の生徒会組カードを実行する時、自分のマナゾーンにあるカードをすべての文明を持つかのようにタップしてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    once_per_turn: true
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          race_has: ドラゴン
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+        to: mana
+        reason: put
+        tapped: true
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: mana
+            owner: you
+            filter:
+              race_has: ドラゴン
+            count: 1
+          to: hand
+          reason: return
+  - kind: static
+    mana_all_civs:
+      for:
+        race_has: 生徒会組
+  source:
+    official: dm26ex3-033
+    review: pending
+    notes: 'マッハファイターは partial の誘発（dm22rp1-071 と同型）。「すべての文明を持つかのようにタップ」は static の mana_all_civs
+      {for: {race_has: 生徒会組}}（dm26rp3-012 のジョーカーズ版と同型）で解消。'
+    aliases:
+    - dm26ex3-sec012
+    - dm26ex3-sec012cho
+    - dm26ex3-ssp004
+  keywords:
+  - double_breaker
