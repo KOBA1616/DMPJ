@@ -61186,3 +61186,25 @@ cards:
         select: {ref: self}
         to: bz
         reason: put
+- id: T1829
+  name: 試験用実行限定獣
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp}
+    mod: {deny: [enter_bz_non_execution]}
+- id: T1830
+  name: 試験用コストバトル獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: any, filter: {types: [creature]}}
+    mod: {battle_by_cost: true}

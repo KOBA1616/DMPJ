@@ -1198,6 +1198,7 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
@@ -1755,6 +1756,7 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
@@ -1957,6 +1959,7 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
@@ -3618,6 +3621,7 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_execution",
          "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
@@ -3667,6 +3671,7 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_execution",
            "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
@@ -3798,6 +3803,7 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_execution",
          "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
@@ -3847,6 +3853,7 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_execution",
            "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
@@ -4480,6 +4487,7 @@
     },
     "add_civs": {},
     "attack_cost": {},
+    "battle_by_cost": {},
     "break_chooser": {
      "enum": [
       "victim",
@@ -4518,6 +4526,7 @@
      "add_types",
      "allow",
      "attack_cost",
+     "battle_by_cost",
      "battle_indestructible",
      "battle_power",
      "break_chooser",

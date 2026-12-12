@@ -323,8 +323,13 @@ class CombatMixin:
 
     def _battle(self, x, y):
         """バトル（701.13）。結果で誘発した効果はその場で解決してからバトルを終える。"""
-        px = self.chars_ro(x[0])["power"] + self._battle_bonus(x, attacking=True, opponent=y)      # x は攻撃側
-        py = self.chars_ro(y[0])["power"] + self._battle_bonus(y, opponent=x)
+        if self.chars_ro(x[0]).get("battle_by_cost") or self.chars_ro(y[0]).get("battle_by_cost"):
+            # 第815弾: パワーではなくコストで比べる
+            px = self.chars_ro(x[0])["cost"] or 0
+            py = self.chars_ro(y[0])["cost"] or 0
+        else:
+            px = self.chars_ro(x[0])["power"] + self._battle_bonus(x, attacking=True, opponent=y)      # x は攻撃側
+            py = self.chars_ro(y[0])["power"] + self._battle_bonus(y, opponent=x)
         # 第61弾: すべてのバトルに勝つクリーチャーはパワーに関わらず勝つ
         x_wins = self.chars_ro(x[0])["win_all_battles"]
         y_wins = self.chars_ro(y[0])["win_all_battles"]
@@ -357,6 +362,7 @@ class CombatMixin:
         out.append(self.ev_task([
             {"ev": "battle_end", "subject": x, "opponent": y, "controller": self.s.cards[x[0]].controller},
             {"ev": "battle_end", "subject": y, "opponent": x, "controller": self.s.cards[y[0]].controller}]))
+        self._expire("end_of_battle")   # 第814弾
         return out
 
     def _declarable(self, player, rec) -> list[dict]:

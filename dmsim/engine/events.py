@@ -395,6 +395,9 @@ class EventMixin:
             c = s.mut_card(cid)
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
+            if ev["to"] == "bz" and ev.get("reason") not in ("summon", "cast") and ev.get("via") != "generate" \
+                    and c.zone != "hold" and not self.permits(cid, "enter_bz_non_execution"):
+                return []   # 第813弾: 「実行以外の方法で出ない」
             if ev["to"] == "bz" and ev.get("reason") != "summon" and c.zone != "hold" \
                     and not self.permits(cid, "enter_bz_non_summon"):
                 return []   # 第786弾: 「召喚以外の方法でクリーチャーをバトルゾーンに出せない」
