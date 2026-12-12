@@ -1970,6 +1970,9 @@
        },
        "dynamic": {
         "type": "boolean"
+       },
+       "if": {
+        "$ref": "#/$defs/cond"
        }
       },
       "required": [

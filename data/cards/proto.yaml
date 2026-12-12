@@ -61647,3 +61647,20 @@ cards:
       select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
       mod: {deny: [be_untapped]}
       duration: while_source_tapped
+- id: T1866
+  name: 試験用聖霊王
+  types: [creature]
+  civs: [light]
+  cost: 7
+  power: 14500
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: modify
+      select: {zone: shield, owner: you, count: all}
+      mod: {no_leave: true}
+      duration: until_next_own_turn_start
+      dynamic: true
+      if: {exists: {ref: self, filter: {tapped: true}}}

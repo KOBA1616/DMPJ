@@ -32,7 +32,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'if': {'cond': 'cond', 'then': 'ops?', 'else': 'ops?'},
     'repeat': {'times': 'expr?', 'body': 'ops', 'over': 'str?', 'as': 'str?'},
     'break': {'player': 'player?', 'count': 'expr?', 'st_first': 'bool?', 'chooser': 'player?'},   # chooser（第832弾）
-    'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?'},
+    'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?', 'if': 'cond?'},
     'mark': {'name': 'str', 'of_self': 'bool?', 'scope': 'str?'},
     'rush': {'select': 'selector'},
     'use_entry_abilities': {'select': 'selector', 'count': 'int?'},

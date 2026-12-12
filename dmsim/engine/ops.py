@@ -467,7 +467,7 @@ def _bake_only(mod, eng, env):
     return mod
 
 
-@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?")
+@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?", **{"if": "cond?"})
 def op_modify(eng, t, op, env):
     """継続的効果を生成する。既定では解決時の範囲に固定（110.2e）。
     dynamic: true は「相手のクリーチャーは〜できない」のように、後から入ったカードにも及ぶ範囲指定。"""
@@ -485,6 +485,8 @@ def op_modify(eng, t, op, env):
                             for name in (eng.eval_expr(r, env) if isinstance(r, dict) else [r])]
     ce = {"id": s.seq, "mod": mod, "duration": eng._duration(op.get("duration", "end_of_turn"), env),
           "controller": env["you"], "src": env["self"][0] if env.get("self") else None}
+    if "if" in op:
+        ce["cond"] = op["if"]   # 第862弾: 継続条件（評価のたびに照合）
     if "add_of" in op["mod"]:      # ダイナモ: このクリーチャー（効果の発生源）のパワーと能力を対象に加える
         ce["add_from"] = env["self"]
     if op.get("dynamic"):

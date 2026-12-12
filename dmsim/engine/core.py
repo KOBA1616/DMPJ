@@ -310,6 +310,11 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             self._pw_busy = False
 
     def _ce_applies(self, ce, cid, ref) -> bool:
+        if ce.get("cond") is not None:   # 第862弾: modify 継続条件
+            src = ce.get("src")
+            env = {"you": ce.get("controller", 0), "self": self.s.ref(src) if src is not None else None, "vars": {}}
+            if not self.eval_cond(ce["cond"], env):
+                return False
         if ce.get("duration") == "while_source_in_bz":   # 第791弾: 発生源が離れたら効かない
             src = ce.get("src")
             if src is None or self.s.cards[src].zone != "bz":
