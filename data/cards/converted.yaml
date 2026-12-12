@@ -564570,3 +564570,66 @@ cards:
           count: all
         to: mana
         reason: put
+- id: dm24ex4-090
+  name: ボルザード・ゴールド・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'このクリーチャーの召喚コストを１少なくしてもよい。そうしたら、このクリーチャーが出た時、このクリーチャーは自分のシールドを１つブレイクする。
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 1
+        then: entry_break_own_shield
+  source:
+    official: dm24ex4-090
+    review: pending
+    aliases:
+    - dm24ex4-pr050
+    - promoy23-118
+- id: dmrp07-012
+  name: 晩惨の貪り 泥名
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 6000
+  races:
+  - メタリカ
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'このクリーチャーを召喚するコストを１少なくしてもよい。そうしたら、このクリーチャーはタップしてバトルゾーンに出る。
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーをアンタップして、相手クリーチャーの攻撃先をこのクリーチャーまたは自分のタップしているクリーチャーに変更してもよい。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 1
+        then: enters_tapped
+  - kind: activate
+    cost:
+      untap: self
+    redirect: true
+  source:
+    official: dmrp07-012
+    review: pending
