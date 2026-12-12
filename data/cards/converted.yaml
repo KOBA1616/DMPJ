@@ -552135,3 +552135,36 @@ cards:
       allow:
       - action: cast_free
         once: true
+- id: dmrp14-008
+  name: つぶやきブルーバード
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 2
+  power: 3000
+  races:
+  - トリックス
+  - チームウェイブ
+  mana: 1
+  text: 'ブロッカー
+
+    各ターン、はじめて自分の[OL]能力を使った時、それをもう一度使ってもよい。'
+  source:
+    official: dmrp14-008
+    review: pending
+    notes: 第808弾 ol_used で登録。
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: ol_used
+      subject:
+        owner: you
+    first_time: true
+    effect:
+    - op: may
+      body:
+      - op: use_triggered_ability
