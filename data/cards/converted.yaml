@@ -560856,3 +560856,324 @@ cards:
     official: dm26rp2-015
     review: pending
     notes: 第840弾 civs_subset_of_mana。Dスイッチは dswitch trigger、攻撃対象 self。
+- id: dm25ex3-rp3dm1
+  name: 轟く邪道 レッドゾーン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 12000
+  races:
+  - ソニック・コマンド
+  - 侵略者
+  mana: 1
+  text: 'D・D・D [ff04]
+
+    G-NEO進化：闇、火、または自然のクリーチャー１体の上に置いてもよい。
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、アンタップする。
+
+    このクリーチャーが出た時または攻撃する時、相手の、パワーが一番小さいクリーチャーをすべて破壊する。
+
+    自分のクリーチャーは、相手のカードによる攻撃できない効果を無視して攻撃できる。'
+  neo: true
+  keywords:
+  - triple_breaker
+  - g_neo
+  evolve_from:
+    civs:
+    - darkness
+    - fire
+    - nature
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 4
+        civs:
+        - fire
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: untap
+      select:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        extremal: min_power
+        count: all
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        extremal: min_power
+        count: all
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: true
+  source:
+    official: dm25ex3-rp3dm1
+    review: pending
+    notes: 'CP班: extremal min_power（同点すべて残る）+count all で「パワーが一番小さい相手クリーチャーをすべて破壊」、第765弾
+      ignore_cannot_attack true を自分のクリーチャー全体へ static 付与。出た時/攻撃時は誘発2本。D・D・D/G-NEO/アンタップは
+      partial の形。'
+    aliases:
+    - dm25ex3-rp3secdm1
+    - dm25rp3-dm1
+    - dm25rp3-secdm1
+- id: dm26rp2-t009
+  name: FORBIDDEN SUNRISE ～禁断の夜明け～
+  types:
+  - field
+  - forbidden_field
+  civs:
+  - darkness
+  - fire
+  cost: 2
+  mana: 1
+  text: 'このフィールドが出た時、これに封印を４つ付ける。
+
+    自分の、闇または火のコマンド・クリーチャー、名前に《禁断》とあるクリーチャーの召喚コストを２少なくする。ただしコストは０以下にならない。
+
+    禁断爆発：このフィールドから封印がすべて外れた時、これを山札に加えてシャッフルする。その後、カードを１枚、自分の墓地から手札に戻す。（カードを封印するには、自分の山札の上から１枚を裏向きでそのカードの上に置く。コマンドが出た時、その持ち主はそのコマンドと同じ文明を持つ自身のカードから封印を１つ、墓地に置く）'
+  source:
+    official: dm26rp2-t009
+    review: pending
+    notes: 'CP班: 第819弾 forbidden_field型印で解消。types [field, forbidden_field]。CIP attach_seal
+      4。コスト軽減は static zone hand any_of[{civs darkness/fire+race_has コマンド},{name_has
+      禁断}]+types creature、mod cost -2/cost_min 0。禁断爆発は seal移動（reason seal, sealed_from
+      self）+seals_on==0 で山札へ戻して shuffle、その後墓地1枚を手札へ。封印の付け方・コマンド出場時の外し方は括弧書きの規則処理。'
+    aliases:
+    - dm25ex3-tf30
+    - dm25rp3-t08
+    - dmart16-005
+    - dmex17-103
+    - promoy25-037
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: attach_seal
+      select:
+        ref: self
+      count: 4
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        any_of:
+        - civs:
+          - darkness
+          - fire
+          race_has: コマンド
+        - name_has: 禁断
+    mod:
+      cost: -2
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: seal
+      sealed_from: self
+    if:
+      cmp:
+      - seals_on: self
+      - ==
+      - 0
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: put
+    - op: shuffle
+      player: you
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+- id: dmex07-m04
+  name: FZゲイザー feat. アアルカイト
+  types:
+  - spell
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: 'G・ゼロ：バトルゾーンに自分の水のGRクリーチャーが３体以上あれば、この呪文をコストを支払わずに唱えてもよい。
+
+    次の自分のターンのはじめまで、相手のクリーチャーは攻撃もブロックもできず、自分の水のGRクリーチャーが攻撃する時、自分はカードを１枚引いてもよい。'
+  source:
+    official: dmex07-m04
+    review: pending
+    notes: 'CP班: 第839弾 gr型印で解消。G・ゼロは free_if（水GR count>=3、filter types [gr]+civs [water]）。効果は
+      modify dynamic（相手クリーチャー deny attack_player/attack_creature/block、until_next_own_turn_start）と、自分の水GRへの
+      gain（攻撃時 may draw）dynamic 同期限。'
+  free_if:
+    cmp:
+    - count:
+        zone: bz
+        owner: you
+        filter: &id392
+          types:
+          - gr
+          civs:
+          - water
+    - '>='
+    - 3
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: all
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+      - block
+    duration: until_next_own_turn_start
+    dynamic: true
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter: *id392
+      count: all
+    mod:
+      gain:
+      - kind: trigger
+        when:
+          event: attack
+          subject: self
+        effect:
+        - op: may
+          body:
+          - op: draw
+            count: 1
+    duration: until_next_own_turn_start
+    dynamic: true
+- id: dm25ex4-041
+  name: 芸魔虎車 チャトランプ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 6000
+  races:
+  - マジック・ドラゴン
+  - ゲーム・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分の、サイキック・クリーチャーまたはデュエルメイト・クリーチャーがあれば、このクリーチャーの各ブレイクの前に、コスト３以下の呪文を１枚、自分の手札または墓地からコストを支払わずに唱えてもよい。それを唱えた後、墓地のかわりに山札の下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - duelmate
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            spell_cost_le: 3
+          count: 1
+        resolve_to: deck
+        resolve_position: bottom
+  source:
+    official: dm25ex4-041
+    review: pending
+    notes: CQ班。第839弾 duelmate型印＋psychic型印（第823弾）で存在条件を any_of types で表し、各ブレイク前は break_before
+      誘発＋play_free（resolve_to deck / bottom、dm26sd1-i001 先例）。ジャストダイバーは partial の形。
