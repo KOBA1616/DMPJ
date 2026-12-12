@@ -4578,7 +4578,8 @@
         "attack_destroy_require",
         "return_hand",
         "entry_break_own_shield",
-        "enters_tapped"
+        "enters_tapped",
+        "opp_may_shield_add"
        ]
       },
       "floor": {

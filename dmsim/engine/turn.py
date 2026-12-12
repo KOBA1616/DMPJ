@@ -2149,8 +2149,9 @@ def h_play(eng, t):
                                                                         "filter": {"types": ["creature"]}, "count": 1},
                                                "to": "graveyard", "reason": "destroy"}]}],
                                  {"you": p, "self": ref, "vars": {}}))
-        elif then in ("entry_break_own_shield", "enters_tapped"):   # 第844弾: 減らして実行したら、出た時に自分のシールドを1つブレイク／タップして出る
+        elif then in ("entry_break_own_shield", "enters_tapped", "opp_may_shield_add"):   # 第844弾: 減らして実行したら、出た時に自分のシールドを1つブレイク／タップして出る
             eff = [{"op": "break", "player": "you", "count": 1}] if then == "entry_break_own_shield" else \
+                  [{"op": "may", "player": "opp", "body": [{"op": "move", "select": {"zone": "deck", "owner": "opp", "from_top": 1, "count": 1}, "to": "shield", "reason": "put"}]}] if then == "opp_may_shield_add" else \
                   [{"op": "tap", "select": {"ref": "self_entered"}}]
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "move", "to": "bz", "subject": "self"},
                                    "effect": eff}], {"you": p, "self": ref, "vars": {}}))
