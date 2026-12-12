@@ -198,6 +198,8 @@ def h_put_under(eng, t):
     c.top_of = top
     c.face_up = False if s.cards[top].zone == "shield" else c.face_up
     s.cards[top].under.append(t["cid"])
+    eng._collect_triggers({"ev": "under_placed", "subject": s.ref(t["cid"]), "host": s.ref(top),
+                           "count": len(s.cards[top].under), "controller": s.cards[top].controller})   # 第811弾
     eng._sba()   # 山札の最後の1枚を重ねたら敗北（104.2b）
     if s.cards[top].zone == "bz" and s.alive(t["onto"]) and "evolution" in eng.chars_ro(top)["types"]:
         # 効果で進化クリーチャー（NEO等を含む）の下に置かれた: 進化元になる時（シンカパワー）。

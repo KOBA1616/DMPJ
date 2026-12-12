@@ -60818,3 +60818,371 @@ cards:
     effect:
     - op: destroy
       select: {ref: self}
+- id: T1801
+  name: 試験用シールド選択獣
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {break_chooser: victim_optional}
+- id: T1802
+  name: 試験用マナチャージ禁止呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 3
+  mana: 1
+  spell:
+  - op: modify
+    select: {zone: hand, owner: opp, count: 1}
+    mod: {deny: [mana_charge]}
+    duration: until_next_own_turn_start
+    dynamic: true
+- id: T1803
+  name: 試験用非召喚入場禁止獣
+  types: [creature]
+  civs: [zero]
+  cost: 3
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp, filter: {types: [creature]}}
+    if: {is_turn: opp}
+    mod: {deny: [enter_bz_non_summon]}
+- id: T1804
+  name: 試験用攻撃先フィルタ獣
+  types: [creature]
+  civs: [zero]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {must_attack_creature: {filter: {power_le: 2222}}}
+- id: T1805
+  name: 試験用山札見禁止獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: any}
+    mod: {deny: [look_at_deck]}
+- id: T1806
+  name: 試験用墓地使用呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: choose
+    select: {zone: graveyard, owner: you, filter: {types: [spell, tamaseed]}, count: 1}
+    as: chosen
+  - op: modify
+    select: {ref: chosen}
+    mod: {allow: [{action: cast_from_graveyard, resolve_to: graveyard}, generate_from_graveyard]}
+    duration: end_of_turn
+- id: T1807
+  name: 試験用ナイト呪文
+  types: [spell]
+  civs: [water]
+  cost: 1
+  races: [ナイト]
+  mana: 1
+  spell:
+  - {op: draw, count: 1}
+- id: T1808
+  name: 試験用呪文再使用獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 3000
+  races: [ナイト]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: cast, subject: {owner: you, filter: {types: [spell], races: [ナイト]}}}
+    effect:
+    - op: may
+      body:
+      - op: repeat_spell
+        select: {ref: event.subject}
+- id: T1809
+  name: 試験用アンタップ封じ獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: choose
+      select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+      as: chosen
+    - op: tap
+      select: {ref: chosen}
+    - op: modify
+      select: {ref: chosen}
+      mod: {deny: [untap_at_start]}
+      duration: while_source_in_bz
+- id: T1810
+  name: 試験用維持コスト獣
+  types: [creature]
+  civs: [nature]
+  cost: 1
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: turn_start, player: you}
+    if: {exists: {zone: bz, owner: you, filter: {entered_prev_own_turn: true}}}
+    effect:
+    - op: may_pay_mana
+      cost: 1
+      else:
+      - op: move
+        select: {ref: self}
+        to: graveyard
+        reason: destroy
+- id: T1811
+  name: 試験用山札上実行獣
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: may
+      body:
+      - op: play_paid
+        select: {zone: deck, owner: you, from_top: 1, count: 1, look: true}
+- id: T1812
+  name: 試験用シールド選択獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: static
+    mod: {break_chooser: victim_always}
+- id: T1813
+  name: 試験用登場能力獣
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - {op: draw, count: 1}
+- id: T1814
+  name: 試験用タイプ追加獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: modify
+      select: {zone: bz, owner: you, filter: {types: [tamaseed]}, count: all}
+      mod: {add_types: [creature], power_set: 8000}
+      duration: end_of_turn
+- id: T1815
+  name: 試験用Gストライク封じ獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - op: modify
+      select: {zone: shield, owner: opp, count: all}
+      mod: {deny: [g_strike]}
+      duration: during_attack
+- id: T1816
+  name: 試験用Gストライク獣
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 1000
+  keywords: [g_strike]
+  mana: 1
+- id: T1817
+  name: 試験用回収封じ獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: graveyard, owner: opp, filter: {types: [spell]}}
+    mod: {deny: [salvage]}
+- id: T1818
+  name: 試験用攻撃先固定獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {deny: [attack_target_change]}
+- id: T1819
+  name: 試験用マナ生成獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: mana, owner: you, filter: {types: [tamaseed], civs: [nature]}}
+    mod: {allow: [generate_from_mana]}
+- id: T1820
+  name: 試験用重ね禁止獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {deny: [be_stacked_on]}
+- id: T1821
+  name: 試験用同名自壊獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: state
+    if: {cmp: [{max_name_count: {zone: [mana, graveyard], owner: you}}, ">=", 2]}
+    effect:
+    - op: move
+      select: {ref: self}
+      to: graveyard
+      reason: destroy
+- id: T1822
+  name: 試験用タイプ選別呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: choose
+    select: {zone: deck, owner: you, from_top: 3, count: any, distinct_types: true, look: true}
+    as: pile
+  - op: move
+    select: {ref: pile}
+    to: hand
+    reason: return
+- id: T1823
+  name: 試験用Gストライク反応獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  keywords: [g_strike]
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when: {event: g_strike_used, subject: self}
+    effect:
+    - {op: draw, count: 1}
+- id: T1824
+  name: 試験用OL反応獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: ol_used, subject: {owner: you}}
+    first_time: true
+    effect:
+    - op: may
+      body:
+      - op: use_triggered_ability
+- id: T1825
+  name: 試験用進化元参照獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: choose
+      select: {zone: hand, owner: you, filter: {evolve_from_filter: {race_has: ドラゴン}}, count: 1, up_to: true}
+      as: chosen
+- id: T1826
+  name: 試験用山札上付与獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: you, filter: {deck_top: true, types: [creature]}}
+    mod: {allow: [summon_from_deck_top]}
+- id: T1827
+  name: 試験用下置き反応獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: under_placed, host: self}
+    effect:
+    - op: untap
+      select: {ref: self}
+- id: T1828
+  name: 試験用初手フィールド
+  types: [field]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when: {event: turn_start, player: you}
+    if: {first_own_turn: true}
+    effect:
+    - op: may
+      body:
+      - op: move
+        select: {ref: self}
+        to: bz
+        reason: put
