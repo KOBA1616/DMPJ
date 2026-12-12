@@ -154,6 +154,8 @@ class TurnMixin:
                     out.append(opt)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
                 ac = f.alt_cost   # 代替コスト: 別額を払う / 行動で払う（if があれば条件成立時のみ提示）
+                if ac and ac.get("from_zone", "hand") != "hand":
+                    continue   # 第864弾: 起点ゾーン限定（墓地等は別ループ）
                 if ac:
                     if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
                         continue
@@ -174,7 +176,7 @@ class TurnMixin:
                             opt["face"] = fi
                         out.append(opt)
                 vd = f.vividraw   # ビビッドロー: 表向きにしたカードは代替コストで実行できる
-                if vd and self.s.cards[cid].vivid and self._mana_choices(cid, p, fi, cost=vd["cost"], limit=1, civs=vd["civs"]):
+                if vd and self.s.cards[cid].vivid and self._mana_choices(cid, p, fi, cost=self._declared_cost(p, "vividraw", vd["cost"]), limit=1, civs=vd["civs"]):
                     opt = {"key": f"{o['key']}:vivid" if fi is None else f"{o['key']}:{fi}:vivid",
                            "cid": cid, "name": f.name, "vivid": True}
                     if fi is not None:
@@ -192,6 +194,32 @@ class TurnMixin:
                 if mc and self._climb_ready(cid, p, fi, mc):
                     opt = {"key": f"{o['key']}:climb" if fi is None else f"{o['key']}:{fi}:climb", "cid": cid,
                            "name": f.name, "climb": True}
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
+        seen_alt = set()   # 第864弾: alt_cost from_zone: graveyard
+        for cid in self.zlist("graveyard", p):
+            dn = self.s.cards[cid].defn
+            if dn in seen_alt:
+                continue
+            d = self.cdef(cid)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                ac = f.alt_cost
+                if not ac or ac.get("from_zone") != "graveyard":
+                    continue
+                if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
+                    continue
+                ok = True
+                if "cost" in ac:
+                    ok = bool(self._mana_choices(cid, p, fi, cost=ac["cost"], limit=1, civs=ac.get("civs")))
+                if ok and "do" in ac:
+                    ok = all(sum(1 for c in self._alt_step_cands(st, p, cid)
+                                 if not st.get("tap") or not self.s.cards[c].tapped) >= st["count"]
+                             for st in ac["do"])
+                if ok:
+                    seen_alt.add(dn)
+                    opt = {"key": f"play:{dn}:alt" if fi is None else f"play:{dn}:{fi}:alt",
+                           "cid": cid, "name": f.name, "alt": True}
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
@@ -634,10 +662,13 @@ class TurnMixin:
         chg = self.chars_ro(g)
         chh = self.chars_ro(host)
         mand, opt, floor = 0, 0, 0
+        alts = []
         for e in list(chg.get("cross_reduce", [])):
             if "host" in e and not self.filter_match(host, e["host"]):
                 continue
-            if e.get("may"):
+            if "alt_cost" in e:
+                alts.append(e["alt_cost"])   # 第869弾: 代替クロスコスト（通常と並ぶ選択肢）
+            elif e.get("may"):
                 opt += e["amount"]
             else:
                 mand += e["amount"]
@@ -645,7 +676,9 @@ class TurnMixin:
         for e in list(chh.get("cross_reduce", [])):
             if "gear" in e and not self.filter_match(g, e["gear"]):
                 continue
-            if e.get("may"):
+            if "alt_cost" in e:
+                alts.append(e["alt_cost"])
+            elif e.get("may"):
                 opt += e["amount"]
             else:
                 mand += e["amount"]
@@ -653,7 +686,7 @@ class TurnMixin:
         hi = chg["pay_cost"] - mand
         lo = max(floor, hi - opt)
         base = self.cdef(g).cost - chg["pay_cost"]
-        return [eff + base for eff in range(lo, hi + 1)]
+        return sorted({eff + base for eff in range(lo, hi + 1)} | {a + base for a in alts})
 
     def _cross_options(self, p) -> list[dict]:
         """メインステップに、バトルゾーンのクロスギアのマナコストをもう一度支払って自分のクリーチャーにクロスする（303.3b, 504.2）。
@@ -716,6 +749,8 @@ class TurnMixin:
             return False
         if action == "cast" and d.cast_if is not None and not self.eval_cond(d.cast_if, {"you": p, "self": self.s.ref(cid), "vars": {}}):
             return False   # 第689弾: cast_if（条件を満たす間だけ唱えられる。free_if と同形の門番）
+        if d.additional_cost is not None and not self.candidates(d.additional_cost["select"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
+            return False   # 第848弾: 必須追加コストを支払えない時は実行候補に出さない
         if "evolution" in d.types and not d.s_max:   # S-MAX進化は進化元を必要としない（通常召喚として扱う）
             if d.deck_evolution:   # デッキ進化（第173弾）: 山札が空でなければ、めくりの結果にかかわらず召喚を試みられる
                 if d.deck_evolution.get("stack_all"):   # デッキ進化GV（第293弾）: 上から count 枚すべてを重ねるので、山札が count 枚未満では出せない
@@ -758,12 +793,33 @@ class TurnMixin:
             return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._evo_base_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, cost, None), self._sac_pool(d, p, cid), cid), p)), limit=1))
         return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, None, None), self._sac_pool(d, p, cid), cid)), limit=1))
 
+    def _declared_cost(self, p, kind, cost):
+        """第849弾: 自分のバトルゾーンの declared_cost_reduce（kind 一致）を宣言コストに適用する。"""
+        amt = 0
+        floor = 0
+        for c in self.bz_tops(p):
+            for dcr in self.chars_ro(c).get("declared_cost_reduce") or []:
+                if dcr.get("kind") == kind:
+                    amt += dcr["amount"]
+                    floor = max(floor, dcr.get("min", 0))
+        return max(floor, cost - amt) if amt else cost
+
+    def _cost_reduction_negated(self, p) -> bool:
+        return any(self.chars_ro(c).get("negate_cost_reduction") for c in self.bz_tops(1 - p))
+
     def _opt_reduced(self, cid, face, d, cost):
         """任意の軽減（opt_reduce / cost_may）をすべて使った場合の最安コスト（実行可能かの判定用）。"""
         base = d.cost if cost is None else cost
+        if self._cost_reduction_negated(self.s.cards[cid].controller):
+            return base   # 第865弾: 相手のコスト軽減無効
         o = self.chars_ro(cid, face)["opt_reduce"]
         if o:
-            if isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
+            if o["amount"] == {"fuel_cost": True}:   # 第852弾: 燃料候補の最大コストで見積もる
+                env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid)}
+                do = o.get("do") or {}
+                cands = [c for c in self.candidates(do["select"], env) if c != cid] if "select" in do else []
+                base = max(o.get("floor", 0), base - max([self.chars_ro(c)["cost"] for c in cands], default=0))
+            elif isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
                 env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid), "vars": {}}
                 base = max(o.get("floor", 0), base - self.eval_expr(o["amount"], env))
             else:
@@ -785,6 +841,8 @@ class TurnMixin:
     def _opt_amount(self, o, fuel, env=None) -> int:
         """実際に得る軽減量: per なら支払い時の行動の件数 × amount。
         amount が式（第518弾）の場合は式の値そのもの。"""
+        if o["amount"] == {"fuel_cost": True}:   # 第852弾: 捨てた燃料のコスト合計
+            return sum(self.chars_ro(c)["cost"] for c in fuel)
         if isinstance(o["amount"], dict):
             return self.eval_expr(o["amount"], env or {})
         return o["amount"] * (len(fuel) if o.get("per") else 1)
@@ -793,6 +851,8 @@ class TurnMixin:
     def _cost_may_avail(self, cid, face=None) -> list[dict]:
         """今使える任意のコスト軽減（mod cost_may）。once のものは発生源ごとにターン中1回まで。"""
         out = []
+        if self._cost_reduction_negated(self.s.cards[cid].controller):
+            return out
         for e in self.chars_ro(cid, face)["cost_may"]:
             if e.get("once") and self.s.turn_counters.get(f"cost_may:{e['src']}"):
                 continue
@@ -1098,7 +1158,10 @@ class TurnMixin:
             # コスト軽減で0になった札は支払いなしにならず、文明の支払いが必要（112.2b）。文明なしの札は従来どおり支払いなし。
             return [[]]
         cs = 0 if raw_cost else ch.get("crystal_soul", 0)   # 水晶ソウル（第154弾）: このカードの支払いでは裏向きマナの数字が cs になる（置換。文明は得ない）
-        untapped = [c for c in self.zlist("mana", p) if c != cid and c not in (exclude or ()) and not self.s.cards[c].tapped]   # 実行するカード自身は支払いに使えない（第191弾: マナゾーンから出す時、自分をタップして払えてしまっていた）。exclude は進化元に確定したマナ等（第218弾Ω）
+        untapped = [c for c in self.zlist("mana", p) if c != cid and c not in (exclude or ()) and not self.s.cards[c].tapped]
+        untapped += [c for c in self.bz_tops(p) if c != cid and c not in (exclude or ()) and not self.s.cards[c].tapped and self.chars_ro(c).get("mana_producer")]   # 第877弾
+        if not raw_cost and getattr(d, "pay_mana_filter", None):   # 第863弾: 支払いマナ限定
+            untapped = [c for c in untapped if self.filter_match(c, d.pay_mana_filter, env={"you": p, "self": self.s.ref(cid)})]   # 実行するカード自身は支払いに使えない（第191弾: マナゾーンから出す時、自分をタップして払えてしまっていた）。exclude は進化元に確定したマナ等（第218弾Ω）
         # --- 第212弾: ブーストの発生源を集める ---
         fb = None if raw_cost else getattr(d, "mana_boost", None)   # 出すカード自身の宣言（この支払いだけ）
         if raw_cost:
@@ -1389,7 +1452,7 @@ def st_main(eng, t):                                    # 504
         if o.get("vivid"):
             fd = eng.cdef(o["cid"]).face(o.get("face"))
             task["vivid"] = True   # 第54弾: 唱えた/召喚した経路をイベントと解決 env へ伝える
-            task["cost_override"] = fd.vividraw["cost"]
+            task["cost_override"] = eng._declared_cost(a, "vividraw", fd.vividraw["cost"])
             task["cost_civs"] = fd.vividraw["civs"]
         if o.get("fushigi"):
             task["fushigi"] = True
@@ -1751,6 +1814,19 @@ def h_play(eng, t):
             if dd:
                 return dd
             t["evo"] = [s.ref(srcs[i]) for i in ans]
+    if d.additional_cost is not None and not t.get("additional_done"):   # 第848弾: 必須追加コスト（無料実行でも支払う）
+        ac2 = d.additional_cost
+        cands = eng.candidates(ac2["select"], {"you": p, "self": s.ref(cid), "vars": {}})
+        if not cands:
+            eng._pop(t)
+            return None
+        ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in cands], 1, 1)
+        if dd:
+            return dd
+        t["additional_done"] = True
+        eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(cands[ans[0]]),
+                                "to": ac2.get("to", "graveyard"), "reason": ac2.get("reason", "destroy")}]))
+        return None
     if d.tap_reduce and not t["free"] and not t.get("tap_done"):     # ハイパーエナジー: コストが異なるクリーチャーを好きな数タップ
         chosen = t.setdefault("tap", [])
         used = {eng.chars_ro(c)["cost"] for c in chosen}
@@ -1810,11 +1886,14 @@ def h_play(eng, t):
             s.turn_counters[ckey] = int(bool(s.turn_counters.get(flag)))
         cyc = bool(s.turn_counters[ckey])
     s.turn_counters[flag] = int(d.is_creature())
-    if ch0["opt_reduce"] and not t["free"] and not t.get("reduce_done"):    # B・A・D / J・O・E: 減らして実行するか選ぶ
-        ans, dd = eng.ask(t, p, "choose_cards", [{"key": "reduce"}, {"key": "normal"}], 1, 1)
-        if dd:
-            return dd
-        t["reduced"] = ans[0] == 0
+    if ch0["opt_reduce"] and not t["free"] and not t.get("reduce_done") and not eng._cost_reduction_negated(p):    # B・A・D / J・O・E: 減らして実行するか選ぶ
+        if ch0["opt_reduce"].get("must"):   # 第853弾: 必須の選択＋軽減（「選ぶ。〜少なくする」）
+            t["reduced"] = True
+        else:
+            ans, dd = eng.ask(t, p, "choose_cards", [{"key": "reduce"}, {"key": "normal"}], 1, 1)
+            if dd:
+                return dd
+            t["reduced"] = ans[0] == 0
         t["reduce_done"] = True
     if t.get("reduced") and ch0["opt_reduce"].get("do") and not t.get("fuel_done"):
         # 支払い時の行動（手札を見せる・捨てる、シールドを手札に加える、墓地の呪文を山札に戻す等）を先に行う
@@ -1959,6 +2038,27 @@ def h_play(eng, t):
                     eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]]))
                     return None
             t["bz_count"] = cnt + 1
+    if getattr(d, "kicker", None) and not t["free"] and not t.get("kicker_done"):   # 第868弾: キッカー任意追加支払い
+        if t.get("kicker_yn") is None:
+            ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}], prompt="キッカー: 追加で支払う")
+            if dd:
+                return dd
+            t["kicker_yn"] = ans[0] == 0
+        if t["kicker_yn"] and not t.get("kicker_paid"):
+            choices = eng._mana_choices(cid, p, face, cost=d.kicker["cost"], civs=d.kicker.get("civs") or None)
+            if not choices:
+                t["kicker_yn"] = False
+            else:
+                opts = [{"key": "mana:" + ",".join(sorted(s.cards[c].defn for c in ch)), "cids": ch} for ch in choices]
+                ans, dd = eng.ask(t, p, "pay_mana", opts)
+                if dd:
+                    return dd
+                t.setdefault("summon_paid", []).extend(opts[ans[0]]["cids"])
+                t["kicker_paid"] = True
+                if opts[ans[0]]["cids"]:
+                    eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]]))
+                    return None
+        t["kicker_done"] = True
     if d.tap_entry and d.is_creature() and not t.get("to_shield") and "tap_entry_yn" not in t:   # d は解決済みの面（第259弾の d.face(face) はツインパクトで壊れるため修正）
         # タップして出してもよい（第259弾）: 召喚時にタップ状態で出すか選ぶ
         ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}], prompt="タップして出す")
@@ -2120,7 +2220,8 @@ def h_play(eng, t):
             env["ddd_paid"] = True   # D・D・D で唱えた（第149弾。「この呪文を『D・D・D』で唱えたなら」）
         spell_ops = list(d.spell) + (list(d.sst_spell) if s.cards[cid].sst else []) \
             + (list(d.stp_spell) if s.cards[cid].stp else []) \
-            + (list(d.odrive_spell) if s.cards[cid].odrive else [])
+            + (list(d.odrive_spell) if s.cards[cid].odrive else []) \
+            + (list(d.kicker["then"]) if getattr(d, "kicker", None) and t.get("kicker_paid") else [])
         reps = 1 + (s.cards[cid].bazurenda if d.bazurenda else 0)   # バズレンダ呪文は能力を1+追加回数使う
         cev = {"ev": "cast", "player": p, "subject": ref, "unpaid": bool(t["free"]),
                "from": from_zone}   # 唱えた元のゾーン（第226弾: 「手札から唱えた時」の照合用）
@@ -2131,12 +2232,15 @@ def h_play(eng, t):
             cev["recycle"] = True
         if t.get("via"):
             cev["via"] = t["via"]   # 出し方の印（第149弾。when: {event: cast, via: d_d_d} の照合用）
+        if t.get("st"):
+            cev["via"] = "s_trigger"   # 第858弾: S・トリガーで唱えた印
         if t.get("rinne"):
             cev["via"] = "rinne"   # 輪廻∞（第267弾）: バトルゾーンから唱えた印（マナ・チャージ誘発の照合用）
         tasks = [eng.ev_task(cev), *([eng._child(spell_ops, env)] * reps)]
         if not t.get("rinne"):   # 輪廻∞（第267弾）: カードはバトルゾーンに残るので解決後の移動は無い
             tasks.append(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": t.get("resolve_to", "hand" if cyc else d.resolve_to),
                                       "reason": "resolve", "position": t.get("resolve_position", "top"),
+                                      **({"via": "s_trigger"} if t.get("st") else {}),   # 第858弾: 解決後移動にも経路印（replace when via 照合用）
                                       **({"face_down": True} if d.resolve_face_down else {})}))   # 水晶チャージャー（第228弾）: 裏向きで置く
         if d.after_resolve:
             tasks.append(eng._child(d.after_resolve, env))
@@ -2190,6 +2294,10 @@ def h_play(eng, t):
                                            "to": "deck", "reason": "put", "position": "bottom"}]}],
                              {"you": p, "self": ref, "vars": {}}))   # ターンの終わりに山札の下へ
     if t.get("sac"):       # ササゲール: 軽減したら破壊する（支払いの一部。実行の解決より先に行う）
+        # 第847弾: sac_reduce_used（subject: 軽減先、src: ササゲール持ち）を破壊より先に発表する
         eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(c), "to": "graveyard", "reason": "destroy"}
                                for c in t["sac"]]))
+        eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "move", "to": "bz", "subject": "self"},
+                               "effect": [{"op": "emit_sac_reduce_used"}]}],
+                             {"you": p, "self": ref, "vars": {"sac_srcs": [s.ref(c) for c in t["sac"]]}}))
     return None

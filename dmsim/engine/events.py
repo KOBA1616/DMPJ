@@ -433,6 +433,9 @@ class EventMixin:
                     if nl.get("by_opp_spell") and not (ev.get("by") is not None and ev["by"] != c.controller
                                                        and ev.get("cause_kind") == "spell"):
                         continue   # 「相手の呪文の効果では離れない」型（第230弾）: 相手が解決した呪文による移動だけを止める
+                    if nl.get("by_opp_creature_ability") and not (ev.get("by") is not None and ev["by"] != c.controller
+                                                       and ev.get("cause_kind") == "ability"):
+                        continue   # 第873弾: 「相手のクリーチャーの能力によって離れない」
                     return []
             lki = {"defn": c.defn, "face": c.face, "controller": c.controller, "zone": from_zone,
                    "tapped": c.tapped, "chars": self.chars(cid), "ref": list(ev["subject"]),
@@ -526,6 +529,8 @@ class EventMixin:
                 c.face_down = True
             if ev["to"] == "bz" and "enters_tapped" in self.chars_ro(cid)["keywords"]:   # 「タップしてバトルゾーンに出る」
                 c.tapped = True
+            if ev["to"] == "bz" and self.chars_ro(cid).get("enters_untapped"):   # 第878弾
+                c.tapped = False
             if ev["to"] == "mana" and any("opp_mana_tapped" in self.chars_ro(x)["keywords"] for x in self.bz_tops(1 - c.owner)):
                 c.tapped = True   # 「相手はカードをマナゾーンに置く時、タップして置く」（置く時点でタップ。別のイベントにしない）
             for u in unders:   # クリーチャーとして離れたら下のカードも同じゾーンへ（109.2b, 316.3）
@@ -726,7 +731,7 @@ class EventMixin:
                 if ev.get(k) is not None:
                     rec[k] = ev[k]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used", "sac_reduce_used"):
             return [dict(ev)]
         raise ValueError(kind)
 
@@ -1179,6 +1184,12 @@ class EventMixin:
         if "host" in when:   # 第811弾: 下に置かれた宿主（under_placed）
             if rec.get("host") is None or not self._ref_match(when["host"], rec["host"], env):
                 return False
+        if "breaker" in when:   # 第851弾: シールドをブレイクしたクリーチャー（use_s_trigger 等）
+            if rec.get("breaker") is None or not self._ref_match(when["breaker"], rec["breaker"], env):
+                return False
+        if "src" in when:   # 第847弾: 能力の発生源（sac_reduce_used のササゲール持ち等）
+            if rec.get("src") is None or not self._ref_match(when["src"], rec["src"], env):
+                return False
         if "opponent" in when:   # バトルの相手（battle_start の対戦クリーチャー）。self なら「このクリーチャーが攻撃された側でバトルする時」
             if rec.get("opponent") is None or not self._ref_match(when["opponent"], rec["opponent"], env):
                 return False
@@ -1525,6 +1536,10 @@ class EventMixin:
             # 単独で動いた時）は、通常の発生源（bz_tops）に既に含まれており、ここで加えると
             # from_under 誘発が二重に収集されるため加えない（第299弾で実測・修正）
             sources.append((rec["host"][0], host_lki, True))
+        if rec["ev"] == "sac_reduce_used" and rec.get("src"):
+            _sc = s.cards[rec["src"][0]]
+            sources.append((rec["src"][0], {"defn": _sc.defn, "face": _sc.face, "controller": _sc.controller,
+                                            "zone": "bz", "ref": list(rec["src"])}, False))   # 第847弾: 破壊済みのササゲール持ちも発生源（bz 時代の姿で）
         if rec["ev"] == "evolve_base":   # 進化元になる時（第150弾）: 重ねられた側は bz_tops から外れているので、進化元自身を発生源に加える
             sources.append((rec["subject"][0], None, False))
         win = s.windows[-1] if s.windows else 0
@@ -2015,8 +2030,13 @@ def h_resolve_pending(eng, t):
         if "if" in ab and not eng.eval_cond(ab["if"], env):   # 条件は解決時に確認（603.4, 605.2a）
             return None
         if ab.get("bazurenda") and p.get("src"):
+            eng._hist_bump("ol_used", p["controller"])   # 第866弾: turn_count ol_used
             # 第808弾: 「[OL]能力を使った時」合成レコード（ability 本体つき、use_triggered_ability で再使用）
             eng._collect_triggers({"ev": "ol_used", "subject": p["src"], "ability": ab,
+                                   "player": p["controller"], "controller": p["controller"]})
+        if ab.get("keyword") == "ninja_strike" and p.get("src"):
+            # 第856弾: 「ニンジャ・ストライクを使った時」合成レコード
+            eng._collect_triggers({"ev": "ninja_strike_used", "subject": p["src"],
                                    "player": p["controller"], "controller": p["controller"]})
         if ab.get("keyword") == "g_strike" and p.get("src"):
             # 第807弾: 「G・ストライクを使った時」合成レコード
@@ -2122,7 +2142,8 @@ def h_enqueue_st(eng, t):
         if s.cards[c].zone == "hand":
             if t.get("strigger"):   # S・トリガーとして宣言された（S・バック経由は付けない）: 「相手がS・トリガーを使った時」の合成レコード（バンドB U7）
                 eng._collect_triggers({"ev": "use_s_trigger", "player": t["player"],
-                                       "subject": s.ref(c), "controller": t["player"]})
+                                       "subject": s.ref(c), "controller": t["player"],
+                                       **({"breaker": t["breaker"]} if t.get("breaker") else {})})   # 第851弾: ブレイクしたクリーチャーの帰属
             s.seq += 1
             p = {"pid": s.seq, "kind": "strigger", "win": win, "controller": t["player"],
                  "src": s.ref(c), "defn": s.cards[c].defn, "ab": -1, "env": {}}

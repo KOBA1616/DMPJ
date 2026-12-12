@@ -23,16 +23,18 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'hyper_release': {'select': 'selector'},
     'flip_down': {'select': 'selector'},
     'flip_up': {'select': 'selector'},
+    'flip_face_down': {'select': 'selector'},
+    'make_sideways': {'select': 'selector'},
     'freeze': {'select': 'selector'},
     'dswitch': {},
     'may': {'body': 'ops', 'label': 'str?', 'player': 'str?', 'else': 'ops?'},
     'may_pay_mana': {'cost': 'int', 'else': 'ops?'},   # 第792弾: マナを支払ってもよい。そうしなければ else
     'play_paid': {'select': 'selector', 'player': 'player?'},   # 第793弾: コストを支払って召喚／唱える
-    'modal': {'modes': 'oplists', 'count': 'int?', 'repeat': 'bool?', 'player': 'players?'},
+    'modal': {'modes': 'oplists', 'count': 'int?', 'repeat': 'bool?', 'player': 'players?', 'unchosen_only': 'bool?'},
     'if': {'cond': 'cond', 'then': 'ops?', 'else': 'ops?'},
     'repeat': {'times': 'expr?', 'body': 'ops', 'over': 'str?', 'as': 'str?'},
     'break': {'player': 'player?', 'count': 'expr?', 'st_first': 'bool?', 'chooser': 'player?'},   # chooser（第832弾）
-    'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?'},
+    'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?', 'if': 'cond?'},
     'mark': {'name': 'str', 'of_self': 'bool?', 'scope': 'str?'},
     'rush': {'select': 'selector'},
     'use_entry_abilities': {'select': 'selector', 'count': 'int?'},
@@ -56,6 +58,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'janken': {'win': 'ops?', 'lose': 'ops?'},
     'move_under_to_event': {},
     'move_to_event': {'select': 'selector'},
+    'emit_sac_reduce_used': {},
     'shield_plus': {'each': 'bool?', 'count': 'int?'},
     'sforce_link': {},
     'castle_link': {},

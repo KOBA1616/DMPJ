@@ -34,6 +34,7 @@ actions:
   attack_target_change:  {default: true,  rule: "unverified", ja: "攻撃先を変更できる（第800弾）"}
   generate_from_mana:    {default: false, rule: "unverified", ja: "マナゾーンからタマシード等を実行できる（第801弾）"}
   g_strike:              {default: true,  rule: "unverified", ja: "G・ストライクを使える（第797弾）"}
+  shuffle_deck:          {default: true,  rule: "unverified", ja: "山札の順序を変えられる（第850弾。相手は自身の山札の順序を変えられない）"}
   look_at_deck:          {default: true,  rule: "unverified", ja: "山札を見られる（第788弾。誰も山札を見ることはできない）"}
   generate_from_graveyard: {default: false, rule: "unverified", ja: "墓地からタマシード等を実行できる（第789弾）"}
   mana_charge:           {default: true,  rule: "unverified", ja: "手札をマナゾーンに置ける（第785弾。マナチャージの禁止）"}

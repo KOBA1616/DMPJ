@@ -61412,3 +61412,587 @@ cards:
     affects: self
     zone: hand
     mod: {opt_reduce: {amount: 1, then: opp_may_shield_add}}
+- id: T1848
+  name: 試験用シールドプラス獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect: [{op: shield_plus}]
+  - kind: trigger
+    when: {event: shield_plus_used, player: you}
+    effect: [{op: draw, count: 1}]
+- id: T1849
+  name: 試験用ササゲール獣
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {sac_reduce: 2}
+  - kind: trigger
+    when: {event: sac_reduce_used, src: self}
+    effect:
+    - op: modify
+      select: {ref: event.subject}
+      mod: {grant: [speed_attacker]}
+      duration: end_of_turn
+- id: T1850
+  name: 試験用ディスペクター獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 6000
+  races: [ディスペクター]
+  mana: 1
+- id: T1851
+  name: 試験用追加コスト呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 1
+  mana: 1
+  additional_cost: {select: {zone: bz, owner: you, filter: {types: [creature], civs: [darkness]}, count: 1}, to: graveyard, reason: destroy}
+  spell: [{op: draw, count: 1}]
+- id: T1852
+  name: 試験用闇獣
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 2000
+  mana: 1
+- id: T1853
+  name: 試験用宣言軽減獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {declared_cost_reduce: {kind: vividraw, amount: 2, min: 0}}
+  - kind: static
+    affects: self
+    mod: {declared_cost_reduce: {kind: ddd, amount: 2, min: 0}}
+- id: T1854
+  name: 試験用山札固定獣
+  types: [creature]
+  civs: [nature]
+  cost: 4
+  power: 12000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: opp}
+    mod: {deny: [look_at_deck, flip_up, shuffle_deck]}
+- id: T1855
+  name: 試験用ポコルル獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: use_s_trigger, player: opp, breaker: self}
+    effect:
+    - op: may
+      body: [{op: untap, select: {ref: self}}]
+- id: T1856
+  name: 試験用燃料軽減獣
+  types: [creature]
+  civs: [water]
+  cost: 9
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: {fuel_cost: true}, floor: 1, do: {select: {zone: hand, owner: you, count: 1}, move_to: graveyard, min: 0, max: 1}}}
+- id: T1857
+  name: 試験用必須軽減呪文
+  types: [spell]
+  civs: [light]
+  cost: 10
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: {fuel_cost: true}, floor: 0, must: true, do: {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, min: 1, max: 1}}}
+  spell: [{op: draw, count: 1}]
+- id: T1858
+  name: 試験用黒像タマシード
+  types: [tamaseed]
+  civs: [darkness]
+  cost: 4
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: turn_end, player: you}
+    effect:
+    - op: modal
+      unchosen_only: true
+      modes:
+      - [{op: draw, count: 1}]
+      - [{op: draw, count: 2}]
+- id: T1859
+  name: 試験用偶数攻撃獣
+  types: [creature]
+  civs: [zero]
+  cost: 10
+  power: 10001
+  mana: 1
+  abilities:
+  - kind: static
+    if: {all: [{exists: {ref: self, filter: {entered_this_turn: true}}}, {cmp: [{mod: [{bundles: {owner: opp}}, 2]}, "==", 0]}]}
+    affects: self
+    mod: {allow: [{action: attack_player}]}
+  - kind: static
+    if: {exists: {ref: self, filter: {entered_this_turn: true}}}
+    affects: self
+    mod: {allow: [{action: attack_creature, other: {cost_odd: false}}]}
+- id: T1860
+  name: 試験用バイケン獣
+  types: [creature]
+  civs: [water]
+  cost: 6
+  power: 6000
+  races: [シノビ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: ninja_strike_used, player: you, subject: {filter: {races: [シノビ]}}}
+    effect:
+    - op: may
+      body: [{op: draw, count: 1}]
+- id: T1861
+  name: 試験用返討ち獣
+  types: [creature]
+  civs: [nature]
+  cost: 4
+  power: 5000
+  mana: 1
+  keywords: [enters_tapped]
+  abilities:
+  - kind: static
+    if: {all: [{is_turn: opp}, {exists: {ref: self, filter: {tapped: true, was_attacked_this_turn: false}}}]}
+    affects: {zone: bz, owner: opp, filter: {types: [creature], can_attack: true}}
+    mod: {deny: [attack_player]}
+- id: T1862
+  name: 試験用バイラス獣
+  types: [creature]
+  civs: [nature]
+  cost: 5
+  power: 9000
+  races: [アース・ドラゴン]
+  mana: 1
+  abilities:
+  - kind: replace
+    when: {event: move, to: graveyard, reason: resolve, via: s_trigger, subject: {owner: you, filter: {types: [spell]}}}
+    instead:
+    - op: move
+      select: {ref: event.subject}
+      to: hand
+      reason: return
+- id: T1863
+  name: 試験用破壊神
+  types: [creature]
+  civs: [darkness, fire]
+  cost: 10
+  power: 11000
+  races: [ゴッド]
+  mana: 1
+  link_to: [{name: 龍神ヘヴィ, pos: right}, {name: 龍神メタル, pos: left}]
+  abilities:
+  - kind: static
+    if: {exists: {ref: self, filter: {linked_with_names: [龍神ヘヴィ, 龍神メタル]}}}
+    affects: self
+    mod: {grant: [world_breaker], deny: [be_chosen]}
+- id: T1864
+  name: 試験用きゃわ獣
+  types: [creature]
+  civs: [zero]
+  cost: 7
+  power: 5000
+  races: [ジョーカーズ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {must_be_chosen_max_bundle: true}
+- id: T1865
+  name: 試験用添い寝獣
+  types: [creature]
+  civs: [zero]
+  cost: 4
+  power: 2222
+  races: [ジョーカーズ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: tap
+      select: {ref: self}
+    - op: modify
+      select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+      mod: {deny: [be_untapped]}
+      duration: while_source_tapped
+- id: T1866
+  name: 試験用聖霊王
+  types: [creature]
+  civs: [light]
+  cost: 7
+  power: 14500
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: modify
+      select: {zone: shield, owner: you, count: all}
+      mod: {no_leave: true}
+      duration: until_next_own_turn_start
+      dynamic: true
+      if: {exists: {ref: self, filter: {tapped: true}}}
+- id: T1867
+  name: 試験用教化獣
+  types: [creature]
+  civs: [zero]
+  cost: 2
+  power: 6000
+  mana: 1
+  pay_mana_filter: {colorless: true}
+  keywords: [double_breaker]
+- id: T1868
+  name: 試験用冥幽獣
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 9000
+  mana: 1
+  alt_cost: {cost: 3, civs: [darkness], from_zone: graveyard, do: [{zone: bz, filter: {types: [creature]}, count: 1, to: graveyard, reason: destroy}]}
+  keywords: [blocker, double_breaker]
+- id: T1869
+  name: 試験用裁徒星
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2500
+  mana: 1
+  keywords: [blocker, cannot_attack_player]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {negate_cost_reduction: true}
+- id: T1870
+  name: 試験用マジックス
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: ol_used, player: you}
+    if: {cmp: [{turn_count: {kind: ol_used, owner: you}}, "==", 3]}
+    effect: [{op: draw, count: 1}]
+- id: T1871
+  name: 試験用ジョー星
+  types: [field, d2_field]
+  civs: [zero]
+  cost: 3
+  races: [ジョーカーズ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: any}
+    mod: {set_civs: []}
+- id: T1872
+  name: 試験用キッカー呪文
+  types: [spell]
+  civs: [fire]
+  cost: 3
+  mana: 1
+  kicker: {cost: 9, civs: [fire, fire], then: [{op: draw, count: 1}]}
+  spell: [{op: draw, count: 1}]
+- id: T1873
+  name: 試験用銀河弓
+  types: [cross_gear]
+  civs: [fire]
+  cost: 10
+  races: [ナイト, サムライ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {cross_reduce: {amount: 0, alt_cost: 1}}
+  - kind: static
+    affects: crossed
+    mod: {power: 20000, grant: [powered_breaker]}
+- id: T1874
+  name: 試験用図書館
+  types: [land]
+  civs: [zero]
+  cost: 0
+  mana: 1
+  abilities:
+  - kind: activate
+    zone: mana
+    cost: {tap: self}
+    if: {cmp: [{count: {zone: hand, owner: you}}, "==", 7]}
+    effect: [{op: draw, count: 1}]
+- id: T1875
+  name: 試験用カクメイジン
+  types: [creature]
+  civs: [light, water, fire]
+  cost: 5
+  power: 6000
+  mana: 1
+  keywords: [speed_attacker, double_breaker]
+  abilities:
+  - kind: declare
+    zone: shield
+    when: {event: attack, subject: {owner: you, filter: {races: [アーマード・ドラゴン]}}}
+    effect:
+    - op: swap
+      out: {ref: event.subject}
+      in: {ref: self}
+- id: T1876
+  name: 試験用スペルデルフィン
+  types: [creature]
+  civs: [light]
+  cost: 9
+  power: 6000
+  races: [アポロニア・ドラゴン]
+  mana: 1
+  keywords: [double_breaker]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {reveal_hand: true, power: {amount: 2000, count: {zone: hand, owner: opp, filter: {types: [spell]}}}}
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [spell]}}
+    mod: {deny: [cast]}
+- id: T1877
+  name: 試験用範丸
+  types: [creature]
+  civs: [nature]
+  cost: 8
+  power: 21000
+  races: [ジャイアント]
+  mana: 1
+  keywords: [quad_breaker]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {no_leave: {by_opp_creature_ability: true}}
+- id: T1878
+  name: 試験用プロジェクトゴッド
+  types: [spell]
+  civs: [water]
+  cost: 4
+  mana: 1
+  spell:
+  - op: move
+    select: {zone: deck, owner: you, from_top: 5, count: 5}
+    to: graveyard
+    reason: put
+    as: milled
+  - op: may
+    body:
+    - op: move
+      select: {ref: milled, filter: {linkable_with_bz_god: true}, count: 3, up_to: true}
+      to: bz
+      reason: put
+- id: T1879
+  name: 試験用黒ひげ
+  types: [creature]
+  civs: [water, darkness]
+  cost: 5
+  power: 12000
+  races: [リキッド・ピープル, パンドラボックス]
+  mana: 1
+  keywords: [blocker, triple_breaker, slayer]
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self, reason: summon}
+    effect:
+    - op: draw
+      count: 3
+    - op: move
+      select: {ref: self}
+      to: hand
+      reason: return
+    - op: choose
+      select: {zone: hand, owner: you, chooser: opp, count: 1}
+      as: picked
+    - op: if
+      cond: {ref_is_self: picked}
+      then:
+      - op: move
+        select: {ref: self}
+        to: bz
+        reason: put
+- id: T1880
+  name: 試験用ゴッドゲート
+  types: [spell]
+  civs: [water]
+  cost: 6
+  mana: 1
+  keywords: [s_trigger]
+  spell:
+  - op: choose
+    select: {zone: deck, owner: you, from_top: 5, look: true, filter: {race_has: ゴッド, cost_le: 9}, count: 1, up_to: true}
+    as: god
+  - op: move
+    select: {ref: god}
+    to: bz
+    reason: put
+  - op: may
+    body:
+    - op: move
+      select: {zone: hand, owner: you, filter: {race_has: ゴッド, linkable_to: {ref: god}}, count: 1}
+      to: bz
+      reason: summon
+- id: T1881
+  name: 試験用フロッグ
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 1000
+  races: [アウトレイジ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {mana_producer: true}
+- id: T1882
+  name: 試験用桃天守閣
+  types: [field, d2_field]
+  civs: [fire, nature]
+  cost: 5
+  races: [ジョーカーズ, チーム切札]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {enters_untapped: true, deny: [{action: be_tapped, by: opp}]}
+- id: T1883
+  name: 試験用四番鯨
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [ジャイアント・リヴァイアサン]
+  mana: 1
+  keywords: [g_strike, blocker]
+  abilities:
+  - kind: declare
+    zone: deck
+    when: {event: attack, subject: {owner: you, filter: {race_has: ジャイアント}}}
+    effect:
+    - op: swap
+      out: {ref: event.subject}
+      out_to: deck
+      in: {ref: self}
+- id: T1884
+  name: 試験用ポップコーン
+  types: [creature]
+  civs: []
+  cost: 10
+  power: 4000
+  races: [ジョーカーズ]
+  mana: 1
+  keywords: [s_trigger]
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: choose
+      select: {zone: deck, owner: opp, from_top: 3, count: 3}
+      reveal: true
+      as: revealed
+    - op: repeat
+      over: revealed
+      as: x
+      body:
+      - op: may
+        body:
+        - op: choose
+          select: {zone: bz, owner: opp, filter: {types: [creature], cost_eq_ref: {ref: x}}, count: 1}
+          as: picked
+- id: T1885
+  name: 試験用5SDトラップ
+  types: [spell]
+  civs: [nature]
+  cost: 7
+  mana: 1
+  keywords: [s_trigger]
+  spell:
+  - op: make_sideways
+    select: {zone: deck, owner: opp, from_top: 4, count: 1}
+- id: T1886
+  name: 試験用レディゴ
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3500
+  races: [メカ・デル・ディネロ]
+  mana: 1
+  keywords: [blocker]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {grant_alt_cost: {filter: {types: [creature, tamaseed], cost_le: 4}, cost: 2, civs: [light, light]}}
+- id: T1887
+  name: 試験用QQQX
+  types: [creature]
+  civs: [nature]
+  cost: 4
+  power: 4000
+  races: [グランセクト]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, from: deck, to: hand, subject: {owner: opp, filter: {sideways: true}}}
+    effect:
+    - op: lose
+      player: opp
+- id: T1888
+  name: 試験用参角
+  types: [creature]
+  civs: [light]
+  cost: 8
+  power: 12000
+  races: [メタリカ]
+  mana: 1
+  keywords: [triple_breaker]
+  abilities:
+  - kind: activate
+    cost: {untap: {types: [creature]}}
+    redirect: {cost_only: true}
+    if: {cmp: [{bundles: {owner: you}}, ">", {bundles: {owner: opp}}]}
+- id: T1889
+  name: 試験用神核アトム
+  types: [creature]
+  civs: [darkness]
+  cost: 9
+  power: 9000
+  races: [ゴッド, オリジン]
+  mana: 1
+  keywords: [double_breaker]
+  link_to:
+  - {name: 起源神プロトン, pos: left}
+  - {name: 起源神エレクトロン, pos: right}
+  - {name: 起源神ニュートロン, pos: up}
+  free_if: {exists: {zone: bz, owner: you, filter: {link_members_ge: 5}}}
