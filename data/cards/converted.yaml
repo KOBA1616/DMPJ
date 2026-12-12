@@ -566621,3 +566621,24 @@ cards:
   source:
     official: dmrp06-004
     review: pending
+- id: dm23ex3-052
+  name: 教化のクリス ハラ＆ミッタ
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 2
+  power: 6000
+  races:
+  - オラクル・セレス
+  mana: 1
+  pay_mana_filter:
+    colorless: true
+  keywords:
+  - double_breaker
+  text: 'このクリーチャーのコストを支払う時、自分のマナゾーンにある無色カードのみタップできる。
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）'
+  source:
+    official: dm23ex3-052
+    review: pending
