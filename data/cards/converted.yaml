@@ -564743,3 +564743,45 @@ cards:
     review: pending
     notes: 'DU班: ターン開始ドロー＋ターン終了時の手札→シールド（任意）→シールド1つを手札へ。シールドを効果で手札に加える場合はS・トリガーは発生しない（ブレイク経由でない）ため注記どおり。種族は公式データどおり
       ???。'
+- id: dm29-009
+  name: 蒼神龍アル・バビロン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 7000
+  races:
+  - ポセイディア・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    自分の「シールド・プラス」能力を使った後、そのシールドを見てもよい。
+
+    自分のシールドが相手のクリーチャーにブレイクされる時、ブレイクされるシールドを裏向きのまま自分で選ぶ。'
+  abilities:
+  - kind: trigger
+    when:
+      event: shield_plus_used
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          bundle_of:
+            ref: event.subject
+          look: true
+          count: all
+        as: seen
+  - kind: static
+    affects: self
+    mod:
+      break_chooser: victim_always
+  source:
+    official: dm29-009
+    review: pending
+    aliases:
+    - dm29-009hc
