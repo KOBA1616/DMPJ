@@ -567108,3 +567108,74 @@ cards:
     - dmbd05-007
     - dmc46-022
     - dmc66-025
+- id: dm24ex3-rp1004
+  name: 範丸の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 21000
+  races:
+  - ジャイアント
+  mana: 1
+  keywords:
+  - quad_breaker
+  text: 'Q・ブレイカー
+
+    このクリーチャーが出た時、自分のクリーチャー１体につき、次の効果を使ってもよい。
+
+    ▶相手のクリーチャーを１体選ぶ。その選んだクリーチャーとこのクリーチャーをバトルさせる。
+
+    このクリーチャーがバトルに勝った時、相手のシールドを１つブレイクしてもよい。
+
+    相手のクリーチャーの能力によって、このクリーチャーは離れない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+      body:
+      - op: may
+        body:
+        - op: force_battle
+          a:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          b:
+            ref: self
+  - kind: trigger
+    when:
+      event: battle
+      subject: self
+      result: win
+    effect:
+    - op: may
+      body:
+      - op: break
+        player: opp
+        count: 1
+  - kind: static
+    affects: self
+    mod:
+      no_leave:
+        by_opp_creature_ability: true
+  source:
+    official: dm24ex3-rp1004
+    review: pending
+    aliases:
+    - dm24rp1-004
