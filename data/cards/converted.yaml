@@ -558063,3 +558063,212 @@ cards:
           - creature
           victory: true
         count: all
+- id: dm25ex3-rp3s01
+  name: 魔法カオスマントラ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 6500
+  races:
+  - メカ・デル・ステラ
+  - マジック・シノビ
+  mana: 1
+  text: 'D・D・D [ll03]
+
+    NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、次のターンのはじめまで、自分のクリーチャーは破壊されない。
+
+    自分のターンのはじめに、このターンにアンタップした自分のクリーチャー１体につき、相手は自身のアンタップしているクリーチャーを１体選び、タップする。その後、相手のアンタップしているクリーチャーがなければ、自分の山札の上から２枚をシールド化してもよい。'
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 3
+        civs:
+        - light
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        is_turn: you
+      then:
+      - op: modify
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+        mod:
+          indestructible: true
+        duration: end_of_turn
+        dynamic: true
+      else:
+      - op: modify
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+        mod:
+          indestructible: true
+        duration: until_next_own_turn_start
+        dynamic: true
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: repeat
+      times:
+        turn_count:
+          kind: untap_creature
+          owner: you
+      body:
+      - op: tap
+        select:
+          zone: bz
+          owner: opp
+          chooser: opp
+          filter:
+            types:
+            - creature
+            tapped: false
+          count: 1
+    - op: if
+      cond:
+        not:
+          exists:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              tapped: false
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 2
+          to: shield
+          reason: put
+  source:
+    official: dm25ex3-rp3s01
+    review: pending
+    notes: 'BU班: 「次のターンのはじめまで」は出たターンで分岐して厳密化（自分のターンに出たら end_of_turn＝次の相手ターン開始前に失効、相手ターンに出たら
+      until_next_own_turn_start＝次の自分のターン開始で失効）。modify dynamic＋indestructible で後から出た自分のクリーチャーにも及ぶ。「このターンにアンタップした自分のクリーチャー1体につき」は
+      turn_count untap_creature（owner you）を repeat times にし、相手が自身のアンタップしたクリーチャーを選ぶ形は
+      chooser: opp＋tapped: false の tap を繰り返す。その後相手にアンタップしたクリーチャーがなければ山札上2枚をシールド化してもよい（may＋move
+      from_top: 2 to shield）。D・D・D・NEO進化・W・ブレイカーは partial の形。原文どおり厳密。'
+    aliases:
+    - dm25ex3-rp3sec02
+    - dm25rp3-s01
+    - dm25rp3-sec02
+  keywords:
+  - double_breaker
+- id: dmx10-023
+  name: チェレンコ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - サイバーロード
+  mana: 1
+  text: 'シールド・プラス-このクリーチャーをバトルゾーンに出した時、自分の山札の上から１枚目を裏向きのまま、自分のシールドいずれかの下に置いてもよい。(こうして重ねたカードの束を１枚のシールドとみなす)
+
+    このクリーチャーの「シールド・プラス」能力を使った時、その重ねたシールドの束を見てその中から１枚選び、自分の山札の一番上に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        all:
+        - exists:
+            zone: shield
+            owner: you
+        - exists:
+            zone: deck
+            owner: you
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: shield
+            owner: you
+            count: 1
+          as: sh
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+            count: 1
+          as: t
+        - op: if
+          cond:
+            exists:
+              ref: t
+          then:
+          - op: put_under
+            select:
+              ref: t
+            onto:
+              ref: sh
+          - op: move
+            select:
+              bundle_of:
+                ref: sh
+              look: true
+              count: 1
+            to: deck
+            reason: put
+            position: top
+            card_only: true
+  source:
+    official: dmx10-023
+    review: pending
+    notes: 'BU班: シールド・プラス本体と「その能力を使った時」の後続を1つの出た時誘発に畳んだ。may の中で自分のシールド1つを選び（lookなし）、山札上1枚を
+      put_under でその下に置き（束になる）、続けてその束（bundle_of: ref）を見て1枚選び card_only で山札の一番上に置く。使わなければ後続も起きず、シールドが無い／山札が空なら後続を行わない（exists
+      で分岐）。原文どおり厳密。注: put_under は under_placed イベントを出す（op shield_plus の raw move は出さない）ため、下に置かれた時の誘発を持つカードがある場面では
+      shield_plus 形と挙動が異なる可能性がある。'
+    aliases:
+    - dm30-010
