@@ -566642,3 +566642,75 @@ cards:
   source:
     official: dm23ex3-052
     review: pending
+- id: dm26rp1-s005
+  name: 冥幽のU ブライゼジェネレイド
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 9000
+  races:
+  - ドラゴン・ゾンビ
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  alt_cost:
+    cost: 3
+    civs:
+    - darkness
+    from_zone: graveyard
+    if:
+      cmp:
+      - bundles:
+          owner: you
+      - '>='
+      - 2
+    do:
+    - zone: bz
+      filter:
+        types:
+        - creature
+      count: 1
+      to: graveyard
+      reason: destroy
+  text: '自分のシールドが２つ以上あれば、自分のクリーチャーを１体破壊し、[dd03]支払って、このクリーチャーを自分の墓地から召喚してもよい。
+
+    ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、このクリーチャーは自分のシールドを２つブレイクする。
+
+    自分のクリーチャーが破壊された時、このクリーチャーをアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: break
+      player: you
+      count: 2
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: untap
+      select:
+        ref: self
+  source:
+    official: dm26rp1-s005
+    review: pending
+    aliases:
+    - dm26rp1-sec006
