@@ -564826,3 +564826,596 @@ cards:
   source:
     official: dmrp19-054
     review: pending
+- id: dmex08-090
+  name: 魔流毒
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 1
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    自分の闇のクリーチャーを１体破壊しなければ、この呪文を唱えることはできない。
+
+    クリーチャーを１体、自分のマナゾーンから手札に戻す。'
+  source:
+    official: dmex08-090
+    review: pending
+    aliases:
+    - dm03-029
+  keywords:
+  - s_trigger
+  additional_cost:
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - darkness
+      count: 1
+    to: graveyard
+    reason: destroy
+  spell:
+  - op: move
+    select:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    to: hand
+    reason: return
+- id: dm23rp1-5a
+  name: 深淵の螺穿 ラゼル=ズバイラル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 10000
+  races:
+  - アビスロイヤル
+  mana: 1
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、またはタップした時、もしくは離れた時、自分は次の中から２つ選び、その後、相手は選ばれた２つのうちの１つを選び、自分がそれを使う。
+
+    ▶相手は自身の手札をすべて捨てる。
+
+    ▶相手は自身のクリーチャーをすべて破壊する。
+
+    ▶次の相手のターンのはじめに、相手は自身のマナゾーンのカードを３枚までしかアンタップできない。
+
+    ▶相手のシールドを２つブレイクする。'
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+          - - op: modal
+              player: opp
+              modes:
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+          - - op: modal
+              player: opp
+              modes:
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+              - - op: break
+                  player: opp
+                  count: 2
+      - - op: modal
+          modes:
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: discard
+                  select:
+                    zone: hand
+                    owner: opp
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: destroy
+                  select:
+                    zone: bz
+                    owner: opp
+                    filter:
+                      types:
+                      - creature
+                    count: all
+          - - op: modal
+              player: opp
+              modes:
+              - - op: break
+                  player: opp
+                  count: 2
+              - - op: untap_limit
+                  player: opp
+                  zone: mana
+                  count: 3
+  source:
+    official: dm23rp1-5a
+    review: pending
+    notes: 'ED班再検討: 自分が2つ選び相手がそのうち1つ選ぶ形を入れ子modalで表す（1つ目選択→2つ目選択→相手が2効果から選択）。'
+    aliases:
+    - dm23rp1-7b
+    - dm23rp1-s5
