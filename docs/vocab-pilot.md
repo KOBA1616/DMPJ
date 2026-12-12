@@ -15864,3 +15864,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 882 mod `grant_alt_cost {filter, cost, civs}`（他カードへの代替コスト付与、chars集約）。対象 dm22rp2x-1a / dm23bd6-016。proto T1886、テスト tests/test_vocab_pilot882.py。次の番号: パイロット883 / プロト T1887。
 - 883 フィルタ `sideways`（横向きカードの手札入り敗北誘発）。対象 dm26sd1-k003（ブレイク置換はreplace move shield→hand＋move deck position from_top4＋make_sideways注記）。proto T1887、テスト tests/test_vocab_pilot883.py。次の番号: パイロット884 / プロト T1888。
 - 884 redirect `cost_only: true`（攻撃先をアンタップしたクリーチャーに限定）。対象 dmrp03-003。proto T1888、テスト tests/test_vocab_pilot884.py。次の番号: パイロット885 / プロト T1889。
+- 885 フィルタ `link_members_ge`（リンク群枚数）。対象 dm35-003（G・ゼロ free_if＋link_to 3方向）。proto T1889、テスト tests/test_vocab_pilot885.py。次の番号: パイロット886 / プロト T1890。

@@ -61982,3 +61982,17 @@ cards:
     cost: {untap: {types: [creature]}}
     redirect: {cost_only: true}
     if: {cmp: [{bundles: {owner: you}}, ">", {bundles: {owner: opp}}]}
+- id: T1889
+  name: 試験用神核アトム
+  types: [creature]
+  civs: [darkness]
+  cost: 9
+  power: 9000
+  races: [ゴッド, オリジン]
+  mana: 1
+  keywords: [double_breaker]
+  link_to:
+  - {name: 起源神プロトン, pos: left}
+  - {name: 起源神エレクトロン, pos: right}
+  - {name: 起源神ニュートロン, pos: up}
+  free_if: {exists: {zone: bz, owner: you, filter: {link_members_ge: 5}}}

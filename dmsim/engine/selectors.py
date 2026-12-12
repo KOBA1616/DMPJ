@@ -785,6 +785,9 @@ class SelectorMixin:
         if "sideways" in f:
             if bool(getattr(c, "sideways", False)) != bool(f["sideways"]):
                 return False
+        if "link_members_ge" in f:
+            if len(self.link_members(cid)) < f["link_members_ge"]:
+                return False
         if "fortifying" in f:   # 「シールドを要塞化している城」（第178弾）: この城が今シールドを要塞化している
             is_f = c.fortifies is not None and self.s.alive(c.fortifies) \
                 and self.s.cards[c.fortifies[0]].zone == "shield"
