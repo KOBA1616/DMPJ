@@ -171,6 +171,8 @@
       "any_of": {},
       "attacked_this_turn": {},
       "attacking": {},
+      "bundle_size_ge": {},
+      "bundle_size_le": {},
       "can_attack": {},
       "castle": {},
       "civs": {},
@@ -619,6 +621,8 @@
         "any_of": {},
         "attacked_this_turn": {},
         "attacking": {},
+        "bundle_size_ge": {},
+        "bundle_size_le": {},
         "can_attack": {},
         "castle": {},
         "civs": {},
@@ -1136,6 +1140,28 @@
        "op": {
         "const": "choose_civ"
        },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
        "as": {
         "type": "string"
        },
@@ -1152,6 +1178,28 @@
       "properties": {
        "op": {
         "const": "choose_name"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1175,6 +1223,28 @@
        },
        "max": {
         "type": "integer"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1207,6 +1277,28 @@
       "properties": {
        "op": {
         "const": "choose_race"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -2951,6 +3043,8 @@
     "any_of": {},
     "attacked_this_turn": {},
     "attacking": {},
+    "bundle_size_ge": {},
+    "bundle_size_le": {},
     "can_attack": {},
     "castle": {},
     "civs": {},
@@ -3271,6 +3365,9 @@
        "$ref": "#/$defs/selector"
       },
       "max_power": {
+       "$ref": "#/$defs/selector"
+      },
+      "max_printed_power": {
        "$ref": "#/$defs/selector"
       },
       "entered": {
@@ -4479,7 +4576,10 @@
         "destroy_own",
         "attack_destroy",
         "attack_destroy_require",
-        "return_hand"
+        "return_hand",
+        "entry_break_own_shield",
+        "enters_tapped",
+        "opp_may_shield_add"
        ]
       },
       "floor": {

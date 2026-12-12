@@ -228,6 +228,8 @@ class SelectorMixin:
                 return sum(self.chars(c)["power"] for c in self.candidates(x["total_power"], env))
             if "max_power" in x:   # 対象カード群の最大パワー（対象が無ければ0。第219弾）
                 return max((self.chars(c)["power"] for c in self.candidates(x["max_power"], env)), default=0)
+            if "max_printed_power" in x:   # 第842弾: カードに書かれた一番大きいパワー（印刷値、修整なし）
+                return max((self.fdef(c).power or 0 for c in self.candidates(x["max_printed_power"], env)), default=0)
             if "link_count" in x:   # このカードがリンクしているカードの枚数（リンクしていなければ1）
                 return len(self.link_members(env["self"][0])) if env.get("self") else 0
             if "seals" in x:   # そのプレイヤーの封印の総数（自分のカードに付いている封印を全部数える）
@@ -328,7 +330,7 @@ class SelectorMixin:
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
-                  "total_cost", "total_power", "max_power"}
+                  "total_cost", "total_power", "max_power", "max_printed_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
     # 単一キー制限をかけると variety breaker の mod が壊れるため、これらは従来どおりキー有無で判定する
@@ -562,10 +564,13 @@ class SelectorMixin:
             # 第716弾: 値が式の評価結果（未宣言の {declared:} は 0）など文字列でない時は一致しない
             # （「一致しない」側に倒れる declares の既定値と同義。文字列以外を in で照合すると TypeError）。
             rh = f["race_has"]
+            if isinstance(rh, dict) and "declared" in rh:   # 第841弾
+                rh = self.s.declares.get(rh["declared"], 0)
             if not isinstance(rh, str) or not any(rh in r for r in ch["races"]):
                 return False
         if "not_race_has" in f:
             pats = f["not_race_has"] if isinstance(f["not_race_has"], list) else [f["not_race_has"]]
+            pats = [self.s.declares.get(p["declared"], 0) if isinstance(p, dict) and "declared" in p else p for p in pats]   # 第841弾
             pats = [p for p in pats if isinstance(p, str)]   # 第716弾: race_has と同型のガード
             if any(p in r for p in pats for r in ch["races"]):
                 return False
@@ -746,6 +751,13 @@ class SelectorMixin:
         if "attacked_this_turn" in f:
             attacked = any(cid in self.s.turn_counters.get(f"hist:attackers:{p}", []) for p in (0, 1))
             if attacked != bool(f["attacked_this_turn"]):   # 第828弾
+                return False
+        if "bundle_size_ge" in f or "bundle_size_le" in f:
+            # 第843弾: 束に含まれるカード枚数（自身＋下のカード）
+            n = 1 + len(c.under)
+            if "bundle_size_ge" in f and n < f["bundle_size_ge"]:
+                return False
+            if "bundle_size_le" in f and n > f["bundle_size_le"]:
                 return False
         if "victory" in f:
             has = "victory" in (self.fdef(cid).keywords or []) or "Victory Icon" in (self.fdef(cid).text or "")
