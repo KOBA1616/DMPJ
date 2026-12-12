@@ -26,6 +26,8 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'freeze': {'select': 'selector'},
     'dswitch': {},
     'may': {'body': 'ops', 'label': 'str?', 'player': 'str?', 'else': 'ops?'},
+    'may_pay_mana': {'cost': 'int', 'else': 'ops?'},   # 第792弾: マナを支払ってもよい。そうしなければ else
+    'play_paid': {'select': 'selector', 'player': 'player?'},   # 第793弾: コストを支払って召喚／唱える
     'modal': {'modes': 'oplists', 'count': 'int?', 'repeat': 'bool?', 'player': 'players?'},
     'if': {'cond': 'cond', 'then': 'ops?', 'else': 'ops?'},
     'repeat': {'times': 'expr?', 'body': 'ops', 'over': 'str?', 'as': 'str?'},

@@ -174,6 +174,7 @@
       "destroyed_this_turn": {},
       "duplicate_name": {},
       "entered_from": {},
+      "entered_prev_own_turn": {},
       "entered_this_turn": {},
       "evo_source_of": {},
       "evolution": {},
@@ -601,6 +602,7 @@
         "destroyed_this_turn": {},
         "duplicate_name": {},
         "entered_from": {},
+        "entered_prev_own_turn": {},
         "entered_this_turn": {},
         "evo_source_of": {},
         "evolution": {},
@@ -1630,6 +1632,25 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "may_pay_mana"
+       },
+       "cost": {
+        "type": "integer"
+       },
+       "else": {
+        "$ref": "#/$defs/ops"
+       }
+      },
+      "required": [
+       "op",
+       "cost"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "mekurade"
        },
        "filter": {
@@ -2037,6 +2058,44 @@
        },
        "as": {
         "type": "string"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "play_paid"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
        },
        "player": {
         "anyOf": [
@@ -2803,6 +2862,7 @@
     "destroyed_this_turn": {},
     "duplicate_name": {},
     "entered_from": {},
+    "entered_prev_own_turn": {},
     "entered_this_turn": {},
     "evo_source_of": {},
     "evolution": {},

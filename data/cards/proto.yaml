@@ -60934,3 +60934,37 @@ cards:
       select: {ref: chosen}
       mod: {deny: [untap_at_start]}
       duration: while_source_in_bz
+- id: T1810
+  name: 試験用維持コスト獣
+  types: [creature]
+  civs: [nature]
+  cost: 1
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: turn_start, player: you}
+    if: {exists: {zone: bz, owner: you, filter: {entered_prev_own_turn: true}}}
+    effect:
+    - op: may_pay_mana
+      cost: 1
+      else:
+      - op: move
+        select: {ref: self}
+        to: graveyard
+        reason: destroy
+- id: T1811
+  name: 試験用山札上実行獣
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: may
+      body:
+      - op: play_paid
+        select: {zone: deck, owner: you, from_top: 1, count: 1, look: true}

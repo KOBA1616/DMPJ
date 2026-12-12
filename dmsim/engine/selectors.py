@@ -707,6 +707,11 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "entered_prev_own_turn" in f:
+            # 「この前の自分のターンに出た」（第792弾）: 自分のターンは2ターン周期
+            prev = self.s.turn - 2
+            if (c.entered_turn == prev and prev >= 1) != bool(f["entered_prev_own_turn"]):
+                return False
         if "mugen_climb" in f and (self.fdef(cid).mugen_climb is not None) != bool(f["mugen_climb"]):
             return False   # 「『ムゲンクライム』能力を持つカード」
         if "partner" in f:   # [P]能力を持つカード（キズナのパートナー。第260弾で追加）

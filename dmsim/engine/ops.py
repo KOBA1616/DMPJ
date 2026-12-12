@@ -607,6 +607,60 @@ def op_pay_or_lose(eng, t, op, env):
     return None
 
 
+@op("may_pay_mana", cost="int", **{"else": "ops?"})
+def op_may_pay_mana(eng, t, op, env):
+    """マナを支払ってもよい。支払わなければ else を実行する（第792弾）。
+    「[1]を支払ってもよい。そうしなければ、このクリーチャーを破壊する」用。
+    支払えない場合は else が確定する。"""
+    s = eng.s
+    p = env["you"]
+    anchor = env["self"][0] if env.get("self") else next(iter(s.cards))
+    choices = eng._mana_choices(anchor, p, None, cost=op["cost"], civs=[], raw_cost=True)
+    if not choices:
+        if op.get("else"):
+            eng._defer(t, [eng._child(op["else"], env)])
+        return None
+    if not t.get("os", {}).get("may_pay_asked"):
+        ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}],
+                          prompt=f"マナ{op['cost']}を支払う")
+        if dd:
+            return dd
+        t.setdefault("os", {})["may_pay_asked"] = True
+        if ans[0] == 1:
+            if op.get("else"):
+                eng._defer(t, [eng._child(op["else"], env)])
+            return None
+    opts = [{"key": "mana:" + ",".join(sorted(s.cards[c].defn for c in ch)), "cids": ch} for ch in choices]
+    ans, dd = eng.ask(t, p, "pay_mana", opts)
+    if dd:
+        return dd
+    if opts[ans[0]]["cids"]:
+        eng._defer(t, [eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]])])
+    return None
+
+
+@op("play_paid", select="selector", player="player?")
+def op_play_paid(eng, t, op, env):
+    """コストを支払って召喚する／唱える（第793弾）。
+    「山札の上から1枚目を見る。それがクリーチャーなら召喚してもよい。
+    それが呪文なら唱えてもよい（コストは支払う）」用。支払えないカードは実行しない。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    who = eng._rel(op.get("player", "you"), env)
+    tasks = []
+    for c in cids:
+        d_ = eng.cdef(c)
+        faces = d_.faces or [d_]
+        for fi, f in enumerate(faces):
+            if eng._mana_choices(c, who, fi if d_.faces else None, limit=1):
+                tasks.append(eng.play_task(c, who, False, fi if d_.faces else None))
+                break
+    if tasks:
+        eng._defer(t, tasks)
+    return None
+
+
 @op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?", non_attack_only="bool?")
 def op_no_lose(eng, t, op, env):
     """敗北の防止（第188弾）: player は duration の間ゲームに負けない（＝相手はゲームに勝てない）。
