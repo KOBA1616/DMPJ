@@ -556042,3 +556042,191 @@ cards:
           types:
           - creature
         count: 1
+- id: dm25ex3-rp4s03
+  name: 危険深淵 デンジャラス＝ラッセル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 13000
+  races:
+  - アビスロイヤル
+  mana: 1
+  text: 'D・D・D：自分の墓地にあるカードを13枚、シャッフルして山札の下に置く
+
+    G-NEO進化：水、闇、または火のクリーチャー１体の上に置いてもよい。
+
+    T・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、次のうちいずれか１つを選ぶ。これが進化クリーチャーなら、両方選んでもよい。
+
+    ▶相手のマナゾーンにあるカードを１枚選び、タップする。次の自分のターンのはじめまで、それはアンタップしない。
+
+    ▶このクリーチャーは相手のシールドを１つブレイクする。'
+  neo: true
+  keywords:
+  - triple_breaker
+  - g_neo
+  evolve_from:
+    civs:
+    - water
+    - darkness
+    - fire
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          cmp:
+          - count:
+              zone: graveyard
+              owner: you
+          - '>='
+          - 13
+        then:
+        - op: move
+          select:
+            zone: graveyard
+            owner: you
+            count: 13
+          to: deck
+          reason: put
+          position: bottom
+          order: shuffle
+          as: paid
+        - op: if
+          cond:
+            exists:
+              ref: paid
+          then:
+          - op: play_self
+            cost: 0
+            civs: []
+            via: d_d_d
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          ref: self
+          filter:
+            types:
+            - evolution
+      then:
+      - op: modal
+        count: 1
+        modes:
+        - - &id382
+            op: tap
+            select:
+              zone: mana
+              owner: opp
+              count: 1
+            no_untap_next: true
+          - &id383
+            op: break
+            count: 1
+            player: opp
+        - &id384
+          - *id382
+        - &id385
+          - *id383
+      else:
+      - op: modal
+        count: 1
+        modes: &id386
+        - *id384
+        - *id385
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          ref: self
+          filter:
+            types:
+            - evolution
+      then:
+      - op: modal
+        count: 1
+        modes:
+        - - *id382
+          - *id383
+        - *id384
+        - *id385
+      else:
+      - op: modal
+        count: 1
+        modes: *id386
+  source:
+    official: dm25ex3-rp4s03
+    review: pending
+    notes: 'BC班: D・D・Dの墓地13枚形。攻撃時 declare（BA班 dm25rp4-070 の捨て形と同型）の中で may → 墓地13枚以上ある場合のみ13枚を選び
+      order: shuffle＋position: bottom でシャッフルして山札の下へ（as: paid）→ play_self cost: 0 /
+      via: d_d_d で実行。マナ支払いは無い。進化時は「両方選んでもよい」を modal のモード列挙（両方／片方ずつ）で表し、partial の modal
+      count: 2（両方強制）を修正。原文どおり厳密。'
+    aliases:
+    - dm25ex3-rp4sec04
+    - dm25rp4-chosec02
+    - dm25rp4-s03
+    - dm25rp4-sec04
+- id: dm26ex1-008
+  name: 天上天下双極∞
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 9
+  mana: 1
+  text: 虹帝双極∞：自分の山札の上から３枚を表向きにする。こうして表向きにしたツインパクトカードの呪文側を、コストを支払わずに唱えてもよい。そうしたら、その呪文を唱えた後、墓地に置くかわりに出す。残りをマナゾーンに置く。
+  source:
+    official: dm26ex1-008
+    review: pending
+    notes: 'BC班: 山札上3枚を choose reveal: true で表向きにして pile に束ね、may の play_free {select:
+      ref pile＋filter twinpact, face: spell, resolve_to: bz} でツインパクトの呪文側をコストを支払わずに唱え、唱えた後は墓地のかわりにバトルゾーンに出す。残りは
+      pile の残存参照（唱えたカードは世代が変わり参照から外れる）を move to: mana でマナゾーンに置く。原文どおり厳密。'
+    aliases:
+    - dmex07-m10
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      count: all
+    reveal: true
+    as: pile
+  - op: may
+    body:
+    - op: play_free
+      select:
+        ref: pile
+        filter:
+          twinpact: true
+        count: 1
+      face: spell
+      resolve_to: bz
+  - op: move
+    select:
+      ref: pile
+      count: all
+    to: mana
+    reason: put
