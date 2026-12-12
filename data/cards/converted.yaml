@@ -565997,3 +565997,42 @@ cards:
     - dmc63-008
     - dmex17-cho13
     - dmrp11-g01
+- id: dm36-038
+  name: 返討ちの化身
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  keywords:
+  - enters_tapped
+  text: 'バトルゾーンに出す時、このクリーチャーはタップして置く。
+
+    相手のターン中、このクリーチャーがタップされていて、このクリーチャーがそのターンまだ一度も攻撃されていない場合、このクリーチャーを攻撃できるクリーチャーは、自分を攻撃できない。'
+  abilities:
+  - kind: static
+    if:
+      all:
+      - is_turn: opp
+      - exists:
+          ref: self
+          filter:
+            tapped: true
+            was_attacked_this_turn: false
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        can_attack: true
+    mod:
+      deny:
+      - attack_player
+  source:
+    official: dm36-038
+    review: pending
