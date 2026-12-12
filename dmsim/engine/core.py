@@ -550,10 +550,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         """ブレイクされるシールドの選択者（第663弾: キュロロ型）。
         被害者のバトルゾーンに break_chooser: victim の常在型があれば被害者が選ぶ。
         それ以外は攻撃者（by）が選ぶ。victim_optional（第784弾）は h_break 側で諮問する。"""
-        for src in self.bz_tops(victim):
+        for src in self.bz_tops(victim) + self.bz_tops(by):
             for _, ab in self.abilities(src, "static"):
-                if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim":
+                bc = ab.get("mod", {}).get("break_chooser")
+                if ab.get("zone", "bz") != "bz" or bc not in ("victim", "victim_always"):
                     continue
+                if bc == "victim" and self.s.cards[src].controller != victim:
+                    continue   # victim は被害者の場にある時だけ。victim_always（第794弾）はどちらの場でも
                 if "if" in ab:
                     env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                     if not self._static_cond(ab["if"], env):
@@ -1004,6 +1007,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["civs"].append(cv)
             if "races" in m:   # 第659弾: 種族置換（「〜はすべてドラゴンになる」）。add_races の追加より先に置き換える
                 ch["races"] = list(m["races"])
+            for tp in m.get("add_types", []):   # 第796弾: カードタイプ追加（「カードタイプにクリーチャーを追加する」）
+                if tp not in ch["types"]:
+                    ch["types"].append(tp)
             for r in m.get("add_races", []):   # 種族追加（「種族に〜を追加する」）
                 if r not in ch["races"]:
                     ch["races"].append(r)

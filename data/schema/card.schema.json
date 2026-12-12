@@ -185,6 +185,7 @@
       "fortified": {},
       "fortifying": {},
       "fushigi": {},
+      "has_cip": {},
       "hyper": {},
       "keyword": {},
       "left_bz_this_turn": {},
@@ -613,6 +614,7 @@
         "fortified": {},
         "fortifying": {},
         "fushigi": {},
+        "has_cip": {},
         "hyper": {},
         "keyword": {},
         "left_bz_this_turn": {},
@@ -2873,6 +2875,7 @@
     "fortified": {},
     "fortifying": {},
     "fushigi": {},
+    "has_cip": {},
     "hyper": {},
     "keyword": {},
     "left_bz_this_turn": {},
@@ -3948,6 +3951,12 @@
       ]
      }
     },
+    "add_types": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
     "races": {
      "type": "array",
      "items": {
@@ -4436,7 +4445,8 @@
     "break_chooser": {
      "enum": [
       "victim",
-      "victim_optional"
+      "victim_optional",
+      "victim_always"
      ]
     },
     "choice_replacement": {},
@@ -4467,6 +4477,7 @@
      "add_names",
      "add_of",
      "add_races",
+     "add_types",
      "allow",
      "attack_cost",
      "battle_indestructible",

@@ -707,6 +707,14 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "has_cip" in f:
+            # 「このクリーチャーが出た時」で始まる能力を持つ（第795弾）
+            has = any(ab.get("kind") == "trigger" and (ab.get("when") or {}).get("event") == "move"
+                      and (ab.get("when") or {}).get("subject") == "self"
+                      and (ab.get("when") or {}).get("to") == "bz"
+                      for _, ab in self.abilities(cid))
+            if has != bool(f["has_cip"]):
+                return False
         if "entered_prev_own_turn" in f:
             # 「この前の自分のターンに出た」（第792弾）: 自分のターンは2ターン周期
             prev = self.s.turn - 2

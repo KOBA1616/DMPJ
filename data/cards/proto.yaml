@@ -60968,3 +60968,40 @@ cards:
       body:
       - op: play_paid
         select: {zone: deck, owner: you, from_top: 1, count: 1, look: true}
+- id: T1812
+  name: 試験用シールド選択獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: static
+    mod: {break_chooser: victim_always}
+- id: T1813
+  name: 試験用登場能力獣
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - {op: draw, count: 1}
+- id: T1814
+  name: 試験用タイプ追加獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: modify
+      select: {zone: bz, owner: you, filter: {types: [tamaseed]}, count: all}
+      mod: {add_types: [creature], power_set: 8000}
+      duration: end_of_turn

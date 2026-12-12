@@ -102,7 +102,7 @@ def _build() -> dict:
             "mod": {"type": "object", "properties": {
                 "power": {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"amount": {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"power_of": {}, "var": {"type": "string"}}, "additionalProperties": False}]}, "count": {"anyOf": [ref("selector"), ref("expr")]}}, "required": ["amount"], "additionalProperties": False}]}, "power_set": {"type": "integer"}, "grant": {"type": "array", "items": {"enum": sorted(keywords)}},
                 "allow": {"type": "array", "items": perm}, "deny": {"type": "array", "items": perm},
-                "require": {"type": "array", "items": {"enum": ["attack", "block"]}}, "add_of": {"const": "self"}, "double_power": {"type": "boolean"}, "must_be_blocked": {"type": "boolean"}, "unblockable_vs_creatures": {"type": "boolean"}, "add_races": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "object"}]}}, "races": {"type": "array", "items": {"type": "string"}, "minItems": 1}, "add_names": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+                "require": {"type": "array", "items": {"enum": ["attack", "block"]}}, "add_of": {"const": "self"}, "double_power": {"type": "boolean"}, "must_be_blocked": {"type": "boolean"}, "unblockable_vs_creatures": {"type": "boolean"}, "add_races": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "object"}]}}, "add_types": {"type": "array", "items": {"type": "string"}}, "races": {"type": "array", "items": {"type": "string"}, "minItems": 1}, "add_names": {"type": "array", "items": {"type": "string"}, "minItems": 1},
                 "breaks": {"type": "integer"}, "breaks_add": {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"amount": {"type": "integer"}, "count": {"anyOf": [ref("selector"), ref("expr")]}}, "required": ["amount"], "additionalProperties": False}, {"type": "object", "properties": {"var": {"type": "string"}}, "required": ["var"], "additionalProperties": False}]}, "breaks_max": {"type": "integer", "minimum": 0}, "breaks_per_power": {"type": "integer"},
                 "cost": {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"amount": {"type": "integer"}, "cost_min": {"type": "integer"}, "count": {"anyOf": [ref("selector"), ref("expr")]}}, "required": ["amount"], "additionalProperties": False}]},
                 "cost_min": {"type": "integer"}, "crystal_soul": {"type": "integer", "minimum": 1},
@@ -144,7 +144,7 @@ def build() -> dict:
         mods.setdefault(k, {})
     mods["cost_min"] = {"anyOf": [{"type": "integer"}, {"type": "object"}]}
     mods["s_back"] = {"anyOf": [{"type": "string"}, {"$ref": "#/$defs/filter"}]}   # S・バックの付与（第534弾）: 文明名／"same"／filter
-    mods["break_chooser"] = {"enum": ["victim", "victim_optional"]}   # ブレイクされるシールドの選択者（第663弾）
+    mods["break_chooser"] = {"enum": ["victim", "victim_optional", "victim_always"]}   # ブレイクされるシールドの選択者（第663弾）
     mods["sac_reduce"] = {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"amount": {"type": "integer"}, "for": {"$ref": "#/$defs/filter"}}, "required": ["amount", "for"], "additionalProperties": False}, {"type": "object", "properties": {"amount": {"type": "integer"}, "cost_min": {"type": "integer"}}, "required": ["amount", "cost_min"], "additionalProperties": False}]}   # dict 形は2系統: {amount, for}＝第292弾（対象フィルタ付き）、{amount, cost_min}＝既存形（dmex01-042）
     mods["breaks"] = {"anyOf": [{"type": "integer"}, {"type": "object"}]}
     return s
