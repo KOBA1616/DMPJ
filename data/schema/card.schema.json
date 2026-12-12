@@ -1865,6 +1865,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "make_sideways"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "mark"
        },
        "name": {

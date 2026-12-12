@@ -61931,3 +61931,13 @@ cards:
         - op: choose
           select: {zone: bz, owner: opp, filter: {types: [creature], cost_eq_ref: {ref: x}}, count: 1}
           as: picked
+- id: T1885
+  name: 試験用5SDトラップ
+  types: [spell]
+  civs: [nature]
+  cost: 7
+  mana: 1
+  keywords: [s_trigger]
+  spell:
+  - op: make_sideways
+    select: {zone: deck, owner: opp, from_top: 4, count: 1}

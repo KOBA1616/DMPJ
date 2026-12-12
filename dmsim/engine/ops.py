@@ -342,6 +342,17 @@ def op_flip_face_down(eng, t, op, env):
     return None
 
 
+@op("make_sideways", select="selector")
+def op_make_sideways(eng, t, op, env):
+    """第881弾: 山札内のカードを横向きにする（5.S.D.）。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        eng.s.mut_card(c).sideways = True
+    return None
+
+
 @op("dswitch")
 def op_dswitch(eng, t, op, env):
     """Dスイッチ（第151弾）: 発生源の D2フィールドを上下逆さまにする（使用済みの旗 dswitched を立てる）。

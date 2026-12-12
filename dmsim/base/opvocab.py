@@ -24,6 +24,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'flip_down': {'select': 'selector'},
     'flip_up': {'select': 'selector'},
     'flip_face_down': {'select': 'selector'},
+    'make_sideways': {'select': 'selector'},
     'freeze': {'select': 'selector'},
     'dswitch': {},
     'may': {'body': 'ops', 'label': 'str?', 'player': 'str?', 'else': 'ops?'},
