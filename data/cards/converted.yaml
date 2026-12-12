@@ -566036,3 +566036,46 @@ cards:
   source:
     official: dm36-038
     review: pending
+- id: dm08-s05
+  name: 超神龍バイラス・ゲイル
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 5
+  power: 9000
+  races:
+  - アース・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  evolve_from:
+    races:
+    - ドラゴン
+  text: '進化-自分のドラゴン１体の上に置く。
+
+    このクリーチャーがバトルゾーンにある間、S(シールド)・トリガーを使って自分の呪文を唱えたとき、その呪文を墓地に置くかわりに自分の手札に戻す。
+
+    W(ダブル)・ブレイカー(シールドを攻撃したとき、このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      to: graveyard
+      reason: resolve
+      via: s_trigger
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: hand
+      reason: return
+  source:
+    official: dm08-s05
+    review: pending
