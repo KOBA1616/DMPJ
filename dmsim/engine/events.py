@@ -420,7 +420,7 @@ class EventMixin:
                 # 「〜ゾーンを離れない」（第49弾はバトルゾーン。第760弾で墓地・マナなど他のゾーンにも一般化）:
                 # 置換を経た最終的な移動に対して判定し、該当すれば移動自体が起こらない。
                 # no_leave の印は常在型の affects が届くカードにだけ付くので、対象ゾーンは affects 側で決まる
-                for nl in self.chars_ro(cid)["no_leave"]:
+                for nl in ([] if self.chars_ro(cid).get("ignore_no_leave") else self.chars_ro(cid)["no_leave"]):   # 第816弾
                     if nl.get("except_destroy") and ev["reason"] == "destroy":
                         continue   # 「破壊される以外は離れない」型: 破壊だけは通す
                     if nl.get("except_battle") and ev.get("battle"):

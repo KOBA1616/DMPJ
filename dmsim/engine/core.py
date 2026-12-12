@@ -777,7 +777,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "crystal_soul": 0, "mana_number": None,
+                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "crystal_soul": 0, "mana_number": None,
                     "ignore_cannot_attack": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
@@ -999,6 +999,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["win_all_battles"] = True
             if m.get("battle_by_cost"):   # 第815弾
                 ch["battle_by_cost"] = True
+            if m.get("ignore_no_leave"):   # 第816弾
+                ch["ignore_no_leave"] = True
             if m.get("indestructible"):   # 「破壊されない」（第127弾）
                 ch["indestructible"] = True
             if m.get("crystal_soul"):   # 水晶ソウルの付与（第154弾）: 自前宣言と競合したら大きい方

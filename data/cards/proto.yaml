@@ -61208,3 +61208,14 @@ cards:
   - kind: static
     affects: {zone: bz, owner: any, filter: {types: [creature]}}
     mod: {battle_by_cost: true}
+- id: T1831
+  name: 試験用離脱無視呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 3
+  mana: 1
+  spell:
+  - op: modify
+    select: {zone: bz, owner: any, filter: {types: [creature]}, count: all}
+    mod: {ignore_no_leave: true}
+    duration: end_of_turn

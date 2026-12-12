@@ -2674,6 +2674,25 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "use_attack_trigger"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "optional": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "use_cip"
        },
        "select": {
@@ -4497,6 +4516,7 @@
     },
     "choice_replacement": {},
     "ignore_keywords": {},
+    "ignore_no_leave": {},
     "indestructible": {},
     "mana_number": {},
     "must_attack_creature": {},
@@ -4550,6 +4570,7 @@
      "ignore_cannot_attack",
      "ignore_ids",
      "ignore_keywords",
+     "ignore_no_leave",
      "indestructible",
      "mana_number",
      "must_attack_creature",

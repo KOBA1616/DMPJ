@@ -1929,6 +1929,32 @@ def _uses_cip(x) -> bool:
     return False
 
 
+@op("use_attack_trigger", select="selector", optional="bool?")
+def op_use_attack_trigger(eng, t, op, env):
+    """選んだカードの「攻撃する時」にトリガーする能力を1つ使う（第817弾、use_cip の攻撃版）。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    you = env["you"]
+    def _is_atk(ab):
+        w = ab.get("when") or {}
+        return ab.get("kind") == "trigger" and w.get("event") == "attack" and w.get("subject") == "self"
+    cands = [(c, i, ab) for c in cids for i, ab in eng.abilities(c, "trigger") if _is_atk(ab)]
+    if not cands:
+        return None
+    opts = [{"key": f"atk:{eng.s.cards[c].defn}:{i}", "cid": c, "ab": i} for c, i, _ in cands]
+    if op.get("optional"):
+        opts.append({"key": "none"})
+    a, d = eng.ask(t, you, "use_attack_trigger", opts)
+    if d:
+        return d
+    if a[0] >= len(cands):
+        return None
+    c, i, ab = cands[a[0]]
+    eng._defer(t, [eng._child(ab["effect"], dict(env, self=eng.s.ref(c), event=None, vars={}))])
+    return None
+
+
 @op("use_cip", select="selector", optional="bool?")
 def op_use_cip(eng, t, op, env):
     """選んだカードの「出た時」にトリガーする能力（when: move to bz subject self）を1つ使う
