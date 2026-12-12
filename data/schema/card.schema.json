@@ -1136,6 +1136,28 @@
        "op": {
         "const": "choose_civ"
        },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
        "as": {
         "type": "string"
        },
@@ -1152,6 +1174,28 @@
       "properties": {
        "op": {
         "const": "choose_name"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1175,6 +1219,28 @@
        },
        "max": {
         "type": "integer"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1207,6 +1273,28 @@
       "properties": {
        "op": {
         "const": "choose_race"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"

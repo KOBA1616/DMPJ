@@ -1804,7 +1804,7 @@ def op_strigger(eng, t, op, env):
     return None
 
 
-@op("choose_race", **{"as": "str", "exclude": "any?"})
+@op("choose_race", chooser="player?", **{"as": "str", "exclude": "any?"})   # 第841弾: chooser: opp で相手に選ばせる
 def op_choose_race(eng, t, op, env):
     """「種族をひとつ選ぶ」: ゲームに出てくるカードの種族名（「/」で区切られた1種族ずつ）から1つ選び、変数に入れる。
     exclude（第716弾: 「メカ・デル・ソル以外の種族」のように選べない種族名の列。文字列1つでも可）で指定した種族は選択肢から外す。
@@ -1814,7 +1814,7 @@ def op_choose_race(eng, t, op, env):
         excl = [excl]
     names = sorted({r for d in {c.defn for c in eng.s.cards} for r in eng.rules.cards[d].races} - set(excl))
     opts = [{"key": f"race:{r}", "name": r} for r in names]
-    a, d = eng.ask(t, env["you"], "choose_race", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_race", opts, 1, 1)
     if d:
         return d
     env.setdefault("races", {})[op["as"]] = names[a[0]]
@@ -1822,21 +1822,21 @@ def op_choose_race(eng, t, op, env):
     return None
 
 
-@op("choose_number", min="int?", max="int?", **{"as": "str"})
+@op("choose_number", min="int?", max="int?", chooser="player?", **{"as": "str"})
 def op_choose_number(eng, t, op, env):
     """「数字を1つ言う」（宣言プリミティブ。バンドC2 U97／バンドB U3）: min〜max の整数から1つ選び、
     GameState.declares に入れる。後段は式 {declared: 名前} で読む。範囲は原文どおり指定する（既定は 0〜10）。
     chooser は効果の解決者（env の you）。相手に選ばせる形は今回の範囲外（統一の未確定事項）。"""
     lo, hi = op.get("min", 0), op.get("max", 10)
     opts = [{"key": f"num:{n}", "name": str(n)} for n in range(lo, hi + 1)]
-    a, d = eng.ask(t, env["you"], "choose_one", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_one", opts, 1, 1)
     if d:
         return d
     eng.s.declares[op["as"]] = lo + a[0]
     return None
 
 
-@op("choose_name", **{"as": "str", "exclude": "any?"})
+@op("choose_name", chooser="player?", **{"as": "str", "exclude": "any?"})
 def op_choose_name(eng, t, op, env):
     """「カードの名前を1つ言う」（宣言プリミティブ）: 対戦中の両デッキ＋各ゾーンに存在するカード名から
     1つ選び、GameState.declares に入れる。後段は式 {declared: 名前} で読む（filter の name 等）。
@@ -1847,14 +1847,14 @@ def op_choose_name(eng, t, op, env):
         excl = [excl]
     names = sorted({eng.rules.cards[c.defn].name for c in eng.s.cards} - set(excl))
     opts = [{"key": f"name:{n}", "name": n} for n in names]
-    a, d = eng.ask(t, env["you"], "choose_name", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_name", opts, 1, 1)
     if d:
         return d
     eng.s.declares[op["as"]] = names[a[0]]
     return None
 
 
-@op("choose_civ", **{"as": "str", "exclude": "any?"})
+@op("choose_civ", chooser="player?", **{"as": "str", "exclude": "any?"})
 def op_choose_civ(eng, t, op, env):
     """「文明をひとつ選ぶ」（宣言プリミティブ）: 5文明から1つ選び、GameState.declares に入れる。
     後段は式 {declared: 名前} で読む（filter の civs / not_civs は文字列を単一文明として扱う）。
@@ -1865,7 +1865,7 @@ def op_choose_civ(eng, t, op, env):
         excl = [excl]
     civs = [cv for cv in ("light", "water", "darkness", "fire", "nature") if cv not in excl]
     opts = [{"key": f"civ:{cv}", "name": cv} for cv in civs]
-    a, d = eng.ask(t, env["you"], "choose_civ", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_civ", opts, 1, 1)
     if d:
         return d
     eng.s.declares[op["as"]] = civs[a[0]]
