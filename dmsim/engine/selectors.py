@@ -489,6 +489,8 @@ class SelectorMixin:
             return bool(self.s.turn_counters.get(f"{c['self_marked']}:{env['self'][0]}:{env['self'][1]}"))
         if "is_turn" in c:
             return self.s.active == self._rel(c["is_turn"], env)
+        if "first_own_turn" in c:   # 第812弾: 自分の最初のターンか
+            return (self.s.active == env["you"] and self.s.turn <= 2) == bool(c["first_own_turn"])
         if "face_up" in c:   # このカード自身が表向きか（表向きシールドのギャラクシールド等）
             return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].face_up == c["face_up"]
         if "hyper" in c:   # このカード自身がハイパーモードか（ハイパー化の旗と Zラッシュの窓の両方を見る）

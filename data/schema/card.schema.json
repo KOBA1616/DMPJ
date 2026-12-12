@@ -3413,6 +3413,9 @@
       "opp"
      ]
     },
+    "first_own_turn": {
+     "type": "boolean"
+    },
     "marked": {
      "anyOf": [
       {

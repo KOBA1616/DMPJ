@@ -61168,3 +61168,21 @@ cards:
     effect:
     - op: untap
       select: {ref: self}
+- id: T1828
+  name: 試験用初手フィールド
+  types: [field]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when: {event: turn_start, player: you}
+    if: {first_own_turn: true}
+    effect:
+    - op: may
+      body:
+      - op: move
+        select: {ref: self}
+        to: bz
+        reason: put

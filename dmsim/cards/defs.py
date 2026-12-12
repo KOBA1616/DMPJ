@@ -672,6 +672,10 @@ class Checker:
             if not isinstance(v, str):
                 raise DefError(f"{where}: marked needs a name")
             return
+        if k == "first_own_turn":
+            if not isinstance(v, bool):
+                raise DefError(f"{where}: first_own_turn must be bool")
+            return
         if k == "is_turn":
             if v not in ("you", "opp"):
                 raise DefError(f"{where}: is_turn must be you/opp")

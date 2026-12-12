@@ -96,7 +96,7 @@ def _build() -> dict:
             "cond": {"type": "object", "minProperties": 1, "maxProperties": 1, "properties": {
                 "exists": ref("selector"), "cmp": {"type": "array", "minItems": 3, "maxItems": 3},
                 "not": ref("cond"), "all": {"type": "array", "items": ref("cond")},
-                "any": {"type": "array", "items": ref("cond")}, "is_turn": {"enum": ["you", "opp"]},
+                "any": {"type": "array", "items": ref("cond")}, "is_turn": {"enum": ["you", "opp"]}, "first_own_turn": {"type": "boolean"},
                 "marked": {"anyOf": [{"type": "string"}, {"type": "object", "properties": {"name": {"type": "string"}, "scope": {"enum": ["turn", "attack", "game"]}}, "required": ["name"], "additionalProperties": False}]}, "self_marked": {"type": "string"}, "face_up": {"type": "boolean"}, "vivid_paid": {}, "alt_paid": {}, "ddd_paid": {}, "subject_tapped": {"type": "boolean"}, "tapped": {"type": "boolean"}, "hyper": {"type": "boolean"}, "power_ge": {"type": "integer"}, "extra_turn": {"type": "boolean"}},
                 "additionalProperties": False},
             "mod": {"type": "object", "properties": {
