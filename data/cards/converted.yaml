@@ -564017,3 +564017,379 @@ cards:
       opp。'
     aliases:
     - dmr11-007
+- id: dm25ex2-020
+  name: 仙界の麒麟児 ミロク
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 40
+  mana: 1
+  text: 'このクリーチャーの召喚コストを、自分のマナゾーンにあるカードタイプ１つにつき７少なくする。ただし、コストは４以下にはならない。
+
+    ワールド・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から７枚を表向きにする。その中から、異なるカードタイプを持つカードを好きな数選び、手札に加える。残りを好きな順序で山札の下に置く。
+
+    相手がカードを実行した時、自分は同じカードタイプのカードを１枚、自分の手札からコストを支払わずに実行してもよい。'
+  source:
+    official: dm25ex2-020
+    review: pending
+    notes: 'DQ班: コスト軽減は distinct_type_count 式（dmex18-020 先例形、mod cost amount:-7 count
+      sum[distinct_type_count mana]、cost_min:5＝「4以下にはならない」）。出た時は上7枚を choose look で束ね、distinct_types（第806弾）で異なるタイプを好きな数選び手札へ、残りは
+      order: choose で山札下。「相手がカードを実行した時、同じカードタイプのカードを手札からコストを支払わずに実行してもよい」は実行経路で分割した:
+      呪文=cast誘発、クリーチャー=summon誘発、タマシード/フィールド/クロスギア=move via:generate 誘発（subject のタイプで絞る）。各々
+      may＋play_free で同タイプ1枚を手札から無料実行。ワールド・ブレイカーはキーワード。原文どおり厳密。'
+  power: 36900
+  races:
+  - スターノイド
+  - マシン・イーター
+  keywords:
+  - world_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -7
+        count:
+          sum:
+          - distinct_type_count:
+              zone: mana
+              owner: you
+      cost_min: 5
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 7
+        count: all
+        look: true
+      as: pile
+      reveal: true
+    - op: choose
+      select:
+        ref: pile
+        count: any
+        distinct_types: true
+      as: pick
+    - op: move
+      select:
+        ref: pick
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: opp
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - spell
+          count: 1
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      via: generate
+      subject:
+        owner: opp
+        filter:
+          types:
+          - tamaseed
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - tamaseed
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      via: generate
+      subject:
+        owner: opp
+        filter:
+          types:
+          - field
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - field
+          count: 1
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      via: generate
+      subject:
+        owner: opp
+        filter:
+          types:
+          - cross_gear
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - cross_gear
+          count: 1
+- id: dm25ex3-rp4s07
+  name: 創世竜 Drache der'Zen
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 3
+  power: 3500
+  races:
+  - マジック・コマンド・ドラゴン
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+  keywords:
+  - g_neo
+  text: 'G-NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。
+
+    自分のタマシードを実行するコストを２少なくする。ただし、コストは０以下にはならない。
+
+    自分のターン中、タマシードを１つ、自分のマナゾーンから実行してもよい。そうしたら、自分の山札の上から１枚をタップしてマナゾーンに置いてもよい。
+
+    自分のタマシードが出た時、それを自分のNEOクリーチャーまたは進化クリーチャー１体の下に置いてもよい。'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - tamaseed
+    mod:
+      cost: -2
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - tamaseed
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            any_of:
+            - neo: true
+            - types:
+              - evolution
+          count: 1
+        as: base
+      - op: put_under
+        select:
+          ref: event.subject
+        onto:
+          ref: base
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - tamaseed
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: generate_from_mana
+        once: true
+  - kind: trigger
+    when:
+      event: move
+      from: mana
+      to: bz
+      via: generate
+      subject:
+        owner: you
+        filter:
+          types:
+          - tamaseed
+    first_time: true
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: mana
+        reason: put
+        tapped: true
+  source:
+    official: dm25ex3-rp4s07
+    review: pending
+    notes: 'DQ班: 第801弾 generate_from_mana で解消。自分のターン中（if is_turn: you）に自分のマナゾーンのタマシードへ
+      allow generate_from_mana once:true（「タマシードを1つ」）。「そうしたら山札上1枚をタップしてマナに置いてもよい」は
+      dm24bd5-005 先例形で、マナから via: generate で出たタマシードを見る first_time 誘発＋may＋move tapped:true
+      に置いた（許可の発生源自体は区別できない点は先例注記と同型）。コスト-2・出た時下置きは partial の形。原文どおり厳密。'
+    aliases:
+    - dm25ex3-rp4sec08
+    - dm25rp4-s07
+    - dm25rp4-sec08
+- id: dmrp21-023
+  name: マスクド・ギガタック
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 'マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    自分のターン中、自然のタマシードを１枚、自分のマナゾーンから使ってもよい。そうしたら、自分の山札の上から１枚目をマナゾーンにタップして置く。'
+  source:
+    official: dmrp21-023
+    review: pending
+    notes: 'DQ班: 第801弾 generate_from_mana で解消。自分のターン中（if is_turn: you）に自分のマナゾーンの自然のタマシードへ
+      allow generate_from_mana once:true（「自然のタマシードを1枚」）。「そうしたら山札上1枚目をマナにタップして置く」は
+      dm24bd5-005 先例形で、マナから via: generate で出た自然のタマシードを見る first_time 誘発＋move tapped:true（許可の発生源自体は区別できない点は先例注記と同型）。マッハファイターは
+      partial の誘発1本（partial の重複2本を1本に是正）。原文どおり厳密。'
+  power: 4000
+  races:
+  - グランセクト
+  - レクスターズ
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - tamaseed
+        civs:
+        - nature
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: generate_from_mana
+        once: true
+  - kind: trigger
+    when:
+      event: move
+      from: mana
+      to: bz
+      via: generate
+      subject:
+        owner: you
+        filter:
+          types:
+          - tamaseed
+          civs:
+          - nature
+    first_time: true
+    if:
+      is_turn: you
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: mana
+      reason: put
+      tapped: true
