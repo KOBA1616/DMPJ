@@ -553373,3 +553373,379 @@ cards:
     notes: 第812弾 first_own_turn＋手札 zone の turn_start 誘発で初手配置（他のドラゴンの公開は choose、タルタホル先例。そうしたら自身を
       move put で出す）。「すべてのゾーンにある自分のクリーチャーは種族にワールド・ドラゴンを追加」は affects zone を6ゾーンに分けた常在型
       add_races（dmx22b-125 先例）。原文どおり厳密。
+- id: dm11-009
+  name: ルナ・フォートレス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - サイバー・ムーン
+  mana: 1
+  text: 'バトルゾーンにあるクリーチャーは、ターンのはじめにアンタップされない。
+
+    各プレイヤーは、自分のターンのはじめにカードをアンタップした時、自分自身のマナゾーンのカードを好きな枚数タップしてもよい。このようにしてタップしたカード２枚につき、バトルゾーンにある自分自身のクリーチャー１体をアンタップする。
+
+    W・ブレイカー'
+  source:
+    official: dm11-009
+    review: pending
+    notes: 'AO班: 「バトルゾーンにあるクリーチャーはターンのはじめにアンタップされない」は affects: {zone: bz, owner: any,
+      filter: {types: [creature]}} の常在型で deny: [untap_at_start]。「各プレイヤーは自分のターンのはじめにカードをアンタップした時、自分のマナを好きな枚数タップしてもよい。タップしたカード2枚につき自分のクリーチャー1体をアンタップする」は、turn_start
+      誘発を you／opp の2本に分け（相手側は may の player: opp と select の chooser: opp）、turn_count
+      untap でそのターン開始にアンタップが起きた場合に限り、repeat（回数は自分のマナ枚数）の中でアンタップしたマナが2枚以上ある間 may で「マナ2枚をタップ→自分のタップしたクリーチャー1体をアンタップ」を繰り返す形とした。W・ブレイカーは
+      partial の形。原文どおり厳密。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - untap_at_start
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: untap
+            owner: you
+        - '>='
+        - 1
+      then:
+      - op: repeat
+        times:
+          count:
+            zone: mana
+            owner: you
+        body:
+        - op: if
+          cond:
+            cmp:
+            - count:
+                zone: mana
+                owner: you
+                filter:
+                  tapped: false
+            - '>='
+            - 2
+          then:
+          - op: may
+            body:
+            - op: tap
+              select:
+                zone: mana
+                owner: you
+                chooser: you
+                filter:
+                  tapped: false
+                count: 2
+            - op: untap
+              select:
+                zone: bz
+                owner: you
+                chooser: you
+                filter:
+                  types:
+                  - creature
+                  tapped: true
+                count: 1
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: untap
+            owner: opp
+        - '>='
+        - 1
+      then:
+      - op: repeat
+        times:
+          count:
+            zone: mana
+            owner: opp
+        body:
+        - op: if
+          cond:
+            cmp:
+            - count:
+                zone: mana
+                owner: opp
+                filter:
+                  tapped: false
+            - '>='
+            - 2
+          then:
+          - op: may
+            body:
+            - op: tap
+              select:
+                zone: mana
+                owner: opp
+                chooser: opp
+                filter:
+                  tapped: false
+                count: 2
+            - op: untap
+              select:
+                zone: bz
+                owner: opp
+                chooser: opp
+                filter:
+                  types:
+                  - creature
+                  tapped: true
+                count: 1
+            player: opp
+- id: dmex18-014
+  name: 邪帝縫合王 ザ＝デッドルナ
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - nature
+  cost: 8
+  mana: 1
+  text: 'EXライフ（このクリーチャーを出す時、自分の山札の上から１枚目をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    T・ブレイカー
+
+    自分のカードを使うコストを、そのカードが持つ文明１つにつき１少なくする。ただし、コストは０以下にはならない。
+
+    このクリーチャーの攻撃の終わりに、自分のマナゾーンのカードを５枚までアンタップする。その後、自分の手札か墓地から、呪文を１枚唱えるかクリーチャーを１体召喚してもよい。（コストは支払う）'
+  source:
+    official: dmex18-014
+    review: pending
+    notes: 'AO班: 攻撃の終わりにマナを5枚までアンタップ（untap、count: {upto: 5}）し、その後手札か墓地から呪文1枚かクリーチャー1体をコストを支払って唱える／召喚する部分は第793弾
+      play_paid（may＋play_paid、select は zone: [hand, graveyard]・types: [creature, spell]）で表した。コスト軽減の常在型・EXライフ・T・ブレイカーは
+      partial の形。原文どおり厳密。'
+  power: 13000
+  races:
+  - ディスペクター
+  - ゴッド
+  - ドラグナー
+  keywords:
+  - ex_life
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+    mod:
+      cost:
+        amount: -1
+        count:
+          civ_count:
+            ref: self
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    effect:
+    - op: untap
+      select:
+        zone: mana
+        owner: you
+        count:
+          upto: 5
+    - op: may
+      body:
+      - op: play_paid
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            - spell
+          count: 1
+- id: dmr07-014
+  name: 獣鬼装甲トラマルGGG
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: '進化-自分のヒューマノイド１体の上に置く。
+
+    このクリーチャーが攻撃する時、相手と３回ガチンコ・ジャッジする。自分が３回勝ったら、コスト12以下の進化ではないハンターを１体、召喚してもよい。自分が２回だけ勝ったら、コスト８以下の進化ではないハンターを１体、召喚してもよい。(ガチンコ・ジャッジ：各プレイヤーは自身の山札の上から１枚目を見せ、それを一番下に置く。そのカードのコストが相手以上であれば、自分の勝ちとする)
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dmr07-014
+    review: pending
+    aliases:
+    - dmr07-014m
+    - promoy11-057
+    notes: 'AO班: 攻撃時のガチンコ・ジャッジ3回は op: gachinko times: 3 as: wins で勝ち数を束ね、3勝でコスト12以下・2勝でコスト8以下の進化ではないハンターを手札からコストを支払って召喚する部分は第793弾
+      play_paid（may＋play_paid、select は手札のクリーチャー・race_has: ハンター・evolution: false・cost_le）で表した。進化元・W・ブレイカーは
+      partial の形。原文どおり厳密。'
+  power: 6000
+  races:
+  - ヒューマノイド
+  - ハンター
+  - エイリアン
+  evolve_from:
+    races:
+    - ヒューマノイド
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: gachinko
+      times: 3
+      as: wins
+    - op: if
+      cond:
+        cmp:
+        - var: wins
+        - ==
+        - 3
+      then:
+      - op: may
+        body:
+        - op: play_paid
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: ハンター
+              evolution: false
+              cost_le: 12
+            count: 1
+    - op: if
+      cond:
+        cmp:
+        - var: wins
+        - ==
+        - 2
+      then:
+      - op: may
+        body:
+        - op: play_paid
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: ハンター
+              evolution: false
+              cost_le: 8
+            count: 1
+- id: dmr22-013
+  name: Dの天牢 ジェイルハウスロック
+  types:
+  - field
+  - d2_field
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: 自分のクリーチャーが攻撃する時、相手のクリーチャーを１体選び、タップする。（まず何を攻撃するか選んでから、タップするクリーチャーを選ぶ）（他のD２フィールドがバトルゾーンに出た時、このD２フィールドを自分の墓地に置く）
+    / Dスイッチ：自分のターンの終わりに、このD２フィールドをゲーム中で一度上下逆さまにしてもよい。そうしたら、相手のタップしているクリーチャーすべてを、表向きのまま、新しい１つのシールドにまとめて持ち主のシールドゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  - kind: trigger
+    dswitch: true
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: dswitch
+      - op: if
+        cond:
+          exists:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              tapped: true
+        then:
+        - op: choose
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              tapped: true
+            count: 1
+          as: sh_one
+        - op: move
+          select:
+            ref: sh_one
+            count: 1
+          to: shield
+          reason: put
+          face_up: true
+          as: sh_base
+        - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              tapped: true
+            count: all
+          to: shield
+          reason: put
+          face_up: true
+          stack_on:
+            ref: sh_base
+            count: 1
+  source:
+    official: dmr22-013
+    review: pending
+    notes: 'AO班: Dスイッチは dswitch: true の trigger（turn_end・player: you）＋may＋op: dswitch。相手のタップしているクリーチャーすべてを表向きのまま新しい1つのシールドにまとめる部分は、1体を
+      choose で束ねて face_up でシールドに置き（as: sh_base で束ね直し）、残りを stack_on: {ref: sh_base}
+      でその上に重ねて表向きの1つの束にする形（AK班 dm25ex3-rp2s01 のシールド束ね形）。タップした相手クリーチャーが無ければ exists
+      の門番で何も置かない（上下逆さま自体はできる）。攻撃時のタップは partial の形。原文どおり厳密。'

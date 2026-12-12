@@ -15794,3 +15794,9 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 第811弾: under_placed イベント＋when.host。T1827。
 
 照合: converted **10,792 → 10,801** / rejects **869 → 860**（AG/AH/AI/AJ班答案含む）。次の番号: パイロット812 / プロト T1828。
+
+## 第812弾: first_own_turn／第14弾まとめ
+
+第812弾: cond first_own_turn（自分の最初のターン）。対象 dmex15-b037 / dm25ex2-056 / dm25ex2-053。T1828。
+
+第14弾は新規登録50件（converted 10,762 → 10,812、rejects 899 → 849）。機構パイロット第784-812弾＋各班答案。次の番号: パイロット813 / プロト T1829。
