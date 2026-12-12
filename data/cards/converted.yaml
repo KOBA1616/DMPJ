@@ -555869,3 +555869,144 @@ cards:
         types:
         - creature
       count: 1
+- id: dm25rp2-050
+  name: 我流TENSAY-G01&T02
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 4
+  power: 5500
+  races:
+  - アーマード・ドラゴン
+  - アース・ドラゴン
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+  text: '自分のエレメントが１つもなければ、このクリーチャーを[lfn03]支払って自分のマナゾーンから召喚してもよい。
+
+    NEO進化：光、火、または自然のクリーチャー１体の上に置いてもよい。
+
+    超魂レイド（このクリーチャーが出た時、山札の上から３枚を表向きにする。その中からこのクリーチャーの進化元になれるカードを１枚、この下に置いてもよい。残りを好きな順序で山札の下に置く）'
+  source:
+    official: dm25rp2-050
+    review: pending
+    aliases:
+    - dm25rp2-sec21
+    - promoy24-055
+    notes: 'BA班: [lfn03]支払ってマナゾーンから召喚は mana_bakutan: 3（第191弾。支払い文明はカード自身の光/火/自然＝[lfn]と一致）。「自分のエレメントが1つもなければ」は、エレメントがある間だけ
+      zone: mana の常在型で自身に deny [summon] を付け、マナ爆誕の提示（permits summon 判定）を止める形。手札からの通常召喚・NEO進化には影響しない。超魂レイドは
+      partial の形のまま。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      as: pile
+      filter: {}
+      count: 3
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          filter:
+            evo_source_of: self
+      then:
+      - op: may
+        body:
+        - op: put_under
+          select:
+            count: 1
+            up_to: true
+            ref: pile
+            filter:
+              evo_source_of: self
+          onto:
+            ref: self
+    - op: move
+      select:
+        count: all
+        ref: pile
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: static
+    zone: mana
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+    mod:
+      deny:
+      - summon
+  mana_bakutan: 3
+- id: dm25rp4-070
+  name: 蛇誕怪人ギャスカ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 1000
+  races:
+  - デビルマスク
+  mana: 1
+  text: 'D・D・D：火のカード１枚を自分の手札から捨てる（自分のクリーチャーが攻撃する時、このカードを、火のカードを１枚自分の手札から捨てて、自分の手札から実行してもよい）
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          other: true
+          filter:
+            civs:
+            - fire
+          count: 1
+        to: graveyard
+        reason: discard
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: play_self
+          cost: 0
+          civs: []
+          via: d_d_d
+  source:
+    official: dm25rp4-070
+    review: pending
+    notes: 'BA班: D・D・Dの捨てコスト形。攻撃時 declare（第25弾の型）の中で may → 火のカード1枚を手札から捨てる（other:
+      true で自身は捨てられない、as: paid）→ 捨てられた場合のみ play_self cost: 0 / via: d_d_d で実行。マナ支払いは無い。スピードアタッカーは
+      partial の keywords のまま。原文どおり厳密。'
+    aliases:
+    - dm25rp4-sec23
+  keywords:
+  - speed_attacker
