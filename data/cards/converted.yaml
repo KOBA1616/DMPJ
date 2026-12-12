@@ -559511,3 +559511,525 @@ cards:
   keywords:
   - speed_attacker
   - triple_breaker
+- id: dm13-035
+  name: 生命と霊力の変換
+  types:
+  - spell
+  civs:
+  - darkness
+  - nature
+  cost: 5
+  mana: 1
+  text: 'S・トリガー
+
+    マナゾーンに置く時、このカードはタップして置く。
+
+    このターン、このカード以外のカードが自分の墓地に置かれる時、そのカードを墓地に置くかわりにタップして自分のマナゾーンに置く。'
+  keywords:
+  - s_trigger
+  enter_mana_tapped: true
+  spell:
+  - op: modify
+    select:
+      zone: any
+      owner: you
+      count: all
+      exclude:
+        ref: self
+    mod:
+      gain:
+      - kind: replace
+        when:
+          event: move
+          to: graveyard
+          subject: self
+        instead:
+        - op: move
+          select:
+            ref: self
+          to: mana
+          reason: put
+          tapped: true
+    duration: end_of_turn
+  source:
+    official: dm13-035
+    review: pending
+    notes: このターンの墓地行き置換は、自分の全ゾーンのカード（このカードを除く）への modify＋gain replace（dmex08-054 の同型イディオムを全ゾーンに拡張）で表した。マナタップ置きは
+      enter_mana_tapped。
+- id: dm24-008
+  name: 魔流星アモン・ベルス
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - darkness
+  cost: 9
+  power: 9000
+  races:
+  - フェニックス
+  - グランド・デビル
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    進化V-自分の水のクリーチャー１体と闇のクリーチャー１体を重ねた上に置く。
+
+    相手は、カードを引いた時、そのカードを見せる。その後、自分の手札を２枚捨ててもよい。そうした場合、相手はそのカードを捨てる。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dm24-008
+    review: pending
+    notes: 'CE班: 進化Vは evolve_from フィルタのリスト（水1体＋闇1体）。相手ドロー誘発（when event: draw, player:
+      opp）の event.subject が引いたカードで、choose reveal で見せて束縛。手札2枚以上の時だけ may で2枚選んで捨て、引いたカード（手札にあるもの）を捨てさせる。W・ブレイカーは
+      known_keywords。原文どおり厳密。'
+  evolve_from:
+  - civs:
+    - water
+    types:
+    - creature
+  - civs:
+    - darkness
+    types:
+    - creature
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: opp
+    effect:
+    - op: choose
+      select:
+        ref: event.subject
+      reveal: true
+      as: drawn
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: hand
+            owner: you
+        - '>='
+        - 2
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: hand
+            owner: you
+            count: 2
+          as: d
+        - op: discard
+          select:
+            ref: d
+            count: all
+        - op: discard
+          select:
+            ref: drawn
+            zone: hand
+            count: all
+  keywords:
+  - double_breaker
+- id: dm25ex2-cho002
+  name: ジョット・ガン・ジョラゴンJoe
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 9
+  power: 12000
+  races:
+  - ジョーカーズ・ドラゴン
+  mana: 1
+  text: '自分のジョーカーズ・クリーチャーが６体以上あれば、このクリーチャーを[cc01]支払って召喚してもよい。
+
+    スピードアタッカーT・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から２枚を表向きにして手札に加える。バトルゾーンにある相手のカードを、コストの合計が表向きにしたカードのコストの合計以下になるように好きな数選ぶ。相手はそれを好きな順序で自身の山札の下に置く。'
+  source:
+    official: dm25ex2-cho002
+    review: pending
+    notes: 'CE班: alt_cost {cost:1,civs:[],if:自分のジョーカーズ6体以上} で[cc01]召喚。CIPは choose
+      reveal で上2枚を束縛し set_var で total_cost を保存してから手札へ、相手のカードを total_cost_le {var}
+      で好きな数選び、repeat＋chooser:opp の1枚ずつ山札下移動で相手が順序を決める形にした。スピードアタッカー/T・ブレイカーは known_keywords。原文どおり厳密。'
+    aliases:
+    - dmrp04m-m01
+  alt_cost:
+    cost: 1
+    civs: []
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: ジョーカーズ
+      - '>='
+      - 6
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        count: 2
+      reveal: true
+      as: revealed
+    - op: set_var
+      name: total
+      value:
+        total_cost:
+          ref: revealed
+    - op: move
+      select:
+        ref: revealed
+      to: hand
+      reason: put
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        total_cost_le:
+          var: total
+      as: picked
+    - op: repeat
+      times:
+        count:
+          ref: picked
+      body:
+      - op: move
+        select:
+          ref: picked
+          zone: bz
+          count: 1
+          chooser: opp
+        to: deck
+        position: bottom
+        reason: put
+  keywords:
+  - speed_attacker
+  - triple_breaker
+- id: dm26ex2-spr004
+  name: SSS級侵略 カリスマゾーン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 8
+  power: 14000
+  races:
+  - ソニック・コマンド
+  - S級侵略者
+  mana: 1
+  text: '究極進化：進化クリーチャー１体の上に置く。
+
+    SSS級侵略[覇道]：水、火、または自然の進化コマンド（自分の指定のクリーチャーが攻撃する時、バトルゾーン、自分の手札、マナゾーンにあるこのカードをその上に置いてもよい）
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、相手はこのクリーチャーよりパワーが小さい自身のクリーチャーをすべて、シャッフルして山札の下に置く。
+
+    このクリーチャーが破壊される時、かわりにマナゾーンに置く。'
+  source:
+    official: dm26ex2-spr004
+    review: pending
+    notes: 'CE班: 究極進化は evolve_from {types:[evolution]}。SSS級侵略は dm26sd1-b004 先例の declare＋invade
+      を原文の3ゾーン（bz/hand/mana）分列挙し、指定は水/火/自然の進化コマンド（civs＋types evolution＋race_has コマンド）。CIPは
+      power_le {sum:[{power_of:{ref:self}},-1]} の相手クリーチャーすべてを order: shuffle で山札下へ。破壊置換でマナへ。T・ブレイカーは
+      known_keywords。原文どおり厳密。'
+    aliases:
+    - dm26ex2-sprsec004
+    - dm26ex2-sprsec004cho
+  evolve_from:
+    types:
+    - evolution
+  abilities:
+  - kind: declare
+    zone: bz
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - fire
+          - nature
+          types:
+          - evolution
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - fire
+          - nature
+          types:
+          - evolution
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: mana
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - fire
+          - nature
+          types:
+          - evolution
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+        count: all
+      to: deck
+      position: bottom
+      order: shuffle
+      reason: put
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: mana
+      reason: put
+  keywords:
+  - triple_breaker
+- id: dmex06-030
+  name: 暗黒鎧 ダースシスK
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - ダーク・ナイトメア
+  - イニシャルズ
+  mana: 1
+  text: 'このクリーチャーの召喚コストを支払う時、かわりに自分のクリーチャーを１体破壊し、自分の山札の上から１枚目を墓地に置き、自分の手札を１枚捨ててもよい。
+
+    このクリーチャーが召喚によってバトルゾーンに出た時、このクリーチャーと同じ名前のクリーチャーをすべて、自分の墓地からバトルゾーンに出す。'
+  source:
+    official: dmex06-030
+    review: pending
+    notes: 'CE班: alt_cost do 3段（自分のクリーチャー1体破壊→第810弾 deck_top フィルタで山札上1枚を墓地へ→手札1枚捨てる）で代替コスト。召喚時誘発（reason:
+      summon）は filter name {name_of: self} で同名クリーチャーすべてを墓地から出す。原文どおり厳密。'
+    aliases:
+    - dmr21-003
+  alt_cost:
+    do:
+    - zone: bz
+      filter:
+        types:
+        - creature
+      count: 1
+      to: graveyard
+      reason: destroy
+    - zone: deck
+      filter:
+        deck_top: true
+      count: 1
+      to: graveyard
+      reason: put
+    - zone: hand
+      count: 1
+      to: graveyard
+      reason: discard
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          name:
+            name_of: self
+        count: all
+      to: bz
+      reason: put
+- id: dmx12b-003
+  name: 真実の神羅 プレミアム・キリコ・ムーン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 8
+  power: 13000
+  races:
+  - サイバーロード
+  - アンノウン
+  - ルナティック・エンペラー
+  mana: 1
+  text: '究極進化-自分の進化クリーチャー１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、バトルゾーンにある自分の他のクリーチャーをすべて数え、好きな順序で山札の一番下に置く。その後、その数の進化ではないクリーチャーが出るまで、自分の山札の上からカードをすべてのプレイヤーに見せる。そのクリーチャーをすべてバトルゾーンに出す。その後、山札をシャッフルする。
+
+    T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）'
+  source:
+    official: dmx12b-003
+    review: pending
+    notes: 'CE班: 究極進化は evolve_from {types:[evolution]}。出た時、自分の他のクリーチャーを choose で束縛し
+      set_var で数を保存、好きな順序（order: choose）で山札下へ。その数だけ reveal_until（進化ではないクリーチャー、count
+      {var}）で見せ、見つけたすべてを出し、山札をシャッフル。T・ブレイカーは known_keywords。原文どおり厳密。'
+  evolve_from:
+    types:
+    - evolution
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+        count: all
+      as: others
+    - op: set_var
+      name: n
+      value:
+        count:
+          ref: others
+    - op: move
+      select:
+        ref: others
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    - op: reveal_until
+      filter:
+        types:
+        - creature
+        not_types:
+        - evolution
+      count:
+        var: n
+      as: found
+      rest_as: rest
+    - op: move
+      select:
+        ref: found
+      to: bz
+      reason: put
+    - op: shuffle
+  keywords:
+  - triple_breaker
+- id: promoy1-011
+  name: 超竜ザシャック
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 9
+  power: 11000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: 進化-自分のアーマード・ドラゴン１体の上に置く。 クルー・ブレイカー-アーマード・ドラゴン（各ターン、このクリーチャーがはじめてシールドをブレイクしたとき、バトルゾーンにある自分の他のアーマード・ドラゴン１体につき、さらにシールドをもう１枚ブレイクする）
+  source:
+    official: promoy1-011
+    review: pending
+    notes: 'CE班: 進化元は evolve_from {race_has: アーマード・ドラゴン}。クルー・ブレイカーは通常の breaks count
+      ではなく原文の「各ターン、はじめてシールドをブレイクしたとき」なので、when {event: break, subject: self}＋first_time
+      の誘発で、自分の他のアーマード・ドラゴン数だけ op break（player: opp）する。原文どおり厳密。'
+    aliases:
+    - promoy1-011b
+    - promoy3-003
+  evolve_from:
+    race_has: アーマード・ドラゴン
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: break
+      subject: self
+    effect:
+    - op: break
+      player: opp
+      count:
+        count:
+          zone: bz
+          owner: you
+          other: true
+          filter:
+            types:
+            - creature
+            race_has: アーマード・ドラゴン
