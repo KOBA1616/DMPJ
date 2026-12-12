@@ -552209,3 +552209,88 @@ cards:
       [enter_bz]} で表した。owner: any が「誰も」。スピードアタッカー／T・ブレイカーはキーワード。'
     aliases:
     - promoy13-023
+- id: dmc55-039
+  name: 楯神の賢者レオルド
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ドリームメイト
+  mana: 1
+  text: 'スリリング・スリー：ドリームメイトとビークル・ビー(このクリーチャーをバトルゾーンに出した時、自分の山札の上から３枚を表向きにする。表向きにしたドリームメイトまたはビークル・ビー１体につき、次の能力を１回行ってもよい。その後、表向きにしたカードをすべて、好きな順序で山札の一番下に戻す)
+
+    相手のシールドをひとつ選び、表向きにする。そのシールドに含まれるカードのいずれかに｢S・トリガー｣が付いていれば、そのシールドを持ち主の墓地に置く。｢S・トリガー｣付きのカードが１枚も含まれていない場合、裏向きにする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+      as: pile
+    - op: repeat
+      times:
+        count:
+          ref: pile
+          filter:
+            any_of:
+            - race_has: ドリームメイト
+            - race_has: ビークル・ビー
+      body:
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: shield
+            owner: opp
+            count: 1
+          as: sh
+        - op: flip_up
+          select:
+            bundle_of: sh
+            count: all
+        - op: if
+          cond:
+            exists:
+              bundle_of: sh
+              filter:
+                keyword: s_trigger
+          then:
+          - op: move
+            select:
+              bundle_of: sh
+              count: all
+            to: graveyard
+            reason: put
+          else:
+          - op: flip_down
+            select:
+              bundle_of: sh
+              count: all
+    - op: move
+      select:
+        ref: pile
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  source:
+    official: dmc55-039
+    review: pending
+    notes: 'gap shield_flip_inspection は既存語彙の組合せで解消。スリリング・スリーは第86弾の型（choose look で
+      pile に束縛 → repeat（回数 = pile 中の該当種族数）→ move で山札の一番下へ、order: choose。dm21-001 等）。シールド検査は
+      choose {zone: shield, owner: opp, count: 1} で束を選び（dm32-097 の単体版形）、flip_up {bundle_of:
+      sh, count: all} で束全体を表向きにし（dmex14-045）、exists {bundle_of: sh, filter: {keyword:
+      s_trigger}} で束内いずれかのS・トリガーを判定、あれば move {bundle_of: sh, count: all} to: graveyard、なければ
+      flip_down {bundle_of: sh, count: all} で裏向きに戻す。原文どおり厳密。'
+    aliases:
+    - dm21-016
