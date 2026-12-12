@@ -566714,3 +566714,41 @@ cards:
     review: pending
     aliases:
     - dm26rp1-sec006
+- id: dm24ex4-063
+  name: 煌ノ裁徒 ダイヤモン星
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2500
+  races:
+  - メタリカ
+  - サバキスト
+  - レクスターズ
+  mana: 1
+  keywords:
+  - g_strike
+  - blocker
+  - cannot_attack_player
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    相手のカードを使うコストを少なくする能力は無効になる。（「S・トリガー」など、コストを支払わずにカードを使う能力は使ってもよい）'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      negate_cost_reduction: true
+  source:
+    official: dm24ex4-063
+    review: pending
+    aliases:
+    - dm23rp4-t05
+    - dm23rp4-tf05
+    - dm23rp4x-tf05
+    - dm24ex4-pr023
+    - dmrp22-027
