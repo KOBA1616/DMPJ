@@ -567446,3 +567446,25 @@ cards:
     review: pending
     aliases:
     - dm22ex2-022
+- id: dmr09-069
+  name: 蛙跳び フロッグ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: このクリーチャーがバトルゾーンにあれば、自分のマナゾーンにあるかのようにこのカードをタップしてマナを生み出してもよい。（このクリーチャーをバトルゾーンに出したターンに、この能力を使ってもよい）
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      mana_producer: true
+  source:
+    official: dmr09-069
+    review: pending
+    aliases:
+    - promoy12-050
