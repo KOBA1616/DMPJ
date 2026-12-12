@@ -598,6 +598,10 @@ class SelectorMixin:
                 return False
         if "cost_odd" in f and ((ch["cost"] or 0) % 2 == 1) != bool(f["cost_odd"]):   # 第692弾: コストが奇数か
             return False
+        if "power_mod" in f:   # 第767弾: パワーの剰余（現在のパワーで判定。「最後の三桁が500」用）
+            pm = f["power_mod"]
+            if ch["power"] is None or ch["power"] % pm["mod"] != pm["eq"]:
+                return False
         if "spell_cost_le" in f or "spell_cost_ge" in f:   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
             d = self.cdef(cid)
             sp = next((fc for fc in d.faces if "spell" in fc.types), None)
@@ -713,6 +717,24 @@ class SelectorMixin:
             has_sf = any(ab.get("sforce") or any(o.get("op") == "sforce_link" for o in ab.get("effect", []))
                          for ab in self.fdef(cid).abilities)
             if has_sf != bool(f["sforce"]):
+                return False
+        if "castle" in f:   # 「城」（第773弾）: 定義に castle_link 能力を持つか g_castle 型かで判定（要塞化の有無ではない）
+            d = self.fdef(cid)
+            is_castle = "g_castle" in d.types or any(
+                any(o.get("op") == "castle_link" for o in ab.get("effect", []))
+                for ab in d.abilities)
+            if is_castle != bool(f["castle"]):
+                return False
+        if "attacking" in f:   # 「攻撃しているクリーチャー」（第780弾）: 進行中の攻撃タスクの攻撃側
+            is_atk = any(t.get("t") == "attack" and t.get("attacker", [None])[0] == cid
+                         and not t.get("cancelled") for t in self.s.tasks)
+            if is_atk != bool(f["attacking"]):
+                return False
+        if "can_attack" in f:   # 「攻撃できるクリーチャー」（第774弾）: タップ・召喚酔い・攻撃禁止を見た判定
+            can = (c.zone == "bz" and not c.tapped and "creature" in ch["types"]
+                   and (c.entered_turn != self.s.turn or self.permits(cid, "attack_summoning_sick"))
+                   and (self.permits(cid, "attack_player") or self.permits(cid, "attack_creature")))
+            if can != bool(f["can_attack"]):
                 return False
         if "pattern" in f and not _pattern_of(self.fdef(cid), f["pattern"]):
             return False   # 「『マッハファイター』を持つ」「『J・O・E』能力を持つ」（第528弾）: keyword_patterns の展開形を定義に持つかで判定する（sforce と同型の定義判定）
@@ -923,6 +945,24 @@ class SelectorMixin:
         ch = sel.get("chooser", "you")
         chooser = env["you"] if ch == "random" else (1 - env["you"] if ch == "opponent"
                                                       else self._rel(ch, env))
+        if ch != "random":   # 第778弾: 「相手が選ぶ時、かわりに自分が選ぶ」（choice_replacement 常在型）
+            for src in self.bz_tops():
+                sctrl = self.s.cards[src].controller
+                if sctrl == chooser:
+                    continue
+                for _, ab in self.abilities(src, "static"):
+                    cr = ab.get("mod", {}).get("choice_replacement")
+                    if not cr:
+                        continue
+                    if "if" in ab and not self._static_cond(ab["if"], {"you": sctrl, "self": self.s.ref(src), "vars": {}}):
+                        continue
+                    if any(("zone" not in cr or self.s.cards[c].zone == cr["zone"])
+                           and ("filter" not in cr or self.filter_match(c, cr["filter"], env=env))
+                           for c in cands):
+                        chooser = sctrl
+                        break
+                if chooser == sctrl:
+                    break
         # 相手に選ばれないクリーチャーは候補から外す（be_chosen）。自分のカードを自分が選ぶ時は関係ない。
         # 範囲つきの保護（deny の {action: be_chosen, other: <発生源フィルタ>}）は、選択の発生源
         # （解決中のカード = env の self）を other として照合する（第164弾。それ以外は発生源なし）

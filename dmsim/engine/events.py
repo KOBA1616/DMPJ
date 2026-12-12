@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ..base.types import CaptureTask, CloseWinTask, BattleRunTask, DoubleAskTask, EnqueueStTask, EventTask, GLinkTask, LoseReplaceTask, OpenWinTask, ResolvePendingTask, SbackTask, SealReleaseTask, SmaxReduceTask
+from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import task
 
 
@@ -299,6 +300,8 @@ class EventMixin:
                     # 束の下のカードは host 付き（第169弾）。シールドの数は束で1つなので、
                     # 下のカードの分は数えない（トップのレコードで1回だけ数える）
                     self._hist_bump("shield_left", ctrl)
+                if frm == "shield" and to == "hand" and not rec.get("host"):
+                    self._hist_bump("shield_to_hand", ctrl)   # 第775弾: シールドが手札に加えられた（束単位）
                 if frm == "shield" and to == "graveyard" and not rec.get("host"):
                     # 第512弾: 「このターン、自分のシールドが墓地に置かれていたら」の条件用。
                     # 束の下のカードは数えない（shield_left と同じ）。文明・種族のフィルタで
@@ -392,6 +395,11 @@ class EventMixin:
             c = s.mut_card(cid)
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
+            if ev["to"] in ("shield", "mana") and c.zone == "bz" \
+                    and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
+                return []
+            if ev["to"] == "graveyard" and c.zone == "deck" and not self.permits(cid, "mill"):
+                return []   # 第782弾: 「相手は自身の山札からカードを墓地に置くことはできない」
             from_zone = ev.get("from") if c.zone == "hold" else c.zone
             if from_zone == "bz" and ev["to"] == "graveyard" and ev.get("reason") == "destroy" \
                     and self.chars(cid).get("indestructible"):
@@ -522,14 +530,15 @@ class EventMixin:
             new = s.ref(cid)
             if ev["to"] == "bz" and (self.link_side(cid) is not None or self.link_spec(cid)):   # ゴッドが出たらリンク手順を行う
                 self._push({"t": "g_link", "cid": cid, "player": c.controller, "step": "start"})
-            if ev["to"] == "bz" and "d2_field" in self.fdef(cid).types:
+            if ev["to"] == "bz" and ("d2_field" in self.fdef(cid).types or "t2_field" in self.fdef(cid).types):   # 第771弾: T2フィールドも一意（D2とは別グループ）
                 # 703.4l: 他のD2フィールドが出たら、先にあったD2フィールドは持ち主の墓地に置かれる（両プレイヤー合わせて1つ。
                 # 行き先は破壊＝701.6＋109.1＋公式 QA 47896）。D2でないフィールド（DG・ドラゴニック・通常など）には
                 # 枚数制限がない（2026-11-27 koba 裁定。旧実装は通常フィールド同士も1枚にしていた）。
                 # 適用は出現イベントごとに1回だけ（このフックは move の適用時にだけ走る）: 置換で生き残った
                 # D2 は、次の新しい D2 が出るまで残る（QA 47896）
+                _grp = "t2_field" if "t2_field" in self.fdef(cid).types else "d2_field"
                 others = [x for p in (0, 1) for x in self.bz_tops(p)
-                          if x != cid and "d2_field" in self.fdef(x).types]
+                          if x != cid and _grp in self.fdef(x).types]
                 if others:
                     self._push(self.ev_task([{"ev": "move", "subject": s.ref(x), "to": "graveyard",
                                               "reason": "destroy"} for x in others]))
@@ -699,8 +708,11 @@ class EventMixin:
             if c.link:   # G・リンク: グループは1体なので、タップ状態は全員で共有する
                 for m in self.link_members(ev["subject"][0]):
                     s.mut_card(m).tapped = c.tapped
-            return [{"ev": kind, "subject": ev["subject"], "controller": c.controller}]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken"):
+            rec = {"ev": kind, "subject": ev["subject"], "controller": c.controller}
+            if ev.get("via"):   # 第768弾: タップの理由の印（ムゲンクライムの支払い等）を when.via で照合できるよう載せる
+                rec["via"] = ev["via"]
+            return [rec]
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko"):
             return [dict(ev)]
         raise ValueError(kind)
 
@@ -866,6 +878,27 @@ class EventMixin:
                     return True
         return False
 
+    def _extra_turn_blocked(self, player: int) -> bool:
+        """第766弾: 追加ターンの禁止。player の追加ターンが、バトルゾーンの常在型
+        no_extra_turn（true = 誰も、{player: opp} = 持ち主の相手だけ）で禁じられているか。
+        判定は op extra_turn の追加時点（既に積まれた追加ターンは取り消さない）。"""
+        s = self.s
+        for p in (0, 1):
+            for c in self.bz_tops(p):
+                ctrl = s.cards[c].controller
+                for _, ab in self.abilities(c, "static"):
+                    if "no_extra_turn" not in ab:
+                        continue
+                    nt = ab["no_extra_turn"]
+                    if isinstance(nt, dict) and nt.get("player") == "opp" and player != 1 - ctrl:
+                        continue
+                    if "if" in ab:
+                        env = {"you": ctrl, "self": s.ref(c), "vars": {}}
+                        if not self._static_cond(ab["if"], env):
+                            continue
+                    return True
+        return False
+
     def _lose_candidates(self, loser: int, reason: str | None = None) -> list[tuple[int, int, dict]]:
         """敗北を置換できる能力（when: {event: lose} の kind: replace）を持つ、敗北する側のカード。
         発生源はバトルゾーンのカードと、手札にあるカードのうち zone: hand を宣言した置換
@@ -924,6 +957,16 @@ class EventMixin:
             for _, ab in self.abilities(c, "state"):
                 env = {"you": s.cards[c].controller, "self": s.ref(c)}
                 if self.eval_cond(ab["if"], env):
+                    if not all(o.get("op") in ("win", "lose") for o in ab["effect"]):
+                        # 第783弾: 状態条件の効果（「〜なければ、このクリーチャーを破壊する」）。
+                        # 状況起因処理として effect を実行する。破壊で条件が解ける形を想定し、
+                        # 同じカードへの再入は sba_held と同じく状態が動くまで繰り返さない
+                        key = f"state_fx:{c}:{s.cards[c].gen}"
+                        if s.turn_counters.get(key):
+                            continue
+                        s.turn_counters[key] = 1
+                        return [self._child(ab["effect"],
+                                            {"you": s.cards[c].controller, "self": s.ref(c), "vars": {}})]
                     for o in ab["effect"]:
                         win = o["op"] == "win"
                         who = self._rel(o.get("player", "you"), env)
@@ -1057,8 +1100,8 @@ class EventMixin:
         if pat.get("other") and env.get("self") and cid == env["self"][0]:
             return False
         f = pat.get("filter", {})
-        if any(isinstance(v, dict) for v in f.values()):   # 式の値は照合時に計算する（「マナの枚数よりコストが大きい」など）
-            f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+        if any(isinstance(v, dict) for k, v in f.items() if k in FILTER_EXPR_KEYS):   # 式の値は照合時に計算する（「マナの枚数よりコストが大きい」など）。power_mod のような辞書形フィルタ値は式ではない（第767弾）
+            f = {k: self.eval_expr(v, env) if isinstance(v, dict) and k in FILTER_EXPR_KEYS else v for k, v in f.items()}
         return self.filter_match(cid, f, lki, base)
 
     def _pattern_match(self, when, rec, src, lki_src) -> bool:
@@ -1159,6 +1202,8 @@ class EventMixin:
         if "stacked" in when and bool(rec.get("stacked")) != when["stacked"]:   # 進化として重ねて出たか（第150弾で照合を有効化。第28弾の未実装分）
             return False
         if "player" in when and rec.get("player") != self._rel(when["player"], env):
+            return False
+        if "result" in when and rec.get("result") != when["result"]:   # 第780弾: ガチンコの勝敗
             return False
         if "opp_hand" in when:   # ジャンケンで相手が出した手（第271弾）: 相手＝この能力のコントローラーの対戦相手
             hands = rec.get("hands")
