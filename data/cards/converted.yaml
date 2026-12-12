@@ -554614,3 +554614,448 @@ cards:
         amount: 1073741824
         opponent_filter:
           race_has: ゴッド
+- id: dm17-009
+  name: アクア・マイスター
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 3000
+  races:
+  - リキッド・ピープル
+  mana: 1
+  text: 'このクリーチャーで攻撃するかわりに、タップして次の 能力を使ってもよい。
+
+    バトルゾーンにあるクロスギアを１枚選び、持ち主の墓地に置く。そのプレイヤーは自分自身の山札を見る。その中から進化ではないクロスギアを１枚、そのプレイヤー自身が選び、コストを支払わずにバトルゾーンに出してもよい。その後、山札をシャッフルする。'
+  source:
+    official: dm17-009
+    review: pending
+    notes: 'AS班: 「攻撃するかわりにタップして」は kind activate / cost tap self の確立形（dm07-004）。持ち主が自身の山札を見て選ぶ形は
+      modal で自分／相手のクロスギアに分岐し、各枝で deck の owner と chooser を持ち主側（you/opp）に固定、look つき
+      choose（進化ではないクロスギア、up_to で任意）→ move put でコストを支払わずに出し、最後にそのプレイヤーの山札を shuffle
+      する（断ってもシャッフルする原文どおり）。原文どおり厳密。'
+  abilities:
+  - kind: activate
+    cost:
+      tap: self
+    effect:
+    - op: modal
+      modes:
+      - - op: choose
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - cross_gear
+            count: 1
+          as: gear
+        - op: move
+          select:
+            ref: gear
+            count: 1
+          to: graveyard
+          reason: put
+        - op: choose
+          select:
+            zone: deck
+            owner: you
+            chooser: you
+            look: true
+            filter:
+              types:
+              - cross_gear
+              evolution: false
+            count: 1
+            up_to: true
+          as: found
+        - op: move
+          select:
+            ref: found
+            count: 1
+          to: bz
+          reason: put
+        - op: shuffle
+          player: you
+      - - op: choose
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - cross_gear
+            count: 1
+          as: gear
+        - op: move
+          select:
+            ref: gear
+            count: 1
+          to: graveyard
+          reason: put
+        - op: choose
+          select:
+            zone: deck
+            owner: opp
+            chooser: opp
+            look: true
+            filter:
+              types:
+              - cross_gear
+              evolution: false
+            count: 1
+            up_to: true
+          as: found
+        - op: move
+          select:
+            ref: found
+            count: 1
+          to: bz
+          reason: put
+        - op: shuffle
+          player: opp
+- id: dmc39-025
+  name: 母なる大地
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: 'S・トリガー
+
+    バトルゾーンにあるクリーチャーを１体選び、 持ち主のマナゾーンに置いてもよい。そうした場合、そのマナゾーンにあるカードの枚数とコストが同じかそれ以下の、 進化クリーチャーではないクリーチャーを１体、そのマナゾーンから選ぶ。そのプレイヤーはそのクリーチャーをバトルゾーンに出す。'
+  source:
+    official: dmc39-025
+    review: pending
+    notes: 'AS班: 持ち主が選ぶ形は modal で自分／相手のクリーチャーに分岐し、各枝で chooser を持ち主側（you/opp）に固定した（第338弾
+      modal player の分岐作法の応用）。マナ枚数以下の上限は filter cost_le に count 式（そのマナゾーンの枚数）を渡し、移動後に数えるので置いたクリーチャーも含む。「そうした場合」は
+      move の as で束ね直した moved がマナゾーンにあることで判定。S・トリガーは split が統合。原文どおり厳密。'
+    aliases:
+    - dm10-036
+  spell:
+  - op: may
+    body:
+    - op: modal
+      modes:
+      - - op: choose
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+            count: 1
+          as: t
+        - op: move
+          select:
+            ref: t
+            count: 1
+          to: mana
+          reason: put
+          as: moved
+        - op: if
+          cond:
+            exists:
+              ref: moved
+              zone: mana
+          then:
+          - op: choose
+            select:
+              zone: mana
+              owner: you
+              chooser: you
+              filter:
+                types:
+                - creature
+                evolution: false
+                cost_le:
+                  count:
+                    zone: mana
+                    owner: you
+              count: 1
+            as: picked
+          - op: move
+            select:
+              ref: picked
+              count: 1
+            to: bz
+            reason: put
+      - - op: choose
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          as: t
+        - op: move
+          select:
+            ref: t
+            count: 1
+          to: mana
+          reason: put
+          as: moved
+        - op: if
+          cond:
+            exists:
+              ref: moved
+              zone: mana
+          then:
+          - op: choose
+            select:
+              zone: mana
+              owner: opp
+              chooser: opp
+              filter:
+                types:
+                - creature
+                evolution: false
+                cost_le:
+                  count:
+                    zone: mana
+                    owner: opp
+              count: 1
+            as: picked
+          - op: move
+            select:
+              ref: picked
+              count: 1
+            to: bz
+            reason: put
+  keywords:
+  - s_trigger
+- id: dm24-006
+  name: 海王龍聖ラスト・アヴァタール
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 7
+  power: 7000
+  races:
+  - アポロニア・ドラゴン
+  - ポセイディア・ドラゴン
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    シールドゾーンにカードが加えられた時、そのプレイヤーは自分自身のシールドの中から１枚選び、墓地に置く。
+
+    W・ブレイカー
+
+    自分の最後のシールドがブレイクされる時、カードを１枚引いてから、そのシールドをブレイクする。そのターン、クリーチャーは自分を攻撃できない。'
+  source:
+    official: dm24-006
+    review: pending
+    notes: 'AT班: シールド追加は move to shield 誘発を所有者別に2本（自分のシールドなら自分が、相手のシールドなら相手が chooser:
+      opp で1枚選んで墓地へ）。最後のシールドは kind: replace / continue: true（ブレイク自体は続行）＋ if bundles
+      {owner: you} == 1 で、instead に draw 1 と modify dynamic（全クリーチャーに deny attack_player、duration:
+      end_of_turn）を置き「引いてからブレイク、そのターン攻撃できない」を表す。多色のマナ配置タップは規則（405.1）どおり能力なし。W・ブレイカーはキーワード。原文どおり厳密。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: shield
+      subject:
+        owner: you
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: graveyard
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: shield
+      subject:
+        owner: opp
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        chooser: opp
+        count: 1
+      to: graveyard
+      reason: put
+  - kind: replace
+    continue: true
+    when:
+      event: break
+      player: you
+    if:
+      cmp:
+      - bundles:
+          owner: you
+      - ==
+      - 1
+    instead:
+    - op: draw
+      count: 1
+    - op: modify
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        deny:
+        - attack_player
+      duration: end_of_turn
+      dynamic: true
+- id: dm25ex1-003
+  faces:
+  - name: トワイライトMk.1 Type ホーガン
+    types:
+    - creature
+    civs:
+    - water
+    cost: 8
+    power: 8000
+    races:
+    - サイバー・コマンド
+    abilities:
+    - kind: static
+      affects: self
+      zone: hand
+      mod:
+        opt_reduce:
+          amount: 1
+          per: true
+          floor: 1
+          do:
+            select:
+              zone: hand
+              owner: you
+              filter:
+                race_has: サイバー
+    - effect:
+      - body:
+        - face: 1
+          op: cast_face
+        op: may
+      kind: trigger
+      when:
+        event: attack
+        subject: self
+    evolve_from:
+      civs:
+      - water
+    keywords:
+    - g_strike
+    - double_breaker
+    neo: true
+  - name: 「イチバンになってみせる！」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 5
+    spell:
+    - op: shuffle
+      player: you
+    - as: p
+      op: choose
+      select:
+        count: all
+        from_top: 1
+        look: true
+        owner: you
+        zone: deck
+    - cond:
+        exists:
+          filter:
+            types:
+            - spell
+          ref: p
+      else:
+      - body:
+        - op: move
+          reason: put
+          select:
+            count: all
+            ref: p
+          to: bz
+        op: may
+      op: if
+      then:
+      - body:
+        - op: play_free
+          select:
+            count: all
+            ref: p
+        op: may
+  mana: 1
+  text: '{GS} G・ストライク　W・ブレイカー　スマッシュ・バースト
+
+    このクリーチャーを召喚する時、自分の手札から好きな枚数のサイバー・カードを表向きにしてもよい。こうして表向きにしたカード１枚につき、このクリーチャーの召喚コストを１少なくする。ただし、コストは０以下にはならない。
+
+    NEO進化：水のクリーチャー１体の上に置いてもよい。'
+  source:
+    official: dm25ex1-003
+    review: pending
+    notes: 'AT班: 手札のサイバー・カード公開による軽減はクリーチャー面の static affects self / zone: hand / mod
+      opt_reduce {amount: 1, per: true, floor: 1, do: {select: {zone: hand, owner:
+      you, filter: {race_has: サイバー}}}}（手札を見せる支払い時行動は do で移動なし、dmr07-037 先例。「０以下にならない」は
+      floor: 1）。NEO進化・G・ストライク・W・ブレイカー・スマッシュ・バーストと呪文面は partial の形のまま。原文どおり厳密。'
+- id: dm26-026
+  name: 剛勇霊騎エシャロット
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 2
+  power: 1000
+  mana: 1
+  races:
+  - アーク・セラフィム
+  - ワイルド・ベジーズ
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    O・ドライブ - 光x１ と自然x１:(このクリーチャーを召喚する時、自分のマナゾーンでさらに光１枚と自然１枚をタップしてもよい。そうした場合、次の能力を得る)
+
+    このターン、自分のカードを手札またはバトルゾーンから墓地に置く時、墓地に置くかわりにマナゾーンに置いてもよい。'
+  o_drive:
+    civs:
+      light: 1
+      nature: 1
+  source:
+    official: dm26-026
+    review: pending
+    notes: 'AT班: O・ドライブで得る能力は odrive: true の kind: replace（optional）。when {event:
+      move, from: [hand, bz], to: graveyard, subject: {owner: you}} で自分のカード全般の墓地行きを捉え、instead
+      で event.subject をマナゾーンへ置く。「このターン」は if exists {ref: self, filter: {entered_this_turn:
+      true}} で召喚ターンに限定（odrive 印はゾーン移動で消えるため再入場では働かない）。多色のマナ配置タップは規則（405.1）どおり。原文どおり厳密。'
+  abilities:
+  - kind: replace
+    odrive: true
+    optional: true
+    when:
+      event: move
+      from:
+      - hand
+      - bz
+      to: graveyard
+      subject:
+        owner: you
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
