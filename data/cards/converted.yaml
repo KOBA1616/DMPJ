@@ -563230,3 +563230,790 @@ cards:
   keywords:
   - speed_attacker
   - powered_breaker
+- id: dm14-020
+  name: デジロン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 1000
+  races:
+  - サイバーロード
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーがブロックした時、進化クリーチャーではない、｢ブロッカー｣を持つクリーチャーを１体、自分の手札からバトルゾーンにタップして置いてもよい。そうした場合、このクリーチャーを自分の手札に戻し、かわりに、タップして置いたクリーチャーが攻撃クリーチャーとバトルする。
+
+    このクリーチャーは攻撃することができない。'
+  keywords:
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            keyword: blocker
+            not_types:
+            - evolution
+          count: 1
+        as: x
+      - op: move
+        select:
+          ref: x
+        to: bz
+        reason: put
+        tapped: true
+      - op: move
+        select:
+          ref: self
+        to: hand
+        reason: return
+      - op: force_battle
+        a:
+          ref: x
+        b:
+          ref: event.attacker
+  source:
+    official: dm14-020
+    review: pending
+    notes: 'DM班: ブロック時 may で手札の進化でないブロッカーをタップして出し、自身を手札に戻し、force_battle で攻撃クリーチャーとバトル。'
+- id: dm16-006
+  name: 円舞の使徒ラストル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 1500
+  races:
+  - イニシエート
+  mana: 1
+  text: 相手のターン中、自分の手札を捨てる時、その手札のかわりにこのクリーチャーを破壊すれば１枚も捨てなくてよい。
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject:
+        owner: you
+    if:
+      is_turn: opp
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: destroy
+  source:
+    official: dm16-006
+    review: pending
+    notes: 'DM班: 相手ターン中の手札捨て移動の置換（optional）で自身を破壊し捨てを置き換える。'
+- id: dm22rp1-tr7
+  name: The邪悪 寄成ギョウ
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - nature
+  cost: 11
+  power: 12000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  mana: 1
+  text: 'T・ブレイカー
+
+    相手のクリーチャーが出て、その能力がトリガーする時、かわりに自分がその能力を使う。
+
+    相手のターンのはじめに、クリーチャーを１体、相手の墓地から選んでもよい。そうしたら、相手はそれをタップして出す。'
+  source:
+    official: dm22rp1-tr7
+    review: pending
+    notes: 'DM班: 相手誘発は event trigger＋suppress_triggers 相手 enter＋use_triggered_ability。相手ターン開始時は相手墓地クリーチャーを選び相手がタップして出す
+      move tapped。'
+    aliases:
+    - dmex15-b009
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    suppress_triggers:
+      whose: opp
+      events:
+      - enter
+  - kind: trigger
+    when:
+      event: trigger
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: use_triggered_ability
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: graveyard
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: x
+      - op: move
+        select:
+          ref: x
+        to: bz
+        reason: put
+        tapped: true
+- id: dm23ex3-tf05
+  name: 「獅星」の頂 ザ・ライオネル
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  power: 13000
+  races:
+  - エンジェル・コマンド
+  - ゼニス
+  mana: 1
+  text: 'ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーが召喚によって出た時、カードを３枚引いてもよい。その後、自分の手札を３枚までシールド化する。
+
+    各ターン、はじめて相手のクリーチャーが自分のシールドを１つ以上ブレイクした時、そのターン、それらのシールドの光のカードすべてに「S・トリガー」を与える。'
+  keywords:
+  - blocker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 3
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 3
+        up_to: true
+      to: shield
+      reason: charge
+  - kind: trigger
+    first_time: true
+    when:
+      event: break
+      player: you
+      subject:
+        owner: opp
+    effect:
+    - op: modify
+      select:
+        ref: event.shield
+        filter:
+          civs:
+          - light
+        count: all
+      mod:
+        allow:
+        - s_trigger
+      duration: end_of_turn
+  source:
+    official: dm23ex3-tf05
+    review: pending
+    notes: 'DM班: 召喚時 may draw3＋手札3枚までシールド化。ブレイク時は first_time＋break（player you、subject
+      opp）で event.shield の光カードに allow s_trigger を end_of_turn。'
+    aliases:
+    - dmx25-s02
+- id: dm24rp3-td01
+  name: 「呪怨」の頂天 サスペンス
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 12
+  power: 13000
+  races:
+  - ゼニス・セレス
+  mana: 1
+  crystal_soul: 3
+  text: '水晶ソウル３（このクリーチャーを召喚する時、自分のマナゾーンにある裏向きのカードのマナの数字は３になる）
+
+    スレイヤー
+
+    T・ブレイカー
+
+    このクリーチャーが召喚によって出た時、相手は自身の手札をすべて捨てる。
+
+    このクリーチャーが攻撃する時、相手の墓地にある呪文を３枚まで、自分がコストを支払わずに唱える。それらの呪文をすべて唱えた後、相手は好きな順序で山札の下に置く。
+
+    エターナル・Κ（このクリーチャーが離れる時、かわりに自分のマナゾーンにある裏向きのカードを３枚、表向きにしてもよい）'
+  source:
+    official: dm24rp3-td01
+    review: pending
+    notes: 'DM班: 攻撃時は相手墓地の呪文3枚まで play_free（owner opp、up_to）＋resolve_to deck bottom。'
+    aliases:
+    - dm23ex3-s05
+    - dm23ex3-sp3
+  keywords:
+  - slayer
+  - triple_breaker
+  - eternal_kappa
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: all
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: play_free
+      select:
+        zone: graveyard
+        owner: opp
+        filter:
+          types:
+          - spell
+        count: 3
+        up_to: true
+      resolve_to: deck
+      resolve_position: bottom
+- id: dm26rp1-td001
+  mana: 1
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    相手は各ターン合計３回までしか、クリーチャーと呪文を実行できない。
+
+    このクリーチャーが離れる時、そのパワーが０より大きければ、かわりにとどまる。'
+  faces:
+  - name: 支配の精霊ペルフェクト
+    types:
+    - creature
+    civs:
+    - light
+    cost: 7
+    power: 9000
+    races:
+    - エンジェル・コマンド
+    keywords:
+    - blocker
+    - double_breaker
+    abilities:
+    - kind: static
+      enter_limit:
+        count: 3
+    - kind: static
+      cast_limit:
+        count: 3
+    - kind: replace
+      optional: false
+      when:
+        event: move
+        from: bz
+        subject: self
+      if:
+        power_ge: 1
+      instead: []
+  - name: ギャラクシー・チャージャー
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    keywords:
+    - charger
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          race_has: エンジェル・コマンド
+        count: all
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dm26rp1-td001
+    review: pending
+    notes: 'DM班: 実行制限は enter_limit 3＋cast_limit 3、離れる置換は power_ge 1 の replace instead
+      []、呪文面は pile 形式＋charger。'
+    aliases:
+    - dm23ex2-005
+    - dm24ex2-cho011
+    - dm24ex4-005
+    - dm25bd2-005
+    - dm25ex1-001
+    - dm25rp3-sp1
+    - dmart12-001
+    - promoy23-027
+- id: dm26rp3-004
+  mana: 1
+  text: 'マッハファイター　T・ブレイカー
+
+    このクリーチャーが出た時、各プレイヤーのマナゾーンから、そのプレイヤーのマナゾーンの枚数以下のコストを持つツインパクト呪文をそれぞれ１枚まで選ぶ。自分は選んだ呪文を、好きな順序でコストを支払わずに唱える。すべて唱えた後、その持ち主は自身の墓地からそのエレメント側を出す。'
+  faces:
+  - name: ミノガミ&オウ禍武斗
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 9
+    power: 14000
+    races:
+    - グランセクト
+    keywords:
+    - triple_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: choose
+        select:
+          zone: mana
+          owner: you
+          filter:
+            twinpact: true
+            spell_cost_le:
+              count:
+                zone: mana
+                owner: you
+          count: 1
+          up_to: true
+        as: mine
+      - op: choose
+        select:
+          zone: mana
+          owner: opp
+          filter:
+            twinpact: true
+            spell_cost_le:
+              count:
+                zone: mana
+                owner: opp
+          count: 1
+          up_to: true
+        as: theirs
+      - op: modal
+        modes:
+        - - op: play_free
+            select:
+              ref: mine
+            face: spell
+          - op: play_free
+            select:
+              ref: theirs
+            face: spell
+        - - op: play_free
+            select:
+              ref: theirs
+            face: spell
+          - op: play_free
+            select:
+              ref: mine
+            face: spell
+      - op: move
+        select:
+          ref: mine
+          zone: graveyard
+        to: bz
+        reason: put
+      - op: move
+        select:
+          ref: theirs
+          zone: graveyard
+        to: bz
+        reason: put
+  - name: T.２.D.
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 4
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: repeat
+      times: 2
+      body:
+      - op: if
+        cond:
+          exists:
+            ref: pile
+            filter:
+              twinpact: true
+        then:
+        - op: modal
+          modes:
+          - - op: move
+              select:
+                ref: pile
+                filter:
+                  twinpact: true
+                count: 1
+              to: hand
+              reason: return
+          - - op: move
+              select:
+                ref: pile
+                filter:
+                  twinpact: true
+                count: 1
+              to: mana
+              reason: put
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dm26rp3-004
+    review: pending
+    notes: 'DM班: マッハファイターは CIP modify allow attack_creature untapped。CIPは各マナから twinpact＋spell_cost_le
+      count mana で1枚まで選び、modalで唱える順序を選び play_free face spell、後で墓地の同カードを move put。呪文面は
+      pile＋repeat modal。'
+    aliases:
+    - dm26rp3-sec013
+- id: dm26rp3-010
+  name: 鉄禍逆夢 アイングダン・オウマ武斗ン
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  mana: 1
+  text: 'EXライフ　スピードアタッカー　T・ブレイカー
+
+    スーパーガードマン（自分の他のクリーチャーがバトルする時、かわりにこのクリーチャーをタップしてバトルさせてもよい）
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選び、持ち主のマナゾーンに置いてもよい。そうしたら、その選んだクリーチャーの、出た時にトリガーする能力を、自分が１つ使ってもよい。
+
+    自分のターンの終わりに、自分の手札を１枚捨ててもよい。そうしたら、次のターン中、相手はカードを１枚までしか実行できない。'
+  power: 12000
+  races:
+  - ディスペクター
+  - グランセクト
+  - ジョーカーズ
+  keywords:
+  - ex_life
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: battle
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+        other: true
+    instead:
+    - op: battle_substitute
+      tap: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: t
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: mana
+        reason: put
+      - op: use_cip
+        select:
+          ref: t
+        optional: true
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+      - op: enter_limit
+        player: opp
+        count: 1
+        until: opp_next_turn
+  source:
+    official: dm26rp3-010
+    review: pending
+    notes: 'DM班: CIPは choose＋move mana＋use_cip {ref:t, optional}（use_cip 先例形）。ターン終わりは
+      may[discard, enter_limit opp 1 until opp_next_turn]＋相手手札への cast 制限は modify dynamic
+      deny cast ではなく、enter_limit と合わせて次ターン1枚制限として cast_limit 相当を delayed で付ける形は無いため
+      enter_limit のみでは不完全。'
+- id: dm28-022
+  name: 死皇帝ベルフェギウス
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 6
+  power: 3000
+  races:
+  - ダークロード
+  mana: 1
+  text: 'マナ進化-闇のクリーチャーを１体自分のマナゾーンから選び、このクリーチャーをその上に重ねつつバトルゾーンに出す。
+
+    クリーチャーがアンタップする時、そのクリーチャーの持ち主は、アンタップさせなくてもよい。
+
+    バトルゾーンにある他のクリーチャーがアンタップする時、そのクリーチャーを破壊する。'
+  evolve_zone: mana
+  evolve_from:
+    civs:
+    - darkness
+    types:
+    - creature
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: untap
+      subject:
+        owner: any
+    instead: []
+  - kind: trigger
+    when:
+      event: untap
+      subject:
+        owner: any
+        other: true
+    effect:
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: destroy
+  source:
+    official: dm28-022
+    review: pending
+    notes: 'DM班: マナ進化は evolve_zone mana。アンタップ置換 optional instead []、他クリーチャーのアンタップ時は破壊。'
+- id: dmd11-007
+  name: 焔の下の力持ち ワーゲン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: '{SG}シールド・ゴー（このクリーチャーが破壊された時、新しいシールドとして自分のシールドゾーンに表向きのまま加える。このクリーチャーが表向きで、シールドゾーンを離れる時、かわりに自分の墓地に置く）このカードが自分のシールドゾーンに表向きであれば、相手のクリーチャーが攻撃する場合、可能であれば自分を攻撃してこのシールドをブレイクする。'
+  keywords:
+  - shield_go
+  abilities:
+  - kind: static
+    zone: shield
+    if:
+      face_up: true
+    affects: self
+    mod:
+      must_be_attacked: true
+  source:
+    official: dmd11-007
+    review: pending
+    notes: 'DM班: シールド・ゴーはキーワード。表向きシールド時は zone shield＋if face_up＋must_be_attacked。'
+- id: dmx22a-010
+  name: トンギヌスの槍
+  types:
+  - spell
+  civs:
+  - zero
+  cost: 6
+  mana: 1
+  text: アタック・チャンス-名前に《神》を持つクリーチャー（自分の名前に《神》を持つクリーチャーが攻撃する時、この呪文をコストを支払わずに唱えてもよい）相手のカードを１枚、バトルゾーン、マナゾーン、またはシールドゾーンから選ぶ。バトルゾーンに自分の
+    《神聖牙 UK パンク》があれば、かわりにそれぞれのゾーンから１枚ずつ選ぶ。相手はその選んだカードを自身の山札の一番下に好きな順序で置く。
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: 神
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+  spell:
+  - op: if
+    cond:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          name: 神聖牙 UK パンク
+    then:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+      as: a
+    - op: choose
+      select:
+        zone: mana
+        owner: opp
+        count: 1
+      as: b
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      as: c
+    - op: move
+      select:
+        ref: a
+        chooser: opp
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    - op: move
+      select:
+        ref: b
+        chooser: opp
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    - op: move
+      select:
+        ref: c
+        chooser: opp
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+    else:
+    - op: move
+      select:
+        zone:
+        - bz
+        - mana
+        - shield
+        owner: opp
+        count: 1
+        chooser: you
+      to: deck
+      position: bottom
+      reason: put
+  source:
+    official: dmx22a-010
+    review: pending
+    notes: 'DM班: 呪文効果は choose 各ゾーン／1枚選択を modal で分け、move to deck bottom order choose＋chooser
+      opp。'
+    aliases:
+    - dmr11-007
