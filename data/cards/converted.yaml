@@ -549918,3 +549918,173 @@ cards:
       subject: self）で自身に mod {win_all_battles: true} を duration: during_attack で付与する形にした（dm26-055
       の攻撃中付与、dmc67-016 の modify win_all_battles/during_attack の組合せ）。「攻撃された時」は partial
       の形（event: attack, target: self）で相手クリーチャーすべてをタップ。スピードアタッカー／W・ブレイカーはキーワード。原文どおり厳密。'
+- id: dm31-024
+  name: T2・オガプー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - サイバーロード
+  mana: 1
+  text: 自分の城をシールドゾーンに置いた時、カードを１枚引くか、バトルゾーンにあるクリーチャーを１体選んで持ち主の手札に戻してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject:
+        owner: you
+        filter:
+          castle: true
+      to: bz
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: draw
+          count: 1
+      - - op: may
+          body:
+          - op: move
+            select:
+              zone: bz
+              owner: any
+              filter:
+                types:
+                - creature
+              count: 1
+            to: hand
+            reason: return
+  source:
+    official: dm31-024
+    review: pending
+    notes: 第773弾 filter castle で登録。古典の城は実行でバトルゾーンに出て castle_link で要塞化する現行形のため、置いた時は
+      move to bz＋castle フィルタで照合。「引くか、戻してもよい」は modal（引く／may バウンス）。
+- id: dm10-050
+  name: ポゼスト・マフラー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 2000
+  races:
+  - ブレインジャッカー
+  mana: 1
+  text: 相手のターンのはじめに、相手はバトルゾーンにある自分自身の攻撃できるクリーチャーを１体選ぶ。そのクリーチャーは、可能であればそのターン攻撃する。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          can_attack: true
+        count: 1
+        chooser: opp
+      as: chosen
+    - op: modify
+      select:
+        ref: chosen
+      mod:
+        require:
+        - attack
+      duration: end_of_turn
+  source:
+    official: dm10-050
+    review: pending
+    notes: '第774弾 filter can_attack＋chooser: opp＋modify require [attack] duration
+      end_of_turn で登録。'
+- id: dmrp03-048
+  name: “SNG”シンガー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - ビートジョッキー
+  mana: 1
+  text: 自分のターンの終わりに、そのターン、シールドが２つ以上手札に加えられていたら、このクリーチャーを自分の手札からバトルゾーンに出してもよい。
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: shield_to_hand
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  source:
+    official: dmrp03-048
+    review: pending
+    notes: 第775弾 turn_count shield_to_hand で登録。
+- id: dmrp16-017
+  name: バリバリ・ケドケド
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 2000
+  races:
+  - ファンキー・ナイトメア
+  mana: 1
+  text: バトルゾーンにあるクリーチャーは、シールドゾーンとマナゾーンに置けない。クリーチャーを、シールドゾーンとマナゾーンからバトルゾーンに出せない。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - enter_shield
+      - enter_mana
+  - kind: static
+    affects:
+      zone: shield
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmrp16-017
+    review: pending
+    notes: 第776弾 enter_shield/enter_mana deny＋既存 enter_bz deny（shield/mana ゾーン affects）で登録。

@@ -15680,3 +15680,15 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第772弾: move の position に {from_top: N}（山札の上からN枚目の位置に挿入。山札が短ければ一番下）を追加。defs 検証＋schema＋core._raw_move。対象 dm38-024 アクア・リアクター。T1786、tests/test_vocab_pilot772.py。
 
 照合: converted **10,740 → 10,745** / rejects **921 → 916**。次の番号: パイロット773 / プロト T1787。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第773弾: filter castle／第774弾: filter can_attack／第775弾: turn_count shield_to_hand／第776弾: enter_shield・enter_mana deny
+
+第773弾: filter castle: true は定義に castle_link 能力を持つか g_castle 型かで判定（要塞化の有無ではない）。「自分の城をシールドゾーンに置いた時」は古典の城が実行でバトルゾーンに出て castle_link で要塞化する現行形に合わせ when: {event: move, subject: {owner: you, filter: {castle: true}}, to: bz}。対象 dm31-024 T2・オガプー。T1787-T1788、tests/test_vocab_pilot773.py（対照: 城でないフィールドでは誘発しない）。
+
+第774弾: filter can_attack: true はタップ状態・召喚酔い・攻撃禁止（attack_player/attack_creature deny）を見たエンジン判定。「攻撃できるクリーチャーを1体選ぶ」の選択プール用。対象 dm10-050 ポゼスト・マフラー（chooser: opp＋modify require [attack]）。tests/test_vocab_pilot774.py。
+
+第775弾: turn_count kind shield_to_hand はシールドゾーンから手札への移動を束単位で数える（host 付きの下のカードは数えない）。対象 dmrp03-048 “SNG”シンガー。T1789、tests/test_vocab_pilot775.py。
+
+第776弾: permissions に enter_shield / enter_mana 行為（default true）を追加し、バトルゾーンからシールド／マナへの移動を移動適用時に permits で止める。「バトルゾーンにあるクリーチャーは、シールドゾーンとマナゾーンに置けない」は static affects {zone: bz, owner: any, filter: {types: [creature]}} / mod {deny: [enter_shield, enter_mana]}（逆方向は既存 enter_bz deny）。対象 dmrp16-017 バリバリ・ケドケド。T1790、tests/test_vocab_pilot776.py（対照: ロック無しではマナへ置ける）。
+
+照合: converted **10,746 → 10,750** / rejects **915 → 911**。次の番号: パイロット777 / プロト T1791。rust_sync スタンプは次の機構追加とまとめて再記録する。
