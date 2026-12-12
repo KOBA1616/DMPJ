@@ -3079,11 +3079,24 @@ impl Engine {
                             e.as_array_mut().unwrap().push(snap);
                         }
                     }
-                    if frm == "bz" && to != "bz" && !has_host {   // 下にあったカードはクリーチャーとして離れた数に入れない
-                        self.hist_bump("leave", ctrl, 1);
-                        if to == "graveyard" && rec["reason"] == json!("destroy") {
-                            self.hist_bump("destroyed", ctrl, 1);
+                    if frm == "bz" && to != "bz" {
+                        if !has_host {   // 下にあったカードはクリーチャーとして離れた数に入れない
+                            self.hist_bump("leave", ctrl, 1);
+                            if to == "graveyard" && rec["reason"] == json!("destroy") {
+                                self.hist_bump("destroyed", ctrl, 1);
+                                // 第764弾（Python と同じ）: 破壊された cid リストも残す（filter destroyed_this_turn 用）
+                                self.push_list(format!("destroyed:{}", ctrl), rec["subject"][0].as_i64().unwrap());
+                            }
                         }
+                        if to == "graveyard" || to == "mana" {
+                            // 第764弾（Python と同じ）: バトルゾーンを離れた cid リスト（filter left_bz_this_turn 用。下のカードも数える）
+                            self.push_list(format!("left_bz:{}", ctrl), rec["subject"][0].as_i64().unwrap());
+                        }
+                    }
+                    if to == "graveyard" {
+                        // 第764弾（Python と同じ）: 墓地に置かれた枚数＋cid リスト（turn_count kind: graveyard_put 用）
+                        self.hist_bump("graveyard_put", ctrl, 1);
+                        self.push_list(format!("grave_put:{}", ctrl), rec["subject"][0].as_i64().unwrap());
                     }
                     if to == "graveyard" && rec["reason"] == json!("discard") {
                         self.hist_bump("discard", ctrl, 1);
