@@ -15738,3 +15738,11 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第791弾: modify duration while_source_in_bz（発生源がバトルゾーンにある間だけ継続的効果が効く）。対象 dm23rp2x-030 星姫械 レゴミール。T1809、tests/test_vocab_pilot791.py。
 
 照合: converted **10,766 → 10,770** / rejects **895 → 891**。次の番号: パイロット792 / プロト T1810。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第792弾: entered_prev_own_turn＋may_pay_mana／第793弾: play_paid
+
+第792弾: フィルタ entered_prev_own_turn（この前の自分のターンに出た）と op may_pay_mana {cost, else}（マナを支払ってもよい。そうしなければ else）を追加。対象 dmex18-073 飛びかかるジャガー。T1810、tests/test_vocab_pilot792.py。
+
+第793弾: op play_paid {select}（コストを支払って召喚／唱える。支払えないカードは実行しない）。対象 dmrp08-024 ハタモチ・チュリス。あわせて第780弾 gachinko イベントの誘発形で dmex12-040 / dmex12-054 / dmr05-037（見せたカードの行き先変更）を登録。T1811、tests/test_vocab_pilot793.py。
+
+照合: converted **10,770 → 10,775** / rejects **891 → 886**。次の番号: パイロット794 / プロト T1812。

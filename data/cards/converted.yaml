@@ -550917,3 +550917,216 @@ cards:
         deny:
         - untap_at_start
       duration: while_source_in_bz
+- id: dmex18-073
+  name: 飛びかかるジャガー
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 1
+  mana: 1
+  text: 支払わなければ破壊する
+  source:
+    official: dmex18-073
+    review: pending
+    notes: 第792弾 entered_prev_own_turn＋may_pay_mana で登録。
+  power: 2000
+  races:
+  - 猫
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_prev_own_turn: true
+    effect:
+    - op: may_pay_mana
+      cost: 1
+      else:
+      - op: move
+        select:
+          ref: self
+        to: graveyard
+        reason: destroy
+- id: dmrp08-024
+  name: ハタモチ・チュリス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: コストを支払って出す
+  source:
+    official: dmrp08-024
+    review: pending
+    notes: 第793弾 play_paid で登録。
+  power: 1000
+  races:
+  - ビートジョッキー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: may
+      body:
+      - op: play_paid
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+          look: true
+- id: dmex12-040
+  name: おやすみヒッポポさん
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    自分がこのクリーチャーを見せてガチンコ・ジャッジに勝った時、このクリーチャーを山札の一番下に置くかわりにバトルゾーンに出す。'
+  source:
+    official: dmex12-040
+    review: pending
+    aliases:
+    - dmr07-016
+    notes: 第780弾 gachinko イベントの誘発形で登録（見せたカードの行き先変更）。
+  power: 9000
+  races:
+  - ドリームメイト
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: deck
+    when:
+      event: gachinko
+      subject: self
+      result: win
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: bz
+      reason: put
+- id: dmex12-054
+  name: 綺羅王女プリン / ハンター☆エイリアン仲良しビーム
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 3000
+  races:
+  - ハンター
+  - エイリアン
+  mana: 1
+  keywords:
+  - blocker
+  - hunting
+  text: ブロッカー ハンティング（バトル中、このクリーチャーのパワーは、バトルゾーンにある自分のハンター１体につき+1000される） ガチンコ・ジャッジでこのクリーチャーを見せた時、山札の一番下に置くかわりにバトルゾーンに出してもよい。
+  faces:
+  - name: 綺羅王女プリン
+    types:
+    - creature
+    civs:
+    - light
+    cost: 3
+    power: 3000
+    races:
+    - ハンター
+    - エイリアン
+    mana: 1
+    keywords:
+    - blocker
+    - hunting
+    text: ブロッカー ハンティング（バトル中、このクリーチャーのパワーは、バトルゾーンにある自分のハンター１体につき+1000される） ガチンコ・ジャッジでこのクリーチャーを見せた時、山札の一番下に置くかわりにバトルゾーンに出してもよい。
+  - name: ハンター☆エイリアン仲良しビーム
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 9
+    mana: 1
+    keywords:
+    - s_trigger
+    text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい） 相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。
+      このターン、パワー3000以下のクリーチャーは自分を攻撃できない。
+  source:
+    official: dmex12-054
+    review: pending
+    notes: 第780弾 gachinko イベントの誘発形で登録（見せたカードの行き先変更）。
+  abilities:
+  - kind: trigger
+    zone: deck
+    when:
+      event: gachinko
+      subject: self
+      result: win
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+- id: dmr05-037
+  name: 大盛の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  text: ガチンコ・ジャッジ
+  source:
+    official: dmr05-037
+    review: pending
+    notes: 第780弾 gachinko イベントの誘発形で登録（見せたカードの行き先変更）。
+  power: 5000
+  races:
+  - ジャイアント
+  - エイリアン
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          count: 1
+          filter:
+            civs:
+            - nature
+        to: hand
+        reason: return
+  - kind: trigger
+    zone: deck
+    when:
+      event: gachinko
+      subject: self
+      result: win
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: mana
+        reason: put
