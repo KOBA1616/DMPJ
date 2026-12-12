@@ -567877,3 +567877,135 @@ cards:
     notes: 'ヨビニオンは reveal_until（creature/cost_le 5＝この呪文より小さい）＋move bz＋残り order: shuffle/position:
       bottom で分解し、結果を found に束縛。ジョーカーズ判定は exists race_has で set_var し、条件付き行き先は set_var＋after_resolve（dm25bd3-018
       先例）でマナへ。'
+- id: dm22rp2x-1a
+  name: レディゴ・カリゾミダーマ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 3500
+  races:
+  - メカ・デル・ディネロ
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー
+
+    自分がコスト４以下の、クリーチャーまたはタマシードを使う時、コストのかわりに[ll02]を支払ってもよい。
+
+    シビルカウント５：自分の光のクリーチャーまたは光のタマシードが合計５つ以上あれば、自分のクリーチャーすべてのパワーを+4000し、「ブロッカー」を与える。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      grant_alt_cost:
+        filter:
+          types:
+          - creature
+          - tamaseed
+          cost_le: 4
+        cost: 2
+        civs:
+        - light
+        - light
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            civs:
+            - light
+            types:
+            - creature
+            - tamaseed
+      - '>='
+      - 5
+    mod:
+      power: 4000
+      grant:
+      - blocker
+  source:
+    official: dm22rp2x-1a
+    review: pending
+    aliases:
+    - dm22rp2-1a
+    - dm22rp2-3b
+    - dm22rp2-s1
+    - dm22rp2x-3b
+    - dm22rp2x-s1
+    - dm22rp2x-s1x
+- id: dm23bd6-016
+  name: DS電融 ザ＝デッドNEXT
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 10
+  power: 17000
+  races:
+  - ディスペクター
+  - ヒューマノイド爆
+  - ジュラシック・コマンド・ドラゴン
+  - ドラグナー
+  mana: 1
+  keywords:
+  - ex_life
+  - speed_attacker
+  - triple_breaker
+  text: 'EXライフ （このクリーチャーを出す時、自分の山札の上から１枚目をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    スピードアタッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、このターン、自分のクリーチャーはアンタップしているクリーチャーを攻撃できる。
+
+    自分がカードを使う時、そのコストを支払うかわりに自分のマナゾーンにある水のカード、火のカード、自然のカードをそれぞれ２枚ずつタップしてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      grant_alt_cost:
+        cost: 6
+        civs:
+        - water
+        - water
+        - fire
+        - fire
+        - nature
+        - nature
+  source:
+    official: dm23bd6-016
+    review: pending
+    aliases:
+    - dmrp20-s11
