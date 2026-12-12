@@ -568347,3 +568347,56 @@ cards:
   source:
     official: dmart26-002
     review: pending
+- id: dm26rp3-td001
+  name: ∞龍 ゲンムエンペラー
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 8
+  power: 9000
+  races:
+  - ∞マスター・ドラゴン
+  - チーム零
+  mana: 1
+  keywords:
+  - blocker
+  - infinite_breaker
+  mugen_climb:
+    tap: 4
+    cost: 4
+    civs:
+    - water
+    - darkness
+  text: 'ムゲンクライム ４（自分のクリーチャーを４体タップし、[wd04]支払って、このクリーチャーを自分の手札または墓地から召喚してもよい）
+
+    ブロッカー
+
+    ∞ブレイカー
+
+    コスト５以下の、クリーチャーの能力と呪文の効果を無視する。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      ignore_effects_from:
+        cost_le: 5
+  source:
+    official: dm26rp3-td001
+    review: pending
+    aliases:
+    - dm23ex2-002
+    - dm24ex1-sp2
+    - dm25ex1-pr2
+    - dm25ex3-rp2tr1
+    - dm25ex3-str2
+    - dm25rp2-tr01
+    - dm26ex3-dcr002
+    - dmart11-002
+    - dmex19-ms03
+    - dmrp15-km1
+    - dmrp20-a16
+    - dmrp20-b16
+    - promoy23-001
+    - promoy23-004
