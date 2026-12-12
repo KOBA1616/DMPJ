@@ -44,6 +44,7 @@ class Card:
     controller: int = 0
     tapped: bool = False
     face_up: bool = False
+    sideways: bool = False   # 第881弾: 5.S.D. 山札内横向き
     face_down: bool = False                            # マナゾーンで裏向き（水晶武装）。マナとしては無色扱い
     entered_turn: int = -1
     entered_from: str = ""                            # バトルゾーンに出る直前のゾーン（出ていなければ空。「墓地から出た」の照合用）

@@ -22,7 +22,7 @@ def core_ops() -> dict[str, dict[str, str]]:
     from ..base.opvocab import OP_ARGS
     return OP_ARGS
 
-EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "untap", "cross", "gachinko", "g_strike_used", "ol_used", "under_placed",
+EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "untap", "cross", "gachinko", "g_strike_used", "ol_used", "ninja_strike_used", "under_placed", "shield_plus_used", "sac_reduce_used",
           "turn_start", "turn_end", "battle_win", "battle_lose", "choose", "battle", "battle_start", "attack_end", "attack_unblocked", "break_before", "lose", "mugon_used", "evolve_base", "link_established",
           "use_s_trigger", "battle_end", "trigger", "janken"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
@@ -31,9 +31,9 @@ ABILITY_KEYS = {"kind", "when", "if", "effect", "instead", "optional", "affects"
 REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "break",
            "draw", "battle", "sba", "resolve", "evolve", "seal"}
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
-VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash", "mugen_climb"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
-DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end", "while_source_in_bz", "end_of_battle"}   # while_source_in_bz（第791弾）: 発生源がバトルゾーンにある間
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_mul", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_set", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "remove_types"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
+VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash", "mugen_climb", "s_trigger"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
+DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end", "while_source_in_bz", "while_source_tapped", "end_of_battle"}   # while_source_in_bz（第791弾）: 発生源がバトルゾーンにある間
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_mul", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_set", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_be_chosen_max_bundle", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "set_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "remove_types", "declared_cost_reduce", "negate_cost_reduction", "reveal_hand", "mana_producer", "enters_untapped", "grant_alt_cost"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -44,7 +44,7 @@ SELECTOR_KEYS = {"zone", "owner", "owner_of", "filter", "count", "up_to", "from_
                  "distinct_costs", "distinct_from", "distinct_names", "distinct_races", "distinct_types", "exclude", "extremal",
                  "crossed_to", "host_of"}   # crossed_to: 「そのクリーチャーにクロスされているギア」。host_of: 「そのギアをクロスしているクリーチャー」（第170弾）。castle_of: 「その城が要塞化しているシールド」（第178弾）
 FILTER_KEYS = {"any_of", "types", "not_types", "civs", "civs_all", "not_civs", "races", "races_all", "race_has", "not_race_has", "name", "name_has", "not_name", "name_not_has", "name_suffix", "duplicate_name",
-               "cost_le", "cost_ge", "cost_odd", "power_mod", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "entered_this_turn", "entered_prev_own_turn", "has_cip", "grave_evo", "deck_top", "text_has", "civs_subset_of_mana", "has_ability", "attacked_this_turn", "victory", "bundle_size_ge", "bundle_size_le", "entered_from", "destroyed_this_turn", "left_bz_this_turn",
+               "cost_le", "cost_ge", "cost_odd", "power_mod", "power_le", "power_ge", "tapped", "keyword", "not_keyword", "multicolor", "colorless", "hyper", "face_down", "face_up", "neo", "vanilla", "sealed", "evolution", "ultimate_evolution", "mugen_climb", "partner", "twinpact", "vividraw", "fushigi", "linked_god", "linked_with_names", "linkable_with_bz_god", "linkable_to", "cost_eq_ref", "sideways", "link_members_ge", "entered_this_turn", "entered_prev_own_turn", "has_cip", "grave_evo", "deck_top", "text_has", "civs_subset_of_mana", "has_ability", "attacked_this_turn", "was_attacked_this_turn", "victory", "bundle_size_ge", "bundle_size_le", "entered_from", "destroyed_this_turn", "left_bz_this_turn",
                "spell_cost_le", "spell_cost_ge",   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
                "crossed", "crossed_ge", "crossed_le", "crossed_name", "evo_source_of", "evolves_from", "evolve_from_filter", "fortifying", "fortified", "exlife", "sforce", "pattern", "castle", "can_attack", "attacking"}   # attacking（第780弾）: 現在攻撃中のクリーチャー   # castle（第773弾）: 城であるカード（定義に castle_link 能力か g_castle 型）。can_attack（第774弾）: 今攻撃できるクリーチャー（タップ・召喚酔い・攻撃禁止を見たエンジン判定）   # クロス状態（第170弾）: crossed はギアがクロスされているか、crossed_ge/le はその枚数、crossed_name はその名前のギアがクロスされているか。evo_source_of（第177弾）: そのクリーチャーの進化元になれるカード（値は "self" / 変数名）。evolves_from（第337弾）: その参照カードから進化できるカード（evo_source_of の鏡像。値は "self" / 変数名）。fortifying（第178弾）: シールドを要塞化している城。fortified（第178弾）: 要塞化されたシールド。exlife（第237弾）: EXライフで紐付いたシールドか。sforce（第509弾）: 「シールド・フォース」能力を持つカードか（定義で判定）。pattern（第528弾）: keyword_patterns の展開形の能力を持つカードか（定義で判定。値は PATTERN_FILTERS の名前）
 PATTERN_FILTERS = {"mach_fighter", "joe", "bad", "knight_magic"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）。bad: B・A・D（手札の opt_reduce で then: destroy。第666弾）。knight_magic: ナイト・マジック（呪文本体に if＋may 再実行イディオム。第740弾）
@@ -53,7 +53,7 @@ FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
 TURN_COUNT_KINDS = {"shield_put", "shield_left", "mana_put", "cast", "summon", "attack", "destroyed",
                     "broke_by_self", "broke_by_self_attack", "draw", "broken", "enter", "discard", "leave", "tap", "untap", "untap_creature",
-                    "block", "enter_unpaid", "cast_unpaid", "attack_by", "attack_on", "tap_by", "dynamo_tap", "battle_win", "shield_to_graveyard", "graveyard_put", "shield_to_hand"}   # shield_to_hand: 第775弾。このターンにシールドが手札に加えられた回数（束単位、host 付きの下のカードは数えない）   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）。graveyard_put: 第764弾。このターンに墓地に置かれたカードの枚数（行き先が墓地の全移動を cid リスト＋filter で数える）
+                    "block", "enter_unpaid", "cast_unpaid", "attack_by", "attack_on", "tap_by", "dynamo_tap", "battle_win", "shield_to_graveyard", "graveyard_put", "shield_to_hand", "ol_used"}   # shield_to_hand: 第775弾。このターンにシールドが手札に加えられた回数（束単位、host 付きの下のカードは数えない）   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）。graveyard_put: 第764弾。このターンに墓地に置かれたカードの枚数（行き先が墓地の全移動を cid リスト＋filter で数える）
 TURN_COUNT_ANY_KINDS = {"destroyed", "attack", "graveyard_put"}   # graveyard_put: 第764弾（「いずれかのプレイヤーの墓地に置かれていたら」の条件用）
 ORD_KINDS = {"mana_put", "enter", "cast", "summon", "draw", "attack", "attack_by", "tap_by"}   # when の {ord: ...} で照合できる kind。tap_by: 第575弾（attack_by と同じ方式のクリーチャー単位のタップ回数）
 
@@ -108,6 +108,9 @@ class Face:
     s_back: str | dict | None = None                      # S・バック: 文明名（文字列）か、捨てるカードの条件（filter。第52弾で種族・複合文明・ツインパクトに対応）
     free_if: dict | None = None                           # 条件を満たす間はコストを支払わずに召喚できる（G・ゼロ）
     cast_if: dict | None = None                           # 条件を満たす間だけ唱えられる（第689弾: 憎悪と怒りの獄門）
+    additional_cost: dict | None = None                   # 必須追加コスト {select, to, reason}（第848弾）
+    pay_mana_filter: dict | None = None                   # 支払いマナ限定フィルタ（第863弾）
+    kicker: dict | None = None                            # キッカー {cost, civs, then}（第868弾）
     galaxy_shield: dict | None = None                     # ギャラクシールド: {cost, civs} 代替コストで表向きにシールド化する
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs} 支払い時に追加でこのコストを好きな回数払える
     tap_entry: bool = False                               # タップして出してもよい（第259弾）: 召喚時にタップ状態で出すか選べる
@@ -190,6 +193,9 @@ class CardDef:
     s_back: str | dict | None = None
     free_if: dict | None = None
     cast_if: dict | None = None
+    additional_cost: dict | None = None
+    pay_mana_filter: dict | None = None
+    kicker: dict | None = None
     galaxy_shield: dict | None = None
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs}
     tap_entry: bool = False                               # タップして出してもよい（第259弾）
@@ -450,8 +456,8 @@ class Checker:
         if "bundle_of" in sel and isinstance(sel["bundle_of"], dict):
             self.selector(sel["bundle_of"], where)   # 束のトップを指すセレクタとして再帰検証する（文字列なら "self" / 変数名）
         if "extremal" in sel:
-            if sel["extremal"] not in ("min_power", "max_power", "min_cost", "max_cost"):
-                raise DefError(f"{where}: extremal must be min_power, max_power, min_cost or max_cost")
+            if sel["extremal"] not in ("min_power", "max_power", "min_cost", "max_cost", "min_bundle_size", "max_bundle_size"):
+                raise DefError(f"{where}: extremal must be min/max power/cost/bundle_size")
             if any(k in sel for k in ("ref", "under_of", "bundle_of", "exlife_of", "castle_of", "crossed_to", "host_of")):
                 raise DefError(f"{where}: extremal needs a zone selector")
         if "distinct_costs" in sel or "distinct_from" in sel or "distinct_names" in sel or "distinct_races" in sel or "distinct_types" in sel:
@@ -637,6 +643,11 @@ class Checker:
                 for e in v:
                     self.expr(e, where)
                 return
+            if k == "mod":   # 第855弾: 剰余 [expr, 正の整数]
+                if not isinstance(v, list) or len(v) != 2 or not isinstance(v[1], int) or v[1] <= 0:
+                    raise DefError(f"{where}: mod needs [expr, positive int]")
+                self.expr(v[0], where)
+                return
             if k in ("min", "max"):   # 第545弾: 小さい方／大きい方（「〜していれば」の二値化に min で上限をかける）
                 if not isinstance(v, list) or not v:
                     raise DefError(f"{where}: {k} needs a non-empty list of exprs")
@@ -675,6 +686,10 @@ class Checker:
         if k == "second_player":
             if not isinstance(v, bool):
                 raise DefError(f"{where}: second_player must be bool")
+            return
+        if k == "ref_is_self":
+            if not isinstance(v, str):
+                raise DefError(f"{where}: ref_is_self needs var name")
             return
         if k == "first_own_turn":
             if not isinstance(v, bool):
@@ -734,6 +749,11 @@ class Checker:
         bad = set(m) - MOD_KEYS
         if bad:
             raise DefError(f"{where}: unknown mod keys {sorted(bad)}")
+        if "declared_cost_reduce" in m:   # 第849弾: 宣言コスト（ddd/vividraw）だけの軽減
+            dcr = m["declared_cost_reduce"]
+            if not isinstance(dcr, dict) or set(dcr) - {"kind", "amount", "min"} or dcr.get("kind") not in ("ddd", "vividraw") \
+                    or not isinstance(dcr.get("amount"), int) or dcr["amount"] < 1 or not isinstance(dcr.get("min", 0), int) or dcr.get("min", 0) < 0:
+                raise DefError(f"{where}: declared_cost_reduce needs {{kind: ddd|vividraw, amount: int>=1, min?: int>=0}}")
         if "double_power" in m and m["double_power"] is not True:
             raise DefError(f"{where}: double_power must be true")
         if "power" in m and isinstance(m["power"], dict):
@@ -819,8 +839,8 @@ class Checker:
                 self.filter(er["filter"], where + ".evo_reduce.filter")
         if "cross_reduce" in m:   # クロスのコスト軽減（第241弾）: ギア側・ホスト側どちらの常在型からもよい
             cr = m["cross_reduce"]
-            if not isinstance(cr, dict) or set(cr) - {"amount", "min", "host", "gear", "may"} or not isinstance(cr.get("amount"), int) \
-                    or ("min" in cr and not isinstance(cr["min"], int)) or ("may" in cr and not isinstance(cr["may"], bool)):
+            if not isinstance(cr, dict) or set(cr) - {"amount", "min", "host", "gear", "may", "alt_cost"} or not isinstance(cr.get("amount"), int) \
+                    or ("min" in cr and not isinstance(cr["min"], int)) or ("may" in cr and not isinstance(cr["may"], bool)) or ("alt_cost" in cr and not isinstance(cr["alt_cost"], int)):
                 raise DefError(f"{where}: cross_reduce must be {{amount: int, min?: int, host?: filter, gear?: filter, may?: bool}}")
             for fk in ("host", "gear"):
                 if fk in cr:
@@ -862,7 +882,7 @@ class Checker:
                 raise DefError(f"{where}: gachinko_cost must be an int >= 0 or {{amount: int >= 0, filter?: filter}}")
         if "no_leave" in m:
             nl = m["no_leave"]
-            if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"except_destroy", "by_opp", "except_battle", "by_opp_spell"}
+            if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"except_destroy", "by_opp", "except_battle", "by_opp_spell", "by_opp_creature_ability"}
                                        and all(isinstance(v, bool) for v in nl.values())):
                 raise DefError(f"{where}: no_leave must be true or {{except_destroy?: bool, by_opp?: bool, except_battle?: bool, by_opp_spell?: bool}}")
         if "must_be_attacked" in m:
@@ -904,6 +924,8 @@ class Checker:
         if "must_be_chosen" in m:   # 「相手が選ぶ時、可能ならこのクリーチャーを選ぶ」（第199弾）: 選択先の強制
             if m["must_be_chosen"] is not True:
                 raise DefError(f"{where}: must_be_chosen must be true")
+        if "must_be_chosen_max_bundle" in m and m["must_be_chosen_max_bundle"] is not True:
+            raise DefError(f"{where}: must_be_chosen_max_bundle must be true")   # 第860弾
         if "must_attack_creature" in m:   # 「可能ならクリーチャーを攻撃する」（第171弾）: 攻撃できるクリーチャーがいればプレイヤーを攻撃できない
             mac = m["must_attack_creature"]
             if mac is not True and not (isinstance(mac, dict) and set(mac) == {"first_only"} and mac["first_only"] is True) \
@@ -928,6 +950,10 @@ class Checker:
             ac = m["add_civs"]
             if not isinstance(ac, list) or not ac or not all(c in CIVS for c in ac):
                 raise DefError(f"{where}: add_civs must be a non-empty list of civilizations")
+        if "set_civs" in m:   # 第867弾: 文明置換（空=無色）
+            sc = m["set_civs"]
+            if not isinstance(sc, list) or not all(c in CIVS for c in sc):
+                raise DefError(f"{where}: set_civs must be a list of civilizations")
         if "ignore_ids" in m:
             if not isinstance(m["ignore_ids"], list) or not all(isinstance(x, str) for x in m["ignore_ids"]):
                 raise DefError(f"{where}: ignore_ids must be a list of ability id strings")
@@ -935,10 +961,10 @@ class Checker:
             o = m["opt_reduce"]
             if not isinstance(o, dict) or not (isinstance(o.get("amount"), int) or isinstance(o.get("amount"), dict)):
                 raise DefError(f"{where}: opt_reduce needs amount (int or expr)")
-            if isinstance(o.get("amount"), dict):   # 第518弾: 軽減額を式で書く（マスターB・A・D の「このターンに召喚した数」連動）
+            if isinstance(o.get("amount"), dict) and o["amount"] != {"fuel_cost": True}:   # 第518弾: 式 / 第852弾: 燃料コスト合計
                 self.expr(o["amount"], where)
-            if set(o) - {"amount", "then", "floor", "per", "do"}:
-                raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do'})}")
+            if set(o) - {"amount", "then", "floor", "per", "do", "must"}:
+                raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do', 'must'})}")
             if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own", "attack_destroy", "attack_destroy_require", "return_hand", "entry_break_own_shield", "enters_tapped", "opp_may_shield_add"):
                 raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy / attack_destroy_require / return_hand / entry_break_own_shield / enters_tapped / opp_may_shield_add")
             if "do" in o:
@@ -1256,8 +1282,8 @@ class Checker:
             if kind != "activate":
                 raise DefError(f"{where}: redirect is only for activate")
             rd = ab["redirect"]
-            if rd is not True and not (isinstance(rd, dict) and set(rd) <= {"include_cost"}
-                                       and isinstance(rd.get("include_cost", True), bool)):
+            if rd is not True and not (isinstance(rd, dict) and set(rd) <= {"include_cost", "cost_only"}
+                                       and isinstance(rd.get("include_cost", True), bool) and isinstance(rd.get("cost_only", False), bool)):
                 raise DefError(f"{where}: redirect must be true or {{include_cost?: bool}}")
         if kind == "activate":   # 起動型能力（602）。cost: {tap: self} か {tap: {filter}}（攻撃する代わりにタップして使う。602.3a）
             c = ab.get("cost")   # tap_mana: 自分のマナゾーンのタップされていないカードをその枚数追加でタップする（DM24系の複合コスト）
@@ -1417,6 +1443,19 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
         chk.cond(raw["free_if"], where)
     if "cast_if" in raw:
         chk.cond(raw["cast_if"], where)
+    if "additional_cost" in raw:   # 第848弾: 必須追加コスト
+        ac2 = raw["additional_cost"]
+        if not isinstance(ac2, dict) or set(ac2) - {"select", "to", "reason"} or "select" not in ac2 \
+                or ac2.get("to", "graveyard") not in chk.zones or ac2.get("reason", "destroy") not in REASONS:
+            raise DefError(f"{where}: additional_cost needs {{select, to?, reason?}}")
+        chk.selector(ac2["select"], where + ".additional_cost")
+    if "pay_mana_filter" in raw:   # 第863弾
+        chk.filter(raw["pay_mana_filter"], where + ".pay_mana_filter")
+    if "kicker" in raw:   # 第868弾
+        kk = raw["kicker"]
+        if not isinstance(kk, dict) or not isinstance(kk.get("cost"), int) or set(kk.get("civs", [])) - CIVS or "then" not in kk:
+            raise DefError(f"{where}: kicker needs {{cost: int, civs: [...], then: [ops]}}")
+        chk.ops(kk["then"], where + ".kicker.then")
     if "galaxy_shield" in raw:
         gs = raw["galaxy_shield"]
         if not isinstance(gs, dict) or not isinstance(gs.get("cost"), int) or set(gs.get("civs", [])) - CIVS:
@@ -1445,6 +1484,8 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 raise DefError(f"{where}: alt_cost do step owner は you/opp のみ（第292弾で owner を honor するようになった）")
         if "if" in ac:
             chk.cond(ac["if"], where + ": alt_cost.if")
+        if "from_zone" in ac and ac["from_zone"] not in chk.zones:
+            raise DefError(f"{where}: alt_cost.from_zone must be a zone")   # 第864弾
     if "vividraw" in raw:
         vd = raw["vividraw"]
         if not isinstance(vd, dict) or not isinstance(vd.get("cost"), int) or set(vd.get("civs", [])) - CIVS:
@@ -1545,7 +1586,7 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 evolve_civs=tuple(raw.get("evolve_civs") or ()), evolve_zones=tuple(raw.get("evolve_zones") or ()),
                 soul_shift=raw.get("soul_shift"),
                 cost_reduce_per_evo=int(raw.get("cost_reduce_per_evo", 0)),
-                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), over_hyper=bool(raw.get("over_hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
+                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), additional_cost=raw.get("additional_cost"), pay_mana_filter=raw.get("pay_mana_filter"), kicker=raw.get("kicker"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), over_hyper=bool(raw.get("over_hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
 
 
 def load_rule_table(name: str) -> dict:

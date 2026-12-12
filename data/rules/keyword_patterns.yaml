@@ -37,6 +37,7 @@ patterns:
     re: 'ニンジャ・ストライク(\d+)'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}
@@ -47,6 +48,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}
@@ -61,6 +63,7 @@ patterns:
     re: 'ウラ・ニンジャ・ストライク(\d+)（闇）'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [darkness]}}}]}
@@ -71,6 +74,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [darkness]}}}]}
@@ -84,6 +88,7 @@ patterns:
     re: 'ウラ・ニンジャ・ストライク(\d+)（水）'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [water]}}}]}
@@ -94,6 +99,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [water]}}}]}
@@ -107,6 +113,7 @@ patterns:
     re: 'ウラ・ニンジャ・ストライク(\d+)（火）'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [fire]}}}]}
@@ -117,6 +124,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [fire]}}}]}
@@ -130,6 +138,7 @@ patterns:
     re: 'ウラ・ニンジャ・ストライク(\d+)（光）'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [light]}}}]}
@@ -140,6 +149,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [light]}}}]}
@@ -153,6 +163,7 @@ patterns:
     re: 'ウラ・ニンジャ・ストライク(\d+)（自然）'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [nature]}}}]}
@@ -163,6 +174,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [nature]}}}]}
@@ -176,6 +188,7 @@ patterns:
     re: 'ウラ・ニンジャ・ストライク(\d+)（光/水）'
     abilities:
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: attack, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [light]}}}, {exists: {zone: mana, owner: you, filter: {civs: [water]}}}]}
@@ -186,6 +199,7 @@ patterns:
             effect:
               - {op: move, select: {ref: ninja}, to: deck, reason: put, position: bottom}
       - kind: declare
+        keyword: ninja_strike
         zone: hand
         when: {event: block, subject: {owner: opp}}
         if: {all: [{cmp: [{count: {zone: mana, owner: you}}, ">=", "{1}"]}, {exists: {zone: mana, owner: you, filter: {civs: [light]}}}, {exists: {zone: mana, owner: you, filter: {civs: [water]}}}]}

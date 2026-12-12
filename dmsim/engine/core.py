@@ -29,7 +29,7 @@ from .turn import TurnMixin
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
 _MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
-                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
+                  "no_leave", "cross_reduce", "declared_cost_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
 class IllegalAnswer(ValueError):
@@ -310,9 +310,18 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             self._pw_busy = False
 
     def _ce_applies(self, ce, cid, ref) -> bool:
+        if ce.get("cond") is not None:   # 第862弾: modify 継続条件
+            src = ce.get("src")
+            env = {"you": ce.get("controller", 0), "self": self.s.ref(src) if src is not None else None, "vars": {}}
+            if not self.eval_cond(ce["cond"], env):
+                return False
         if ce.get("duration") == "while_source_in_bz":   # 第791弾: 発生源が離れたら効かない
             src = ce.get("src")
             if src is None or self.s.cards[src].zone != "bz":
+                return False
+        if ce.get("duration") == "while_source_tapped":   # 第861弾: 発生源がタップしている間だけ
+            src = ce.get("src")
+            if src is None or self.s.cards[src].zone != "bz" or not self.s.cards[src].tapped:
                 return False
         if ce["affected"] is not None:
             return ref in ce["affected"]
@@ -323,6 +332,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         if f["owner"] != "any" and c.controller != f["owner"]:
             return False
         return self.filter_match(cid, f["filter"], base=True)
+
+    def hand_revealed(self, p: int) -> bool:
+        """第872弾: p の手札が表向き公開されているか（相手の bz の reveal_hand 常在型）。"""
+        return any(self.chars_ro(c).get("reveal_hand") for c in self.bz_tops(1 - p))
 
     def abilities(self, cid: int, kind: str | None = None) -> list[tuple[int, dict]]:
         """(添字, 能力) の列。無視されている能力は除く（608.4）。
@@ -775,17 +788,17 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "breaks": 0, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [],
                     "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [],
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
-                    "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
+                    "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "reveal_hand": False, "mana_producer": False, "enters_untapped": False, "grant_alt_cost": [], "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "crystal_soul": 0, "mana_number": None,
+                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "declared_cost_reduce": [], "grant_alt_cost": [], "crystal_soul": 0, "mana_number": None,
                     "ignore_cannot_attack": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
-              "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
+              "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "reveal_hand": False, "mana_producer": False, "enters_untapped": False, "grant_alt_cost": [], "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False, "battle_by_cost": False,
-              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
+              "indestructible": False, "declared_cost_reduce": [], "grant_alt_cost": [], "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
             t = self._xcache.get(tkey)
@@ -979,6 +992,18 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["unblockable_vs_creatures"] = True
             if m.get("must_be_chosen"):   # 「相手が選ぶ時、可能ならこのクリーチャーを選ぶ」（第199弾）
                 ch["must_be_chosen"] = True
+            if m.get("must_be_chosen_max_bundle"):   # 第860弾: 束サイズ最大の選択強制
+                ch["must_be_chosen_max_bundle"] = True
+            if m.get("negate_cost_reduction"):   # 第865弾
+                ch["negate_cost_reduction"] = True
+            if m.get("reveal_hand"):   # 第872弾: 手札を表向きにしてプレイする
+                ch["reveal_hand"] = True
+            if m.get("mana_producer"):   # 第877弾: バトルゾーンにあればマナとしてタップできる
+                ch["mana_producer"] = True
+            if m.get("enters_untapped"):   # 第878弾: タップして出る時かわりにアンタップして出る
+                ch["enters_untapped"] = True
+            if m.get("grant_alt_cost"):   # 第882弾: 他カードへの代替コスト付与
+                ch["grant_alt_cost"].append(m["grant_alt_cost"])
             if m.get("player_rush"):   # 出たターンにプレイヤーだけは攻撃できる（第261弾）
                 ch["player_rush"] = True
             _mac = m.get("must_attack_creature")
@@ -1005,6 +1030,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["ignore_deny"] = list(m["ignore_deny"])
             if m.get("galaxy_shield"):   # 第822弾
                 ch["galaxy_shield"] = m["galaxy_shield"]
+            if m.get("declared_cost_reduce"):   # 第849弾
+                ch["declared_cost_reduce"].append(m["declared_cost_reduce"])
             if m.get("indestructible"):   # 「破壊されない」（第127弾）
                 ch["indestructible"] = True
             if m.get("crystal_soul"):   # 水晶ソウルの付与（第154弾）: 自前宣言と競合したら大きい方
@@ -1014,6 +1041,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if "mana_number" in m:   # マナの数字の変更（第212弾）: 「Nにする」置換。重なったら大きい方を採る。0への置換もありうる（第236弾: 未設定は None で区別）
                 cur = ch["mana_number"]
                 ch["mana_number"] = m["mana_number"] if cur is None else max(cur, m["mana_number"])
+            if "set_civs" in m:   # 第867弾: 文明置換
+                ch["civs"] = list(m["set_civs"])
             for cv in m.get("add_civs", []):   # 文明追加（第62弾）
                 if cv not in ch["civs"]:
                     ch["civs"].append(cv)
@@ -1306,6 +1335,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         s.pub.append(rec)
 
     def _shuffle(self, p: int, zone: str = "deck"):
+        if zone == "deck" and any(not self.permits(c, "shuffle_deck") for c in self.s.zones["deck"][p]):
+            return   # 第850弾: 山札の順序を変えられない
         self.note_public("shuffle", player=p, zone=zone)
         lst = self.s.zones[zone][p]
         for i in range(len(lst) - 1, 0, -1):

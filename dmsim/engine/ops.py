@@ -329,6 +329,30 @@ def op_flip_up(eng, t, op, env):
     return None
 
 
+@op("flip_face_down", select="selector")
+def op_flip_face_down(eng, t, op, env):
+    """第871弾: 表向きシールドを裏向きにする。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        card = eng.s.mut_card(c)
+        if card.zone == "shield":
+            card.face_up = False
+    return None
+
+
+@op("make_sideways", select="selector")
+def op_make_sideways(eng, t, op, env):
+    """第881弾: 山札内のカードを横向きにする（5.S.D.）。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        eng.s.mut_card(c).sideways = True
+    return None
+
+
 @op("dswitch")
 def op_dswitch(eng, t, op, env):
     """Dスイッチ（第151弾）: 発生源の D2フィールドを上下逆さまにする（使用済みの旗 dswitched を立てる）。
@@ -354,7 +378,7 @@ def op_may(eng, t, op, env):
     return None
 
 
-@op("modal", modes="oplists", count="int?", repeat="bool?", player="players?")
+@op("modal", modes="oplists", count="int?", repeat="bool?", player="players?", unchosen_only="bool?")
 def op_modal(eng, t, op, env):
     """「次のうちいずれか1つを選ぶ」「次の中から2回選ぶ（同じものを選んでもよい）」。選ぶのは効果の使用者。
     repeat なしは count 個の異なるモードを選び、書かれた順に解決する。repeat ありは1つずつ count 回選び、選んだ順に解決する。
@@ -370,20 +394,30 @@ def op_modal(eng, t, op, env):
         else:
             who = eng._rel(pl, env)
     n = op.get("count", 1)
-    opts = [{"key": f"mode:{i}"} for i in range(len(op["modes"]))]
+    used_key = None
+    avail = list(range(len(op["modes"])))
+    if op.get("unchosen_only"):   # 第854弾: このゲーム中まだ選んでいないものだけ
+        used_key = f"modal_used:{env['self'][0]}:{env['self'][1]}"
+        used = eng.s.game_counters.get(used_key, [])
+        avail = [i for i in avail if i not in used]
+        if not avail:
+            return
+    opts = [{"key": f"mode:{i}"} for i in avail]
     picked = t["os"].setdefault("picked", [])
     if op.get("repeat"):
         while len(picked) < n:
             a, d = eng.ask(t, who, "choose_mode", opts)
             if d:
                 return d
-            picked.append(a[0])
+            picked.append(avail[a[0]])
         order = picked
     else:
         a, d = eng.ask(t, who, "choose_mode", opts, n, n)
         if d:
             return d
-        order = sorted(a)
+        order = sorted(avail[i] for i in a)
+    if used_key:
+        eng.s.game_counters[used_key] = sorted(set(eng.s.game_counters.get(used_key, [])) | set(order))
     eng._defer(t, [eng._child(op["modes"][i], env) for i in order])
 
 
@@ -457,7 +491,7 @@ def _bake_only(mod, eng, env):
     return mod
 
 
-@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?")
+@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?", **{"if": "cond?"})
 def op_modify(eng, t, op, env):
     """継続的効果を生成する。既定では解決時の範囲に固定（110.2e）。
     dynamic: true は「相手のクリーチャーは〜できない」のように、後から入ったカードにも及ぶ範囲指定。"""
@@ -475,6 +509,8 @@ def op_modify(eng, t, op, env):
                             for name in (eng.eval_expr(r, env) if isinstance(r, dict) else [r])]
     ce = {"id": s.seq, "mod": mod, "duration": eng._duration(op.get("duration", "end_of_turn"), env),
           "controller": env["you"], "src": env["self"][0] if env.get("self") else None}
+    if "if" in op:
+        ce["cond"] = op["if"]   # 第862弾: 継続条件（評価のたびに照合）
     if "add_of" in op["mod"]:      # ダイナモ: このクリーチャー（効果の発生源）のパワーと能力を対象に加える
         ce["add_from"] = env["self"]
     if op.get("dynamic"):
@@ -984,6 +1020,15 @@ def _shield_plus_tuck(eng, p, target):
     s.mut_card(tucked).top_of = target
 
 
+@op("emit_sac_reduce_used")
+def op_emit_sac_reduce_used(eng, t, op, env):
+    # 第847弾: 召喚先の入場後に sac_reduce_used を発表する（遅延誘発の effect 用）
+    subj = (env.get("event") or {}).get("subject") or env.get("self")
+    srcs = (env.get("vars") or {}).get("sac_srcs") or []
+    eng._defer(t, [eng.ev_task([{"ev": "sac_reduce_used", "subject": subj, "src": list(r), "player": env["you"]} for r in srcs], env)])
+    return None
+
+
 @op("shield_plus", each="bool?", count="int?")
 def op_shield_plus(eng, t, op, env):
     """シールド・プラス: 自分の山札の上から1枚を、自分のシールド1つの下に置く（束は1つと数える）。
@@ -1002,6 +1047,9 @@ def op_shield_plus(eng, t, op, env):
         while s.zones["deck"][p]:
             rest = [c for c in eng.zlist("shield", p) if c not in done]
             if not rest:
+                if done and not os_.get("sp_ev"):
+                    os_["sp_ev"] = True
+                    eng._defer(t, [eng.ev_task([{"ev": "shield_plus_used", "subject": s.ref(c), "player": p} for c in done], env)])
                 return None
             a, d = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in rest], 1, 1)
             if d:
@@ -1029,6 +1077,9 @@ def op_shield_plus(eng, t, op, env):
                 break
         _shield_plus_tuck(eng, p, st["target"])
         st["n"] += 1
+    if st.get("n") and not os_.get("sp_ev"):
+        os_["sp_ev"] = True
+        eng._defer(t, [eng.ev_task([{"ev": "shield_plus_used", "subject": s.ref(st["target"]), "player": p}], env)])
     return None
 
 
@@ -1446,7 +1497,7 @@ def op_play_self(eng, t, op, env):
     civs は代替コストで必要な文明（省略時はカード自身の文明）。
     via は出し方の印（第149弾。D・D・D の declare だけが via: d_d_d を付ける。キリフダッシュには付けない）。"""
     task = eng.play_task(env["self"][0], env["you"], False)
-    task["cost_override"] = op["cost"]
+    task["cost_override"] = eng._declared_cost(env["you"], "ddd", op["cost"]) if op.get("via") == "d_d_d" else op["cost"]
     if "civs" in op:
         task["cost_civs"] = op["civs"]
     if "via" in op:

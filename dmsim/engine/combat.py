@@ -125,6 +125,19 @@ class CombatMixin:
         使った後も攻撃できるため、攻撃を強制されているクリーチャーでも使える。"""
         can = {o["cid"] for o in attack_opts}
         out = []
+        # 第870弾: マナゾーン起動（land。攻撃前・手札条件等は ability if で判定）
+        if not self.s.turn_counters.get("attacked"):
+            for cid in self.zlist("mana", a):
+                if self.s.cards[cid].tapped:
+                    continue
+                for i, ab in self.abilities(cid, "activate"):
+                    if ab.get("zone") != "mana":
+                        continue
+                    env = {"you": a, "self": self.s.ref(cid), "vars": {}}
+                    if "if" in ab and not self.eval_cond(ab["if"], env):
+                        continue
+                    if ab.get("cost", {}).get("tap") == "self":
+                        out.append({"key": f"activate:{self.s.cards[cid].defn}:{i}", "cid": cid, "ab": i, "tap": cid})
         for cid in self.bz_tops(a):
             for i, ab in self.abilities(cid, "activate"):
                 env = {"you": a, "self": self.s.ref(cid), "vars": {}}
@@ -187,10 +200,12 @@ class CombatMixin:
                     payers = [x for x in self.bz_tops(d)
                               if self.s.cards[x].tapped and self.filter_match(x, cost["untap"])]
                 include_cost = ab["redirect"] is True or ab["redirect"].get("include_cost", True)
+                cost_only = isinstance(ab["redirect"], dict) and ab["redirect"].get("cost_only")   # 第884弾
                 for p in payers:
                     targets = [p] if include_cost else []
-                    targets += [x for x in self.bz_tops(d)
-                                if x != p and self.s.cards[x].tapped]
+                    if not cost_only:
+                        targets += [x for x in self.bz_tops(d)
+                                    if x != p and self.s.cards[x].tapped]
                     for tgt in targets:
                         out.append({"key": f"redirect:{self.s.cards[cid].defn}:{i}:{self.s.cards[p].defn}:{self.s.cards[tgt].defn}",
                                     "cid": cid, "ab": i, "payer": p, "target": self.s.ref(tgt)})
@@ -374,8 +389,12 @@ class CombatMixin:
         out = []
         subj = rec.get("subject")
         subj_cid = subj[0] if isinstance(subj, (list, tuple)) else None
-        for z in ("hand", "mana", "graveyard", "bz"):
+        for z in ("hand", "mana", "graveyard", "bz", "shield", "deck"):   # 第871弾 shield / 第879弾 deck_top
             for cid in self.zlist(z, player):
+                if z == "shield" and not s.cards[cid].face_up:
+                    continue
+                if z == "deck" and (not self.zlist("deck", player) or cid != self.zlist("deck", player)[-1]):
+                    continue   # 第879弾: 山札上1枚目のみ
                 if z == "bz":
                     if s.cards[cid].controller != player:
                         continue
@@ -756,7 +775,7 @@ def h_break(eng, t):
                          for c in chosen]))
     if sback:       # 手札に加わったカードを捨てる → そうした場合だけ、コストを支払わずに実行する
         seq.append({"t": "sback", "pairs": [[h, x] for h, x in sback], "player": victim})
-    seq.append({"t": "enqueue_st", "cids": declared, "player": victim, "strigger": True})
+    seq.append({"t": "enqueue_st", "cids": declared, "player": victim, "strigger": True, **({"breaker": t["breaker"]} if t.get("breaker") else {})})
     if t.get("fire_break", True) and chosen:   # 実際にブレイクされるシールドが無いならブレイク自体が起こらなかった（QA 33466。第146弾）
         ev = {"ev": "break", "player": victim, "count": len(chosen)}
         if t.get("breaker") and s.alive(t["breaker"]):      # ブレイクしたクリーチャー（「他のクリーチャーがシールドをブレイクした」）
