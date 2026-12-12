@@ -558787,3 +558787,727 @@ cards:
     review: pending
     notes: 第836弾 tap cause/by で相手の呪文・能力によるタップ誘発。相手のシールドが2つ以下なら自分のマナゾーンのクリーチャー全般に召喚を許可する常在型（原文に回数・ターン制限なし。出典原文は「召喚し、」で「てもよい」を欠くが常在許可として扱った）。自分のターンの終わりは、自分のマナゾーンの進化クリーチャーを好きな数手札に戻す任意誘発で表現。「相手の効果で自分のクリーチャーがタップされた時」の条項は、tap
       イベントに起こしたプレイヤー（by）が記録されないため照合できず unsupported。
+- id: dm33-002
+  name: 蒼神龍スペル・サモニオン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 7000
+  races:
+  - ポセイディア・ドラゴン
+  - オリジン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'このクリーチャーが攻撃する時、各プレイヤーは自身の山札の上から１枚目を表向きにする。そのカードが両方呪文で、コストが異なる場合、コストの大きい呪文を表向きにしたプレイヤーがコストを支払わずに唱えてもよい。表向きにしたカードが両方クリーチャーで、パワーが異なる場合、パワーの大きいクリーチャーを表向きにしたプレイヤーがコストを支払わずに召喚してもよい。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dm33-002
+    review: pending
+    notes: 'CA班: 第821弾 spell_cost_of / creature_cost_of で解消。攻撃時誘発で両者の山札上1枚を choose（from_top:
+      1, reveal: true）で mine / theirs に束縛して表向きにし（移動しないので唱え／召喚しなければ山札の上に残る）、両方呪文なら
+      spell_cost_of の大小で大きい側のプレイヤーが may / opp_may の play_free でコストを支払わずに唱え、両方クリーチャーなら
+      power_of の大小で大きい側が play_free でコストを支払わずに召喚する。コスト・パワーが等しい場合は cmp の厳密な大小によりどちらも起きない。W・ブレイカーはキーワード。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      reveal: true
+      as: mine
+    - op: choose
+      select:
+        zone: deck
+        owner: opp
+        from_top: 1
+        count: 1
+      reveal: true
+      as: theirs
+    - op: if
+      cond:
+        all:
+        - exists:
+            ref: mine
+            filter:
+              types:
+              - spell
+        - exists:
+            ref: theirs
+            filter:
+              types:
+              - spell
+        - cmp:
+          - spell_cost_of: mine
+          - '>'
+          - spell_cost_of: theirs
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: mine
+    - op: if
+      cond:
+        all:
+        - exists:
+            ref: mine
+            filter:
+              types:
+              - spell
+        - exists:
+            ref: theirs
+            filter:
+              types:
+              - spell
+        - cmp:
+          - spell_cost_of: theirs
+          - '>'
+          - spell_cost_of: mine
+      then:
+      - op: opp_may
+        body:
+        - op: play_free
+          select:
+            ref: theirs
+    - op: if
+      cond:
+        all:
+        - exists:
+            ref: mine
+            filter:
+              types:
+              - creature
+        - exists:
+            ref: theirs
+            filter:
+              types:
+              - creature
+        - cmp:
+          - power_of:
+              ref: mine
+          - '>'
+          - power_of:
+              ref: theirs
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: mine
+    - op: if
+      cond:
+        all:
+        - exists:
+            ref: mine
+            filter:
+              types:
+              - creature
+        - exists:
+            ref: theirs
+            filter:
+              types:
+              - creature
+        - cmp:
+          - power_of:
+              ref: theirs
+          - '>'
+          - power_of:
+              ref: mine
+      then:
+      - op: opp_may
+        body:
+        - op: play_free
+          select:
+            ref: theirs
+- id: dmrp10-s10
+  name: 暴走獣斗 ブランキー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - ソニック・コマンド
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'スピードアタッカー
+
+    このクリーチャーが攻撃する時、相手のシールドを１つ選ぶ。相手は、このクリーチャーにそのシールドをブレイクさせてもよい。相手がそうしない場合、自分はカードを２枚引く。
+
+    バトル中、このクリーチャーのパワーを+3000する。'
+  source:
+    official: dmrp10-s10
+    review: pending
+    notes: 'CA班: 第832弾 break chooser（ブレイクされるシールドの選択者）周辺の再検討で、指定シールドのブレイクは既存の choose＋move
+      reason: break の形（dm23ex3-tr06「そのシールドをブレイクしてもよい」の先例）で表せることを確認。攻撃時誘発で相手のシールド1つを
+      choose で s に束縛し、may player: opp で相手が選ぶ任意とし、yes ならそのシールドを move to hand reason:
+      break（ブレイク）、no（else）なら自分が2枚引く。スピードアタッカーはキーワード、バトル中+3000は static battle_power。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      as: s
+    - op: may
+      player: opp
+      body:
+      - op: move
+        select:
+          ref: s
+          count: all
+        to: hand
+        reason: break
+      else:
+      - op: draw
+        count: 2
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 3000
+- id: dm23rp4x-04a
+  name: ア:ニーオ:マクア
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 12000
+  races:
+  - ヴェールアビス
+  mana: 1
+  text: 'T・ブレイカー
+
+    各ターンに一度、相手の「このクリーチャーが出た時」で始まる能力を持つクリーチャーが出る時、かわりに、そのクリーチャーを持ち主のマナゾーンに置かせてもよい。
+
+    このクリーチャーが離れた時、相手のアンタップしているクリーチャーを１体選び、持ち主のマナゾーンに置いてもよい。'
+  abilities:
+  - kind: replace
+    optional: true
+    once_per_turn: true
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          has_cip: true
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            tapped: false
+          count: 1
+        to: mana
+        reason: put
+  source:
+    official: dm23rp4x-04a
+    review: pending
+    notes: 'CB班: 「各ターンに一度、相手の『このクリーチャーが出た時』で始まる能力を持つクリーチャーが出る時、かわりに、そのクリーチャーを持ち主のマナゾーンに置かせてもよい」は第795弾
+      has_cip フィルタ＋replace optional/once_per_turn（dm26rp3-td004 の強制形の任意・1回版。入場方法の限定が原文に無いため
+      reason は付けない）。「このクリーチャーが離れた時、相手のアンタップしているクリーチャーを１体選び、持ち主のマナゾーンに置いてもよい」は move
+      from bz 誘発＋may＋tapped:false。T・ブレイカーは split の known_keywords。原文どおり厳密。'
+    aliases:
+    - dm23rp4-04a
+    - dm23rp4-06b
+    - dm23rp4-s04
+    - dm23rp4x-06b
+    - dm23rp4x-s04
+    - dm23rp4x-s04x
+  keywords:
+  - triple_breaker
+- id: dm26rp3-047
+  name: Q字工事
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 5000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'スーパーガードマン（自分の他のクリーチャーがバトルする時、かわりにこのクリーチャーをタップしてバトルさせてもよい）
+
+    このクリーチャーが破壊される時、墓地のかわりにマナゾーンに置く。
+
+    Jチェンジ６（このクリーチャーが攻撃する時、これと自分のマナゾーンにあるコスト６以下のジョーカーズ・クリーチャー１体を入れ替えてもよい）'
+  abilities:
+  - kind: replace
+    when:
+      event: battle
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+        other: true
+    instead:
+    - op: battle_substitute
+      tap: true
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: swap
+        out:
+          ref: self
+        in:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - creature
+            races:
+            - ジョーカーズ
+            cost_le: 6
+          count: 1
+        out_to: mana
+  source:
+    official: dm26rp3-047
+    review: pending
+    notes: 'CB班: スーパーガードマンは replace battle（自分の他のクリーチャー）＋battle_substitute tap: true（dm26rp2-046
+      先例）。「このクリーチャーが破壊される時、墓地のかわりにマナゾーンに置く」は move from bz to graveyard reason: destroy
+      の置換で自身をマナへ。「Jチェンジ６」は攻撃時誘発＋may swap（マナのコスト6以下のジョーカーズ・クリーチャーと入れ替え、out_to: mana。dm24ex3-tf36
+      先例）。原文どおり厳密。'
+- id: dm26sd1-x003
+  name: 暴走龍 5000GT
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 12
+  power: 12000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 'このクリーチャーの召喚コストを、自分の墓地にあるクリーチャー１体につき１少なくする。ただしコストは０以下にならない。
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    このクリーチャーが出た時、サイキック・クリーチャーをすべて破壊する。その後、パワー5000以下のクリーチャーをすべて破壊する。
+
+    プレイヤーは、パワー5000以下のクリーチャーを召喚できず、サイキック・クリーチャーを出せない。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - psychic
+        count: all
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          power_le: 5000
+        count: all
+  - kind: static
+    affects:
+      zone: hand
+      owner: any
+      filter:
+        types:
+        - creature
+        power_le: 5000
+    mod:
+      deny:
+      - summon
+  - kind: static
+    affects:
+      zone: any
+      owner: any
+      filter:
+        types:
+        - psychic
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dm26sd1-x003
+    review: pending
+    notes: 'CB班: 召喚コスト軽減は手札の自己常在型 mod cost {amount: -1, count: 墓地の自分のクリーチャー}＋cost_min:
+      0（「コストは０以下にならない」）。出た時の「サイキック・クリーチャーをすべて破壊。その後、パワー5000以下のクリーチャーをすべて破壊」は第823弾
+      psychic 型の destroy all→power_le: 5000 の destroy all（所有者限定が原文に無いため owner: any）。「プレイヤーは、パワー5000以下のクリーチャーを召喚できず」は手札範囲の
+      deny [summon]（34-sec001 先例）、「サイキック・クリーチャーを出せない」は zone: any の deny [enter_bz]（dmx25-s07
+      先例）。スピードアタッカー・T・ブレイカーは split の known_keywords。原文どおり厳密。'
+    aliases:
+    - dmbd17-003
+    - dmex01-056
+    - dmrp06-g01
+    - dmrp18-a19
+    - dmrp18-b19
+    - dmx14-001
+    - dmx19-v02
+    - dmx25-v08
+    - promoy16-014
+    - promoy16-017
+  keywords:
+  - speed_attacker
+  - triple_breaker
+- id: dmc34-014
+  name: スピリチュアルスター・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: 'W・ブレイカー
+
+    このクリーチャーをバトルゾーンに出した時、自分の山札を見る。その中から、ドラゴンから進化するクリーチャーを１体選び、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          look: true
+          filter:
+            types:
+            - creature
+            evolve_from_filter:
+              race_has: ドラゴン
+          count: 1
+        as: t
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: hand
+        reason: draw
+    - op: shuffle
+  source:
+    official: dmc34-014
+    review: pending
+    notes: 'CB班: 「自分の山札を見る。その中から、ドラゴンから進化するクリーチャーを１体選び、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする」は第809弾
+      evolve_from_filter {race_has: ドラゴン}（proto T1825 の形）＋look つき choose→手札へ move（dm23-007
+      の山札サーチ形）、may の外で shuffle。W・ブレイカーは split の known_keywords。原文どおり厳密。'
+    aliases:
+    - dm13-012
+  keywords:
+  - double_breaker
+- id: dmrp06-011
+  name: フーセンの寅さん
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 1000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: '自分の他のジョーカーズがバトルゾーンに出た時、そのターン、このクリーチャーのパワーを+4000する。
+
+    このクリーチャーのパワーが6000以上なら、このクリーチャーに「W・ブレイカー」を与える。（「W・ブレイカー」を持つクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーのパワーが12000以上なら、このクリーチャーを破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          races:
+          - ジョーカーズ
+        other: true
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 4000
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    if:
+      power_ge: 6000
+    mod:
+      breaks: 2
+  - kind: state
+    if:
+      power_ge: 12000
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmrp06-011
+    review: pending
+    notes: 'CB班: 「自分の他のジョーカーズがバトルゾーンに出た時、そのターン、このクリーチャーのパワーを+4000」は入場誘発（other: true）＋modify
+      power: 4000 duration: end_of_turn。「パワーが6000以上なら『W・ブレイカー』を与える」は cond power_ge:
+      6000 の自己常在型 mod breaks: 2（dm29-033 先例と同形）。「パワーが12000以上なら、このクリーチャーを破壊する」は第783弾
+      state 効果拡張で kind: state if power_ge: 12000＋destroy self。原文どおり厳密。'
+- id: dmrp15-031
+  name: 死を知らぬ月へのクモツ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 3000
+  races:
+  - ライトブリンガー
+  - 月光王国
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    オシオキムーン：カードが自分のシールドゾーンを離れた時、そのターン、このクリーチャーはすべてのバトルに勝ち、このクリーチャーが相手プレイヤーを攻撃できない能力を無視する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: shield
+      subject:
+        owner: you
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        win_all_battles: true
+        ignore_cannot_attack: player
+      duration: end_of_turn
+  source:
+    official: dmrp15-031
+    review: pending
+    notes: 'CB班: オシオキムーン「カードが自分のシールドゾーンを離れた時、そのターン、このクリーチャーはすべてのバトルに勝ち、このクリーチャーが相手プレイヤーを攻撃できない能力を無視する」は
+      move from shield（owner: you）誘発＋modify self {win_all_battles: true（第61/767弾）,
+      ignore_cannot_attack: player（第765弾、プレイヤー攻撃禁止のみ無効化）} duration: end_of_turn。ブロッカー・相手プレイヤーを攻撃できないは
+      split の known_keywords。原文どおり厳密。'
+    aliases:
+    - promoy19-084
+  keywords:
+  - blocker
+  - cannot_attack_player
+- id: dmrp16-km2
+  name: 鬼ヶ王魔 エンド・ジャオウガ
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 12
+  power: 17000
+  races:
+  - デモニオ
+  - 鬼札王国
+  mana: 1
+  text: 'スピードアタッカー
+
+    T・ブレイカー
+
+    鬼タイム： 自分と相手のシールドの数が合計６つ以下なら、このクリーチャーの召喚コストを６少なくする。
+
+    鬼エンド：このクリーチャーがバトルゾーンに出た時、シールドが１つもないプレイヤーがいて、追加ターン中でなければ、このターンの後もう一度自分のターンを行ってもよい。そうしたら、そのターンの終わりに自分のクリーチャーをすべて破壊する。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: shield
+            owner: you
+        - count:
+            zone: shield
+            owner: opp
+      - <=
+      - 6
+    mod:
+      cost: -6
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - any:
+        - cmp:
+          - count:
+              zone: shield
+              owner: you
+          - ==
+          - 0
+        - cmp:
+          - count:
+              zone: shield
+              owner: opp
+          - ==
+          - 0
+      - extra_turn: false
+    effect:
+    - op: may
+      body:
+      - op: extra_turn
+      - op: delayed_trigger
+        when:
+          event: turn_start
+          player: you
+        duration: permanent
+        effect:
+        - op: delayed_trigger
+          when:
+            event: turn_end
+            player: you
+          effect:
+          - op: destroy
+            select:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+              count: all
+  source:
+    official: dmrp16-km2
+    review: pending
+    notes: 'CB班: 鬼タイム（両者シールド合計6つ以下なら召喚コスト-6）は手札の自己常在型 if cmp sum(count shield you/opp)
+      <= 6＋mod cost: -6。鬼エンドは出た時誘発に if all [any [自分のシールド0, 相手のシールド0], extra_turn:
+      false]（第263弾 cond。「シールドが１つもないプレイヤーがいて、追加ターン中でなければ」）を付け、「もう一度自分のターンを行ってもよい。そうしたら、そのターンの終わりに自分のクリーチャーをすべて破壊する」は
+      may [extra_turn＋turn_start 遅延→turn_end 遅延で自分のクリーチャー全破壊]（dmex17-w02 の追加ターン終了時処理の形）。スピードアタッカー・T・ブレイカーは
+      split の known_keywords。原文どおり厳密。'
+  keywords:
+  - speed_attacker
+  - triple_breaker
+- id: dmx05-s05
+  name: ボルシャック・ギルクロス・NEX
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9000
+  races:
+  - アーマード・ドラゴン
+  - エイリアン
+  mana: 1
+  text: 'スピードアタッカー(このクリーチャーは召喚酔いしない)
+
+    パワーアタッカー+5000(攻撃中、このクリーチャーのパワーは+5000される)
+
+    T・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)
+
+    誰もサイキック・クリーチャーをバトルゾーンに出すことはできない。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 5000
+        when: attacking
+  - kind: static
+    affects:
+      zone: any
+      owner: any
+      filter:
+        types:
+        - psychic
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmx05-s05
+    review: pending
+    notes: 'CB班: 「誰もサイキック・クリーチャーをバトルゾーンに出すことはできない」は第823弾 psychic 型印＋static affects
+      {zone: any, owner: any, filter: {types: [psychic]}} mod deny [enter_bz]（dmx25-s07
+      先例と同文・同形）。スピードアタッカー・パワーアタッカー+5000・T・ブレイカーは split の known_keywords/partial。原文どおり厳密。'
+  keywords:
+  - speed_attacker
+  - triple_breaker
