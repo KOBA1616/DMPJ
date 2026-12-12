@@ -552973,3 +552973,403 @@ cards:
       1、civs [water]、via: d_d_d）。NEO進化・W・ブレイカーは partial の形。原文どおり厳密。'
   keywords:
   - double_breaker
+- id: dm25ex2-053
+  name: 記憶の遺跡 ロストメモリ
+  types:
+  - field
+  civs:
+  - light
+  - darkness
+  cost: 4
+  mana: 1
+  text: '自分の最初のターンのはじめに、このフィールドが自分の手札にあれば、自分の手札にある他の光または闇のカードを１枚表向きにしてもよい。そうしたら、このフィールドを出す。
+
+    自分のターンの終わりに、自分の光のコマンドをすべてアンタップする。
+
+    自分の闇のコマンドすべてに「スレイヤー」を与える。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_start
+      player: you
+    if:
+      first_own_turn: true
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          other: true
+          filter:
+            any_of:
+            - civs:
+              - light
+            - civs:
+              - darkness
+          count: 1
+          up_to: true
+        as: shown
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: shown
+          - '>='
+          - 1
+        then:
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          civs:
+          - light
+          race_has: コマンド
+        count: all
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        civs:
+        - darkness
+        race_has: コマンド
+    mod:
+      grant:
+      - slayer
+  source:
+    official: dm25ex2-053
+    review: pending
+    notes: 第812弾 first_own_turn＋手札 zone の turn_start 誘発で初手配置（他の光または闇のカードの表向きは choose
+      any_of civs、そうしたら自身を move put）。ターン終わりの光コマンド全アンタップは turn_end 誘発＋untap count all、闇コマンドへのスレイヤーは常在型
+      grant slayer。原文どおり厳密。
+- id: dm25ex2-056
+  name: 戦略と芸術の世界 ゲイマ
+  types:
+  - field
+  civs:
+  - water
+  - fire
+  cost: 3
+  mana: 1
+  text: '自分の最初のターンのはじめに、このフィールドが自分の手札にあれば、自分の手札にある他の水または火のカードを１枚表向きにしてもよい。そうしたら、このフィールドを出す。
+
+    自分の水のコマンドはブロックされない。
+
+    自分の火のコマンドは攻撃されない。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_start
+      player: you
+    if:
+      first_own_turn: true
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          other: true
+          filter:
+            any_of:
+            - civs:
+              - water
+            - civs:
+              - fire
+          count: 1
+          up_to: true
+        as: shown
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: shown
+          - '>='
+          - 1
+        then:
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        civs:
+        - water
+        race_has: コマンド
+    mod:
+      deny:
+      - be_blocked
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        civs:
+        - fire
+        race_has: コマンド
+    mod:
+      deny:
+      - be_attacked
+  source:
+    official: dm25ex2-056
+    review: pending
+    notes: 第812弾 first_own_turn＋手札 zone の turn_start 誘発で初手配置（他の水または火のカードの表向きは choose
+      any_of civs、そうしたら自身を move put）。水のコマンドはブロックされない＝deny be_blocked、火のコマンドは攻撃されない＝deny
+      be_attacked。原文どおり厳密。
+- id: dm26ex4-cho011
+  name: DARK MATERIAL COMPLEX
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 1
+  power: 25000
+  races:
+  - パンドラボックス
+  mana: 1
+  text: 'ワールド・ブレイカー
+
+    このクリーチャーはタップして出る。
+
+    他のクリーチャーが離れた時または自分のターンのはじめに、自分の山札の上から１枚を表向きにし、このクリーチャーの下に置いてもよい。
+
+    このクリーチャーの下のカードが７枚以下なら、このクリーチャーは離れず、アンタップしない。
+
+    このクリーチャーの下に８枚目のカードが置かれた時、このクリーチャーをアンタップする。
+
+    このクリーチャーが攻撃する時、このクリーチャーの下にあるカードを１枚、墓地に置いてもよい。そのカードがクリーチャーなら、自分の墓地から出す。'
+  keywords:
+  - world_breaker
+  - enters_tapped
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: any
+        other: true
+        filter:
+          types:
+          - creature
+      from_under: false
+    effect: &id377
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        onto:
+          ref: self
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect: *id377
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - <=
+      - 7
+    mod:
+      no_leave: true
+      deny:
+      - untap_at_start
+  - kind: trigger
+    when:
+      event: under_placed
+      host: self
+    if:
+      cmp:
+      - count:
+          under_of: self
+      - ==
+      - 8
+    effect:
+    - op: untap
+      select:
+        ref: self
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          under_of: self
+          count: 1
+        to: graveyard
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+            filter:
+              types:
+              - creature
+        then:
+        - op: play_free
+          select:
+            ref: paid
+            filter:
+              types:
+              - creature
+  source:
+    official: dm26ex4-cho011
+    review: pending
+    notes: 第811弾 under_placed＋when.host で「下に8枚目が置かれた時」（if count under_of self == 8）。山札上1枚を表向きに下へは
+      put_under（bz への移動で face_up になる）。下7枚以下で離れずアンタップしないは条件つき常在型 no_leave＋deny untap_at_start（dmsd02-007
+      先例）。攻撃時は下1枚を墓地へ（may＋as paid）、クリーチャーなら play_free で墓地から出す。ワールド・ブレイカー／タップして出るは
+      keywords。原文どおり厳密。
+    aliases:
+    - dm23rp4-02a
+    - dm23rp4-04b
+    - dm23rp4-s02
+    - dm23rp4x-02a
+    - dm23rp4x-04b
+    - dm23rp4x-s02
+    - dm23rp4x-s02x
+    - promoy23-081
+- id: dmex15-b037
+  name: 熱血の誓い
+  types:
+  - field
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 3
+  races:
+  - ドラゴン・ワールド
+  mana: 1
+  text: '自分の最初のターンのはじめに、このフィールドが自分の手札にあれば、自分の手札にある他のドラゴンを１枚相手に見せてもよい。そうしたら、このフィールドを出す。
+
+    すべてのゾーンにある自分のクリーチャーは種族にワールド・ドラゴンを追加する。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_start
+      player: you
+    if:
+      first_own_turn: true
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          other: true
+          filter:
+            race_has: ドラゴン
+          count: 1
+          up_to: true
+        as: shown
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: shown
+          - '>='
+          - 1
+        then:
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      add_races:
+      - ワールド・ドラゴン
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      add_races:
+      - ワールド・ドラゴン
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      add_races:
+      - ワールド・ドラゴン
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      add_races:
+      - ワールド・ドラゴン
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      add_races:
+      - ワールド・ドラゴン
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      add_races:
+      - ワールド・ドラゴン
+  source:
+    official: dmex15-b037
+    review: pending
+    notes: 第812弾 first_own_turn＋手札 zone の turn_start 誘発で初手配置（他のドラゴンの公開は choose、タルタホル先例。そうしたら自身を
+      move put で出す）。「すべてのゾーンにある自分のクリーチャーは種族にワールド・ドラゴンを追加」は affects zone を6ゾーンに分けた常在型
+      add_races（dmx22b-125 先例）。原文どおり厳密。
