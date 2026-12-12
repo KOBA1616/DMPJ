@@ -568171,3 +568171,76 @@ cards:
   source:
     official: dmrp03-003
     review: pending
+- id: dm35-003
+  name: 神核アトム
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 9
+  power: 9000
+  races:
+  - ゴッド
+  - オリジン
+  mana: 1
+  keywords:
+  - double_breaker
+  link_to:
+  - name: 起源神プロトン
+    pos: left
+  - name: 起源神エレクトロン
+    pos: right
+  - name: 起源神ニュートロン
+    pos: up
+  free_if:
+    exists:
+      zone: bz
+      owner: you
+      filter:
+        link_members_ge: 5
+  text: 'G・ゼロ - バトルゾーンにこのクリーチャーがリンクできる、カードが５枚リンクしている自分のゴッドがあれば、このクリーチャーをコストを支払わずに召喚してもよい。
+
+    このクリーチャーが攻撃する時、このクリーチャーに含まれるカードの枚数よりコストが小さい相手のクリーチャーをすべて破壊する。その後、このクリーチャーに含まれるカードの枚数よりコストが小さいクリーチャーをすべて、自分の墓地からバトルゾーンに出す。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    G・リンク《起源神プロトン》の左横、《起源神エレクトロン》の右横、または《起源神ニュートロン》の上側。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - link_count: self
+            - count:
+                under_of: self
+            - -1
+        count: all
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_le:
+            sum:
+            - link_count: self
+            - count:
+                under_of: self
+            - -1
+        count: all
+      to: bz
+      reason: put
+  source:
+    official: dm35-003
+    review: pending
