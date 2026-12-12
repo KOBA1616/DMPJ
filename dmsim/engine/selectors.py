@@ -516,6 +516,9 @@ class SelectorMixin:
             return self.s.active == self._rel(c["is_turn"], env)
         if "second_player" in c:   # 第819弾: 自分が後攻か（ターン2の開始時点で active でない側が後攻）
             return (env["you"] == 1) == bool(c["second_player"])
+        if "ref_is_self" in c:   # 第875弾: 選ばれた束がこのカード自身か
+            var = (env.get("vars") or {}).get(c["ref_is_self"]) or []
+            return bool(env.get("self")) and any(list(r) == list(env["self"]) for r in var if isinstance(r, (list, tuple)))
         if "first_own_turn" in c:   # 第812弾: 自分の最初のターンか
             return (self.s.active == env["you"] and self.s.turn <= 2) == bool(c["first_own_turn"])
         if "face_up" in c:   # このカード自身が表向きか（表向きシールドのギャラクシールド等）

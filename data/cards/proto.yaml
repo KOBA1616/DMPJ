@@ -61814,3 +61814,32 @@ cards:
       select: {ref: milled, filter: {linkable_with_bz_god: true}, count: 3, up_to: true}
       to: bz
       reason: put
+- id: T1879
+  name: 試験用黒ひげ
+  types: [creature]
+  civs: [water, darkness]
+  cost: 5
+  power: 12000
+  races: [リキッド・ピープル, パンドラボックス]
+  mana: 1
+  keywords: [blocker, triple_breaker, slayer]
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self, reason: summon}
+    effect:
+    - op: draw
+      count: 3
+    - op: move
+      select: {ref: self}
+      to: hand
+      reason: return
+    - op: choose
+      select: {zone: hand, owner: you, chooser: opp, count: 1}
+      as: picked
+    - op: if
+      cond: {ref_is_self: picked}
+      then:
+      - op: move
+        select: {ref: self}
+        to: bz
+        reason: put

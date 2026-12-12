@@ -3765,6 +3765,9 @@
     "second_player": {
      "type": "boolean"
     },
+    "ref_is_self": {
+     "type": "string"
+    },
     "marked": {
      "anyOf": [
       {

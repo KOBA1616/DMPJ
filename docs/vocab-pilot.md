@@ -15854,3 +15854,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 872 mod `reveal_hand`（相手は手札を表向きにしてプレイする、hand_revealed判定）。対象 dmex12-dr6。proto T1876、テスト tests/test_vocab_pilot872.py。次の番号: パイロット873 / プロト T1877。
 - 873 `no_leave: {by_opp_creature_ability: true}`（相手クリーチャー能力では離れない）。対象 dm24ex3-rp1004。proto T1877、テスト tests/test_vocab_pilot873.py。次の番号: パイロット874 / プロト T1878。
 - 874 フィルタ `linkable_with_bz_god`（場の自分のゴッドとリンクできるゴッド。名前指定／位置リンク両対応。リンクして出す移動自体は通常move＋入場時リンク処理に委ねる注記）。対象 dm26ex2-057。proto T1878、テスト tests/test_vocab_pilot874.py。次の番号: パイロット875 / プロト T1879。
+- 875 cond `ref_is_self: <var名>`（選ばれた束がこのカード自身か。デッキ1枚制限文は先例どおり定義に表さない）。対象 dmex08-222。proto T1879、テスト tests/test_vocab_pilot875.py。次の番号: パイロット876 / プロト T1880。

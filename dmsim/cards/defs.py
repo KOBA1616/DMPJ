@@ -687,6 +687,10 @@ class Checker:
             if not isinstance(v, bool):
                 raise DefError(f"{where}: second_player must be bool")
             return
+        if k == "ref_is_self":
+            if not isinstance(v, str):
+                raise DefError(f"{where}: ref_is_self needs var name")
+            return
         if k == "first_own_turn":
             if not isinstance(v, bool):
                 raise DefError(f"{where}: first_own_turn must be bool")
