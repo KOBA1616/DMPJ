@@ -564633,3 +564633,113 @@ cards:
   source:
     official: dmrp07-012
     review: pending
+- id: dmbd15-005
+  name: 聖霊龍騎サンブレード・NEX
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - エンジェル・コマンド
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: 'このクリーチャーを召喚する時、コストを２少なくしてもよい。そうしたら、相手は自身の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置いてもよい。
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、自分の手札を１枚捨ててもよい。そうしたら、カードを２枚引く。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: opp_may_shield_add
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        as: d
+      - op: if
+        cond:
+          exists:
+            ref: d
+        then:
+        - op: draw
+          count: 2
+  source:
+    official: dmbd15-005
+    review: pending
+    aliases:
+    - dmbd15-be4
+    - promoy20-087
+- id: dmx21-064
+  name: No Data
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - ???
+  mana: 1
+  text: 自分のターンのはじめに、カードを１枚引く。自分のターンの終わりに、自分の手札を１枚、新しいシールドとしてシールドゾーンに裏向きにして置いてもよい。そうしたら、自分のシールドをひとつ選び、手札に加える。ただし、その「S・トリガー」は使えない。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: trigger
+    when:
+      event: turn_end
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        to: shield
+        reason: put
+        as: placed
+      - op: if
+        cond:
+          exists:
+            ref: placed
+        then:
+        - op: move
+          select:
+            zone: shield
+            owner: you
+            count: 1
+          to: hand
+          reason: return
+  source:
+    official: dmx21-064
+    review: pending
+    notes: 'DU班: ターン開始ドロー＋ターン終了時の手札→シールド（任意）→シールド1つを手札へ。シールドを効果で手札に加える場合はS・トリガーは発生しない（ブレイク経由でない）ため注記どおり。種族は公式データどおり
+      ???。'
