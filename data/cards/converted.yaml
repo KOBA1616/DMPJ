@@ -568009,3 +568009,110 @@ cards:
     review: pending
     aliases:
     - dmrp20-s11
+- id: dm26sd1-k003
+  name: Q.Q.QX. / 終葬 5.S.D.
+  faces:
+  - name: Q.Q.QX.
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 4
+    power: 4000
+    races:
+    - グランセクト
+    mana: 1
+    text: '５.S.D.：このクリーチャーがシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに、自身の山札の上から４枚目の位置に横向きに刺す。
+
+      相手は自身の山札の横向きのカードを手札に加えた時、ゲームに負ける。
+
+      相手は自身の山札を見れず、表向きにできず、順序を変えられない。
+
+      このクリーチャーが離れた時、相手は自身の山札をシャッフルする。'
+    abilities:
+    - kind: replace
+      when:
+        event: move
+        from: shield
+        to: hand
+        reason: break
+        subject:
+          owner: opp
+      instead:
+      - op: move
+        select:
+          ref: event.subject
+        to: deck
+        reason: put
+        position:
+          from_top: 4
+      - op: make_sideways
+        select:
+          ref: event.subject
+    - kind: trigger
+      when:
+        event: move
+        from: deck
+        to: hand
+        subject:
+          owner: opp
+          filter:
+            sideways: true
+      effect:
+      - op: lose
+        player: opp
+    - kind: static
+      affects:
+        zone: deck
+        owner: opp
+      mod:
+        deny:
+        - look_at_deck
+        - flip_up
+        - shuffle_deck
+    - kind: trigger
+      when:
+        event: move
+        from: bz
+        subject: self
+      effect:
+      - op: shuffle
+        player: opp
+  - name: 終葬 5.S.D.
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 8
+    mana: 1
+    text: '相手のクリーチャーを１体選ぶ。相手はそれを自身の山札の上から４枚目の位置に横向きに刺す。
+
+      このカードを出す。'
+    spell:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: target
+    - op: move
+      select:
+        ref: target
+      to: deck
+      reason: put
+      position:
+        from_top: 4
+    - op: make_sideways
+      select:
+        ref: target
+    resolve_to: bz
+  source:
+    official: dm26sd1-k003
+    review: pending
+    aliases:
+    - dmex15-a020
+    - dmex19-m40
+    - dmrp07-m01
