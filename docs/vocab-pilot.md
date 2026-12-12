@@ -15851,3 +15851,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 869 `cross_reduce.alt_cost`（通常クロスコストと並ぶ代替クロスコスト）。対象 dm23ex2-081。proto T1873、テスト tests/test_vocab_pilot869.py。次の番号: パイロット870 / プロト T1874。
 - 870 activate `zone: mana`（マナゾーン起動、攻撃前のみ提示）。対象 dmex18-032。proto T1874、テスト tests/test_vocab_pilot870.py。次の番号: パイロット871 / プロト T1875。
 - 871 declare走査ゾーンに shield（表向きのみ）追加＋op `flip_face_down`。対象 dm26ex2-014。proto T1875、テスト tests/test_vocab_pilot871.py。次の番号: パイロット872 / プロト T1876。
+- 872 mod `reveal_hand`（相手は手札を表向きにしてプレイする、hand_revealed判定）。対象 dmex12-dr6。proto T1876、テスト tests/test_vocab_pilot872.py。次の番号: パイロット873 / プロト T1877。

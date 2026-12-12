@@ -61767,3 +61767,19 @@ cards:
     - op: swap
       out: {ref: event.subject}
       in: {ref: self}
+- id: T1876
+  name: 試験用スペルデルフィン
+  types: [creature]
+  civs: [light]
+  cost: 9
+  power: 6000
+  races: [アポロニア・ドラゴン]
+  mana: 1
+  keywords: [double_breaker]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {reveal_hand: true, power: {amount: 2000, count: {zone: hand, owner: opp, filter: {types: [spell]}}}}
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [spell]}}
+    mod: {deny: [cast]}

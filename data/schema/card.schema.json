@@ -4929,6 +4929,7 @@
     "no_leave": {},
     "player_rush": {},
     "remove_types": {},
+    "reveal_hand": {},
     "s_back": {
      "anyOf": [
       {
@@ -4999,6 +5000,7 @@
      "races",
      "remove_types",
      "require",
+     "reveal_hand",
      "s_back",
      "sac_reduce",
      "set_civs",
