@@ -556362,3 +556362,169 @@ cards:
     notes: 'BE班: シンパシー（bundle_of表向き数え）とCIP破壊されないはpartial形。攻撃時は may の中で自分のシールド1つを choose
       して束縛し、その下に重ねた表向きカード（under_of＋filter face_up。束トップ自体は含めない）を count: any で好きな枚数
       play_free する。原文どおり厳密。'
+- id: dmex08-164
+  name: ウソつきニュースペーパー
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - エンジェル・コマンド
+  - サイバーロード
+  - ハンター
+  mana: 1
+  neo: true
+  evolve_from:
+    types:
+    - creature
+    text_has: ジャンケン
+  text: 'NEO進化：自分の、テキストに「ジャンケン」とあるクリーチャー１体の上に置いてもよい。
+
+    このクリーチャーが攻撃する時、相手プレイヤーとジャンケンで勝敗を決める。自分が勝ったら、カードを３枚まで引く。負けたら、自分の手札を１枚捨てる。'
+  source:
+    official: dmex08-164
+    review: pending
+    notes: 'BG班: 第819弾 text_has フィルタで解消。NEO進化元は evolve_from {types: [creature], text_has:
+      ジャンケン}（partial の neo＋evolve_from 形に text_has を追加）。攻撃時のジャンケンは partial の op janken
+      形（勝ち: repeat 3×may draw 1 で「3枚まで」、負け: discard 1）をそのまま採用。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: janken
+      win:
+      - op: repeat
+        times: 3
+        body:
+        - op: may
+          body:
+          - op: draw
+            count: 1
+      lose:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          chooser: you
+          count: 1
+- id: dmex18-033
+  name: 砕界の左手 スミス
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 4
+  power: 7000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 自分の最初のターンのはじめに、このカードが自分の手札にあり、自分が後攻なら、このカードを超次元ゾーンに置いてもよい。そうしたら、自分の手札をすべて山札に加えてシャッフルし、その後、自分の山札の上から５枚を手札に加える。
+  source:
+    official: dmex18-033
+    review: pending
+    notes: 'BG班: 第819弾 second_player 条件で解消。手札 zone の turn_start 誘発（dm25ex2-053 等の初手配置の確立形）に
+      if all [{first_own_turn: true}, {second_player: true}] を付け、may の中で自身を超次元ゾーン（hyper）へ置いてから、残りの手札すべてを山札へ戻してシャッフルし、5枚引く。「そうしたら」は
+      may の内側に畳むことで保証する。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_start
+      player: you
+    if:
+      all:
+      - first_own_turn: true
+      - second_player: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: hyper
+        reason: put
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: all
+        to: deck
+        reason: put
+      - op: shuffle
+        player: you
+      - op: draw
+        count: 5
+- id: dmr22-s07
+  name: FORBIDDEN ～禁断の星～
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 9
+  power: 9999
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。スピードアタッカーW・ブレイカーこのクリーチャーが攻撃する時、このクリーチャーよりパワーが小さい相手のクリーチャーを１体破壊する。その後、このクリーチャーよりパワーが小さいクリーチャーを１体、自分の墓地からバトルゾーンに出す。バトルゾーンに自分の禁断フィールドがあれば、このクリーチャーのパワーを+90000し、「T・ブレイカー」を与える。
+  source:
+    official: dmr22-s07
+    review: pending
+    notes: 'BG班: 第819弾 forbidden_field 型印で解消。「自分の禁断フィールドがあれば」は static affects self＋if
+      exists {zone: bz, owner: you, filter: {types: [forbidden_field]}}＋mod {power:
+      90000, grant: [triple_breaker]}。「このクリーチャーよりパワーが小さい」は power_le {sum: [{power_of:
+      {ref: self}}, -1]}（dmrp03-s07 等の確立形）で、攻撃時に相手クリーチャー1体を破壊した後、同じ条件のクリーチャー1体を自分の墓地から出す。多色カードのマナタップ置きはエンジンの多色ルールで処理されるため
+      abilities に書かない。原文どおり厳密。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+        count: 1
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+        count: 1
+      to: bz
+      reason: put
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - forbidden_field
+    mod:
+      power: 90000
+      grant:
+      - triple_breaker
