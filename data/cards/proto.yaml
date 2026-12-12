@@ -61706,3 +61706,14 @@ cards:
     when: {event: ol_used, player: you}
     if: {cmp: [{turn_count: {kind: ol_used, owner: you}}, "==", 3]}
     effect: [{op: draw, count: 1}]
+- id: T1871
+  name: 試験用ジョー星
+  types: [field, d2_field]
+  civs: [zero]
+  cost: 3
+  races: [ジョーカーズ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: any}
+    mod: {set_civs: []}

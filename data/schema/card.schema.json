@@ -4875,6 +4875,7 @@
       }
      ]
     },
+    "set_civs": {},
     "win_all_battles": {}
    },
    "additionalProperties": false,
@@ -4936,6 +4937,7 @@
      "require",
      "s_back",
      "sac_reduce",
+     "set_civs",
      "trigger_double",
      "unblockable_vs_creatures",
      "win_all_battles"

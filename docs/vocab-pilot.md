@@ -15846,3 +15846,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 864 `alt_cost.from_zone`（代替コストの起点ゾーン限定、graveyard対応）。対象 dm26rp1-s005。proto T1868、テスト tests/test_vocab_pilot864.py。次の番号: パイロット865 / プロト T1869。
 - 865 mod `negate_cost_reduction`（相手のコスト軽減能力無効、opt_reduce/cost_mayを止める。無料実行は除外）。対象 dm24ex4-063。proto T1869、テスト tests/test_vocab_pilot865.py。次の番号: パイロット866 / プロト T1870。
 - 866 turn_count `ol_used`（[OL]能力使用回数）。対象 dmex19-s10（原文の文字化け部は「自分の」と推定して登録、要確認）。proto T1870、テスト tests/test_vocab_pilot866.py。次の番号: パイロット867 / プロト T1871。
+- 867 mod `set_civs`（文明置換、空=無色）。対象 dmex17-cho38。proto T1871、テスト tests/test_vocab_pilot867.py。次の番号: パイロット868 / プロト T1872。

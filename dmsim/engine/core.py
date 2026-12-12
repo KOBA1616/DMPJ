@@ -1029,6 +1029,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if "mana_number" in m:   # マナの数字の変更（第212弾）: 「Nにする」置換。重なったら大きい方を採る。0への置換もありうる（第236弾: 未設定は None で区別）
                 cur = ch["mana_number"]
                 ch["mana_number"] = m["mana_number"] if cur is None else max(cur, m["mana_number"])
+            if "set_civs" in m:   # 第867弾: 文明置換
+                ch["civs"] = list(m["set_civs"])
             for cv in m.get("add_civs", []):   # 文明追加（第62弾）
                 if cv not in ch["civs"]:
                     ch["civs"].append(cv)
