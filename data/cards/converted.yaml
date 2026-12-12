@@ -567521,3 +567521,72 @@ cards:
     review: pending
     aliases:
     - promoy17-048
+- id: dmex19-038
+  name: 弩闘！桃天守閣
+  types:
+  - field
+  - d2_field
+  civs:
+  - fire
+  - nature
+  cost: 5
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: 'キリフダッシュ [fn02]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このD２フィールドを
+    [fn02]支払って展開してもよい）
+
+    自分のクリーチャーがブロックされた時、そのクリーチャーは相手のシールドを１つブレイクする。
+
+    相手の呪文またはクリーチャーの能力によって、自分のクリーチャーはタップされない。
+
+    自分のクリーチャーがタップして出る時、かわりにアンタップして出る。
+
+    （他のD２フィールドが出た時、このD２フィールドを自分の墓地に置く）'
+  abilities:
+  - kind: trigger
+    zone: hand
+    optional: true
+    when:
+      event: attack_end
+      broke: true
+      subject:
+        owner: you
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 2
+        civs:
+        - fire
+        - nature
+        via: kirifudash
+  - kind: trigger
+    when:
+      event: block
+      subject:
+        owner: opp
+      target:
+        owner: you
+    effect:
+    - op: break
+      player: opp
+      count: 1
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      enters_untapped: true
+      deny:
+      - action: be_tapped
+        by: opp
+  source:
+    official: dmex19-038
+    review: pending
+    aliases:
+    - dmex14-040
