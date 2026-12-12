@@ -567278,3 +567278,45 @@ cards:
   source:
     official: dmex08-222
     review: pending
+- id: dm27-019
+  name: 鎧亜の神将ゼフィス
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 6
+  power: 5000
+  races:
+  - ロスト・クルセイダー
+  mana: 1
+  tap_entry: true
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーで攻撃するかわりに、タップして次の能力を使ってもよい。
+
+    自分の山札を見る。その中から、バトルゾーンに出ているゴッドとリンクできるゴッドを１体選び、バトルゾーンに出してそのゴッドとリンクさせてもよい。その後、山札をシャッフルする。'
+  abilities:
+  - kind: activate
+    cost:
+      tap: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          filter:
+            linkable_with_bz_god: true
+          count: 1
+          look: true
+        to: bz
+        reason: put
+    - op: shuffle
+  source:
+    official: dm27-019
+    review: pending
