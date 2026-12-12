@@ -61887,3 +61887,21 @@ cards:
   - kind: static
     affects: {zone: bz, owner: you, filter: {types: [creature]}}
     mod: {enters_untapped: true, deny: [{action: be_tapped, by: opp}]}
+- id: T1883
+  name: 試験用四番鯨
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [ジャイアント・リヴァイアサン]
+  mana: 1
+  keywords: [g_strike, blocker]
+  abilities:
+  - kind: declare
+    zone: deck
+    when: {event: attack, subject: {owner: you, filter: {race_has: ジャイアント}}}
+    effect:
+    - op: swap
+      out: {ref: event.subject}
+      out_to: deck
+      in: {ref: self}

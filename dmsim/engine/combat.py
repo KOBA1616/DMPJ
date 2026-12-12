@@ -387,10 +387,12 @@ class CombatMixin:
         out = []
         subj = rec.get("subject")
         subj_cid = subj[0] if isinstance(subj, (list, tuple)) else None
-        for z in ("hand", "mana", "graveyard", "bz", "shield"):   # 第871弾: 表向きシールド宣言
+        for z in ("hand", "mana", "graveyard", "bz", "shield", "deck"):   # 第871弾 shield / 第879弾 deck_top
             for cid in self.zlist(z, player):
                 if z == "shield" and not s.cards[cid].face_up:
                     continue
+                if z == "deck" and (not self.zlist("deck", player) or cid != self.zlist("deck", player)[-1]):
+                    continue   # 第879弾: 山札上1枚目のみ
                 if z == "bz":
                     if s.cards[cid].controller != player:
                         continue

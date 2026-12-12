@@ -15858,3 +15858,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 876 フィルタ `linkable_to: {ref: <var>}`（参照個体にリンクできるゴッド）。対象 dm26ex2-mc014。proto T1880、テスト tests/test_vocab_pilot876.py。次の番号: パイロット877 / プロト T1881。
 - 877 mod `mana_producer`（バトルゾーンにあればマナとしてタップできる、_mana_choicesプール追加）。対象 dmr09-069。proto T1881、テスト tests/test_vocab_pilot877.py。次の番号: パイロット878 / プロト T1882。
 - 878 mod `enters_untapped`（タップして出る時かわりにアンタップして出る）。対象 dmex19-038（キリフダッシュ[fn02]=cost2 fire/nature先例、be_tapped deny by opp併記。発生源タイプ限定は注記）。proto T1882、テスト tests/test_vocab_pilot878.py。次の番号: パイロット879 / プロト T1883。
+- 879 declare走査ゾーンに deck（山札上1枚目のみ）追加。対象 dm23rp4x-01a（swap out_to: deck併用）。proto T1883、テスト tests/test_vocab_pilot879.py。次の番号: パイロット880 / プロト T1884。
