@@ -279,6 +279,16 @@ class SelectorMixin:
             if "prev_shield_added" in x:   # 前のターンに、そのプレイヤーがシールドを加えた回数（バンドB U18。prev_counters の hist:shield_put を読む）
                 spec = x["prev_shield_added"]
                 return self.s.prev_counters.get(f"hist:shield_put:{self._rel(spec.get('owner', 'you'), env)}", 0)
+            if "spell_cost_of" in x or "creature_cost_of" in x:   # 第821弾: ツインパクト反対面コスト
+                key = "spell_cost_of" if "spell_cost_of" in x else "creature_cost_of"
+                want = "spell" if key == "spell_cost_of" else "creature"
+                vals = []
+                for c in self._expr_refs(x[key], env):
+                    d = self.cdef(c[0])
+                    for f in (d.faces or [d]):
+                        if want in f.types:
+                            vals.append(f.cost or 0)
+                return max(vals, default=0)
             if "cost_of" in x:   # 参照カード（複数なら最大）のコスト
                 return max((self._chars_val(c[0], "cost") for c in self._expr_refs(x["cost_of"], env)), default=0)
             if "power_of" in x:   # 参照カード（複数なら最大）の現在パワー（第116弾で追加。cost_of の対）
@@ -317,7 +327,7 @@ class SelectorMixin:
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
+                  "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
@@ -489,6 +499,8 @@ class SelectorMixin:
             return bool(self.s.turn_counters.get(f"{c['self_marked']}:{env['self'][0]}:{env['self'][1]}"))
         if "is_turn" in c:
             return self.s.active == self._rel(c["is_turn"], env)
+        if "second_player" in c:   # 第819弾: 自分が後攻か（ターン2の開始時点で active でない側が後攻）
+            return (env["you"] == 1) == bool(c["second_player"])
         if "first_own_turn" in c:   # 第812弾: 自分の最初のターンか
             return (self.s.active == env["you"] and self.s.turn <= 2) == bool(c["first_own_turn"])
         if "face_up" in c:   # このカード自身が表向きか（表向きシールドのギャラクシールド等）
@@ -720,6 +732,24 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "attacked_this_turn" in f:
+            attacked = any(cid in self.s.turn_counters.get(f"hist:attackers:{p}", []) for p in (0, 1))
+            if attacked != bool(f["attacked_this_turn"]):   # 第828弾
+                return False
+        if "victory" in f:
+            has = "victory" in (self.fdef(cid).keywords or []) or "Victory Icon" in (self.fdef(cid).text or "")
+            if has != bool(f["victory"]):   # 第829弾
+                return False
+        if "has_ability" in f:
+            # 第825弾: 定型能力を持つ（mana_bakutan 等の面欄・キーワード・pattern）
+            want = f["has_ability"]
+            fd = self.fdef(cid)
+            has = bool(getattr(fd, want, None)) or want in (fd.keywords or [])
+            if has != True:
+                return False
+        if "text_has" in f:
+            if f["text_has"] not in (self.fdef(cid).text or ""):   # 第819弾
+                return False
         if "deck_top" in f:
             top = c.zone == "deck" and self.s.zones["deck"][c.owner] and self.s.zones["deck"][c.owner][0] == cid
             if top != bool(f["deck_top"]):   # 第810弾: 山札の一番上
@@ -979,7 +1009,7 @@ class SelectorMixin:
         chooser = env["you"] if ch == "random" else (1 - env["you"] if ch == "opponent"
                                                       else self._rel(ch, env))
         if ch != "random":   # 第778弾: 「相手が選ぶ時、かわりに自分が選ぶ」（choice_replacement 常在型）
-            for src in self.bz_tops():
+            for src in self.bz_tops() + [c for p in (0, 1) for c in self.zlist("shield", p) if self.s.cards[c].face_up]:
                 sctrl = self.s.cards[src].controller
                 if sctrl == chooser:
                     continue

@@ -61186,3 +61186,99 @@ cards:
         select: {ref: self}
         to: bz
         reason: put
+- id: T1829
+  name: 試験用実行限定獣
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp}
+    mod: {deny: [enter_bz_non_execution]}
+- id: T1830
+  name: 試験用コストバトル獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: any, filter: {types: [creature]}}
+    mod: {battle_by_cost: true}
+- id: T1831
+  name: 試験用離脱無視呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 3
+  mana: 1
+  spell:
+  - op: modify
+    select: {zone: bz, owner: any, filter: {types: [creature]}, count: all}
+    mod: {ignore_no_leave: true}
+    duration: end_of_turn
+- id: T1832
+  name: 試験用能力借用獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: activate
+    cost: {tap: self}
+    effect:
+    - op: use_ability
+      select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}
+- id: T1833
+  name: 試験用アーティファクト
+  types: [artifact]
+  civs: [zero]
+  cost: 0
+  mana: 1
+  abilities:
+  - kind: activate
+    cost: {tap: self}
+    effect:
+    - op: move
+      select: {ref: self}
+      to: graveyard
+      reason: destroy
+    - {op: draw, count: 1}
+- id: T1834
+  name: 試験用禁止無視獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: hand, owner: you, filter: {types: [spell]}}
+    mod: {ignore_deny: [cast]}
+- id: T1835
+  name: 試験用タイプ除去獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    if: {cmp: [{count: {zone: bz, owner: you, filter: {types: [creature]}}}, '<', 4]}
+    mod: {remove_types: [creature]}
+- id: T1836
+  name: 試験用攻撃履歴獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    if: {is_turn: opp}
+    affects: {zone: bz, owner: opp, filter: {types: [creature], attacked_this_turn: false}}
+    mod: {require: [attack]}

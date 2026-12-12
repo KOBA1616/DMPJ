@@ -26,6 +26,8 @@ actions:
   cast:                  {default: true,  rule: "601",    ja: 唱えられる}
   slayer:                {default: false, rule: "unverified", ja: バトルで負けた時、相手も破壊する}
   be_chosen:             {default: true,  rule: "unverified", ja: 相手に選ばれる}
+  cast_from_mana:        {default: false, rule: "unverified", ja: "マナゾーンから唱えられる（第827弾）"}
+  enter_bz_non_execution: {default: true, rule: "unverified", ja: "実行以外の方法でバトルゾーンに出せる（第813弾）"}
   be_stacked_on:         {default: true,  rule: "unverified", ja: "上にカードを置ける（第802弾）"}
   salvage:               {default: true,  rule: "unverified", ja: "墓地から手札に戻せる（第798弾）"}
   attack_target_change:  {default: true,  rule: "unverified", ja: "攻撃先を変更できる（第800弾）"}
