@@ -725,6 +725,11 @@ class SelectorMixin:
                 for ab in d.abilities)
             if is_castle != bool(f["castle"]):
                 return False
+        if "attacking" in f:   # 「攻撃しているクリーチャー」（第780弾）: 進行中の攻撃タスクの攻撃側
+            is_atk = any(t.get("t") == "attack" and t.get("attacker", [None])[0] == cid
+                         and not t.get("cancelled") for t in self.s.tasks)
+            if is_atk != bool(f["attacking"]):
+                return False
         if "can_attack" in f:   # 「攻撃できるクリーチャー」（第774弾）: タップ・召喚酔い・攻撃禁止を見た判定
             can = (c.zone == "bz" and not c.tapped and "creature" in ch["types"]
                    and (c.entered_turn != self.s.turn or self.permits(cid, "attack_summoning_sick"))

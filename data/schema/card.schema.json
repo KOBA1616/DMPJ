@@ -158,6 +158,7 @@
      "type": "object",
      "properties": {
       "any_of": {},
+      "attacking": {},
       "can_attack": {},
       "castle": {},
       "civs": {},
@@ -584,6 +585,7 @@
        "type": "object",
        "properties": {
         "any_of": {},
+        "attacking": {},
         "can_attack": {},
         "castle": {},
         "civs": {},
@@ -2766,6 +2768,7 @@
    "type": "object",
    "properties": {
     "any_of": {},
+    "attacking": {},
     "can_attack": {},
     "castle": {},
     "civs": {},
@@ -4780,6 +4783,12 @@
       "rock",
       "scissors",
       "paper"
+     ]
+    },
+    "result": {
+     "enum": [
+      "win",
+      "lose"
      ]
     }
    },
