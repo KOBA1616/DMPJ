@@ -32,12 +32,15 @@
      "d2_field",
      "dragonic_field",
      "dream_creature",
+     "duelmate",
      "evolution",
      "exile_creature",
      "field",
      "forbidden",
      "forbidden_field",
+     "fortress",
      "g_castle",
+     "gr",
      "king_cell",
      "land",
      "mugon_field",
@@ -172,6 +175,7 @@
       "castle": {},
       "civs": {},
       "civs_all": {},
+      "civs_subset_of_mana": {},
       "colorless": {},
       "cost_ge": {},
       "cost_le": {},
@@ -476,12 +480,15 @@
        "d2_field",
        "dragonic_field",
        "dream_creature",
+       "duelmate",
        "evolution",
        "exile_creature",
        "field",
        "forbidden",
        "forbidden_field",
+       "fortress",
        "g_castle",
+       "gr",
        "king_cell",
        "land",
        "mugon_field",
@@ -616,6 +623,7 @@
         "castle": {},
         "civs": {},
         "civs_all": {},
+        "civs_subset_of_mana": {},
         "colorless": {},
         "cost_ge": {},
         "cost_le": {},
@@ -1028,6 +1036,28 @@
        },
        "st_first": {
         "type": "boolean"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        }
       },
       "required": [
@@ -2925,6 +2955,7 @@
     "castle": {},
     "civs": {},
     "civs_all": {},
+    "civs_subset_of_mana": {},
     "colorless": {},
     "cost_ge": {},
     "cost_le": {},
@@ -3684,6 +3715,7 @@
          "be_chosen",
          "be_stacked_on",
          "be_tapped",
+         "be_untapped",
          "block",
          "cast",
          "cast_free",
@@ -3700,6 +3732,7 @@
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "flip_up",
          "g_strike",
          "generate",
          "generate_from_deck_top",
@@ -3735,6 +3768,7 @@
            "be_chosen",
            "be_stacked_on",
            "be_tapped",
+           "be_untapped",
            "block",
            "cast",
            "cast_free",
@@ -3751,6 +3785,7 @@
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "flip_up",
            "g_strike",
            "generate",
            "generate_from_deck_top",
@@ -3815,6 +3850,7 @@
            "broke_by_self_attack",
            "broken",
            "cast",
+           "cast_unpaid",
            "destroyed",
            "discard",
            "draw",
@@ -3868,6 +3904,7 @@
          "be_chosen",
          "be_stacked_on",
          "be_tapped",
+         "be_untapped",
          "block",
          "cast",
          "cast_free",
@@ -3884,6 +3921,7 @@
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "flip_up",
          "g_strike",
          "generate",
          "generate_from_deck_top",
@@ -3919,6 +3957,7 @@
            "be_chosen",
            "be_stacked_on",
            "be_tapped",
+           "be_untapped",
            "block",
            "cast",
            "cast_free",
@@ -3935,6 +3974,7 @@
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "flip_up",
            "g_strike",
            "generate",
            "generate_from_deck_top",
@@ -3999,6 +4039,7 @@
            "broke_by_self_attack",
            "broken",
            "cast",
+           "cast_unpaid",
            "destroyed",
            "discard",
            "draw",
@@ -4142,6 +4183,10 @@
       }
      ]
     },
+    "breaks_mul": {
+     "type": "integer",
+     "minimum": 1
+    },
     "breaks_max": {
      "type": "integer",
      "minimum": 0
@@ -4159,6 +4204,10 @@
        "properties": {
         "amount": {
          "type": "integer"
+        },
+        "cost_set": {
+         "type": "integer",
+         "minimum": 0
         },
         "cost_min": {
          "type": "integer"
@@ -4429,7 +4478,8 @@
         "entry_destroy",
         "destroy_own",
         "attack_destroy",
-        "attack_destroy_require"
+        "attack_destroy_require",
+        "return_hand"
        ]
       },
       "floor": {
@@ -4571,6 +4621,7 @@
      ]
     },
     "choice_replacement": {},
+    "cost_set": {},
     "galaxy_shield": {},
     "ignore_deny": {},
     "ignore_keywords": {},
@@ -4612,11 +4663,13 @@
      "breaks",
      "breaks_add",
      "breaks_max",
+     "breaks_mul",
      "breaks_per_power",
      "choice_replacement",
      "cost",
      "cost_may",
      "cost_min",
+     "cost_set",
      "cross_reduce",
      "crystal_soul",
      "deny",

@@ -2170,6 +2170,7 @@ def h_play(eng, t):
                                  {"you": p, "self": ref, "vars": {}}))
         else:
             end = [{"op": "move", "select": {"ref": "self_entered"}, "to": "graveyard", "reason": "destroy"}] if then == "destroy" else \
+                  [{"op": "move", "select": {"ref": "self_entered"}, "to": "hand", "reason": "return"}] if then == "return_hand" else \
                   [{"op": "move", "select": {"ref": "self_entered"}, "to": "deck", "reason": "put", "position": "bottom"},
                    {"op": "draw", "count": 1}]
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"}, "effect": end}],

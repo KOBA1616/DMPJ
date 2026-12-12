@@ -1108,12 +1108,24 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["evo_reduce_min"] = max(ch["evo_reduce_min"], m["evo_reduce"].get("min", 0))
             if "opt_reduce" in m:
                 ch["opt_reduce"] = m["opt_reduce"]
+        _cset = [m["cost_set"] for m in mods if "cost_set" in m]   # 第837弾: 支払いコストの固定値置換（「かわりに8になる」）
+        if _cset:
+            ch["pay_cost"] = max(_cset)
         ch["pay_cost"] = max(cost_min, ch["pay_cost"])        # コストは0より小さくならない（既定）
         for m in mods:      # パワード・ブレイカー: 最終パワー N ごとに1つ多くブレイクする（ブレイカー能力の1つ）
             if m.get("breaks_per_power"):
                 n = 1 + max(0, ch["power"]) // m["breaks_per_power"]
                 ch["break_opts"].append(n)
                 ch["breaks"] = max(ch["breaks"], n)
+        _bmul = 1
+        for m in mods:      # 第834弾: ブレイク数乗算
+            if m.get("breaks_mul"):
+                _bmul *= m["breaks_mul"]
+        if _bmul != 1:
+            if not ch["break_opts"]:
+                ch["break_opts"] = [ch["breaks"]]
+            ch["break_opts"] = [v * _bmul for v in ch["break_opts"]]
+            ch["breaks"] = max(ch["break_opts"])
         if ch["breaks_add"]:   # 相対ブレイク（breaks_add）: max 合成の後に、使う能力の値すべて（能力が無い場合の既定1を含む）へ加算する。
             # 509.2c の選択肢も加算後の集合になる。0 未満にはならない。breaks_add が 0 のカードでは従来と完全一致する
             if not ch["break_opts"]:

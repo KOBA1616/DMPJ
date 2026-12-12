@@ -31,7 +31,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'modal': {'modes': 'oplists', 'count': 'int?', 'repeat': 'bool?', 'player': 'players?'},
     'if': {'cond': 'cond', 'then': 'ops?', 'else': 'ops?'},
     'repeat': {'times': 'expr?', 'body': 'ops', 'over': 'str?', 'as': 'str?'},
-    'break': {'player': 'player?', 'count': 'expr?', 'st_first': 'bool?'},
+    'break': {'player': 'player?', 'count': 'expr?', 'st_first': 'bool?', 'chooser': 'player?'},   # chooser（第832弾）
     'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?'},
     'mark': {'name': 'str', 'of_self': 'bool?', 'scope': 'str?'},
     'rush': {'select': 'selector'},

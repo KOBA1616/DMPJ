@@ -12,13 +12,13 @@ class EventMixin:
         if isinstance(evs, dict):
             evs = [evs]
         if env and isinstance(env.get("you"), int):   # 効果の解決者が起こす移動には、起こしたプレイヤーを記録する（「相手の効果によって捨てられる時」等の照合用）
-            evs = [dict(e, by=env["you"]) if e.get("ev") == "move" and "by" not in e else e for e in evs]
+            evs = [dict(e, by=env["you"]) if e.get("ev") in ("move", "tap", "untap") and "by" not in e else e for e in evs]   # 第836弾: tap/untap にも起こしたプレイヤーを記録
             if env.get("self"):   # 効果帰属レコード（基盤B1）: その移動を起こした効果の発生源（defn 名と、呪文か能力かの種別）を常時記録する
                 src = env["self"][0]
                 cause = self.s.cards[src].defn
                 ckind = "spell" if "spell" in self.fdef(src).types else "ability"
                 evs = [dict(e, cause=cause, cause_defn=cause, cause_kind=ckind)
-                       if e.get("ev") == "move" and "cause_defn" not in e else e for e in evs]
+                       if e.get("ev") in ("move", "tap", "untap") and "cause_defn" not in e else e for e in evs]   # 第836弾
         if env and env.get("capture"):   # 置換効果の中で起こすイベントは、元の束に加えて同時に適用する（609.9）
             return {"t": "capture", "evs": [dict(e, replaced=True) for e in evs]}
         if env and env.get("no_replace"):
@@ -347,6 +347,10 @@ class EventMixin:
                 rec.setdefault("ord", {})["cast"] = n
                 if rec.get("subject") is not None:   # 唱えた呪文は「使った」履歴（印刷特性のスナップショット）
                     tc.setdefault(f"hist:used:{p}", []).append(self._used_snapshot(rec["subject"][0]))
+                if rec.get("unpaid"):   # 第835弾: マナをタップせずに唱えた呪文の履歴（enter_unpaid の呪文版）
+                    self._hist_bump("cast_unpaid", p)
+                    if rec.get("subject") is not None:
+                        tc.setdefault(f"cast_unpaid:{p}", []).append(rec["subject"][0])
             elif ev == "draw":
                 n = self._hist_bump("draw", rec["player"])
                 rec.setdefault("ord", {})["draw"] = n   # draw の ord は枚単位（レコードは1枚ずつ）
@@ -401,8 +405,7 @@ class EventMixin:
             if ev["to"] == "bz" and ev.get("reason") != "summon" and c.zone != "hold" \
                     and not self.permits(cid, "enter_bz_non_summon"):
                 return []   # 第786弾: 「召喚以外の方法でクリーチャーをバトルゾーンに出せない」
-            if ev["to"] in ("shield", "mana") and c.zone == "bz" \
-                    and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
+            if ev["to"] in ("shield", "mana") and not self.permits(cid, f"enter_{ev['to']}"):   # 第776/830弾: シールド／マナゾーンに置けない（全ゾーン起点）
                 return []
             if ev["to"] == "hand" and c.zone == "graveyard" and not self.permits(cid, "salvage"):
                 return []   # 第798弾: 「墓地から手札に戻すことができない」
@@ -719,6 +722,9 @@ class EventMixin:
             rec = {"ev": kind, "subject": ev["subject"], "controller": c.controller}
             if ev.get("via"):   # 第768弾: タップの理由の印（ムゲンクライムの支払い等）を when.via で照合できるよう載せる
                 rec["via"] = ev["via"]
+            for k in ("by", "cause", "cause_defn", "cause_kind"):   # 第836弾: 「相手の呪文・能力によってタップした時」の照合用
+                if ev.get(k) is not None:
+                    rec[k] = ev[k]
             return [rec]
         if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko"):
             return [dict(ev)]

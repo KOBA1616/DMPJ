@@ -243,6 +243,8 @@ def op_tap(eng, t, op, env, kind="tap"):
         return d
     if kind == "tap":   # 第769弾: 「相手はこのクリーチャーをタップできない」（be_tapped の deny）は効果のタップを止める
         cids = [c for c in cids if eng.permits(c, "be_tapped", by_player=env["you"])]
+    if kind == "untap":   # 第833弾: 「ターンのはじめ以外、アンタップしない」（be_untapped の deny）は効果のアンタップを止める
+        cids = [c for c in cids if eng.permits(c, "be_untapped", by_player=env["you"])]
     if kind == "tap" and op.get("no_untap_next"):
         for c in cids:
             eng.s.mut_card(c).no_untap_next = True
@@ -315,6 +317,8 @@ def op_flip_up(eng, t, op, env):
     if d:
         return d
     for c in cids:
+        if not eng.permits(c, "flip_up"):   # 第831弾
+            continue
         card = eng.s.mut_card(c)
         if card.zone == "shield":
             if not card.face_up:
@@ -404,13 +408,14 @@ def op_repeat(eng, t, op, env):
     eng._defer(t, [eng._child(op["body"], env) for _ in range(n)])
 
 
-@op("break", player="player?", count="expr?", st_first="bool?")
+@op("break", player="player?", count="expr?", st_first="bool?", chooser="player?")
 def op_break(eng, t, op, env):
     """効果でブレイクする。出た S・トリガーは、この効果の処理が終わってから解決する（101.4d）。
     ただし S・トリガーの解決中のブレイクなら、すでに待機している効果より先にその場で解決する（101.4g）。
     st_first: 「ブレイクしてもよい。その後、…」のように、後続の文が S・トリガーの解決を待つ効果（エメラルーダ。koba 確認 2026-10-28）。
     宣言された S・トリガーをその場で先に解決してから、続きを処理する。"""
-    eng._defer(t, [{"t": "break", "victim": eng._rel(op.get("player", "opp"), env), "by": env["you"],
+    eng._defer(t, [{"t": "break", "victim": eng._rel(op.get("player", "opp"), env),
+                     "by": eng._rel(op["chooser"], env) if op.get("chooser") else env["you"],
                      "count": eng.eval_expr(op.get("count", 1), env), "phase": 0,
                      "in_effect": bool(env.get("in_st")) or bool(op.get("st_first")), **eng._breaker(env)}])
 

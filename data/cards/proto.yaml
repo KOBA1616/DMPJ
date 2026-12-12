@@ -61282,3 +61282,63 @@ cards:
     if: {is_turn: opp}
     affects: {zone: bz, owner: opp, filter: {types: [creature], attacked_this_turn: false}}
     mod: {require: [attack]}
+- id: T1837
+  name: 試験用シールド封じ獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp}
+    mod: {deny: [enter_shield, flip_up]}
+- id: T1838
+  name: 試験用封じ城獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  keywords: [double_breaker]
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: opp, filter: {types: [creature]}}
+    mod: {deny: [be_untapped]}
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {breaks_mul: 2}
+- id: T1839
+  name: 試験用反撃獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: tap, subject: {owner: you, filter: {types: [creature]}}, cause: {by: opp, kind: [spell, ability]}}
+    effect: [{op: draw, count: 1}]
+- id: T1840
+  name: 試験用コスト固定獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp, filter: {cost_le: 7, not_types: [creature]}}
+    mod: {cost_set: 8}
+- id: T1841
+  name: 試験用要塞獣
+  types: [creature, fortress]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 2, then: return_hand}}

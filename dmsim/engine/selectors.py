@@ -429,6 +429,17 @@ class SelectorMixin:
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
+        if kind == "cast_unpaid":   # 第835弾: cid リスト＋filter 対応（enter_unpaid と同じ方式）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"cast_unpaid:{p}", []))
+                f = spec.get("filter")
+                if f:
+                    if any(isinstance(v, dict) for v in f.values()):
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
+                total += len(lst)
+            return total
         if kind == "graveyard_put":   # 第764弾: このターンに墓地に置かれたカード（行き先が墓地の全移動。cid リスト＋filter 対応。記録は events の _record_history）
             total = 0
             for p in players:
@@ -746,6 +757,14 @@ class SelectorMixin:
             fd = self.fdef(cid)
             has = bool(getattr(fd, want, None)) or want in (fd.keywords or [])
             if has != True:
+                return False
+        if "civs_subset_of_mana" in f:
+            # 第840弾: その文明がすべて自分のマナゾーンにある（env の you 基準、無ければ持ち主基準）
+            p = env["you"] if env and isinstance(env.get("you"), int) else c.owner
+            mana_civs = set()
+            for m in self.s.zones["mana"][p]:
+                mana_civs |= set(self.chars_ro(m)["civs"])
+            if (set(ch["civs"]) <= mana_civs) != bool(f["civs_subset_of_mana"]):
                 return False
         if "text_has" in f:
             if f["text_has"] not in (self.fdef(cid).text or ""):   # 第819弾
