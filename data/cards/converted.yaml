@@ -566079,3 +566079,69 @@ cards:
   source:
     official: dm08-s05
     review: pending
+- id: dmx21-017
+  name: 破壊神デス
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 10
+  power: 11000
+  races:
+  - ゴッド
+  mana: 1
+  enter_mana_tapped: true
+  keywords:
+  - speed_attacker
+  - double_breaker
+  link_to:
+  - name: 龍神ヘヴィ
+    pos: right
+  - name: 龍神メタル
+    pos: left
+  text: マナゾーンに置く時、このカードはタップして置く。スピードアタッカーＷ・ブレイカートライ・G・リンク：《龍神ヘヴィ》の右横または《龍神メタル》の左横、またはその間。このクリーチャーは、《龍神ヘヴィ》と《龍神メタル》の２体とリンクした時、相手のゴッド以外のクリーチャーをすべて破壊する。このクリーチャーは、《龍神ヘヴィ》と《龍神メタル》の２体とリンクしている時「ワールド・ブレイカー」を得、相手がクリーチャーを選ぶ時、このクリーチャーを選べない。（ただし、このクリーチャーを攻撃またはブロックしてもよい）
+  abilities:
+  - kind: trigger
+    when:
+      event: link_established
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          linked_with_names:
+          - 龍神ヘヴィ
+          - 龍神メタル
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          not_race_has: ゴッド
+        count: all
+      to: graveyard
+      reason: destroy
+  - kind: static
+    if:
+      exists:
+        ref: self
+        filter:
+          linked_with_names:
+          - 龍神ヘヴィ
+          - 龍神メタル
+    affects: self
+    mod:
+      grant:
+      - world_breaker
+      deny:
+      - be_chosen
+  source:
+    official: dmx21-017
+    review: pending
+    aliases:
+    - dmc40-008
+    - dmc55-014
