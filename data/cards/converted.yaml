@@ -563157,3 +563157,76 @@ cards:
     notes: 'DI班: シールド0枚でスピードアタッカーは static if count shield==0 grant。最後のシールドのブレイクは dm24-006
       先例（replace continue:true＋bundles==1）で破壊してからブレイク。最後のシールドが墓地に置かれる時は move shield→graveyard
       の replace（bundles==1）で破壊＋event.subject を墓地へ運ぶ。W・ブレイカーはキーワード。原文厳密。'
+- id: dmrp14-s11
+  name: イッスン・スモールワールド
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 5
+  power: 1000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: 'キリフダッシュ [fn04]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを[fn04]支払って召喚してもよい）
+
+    相手のクリーチャーの、カードに書かれた一番大きいパワーを、このクリーチャーのパワーに追加する。
+
+    スピードアタッカー
+
+    マッハファイター
+
+    パワード・ブレイカー（このクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    zone: hand
+    optional: true
+    when:
+      event: attack_end
+      broke: true
+      subject:
+        owner: you
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 4
+        civs:
+        - fire
+        - nature
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 1
+        count:
+          max_printed_power:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+  source:
+    official: dmrp14-s11
+    review: pending
+    notes: 第842弾 max_printed_power。
+  keywords:
+  - speed_attacker
+  - powered_breaker
