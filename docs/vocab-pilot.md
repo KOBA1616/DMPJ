@@ -15815,3 +15815,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 833 `be_untapped` deny（permissions 追加、op untap で除外。ターン開始時の一括アンタップは op を通らないため通る。「ターンのはじめ以外、アンタップしない」用）。対象 dm26rp1-td004。
 - 834 mod `breaks_mul`（ブレイク数乗算、defs/schema/core 集約。breaks_add の前に適用、breaks_max の上限は後）。対象 dmx14-004。
 - 835 turn_count `cast_unpaid`（マナをタップせずに唱えた呪文の履歴、enter_unpaid の呪文版。cid リスト＋filter 対応）。対象 dm26ex3-dcr011。proto T1838、テスト tests/test_vocab_pilot833.py。
+- 836 tap/untap イベントへの by/cause 帰属（ev_task の帰属を move から tap/untap へ拡張、レコードに載せ when.cause で照合）。対象 dmr18-011。proto T1839、テスト tests/test_vocab_pilot836.py。次の番号: パイロット837 / プロト T1840。
