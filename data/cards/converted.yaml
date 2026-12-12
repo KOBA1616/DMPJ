@@ -557466,3 +557466,393 @@ cards:
       count: 1
     to: bz
     reason: put
+- id: dm23ex1-073
+  name: 鬼姫ローリエ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ヒューマノイド
+  - ハンター
+  - エイリアン
+  mana: 1
+  text: このクリーチャーが出た時、自分のシールドが１つもなければ、自分の山札を見る。その中から {Victory Icon}（ビクトリー）を持つクリーチャーを１体選び、相手に見せてもよい。それがこのクリーチャーから進化できるクリーチャーであれば、このクリーチャーの上に置く。そうでなければ、自分の手札に加える。その後、山札をシャッフルする。
+  source:
+    official: dm23ex1-073
+    review: pending
+    notes: 'BS班: 第829弾 victory フィルタで解消。出た時、自分のシールド0なら山札を見て victory クリーチャーを1体まで選び公開（choose
+      reveal、up_to で「見せてもよい」の任意性）、それがこのクリーチャーから進化できる（filter evolves_from: self、第337弾）なら
+      move to bz stack_evo＋evo_source self で上に置き、そうでなければ手札へ。その後シャッフル。注: victory 保持側の印を持つ登録カードは現時点で無く、保持カード登録までは対象は現れない。原文どおり厳密。'
+    aliases:
+    - dmx08-031
+    - dmx11-006
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: you
+      - ==
+      - 0
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        filter:
+          types:
+          - creature
+          victory: true
+        count: 1
+        up_to: true
+      as: x
+      reveal: true
+    - op: if
+      cond:
+        exists:
+          ref: x
+          filter:
+            evolves_from: self
+      then:
+      - op: move
+        select:
+          ref: x
+        to: bz
+        reason: put
+        stack_evo: true
+        evo_source:
+          ref: self
+      else:
+      - op: move
+        select:
+          ref: x
+        to: hand
+        reason: return
+    - op: shuffle
+- id: dm25ex1-008
+  faces:
+  - name: ゼノバース・ラピア
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 5
+    power: 3000
+    races:
+    - ファイアー・バード
+    abilities:
+    - kind: trigger
+      zone: graveyard
+      when:
+        event: turn_start
+        player: you
+      if:
+        cmp:
+        - count:
+            zone: graveyard
+            owner: you
+            filter:
+              race_has: フェニックス
+        - '>='
+        - 2
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: self
+          to: hand
+          reason: return
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              evolution: true
+              race_has: フェニックス
+              cost_le: 7
+            count: 1
+          to: bz
+          reason: put
+          stack_evo: true
+          evo_source:
+            ref: self
+          as: x
+        - op: delayed_trigger
+          when:
+            event: turn_end
+          effect:
+          - op: destroy
+            select:
+              ref: x
+  - name: 「みんないつものトコで待ってるって！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 2
+    races:
+    - ファイアー・バード・ワード
+    spell:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+    - op: draw
+      count: 2
+  mana: 1
+  text: '自分のターンのはじめに、フェニックス・カードが２枚以上自分の墓地にあれば、このクリーチャーを自分の墓地から手札に戻してもよい。
+
+    このクリーチャーが出た時、コスト７以下の進化フェニックス・クリーチャーを１体、進化条件を無視して自分の手札からこのクリーチャーの上に置いてもよい。そうしたら、このターンの終わりにこのクリーチャーを破壊する。'
+  source:
+    official: dm25ex1-008
+    review: pending
+    notes: 'BS班: ツインパクト両面構築。クリーチャー面: 自分のターンのはじめ（zone graveyard の turn_start 誘発）、墓地のフェニックス2枚以上なら手札に戻してもよい。出た時、コスト7以下の進化フェニックス（filter
+      evolution: true＋race_has フェニックス）を手札からこのクリーチャーの上に置いてもよい（move stack_evo＋evo_source
+      self。置く処理自体は進化条件を照合しないため「進化条件を無視して」に一致）、そうしたらターンの終わりにそのクリーチャーを破壊（delayed_trigger
+      turn_end で ref x を destroy）。呪文面: 手札1枚捨てて2枚引く。原文どおり厳密。'
+- id: dm26ex4-cho013
+  name: 希望の絆 鬼修羅
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  mana: 1
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時または離れた時、相手とガチンコ・ジャッジする。自分が勝ったら、次の中から１回選ぶ。
+
+    ▶{Victory Icon}（ビクトリー）を持つクリーチャーまたはコスト10以上のクリーチャーを１体、自分の手札から出す。
+
+    ▶自分の山札を見る。その中から{Victory Icon}（ビクトリー）を持つクリーチャーまたはコスト10以上のクリーチャーを１体表向きにし、手札に加える。その後、山札をシャッフルする。'
+  source:
+    official: dm26ex4-cho013
+    review: pending
+    notes: 'BS班: 第829弾 victory フィルタで解消。出た時／離れた時の2誘発（dm24bd5-041 先例形）で gachinko times
+      1 as wins、勝ったら modal で「手札から victory またはコスト10以上のクリーチャーを出す（move to bz reason put）」か「山札を見て同条件1体を表向きにし手札へ＋シャッフル」を選ぶ。フィルタは
+      types [creature]＋any_of [{victory: true},{cost_ge: 10}]。dmex17-017 は同名カードの別印刷（canonical
+      は本ID、load_rows に dmex17-017 行なし）。注: victory 保持側の印（keywords victory／text の Victory
+      Icon）を持つ登録カードは現時点で無く、保持カードが登録されるまでは victory 側の対象は現れない（psychic 型印と同型の前提）。原文どおり厳密。'
+    aliases:
+    - dmex17-017
+    - dmr08-s05
+    - dmx25-s05
+    - promoy13-054
+  power: 8000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ヒューマノイド
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: gachinko
+      times: 1
+      as: wins
+    - op: if
+      cond:
+        cmp:
+        - var: wins
+        - '>='
+        - 1
+      then:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              zone: hand
+              owner: you
+              filter:
+                types:
+                - creature
+                any_of:
+                - victory: true
+                - cost_ge: 10
+              count: 1
+            to: bz
+            reason: put
+        - - op: choose
+            select:
+              zone: deck
+              owner: you
+              look: true
+              count: all
+            as: pile
+          - op: choose
+            select:
+              ref: pile
+              filter:
+                types:
+                - creature
+                any_of:
+                - victory: true
+                - cost_ge: 10
+              count: 1
+            as: x
+            reveal: true
+          - op: move
+            select:
+              ref: x
+            to: hand
+            reason: return
+          - op: shuffle
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: gachinko
+      times: 1
+      as: wins
+    - op: if
+      cond:
+        cmp:
+        - var: wins
+        - '>='
+        - 1
+      then:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              zone: hand
+              owner: you
+              filter:
+                types:
+                - creature
+                any_of:
+                - victory: true
+                - cost_ge: 10
+              count: 1
+            to: bz
+            reason: put
+        - - op: choose
+            select:
+              zone: deck
+              owner: you
+              look: true
+              count: all
+            as: pile
+          - op: choose
+            select:
+              ref: pile
+              filter:
+                types:
+                - creature
+                any_of:
+                - victory: true
+                - cost_ge: 10
+              count: 1
+            as: x
+            reveal: true
+          - op: move
+            select:
+              ref: x
+            to: hand
+            reason: return
+          - op: shuffle
+- id: dm37-s03
+  name: 大河聖霊エル・ドラード
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 9
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    相手のターンに、相手のクリーチャーがそのターンまだ一度も攻撃していなければ、相手のクリーチャーは可能であれば攻撃する。相手のクリーチャーが自分を攻撃してブロックされなかった時、カードを１枚引く。その後、コストを支払わずに、手札から「S・トリガー」付き呪文を１枚唱えるか、「S・トリガー」付きクリーチャーを１体召喚してもよい。
+
+    T・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)'
+  source:
+    official: dm37-s03
+    review: pending
+    notes: 'BS班: 第828弾 attacked_this_turn フィルタで解消。「相手のターンに、相手のクリーチャーがそのターンまだ一度も攻撃していなければ可能であれば攻撃」は
+      proto T1836 と同型（static if is_turn opp、affects 相手 bz クリーチャー attacked_this_turn:
+      false、mod require [attack]）。「自分を攻撃してブロックされなかった時」は attack_unblocked（subject owner
+      opp、target player）で draw 1、その後 may＋modal で手札の S・トリガー呪文／クリーチャーの play_free を選ぶ。マナタップ配置は多色の一般ルール、T・ブレイカーは
+      split 処理。原文どおり厳密。'
+  power: 15000
+  races:
+  - エンジェル・コマンド
+  - サイバー・コマンド
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    if:
+      is_turn: opp
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        attacked_this_turn: false
+    mod:
+      require:
+      - attack
+  - kind: trigger
+    when:
+      event: attack_unblocked
+      subject:
+        owner: opp
+      target: player
+    effect:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: modal
+        modes:
+        - - op: play_free
+            select:
+              zone: hand
+              owner: you
+              filter:
+                types:
+                - spell
+                keyword: s_trigger
+              count: 1
+        - - op: play_free
+            select:
+              zone: hand
+              owner: you
+              filter:
+                types:
+                - creature
+                keyword: s_trigger
+              count: 1
