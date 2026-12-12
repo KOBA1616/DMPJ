@@ -551996,3 +551996,25 @@ cards:
           count: all
         to: mana
         reason: put
+- id: dmex08-040
+  name: CanCam
+  types:
+  - creature
+  civs:
+  - light
+  cost: 1
+  mana: 1
+  text: ネクスト・ブレイカー
+  source:
+    official: dmex08-040
+    review: pending
+    notes: ブレイク置換で登録（表向きを含まない条件は未表現・要確認）。
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: flip_up
+      select:
+        bundle_of: shield
