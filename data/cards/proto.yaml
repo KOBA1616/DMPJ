@@ -61529,3 +61529,18 @@ cards:
     zone: hand
     mod: {opt_reduce: {amount: {fuel_cost: true}, floor: 0, must: true, do: {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, min: 1, max: 1}}}
   spell: [{op: draw, count: 1}]
+- id: T1858
+  name: 試験用黒像タマシード
+  types: [tamaseed]
+  civs: [darkness]
+  cost: 4
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: turn_end, player: you}
+    effect:
+    - op: modal
+      unchosen_only: true
+      modes:
+      - [{op: draw, count: 1}]
+      - [{op: draw, count: 2}]

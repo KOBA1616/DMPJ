@@ -354,7 +354,7 @@ def op_may(eng, t, op, env):
     return None
 
 
-@op("modal", modes="oplists", count="int?", repeat="bool?", player="players?")
+@op("modal", modes="oplists", count="int?", repeat="bool?", player="players?", unchosen_only="bool?")
 def op_modal(eng, t, op, env):
     """「次のうちいずれか1つを選ぶ」「次の中から2回選ぶ（同じものを選んでもよい）」。選ぶのは効果の使用者。
     repeat なしは count 個の異なるモードを選び、書かれた順に解決する。repeat ありは1つずつ count 回選び、選んだ順に解決する。
@@ -370,20 +370,30 @@ def op_modal(eng, t, op, env):
         else:
             who = eng._rel(pl, env)
     n = op.get("count", 1)
-    opts = [{"key": f"mode:{i}"} for i in range(len(op["modes"]))]
+    used_key = None
+    avail = list(range(len(op["modes"])))
+    if op.get("unchosen_only"):   # 第854弾: このゲーム中まだ選んでいないものだけ
+        used_key = f"modal_used:{env['self'][0]}:{env['self'][1]}"
+        used = eng.s.game_counters.get(used_key, [])
+        avail = [i for i in avail if i not in used]
+        if not avail:
+            return
+    opts = [{"key": f"mode:{i}"} for i in avail]
     picked = t["os"].setdefault("picked", [])
     if op.get("repeat"):
         while len(picked) < n:
             a, d = eng.ask(t, who, "choose_mode", opts)
             if d:
                 return d
-            picked.append(a[0])
+            picked.append(avail[a[0]])
         order = picked
     else:
         a, d = eng.ask(t, who, "choose_mode", opts, n, n)
         if d:
             return d
-        order = sorted(a)
+        order = sorted(avail[i] for i in a)
+    if used_key:
+        eng.s.game_counters[used_key] = sorted(set(eng.s.game_counters.get(used_key, [])) | set(order))
     eng._defer(t, [eng._child(op["modes"][i], env) for i in order])
 
 

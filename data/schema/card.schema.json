@@ -1927,6 +1927,9 @@
           "additionalProperties": false
          }
         ]
+       },
+       "unchosen_only": {
+        "type": "boolean"
        }
       },
       "required": [
