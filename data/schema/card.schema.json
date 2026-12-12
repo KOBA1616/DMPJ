@@ -1390,7 +1390,8 @@
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
          "until_next_own_turn_start",
-         "while_source_in_bz"
+         "while_source_in_bz",
+         "while_source_tapped"
         ]
        },
        "once": {
@@ -1963,7 +1964,8 @@
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
          "until_next_own_turn_start",
-         "while_source_in_bz"
+         "while_source_in_bz",
+         "while_source_tapped"
         ]
        },
        "dynamic": {
@@ -2166,7 +2168,8 @@
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
          "until_next_own_turn_start",
-         "while_source_in_bz"
+         "while_source_in_bz",
+         "while_source_tapped"
         ]
        },
        "once": {

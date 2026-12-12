@@ -314,6 +314,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             src = ce.get("src")
             if src is None or self.s.cards[src].zone != "bz":
                 return False
+        if ce.get("duration") == "while_source_tapped":   # 第861弾: 発生源がタップしている間だけ
+            src = ce.get("src")
+            if src is None or self.s.cards[src].zone != "bz" or not self.s.cards[src].tapped:
+                return False
         if ce["affected"] is not None:
             return ref in ce["affected"]
         f = ce["filter"]

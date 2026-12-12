@@ -61629,3 +61629,21 @@ cards:
   - kind: static
     affects: {zone: bz, owner: you, filter: {types: [creature]}}
     mod: {must_be_chosen_max_bundle: true}
+- id: T1865
+  name: 試験用添い寝獣
+  types: [creature]
+  civs: [zero]
+  cost: 4
+  power: 2222
+  races: [ジョーカーズ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: tap
+      select: {ref: self}
+    - op: modify
+      select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+      mod: {deny: [be_untapped]}
+      duration: while_source_tapped
