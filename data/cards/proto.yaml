@@ -61115,3 +61115,18 @@ cards:
     when: {event: g_strike_used, subject: self}
     effect:
     - {op: draw, count: 1}
+- id: T1824
+  name: 試験用OL反応獣
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: ol_used, subject: {owner: you}}
+    first_time: true
+    effect:
+    - op: may
+      body:
+      - op: use_triggered_ability

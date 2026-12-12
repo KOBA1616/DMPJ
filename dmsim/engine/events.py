@@ -2002,6 +2002,10 @@ def h_resolve_pending(eng, t):
                             "subject": s.cards[rec["subject"][0]].defn if rec.get("subject") else None})
         if "if" in ab and not eng.eval_cond(ab["if"], env):   # 条件は解決時に確認（603.4, 605.2a）
             return None
+        if ab.get("bazurenda") and p.get("src"):
+            # 第808弾: 「[OL]能力を使った時」合成レコード（ability 本体つき、use_triggered_ability で再使用）
+            eng._collect_triggers({"ev": "ol_used", "subject": p["src"], "ability": ab,
+                                   "player": p["controller"], "controller": p["controller"]})
         if ab.get("keyword") == "g_strike" and p.get("src"):
             # 第807弾: 「G・ストライクを使った時」合成レコード
             eng._collect_triggers({"ev": "g_strike_used", "subject": p["src"],
