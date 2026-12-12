@@ -566962,3 +566962,100 @@ cards:
   source:
     official: dmex18-032
     review: pending
+- id: dm26ex2-014
+  name: ボルシャック・カクメイジン
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - マジック・アーマード・ドラゴン
+  - ゲーム・コマンド
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: 'S革命チェンジ：アーマード（自分の指定のクリーチャーが攻撃する時、そのクリーチャーと、手札または表向きでシールドゾーンにあるこのクリーチャーを入れ替えてもよい）
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から１枚を表向きでシールド化する。
+
+    自分のアーマード・ドラゴンが離れる時、かわりに自分のシールドゾーンにある表向きのカードを１枚、裏向きにしてもよい。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: アーマード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: declare
+    zone: shield
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: アーマード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: shield
+      reason: put
+      face_up: true
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: you
+        filter:
+          races:
+          - アーマード・ドラゴン
+    if:
+      exists:
+        zone: shield
+        owner: you
+        filter:
+          face_up: true
+    instead:
+    - op: flip_face_down
+      select:
+        zone: shield
+        owner: you
+        filter:
+          face_up: true
+        count: 1
+  source:
+    official: dm26ex2-014
+    review: pending
