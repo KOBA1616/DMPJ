@@ -550088,3 +550088,491 @@ cards:
     official: dmrp16-017
     review: pending
     notes: 第776弾 enter_shield/enter_mana deny＋既存 enter_bz deny（shield/mana ゾーン affects）で登録。
+- id: dm06-s06
+  name: 憤怒の猛将ダイダロス
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 11000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  text: 'バトルゾーンにある、自分の他のクリーチャー１体を自分の墓地に置かなければ、 このクリーチャーは攻撃することができない。
+
+    W(ダブル)・ブレイカー(シールドを攻撃したとき、このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dm06-s06
+    review: pending
+    notes: 第779弾 attack_cost sacrifice で登録（partial の cannot_attack は除去）。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      attack_cost:
+        kind: sacrifice
+        count: 1
+- id: dmc66-016
+  name: 金剛の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  mana: 1
+  text: '攻撃のたびに手札を１枚捨てなければ、このクリーチャーは攻撃することができない。
+
+    このクリーチャーは、パワー4000以下のクリーチャーにブロックされない。
+
+    T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）'
+  source:
+    official: dmc66-016
+    review: pending
+    aliases:
+    - dm07-s05
+    notes: 第779弾 attack_cost discard＋be_blocked deny（パワー4000以下）で登録。
+  power: 14000
+  races:
+  - ジャイアント
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      attack_cost:
+        kind: discard
+        count: 1
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_blocked
+        other:
+          types:
+          - creature
+          power_le: 4000
+- id: dmrp08-013
+  name: 三身の歩み 復器/フッキード・リカバリー
+  mana: 1
+  faces:
+  - name: 三身の歩み 復器/フッキード・リカバリー
+    types:
+    - creature
+    civs:
+    - light
+    cost: 3
+    power: 6000
+    races:
+    - メタリカ
+    keywords:
+    - double_breaker
+    text: '自分の他のアンタップしているクリーチャーを２体タップしなければ、このクリーチャーは攻撃できない。
+
+      スマッシュ・バースト（このクリーチャーが攻撃する時、このカードの呪文側を、バトルゾーンに置いたままコストを支払わずに唱えてもよい）
+
+      W・ブレイカー（このクリーチャーはシールドを２つブレイクする）'
+    abilities:
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: cast_face
+          face: 1
+    - kind: static
+      affects: self
+      mod:
+        attack_cost:
+          kind: tap_others
+          count: 2
+  - name: 三身の歩み 復器/フッキード・リカバリー
+    types:
+    - spell
+    civs:
+    - light
+    cost: 6
+    text: 自分の山札の上から２枚を見る。そのうちの１枚を裏向きのまま、新しいシールドとして自分のシールドゾーンに置き、もう１枚を表向きにしてその上に置く。（そのシールドの束は１つと数える）
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        count: 1
+        look: true
+      as: base
+    - op: move
+      select:
+        ref: base
+      to: shield
+      reason: put
+      as: newsh
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: shield
+      reason: put
+      face_up: true
+      stack_on:
+        ref: newsh
+  text: '三身の歩み 復器/フッキード・リカバリー: 自分の他のアンタップしているクリーチャーを２体タップしなければ、このクリーチャーは攻撃できない。
+
+    スマッシュ・バースト（このクリーチャーが攻撃する時、このカードの呪文側を、バトルゾーンに置いたままコストを支払わずに唱えてもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）／三身の歩み 復器/フッキード・リカバリー: 自分の山札の上から２枚を見る。そのうちの１枚を裏向きのまま、新しいシールドとして自分のシールドゾーンに置き、もう１枚を表向きにしてその上に置く。（そのシールドの束は１つと数える）'
+  source:
+    official: dmrp08-013
+    review: pending
+    notes: 第779弾 attack_cost tap_others count 2 をクリーチャー面に追加して登録。
+- id: dmrp22-003
+  name: 「復活」の鬼 ヨミノ晴明R
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  mana: 1
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札を見てもよい。そうしたら、その中から好きな数の《ライオス銃鬼の封》を相手に見せ、手札に加えた後、自分の山札をシャッフルする。
+
+    相手がバトルゾーンのカードを選ぶ時、かわりに自分が選ぶ。'
+  source:
+    official: dmrp22-003
+    review: pending
+    notes: '第778弾 choice_replacement {zone: bz} で登録。山札サーチは look＋name フィルタ＋shuffle。'
+  power: 8000
+  races:
+  - デモニオ
+  - 鬼レクスターズ
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          filter:
+            name: ライオス銃鬼の封
+          count: any
+          look: true
+        to: hand
+        reason: put
+      - op: shuffle
+        player: you
+  - kind: static
+    affects: self
+    mod:
+      choice_replacement:
+        zone: bz
+- id: dmrp15-s10
+  name: 「迅雷」の鬼 ライジン天
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - デモニオ
+  - 鬼札王国
+  mana: 1
+  text: 'W・ブレイカー
+
+    自分のターンの終わりに、相手は自身のクリーチャーを１体選び、破壊する。
+
+    鬼タイム ：相手がクリーチャーを選ぶ時、自分と相手のシールドの数が合計６つ以下なら、相手のかわりに自分が選ぶ。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: destroy
+      select:
+        ref: t
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - bundles:
+            owner: you
+        - bundles:
+            owner: opp
+      - <=
+      - 6
+    mod:
+      choice_replacement:
+        filter:
+          types:
+          - creature
+  source:
+    official: dmrp15-s10
+    review: pending
+    notes: 第778弾 choice_replacement（鬼タイム条件 if つき）で登録。
+  keywords:
+  - double_breaker
+- id: dmc47-017
+  name: 囚われのパコネコ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  text: バトルゾーンにある自分の他のドリームメイトすべてのパワーは+1000される。このクリーチャーがバトルを始める時、バトルゾーンにある自分の他のドリームメイトをかわりにバトルさせてもよい。相手がバトルゾーンにあるクリーチャーを選ぶ時、バトルゾーンに自分のビークル・ビーが１体でもあれば、相手はこのクリーチャーを選ぶことはできない。(ただし、このクリーチャーを攻撃またはブロックしてもよい)
+  source:
+    official: dmc47-017
+    review: pending
+    aliases:
+    - dm21-019
+    notes: 第777弾 battle_substitute 逆方向で登録。be_chosen deny は if（ビークル・ビー存在）つき。
+  power: 1000
+  races:
+  - ドリームメイト
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - ドリームメイト
+      other: true
+    mod:
+      power: 1000
+  - kind: replace
+    when:
+      event: battle
+      subject: self
+    optional: true
+    instead:
+    - op: battle_substitute
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - ドリームメイト
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          races:
+          - ビークル・ビー
+    mod:
+      deny:
+      - action: be_chosen
+- id: dm24rp2-048
+  name: ムーンベル シアン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 'マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    このクリーチャーがバトルする時、かわりに自分の超化獣クリーチャーにバトルさせてもよい。'
+  source:
+    official: dm24rp2-048
+    review: pending
+    notes: 第777弾 battle_substitute 逆方向で登録。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: replace
+    when:
+      event: battle
+      subject: self
+    optional: true
+    instead:
+    - op: battle_substitute
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: 超化獣
+- id: dmx08-019
+  name: 獣鬼トラマル
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: 自分のクリーチャーが攻撃していて、ターン中はじめてガチンコ・ジャッジに勝った時、そのクリーチャーをアンタップしてもよい。
+  source:
+    official: dmx08-019
+    review: pending
+    aliases:
+    - promoy11-019
+    notes: 第780弾 gachinko イベント（player you, result win）＋first_time で登録。攻撃中クリーチャーは attacking
+      フィルタで選択。
+  power: 4000
+  races:
+  - ヒューマノイド
+  - ハンター
+  - エイリアン
+  abilities:
+  - kind: trigger
+    when:
+      event: gachinko
+      player: you
+      result: win
+    first_time: true
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          attacking: true
+    effect:
+    - op: may
+      body:
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            attacking: true
+          count: 1
+- id: dmex12-051
+  name: 逆転王女プリン
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 5
+  mana: 1
+  text: 'S・トリガー（このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい）
+
+    ガチンコ・ジャッジでこのクリーチャーを見せた時、またはこのクリーチャーがバトルゾーンに出た時、クリーチャーを１体選び、タップまたはアンタップする。'
+  source:
+    official: dmex12-051
+    review: pending
+    aliases:
+    - dmr08-021
+    - dmr08-021m
+    - dmx25-036
+    - promoy11-074
+    - promoy13-006
+    notes: 第780弾 gachinko イベント（zone deck, subject self）で見せた時誘発を追加して登録。
+  power: 2000
+  races:
+  - ハンター
+  - エイリアン
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: any
+        count: 1
+        filter:
+          types:
+          - creature
+      as: c
+    - op: modal
+      count: 1
+      modes:
+      - - op: tap
+          select:
+            ref: c
+      - - op: untap
+          select:
+            ref: c
+  - kind: trigger
+    zone: deck
+    when:
+      event: gachinko
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: any
+        count: 1
+        filter:
+          types:
+          - creature
+      as: c
+    - op: modal
+      count: 1
+      modes:
+      - - op: tap
+          select:
+            ref: c
+      - - op: untap
+          select:
+            ref: c
+  keywords:
+  - s_trigger

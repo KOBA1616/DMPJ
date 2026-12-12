@@ -15692,3 +15692,15 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第776弾: permissions に enter_shield / enter_mana 行為（default true）を追加し、バトルゾーンからシールド／マナへの移動を移動適用時に permits で止める。「バトルゾーンにあるクリーチャーは、シールドゾーンとマナゾーンに置けない」は static affects {zone: bz, owner: any, filter: {types: [creature]}} / mod {deny: [enter_shield, enter_mana]}（逆方向は既存 enter_bz deny）。対象 dmrp16-017 バリバリ・ケドケド。T1790、tests/test_vocab_pilot776.py（対照: ロック無しではマナへ置ける）。
 
 照合: converted **10,746 → 10,750** / rejects **915 → 911**。次の番号: パイロット777 / プロト T1791。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第777弾: battle_substitute 逆方向／第778弾: choice_replacement／第779弾: attack_cost／第780弾: gachinko イベント
+
+第777弾: replace when: {event: battle, subject: self} / instead: [{op: battle_substitute, select: {...}}] で、自身のバトルを select に合う自分のクリーチャーに代わらせるか諮問する（標準形＝他のクリーチャーのバトルを代わる形は従来どおり）。対象 dmc47-017 囚われのパコネコ、dm24rp2-048 ムーンベル シアン。T1791-T1792、tests/test_vocab_pilot777.py。
+
+第778弾: mod choice_replacement: {zone: bz} / {filter: {...}} の常在型で、相手が範囲内のカードを選ぶ時かわりに持ち主が選ぶ（select の chooser 差し替え。候補集合は不変）。if で鬼タイム条件も付けられる。対象 dmrp22-003「復活」の鬼 ヨミノ晴明R、dmrp15-s10「迅雷」の鬼 ライジン天。T1793、tests/test_vocab_pilot778.py（対照つき）。
+
+第779弾: mod attack_cost: {kind: sacrifice|discard|tap_others, count: N, filter: {...}} の攻撃時支払いゲート。支払えない時は攻撃選択肢が出ず、宣言時に支払い先を選ぶ。あわせて rule_convert.split が「〜しなければ、このクリーチャーは攻撃できない」を cannot_attack キーワードにしないよう修正。対象 dm06-s06 憤怒の猛将ダイダロス、dmc66-016 金剛の超人、dmrp08-013 三身の歩み 復器。T1794、tests/test_vocab_pilot779.py（対照つき）。
+
+第780弾: op gachinko が1回ごとに両プレイヤー分の {ev: gachinko, subject: 見せたカード, player, result: win|lose} を発表する（効果解決後にまとめて）。「見せた時」は when: {event: gachinko, subject: self}＋zone: deck、「勝った時」は when: {event: gachinko, player: you, result: win}。filter attacking（現在攻撃中のクリーチャー）も追加。対象 dmx08-019 獣鬼トラマル、dmex12-051 逆転王女プリン。T1795-T1796、tests/test_vocab_pilot780.py。
+
+照合: converted **10,750 → 10,759** / rejects **911 → 902**。次の番号: パイロット781 / プロト T1797。rust_sync スタンプは次の機構追加とまとめて再記録する。
