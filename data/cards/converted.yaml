@@ -566901,3 +566901,37 @@ cards:
   source:
     official: dmex18-025
     review: pending
+- id: dm23ex2-081
+  name: 超銀河弓 ANOTHER
+  types:
+  - cross_gear
+  civs:
+  - fire
+  cost: 10
+  races:
+  - ナイト
+  - サムライ
+  mana: 1
+  text: 'クロスギア（自分のターン中、このクロスギアのコストを支払って、クリーチャーにクロスしてもよい。そのクリーチャーが離れても、このカードは残る。）
+
+    [ff01]を支払って、このクロスギアをクリーチャーにクロスしてもよい。
+
+    これをクロスしたクリーチャーのパワーを+20000し、「パワード・ブレイカー」を与える。（「パワード・ブレイカー」を持つクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      cross_reduce:
+        amount: 0
+        alt_cost: 1
+  - kind: static
+    affects: crossed
+    mod:
+      power: 20000
+      grant:
+      - powered_breaker
+  source:
+    official: dm23ex2-081
+    review: pending
+    aliases:
+    - dmex18-044
