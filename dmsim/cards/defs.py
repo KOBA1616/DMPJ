@@ -361,8 +361,8 @@ class Checker:
                 if op["via"] not in VIAS:
                     raise DefError(f"{where}: play_self.via unknown via '{op['via']}'")
             if name == "gacha":
-                # ガチャの種類（第268弾）: 今はドギラゴン・ガチャのみ
-                if op["kind"] not in ("dogiragon",):
+                # ガチャの種類（第268弾・第765弾）: ドギラゴン・ガチャとドキンダム・ガチャ
+                if op["kind"] not in ("dogiragon", "dokindam"):
                     raise DefError(f"{where}: gacha.kind unknown kind '{op['kind']}'")
 
     def value(self, ty, v, where):
