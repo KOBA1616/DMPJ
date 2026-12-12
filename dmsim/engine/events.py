@@ -324,6 +324,12 @@ class EventMixin:
                         self._hist_bump("leave", ctrl)
                         if to == "graveyard" and rec.get("reason") == "destroy":
                             self._hist_bump("destroyed", ctrl)
+                            tc.setdefault(f"destroyed:{ctrl}", []).append(rec["subject"][0])   # 第764弾: 破壊されたカードの cid リスト（filter destroyed_this_turn の読み先。enter_unpaid と同じ方式）
+                    if to in ("graveyard", "mana"):
+                        tc.setdefault(f"left_bz:{ctrl}", []).append(rec["subject"][0])   # 第764弾: バトルゾーンから墓地／マナへ置かれたカードの cid リスト（filter left_bz_this_turn の読み先。下にあったカードも物理カードとして数える）
+                if to == "graveyard":
+                    self._hist_bump("graveyard_put", ctrl)
+                    tc.setdefault(f"grave_put:{ctrl}", []).append(rec["subject"][0])   # 第764弾: 墓地に置かれたカードの cid リスト（turn_count kind: graveyard_put の filter 用）
                 if to == "graveyard" and rec.get("reason") == "discard":
                     self._hist_bump("discard", ctrl)
                     self._hist_bump_from("discard", frm, ctrl)

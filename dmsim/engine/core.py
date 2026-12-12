@@ -754,13 +754,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
                     "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
+                    "ignore_cannot_attack": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False,
-              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "s_back": None}
+              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
             t = self._xcache.get(tkey)
@@ -808,7 +809,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if ab.get("affects") != "self" or "if" in ab or any(ab.get(g) for g in ("sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive")):
                     return False
                 m = ab["mod"]
-                if "power_when" in m or "cost_may" in m or "ignore" in m or "ignore_ids" in m or "grant" in m:
+                if "power_when" in m or "cost_may" in m or "ignore" in m or "ignore_ids" in m or "ignore_cannot_attack" in m or "grant" in m:
                     return False
                 if any(isinstance(m.get(k), dict) for k in ("power", "breaks", "breaks_add", "cost")):
                     return False
@@ -933,6 +934,11 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                                     if isinstance(e, dict) and e.get("once") else e)
             ch["deny"] += m.get("deny", [])
             ch["require"] += m.get("require", [])
+            _ica = m.get("ignore_cannot_attack")   # 「攻撃できない能力／効果を無効にする」（第765弾）。true は attack_player/attack_creature の禁止を両方、"player" はプレイヤー攻撃の禁止だけを permits で読み飛ばす。召喚酔いは _can_attack 側の判定なので対象外
+            if _ica is True:
+                ch["ignore_cannot_attack"] = "all"
+            elif _ica == "player" and ch["ignore_cannot_attack"] != "all":
+                ch["ignore_cannot_attack"] = "player"
             if "no_leave" in m:   # 「バトルゾーンを離れない」（第49弾）。true は無条件、辞書は例外の指定
                 nl = m["no_leave"]
                 ch["no_leave"].append({} if nl is True else dict(nl))
@@ -1149,7 +1155,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                         return True
             return False
         if hit(ch["deny"]):
-            return False
+            _ig = ch.get("ignore_cannot_attack")   # 第765弾: 「攻撃できない効果は無効になる」類は、その範囲では禁止が無かったことにする（101.2 の例外ではなく効果による無効化）
+            if not (action in ("attack_player", "attack_creature")
+                    and (_ig == "all" or (_ig == "player" and action == "attack_player"))):
+                return False
         if hit(ch["allow"]):
             return True
         return self.rules.actions[action]["default"]
