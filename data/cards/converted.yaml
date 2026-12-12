@@ -567320,3 +567320,66 @@ cards:
   source:
     official: dm27-019
     review: pending
+- id: dm26ex2-mc014
+  name: ゴッド・ゲート
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    自分の山札の上から５枚を見る。その中からコスト９以下のゴッド・クリーチャーを１体出してもよい。残りを好きな順序で山札の下に置く。その後、そのゴッドにリンクできるゴッド・クリーチャーを１体、自分の手札からコストを支払わずに召喚してもよい。'
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 5
+      count: 5
+      look: true
+    as: seen
+  - op: may
+    body:
+    - op: move
+      select:
+        ref: seen
+        filter:
+          types:
+          - creature
+          race_has: ゴッド
+          cost_le: 9
+        count: 1
+      to: bz
+      reason: put
+      as: god
+  - op: move
+    select:
+      ref: seen
+      count: all
+    to: deck
+    reason: put
+    position: bottom
+    order: choose
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ゴッド
+          linkable_to:
+            ref: god
+        count: 1
+  source:
+    official: dm26ex2-mc014
+    review: pending
+    aliases:
+    - dm23ex1-035
+    - dmex17-052
