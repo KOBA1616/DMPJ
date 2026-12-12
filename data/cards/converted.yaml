@@ -552905,3 +552905,71 @@ cards:
                 ref: sh_base
                 count: 1
         else: *id376
+- id: dm25rp3-034
+  name: ～卿騒の蒸気大作戦～
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 6000
+  races:
+  - イニシエート
+  - ゴースト
+  - スチーム・ナイト
+  mana: 1
+  text: 'このクリーチャーは、このターン自分がクリーチャーではないカードを実行していなければ召喚できない。
+
+    D・D・D [ww01]（自分のクリーチャーが攻撃する時、このカードを [ww01]支払って自分の手札から実行してもよい）
+
+    NEO進化：光、水、または闇のクリーチャー１体の上に置いてもよい。（カードが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）'
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - darkness
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 1
+        civs:
+        - water
+        via: d_d_d
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      cmp:
+      - used_count:
+          owner: you
+          filter:
+            not_types:
+            - creature
+      - ==
+      - 0
+    mod:
+      deny:
+      - summon
+  source:
+    official: dm25rp3-034
+    review: pending
+    notes: '「このターン自分がクリーチャーではないカードを実行していなければ召喚できない」は、手札の自己常在型で used_count（唱えた呪文＋via:
+      generateで実行したタマシード／フィールド／クロスギアの履歴、dm25rp4-029で「クリーチャーではないカードを実行」と一致する形として確立）が0の間だけ
+      deny: [summon] とした。効果でバトルゾーンに出すことは禁止していない原文どおり。D・D・Dは declare＋play_self（cost
+      1、civs [water]、via: d_d_d）。NEO進化・W・ブレイカーは partial の形。原文どおり厳密。'
+  keywords:
+  - double_breaker
