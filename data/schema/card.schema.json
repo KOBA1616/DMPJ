@@ -242,6 +242,7 @@
       "vanilla": {},
       "victory": {},
       "vividraw": {},
+      "was_attacked_this_turn": {},
       "zone": {}
      },
      "additionalProperties": false
@@ -710,6 +711,7 @@
         "vanilla": {},
         "victory": {},
         "vividraw": {},
+        "was_attacked_this_turn": {},
         "zone": {}
        },
        "additionalProperties": false
@@ -3163,7 +3165,8 @@
     "ultimate_evolution": {},
     "vanilla": {},
     "victory": {},
-    "vividraw": {}
+    "vividraw": {},
+    "was_attacked_this_turn": {}
    },
    "additionalProperties": false
   },
