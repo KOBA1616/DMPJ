@@ -565668,3 +565668,30 @@ cards:
   source:
     official: dm25ex1-049
     review: pending
+- id: dm05-010
+  name: ポコルル
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - サイバーロード
+  mana: 1
+  text: このクリーチャーがシールドをブレイクし、相手が「S(シールド)・トリガー」を使った場合、このクリーチャーをアンタップしてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: use_s_trigger
+      player: opp
+      breaker: self
+    effect:
+    - op: may
+      body:
+      - op: untap
+        select:
+          ref: self
+  source:
+    official: dm05-010
+    review: pending
