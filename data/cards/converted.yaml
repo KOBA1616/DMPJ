@@ -567468,3 +567468,56 @@ cards:
     review: pending
     aliases:
     - promoy12-050
+- id: dmr23-005
+  name: ベイB ジャック
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 1
+  power: 6000
+  races:
+  - ミルクボーイ
+  - イニシャルズ
+  mana: 1
+  keywords:
+  - double_breaker
+  - enters_tapped
+  text: バトルゾーンに置く時、このカードはタップして置く。W・ブレイカーこのクリーチャーは、自分のターンのはじめにアンタップしない。自分がカードを引いた時、自分のマナゾーンにあるカードを３枚タップしてもよい。そうしたら、このクリーチャーをアンタップする。バトルゾーンにある自分のクリーチャーを、自分のマナゾーンにあるかのようにタップしてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: draw
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: tap
+        select:
+          zone: mana
+          owner: you
+          filter:
+            tapped: false
+          count: 3
+      - op: untap
+        select:
+          ref: self
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - untap_at_start
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      mana_producer: true
+  source:
+    official: dmr23-005
+    review: pending
+    aliases:
+    - promoy17-048
