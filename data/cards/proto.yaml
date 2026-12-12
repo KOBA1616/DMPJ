@@ -62017,3 +62017,16 @@ cards:
       count: 1
       to: deck
       position: bottom
+- id: T1891
+  name: 試験用ゲンムエンペラー
+  types: [creature]
+  civs: [water, darkness]
+  cost: 8
+  power: 9000
+  races: [∞マスター・ドラゴン, チーム零]
+  mana: 1
+  keywords: [blocker, infinite_breaker]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {ignore_effects_from: {cost_le: 5}}

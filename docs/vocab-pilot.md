@@ -15866,3 +15866,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 884 redirect `cost_only: true`（攻撃先をアンタップしたクリーチャーに限定）。対象 dmrp03-003。proto T1888、テスト tests/test_vocab_pilot884.py。次の番号: パイロット885 / プロト T1889。
 - 885 フィルタ `link_members_ge`（リンク群枚数）。対象 dm35-003（G・ゼロ free_if＋link_to 3方向）。proto T1889、テスト tests/test_vocab_pilot885.py。次の番号: パイロット886 / プロト T1890。
 - 886 artifact永久化＋remove_seal `to/position`。対象 dmex18-s01（次回軽減は注記）。proto T1890、テスト tests/test_vocab_pilot886.py。次の番号: パイロット887 / プロト T1891。
+- 887 mod `ignore_effects_from {cost_le}`（コストN以下の能力・呪文効果を無視、∞コスト/パワーは仮置き注記）。対象 dmart26-002。proto T1891、テスト tests/test_vocab_pilot887.py。次の番号: パイロット888 / プロト T1892。
