@@ -61365,3 +61365,14 @@ cards:
   - kind: static
     affects: self
     mod: {power: {amount: 1, count: {max_printed_power: {zone: bz, owner: opp, filter: {types: [creature]}}}}}
+- id: T1844
+  name: 試験用束獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature], bundle_size_ge: 3, power_ge: 1}}
+    mod: {no_leave: true}

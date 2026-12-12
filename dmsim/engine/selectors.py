@@ -752,6 +752,13 @@ class SelectorMixin:
             attacked = any(cid in self.s.turn_counters.get(f"hist:attackers:{p}", []) for p in (0, 1))
             if attacked != bool(f["attacked_this_turn"]):   # 第828弾
                 return False
+        if "bundle_size_ge" in f or "bundle_size_le" in f:
+            # 第843弾: 束に含まれるカード枚数（自身＋下のカード）
+            n = 1 + len(c.under)
+            if "bundle_size_ge" in f and n < f["bundle_size_ge"]:
+                return False
+            if "bundle_size_le" in f and n > f["bundle_size_le"]:
+                return False
         if "victory" in f:
             has = "victory" in (self.fdef(cid).keywords or []) or "Victory Icon" in (self.fdef(cid).text or "")
             if has != bool(f["victory"]):   # 第829弾
