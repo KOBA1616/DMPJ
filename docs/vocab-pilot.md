@@ -15838,3 +15838,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 856 `ninja_strike_used` イベント（keyword_patterns のニンジャ系 declare に keyword: ninja_strike を付け、解決時に合成レコード発表）。対象 dm26ex3-dcr006。proto T1860、テスト tests/test_vocab_pilot856.py。次の番号: パイロット857 / プロト T1861。
 - 857 フィルタ `was_attacked_this_turn`（被攻撃履歴 hist:attack_on）。対象 dm36-038（「このクリーチャーを攻撃できるクリーチャーは自分を攻撃できない」は can_attack フィルタ＋deny attack_player で近似ではなく攻撃可能範囲として表現）。proto T1861、テスト tests/test_vocab_pilot857.py。次の番号: パイロット858 / プロト T1862。
 - 858 `via: s_trigger`（S・トリガーで唱えた呪文の cast／解決後 move に経路印、VIAS追加）。対象 dm08-s05。proto T1862、テスト tests/test_vocab_pilot858.py。次の番号: パイロット859 / プロト T1863。
+- 859 フィルタ `linked_with_names: [名前...]`（特定名すべてとリンクしている）。対象 dmx21-017。proto T1863、テスト tests/test_vocab_pilot859.py。次の番号: パイロット860 / プロト T1864。

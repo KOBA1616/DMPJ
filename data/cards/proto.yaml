@@ -61603,3 +61603,17 @@ cards:
       select: {ref: event.subject}
       to: hand
       reason: return
+- id: T1863
+  name: 試験用破壊神
+  types: [creature]
+  civs: [darkness, fire]
+  cost: 10
+  power: 11000
+  races: [ゴッド]
+  mana: 1
+  link_to: [{name: 龍神ヘヴィ, pos: right}, {name: 龍神メタル, pos: left}]
+  abilities:
+  - kind: static
+    if: {exists: {ref: self, filter: {linked_with_names: [龍神ヘヴィ, 龍神メタル]}}}
+    affects: self
+    mod: {grant: [world_breaker], deny: [be_chosen]}

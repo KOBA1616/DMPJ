@@ -735,6 +735,10 @@ class SelectorMixin:
             linked = self.link_side(cid) is not None and len(self.link_members(cid)) >= 2
             if linked != bool(f["linked_god"]):
                 return False   # 「リンクしているゴッド」: リンク位置を持ち、実際に2体以上でリンクしている
+        if "linked_with_names" in f:
+            names = {self.fdef(m).name for m in self.link_members(cid) if m != cid}
+            if not set(f["linked_with_names"]) <= names:
+                return False   # 第859弾: 特定名とリンクしている
         if "fortifying" in f:   # 「シールドを要塞化している城」（第178弾）: この城が今シールドを要塞化している
             is_f = c.fortifies is not None and self.s.alive(c.fortifies) \
                 and self.s.cards[c.fortifies[0]].zone == "shield"
