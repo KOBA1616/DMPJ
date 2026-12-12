@@ -61968,3 +61968,17 @@ cards:
     effect:
     - op: lose
       player: opp
+- id: T1888
+  name: 試験用参角
+  types: [creature]
+  civs: [light]
+  cost: 8
+  power: 12000
+  races: [メタリカ]
+  mana: 1
+  keywords: [triple_breaker]
+  abilities:
+  - kind: activate
+    cost: {untap: {types: [creature]}}
+    redirect: {cost_only: true}
+    if: {cmp: [{bundles: {owner: you}}, ">", {bundles: {owner: opp}}]}

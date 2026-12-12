@@ -15863,3 +15863,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 881 op `make_sideways`＋Card.sideways（5.S.D.横向き印。引いた時敗北は注記）。対象 dmex07-m12。proto T1885、テスト tests/test_vocab_pilot881.py。次の番号: パイロット882 / プロト T1886。
 - 882 mod `grant_alt_cost {filter, cost, civs}`（他カードへの代替コスト付与、chars集約）。対象 dm22rp2x-1a / dm23bd6-016。proto T1886、テスト tests/test_vocab_pilot882.py。次の番号: パイロット883 / プロト T1887。
 - 883 フィルタ `sideways`（横向きカードの手札入り敗北誘発）。対象 dm26sd1-k003（ブレイク置換はreplace move shield→hand＋move deck position from_top4＋make_sideways注記）。proto T1887、テスト tests/test_vocab_pilot883.py。次の番号: パイロット884 / プロト T1888。
+- 884 redirect `cost_only: true`（攻撃先をアンタップしたクリーチャーに限定）。対象 dmrp03-003。proto T1888、テスト tests/test_vocab_pilot884.py。次の番号: パイロット885 / プロト T1889。

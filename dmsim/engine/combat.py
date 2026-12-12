@@ -200,10 +200,12 @@ class CombatMixin:
                     payers = [x for x in self.bz_tops(d)
                               if self.s.cards[x].tapped and self.filter_match(x, cost["untap"])]
                 include_cost = ab["redirect"] is True or ab["redirect"].get("include_cost", True)
+                cost_only = isinstance(ab["redirect"], dict) and ab["redirect"].get("cost_only")   # 第884弾
                 for p in payers:
                     targets = [p] if include_cost else []
-                    targets += [x for x in self.bz_tops(d)
-                                if x != p and self.s.cards[x].tapped]
+                    if not cost_only:
+                        targets += [x for x in self.bz_tops(d)
+                                    if x != p and self.s.cards[x].tapped]
                     for tgt in targets:
                         out.append({"key": f"redirect:{self.s.cards[cid].defn}:{i}:{self.s.cards[p].defn}:{self.s.cards[tgt].defn}",
                                     "cid": cid, "ab": i, "payer": p, "target": self.s.ref(tgt)})

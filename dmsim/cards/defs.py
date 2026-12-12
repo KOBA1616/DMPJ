@@ -1282,8 +1282,8 @@ class Checker:
             if kind != "activate":
                 raise DefError(f"{where}: redirect is only for activate")
             rd = ab["redirect"]
-            if rd is not True and not (isinstance(rd, dict) and set(rd) <= {"include_cost"}
-                                       and isinstance(rd.get("include_cost", True), bool)):
+            if rd is not True and not (isinstance(rd, dict) and set(rd) <= {"include_cost", "cost_only"}
+                                       and isinstance(rd.get("include_cost", True), bool) and isinstance(rd.get("cost_only", False), bool)):
                 raise DefError(f"{where}: redirect must be true or {{include_cost?: bool}}")
         if kind == "activate":   # 起動型能力（602）。cost: {tap: self} か {tap: {filter}}（攻撃する代わりにタップして使う。602.3a）
             c = ab.get("cost")   # tap_mana: 自分のマナゾーンのタップされていないカードをその枚数追加でタップする（DM24系の複合コスト）
