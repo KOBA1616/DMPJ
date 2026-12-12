@@ -551434,3 +551434,109 @@ cards:
     notes: enter_shield deny で登録。
   keywords:
   - g_strike
+- id: dm31-007
+  name: 陰陽の伝道士セイメイ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: 相手は、呪文を自分自身の墓地から手札に戻すことができない
+  source:
+    official: dm31-007
+    review: pending
+    notes: 第798弾 salvage deny で登録。
+  power: 3500
+  races:
+  - バーサーカー
+  - サムライ
+  abilities:
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: opp
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - salvage
+- id: dmrp06-s08
+  name: ど・真ん中太郎
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: 'G・G・G：このクリーチャーがクリーチャーを攻撃中、自分の手札が１枚以下なら、このクリーチャーのパワーを+10000する。
+
+    このクリーチャーの攻撃先は変更できない。
+
+    相手の呪文の効果またはクリーチャーの能力によって、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりにバトルゾーンに置いてもよい。'
+  source:
+    official: dmrp06-s08
+    review: pending
+    notes: 第800弾 attack_target_change deny で登録。
+  power: 2000
+  races:
+  - ビートジョッキー
+  - スペシャルズ
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - <=
+      - 1
+    mod:
+      battle_power:
+        amount: 10000
+        only: attacking
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject: self
+      by: opp
+      cause:
+        kind: spell
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: bz
+      reason: put
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject: self
+      by: opp
+      cause:
+        kind: ability
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: bz
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_target_change

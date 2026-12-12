@@ -15762,3 +15762,11 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 permissions に g_strike 行為を追加し、deny 中は g_strike キーワード能力が abilities() から出ない。「このクリーチャーの攻撃中、相手はG・ストライクを使えない」は攻撃時誘発で相手シールド全体に deny g_strike を during_attack で付ける形。対象 dm26ex2-044 / dm26ex1-sp001。あわせて enter_shield deny で dmrp06-052 / dmrp22-037 を登録。T1815-T1816、tests/test_vocab_pilot797.py。
 
 照合: converted **10,777 → 10,781** / rejects **884 → 880**。次の番号: パイロット798 / プロト T1817。
+
+## 第798弾: salvage deny／第800弾: attack_target_change deny／第801弾: generate_from_mana
+
+第798弾: permissions salvage（墓地→手札移動を止める）。対象 dm31-007。T1817。
+第800弾: permissions attack_target_change（deny 中は redirect 諮問を出さない）。対象 dmrp06-s08。T1818。
+第801弾: generate_from_mana 許可（マナのタマシード等を実行）。対象候補 dmrp21-023 は「そうしたら」追随が未表現のため登録見送り。T1819。
+
+照合: converted **10,781 → 10,783** / rejects **880 → 878**。次の番号: パイロット802 / プロト T1820。
