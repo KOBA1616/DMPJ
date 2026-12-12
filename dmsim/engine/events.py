@@ -1179,6 +1179,9 @@ class EventMixin:
         if "host" in when:   # 第811弾: 下に置かれた宿主（under_placed）
             if rec.get("host") is None or not self._ref_match(when["host"], rec["host"], env):
                 return False
+        if "breaker" in when:   # 第851弾: シールドをブレイクしたクリーチャー（use_s_trigger 等）
+            if rec.get("breaker") is None or not self._ref_match(when["breaker"], rec["breaker"], env):
+                return False
         if "src" in when:   # 第847弾: 能力の発生源（sac_reduce_used のササゲール持ち等）
             if rec.get("src") is None or not self._ref_match(when["src"], rec["src"], env):
                 return False
@@ -2129,7 +2132,8 @@ def h_enqueue_st(eng, t):
         if s.cards[c].zone == "hand":
             if t.get("strigger"):   # S・トリガーとして宣言された（S・バック経由は付けない）: 「相手がS・トリガーを使った時」の合成レコード（バンドB U7）
                 eng._collect_triggers({"ev": "use_s_trigger", "player": t["player"],
-                                       "subject": s.ref(c), "controller": t["player"]})
+                                       "subject": s.ref(c), "controller": t["player"],
+                                       **({"breaker": t["breaker"]} if t.get("breaker") else {})})   # 第851弾: ブレイクしたクリーチャーの帰属
             s.seq += 1
             p = {"pid": s.seq, "kind": "strigger", "win": win, "controller": t["player"],
                  "src": s.ref(c), "defn": s.cards[c].defn, "ab": -1, "env": {}}

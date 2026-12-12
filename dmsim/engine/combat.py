@@ -756,7 +756,7 @@ def h_break(eng, t):
                          for c in chosen]))
     if sback:       # 手札に加わったカードを捨てる → そうした場合だけ、コストを支払わずに実行する
         seq.append({"t": "sback", "pairs": [[h, x] for h, x in sback], "player": victim})
-    seq.append({"t": "enqueue_st", "cids": declared, "player": victim, "strigger": True})
+    seq.append({"t": "enqueue_st", "cids": declared, "player": victim, "strigger": True, **({"breaker": t["breaker"]} if t.get("breaker") else {})})
     if t.get("fire_break", True) and chosen:   # 実際にブレイクされるシールドが無いならブレイク自体が起こらなかった（QA 33466。第146弾）
         ev = {"ev": "break", "player": victim, "count": len(chosen)}
         if t.get("breaker") and s.alive(t["breaker"]):      # ブレイクしたクリーチャー（「他のクリーチャーがシールドをブレイクした」）

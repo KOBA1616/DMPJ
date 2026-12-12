@@ -375,6 +375,7 @@ class EnqueueStTask(TypedDict):
     cids: list[list]                     # [cid, face | None]
     player: int
     strigger: NotRequired[bool]          # S・トリガー宣言経由（True の時だけ use_s_trigger レコードを出す。S・バック経由は付けない。バンドB U7）
+    breaker: NotRequired[Ref]            # 第851弾: ブレイクしたクリーチャー
 
 
 class OpenWinTask(TypedDict):

@@ -61492,3 +61492,16 @@ cards:
   - kind: static
     affects: {zone: deck, owner: opp}
     mod: {deny: [look_at_deck, flip_up, shuffle_deck]}
+- id: T1855
+  name: 試験用ポコルル獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: use_s_trigger, player: opp, breaker: self}
+    effect:
+    - op: may
+      body: [{op: untap, select: {ref: self}}]
