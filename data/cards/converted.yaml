@@ -553749,3 +553749,275 @@ cards:
       choose で束ねて face_up でシールドに置き（as: sh_base で束ね直し）、残りを stack_on: {ref: sh_base}
       でその上に重ねて表向きの1つの束にする形（AK班 dm25ex3-rp2s01 のシールド束ね形）。タップした相手クリーチャーが無ければ exists
       の門番で何も置かない（上下逆さま自体はできる）。攻撃時のタップは partial の形。原文どおり厳密。'
+- id: dmrp15-s11
+  name: バークアステカA
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 8
+  power: 11000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: 'キリフダッシュ [fn10]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを[fn10]支払って召喚してもよい）
+
+    このターンにブレイクされたシールド１つにつき、このクリーチャーの「キリフダッシュ」コストを最大４少なくする。ただしコストは[fn02]より少なくならない。
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、パワーの合計が7000以下になるよう、相手のクリーチャーを好きな数選び、持ち主の墓地またはマナゾーンに置く。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    optional: true
+    when:
+      event: attack_end
+      broke: true
+      subject:
+        owner: you
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - sum:
+          - turn_count:
+              kind: broken
+              owner: you
+          - turn_count:
+              kind: broken
+              owner: opp
+        - '>='
+        - 4
+      then:
+      - op: may
+        body:
+        - op: play_self
+          cost: 6
+          civs:
+          - fire
+          - nature
+          via: kirifudash
+      else:
+      - op: if
+        cond:
+          cmp:
+          - sum:
+            - turn_count:
+                kind: broken
+                owner: you
+            - turn_count:
+                kind: broken
+                owner: opp
+          - ==
+          - 3
+        then:
+        - op: may
+          body:
+          - op: play_self
+            cost: 7
+            civs:
+            - fire
+            - nature
+            via: kirifudash
+        else:
+        - op: if
+          cond:
+            cmp:
+            - sum:
+              - turn_count:
+                  kind: broken
+                  owner: you
+              - turn_count:
+                  kind: broken
+                  owner: opp
+            - ==
+            - 2
+          then:
+          - op: may
+            body:
+            - op: play_self
+              cost: 8
+              civs:
+              - fire
+              - nature
+              via: kirifudash
+          else:
+          - op: if
+            cond:
+              cmp:
+              - sum:
+                - turn_count:
+                    kind: broken
+                    owner: you
+                - turn_count:
+                    kind: broken
+                    owner: opp
+              - ==
+              - 1
+            then:
+            - op: may
+              body:
+              - op: play_self
+                cost: 9
+                civs:
+                - fire
+                - nature
+                via: kirifudash
+            else:
+            - op: may
+              body:
+              - op: play_self
+                cost: 10
+                civs:
+                - fire
+                - nature
+                via: kirifudash
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        total_power_le: 7000
+      as: picked
+    - op: repeat
+      over: picked
+      as: cur
+      body:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              ref: cur
+            to: graveyard
+            reason: put
+        - - op: move
+            select:
+              ref: cur
+            to: mana
+            reason: put
+  source:
+    official: dmrp15-s11
+    review: pending
+    notes: 'AO班: キリフダッシュ[fn10]は攻撃の終わり（attack_end＋broke: true、キリフダッシュ確立形）の手札誘発で、「このターンにブレイクされたシールド1つにつき最大4少なくする。ただし[fn02]より少なくならない」は
+      turn_count broken（you＋opp の合計）で分岐し、play_self の cost を 10/9/8/7/6（4枚以上で6、下限2には届かない）とし
+      via: kirifudash を付けた。出た時の「パワーの合計が7000以下になるよう好きな数選び」は choose の total_power_le:
+      7000 で束ね、「持ち主の墓地またはマナゾーンに置く」は repeat over で1体ずつ modal（墓地／マナ）で選ぶ形。スピードアタッカー・W・ブレイカーは
+      partial の形。原文どおり厳密。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+- id: dmrp20-s05
+  name: ダイナボルト ＜ドギラ.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 4
+  power: 8000
+  races:
+  - ビートジョッキー
+  - メガ・コマンド・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - fire
+  text: 'スター進化：レクスターズまたは火のクリーチャー１体の上に置く。
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、これが、このターン２度目以降の攻撃なら、自分の手札をすべて捨ててもよい。そうしたら、カードを３枚引く。
+
+    このクリーチャーが攻撃する時、これが、このターン３度目以降の攻撃なら、相手のパワー5000以下のクリーチャーをすべて破壊する。
+
+    このクリーチャーが攻撃する時、これが、このターン４度目以降の攻撃なら、このターン中、このクリーチャーの攻撃先は変更されず、その攻撃の終わりに、このクリーチャーをアンタップする。'
+  source:
+    official: dmrp20-s05
+    review: pending
+    notes: 'AO班: 「このターンN度目以降の攻撃」は when の ord: {kind: attack_by, ge: N}（履歴カウンタ基盤）で3条項を分けた。2度目以降は
+      may で手札すべてを捨てて3枚引く、3度目以降は相手のパワー5000以下のクリーチャーすべてを破壊。4度目以降の「このターン中、攻撃先は変更されず」は第800弾
+      attack_target_change deny を modify（duration: end_of_turn）で自身に付け、「その攻撃の終わりにアンタップ」は
+      delayed_trigger（attack_end・subject: {ref: self}）で表した。スター進化・W・ブレイカーは partial
+      の形。原文どおり厳密。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      ord:
+        kind: attack_by
+        ge: 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: all
+        to: graveyard
+        reason: discard
+      - op: draw
+        count: 3
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      ord:
+        kind: attack_by
+        ge: 3
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 5000
+        count: all
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+      ord:
+        kind: attack_by
+        ge: 4
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - attack_target_change
+      duration: end_of_turn
+    - op: delayed_trigger
+      when:
+        event: attack_end
+        subject:
+          ref: self
+      effect:
+      - op: untap
+        select:
+          ref: self
+      duration: end_of_turn
+      once: true
