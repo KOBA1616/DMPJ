@@ -878,7 +878,7 @@ class Checker:
                 raise DefError(f"{where}: gachinko_cost must be an int >= 0 or {{amount: int >= 0, filter?: filter}}")
         if "no_leave" in m:
             nl = m["no_leave"]
-            if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"except_destroy", "by_opp", "except_battle", "by_opp_spell"}
+            if nl is not True and not (isinstance(nl, dict) and set(nl) <= {"except_destroy", "by_opp", "except_battle", "by_opp_spell", "by_opp_creature_ability"}
                                        and all(isinstance(v, bool) for v in nl.values())):
                 raise DefError(f"{where}: no_leave must be true or {{except_destroy?: bool, by_opp?: bool, except_battle?: bool, by_opp_spell?: bool}}")
         if "must_be_attacked" in m:

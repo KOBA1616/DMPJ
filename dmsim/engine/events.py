@@ -433,6 +433,9 @@ class EventMixin:
                     if nl.get("by_opp_spell") and not (ev.get("by") is not None and ev["by"] != c.controller
                                                        and ev.get("cause_kind") == "spell"):
                         continue   # 「相手の呪文の効果では離れない」型（第230弾）: 相手が解決した呪文による移動だけを止める
+                    if nl.get("by_opp_creature_ability") and not (ev.get("by") is not None and ev["by"] != c.controller
+                                                       and ev.get("cause_kind") == "ability"):
+                        continue   # 第873弾: 「相手のクリーチャーの能力によって離れない」
                     return []
             lki = {"defn": c.defn, "face": c.face, "controller": c.controller, "zone": from_zone,
                    "tapped": c.tapped, "chars": self.chars(cid), "ref": list(ev["subject"]),

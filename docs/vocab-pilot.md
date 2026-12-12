@@ -15852,3 +15852,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 870 activate `zone: mana`（マナゾーン起動、攻撃前のみ提示）。対象 dmex18-032。proto T1874、テスト tests/test_vocab_pilot870.py。次の番号: パイロット871 / プロト T1875。
 - 871 declare走査ゾーンに shield（表向きのみ）追加＋op `flip_face_down`。対象 dm26ex2-014。proto T1875、テスト tests/test_vocab_pilot871.py。次の番号: パイロット872 / プロト T1876。
 - 872 mod `reveal_hand`（相手は手札を表向きにしてプレイする、hand_revealed判定）。対象 dmex12-dr6。proto T1876、テスト tests/test_vocab_pilot872.py。次の番号: パイロット873 / プロト T1877。
+- 873 `no_leave: {by_opp_creature_ability: true}`（相手クリーチャー能力では離れない）。対象 dm24ex3-rp1004。proto T1877、テスト tests/test_vocab_pilot873.py。次の番号: パイロット874 / プロト T1878。
