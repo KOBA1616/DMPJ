@@ -4537,6 +4537,30 @@
       }
      ]
     },
+    "declared_cost_reduce": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "enum": [
+        "ddd",
+        "vividraw"
+       ]
+      },
+      "amount": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "min": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "kind",
+      "amount"
+     ],
+     "additionalProperties": false
+    },
     "evo_reduce": {
      "type": "object",
      "properties": {
@@ -4820,6 +4844,7 @@
      "cost_set",
      "cross_reduce",
      "crystal_soul",
+     "declared_cost_reduce",
      "deny",
      "double_power",
      "evo_reduce",

@@ -61467,3 +61467,17 @@ cards:
   cost: 2
   power: 2000
   mana: 1
+- id: T1853
+  name: 試験用宣言軽減獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {declared_cost_reduce: {kind: vividraw, amount: 2, min: 0}}
+  - kind: static
+    affects: self
+    mod: {declared_cost_reduce: {kind: ddd, amount: 2, min: 0}}

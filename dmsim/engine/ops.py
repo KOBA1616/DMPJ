@@ -1461,7 +1461,7 @@ def op_play_self(eng, t, op, env):
     civs は代替コストで必要な文明（省略時はカード自身の文明）。
     via は出し方の印（第149弾。D・D・D の declare だけが via: d_d_d を付ける。キリフダッシュには付けない）。"""
     task = eng.play_task(env["self"][0], env["you"], False)
-    task["cost_override"] = op["cost"]
+    task["cost_override"] = eng._declared_cost(env["you"], "ddd", op["cost"]) if op.get("via") == "d_d_d" else op["cost"]
     if "civs" in op:
         task["cost_civs"] = op["civs"]
     if "via" in op:

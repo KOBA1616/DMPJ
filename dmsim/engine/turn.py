@@ -174,7 +174,7 @@ class TurnMixin:
                             opt["face"] = fi
                         out.append(opt)
                 vd = f.vividraw   # ビビッドロー: 表向きにしたカードは代替コストで実行できる
-                if vd and self.s.cards[cid].vivid and self._mana_choices(cid, p, fi, cost=vd["cost"], limit=1, civs=vd["civs"]):
+                if vd and self.s.cards[cid].vivid and self._mana_choices(cid, p, fi, cost=self._declared_cost(p, "vividraw", vd["cost"]), limit=1, civs=vd["civs"]):
                     opt = {"key": f"{o['key']}:vivid" if fi is None else f"{o['key']}:{fi}:vivid",
                            "cid": cid, "name": f.name, "vivid": True}
                     if fi is not None:
@@ -759,6 +759,17 @@ class TurnMixin:
                 cost = max(1, d.cost - n * d.cost_reduce_per_evo) if d.cost_reduce_per_evo else None   # 「コストは0以下にはならない」= 最低1
             return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._evo_base_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, cost, None), self._sac_pool(d, p, cid), cid), p)), limit=1))
         return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, None, None), self._sac_pool(d, p, cid), cid)), limit=1))
+
+    def _declared_cost(self, p, kind, cost):
+        """第849弾: 自分のバトルゾーンの declared_cost_reduce（kind 一致）を宣言コストに適用する。"""
+        amt = 0
+        floor = 0
+        for c in self.bz_tops(p):
+            for dcr in self.chars_ro(c).get("declared_cost_reduce") or []:
+                if dcr.get("kind") == kind:
+                    amt += dcr["amount"]
+                    floor = max(floor, dcr.get("min", 0))
+        return max(floor, cost - amt) if amt else cost
 
     def _opt_reduced(self, cid, face, d, cost):
         """任意の軽減（opt_reduce / cost_may）をすべて使った場合の最安コスト（実行可能かの判定用）。"""
@@ -1391,7 +1402,7 @@ def st_main(eng, t):                                    # 504
         if o.get("vivid"):
             fd = eng.cdef(o["cid"]).face(o.get("face"))
             task["vivid"] = True   # 第54弾: 唱えた/召喚した経路をイベントと解決 env へ伝える
-            task["cost_override"] = fd.vividraw["cost"]
+            task["cost_override"] = eng._declared_cost(a, "vividraw", fd.vividraw["cost"])
             task["cost_civs"] = fd.vividraw["civs"]
         if o.get("fushigi"):
             task["fushigi"] = True
