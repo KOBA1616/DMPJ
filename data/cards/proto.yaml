@@ -61101,3 +61101,17 @@ cards:
     select: {ref: pile}
     to: hand
     reason: return
+- id: T1823
+  name: 試験用Gストライク反応獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  keywords: [g_strike]
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when: {event: g_strike_used, subject: self}
+    effect:
+    - {op: draw, count: 1}

@@ -2002,6 +2002,10 @@ def h_resolve_pending(eng, t):
                             "subject": s.cards[rec["subject"][0]].defn if rec.get("subject") else None})
         if "if" in ab and not eng.eval_cond(ab["if"], env):   # 条件は解決時に確認（603.4, 605.2a）
             return None
+        if ab.get("keyword") == "g_strike" and p.get("src"):
+            # 第807弾: 「G・ストライクを使った時」合成レコード
+            eng._collect_triggers({"ev": "g_strike_used", "subject": p["src"],
+                                   "player": p["controller"], "controller": p["controller"]})
         n = 1
         if ab.get("bazurenda") and p.get("src") and s.alive(p["src"]):
             n += s.cards[p["src"][0]].bazurenda   # バズレンダ: [OL]能力を1回+追加で支払った回数使う
