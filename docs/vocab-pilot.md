@@ -15726,3 +15726,15 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第787弾: must_attack_creature: {filter: {...}} で「可能ならパワー2222以下のクリーチャーを攻撃する」を表す（合法な攻撃先にフィルタ一致があれば攻撃先をそれらに限る）。対象 dmrp08-058 ホンヤクツーヤク。T1804、tests/test_vocab_pilot787.py。
 
 照合: converted **10,762 → 10,766** / rejects **899 → 895**。次の番号: パイロット788 / プロト T1805。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第788弾: look_at_deck deny／第789弾: generate_from_graveyard＋resolve_to／第790弾: repeat_spell／第791弾: duration while_source_in_bz
+
+第788弾: permissions に look_at_deck 行為を追加し、look つき選択で山札候補が非公開になる。「誰も山札を見ることはできない」は static affects {zone: deck, owner: any} / mod {deny: [look_at_deck]}。対象 dmx12b-066 巡霊者メスタポ。T1805、tests/test_vocab_pilot788.py。
+
+第789弾: generate_from_graveyard 許可（墓地のタマシード等を実行）と cast_from_graveyard allow 項目の resolve_to（唱えた後の行き先指定。graveyard なら山札下送りなし）を追加。対象 dm22rp1-014 ♪面白き こともなき墓地を 面白く。T1806-T1807、tests/test_vocab_pilot789.py。
+
+第790弾: op repeat_spell {select} で唱えた呪文の spell 列をもう一度実行する。対象 dm28-004 氷牙の魔筆マクシミリアン王。T1807-T1808、tests/test_vocab_pilot790.py。
+
+第791弾: modify duration while_source_in_bz（発生源がバトルゾーンにある間だけ継続的効果が効く）。対象 dm23rp2x-030 星姫械 レゴミール。T1809、tests/test_vocab_pilot791.py。
+
+照合: converted **10,766 → 10,770** / rejects **895 → 891**。次の番号: パイロット792 / プロト T1810。rust_sync スタンプは次の機構追加とまとめて再記録する。

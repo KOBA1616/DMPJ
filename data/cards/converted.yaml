@@ -550763,3 +550763,157 @@ cards:
     official: dmrp08-058
     review: pending
     notes: 第787弾 must_attack_creature filter で登録。
+- id: dmx12b-066
+  name: 巡霊者メスタポ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  text: '誰も山札を見ることはできない。
+
+    このクリーチャーが破壊される時、墓地に置くかわりに自分の手札に戻す。'
+  source:
+    official: dmx12b-066
+    review: pending
+    aliases:
+    - dm14-014
+    notes: 第788弾 look_at_deck deny で登録。
+  power: 1000
+  races:
+  - コスモ・ウォーカー
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+  - kind: static
+    affects:
+      zone: deck
+      owner: any
+    mod:
+      deny:
+      - look_at_deck
+- id: dm22rp1-014
+  name: ♪面白き こともなき墓地を 面白く
+  types:
+  - spell
+  civs:
+  - water
+  cost: 2
+  races:
+  - マジック・ソング
+  mana: 1
+  text: 呪文またはタマシードを１枚、自分の墓地から選ぶ。このターン中、そのカードを使ってもよい。(ただし、そのコストは支払う)
+  source:
+    official: dm22rp1-014
+    review: pending
+    notes: 第789弾 generate_from_graveyard＋resolve_to で登録。
+  spell:
+  - op: choose
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - spell
+        - tamaseed
+      count: 1
+    as: chosen
+  - op: modify
+    select:
+      ref: chosen
+    mod:
+      allow:
+      - action: cast_from_graveyard
+        resolve_to: graveyard
+      - generate_from_graveyard
+    duration: end_of_turn
+- id: dm28-004
+  name: 氷牙の魔筆マクシミリアン王
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: 自分が唱えたナイト呪文の能力を、追加でもう一度使ってもよい。
+  source:
+    official: dm28-004
+    review: pending
+    notes: 第790弾 repeat_spell で登録。
+  power: 3000
+  races:
+  - グランド・デビル
+  - ナイト
+  abilities:
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+          races:
+          - ナイト
+    effect:
+    - op: may
+      body:
+      - op: repeat_spell
+        select:
+          ref: event.subject
+- id: dm23rp2x-030
+  name: 星姫械 レゴミール
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 3000
+  races:
+  - メカ・デル・ステラ
+  mana: 1
+  text: このクリーチャーが出た時、相手のクリーチャーを１体選び、タップする。このクリーチャーがバトルゾーンにある間、そのクリーチャーはアンタップしない。
+  source:
+    official: dm23rp2x-030
+    review: pending
+    aliases:
+    - dm23rp2-030
+    notes: 第791弾 duration while_source_in_bz で登録。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: chosen
+    - op: tap
+      select:
+        ref: chosen
+    - op: modify
+      select:
+        ref: chosen
+      mod:
+        deny:
+        - untap_at_start
+      duration: while_source_in_bz
