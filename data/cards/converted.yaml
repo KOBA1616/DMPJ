@@ -562236,3 +562236,401 @@ cards:
       subject は自分の呪文、optional）で put_under self に置換（チャージャー等で墓地に行かない呪文は置換対象外＝原文の「墓地に置くかわりに」に一致）。攻撃時は
       under_of: self の呪文を play_free、文明条件は filter civs: {civs_of: {zone: mana, owner:
       you}}（マナにある文明のいずれかと一致＝「同じ文明を持つ」）。原文どおり厳密。'
+- id: dm26ex4-025
+  name: 切札混成 ブルージャイアント・フルバーンアウト
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 16
+  power: 30000
+  races:
+  - ディスペクター
+  - アーマード・ドラゴン
+  - ティラノ・ドレイク
+  - フェニックス
+  mana: 1
+  text: 'このクリーチャーは、召喚以外の方法で出ない。
+
+    EXライフ（このクリーチャーを出す時、自分の山札の上から１枚をシールド化する。このクリーチャーが離れる時、かわりにそのシールドを墓地に置く）
+
+    スピードアタッカー
+
+    ワールド・ブレイカー
+
+    このクリーチャーがシールドをブレイクする時、相手はそのシールドを手札に加えるかわりに墓地に置く。
+
+    相手がこのクリーチャーを選んだ時、相手の「ブロッカー」を持つクリーチャーをすべて破壊する。'
+  source:
+    official: dm26ex4-025
+    review: pending
+    notes: 'CV班。第786弾 enter_bz_non_summon deny を各ゾーンの自身に宣言して「召喚以外の方法で出ない」を表し、ブレイク置換は
+      event: break＋event.shield の確立形、選ばれた時は event: choose（相手が選んだ場合のみ発火）で表した。'
+    aliases:
+    - dm26ex4-sec005
+  keywords:
+  - ex_life
+  - speed_attacker
+  - world_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: event.shield
+        count: 1
+      to: graveyard
+      reason: put
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      deny:
+      - enter_bz_non_summon
+  - kind: static
+    zone: graveyard
+    affects: self
+    mod:
+      deny:
+      - enter_bz_non_summon
+  - kind: static
+    zone: deck
+    affects: self
+    mod:
+      deny:
+      - enter_bz_non_summon
+  - kind: static
+    zone: mana
+    affects: self
+    mod:
+      deny:
+      - enter_bz_non_summon
+  - kind: static
+    zone: shield
+    affects: self
+    mod:
+      deny:
+      - enter_bz_non_summon
+  - kind: static
+    zone: hyper
+    affects: self
+    mod:
+      deny:
+      - enter_bz_non_summon
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          keyword: blocker
+        count: all
+- id: dmex15-b004
+  mana: 1
+  text: '進化：エンジェル・コマンド１体の上に置く。
+
+    T・ブレイカー
+
+    誰も光以外の呪文を唱えることができない。'
+  source:
+    official: dmex15-b004
+    review: pending
+    notes: 'CV班。呪文面のシールド補充は repeat＋if の1枚ずつ補充形、「ブレイクされない」はシールド全体への dynamic modify
+      で replace（event: break, instead: []）を付与し until_next_own_turn_start とした。'
+  faces:
+  - name: 白騎士の聖霊王アルカディアス
+    types:
+    - creature
+    - evolution
+    civs:
+    - light
+    cost: 6
+    power: 12500
+    races:
+    - エンジェル・コマンド
+    evolve_from:
+      races:
+      - エンジェル・コマンド
+    keywords:
+    - triple_breaker
+    text: '進化：エンジェル・コマンド１体の上に置く。
+
+      T・ブレイカー
+
+      誰も光以外の呪文を唱えることができない。'
+    abilities:
+    - kind: static
+      affects:
+        zone: hand
+        owner: any
+        filter:
+          types:
+          - spell
+          not_civs:
+          - light
+      mod:
+        deny:
+        - cast
+  - name: 完全決闘
+    types:
+    - spell
+    civs:
+    - light
+    cost: 10
+    text: '自分のシールドが４つ以下なら、合計５つになるよう、山札の上からカードをシールド化する。
+
+      次の自分のターンのはじめまで、自分のシールドはブレイクされない。'
+    spell:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: shield
+            owner: you
+        - <=
+        - 4
+      then:
+      - op: repeat
+        times: 5
+        body:
+        - op: if
+          cond:
+            cmp:
+            - count:
+                zone: shield
+                owner: you
+            - <
+            - 5
+          then:
+          - op: move
+            select:
+              zone: deck
+              owner: you
+              from_top: 1
+            to: shield
+            reason: charge
+    - op: modify
+      select:
+        zone: shield
+        owner: you
+        count: all
+      mod:
+        gain:
+        - kind: replace
+          when:
+            event: break
+            player: you
+          instead: []
+      duration: until_next_own_turn_start
+      dynamic: true
+- id: dmrp03-042
+  name: 凶鬼68号 ボンスケ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 7000
+  races:
+  - マフィ・ギャング
+  mana: 1
+  text: このクリーチャーは、タップしてバトルゾーンに出る。W・ブレイカー（このクリーチャーはシールドを２つブレイクする）このクリーチャーは、自分の他のクリーチャーを１体破壊しなければ、自分のターンのはじめにアンタップしない。
+  source:
+    official: dmrp03-042
+    review: pending
+    notes: CV班。untap_at_start deny＋自分のターン開始時誘発（タップ中のみ、他のクリーチャー1体破壊を支払えた場合にアンタップ）で「破壊しなければターンのはじめにアンタップしない」を表した。
+  keywords:
+  - enters_tapped
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - untap_at_start
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    if:
+      tapped: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          other: true
+          filter:
+            types:
+            - creature
+          count: 1
+        to: graveyard
+        reason: destroy
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: untap
+          select:
+            ref: self
+- id: dmc47-041
+  name: 森の指揮官コアラ大佐
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - ドリームメイト
+  mana: 1
+  text: 'O・ドライブ 光x１・火x１(このクリーチャーを召喚する時、自分のマナゾーンでさらに光１枚または火１枚またはその両方をタップしてもよい。そうした場合、次の能力を得る)
+
+    光:このターン、バトルゾーンにある自分のクリーチャー１体の、攻撃することができない効果はすべて無効になる。
+
+    火:このクリーチャーをバトルゾーンに出した時、このターン、バトルゾーンにある自分のクリーチャー１体は「W・ブレイカー」を得る。'
+  o_drive:
+    civs:
+      light: 1
+      fire: 1
+    each: true
+  abilities:
+  - kind: trigger
+    odrive: light
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        ignore_cannot_attack: true
+      duration: end_of_turn
+  - kind: trigger
+    odrive: fire
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        grant:
+        - double_breaker
+      duration: end_of_turn
+  source:
+    official: dmc47-041
+    review: pending
+    notes: 'CW班。O・ドライブ光x1・火x1は o_drive civs each:true＋odrive: light/fire の誘発2本（dm25-004先例）。光は
+      modify で自分のクリーチャー1体に ignore_cannot_attack:true（第765弾）をこのターン付与＝攻撃できない効果すべて無効。火は
+      W・ブレイカー付与。原文どおり厳密。'
+    aliases:
+    - dm25-053
+    - dm25-053cc
+    - dmc41-013
+- id: dmrp22-005
+  name: キリコ皇鬼の封
+  types:
+  - tamaseed
+  civs:
+  - fire
+  cost: 3
+  races:
+  - デモニオ
+  - 鬼レクスターズ
+  mana: 1
+  text: 'シンカライズ：このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい。
+
+    このタマシードが出た時、カードを１枚引く。
+
+    自分のターン中にカードを引いた時、自分の山札の上から１枚目を見る。このターンの終わりまで、それを表向きにしてもよい。
+
+    自分のターン中、自分の山札の一番上にある、表向きの進化クリーチャーを召喚してもよい。'
+  keywords:
+  - shinka_rise
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: trigger
+    when:
+      event: draw
+      player: you
+    if:
+      is_turn: you
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: 1
+      as: top
+    - op: may
+      body:
+      - op: flip_up
+        select:
+          ref: top
+          count: 1
+      - op: delayed_trigger
+        when:
+          event: turn_end
+          player: you
+        effect:
+        - op: flip_down
+          select:
+            ref: top
+            count: 1
+        duration: end_of_turn
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        deck_top: true
+        face_up: true
+        types:
+        - evolution
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: summon_from_deck_top
+  source:
+    official: dmrp22-005
+    review: pending
+    notes: CW班。シンカライズは shinka_rise キーワード。出た時1ドロー。自分のターン中のドロー誘発で山札上1枚を look し、may で
+      flip_up＋turn_end の delayed_trigger で flip_down（このターンの終わりまで表向き）。召喚許可は static
+      affects deck/you filter{deck_top（第810弾）,face_up,types:[evolution]} if is_turn:you
+      mod allow summon_from_deck_top（dm26sd1-j009先例、回数制限なし＝原文どおり）。原文どおり厳密。
