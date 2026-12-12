@@ -565695,3 +565695,56 @@ cards:
   source:
     official: dm05-010
     review: pending
+- id: dm24ex3-042
+  name: 魂晶海嶺ポセイドライト
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 9
+  power: 5000
+  races:
+  - リヴァイアサン
+  - スピリット・クォーツ
+  mana: 1
+  keywords:
+  - blocker
+  text: 'このクリーチャーを召喚する時、自分の手札を１枚捨ててもよい。こうして捨てた手札のコストの数だけ、このクリーチャーの召喚コストを少なくする。ただし、コストは１以下にはならない。
+
+    ブロッカー
+
+    このクリーチャーが出た時、カードを１枚引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      self_only: true
+    mod:
+      opt_reduce:
+        amount:
+          fuel_cost: true
+        floor: 1
+        do:
+          select:
+            zone: hand
+            owner: you
+            count: 1
+          move_to: graveyard
+          min: 0
+          max: 1
+  source:
+    official: dm24ex3-042
+    review: pending
+    aliases:
+    - dm24rp4-025
+    - promoy23-106
