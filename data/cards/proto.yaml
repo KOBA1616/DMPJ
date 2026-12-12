@@ -60775,3 +60775,46 @@ cards:
     when: {event: gachinko, subject: self}
     effect:
     - {op: draw, count: 1}
+- id: T1797
+  name: 試験用ブレイカー無視獣
+  types: [creature]
+  civs: [zero]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: any, filter: {types: [creature]}}
+    mod: {ignore_keywords: [breaker]}
+- id: T1798
+  name: 試験用ダブルブレイカー獣
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 6000
+  mana: 1
+  keywords: [double_breaker]
+- id: T1799
+  name: 試験用ミルロック獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: opp}
+    mod: {deny: [mill]}
+- id: T1800
+  name: 試験用状態破壊獣
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: state
+    if: {not: {exists: {zone: mana, owner: you, filter: {civs: [water]}}}}
+    effect:
+    - op: destroy
+      select: {ref: self}

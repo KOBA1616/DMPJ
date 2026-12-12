@@ -1080,6 +1080,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["break_opts"] = [ch["breaks"]]
             ch["break_opts"] = [max(0, v + ch["breaks_add"]) for v in ch["break_opts"]]
             ch["breaks"] = max(ch["break_opts"])
+        # 第781弾: 「ブレイカー能力を無視する」（ignore_keywords: [breaker] の常在型が場にあれば、
+        # ブレイカー族によるブレイク数を既定の1に戻す。breaks_add 等の相対加算は残す）
+        if "creature" in ch["types"] and c.zone == "bz" and any(
+                "breaker" in ab.get("mod", {}).get("ignore_keywords", [])
+                for src in self.bz_tops() for _, ab in self.abilities(src, "static")):
+            ch["break_opts"] = [max(0, 1 + ch["breaks_add"])]
+            ch["breaks"] = ch["break_opts"][0]
+            ch["keywords"] = {k for k in ch["keywords"] if "breaker" not in k}
         if breaks_cap is not None:   # ブレイク数の上限（第336弾）: max 合成と breaks_add の後に、使う能力の値すべてを上限で切り取る
             ch["break_opts"] = [min(v, breaks_cap) for v in ch["break_opts"]]
             ch["breaks"] = min(ch["breaks"], breaks_cap)

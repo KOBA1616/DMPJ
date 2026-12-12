@@ -398,6 +398,8 @@ class EventMixin:
             if ev["to"] in ("shield", "mana") and c.zone == "bz" \
                     and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
                 return []
+            if ev["to"] == "graveyard" and c.zone == "deck" and not self.permits(cid, "mill"):
+                return []   # 第782弾: 「相手は自身の山札からカードを墓地に置くことはできない」
             from_zone = ev.get("from") if c.zone == "hold" else c.zone
             if from_zone == "bz" and ev["to"] == "graveyard" and ev.get("reason") == "destroy" \
                     and self.chars(cid).get("indestructible"):
@@ -955,6 +957,16 @@ class EventMixin:
             for _, ab in self.abilities(c, "state"):
                 env = {"you": s.cards[c].controller, "self": s.ref(c)}
                 if self.eval_cond(ab["if"], env):
+                    if not all(o.get("op") in ("win", "lose") for o in ab["effect"]):
+                        # 第783弾: 状態条件の効果（「〜なければ、このクリーチャーを破壊する」）。
+                        # 状況起因処理として effect を実行する。破壊で条件が解ける形を想定し、
+                        # 同じカードへの再入は sba_held と同じく状態が動くまで繰り返さない
+                        key = f"state_fx:{c}:{s.cards[c].gen}"
+                        if s.turn_counters.get(key):
+                            continue
+                        s.turn_counters[key] = 1
+                        return [self._child(ab["effect"],
+                                            {"you": s.cards[c].controller, "self": s.ref(c), "vars": {}})]
                     for o in ab["effect"]:
                         win = o["op"] == "win"
                         who = self._rel(o.get("player", "you"), env)
