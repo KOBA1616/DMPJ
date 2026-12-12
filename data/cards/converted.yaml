@@ -567590,3 +567590,87 @@ cards:
     review: pending
     aliases:
     - dmex14-040
+- id: dm23rp4x-01a
+  name: 四番鯨 リビングハザード ParSum.
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - ジャイアント・リヴァイアサン
+  mana: 1
+  keywords:
+  - g_strike
+  - blocker
+  text: '{GS} G・ストライク
+
+    ブロッカー
+
+    ジャストダイバー
+
+    自分のターン中、自分の山札の上から１枚目をいつでも見てもよい。
+
+    自分のターン中、自分の山札の上から１枚目のジャイアント・クリーチャーを召喚または革命チェンジしてもよい。（このようにして革命チェンジでバトルゾーンから入れ替えられたクリーチャーは山札の上に置く）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        by: opp
+  - kind: static
+    zone: deck
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        race_has: ジャイアント
+        deck_top: true
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: summon_from_deck_top
+  - kind: declare
+    zone: deck
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: ジャイアント
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      out_to: deck
+      in:
+        ref: self
+  source:
+    official: dm23rp4x-01a
+    review: pending
+    aliases:
+    - dm23rp4-01a
+    - dm23rp4-03b
+    - dm23rp4-s01
+    - dm23rp4x-03b
+    - dm23rp4x-s01
+    - dm23rp4x-s01x
