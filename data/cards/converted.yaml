@@ -566553,3 +566553,71 @@ cards:
     review: pending
     aliases:
     - dm25bd2-sp2
+- id: dmrp06-004
+  name: 地のぬし コイザムライ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 1000
+  races:
+  - ムートピア
+  - スペシャルズ
+  mana: 1
+  text: 'このクリーチャーがバトルゾーンに出た時、相手のクリーチャーを１体選ぶ。選んだクリーチャーとこのクリーチャーが両方バトルゾーンにある間、それらは攻撃もブロックもできない。
+
+    自分のターンのはじめに、カードを１枚引いてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: chosen
+    - op: modify
+      select:
+        ref: chosen
+      mod:
+        grant:
+        - cannot_attack
+        - cannot_block
+      duration: permanent
+      if:
+        exists:
+          ref: self
+          filter:
+            types:
+            - creature
+    - op: modify
+      select:
+        ref: self
+      mod:
+        grant:
+        - cannot_attack
+        - cannot_block
+      duration: permanent
+      if:
+        exists:
+          ref: chosen
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmrp06-004
+    review: pending
