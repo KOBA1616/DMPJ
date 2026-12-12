@@ -401,6 +401,8 @@ class EventMixin:
             if ev["to"] in ("shield", "mana") and c.zone == "bz" \
                     and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
                 return []
+            if ev["to"] == "hand" and c.zone == "graveyard" and not self.permits(cid, "salvage"):
+                return []   # 第798弾: 「墓地から手札に戻すことができない」
             if ev["to"] == "graveyard" and c.zone == "deck" and not self.permits(cid, "mill"):
                 return []   # 第782弾: 「相手は自身の山札からカードを墓地に置くことはできない」
             from_zone = ev.get("from") if c.zone == "hold" else c.zone

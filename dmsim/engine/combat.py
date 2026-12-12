@@ -521,7 +521,7 @@ def h_attack(eng, t):
         t["phase"] = 5                                        # 505.6a 攻撃から取り除かれたら攻撃終了へ
         return None
     if ph == 2:                                               # 507 ブロッククリーチャー指定
-        if not t.get("redirect_done"):   # 攻撃先の変更（第171弾）: ブロックの前に、防御側の起動型能力で攻撃先を変えられる。断ればブロックへ進む
+        if not t.get("redirect_done") and eng.permits(att[0], "attack_target_change"):   # 攻撃先の変更（第171弾）。第800弾: deny で変更不可: ブロックの前に、防御側の起動型能力で攻撃先を変えられる。断ればブロックへ進む
             opts = eng._redirect_options(t)
             if opts:
                 ans, d = eng.ask(t, 1 - a, "redirect", opts + [{"key": "decline"}])

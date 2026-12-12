@@ -61028,3 +61028,36 @@ cards:
   power: 1000
   keywords: [g_strike]
   mana: 1
+- id: T1817
+  name: 試験用回収封じ獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: graveyard, owner: opp, filter: {types: [spell]}}
+    mod: {deny: [salvage]}
+- id: T1818
+  name: 試験用攻撃先固定獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {deny: [attack_target_change]}
+- id: T1819
+  name: 試験用マナ生成獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: mana, owner: you, filter: {types: [tamaseed], civs: [nature]}}
+    mod: {allow: [generate_from_mana]}
