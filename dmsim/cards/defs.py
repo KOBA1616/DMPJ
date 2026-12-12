@@ -37,7 +37,7 @@ MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_ad
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
-CARD_TYPES = {"creature", "spell", "evolution", "d2_field", "t2_field", "dream_creature", "g_castle", "exile_creature", "dragonic_field", "artifact", "wd_field", "mugon_field", "forbidden_field", "king_cell", "land"} | PERMANENT_TYPES   # 第819弾: artifact/wd_field/mugon_field/forbidden_field/king_cell/land 型印   # d2_field: D2フィールドの型印（特殊タイプ D2。types には field と併記する。第151弾）。dream_creature: ドリーム・クリーチャーの型印（第174弾）。g_castle: G城の型印（第176弾）。exile_creature: エグザイル・クリーチャーの型印（第266弾。types には creature と併記する）。dragonic_field: ドラゴニック・フィールドの型印（第303弾。types には field と併記する）
+CARD_TYPES = {"creature", "spell", "evolution", "d2_field", "t2_field", "dream_creature", "g_castle", "exile_creature", "dragonic_field", "artifact", "wd_field", "mugon_field", "forbidden_field", "king_cell", "land", "psychic", "forbidden"} | PERMANENT_TYPES   # 第819弾: artifact/wd_field/mugon_field/forbidden_field/king_cell/land 型印   # d2_field: D2フィールドの型印（特殊タイプ D2。types には field と併記する。第151弾）。dream_creature: ドリーム・クリーチャーの型印（第174弾）。g_castle: G城の型印（第176弾）。exile_creature: エグザイル・クリーチャーの型印（第266弾。types には creature と併記する）。dragonic_field: ドラゴニック・フィールドの型印（第303弾。types には field と併記する）
 CIVS = {"light", "water", "darkness", "fire", "nature", "zero"}
 SELECTOR_KEYS = {"zone", "owner", "owner_of", "filter", "count", "up_to", "from_top", "from_bottom", "chooser", "ref", "other",
                  "under_of", "bundle_of", "look", "exlife_of", "castle_of", "total_cost_le", "total_cost_ge", "total_power_le", "total_power_ge",
