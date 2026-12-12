@@ -61354,3 +61354,14 @@ cards:
   - kind: trigger
     when: {event: move, to: bz, subject: self}
     effect: [{op: choose_race, chooser: opp, as: r}]
+- id: T1843
+  name: 試験用印刷パワー獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {power: {amount: 1, count: {max_printed_power: {zone: bz, owner: opp, filter: {types: [creature]}}}}}

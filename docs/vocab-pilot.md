@@ -15821,3 +15821,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 839 型印 `gr` / `fortress` / `duelmate` 追加。対象 dmr16g-030（fortress を数える）。
 - 840 フィルタ `civs_subset_of_mana`（その文明がすべて自分のマナゾーンにある）。対象 dm26rp2-015。proto T1841、テスト tests/test_vocab_pilot838.py。次の番号: パイロット841 / プロト T1842。
 - 841 choose_race/choose_number/choose_name/choose_civ の `chooser: opp`（相手に選ばせる）＋ race_has/not_race_has の {declared:} 解決。対象 dm23-021。proto T1842、テスト tests/test_vocab_pilot841.py。次の番号: パイロット842 / プロト T1843。
+- 842 式 `max_printed_power`（カードに書かれた一番大きいパワー、印刷値）。対象 dmrp14-s11。proto T1843、テスト tests/test_vocab_pilot842.py。次の番号: パイロット843 / プロト T1844。

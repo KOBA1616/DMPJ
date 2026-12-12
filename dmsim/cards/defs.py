@@ -546,7 +546,7 @@ class Checker:
                 return self.selector(v, where)
             if k in ("total_cost", "total_power"):   # 対象カード群のコスト／パワーの合計（公開集合の保持。バンドC1 U39）
                 return self.selector(v, where)
-            if k == "max_power":   # 対象カード群の最大パワー（第219弾）
+            if k in ("max_power", "max_printed_power"):   # 対象カード群の最大パワー（第219弾／印刷値 第842弾）
                 return self.selector(v, where)
             if k == "entered":   # このターンに出したクリーチャーの数 {owner, other?, filter?}（filter は第515弾: 「このターン自分の同名が出ていなければ」用）
                 if not isinstance(v, dict) or set(v) - {"owner", "other", "filter"} or v.get("owner", "you") not in ("you", "opp"):
@@ -726,7 +726,7 @@ class Checker:
         """mod の count: セレクタ（体数）か、civ_count / distinct_cost_count / distinct_race_count / sum / bundles / 履歴式を含む式（文明・コスト・種族の種類数、束の数、このターン〜した数など）。"""
         if isinstance(v, dict) and any(k in v for k in ("civ_count", "distinct_cost_count", "distinct_race_count", "sum", "mul", "min", "max", "bundles",
                                                          "turn_count", "used_count", "prev_shield_added", "declared",
-                                                         "crossed_count", "total_cost", "total_power", "max_power")):
+                                                         "crossed_count", "total_cost", "total_power", "max_power", "max_printed_power")):
             return self.expr(v, where)
         return self.selector(v, where)
 

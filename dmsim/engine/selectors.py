@@ -228,6 +228,8 @@ class SelectorMixin:
                 return sum(self.chars(c)["power"] for c in self.candidates(x["total_power"], env))
             if "max_power" in x:   # 対象カード群の最大パワー（対象が無ければ0。第219弾）
                 return max((self.chars(c)["power"] for c in self.candidates(x["max_power"], env)), default=0)
+            if "max_printed_power" in x:   # 第842弾: カードに書かれた一番大きいパワー（印刷値、修整なし）
+                return max((self.fdef(c).power or 0 for c in self.candidates(x["max_printed_power"], env)), default=0)
             if "link_count" in x:   # このカードがリンクしているカードの枚数（リンクしていなければ1）
                 return len(self.link_members(env["self"][0])) if env.get("self") else 0
             if "seals" in x:   # そのプレイヤーの封印の総数（自分のカードに付いている封印を全部数える）
@@ -328,7 +330,7 @@ class SelectorMixin:
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
-                  "total_cost", "total_power", "max_power"}
+                  "total_cost", "total_power", "max_power", "max_printed_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
     # 単一キー制限をかけると variety breaker の mod が壊れるため、これらは従来どおりキー有無で判定する

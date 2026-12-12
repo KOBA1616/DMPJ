@@ -3361,6 +3361,9 @@
       "max_power": {
        "$ref": "#/$defs/selector"
       },
+      "max_printed_power": {
+       "$ref": "#/$defs/selector"
+      },
       "entered": {
        "type": "object",
        "properties": {
