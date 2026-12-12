@@ -739,6 +739,24 @@ class SelectorMixin:
             names = {self.fdef(m).name for m in self.link_members(cid) if m != cid}
             if not set(f["linked_with_names"]) <= names:
                 return False   # 第859弾: 特定名とリンクしている
+        if "linkable_with_bz_god" in f:
+            # 第874弾: バトルゾーンにある自分のゴッドとリンクできるゴッドか
+            owner = env.get("you", c.controller) if env else c.controller
+            ok = False
+            for m in self.bz_tops(owner):
+                if m == cid:
+                    continue
+                # 名前指定リンク（どちらかの link_to が相手名を指す）
+                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                    ok = True; break
+                # 位置リンク（左/中央/右が異なるゴッド同士）
+                sa, sb = self.link_side(cid), self.link_side(m)
+                if sa is not None and sb is not None and sa != sb:
+                    # 既に同位置がリンク済みなら不可
+                    if sa not in [self.link_side(x) for x in self.link_members(m)]:
+                        ok = True; break
+            if ok != bool(f["linkable_with_bz_god"]):
+                return False
         if "fortifying" in f:   # 「シールドを要塞化している城」（第178弾）: この城が今シールドを要塞化している
             is_f = c.fortifies is not None and self.s.alive(c.fortifies) \
                 and self.s.cards[c.fortifies[0]].zone == "shield"

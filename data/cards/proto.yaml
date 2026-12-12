@@ -61796,3 +61796,21 @@ cards:
   - kind: static
     affects: self
     mod: {no_leave: {by_opp_creature_ability: true}}
+- id: T1878
+  name: 試験用プロジェクトゴッド
+  types: [spell]
+  civs: [water]
+  cost: 4
+  mana: 1
+  spell:
+  - op: move
+    select: {zone: deck, owner: you, from_top: 5, count: 5}
+    to: graveyard
+    reason: put
+    as: milled
+  - op: may
+    body:
+    - op: move
+      select: {ref: milled, filter: {linkable_with_bz_god: true}, count: 3, up_to: true}
+      to: bz
+      reason: put
