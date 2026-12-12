@@ -61219,3 +61219,16 @@ cards:
     select: {zone: bz, owner: any, filter: {types: [creature]}, count: all}
     mod: {ignore_no_leave: true}
     duration: end_of_turn
+- id: T1832
+  name: 試験用能力借用獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: activate
+    cost: {tap: self}
+    effect:
+    - op: use_ability
+      select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}
