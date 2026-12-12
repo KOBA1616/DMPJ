@@ -784,7 +784,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "breaks": 0, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [],
                     "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [],
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
-                    "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "must_attack_creature": False,
+                    "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
                     "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "declared_cost_reduce": [], "crystal_soul": 0, "mana_number": None,
                     "ignore_cannot_attack": None,
@@ -792,7 +792,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
-              "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
+              "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False, "battle_by_cost": False,
               "indestructible": False, "declared_cost_reduce": [], "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
@@ -990,6 +990,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["must_be_chosen"] = True
             if m.get("must_be_chosen_max_bundle"):   # 第860弾: 束サイズ最大の選択強制
                 ch["must_be_chosen_max_bundle"] = True
+            if m.get("negate_cost_reduction"):   # 第865弾
+                ch["negate_cost_reduction"] = True
             if m.get("player_rush"):   # 出たターンにプレイヤーだけは攻撃できる（第261弾）
                 ch["player_rush"] = True
             _mac = m.get("must_attack_creature")

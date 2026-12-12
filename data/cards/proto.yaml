@@ -61682,3 +61682,15 @@ cards:
   mana: 1
   alt_cost: {cost: 3, civs: [darkness], from_zone: graveyard, do: [{zone: bz, filter: {types: [creature]}, count: 1, to: graveyard, reason: destroy}]}
   keywords: [blocker, double_breaker]
+- id: T1869
+  name: 試験用裁徒星
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 2500
+  mana: 1
+  keywords: [blocker, cannot_attack_player]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {negate_cost_reduction: true}

@@ -799,9 +799,14 @@ class TurnMixin:
                     floor = max(floor, dcr.get("min", 0))
         return max(floor, cost - amt) if amt else cost
 
+    def _cost_reduction_negated(self, p) -> bool:
+        return any(self.chars_ro(c).get("negate_cost_reduction") for c in self.bz_tops(1 - p))
+
     def _opt_reduced(self, cid, face, d, cost):
         """任意の軽減（opt_reduce / cost_may）をすべて使った場合の最安コスト（実行可能かの判定用）。"""
         base = d.cost if cost is None else cost
+        if self._cost_reduction_negated(self.s.cards[cid].controller):
+            return base   # 第865弾: 相手のコスト軽減無効
         o = self.chars_ro(cid, face)["opt_reduce"]
         if o:
             if o["amount"] == {"fuel_cost": True}:   # 第852弾: 燃料候補の最大コストで見積もる
@@ -841,6 +846,8 @@ class TurnMixin:
     def _cost_may_avail(self, cid, face=None) -> list[dict]:
         """今使える任意のコスト軽減（mod cost_may）。once のものは発生源ごとにターン中1回まで。"""
         out = []
+        if self._cost_reduction_negated(self.s.cards[cid].controller):
+            return out
         for e in self.chars_ro(cid, face)["cost_may"]:
             if e.get("once") and self.s.turn_counters.get(f"cost_may:{e['src']}"):
                 continue
@@ -1873,7 +1880,7 @@ def h_play(eng, t):
             s.turn_counters[ckey] = int(bool(s.turn_counters.get(flag)))
         cyc = bool(s.turn_counters[ckey])
     s.turn_counters[flag] = int(d.is_creature())
-    if ch0["opt_reduce"] and not t["free"] and not t.get("reduce_done"):    # B・A・D / J・O・E: 減らして実行するか選ぶ
+    if ch0["opt_reduce"] and not t["free"] and not t.get("reduce_done") and not eng._cost_reduction_negated(p):    # B・A・D / J・O・E: 減らして実行するか選ぶ
         if ch0["opt_reduce"].get("must"):   # 第853弾: 必須の選択＋軽減（「選ぶ。〜少なくする」）
             t["reduced"] = True
         else:
