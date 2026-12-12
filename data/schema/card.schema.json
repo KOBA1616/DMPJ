@@ -2485,7 +2485,21 @@
        },
        "count": {
         "type": "integer"
-       }
+       },
+       "to": {
+        "enum": [
+         "abyss",
+         "bz",
+         "deck",
+         "gr",
+         "graveyard",
+         "hand",
+         "hyper",
+         "mana",
+         "shield"
+        ]
+       },
+       "position": {}
       },
       "required": [
        "op",

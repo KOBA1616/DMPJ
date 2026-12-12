@@ -61996,3 +61996,24 @@ cards:
   - {name: 起源神エレクトロン, pos: right}
   - {name: 起源神ニュートロン, pos: up}
   free_if: {exists: {zone: bz, owner: you, filter: {link_members_ge: 5}}}
+- id: T1890
+  name: 試験用BlackLotus
+  types: [artifact]
+  civs: []
+  cost: 0
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: attach_seal
+      select: {ref: self}
+      count: 3
+  - kind: trigger
+    when: {event: turn_start, player: you}
+    effect:
+    - op: remove_seal
+      select: {ref: self}
+      count: 1
+      to: deck
+      position: bottom

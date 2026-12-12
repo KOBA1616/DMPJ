@@ -1632,7 +1632,7 @@ def op_attach_seal(eng, t, op, env):
     return None
 
 
-@op("remove_seal", select="selector", count="int?")
+@op("remove_seal", select="selector", count="int?", to="zone?", position="any?")
 def op_remove_seal(eng, t, op, env):
     """封印を外す: 選んだカードそれぞれから count 枚（既定1）までの封印を墓地に置く。
     移動イベントとして処理するので、「封印が離れた時」「封印がすべてなくなった時」が誘発する。
@@ -1654,7 +1654,7 @@ def op_remove_seal(eng, t, op, env):
     evs = []
     for cid in cids:
         for seal in list(s.cards[cid].seals)[:n]:
-            evs.append({"ev": "move", "subject": s.ref(seal), "to": "graveyard", "reason": "seal"})
+            evs.append({"ev": "move", "subject": s.ref(seal), "to": op.get("to", "graveyard"), "reason": "seal", **({"position": op["position"]} if op.get("position") else {})})
     if evs:
         eng._defer(t, [eng.ev_task(evs, env)])
     return None
