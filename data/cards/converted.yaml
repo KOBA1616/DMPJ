@@ -552018,3 +552018,120 @@ cards:
     - op: flip_up
       select:
         bundle_of: shield
+- id: dm19-029
+  name: 機神装甲ヴァルゲットIII
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - ヒューマノイド
+  mana: 1
+  evolve_from:
+    races:
+    - ヒューマノイド
+  text: '進化-自分のヒューマノイド１体の上に置く。
+
+    メテオバーン - このクリーチャーが攻撃できる時、このクリーチャーの下にあるカードを１枚選び墓地に置いてもよい。そうした場合、このターン、このクリーチャーはタップされていないクリーチャーを攻撃できる。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dm19-029
+    review: pending
+    notes: activate any_attacker で登録。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: activate
+    cost:
+      under: 1
+    any_attacker: true
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+- id: dm26ex4-022
+  name: アルケミック・プラチナム
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: 'ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    相手がカードを実行した時、自分はカードを１枚引いてもよい。
+
+    自分の手札が13枚以上あれば、自分のターンに１度、水のカードを自分の手札からコストを支払わずに実行してもよい。'
+  source:
+    official: dm26ex4-022
+    review: pending
+    notes: 実行反応を cast/summon 分解で登録（生成は未表現・要確認）。
+  power: 1000
+  races:
+  - サイバーロード
+  - ジ・アンサー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: cast
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: summon
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    if:
+      all:
+      - is_turn: you
+      - cmp:
+        - count:
+            zone: hand
+            owner: you
+        - '>='
+        - 13
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        civs:
+        - water
+    mod:
+      allow:
+      - action: cast_free
+        once: true
