@@ -61941,3 +61941,16 @@ cards:
   spell:
   - op: make_sideways
     select: {zone: deck, owner: opp, from_top: 4, count: 1}
+- id: T1886
+  name: 試験用レディゴ
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3500
+  races: [メカ・デル・ディネロ]
+  mana: 1
+  keywords: [blocker]
+  abilities:
+  - kind: static
+    affects: self
+    mod: {grant_alt_cost: {filter: {types: [creature, tamaseed], cost_le: 4}, cost: 2, civs: [light, light]}}

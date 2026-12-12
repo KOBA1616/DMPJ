@@ -15861,3 +15861,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 879 declare走査ゾーンに deck（山札上1枚目のみ）追加。対象 dm23rp4x-01a（swap out_to: deck併用）。proto T1883、テスト tests/test_vocab_pilot879.py。次の番号: パイロット880 / プロト T1884。
 - 880 フィルタ `cost_eq_ref: {ref: <var>}`（参照カードと同じコスト、repeat overと併用）。対象 dm25ex2-066（選ばれた集合の蓄積・相手順序は注記）。proto T1884、テスト tests/test_vocab_pilot880.py。次の番号: パイロット881 / プロト T1885。
 - 881 op `make_sideways`＋Card.sideways（5.S.D.横向き印。引いた時敗北は注記）。対象 dmex07-m12。proto T1885、テスト tests/test_vocab_pilot881.py。次の番号: パイロット882 / プロト T1886。
+- 882 mod `grant_alt_cost {filter, cost, civs}`（他カードへの代替コスト付与、chars集約）。対象 dm22rp2x-1a / dm23bd6-016。proto T1886、テスト tests/test_vocab_pilot882.py。次の番号: パイロット883 / プロト T1887。
