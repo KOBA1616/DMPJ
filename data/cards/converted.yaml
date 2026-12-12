@@ -556528,3 +556528,348 @@ cards:
       power: 90000
       grant:
       - triple_breaker
+- id: dm22ex1-075
+  name: 予言者ギャラシβ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 4500
+  races:
+  - ライトブリンガー
+  - サバイバー
+  mana: 1
+  text: 'oSギャラクシールド[cc02]（このカードを使うコストの代わりに、[cc02]を支払ってもよい。そうしたら、このカードを表向きにシールド化する）
+
+    oS自分のターンのはじめに、このクリーチャーが表向きで自分のシールドゾーンにあれば、コストを支払ったものとして召喚する。
+
+    超サバイバー（すべてのゾーンにある自分のサバイバーは、このクリーチャーのoS 能力を得る）'
+  galaxy_shield:
+    cost: 2
+    civs: []
+  source:
+    official: dm22ex1-075
+    review: pending
+    notes: 'BK班: 第822弾 galaxy_shield 付与で解消。ギャラクシールド[cc02]は面宣言 galaxy_shield {cost:
+      2, civs: []}、ターン開始時の召喚は zone: shield の誘発＋face_up 条件＋summon_self（partial の形）。超サバイバーは
+      dmx22b-125 のゾーン別 static 6件の先例に倣い、すべてのゾーンの自分のサバイバーへ mod {galaxy_shield: {cost:
+      2, civs: []}, gain: [ターン開始時召喚の誘発]} を与える。原文どおり厳密。なおエンジン側の注意は NOTES 参照（付与形ギャラクシールドの実行経路と
+      gain 誘発の対象ゾーン制限）。'
+  abilities:
+  - kind: trigger
+    zone: shield
+    when: &id387
+      event: turn_start
+      player: you
+    if: &id388
+      face_up: true
+    effect: &id389
+    - op: summon_self
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      galaxy_shield:
+        cost: 2
+        civs: []
+      gain:
+      - kind: trigger
+        zone: shield
+        when: *id387
+        if: *id388
+        effect: *id389
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      galaxy_shield:
+        cost: 2
+        civs: []
+      gain:
+      - kind: trigger
+        zone: shield
+        when: *id387
+        if: *id388
+        effect: *id389
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      galaxy_shield:
+        cost: 2
+        civs: []
+      gain:
+      - kind: trigger
+        zone: shield
+        when: *id387
+        if: *id388
+        effect: *id389
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      galaxy_shield:
+        cost: 2
+        civs: []
+      gain:
+      - kind: trigger
+        zone: shield
+        when: *id387
+        if: *id388
+        effect: *id389
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      galaxy_shield:
+        cost: 2
+        civs: []
+      gain:
+      - kind: trigger
+        zone: shield
+        when: *id387
+        if: *id388
+        effect: *id389
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+    mod:
+      galaxy_shield:
+        cost: 2
+        civs: []
+      gain:
+      - kind: trigger
+        zone: shield
+        when: *id387
+        if: *id388
+        effect: *id389
+- id: dm23rp1-4a
+  name: SC龍飛→SC風流
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 5000
+  races:
+  - マジック・コマンド・ドラゴン
+  mana: 1
+  text: 'このクリーチャーは攻撃できない。
+
+    自分がツインパクトカードの呪文側を手札から唱えた時、そのコストがクリーチャー側のコスト以上なら、唱えた後、そのカードを墓地に置くかわりに出す。
+
+    自分がツインパクトカードのクリーチャー側を手札から召喚して出した時、そのコストが呪文側のコスト以上なら、そのカードの呪文側を、バトルゾーンに置いたまま、コストを支払わずに唱える。
+
+    このクリーチャーが離れる時、かわりに手札に戻してもよい。'
+  source:
+    official: dm23rp1-4a
+    review: pending
+    notes: 'BK班: 第821弾 spell_cost_of/creature_cost_of で解消。呪文側を手札から唱えた後の行き先は、解決後移動（from:
+      hand, to: graveyard, reason: resolve）への replace＋if cmp spell_cost_of(event.subject)
+      >= creature_cost_of(event.subject) で、墓地のかわりにバトルゾーンに出す（move reason: put）。クリーチャー側を手札から召喚して出た時は
+      trigger（move to bz, from hand, reason summon）＋if cmp creature_cost_of >= spell_cost_of
+      で cast_face（場に置いたまま無料で呪文側）。離れる時の手札戻しは optional replace。攻撃できないは keywords cannot_attack。原文どおり厳密。'
+    aliases:
+    - dm23rp1-6b
+    - dm23rp1-s4
+  keywords:
+  - cannot_attack
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: resolve
+      subject:
+        owner: you
+        filter:
+          twinpact: true
+    if:
+      cmp:
+      - spell_cost_of:
+          ref: event.subject
+      - '>='
+      - creature_cost_of:
+          ref: event.subject
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: bz
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      reason: summon
+      subject:
+        owner: you
+        filter:
+          twinpact: true
+          types:
+          - creature
+    if:
+      cmp:
+      - creature_cost_of:
+          ref: event.subject
+      - '>='
+      - spell_cost_of:
+          ref: event.subject
+    effect:
+    - op: cast_face
+      select:
+        ref: event.subject
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+- id: dm26sd1-d006
+  name: 卍 新世壊 卍
+  types:
+  - field
+  - mugon_field
+  civs:
+  - water
+  cost: 2
+  mana: 1
+  text: '自分の魔導具呪文を唱えた後、墓地のかわりにこのフィールドの下に置いて、カードを１枚引いてもよい。
+
+    自分は呪文を唱えられなくする効果を無視して、魔導具呪文またはドルスザク呪文を唱えてもよい。
+
+    無月の門99：自分のターンの終わりに、このフィールドの下に４枚以上カードがあれば、ゲーム中に１度、水のコスト99以下の呪文を１枚、自分の手札または墓地からコストを支払わずに唱えてもよい。'
+  source:
+    official: dm26sd1-d006
+    review: pending
+    notes: 'BK班: 第819弾 mugon_field 型印＋第820弾 ignore_deny で解消。魔導具呪文の解決後移動（reason: resolve,
+      to: graveyard）への optional replace で、墓地のかわりにこのフィールドの下に置いて1枚引く。唱えられなくする効果の無視は
+      affects {zone: any, owner: you, filter: {types: [spell], any_of: [魔導具, ドルスザク]}}＋mod
+      {ignore_deny: [cast]}。無月の門99は自分のターン終了時誘発＋下のカード4枚以上（count under_of self）＋ゲーム中1度（mark
+      scope: game）で、水のコスト99以下の呪文を手札/墓地から play_free（face: spell）。原文どおり厳密。'
+    aliases:
+    - dm23rp2-sp03
+    - dm23rp2x-sp03
+    - dmart24-002
+    - dmex17-030
+    - dmrp08-005
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      to: graveyard
+      reason: resolve
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+          race_has: 魔導具
+    instead:
+    - op: put_under
+      select:
+        ref: event.subject
+      onto:
+        ref: self
+    - op: draw
+      count: 1
+  - kind: static
+    affects:
+      zone: any
+      owner: you
+      filter:
+        types:
+        - spell
+        any_of:
+        - race_has: 魔導具
+        - race_has: ドルスザク
+    mod:
+      ignore_deny:
+      - cast
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - cmp:
+        - count:
+            under_of: self
+        - '>='
+        - 4
+      - not:
+          marked:
+            name: mugon_gate_99
+            scope: game
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        face: spell
+        as: casted
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            civs:
+            - water
+            cost_le: 99
+          count: 1
+      - op: if
+        cond:
+          exists:
+            ref: casted
+        then:
+        - op: mark
+          name: mugon_gate_99
+          scope: game
