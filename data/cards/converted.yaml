@@ -560463,3 +560463,127 @@ cards:
       false）。「デュエルロードでプレイしている場合は、さらに進化ファイアー・バードを好きな数出してもよい」は、本シミュレーターにデュエルロード形式のフラグが無く条件が常に偽のため、対象が空集合になる能力として置かなかった（CG班
       dm26ex3-064 の多人数条項の2人戦落とし込み先例どおり。形式対応時は要再検討）。進化元はアーマード・ドラゴン、T・ブレイカーはキーワード。gap
       duel_road は上記落とし込みで解消。'
+- id: dm26ex2-012
+  faces:
+  - name: 禁鬼機関 ジャオウガ-8
+    types:
+    - creature
+    civs:
+    - darkness
+    - nature
+    cost: 4
+    power: 9000
+    races:
+    - デモニオ
+    - 鬼レクスターズ
+    - 超化獣
+    star: true
+    evolve_from:
+      any_of:
+      - race_has: デモニオ
+      - civs:
+        - darkness
+      - civs:
+        - nature
+    s_back:
+      race_has: デモニオ
+    keywords:
+    - blocker
+    - powered_breaker
+    - z_rush
+    abilities:
+    - &id390
+      kind: trigger
+      when:
+        event: move
+        to: bz
+        reason: summon
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: shield
+            owner: you
+            count: 1
+          to: graveyard
+          reason: destroy
+          as: paid
+        - op: if
+          cond:
+            exists:
+              ref: paid
+          then:
+          - op: untap
+            select:
+              zone: mana
+              owner: you
+              count: all
+  - name: 禁鬼機関 ジャオウガ-8
+    types:
+    - creature
+    civs:
+    - darkness
+    - nature
+    cost: 4
+    power: 12000
+    races:
+    - デモニオ
+    - 鬼レクスターズ
+    - 超化獣
+    star: true
+    evolve_from:
+      any_of:
+      - race_has: デモニオ
+      - civs:
+        - darkness
+      - civs:
+        - nature
+    s_back:
+      race_has: デモニオ
+    keywords:
+    - blocker
+    - powered_breaker
+    - z_rush
+    abilities:
+    - *id390
+    - kind: static
+      affects:
+        zone: graveyard
+        owner: you
+        filter:
+          race_has: デモニオ
+      if:
+        is_turn: you
+      mod:
+        allow:
+        - action: summon_from_graveyard
+          once: true
+        - action: cast_from_graveyard
+          once: true
+        - action: generate_from_graveyard
+          once: true
+  mana: 1
+  text: 'S・バック：デモニオ
+
+
+    スター進化：デモニオ、闇、または自然の、クリーチャー１体の上に置く。
+
+
+    ブロッカー　パワード・ブレイカー
+
+
+    このクリーチャーが召喚によって出た時、自分のシールドを１つ墓地に置いてもよい。そうしたら、自分のマナゾーンにあるカードをすべてアンタップする。
+
+
+    Zラッシュ（シールドが離れたら、次の自分のターンのはじめまで、このクリーチャーのハイパーモードを解放する）'
+  source:
+    official: dm26ex2-012
+    review: pending
+    notes: 'CK班: S・バック：デモニオは第52弾 s_back filter {race_has: デモニオ}。Zラッシュは keyword z_rush＋ハイパー面を
+      faces[1]（パワー12000）に置く dm26rp1-073 の形で、ハイパー時能力「自分のターンに１度、デモニオ・カードを自分の墓地から実行してもよい」は墓地のデモニオへの
+      allow summon_from_graveyard/cast_from_graveyard/generate_from_graveyard（各 once:
+      true、if is_turn: you）で表した（マナ版 dm25ex3-rp4008 の3経路併記形の墓地版。第789弾 generate_from_graveyard）。スター進化・召喚時能力は
+      partial の形。text は原文と完全一致。 エンジン側の注意: allow の once 消費は summon/cast/generate の経路ごとに分かれており（generate
+      は消費印なし）、種類をまたいだ合計1回制限は未完（マナ版の登録先例 dm25ex3-rp4008 と同じ制限）。'
