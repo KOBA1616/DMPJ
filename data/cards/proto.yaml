@@ -60651,3 +60651,62 @@ cards:
     to: deck
     position: {from_top: 2}
     reason: put
+- id: T1787
+  name: 試験用城
+  types: [field]
+  civs: [water]
+  cost: 2
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - {op: castle_link}
+- id: T1788
+  name: 試験用城見張り獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: {owner: you, filter: {castle: true}}, to: bz}
+    effect:
+    - {op: draw, count: 1}
+- id: T1789
+  name: 試験用シールド手札数え獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when: {event: turn_end, player: you}
+    if: {cmp: [{turn_count: {kind: shield_to_hand, owner: you}}, ">=", 2]}
+    effect:
+    - op: may
+      body:
+      - op: move
+        select: {ref: self}
+        to: bz
+        reason: put
+- id: T1790
+  name: 試験用ゾーンロック獣
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: any, filter: {types: [creature]}}
+    mod: {deny: [enter_shield, enter_mana]}
+  - kind: static
+    affects: {zone: shield, owner: any, filter: {types: [creature]}}
+    mod: {deny: [enter_bz]}
+  - kind: static
+    affects: {zone: mana, owner: any, filter: {types: [creature]}}
+    mod: {deny: [enter_bz]}

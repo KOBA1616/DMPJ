@@ -300,6 +300,8 @@ class EventMixin:
                     # 束の下のカードは host 付き（第169弾）。シールドの数は束で1つなので、
                     # 下のカードの分は数えない（トップのレコードで1回だけ数える）
                     self._hist_bump("shield_left", ctrl)
+                if frm == "shield" and to == "hand" and not rec.get("host"):
+                    self._hist_bump("shield_to_hand", ctrl)   # 第775弾: シールドが手札に加えられた（束単位）
                 if frm == "shield" and to == "graveyard" and not rec.get("host"):
                     # 第512弾: 「このターン、自分のシールドが墓地に置かれていたら」の条件用。
                     # 束の下のカードは数えない（shield_left と同じ）。文明・種族のフィルタで
@@ -393,6 +395,9 @@ class EventMixin:
             c = s.mut_card(cid)
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
+            if ev["to"] in ("shield", "mana") and c.zone == "bz" \
+                    and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
+                return []
             from_zone = ev.get("from") if c.zone == "hold" else c.zone
             if from_zone == "bz" and ev["to"] == "graveyard" and ev.get("reason") == "destroy" \
                     and self.chars(cid).get("indestructible"):

@@ -718,6 +718,19 @@ class SelectorMixin:
                          for ab in self.fdef(cid).abilities)
             if has_sf != bool(f["sforce"]):
                 return False
+        if "castle" in f:   # 「城」（第773弾）: 定義に castle_link 能力を持つか g_castle 型かで判定（要塞化の有無ではない）
+            d = self.fdef(cid)
+            is_castle = "g_castle" in d.types or any(
+                any(o.get("op") == "castle_link" for o in ab.get("effect", []))
+                for ab in d.abilities)
+            if is_castle != bool(f["castle"]):
+                return False
+        if "can_attack" in f:   # 「攻撃できるクリーチャー」（第774弾）: タップ・召喚酔い・攻撃禁止を見た判定
+            can = (c.zone == "bz" and not c.tapped and "creature" in ch["types"]
+                   and (c.entered_turn != self.s.turn or self.permits(cid, "attack_summoning_sick"))
+                   and (self.permits(cid, "attack_player") or self.permits(cid, "attack_creature")))
+            if can != bool(f["can_attack"]):
+                return False
         if "pattern" in f and not _pattern_of(self.fdef(cid), f["pattern"]):
             return False   # 「『マッハファイター』を持つ」「『J・O・E』能力を持つ」（第528弾）: keyword_patterns の展開形を定義に持つかで判定する（sforce と同型の定義判定）
         if "vanilla" in f:   # 「カードに能力が書かれていない」: 能力もキーワードも無く、進化・NEO 等の書かれた仕組みも持たない

@@ -12,6 +12,8 @@ actions:
   s_trigger:             {default: false, rule: "113.6",  ja: S・トリガーとして使える}
   untap_at_start:        {default: true,  rule: "501.1",  ja: ターンのはじめにアンタップする}
   enter_bz:              {default: true,  rule: "unverified", ja: バトルゾーンに出せる（「コスト７以下のクリーチャーを出せない」。召喚・効果・革命チェンジすべて）}
+  enter_shield:          {default: true,  rule: "unverified", ja: "シールドゾーンに置ける（第776弾。バトルゾーンからシールドへ置く移動の禁止）"}
+  enter_mana:            {default: true,  rule: "unverified", ja: "マナゾーンに置ける（第776弾。バトルゾーンからマナへ置く移動の禁止）"}
   summon:                {default: true,  rule: "601",    ja: 召喚できる}
   summon_from_graveyard: {default: false, rule: "unverified", ja: 墓地から召喚できる（アビスラッシュ）}
   summon_from_mana:      {default: false, rule: "unverified", ja: マナゾーンから召喚できる}
