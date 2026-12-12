@@ -2025,6 +2025,7 @@ def h_resolve_pending(eng, t):
         if "if" in ab and not eng.eval_cond(ab["if"], env):   # 条件は解決時に確認（603.4, 605.2a）
             return None
         if ab.get("bazurenda") and p.get("src"):
+            eng._hist_bump("ol_used", p["controller"])   # 第866弾: turn_count ol_used
             # 第808弾: 「[OL]能力を使った時」合成レコード（ability 本体つき、use_triggered_ability で再使用）
             eng._collect_triggers({"ev": "ol_used", "subject": p["src"], "ability": ab,
                                    "player": p["controller"], "controller": p["controller"]})

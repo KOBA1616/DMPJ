@@ -61694,3 +61694,15 @@ cards:
   - kind: static
     affects: self
     mod: {negate_cost_reduction: true}
+- id: T1870
+  name: 試験用マジックス
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: ol_used, player: you}
+    if: {cmp: [{turn_count: {kind: ol_used, owner: you}}, "==", 3]}
+    effect: [{op: draw, count: 1}]
