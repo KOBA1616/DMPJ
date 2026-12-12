@@ -26,6 +26,7 @@
    "type": "array",
    "items": {
     "enum": [
+     "artifact",
      "creature",
      "cross_gear",
      "d2_field",
@@ -34,10 +35,15 @@
      "evolution",
      "exile_creature",
      "field",
+     "forbidden_field",
      "g_castle",
+     "king_cell",
+     "land",
+     "mugon_field",
      "spell",
      "t2_field",
-     "tamaseed"
+     "tamaseed",
+     "wd_field"
     ]
    }
   },
@@ -219,6 +225,7 @@
       "spell_cost_ge": {},
       "spell_cost_le": {},
       "tapped": {},
+      "text_has": {},
       "twinpact": {},
       "types": {},
       "ultimate_evolution": {},
@@ -458,6 +465,7 @@
      "type": "array",
      "items": {
       "enum": [
+       "artifact",
        "creature",
        "cross_gear",
        "d2_field",
@@ -466,10 +474,15 @@
        "evolution",
        "exile_creature",
        "field",
+       "forbidden_field",
        "g_castle",
+       "king_cell",
+       "land",
+       "mugon_field",
        "spell",
        "t2_field",
-       "tamaseed"
+       "tamaseed",
+       "wd_field"
       ]
      }
     },
@@ -651,6 +664,7 @@
         "spell_cost_ge": {},
         "spell_cost_le": {},
         "tapped": {},
+        "text_has": {},
         "twinpact": {},
         "types": {},
         "ultimate_evolution": {},
@@ -2955,6 +2969,7 @@
     "spell_cost_ge": {},
     "spell_cost_le": {},
     "tapped": {},
+    "text_has": {},
     "twinpact": {},
     "types": {},
     "ultimate_evolution": {},
@@ -3455,6 +3470,9 @@
      ]
     },
     "first_own_turn": {
+     "type": "boolean"
+    },
+    "second_player": {
      "type": "boolean"
     },
     "marked": {

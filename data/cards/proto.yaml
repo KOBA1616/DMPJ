@@ -61232,3 +61232,18 @@ cards:
     effect:
     - op: use_ability
       select: {zone: bz, owner: any, filter: {types: [creature]}, count: 1}
+- id: T1833
+  name: 試験用アーティファクト
+  types: [artifact]
+  civs: [zero]
+  cost: 0
+  mana: 1
+  abilities:
+  - kind: activate
+    cost: {tap: self}
+    effect:
+    - op: move
+      select: {ref: self}
+      to: graveyard
+      reason: destroy
+    - {op: draw, count: 1}

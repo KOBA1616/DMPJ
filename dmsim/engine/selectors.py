@@ -489,6 +489,8 @@ class SelectorMixin:
             return bool(self.s.turn_counters.get(f"{c['self_marked']}:{env['self'][0]}:{env['self'][1]}"))
         if "is_turn" in c:
             return self.s.active == self._rel(c["is_turn"], env)
+        if "second_player" in c:   # 第819弾: 自分が後攻か（ターン2の開始時点で active でない側が後攻）
+            return (env["you"] == 1) == bool(c["second_player"])
         if "first_own_turn" in c:   # 第812弾: 自分の最初のターンか
             return (self.s.active == env["you"] and self.s.turn <= 2) == bool(c["first_own_turn"])
         if "face_up" in c:   # このカード自身が表向きか（表向きシールドのギャラクシールド等）
@@ -720,6 +722,9 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "text_has" in f:
+            if f["text_has"] not in (self.fdef(cid).text or ""):   # 第819弾
+                return False
         if "deck_top" in f:
             top = c.zone == "deck" and self.s.zones["deck"][c.owner] and self.s.zones["deck"][c.owner][0] == cid
             if top != bool(f["deck_top"]):   # 第810弾: 山札の一番上
