@@ -566233,3 +566233,167 @@ cards:
   source:
     official: dmex08-153
     review: pending
+- id: dm26ex2-010
+  name: 邪眼破壊神デスアポロヌス・ドラゲリオン
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  - fire
+  cost: 13
+  power: 13000
+  races:
+  - ゴッド・ガルド
+  - ティラノ・ドレイク
+  mana: 1
+  evolve_zone: graveyard
+  evolve_from:
+    civs:
+    - darkness
+    - fire
+    types:
+    - creature
+  keywords:
+  - g_strike
+  - center_g_link
+  - powered_breaker
+  text: '{GS} G・ストライク
+
+    シンパシー：自分の墓地にあるゴッド・カード
+
+    墓地進化：自分の墓地にある、闇または火のクリーチャー１体の上に重ねつつ出す。
+
+    中央G・リンク　パワード・ブレイカー
+
+    このクリーチャーが出た時、コスト７以下のゴッドを２つまで、自分の墓地から出す。その後、このクリーチャーが《龍神ヘヴィ》と《龍神メタル》とリンクしていれば、相手のクリーチャーをすべて破壊する。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost_min: 1
+      cost:
+        amount: -1
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            race_has: ゴッド
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          race_has: ゴッド
+          cost_le: 7
+        count: 2
+        up_to: true
+      to: bz
+      reason: put
+    - op: if
+      cond:
+        exists:
+          ref: self
+          filter:
+            linked_with_names:
+            - 龍神ヘヴィ
+            - 龍神メタル
+      then:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: all
+  source:
+    official: dm26ex2-010
+    review: pending
+    notes: 第859弾 linked_with_names で特定2名とのリンク判定。シンパシーは墓地ゴッド数ぶん-1（下限1）、墓地進化は evolve_zone
+      graveyard、中央G・リンク/パワード・ブレイカー/G・ストライクはキーワード
+- id: dmc63-002
+  name: 神帝スヴァ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 6000
+  races:
+  - ゴッド
+  - オリジン
+  mana: 1
+  link_to:
+  - name: 神帝アージュ
+    pos: right
+  - name: 神帝マニ
+    pos: up
+  - name: 神帝ヴィシュ
+    pos: up
+  text: 'G・リンク《神帝アージュ》の右横、《神帝マニ》または《神帝ヴィシュ》の上側。
+
+    このクリーチャーのパワーは、自分の墓地にあるゴッド１体につき+2000される。
+
+    このクリーチャーが《神帝アージュ》とリンクしていて攻撃する時、バトルゾーンにある相手のクリーチャーを１体選んでもよい。そのターン、そのクリーチャーのパワーは-8000される。(パワー０以下のクリーチャーは破壊される)
+
+    自分の、名前に《神帝スヴァ》と書かれているカードがバトルゾーンを離れた時、自分はゲームに負ける。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 2000
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            race_has: ゴッド
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        ref: self
+        filter:
+          linked_with_names:
+          - 神帝アージュ
+    effect:
+    - op: may
+      body:
+      - op: modify
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        mod:
+          power: -8000
+        duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: you
+        filter:
+          name_has: 神帝スヴァ
+    effect:
+    - op: lose
+  source:
+    official: dmc63-002
+    review: pending
+    aliases:
+    - dmc55-003
+    notes: 第859弾 linked_with_names で《神帝アージュ》とのリンク条件を表した。link_to は第197弾の名前指定リンク形（右横=pos
+      right、上側=pos up）。離脱敗北は move 誘発＋name_has＋lose。
