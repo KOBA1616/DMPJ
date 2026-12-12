@@ -565868,3 +565868,59 @@ cards:
   source:
     official: dm25ex2-026
     review: pending
+- id: dm23ex3-027
+  name: 「怪異」の頂天 クリス=ベルゼ
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 10
+  power: 10001
+  races:
+  - ゼニス・セレス
+  mana: 1
+  crystal_soul: 3
+  keywords:
+  - double_breaker
+  - eternal_kappa
+  text: '水晶ソウル３（このクリーチャーを召喚する時、自分のマナゾーンにある裏向きのカードのマナの数字は３になる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーは、出たターンの間、シールドの数が偶数のプレイヤーまたは偶数のコストを持つクリーチャーを攻撃できる。（０は偶数として扱う）
+
+    エターナル・Κ（このクリーチャーが離れる時、かわりに自分のマナゾーンにある裏向きのカードを３枚、表向きにしてもよい）'
+  abilities:
+  - kind: static
+    if:
+      all:
+      - exists:
+          ref: self
+          filter:
+            entered_this_turn: true
+      - cmp:
+        - mod:
+          - bundles:
+              owner: opp
+          - 2
+        - ==
+        - 0
+    affects: self
+    mod:
+      allow:
+      - action: attack_player
+  - kind: static
+    if:
+      exists:
+        ref: self
+        filter:
+          entered_this_turn: true
+    affects: self
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          cost_odd: false
+  source:
+    official: dm23ex3-027
+    review: pending
