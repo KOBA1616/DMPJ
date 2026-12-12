@@ -185,6 +185,7 @@
       "fortified": {},
       "fortifying": {},
       "fushigi": {},
+      "grave_evo": {},
       "has_cip": {},
       "hyper": {},
       "keyword": {},
@@ -614,6 +615,7 @@
         "fortified": {},
         "fortifying": {},
         "fushigi": {},
+        "grave_evo": {},
         "has_cip": {},
         "hyper": {},
         "keyword": {},
@@ -2875,6 +2877,7 @@
     "fortified": {},
     "fortifying": {},
     "fushigi": {},
+    "grave_evo": {},
     "has_cip": {},
     "hyper": {},
     "keyword": {},
@@ -3122,6 +3125,9 @@
        "$ref": "#/$defs/selector"
       },
       "distinct_type_count": {
+       "$ref": "#/$defs/selector"
+      },
+      "max_name_count": {
        "$ref": "#/$defs/selector"
       },
       "distinct_race_count": {
@@ -3590,6 +3596,7 @@
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_stacked_on",
          "be_tapped",
          "block",
          "cast",
@@ -3638,6 +3645,7 @@
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_stacked_on",
            "be_tapped",
            "block",
            "cast",
@@ -3768,6 +3776,7 @@
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_stacked_on",
          "be_tapped",
          "block",
          "cast",
@@ -3816,6 +3825,7 @@
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_stacked_on",
            "be_tapped",
            "block",
            "cast",

@@ -169,6 +169,10 @@ class SelectorMixin:
                 finally:
                     for c in added:
                         self._distinct_costing.discard(c)
+            if "max_name_count" in x:   # 第805弾: 対象カード群で最も多い同名の枚数
+                from collections import Counter
+                names = Counter(self.cdef(c).name for c in self.candidates(x["max_name_count"], env))
+                return max(names.values(), default=0)
             if "distinct_type_count" in x:   # 対象カード群にあるカードタイプの種類数（多重タイプはすべて数える。第212弾）
                 # distinct_cost_count と同じ作法: 評価中のカードは印刷特性で見る（再入防止）
                 added = []
@@ -310,7 +314,7 @@ class SelectorMixin:
         raise ValueError(f"bad expr {x}")
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
-    _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
+    _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
@@ -707,6 +711,9 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "grave_evo" in f:
+            if bool(getattr(self.fdef(cid), "grave_evo", False)) != bool(f["grave_evo"]):   # 第803弾
+                return False
         if "has_cip" in f:
             # 「このクリーチャーが出た時」で始まる能力を持つ（第795弾）
             has = any(ab.get("kind") == "trigger" and (ab.get("when") or {}).get("event") == "move"

@@ -1883,7 +1883,7 @@ def op_put_under(eng, t, op, env):
     onto, d = eng.select(t, op["onto"], env)
     if d:
         return d
-    if onto:
+    if onto and eng.permits(onto[0], "be_stacked_on"):   # 第802弾: 「カードをこのクリーチャーの上に置くことはできない」
         eng._defer(t, [{"t": "put_under", "cid": c, "gen": eng.s.cards[c].gen, "onto": eng.s.ref(onto[0])}
                        for c in os_["cards"]])
     return None

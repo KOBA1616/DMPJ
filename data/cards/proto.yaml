@@ -61061,3 +61061,29 @@ cards:
   - kind: static
     affects: {zone: mana, owner: you, filter: {types: [tamaseed], civs: [nature]}}
     mod: {allow: [generate_from_mana]}
+- id: T1820
+  name: 試験用重ね禁止獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {deny: [be_stacked_on]}
+- id: T1821
+  name: 試験用同名自壊獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: state
+    if: {cmp: [{max_name_count: {zone: [mana, graveyard], owner: you}}, ">=", 2]}
+    effect:
+    - op: move
+      select: {ref: self}
+      to: graveyard
+      reason: destroy
