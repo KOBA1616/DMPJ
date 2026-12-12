@@ -566467,3 +566467,89 @@ cards:
   source:
     official: dmrp05-029
     review: pending
+- id: dm25bd2-001
+  name: 真聖霊王ネオ・アルカディアス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 14500
+  races:
+  - エンジェル・コマンド
+  mana: 1
+  neo: true
+  keywords:
+  - triple_breaker
+  evolve_from:
+    civs:
+    - light
+  text: 'G-NEO進化：光のクリーチャー１体の上に置いてもよい。（カードが下にあれば、NEO進化クリーチャーとして扱い、離れる時、かわりに下のカードすべてが離れる）
+
+    T・ブレイカー
+
+    相手は光ではない呪文を唱えられない。
+
+    このクリーチャーが出た時、自分のシールドが４つ以下なら、合計５つになるよう、自分の山札の上からシールド化する。
+
+    このクリーチャーが出た時、次の自分のターンのはじめまで、自分のシールドは、このクリーチャーがタップしていれば離れない。'
+  abilities:
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+        not_civs:
+        - light
+    mod:
+      deny:
+      - cast
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - bundles:
+            owner: you
+        - <=
+        - 4
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count:
+            sum:
+            - 5
+            - mul:
+              - -1
+              - bundles:
+                  owner: you
+        to: shield
+        reason: put
+    - op: modify
+      select:
+        zone: shield
+        owner: you
+        count: all
+      mod:
+        no_leave: true
+      duration: until_next_own_turn_start
+      dynamic: true
+      if:
+        exists:
+          ref: self
+          filter:
+            tapped: true
+  source:
+    official: dm25bd2-001
+    review: pending
+    aliases:
+    - dm25bd2-sp2
