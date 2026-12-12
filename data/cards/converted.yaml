@@ -551775,3 +551775,224 @@ cards:
         ref: self
       to: graveyard
       reason: destroy
+- id: dm26rp2-s003
+  name: 龍V王 Q.E.D.
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: 'ブロッカー
+
+    ジャストダイバー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から５枚を表向きにする。その中から、異なるカードタイプを持つカードを好きな数選び、手札に加える。残りを好きな順序で山札の下に置く。
+
+    このクリーチャーが離れた時、コスト６以下の、クリーチャーではないカードを１枚、自分の手札からコストを支払わずに実行してもよい。'
+  source:
+    official: dm26rp2-s003
+    review: pending
+    aliases:
+    - dm26rp2-sec004
+    notes: 第806弾 distinct_types で登録。
+  power: 8000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - 革命軍
+  - ハムカツ団
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+        count: any
+        distinct_types: true
+        look: true
+      as: pile
+    - op: move
+      select:
+        ref: pile
+      to: hand
+      reason: return
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      from: bz
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            cost_le: 6
+            not_types:
+            - creature
+          count: 1
+- id: dmrp21-034
+  name: フォーチュン・ドンキッキー
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: 異なるカードタイプ
+  source:
+    official: dmrp21-034
+    review: pending
+    notes: 第806弾 distinct_types で登録。
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+      count: any
+      distinct_types: true
+      look: true
+    as: pile
+  - op: move
+    select:
+      ref: pile
+    to: hand
+    reason: return
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 3
+    to: deck
+    position: bottom
+    order: choose
+    reason: put
+- id: dm24ex2-028
+  name: 悪魔神バロム・コバルト
+  types:
+  - creature
+  - evolution
+  civs:
+  - darkness
+  cost: 8
+  mana: 1
+  text: '{GS} G・ストライク
+
+    このクリーチャーの「G・ストライク」を使った時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを-6000する。
+
+    進化：デーモン・コマンド・クリーチャー１体の上に置く。
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、闇ではないクリーチャーをすべて破壊する。'
+  source:
+    official: dm24ex2-028
+    review: pending
+    notes: 第807弾 g_strike_used で登録。
+  power: 12000
+  races:
+  - デーモン・コマンド
+  evolve_from:
+    races:
+    - デーモン・コマンド
+  keywords:
+  - g_strike
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: g_strike_used
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: chosen
+    - op: modify
+      select:
+        ref: chosen
+      mod:
+        power: -6000
+      duration: end_of_turn
+- id: dm25ex1-032
+  name: 献身の決闘
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 8
+  mana: 1
+  text: '{GS} G・ストライク
+
+    この呪文の「G・ストライク」を使った時、相手のパワー3000以下のクリーチャーをすべて、持ち主のマナゾーンに置いてもよい。
+
+    自分のマナゾーンにあるカードと同じ枚数のカードを、自分の山札の上からマナゾーンにタップして置いてもよい。'
+  source:
+    official: dm25ex1-032
+    review: pending
+    notes: 第807弾 g_strike_used で登録。
+  keywords:
+  - g_strike
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: g_strike_used
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 3000
+          count: all
+        to: mana
+        reason: put

@@ -15778,3 +15778,10 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 第805弾: 式 max_name_count（対象群の同名最大枚数）。対象 dm28-006 / dmex15-b023。T1821。
 
 照合: converted **10,783 → 10,788** / rejects **878 → 873**。次の番号: パイロット806 / プロト T1822。
+
+## 第806弾: distinct_types／第807弾: g_strike_used
+
+第806弾: selector distinct_types（異なるカードタイプ）。対象 dm26rp2-s003 / dmrp21-034。T1822。
+第807弾: g_strike_used イベント。対象 dm24ex2-028 / dm25ex1-032。T1823。
+
+照合: converted **10,788 → 10,792** / rejects **873 → 869**。次の番号: パイロット808 / プロト T1824。
