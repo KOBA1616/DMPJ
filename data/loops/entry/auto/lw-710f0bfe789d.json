@@ -1,0 +1,120 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm25ex3-044"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ 710f0bfe789d（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 22,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [],
+    "graveyard": [],
+    "hand": [
+     "dm25ex3-044",
+     "dm25ex3-044",
+     "dm26ex1-018",
+     "dm25sd1-001",
+     "dm26sd1-m004"
+    ],
+    "mana": [
+     "dm25sd1-003",
+     "dm26ex1-018",
+     "dm26ex1-018",
+     "dm25rp4-066",
+     "dm26sd1-m004",
+     "dm25ex3-044",
+     "dm26ex2-pr004",
+     "dm26ex2-pr004",
+     "dm25ex3-044"
+    ],
+    "shield": [
+     "dm20-013",
+     "dm26sd1-m004",
+     "dm25rp4-066",
+     "dm25sd1-001",
+     "dm26ex2-pr004"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm25sd1-001": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26ex2-pr004": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26sd1-m004": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26sd1-m005": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-710f0bfe789d.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=25 資源変化=loop_deck_out,loop_discard,resource_hand,resource_mana,resource_board,loop_break,loop_removal,resource_deck 合成手の証明書: finite、1周（見積り 10）、山札の差分Δ [-2]、最小盤面M {'bz': [], 'graveyard': [], 'hand': ['dm25ex3-044', 'dm25ex3-044']}、起点 play:dm25ex3-044、seed 1"
+ }
+}
