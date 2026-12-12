@@ -549863,3 +549863,58 @@ cards:
     official: dm38-024
     review: pending
     notes: '第772弾 move position {from_top: 2} で登録。'
+- id: dmex08-015
+  name: 伝説のゾイド ビーストライガー
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 7
+  power: 7000
+  races:
+  - フレイム・コマンド
+  - グレートメカオー
+  mana: 1
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    攻撃中、このクリーチャーはすべてのバトルに勝つ。
+
+    このクリーチャーが攻撃された時、相手のクリーチャーをすべてタップする。'
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        win_all_battles: true
+      duration: during_attack
+  - kind: trigger
+    when:
+      event: attack
+      target: self
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+  source:
+    official: dmex08-015
+    review: pending
+    notes: '「攻撃中、すべてのバトルに勝つ」は常在型 win_all_battles（守備バトルでも勝ってしまう）ではなく、攻撃誘発（event: attack,
+      subject: self）で自身に mod {win_all_battles: true} を duration: during_attack で付与する形にした（dm26-055
+      の攻撃中付与、dmc67-016 の modify win_all_battles/during_attack の組合せ）。「攻撃された時」は partial
+      の形（event: attack, target: self）で相手クリーチャーすべてをタップ。スピードアタッカー／W・ブレイカーはキーワード。原文どおり厳密。'
