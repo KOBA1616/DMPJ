@@ -15785,3 +15785,12 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 第807弾: g_strike_used イベント。対象 dm24ex2-028 / dm25ex1-032。T1823。
 
 照合: converted **10,788 → 10,792** / rejects **873 → 869**。次の番号: パイロット808 / プロト T1824。
+
+## 第808弾: ol_used／第809弾: evolve_from_filter／第810弾: deck_top／第811弾: under_placed
+
+第808弾: ol_used イベント（[OL]能力を使った時、ability 本体つき）。対象 dmrp14-008。T1824。
+第809弾: フィルタ evolve_from_filter。T1825（対象カードは partial 無しのため登録見送り）。
+第810弾: フィルタ deck_top。対象 dm26rp3-003。T1826。
+第811弾: under_placed イベント＋when.host。T1827。
+
+照合: converted **10,792 → 10,801** / rejects **869 → 860**（AG/AH/AI/AJ班答案含む）。次の番号: パイロット812 / プロト T1828。
