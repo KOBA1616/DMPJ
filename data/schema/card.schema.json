@@ -260,6 +260,24 @@
   "cast_if": {
    "$ref": "#/$defs/cond"
   },
+  "additional_cost": {
+   "type": "object",
+   "properties": {
+    "select": {
+     "$ref": "#/$defs/selector"
+    },
+    "to": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "select"
+   ],
+   "additionalProperties": false
+  },
   "evolve_civs": {
    "type": "array",
    "items": {
@@ -709,6 +727,24 @@
     },
     "cast_if": {
      "$ref": "#/$defs/cond"
+    },
+    "additional_cost": {
+     "type": "object",
+     "properties": {
+      "select": {
+       "$ref": "#/$defs/selector"
+      },
+      "to": {
+       "type": "string"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "select"
+     ],
+     "additionalProperties": false
     },
     "evolve_civs": {
      "type": "array",
@@ -1419,6 +1455,18 @@
       "properties": {
        "op": {
         "const": "dswitch"
+       }
+      },
+      "required": [
+       "op"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "emit_sac_reduce_used"
        }
       },
       "required": [

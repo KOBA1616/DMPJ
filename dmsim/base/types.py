@@ -299,6 +299,7 @@ class PlayTask(TypedDict):
     tap_done: NotRequired[bool]
     sac: NotRequired[list[int]]          # ササゲールで破壊するクリーチャー
     sac_done: NotRequired[bool]
+    additional_done: NotRequired[bool]  # 第848弾: 必須追加コスト支払い済み
     launcher: NotRequired[list]          # ランチャーEでタップしたクリーチャーの参照（第233弾）
     launcher_done: NotRequired[bool]
     reduced: NotRequired[bool]           # B・A・D / J・O・E: コストを減らして実行する

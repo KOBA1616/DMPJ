@@ -61452,3 +61452,18 @@ cards:
   power: 6000
   races: [ディスペクター]
   mana: 1
+- id: T1851
+  name: 試験用追加コスト呪文
+  types: [spell]
+  civs: [darkness]
+  cost: 1
+  mana: 1
+  additional_cost: {select: {zone: bz, owner: you, filter: {types: [creature], civs: [darkness]}, count: 1}, to: graveyard, reason: destroy}
+  spell: [{op: draw, count: 1}]
+- id: T1852
+  name: 試験用闇獣
+  types: [creature]
+  civs: [darkness]
+  cost: 2
+  power: 2000
+  mana: 1

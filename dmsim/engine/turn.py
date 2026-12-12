@@ -716,6 +716,8 @@ class TurnMixin:
             return False
         if action == "cast" and d.cast_if is not None and not self.eval_cond(d.cast_if, {"you": p, "self": self.s.ref(cid), "vars": {}}):
             return False   # 第689弾: cast_if（条件を満たす間だけ唱えられる。free_if と同形の門番）
+        if d.additional_cost is not None and not self.candidates(d.additional_cost["select"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
+            return False   # 第848弾: 必須追加コストを支払えない時は実行候補に出さない
         if "evolution" in d.types and not d.s_max:   # S-MAX進化は進化元を必要としない（通常召喚として扱う）
             if d.deck_evolution:   # デッキ進化（第173弾）: 山札が空でなければ、めくりの結果にかかわらず召喚を試みられる
                 if d.deck_evolution.get("stack_all"):   # デッキ進化GV（第293弾）: 上から count 枚すべてを重ねるので、山札が count 枚未満では出せない
@@ -1751,6 +1753,19 @@ def h_play(eng, t):
             if dd:
                 return dd
             t["evo"] = [s.ref(srcs[i]) for i in ans]
+    if d.additional_cost is not None and not t.get("additional_done"):   # 第848弾: 必須追加コスト（無料実行でも支払う）
+        ac2 = d.additional_cost
+        cands = eng.candidates(ac2["select"], {"you": p, "self": s.ref(cid), "vars": {}})
+        if not cands:
+            eng._pop(t)
+            return None
+        ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in cands], 1, 1)
+        if dd:
+            return dd
+        t["additional_done"] = True
+        eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(cands[ans[0]]),
+                                "to": ac2.get("to", "graveyard"), "reason": ac2.get("reason", "destroy")}]))
+        return None
     if d.tap_reduce and not t["free"] and not t.get("tap_done"):     # ハイパーエナジー: コストが異なるクリーチャーを好きな数タップ
         chosen = t.setdefault("tap", [])
         used = {eng.chars_ro(c)["cost"] for c in chosen}

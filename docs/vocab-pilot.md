@@ -15827,3 +15827,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 845 `opt_reduce.then` に `opp_may_shield_add`（減らして実行したら、相手は山札上1枚を新しいシールドとして置いてもよい）を追加。対象 dmbd15-005。proto T1847、テスト tests/test_vocab_pilot845.py。次の番号: パイロット846 / プロト T1848。
 - 846 `shield_plus_used` イベント（subject: 差したシールド、player: 使用者）。対象 dm29-009。proto T1848、テスト tests/test_vocab_pilot846.py。次の番号: パイロット847 / プロト T1849。
 - 847 `sac_reduce_used` イベント（subject: 軽減先、src: ササゲール持ち、when.src: self で照合。召喚先の入場後に発表し、破壊済みの発生源も bz 時代の姿で誘発する）。対象 dmrp19-054。proto T1849/T1850、テスト tests/test_vocab_pilot847.py。次の番号: パイロット848 / プロト T1851。
+- 848 面宣言 `additional_cost {select, to, reason}`（必須追加コスト。支払えない時は実行候補に出さず、無料実行でも支払う）。対象 dmex08-090。proto T1851/T1852、テスト tests/test_vocab_pilot848.py。次の番号: パイロット849 / プロト T1853。
