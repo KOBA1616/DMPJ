@@ -555719,3 +555719,57 @@ cards:
     - op: tap
       select:
         ref: event.subject
+- id: dm35-042
+  name: 起源神クォーク
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: 'G・リンク《 起源神ニュートロン》の左横、または《起源神エレクトロン》の下側。
+
+    このクリーチャーがリンクしている時、自分のターンの終わりに、そのターン自分が手札に加えたシールド１枚につきカードを１枚引いてもよい。'
+  source:
+    official: dm35-042
+    review: pending
+    notes: 'AZ班: G・リンク4方向は link_to（第197弾、dm35-045等の先例。posは原文の位置語どおり）。「リンクしている時」は link_count>=2。「そのターン自分が手札に加えたシールド1枚につき」は
+      turn_count shield_to_hand（第775弾）を repeat の times にして may で引く。原文どおり厳密。'
+  power: 3000
+  races:
+  - ゴッド
+  - オリジン
+  keywords: []
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      all:
+      - cmp:
+        - link_count: self
+        - '>='
+        - 2
+      - cmp:
+        - turn_count:
+            kind: shield_to_hand
+            owner: you
+        - '>='
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: repeat
+        times:
+          turn_count:
+            kind: shield_to_hand
+            owner: you
+        body:
+        - op: draw
+          count: 1
+  link_to:
+  - name: 起源神ニュートロン
+    pos: left
+  - name: 起源神エレクトロン
+    pos: down
