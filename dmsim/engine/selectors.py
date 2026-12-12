@@ -777,6 +777,11 @@ class SelectorMixin:
                     ok = True; break
             if not ok:
                 return False
+        if "cost_eq_ref" in f:
+            # 第880弾: 参照カードと同じコスト
+            refs = (env.get("vars") or {}).get(f["cost_eq_ref"].get("ref")) if isinstance(f["cost_eq_ref"], dict) and env else None
+            if not refs or ch["cost"] not in [self.chars_ro(r[0])["cost"] for r in refs if isinstance(r, (list, tuple))]:
+                return False
         if "fortifying" in f:   # 「シールドを要塞化している城」（第178弾）: この城が今シールドを要塞化している
             is_f = c.fortifies is not None and self.s.alive(c.fortifies) \
                 and self.s.cards[c.fortifies[0]].zone == "shield"

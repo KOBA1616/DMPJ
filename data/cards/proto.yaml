@@ -61905,3 +61905,29 @@ cards:
       out: {ref: event.subject}
       out_to: deck
       in: {ref: self}
+- id: T1884
+  name: 試験用ポップコーン
+  types: [creature]
+  civs: []
+  cost: 10
+  power: 4000
+  races: [ジョーカーズ]
+  mana: 1
+  keywords: [s_trigger]
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: choose
+      select: {zone: deck, owner: opp, from_top: 3, count: 3}
+      reveal: true
+      as: revealed
+    - op: repeat
+      over: revealed
+      as: x
+      body:
+      - op: may
+        body:
+        - op: choose
+          select: {zone: bz, owner: opp, filter: {types: [creature], cost_eq_ref: {ref: x}}, count: 1}
+          as: picked
