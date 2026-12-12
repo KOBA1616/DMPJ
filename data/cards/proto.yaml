@@ -61342,3 +61342,73 @@ cards:
     affects: self
     zone: hand
     mod: {opt_reduce: {amount: 2, then: return_hand}}
+- id: T1842
+  name: 試験用宣言獣
+  types: [creature]
+  races: [試験種族]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect: [{op: choose_race, chooser: opp, as: r}]
+- id: T1843
+  name: 試験用印刷パワー獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {power: {amount: 1, count: {max_printed_power: {zone: bz, owner: opp, filter: {types: [creature]}}}}}
+- id: T1844
+  name: 試験用束獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature], bundle_size_ge: 3, power_ge: 1}}
+    mod: {no_leave: true}
+- id: T1845
+  name: 試験用軽減タップ獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 1, then: enters_tapped}}
+- id: T1846
+  name: 試験用軽減ブレイク獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 1, then: entry_break_own_shield}}
+- id: T1847
+  name: 試験用軽減シールド獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 1, then: opp_may_shield_add}}

@@ -15820,3 +15820,8 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 838 opt_reduce.then `return_hand`（減らして実行したらターンの終わりに手札に戻す）。対象 dmrp20-033 / dmrp20-s02。
 - 839 型印 `gr` / `fortress` / `duelmate` 追加。対象 dmr16g-030（fortress を数える）。
 - 840 フィルタ `civs_subset_of_mana`（その文明がすべて自分のマナゾーンにある）。対象 dm26rp2-015。proto T1841、テスト tests/test_vocab_pilot838.py。次の番号: パイロット841 / プロト T1842。
+- 841 choose_race/choose_number/choose_name/choose_civ の `chooser: opp`（相手に選ばせる）＋ race_has/not_race_has の {declared:} 解決。対象 dm23-021。proto T1842、テスト tests/test_vocab_pilot841.py。次の番号: パイロット842 / プロト T1843。
+- 842 式 `max_printed_power`（カードに書かれた一番大きいパワー、印刷値）。対象 dmrp14-s11。proto T1843、テスト tests/test_vocab_pilot842.py。次の番号: パイロット843 / プロト T1844。
+- 843 フィルタ `bundle_size_ge`/`bundle_size_le`（束に含まれるカード枚数＝自身＋下のカード）。対象 dm25ex3-rp2s08。proto T1844、テスト tests/test_vocab_pilot843.py。次の番号: パイロット844 / プロト T1845。
+- 844 `opt_reduce.then` に `entry_break_own_shield`（出た時に自分のシールドを1つブレイク）と `enters_tapped`（タップして出る）を追加。対象 dm24ex4-090 / dmrp07-012。proto T1845/T1846、テスト tests/test_vocab_pilot844.py。次の番号: パイロット845 / プロト T1847。
+- 845 `opt_reduce.then` に `opp_may_shield_add`（減らして実行したら、相手は山札上1枚を新しいシールドとして置いてもよい）を追加。対象 dmbd15-005。proto T1847、テスト tests/test_vocab_pilot845.py。次の番号: パイロット846 / プロト T1848。
