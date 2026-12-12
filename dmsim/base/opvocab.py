@@ -23,6 +23,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'hyper_release': {'select': 'selector'},
     'flip_down': {'select': 'selector'},
     'flip_up': {'select': 'selector'},
+    'flip_face_down': {'select': 'selector'},
     'freeze': {'select': 'selector'},
     'dswitch': {},
     'may': {'body': 'ops', 'label': 'str?', 'player': 'str?', 'else': 'ops?'},

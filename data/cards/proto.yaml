@@ -61751,3 +61751,19 @@ cards:
     cost: {tap: self}
     if: {cmp: [{count: {zone: hand, owner: you}}, "==", 7]}
     effect: [{op: draw, count: 1}]
+- id: T1875
+  name: 試験用カクメイジン
+  types: [creature]
+  civs: [light, water, fire]
+  cost: 5
+  power: 6000
+  mana: 1
+  keywords: [speed_attacker, double_breaker]
+  abilities:
+  - kind: declare
+    zone: shield
+    when: {event: attack, subject: {owner: you, filter: {races: [アーマード・ドラゴン]}}}
+    effect:
+    - op: swap
+      out: {ref: event.subject}
+      in: {ref: self}

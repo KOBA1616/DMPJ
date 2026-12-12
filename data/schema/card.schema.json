@@ -1637,6 +1637,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "flip_face_down"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "flip_up"
        },
        "select": {

@@ -329,6 +329,19 @@ def op_flip_up(eng, t, op, env):
     return None
 
 
+@op("flip_face_down", select="selector")
+def op_flip_face_down(eng, t, op, env):
+    """第871弾: 表向きシールドを裏向きにする。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        card = eng.s.mut_card(c)
+        if card.zone == "shield":
+            card.face_up = False
+    return None
+
+
 @op("dswitch")
 def op_dswitch(eng, t, op, env):
     """Dスイッチ（第151弾）: 発生源の D2フィールドを上下逆さまにする（使用済みの旗 dswitched を立てる）。
