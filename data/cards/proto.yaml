@@ -60470,3 +60470,56 @@ cards:
       then:
       - op: draw
         count: 1
+- id: T1767
+  name: 試験用攻撃不可ブロッカー
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  keywords: [blocker, cannot_attack_player]
+- id: T1768
+  name: 試験用攻撃不可全無効ロード
+  types: [creature]
+  civs: [light]
+  cost: 4
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {ignore_cannot_attack: true}
+- id: T1769
+  name: 試験用攻撃不可対プレイヤー無効ロード
+  types: [creature]
+  civs: [light]
+  cost: 4
+  power: 2000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {ignore_cannot_attack: player}
+- id: T1770
+  name: 試験用攻撃不可無効化呪文
+  types: [spell]
+  civs: [light]
+  cost: 2
+  mana: 1
+  spell:
+  - {op: modify, select: {zone: bz, owner: you, count: all, filter: {types: [creature]}}, mod: {ignore_cannot_attack: player}, duration: end_of_turn}
+- id: T1771
+  name: 試験用完全攻撃不可獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 4000
+  mana: 1
+  keywords: [cannot_attack]
+- id: T1772
+  name: 試験用通常獣
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 2000
+  mana: 1
