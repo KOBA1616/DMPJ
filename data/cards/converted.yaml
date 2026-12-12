@@ -552294,3 +552294,65 @@ cards:
       flip_down {bundle_of: sh, count: all} で裏向きに戻す。原文どおり厳密。'
     aliases:
     - dm21-016
+- id: dm26rp3-003
+  name: ドラマチック息子
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: J・O・E
+  source:
+    official: dm26rp3-003
+    review: pending
+    notes: 第810弾 deck_top で登録。
+  power: 5000
+  races:
+  - ジョーカーズ
+  abilities:
+  - kind: static
+    if:
+      is_turn: you
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        deck_top: true
+        types:
+        - creature
+        race_has: ジョーカーズ
+    mod:
+      allow:
+      - summon_from_deck_top
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - creature
+        race_has: ジョーカーズ
+    mod: &id375
+      opt_reduce:
+        amount: 2
+        then: deck_bottom_draw
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        deck_top: true
+        types:
+        - creature
+        race_has: ジョーカーズ
+    mod: *id375
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        race_has: ジョーカーズ
+    mod:
+      grant:
+      - speed_attacker
