@@ -557,6 +557,10 @@ def split(row: dict) -> tuple[list[str], str, list[dict]] | None:
                 ab["if"] = {"all": [ab["if"], copy.deepcopy(c)]} if "if" in ab else copy.deepcopy(c)
             del rest[idx]
             pending = None
+    if "cannot_attack" in kws and "なければ" in (row.get("text") or ""):
+        # 「〜しなければ、このクリーチャーは攻撃できない」は攻撃コスト（第779弾 attack_cost）であって
+        # 無条件の攻撃禁止ではない。本文は rest に残るのでキーワードとして付けない
+        kws.remove("cannot_attack")
     if "meteor_burn" in kws and re.search(r"メテオバーン\s*[-―ー－]?\s*(?:このクリーチャー|自分のクリーチャー)が攻撃", row.get("text") or ""):
         # 攻撃時型メテオバーン（「攻撃する時／攻撃できる時」に下のカードを墓地に置く誘発能力）は
         # 離脱置換キーワードではない。本文は rest に残るので、キーワードとして付けずモデルに誘発として変換させる

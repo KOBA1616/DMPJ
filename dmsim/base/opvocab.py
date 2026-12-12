@@ -23,18 +23,23 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'hyper_release': {'select': 'selector'},
     'flip_down': {'select': 'selector'},
     'flip_up': {'select': 'selector'},
+    'flip_face_down': {'select': 'selector'},
+    'make_sideways': {'select': 'selector'},
     'freeze': {'select': 'selector'},
     'dswitch': {},
     'may': {'body': 'ops', 'label': 'str?', 'player': 'str?', 'else': 'ops?'},
-    'modal': {'modes': 'oplists', 'count': 'int?', 'repeat': 'bool?', 'player': 'players?'},
+    'may_pay_mana': {'cost': 'int', 'else': 'ops?'},   # 第792弾: マナを支払ってもよい。そうしなければ else
+    'play_paid': {'select': 'selector', 'player': 'player?'},   # 第793弾: コストを支払って召喚／唱える
+    'modal': {'modes': 'oplists', 'count': 'int?', 'repeat': 'bool?', 'player': 'players?', 'unchosen_only': 'bool?'},
     'if': {'cond': 'cond', 'then': 'ops?', 'else': 'ops?'},
     'repeat': {'times': 'expr?', 'body': 'ops', 'over': 'str?', 'as': 'str?'},
-    'break': {'player': 'player?', 'count': 'expr?', 'st_first': 'bool?'},
-    'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?'},
+    'break': {'player': 'player?', 'count': 'expr?', 'st_first': 'bool?', 'chooser': 'player?'},   # chooser（第832弾）
+    'modify': {'select': 'selector', 'mod': 'mod', 'duration': 'duration?', 'dynamic': 'bool?', 'if': 'cond?'},
     'mark': {'name': 'str', 'of_self': 'bool?', 'scope': 'str?'},
     'rush': {'select': 'selector'},
     'use_entry_abilities': {'select': 'selector', 'count': 'int?'},
     'use_triggered_ability': {},
+    'repeat_spell': {'select': 'selector'},   # 第790弾: 唱えた呪文の能力をもう一度使う
     'cancel_attack': {},
     'shuffle': {'player': 'player?', 'player_from': 'str?', 'zone': 'zone?'},
     'win': {'player': 'player?'},
@@ -53,6 +58,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'janken': {'win': 'ops?', 'lose': 'ops?'},
     'move_under_to_event': {},
     'move_to_event': {'select': 'selector'},
+    'emit_sac_reduce_used': {},
     'shield_plus': {'each': 'bool?', 'count': 'int?'},
     'sforce_link': {},
     'castle_link': {},
@@ -68,19 +74,21 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'invade': {'onto': 'selector'},
     'summon_on': {'parts': 'any', 'tapped': 'bool?'},
     'attach_seal': {'select': 'selector', 'count': 'int?'},
-    'remove_seal': {'select': 'selector', 'count': 'int?'},
+    'remove_seal': {'select': 'selector', 'count': 'int?', 'to': 'zone?', 'position': 'any?'},
     'end_turn': {},
     'use_partner': {'of': 'str?', 'exclude_self': 'bool?', 'pending': 'bool?', 'any_number': 'bool?'},
     'use_cip': {'select': 'selector', 'optional': 'bool?'},
+    'use_attack_trigger': {'select': 'selector', 'optional': 'bool?'},   # 第817弾
+    'use_ability': {'select': 'selector', 'optional': 'bool?'},   # 第818弾: 他クリーチャーの能力を1つ使う
     'choose_player': {'as': 'str'},
     'choose': {'select': 'selector', 'reveal': 'bool?', 'as': 'str'},
     'strigger': {'select': 'selector', 'mode': 'str'},
-    'choose_race': {'as': 'str', 'exclude': 'any?'},
-    'choose_number': {'min': 'int?', 'max': 'int?', 'as': 'str'},
-    'choose_name': {'as': 'str', 'exclude': 'any?'},
-    'choose_civ': {'as': 'str', 'exclude': 'any?'},
+    'choose_race': {'chooser': 'player?', 'as': 'str', 'exclude': 'any?'},
+    'choose_number': {'min': 'int?', 'max': 'int?', 'chooser': 'player?', 'as': 'str'},
+    'choose_name': {'chooser': 'player?', 'as': 'str', 'exclude': 'any?'},
+    'choose_civ': {'chooser': 'player?', 'as': 'str', 'exclude': 'any?'},
     'put_under': {'select': 'selector', 'onto': 'selector'},
-    'battle_substitute': {'tap': 'bool?'},
+    'battle_substitute': {'tap': 'bool?', 'select': 'selector?'},   # select（第777弾）: 自身のバトルを代わらせる相手の選択（逆方向）
     'force_battle': {'a': 'selector', 'b': 'selector?'},
 }
 

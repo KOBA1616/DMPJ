@@ -26,17 +26,29 @@
    "type": "array",
    "items": {
     "enum": [
+     "artifact",
      "creature",
      "cross_gear",
      "d2_field",
      "dragonic_field",
      "dream_creature",
+     "duelmate",
      "evolution",
      "exile_creature",
      "field",
+     "forbidden",
+     "forbidden_field",
+     "fortress",
      "g_castle",
+     "gr",
+     "king_cell",
+     "land",
+     "mugon_field",
+     "psychic",
      "spell",
-     "tamaseed"
+     "t2_field",
+     "tamaseed",
+     "wd_field"
     ]
    }
   },
@@ -157,9 +169,17 @@
      "type": "object",
      "properties": {
       "any_of": {},
+      "attacked_this_turn": {},
+      "attacking": {},
+      "bundle_size_ge": {},
+      "bundle_size_le": {},
+      "can_attack": {},
+      "castle": {},
       "civs": {},
       "civs_all": {},
+      "civs_subset_of_mana": {},
       "colorless": {},
+      "cost_eq_ref": {},
       "cost_ge": {},
       "cost_le": {},
       "cost_odd": {},
@@ -167,12 +187,15 @@
       "crossed_ge": {},
       "crossed_le": {},
       "crossed_name": {},
+      "deck_top": {},
       "destroyed_this_turn": {},
       "duplicate_name": {},
       "entered_from": {},
+      "entered_prev_own_turn": {},
       "entered_this_turn": {},
       "evo_source_of": {},
       "evolution": {},
+      "evolve_from_filter": {},
       "evolves_from": {},
       "exlife": {},
       "face_down": {},
@@ -180,10 +203,17 @@
       "fortified": {},
       "fortifying": {},
       "fushigi": {},
+      "grave_evo": {},
+      "has_ability": {},
+      "has_cip": {},
       "hyper": {},
       "keyword": {},
       "left_bz_this_turn": {},
+      "link_members_ge": {},
+      "linkable_to": {},
+      "linkable_with_bz_god": {},
       "linked_god": {},
+      "linked_with_names": {},
       "mugen_climb": {},
       "multicolor": {},
       "name": {},
@@ -201,19 +231,24 @@
       "pattern": {},
       "power_ge": {},
       "power_le": {},
+      "power_mod": {},
       "race_has": {},
       "races": {},
       "races_all": {},
       "sealed": {},
       "sforce": {},
+      "sideways": {},
       "spell_cost_ge": {},
       "spell_cost_le": {},
       "tapped": {},
+      "text_has": {},
       "twinpact": {},
       "types": {},
       "ultimate_evolution": {},
       "vanilla": {},
+      "victory": {},
       "vividraw": {},
+      "was_attacked_this_turn": {},
       "zone": {}
      },
      "additionalProperties": false
@@ -231,6 +266,49 @@
   },
   "cast_if": {
    "$ref": "#/$defs/cond"
+  },
+  "additional_cost": {
+   "type": "object",
+   "properties": {
+    "select": {
+     "$ref": "#/$defs/selector"
+    },
+    "to": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "select"
+   ],
+   "additionalProperties": false
+  },
+  "pay_mana_filter": {
+   "$ref": "#/$defs/filter"
+  },
+  "kicker": {
+   "type": "object",
+   "properties": {
+    "cost": {
+     "type": "integer"
+    },
+    "civs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "then": {
+     "$ref": "#/$defs/ops"
+    }
+   },
+   "required": [
+    "cost",
+    "then"
+   ],
+   "additionalProperties": false
   },
   "evolve_civs": {
    "type": "array",
@@ -448,17 +526,29 @@
      "type": "array",
      "items": {
       "enum": [
+       "artifact",
        "creature",
        "cross_gear",
        "d2_field",
        "dragonic_field",
        "dream_creature",
+       "duelmate",
        "evolution",
        "exile_creature",
        "field",
+       "forbidden",
+       "forbidden_field",
+       "fortress",
        "g_castle",
+       "gr",
+       "king_cell",
+       "land",
+       "mugon_field",
+       "psychic",
        "spell",
-       "tamaseed"
+       "t2_field",
+       "tamaseed",
+       "wd_field"
       ]
      }
     },
@@ -579,9 +669,17 @@
        "type": "object",
        "properties": {
         "any_of": {},
+        "attacked_this_turn": {},
+        "attacking": {},
+        "bundle_size_ge": {},
+        "bundle_size_le": {},
+        "can_attack": {},
+        "castle": {},
         "civs": {},
         "civs_all": {},
+        "civs_subset_of_mana": {},
         "colorless": {},
+        "cost_eq_ref": {},
         "cost_ge": {},
         "cost_le": {},
         "cost_odd": {},
@@ -589,12 +687,15 @@
         "crossed_ge": {},
         "crossed_le": {},
         "crossed_name": {},
+        "deck_top": {},
         "destroyed_this_turn": {},
         "duplicate_name": {},
         "entered_from": {},
+        "entered_prev_own_turn": {},
         "entered_this_turn": {},
         "evo_source_of": {},
         "evolution": {},
+        "evolve_from_filter": {},
         "evolves_from": {},
         "exlife": {},
         "face_down": {},
@@ -602,10 +703,17 @@
         "fortified": {},
         "fortifying": {},
         "fushigi": {},
+        "grave_evo": {},
+        "has_ability": {},
+        "has_cip": {},
         "hyper": {},
         "keyword": {},
         "left_bz_this_turn": {},
+        "link_members_ge": {},
+        "linkable_to": {},
+        "linkable_with_bz_god": {},
         "linked_god": {},
+        "linked_with_names": {},
         "mugen_climb": {},
         "multicolor": {},
         "name": {},
@@ -623,19 +731,24 @@
         "pattern": {},
         "power_ge": {},
         "power_le": {},
+        "power_mod": {},
         "race_has": {},
         "races": {},
         "races_all": {},
         "sealed": {},
         "sforce": {},
+        "sideways": {},
         "spell_cost_ge": {},
         "spell_cost_le": {},
         "tapped": {},
+        "text_has": {},
         "twinpact": {},
         "types": {},
         "ultimate_evolution": {},
         "vanilla": {},
+        "victory": {},
         "vividraw": {},
+        "was_attacked_this_turn": {},
         "zone": {}
        },
        "additionalProperties": false
@@ -653,6 +766,49 @@
     },
     "cast_if": {
      "$ref": "#/$defs/cond"
+    },
+    "additional_cost": {
+     "type": "object",
+     "properties": {
+      "select": {
+       "$ref": "#/$defs/selector"
+      },
+      "to": {
+       "type": "string"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "select"
+     ],
+     "additionalProperties": false
+    },
+    "pay_mana_filter": {
+     "$ref": "#/$defs/filter"
+    },
+    "kicker": {
+     "type": "object",
+     "properties": {
+      "cost": {
+       "type": "integer"
+      },
+      "civs": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "then": {
+       "$ref": "#/$defs/ops"
+      }
+     },
+     "required": [
+      "cost",
+      "then"
+     ],
+     "additionalProperties": false
     },
     "evolve_civs": {
      "type": "array",
@@ -941,6 +1097,9 @@
        },
        "tap": {
         "type": "boolean"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
        }
       },
       "required": [
@@ -981,6 +1140,28 @@
        },
        "st_first": {
         "type": "boolean"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        }
       },
       "required": [
@@ -1059,6 +1240,28 @@
        "op": {
         "const": "choose_civ"
        },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
        "as": {
         "type": "string"
        },
@@ -1075,6 +1278,28 @@
       "properties": {
        "op": {
         "const": "choose_name"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1098,6 +1323,28 @@
        },
        "max": {
         "type": "integer"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1130,6 +1377,28 @@
       "properties": {
        "op": {
         "const": "choose_race"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        },
        "as": {
         "type": "string"
@@ -1175,11 +1444,14 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz",
+         "while_source_tapped"
         ]
        },
        "once": {
@@ -1248,6 +1520,18 @@
       "properties": {
        "op": {
         "const": "dswitch"
+       }
+      },
+      "required": [
+       "op"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "emit_sac_reduce_used"
        }
       },
       "required": [
@@ -1348,6 +1632,22 @@
       "properties": {
        "op": {
         "const": "flip_down"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "flip_face_down"
        },
        "select": {
         "$ref": "#/$defs/selector"
@@ -1569,6 +1869,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "make_sideways"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "mark"
        },
        "name": {
@@ -1609,6 +1925,25 @@
       "required": [
        "op",
        "body"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "may_pay_mana"
+       },
+       "cost": {
+        "type": "integer"
+       },
+       "else": {
+        "$ref": "#/$defs/ops"
+       }
+      },
+      "required": [
+       "op",
+       "cost"
       ],
       "additionalProperties": false
      },
@@ -1689,6 +2024,9 @@
           "additionalProperties": false
          }
         ]
+       },
+       "unchosen_only": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -1712,15 +2050,21 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz",
+         "while_source_tapped"
         ]
        },
        "dynamic": {
         "type": "boolean"
+       },
+       "if": {
+        "$ref": "#/$defs/cond"
        }
       },
       "required": [
@@ -1771,9 +2115,26 @@
         ]
        },
        "position": {
-        "enum": [
-         "bottom",
-         "top"
+        "anyOf": [
+         {
+          "enum": [
+           "bottom",
+           "top"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "from_top": {
+            "type": "integer",
+            "minimum": 1
+           }
+          },
+          "required": [
+           "from_top"
+          ],
+          "additionalProperties": false
+         }
         ]
        },
        "card_only": {
@@ -1896,11 +2257,14 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz",
+         "while_source_tapped"
         ]
        },
        "once": {
@@ -1977,9 +2341,26 @@
         ]
        },
        "resolve_position": {
-        "enum": [
-         "bottom",
-         "top"
+        "anyOf": [
+         {
+          "enum": [
+           "bottom",
+           "top"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "from_top": {
+            "type": "integer",
+            "minimum": 1
+           }
+          },
+          "required": [
+           "from_top"
+          ],
+          "additionalProperties": false
+         }
         ]
        },
        "face": {
@@ -1987,6 +2368,44 @@
        },
        "as": {
         "type": "string"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "play_paid"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
        },
        "player": {
         "anyOf": [
@@ -2066,7 +2485,21 @@
        },
        "count": {
         "type": "integer"
-       }
+       },
+       "to": {
+        "enum": [
+         "abyss",
+         "bz",
+         "deck",
+         "gr",
+         "graveyard",
+         "hand",
+         "hyper",
+         "mana",
+         "shield"
+        ]
+       },
+       "position": {}
       },
       "required": [
        "op",
@@ -2096,6 +2529,22 @@
       "required": [
        "op",
        "body"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "repeat_spell"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
       ],
       "additionalProperties": false
      },
@@ -2538,6 +2987,44 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "use_ability"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "optional": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "use_attack_trigger"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "optional": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "use_cip"
        },
        "select": {
@@ -2721,9 +3208,17 @@
    "type": "object",
    "properties": {
     "any_of": {},
+    "attacked_this_turn": {},
+    "attacking": {},
+    "bundle_size_ge": {},
+    "bundle_size_le": {},
+    "can_attack": {},
+    "castle": {},
     "civs": {},
     "civs_all": {},
+    "civs_subset_of_mana": {},
     "colorless": {},
+    "cost_eq_ref": {},
     "cost_ge": {},
     "cost_le": {},
     "cost_odd": {},
@@ -2731,12 +3226,15 @@
     "crossed_ge": {},
     "crossed_le": {},
     "crossed_name": {},
+    "deck_top": {},
     "destroyed_this_turn": {},
     "duplicate_name": {},
     "entered_from": {},
+    "entered_prev_own_turn": {},
     "entered_this_turn": {},
     "evo_source_of": {},
     "evolution": {},
+    "evolve_from_filter": {},
     "evolves_from": {},
     "exlife": {},
     "face_down": {},
@@ -2744,10 +3242,17 @@
     "fortified": {},
     "fortifying": {},
     "fushigi": {},
+    "grave_evo": {},
+    "has_ability": {},
+    "has_cip": {},
     "hyper": {},
     "keyword": {},
     "left_bz_this_turn": {},
+    "link_members_ge": {},
+    "linkable_to": {},
+    "linkable_with_bz_god": {},
     "linked_god": {},
+    "linked_with_names": {},
     "mugen_climb": {},
     "multicolor": {},
     "name": {},
@@ -2764,19 +3269,24 @@
     "pattern": {},
     "power_ge": {},
     "power_le": {},
+    "power_mod": {},
     "race_has": {},
     "races": {},
     "races_all": {},
     "sealed": {},
     "sforce": {},
+    "sideways": {},
     "spell_cost_ge": {},
     "spell_cost_le": {},
     "tapped": {},
+    "text_has": {},
     "twinpact": {},
     "types": {},
     "ultimate_evolution": {},
     "vanilla": {},
-    "vividraw": {}
+    "victory": {},
+    "vividraw": {},
+    "was_attacked_this_turn": {}
    },
    "additionalProperties": false
   },
@@ -2941,6 +3451,9 @@
     "distinct_races": {
      "type": "boolean"
     },
+    "distinct_types": {
+     "type": "boolean"
+    },
     "extremal": {
      "enum": [
       "min_power",
@@ -2991,6 +3504,9 @@
       "distinct_type_count": {
        "$ref": "#/$defs/selector"
       },
+      "max_name_count": {
+       "$ref": "#/$defs/selector"
+      },
       "distinct_race_count": {
        "anyOf": [
         {
@@ -3025,6 +3541,9 @@
       "max_power": {
        "$ref": "#/$defs/selector"
       },
+      "max_printed_power": {
+       "$ref": "#/$defs/selector"
+      },
       "entered": {
        "type": "object",
        "properties": {
@@ -3055,6 +3574,8 @@
       "var": {
        "type": "string"
       },
+      "spell_cost_of": {},
+      "creature_cost_of": {},
       "cost_of": {
        "anyOf": [
         {
@@ -3123,6 +3644,21 @@
        "items": {
         "$ref": "#/$defs/expr"
        }
+      },
+      "mod": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "$ref": "#/$defs/expr"
+        },
+        {
+         "type": "integer",
+         "minimum": 1
+        }
+       ],
+       "items": false,
+       "minItems": 2,
+       "maxItems": 2
       },
       "mul": {
        "type": "array",
@@ -3264,6 +3800,15 @@
       "you",
       "opp"
      ]
+    },
+    "first_own_turn": {
+     "type": "boolean"
+    },
+    "second_player": {
+     "type": "boolean"
+    },
+    "ref_is_self": {
+     "type": "string"
     },
     "marked": {
      "anyOf": [
@@ -3453,25 +3998,43 @@
          "attack_creature",
          "attack_player",
          "attack_summoning_sick",
+         "attack_target_change",
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_stacked_on",
+         "be_tapped",
+         "be_untapped",
          "block",
          "cast",
          "cast_free",
          "cast_from_deck_top",
          "cast_from_graveyard",
+         "cast_from_mana",
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_execution",
+         "enter_bz_non_summon",
+         "enter_mana",
+         "enter_shield",
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "flip_up",
+         "g_strike",
          "generate",
          "generate_from_deck_top",
+         "generate_from_graveyard",
+         "generate_from_mana",
          "guardman",
+         "look_at_deck",
+         "mana_charge",
+         "mill",
          "s_trigger",
+         "salvage",
          "seal_release",
+         "shuffle_deck",
          "slayer",
          "summon",
          "summon_from_deck_top",
@@ -3489,25 +4052,43 @@
            "attack_creature",
            "attack_player",
            "attack_summoning_sick",
+           "attack_target_change",
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_stacked_on",
+           "be_tapped",
+           "be_untapped",
            "block",
            "cast",
            "cast_free",
            "cast_from_deck_top",
            "cast_from_graveyard",
+           "cast_from_mana",
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_execution",
+           "enter_bz_non_summon",
+           "enter_mana",
+           "enter_shield",
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "flip_up",
+           "g_strike",
            "generate",
            "generate_from_deck_top",
+           "generate_from_graveyard",
+           "generate_from_mana",
            "guardman",
+           "look_at_deck",
+           "mana_charge",
+           "mill",
            "s_trigger",
+           "salvage",
            "seal_release",
+           "shuffle_deck",
            "slayer",
            "summon",
            "summon_from_deck_top",
@@ -3560,6 +4141,7 @@
            "broke_by_self_attack",
            "broken",
            "cast",
+           "cast_unpaid",
            "destroyed",
            "discard",
            "draw",
@@ -3569,15 +4151,26 @@
            "graveyard_put",
            "leave",
            "mana_put",
+           "ol_used",
            "shield_left",
            "shield_put",
            "shield_to_graveyard",
+           "shield_to_hand",
            "summon",
            "tap",
            "tap_by",
            "untap",
            "untap_creature"
           ]
+         },
+         "by": {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         "resolve_to": {
+          "type": "string"
          }
         },
         "required": [
@@ -3597,25 +4190,43 @@
          "attack_creature",
          "attack_player",
          "attack_summoning_sick",
+         "attack_target_change",
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_stacked_on",
+         "be_tapped",
+         "be_untapped",
          "block",
          "cast",
          "cast_free",
          "cast_from_deck_top",
          "cast_from_graveyard",
+         "cast_from_mana",
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_execution",
+         "enter_bz_non_summon",
+         "enter_mana",
+         "enter_shield",
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "flip_up",
+         "g_strike",
          "generate",
          "generate_from_deck_top",
+         "generate_from_graveyard",
+         "generate_from_mana",
          "guardman",
+         "look_at_deck",
+         "mana_charge",
+         "mill",
          "s_trigger",
+         "salvage",
          "seal_release",
+         "shuffle_deck",
          "slayer",
          "summon",
          "summon_from_deck_top",
@@ -3633,25 +4244,43 @@
            "attack_creature",
            "attack_player",
            "attack_summoning_sick",
+           "attack_target_change",
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_stacked_on",
+           "be_tapped",
+           "be_untapped",
            "block",
            "cast",
            "cast_free",
            "cast_from_deck_top",
            "cast_from_graveyard",
+           "cast_from_mana",
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_execution",
+           "enter_bz_non_summon",
+           "enter_mana",
+           "enter_shield",
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "flip_up",
+           "g_strike",
            "generate",
            "generate_from_deck_top",
+           "generate_from_graveyard",
+           "generate_from_mana",
            "guardman",
+           "look_at_deck",
+           "mana_charge",
+           "mill",
            "s_trigger",
+           "salvage",
            "seal_release",
+           "shuffle_deck",
            "slayer",
            "summon",
            "summon_from_deck_top",
@@ -3704,6 +4333,7 @@
            "broke_by_self_attack",
            "broken",
            "cast",
+           "cast_unpaid",
            "destroyed",
            "discard",
            "draw",
@@ -3713,15 +4343,26 @@
            "graveyard_put",
            "leave",
            "mana_put",
+           "ol_used",
            "shield_left",
            "shield_put",
            "shield_to_graveyard",
+           "shield_to_hand",
            "summon",
            "tap",
            "tap_by",
            "untap",
            "untap_creature"
           ]
+         },
+         "by": {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         "resolve_to": {
+          "type": "string"
          }
         },
         "required": [
@@ -3764,6 +4405,12 @@
         "type": "object"
        }
       ]
+     }
+    },
+    "add_types": {
+     "type": "array",
+     "items": {
+      "type": "string"
      }
     },
     "races": {
@@ -3831,6 +4478,10 @@
       }
      ]
     },
+    "breaks_mul": {
+     "type": "integer",
+     "minimum": 1
+    },
     "breaks_max": {
      "type": "integer",
      "minimum": 0
@@ -3848,6 +4499,10 @@
        "properties": {
         "amount": {
          "type": "integer"
+        },
+        "cost_set": {
+         "type": "integer",
+         "minimum": 0
         },
         "cost_min": {
          "type": "integer"
@@ -4032,6 +4687,30 @@
       }
      ]
     },
+    "declared_cost_reduce": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "enum": [
+        "ddd",
+        "vividraw"
+       ]
+      },
+      "amount": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "min": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "kind",
+      "amount"
+     ],
+     "additionalProperties": false
+    },
     "evo_reduce": {
      "type": "object",
      "properties": {
@@ -4069,6 +4748,10 @@
       },
       "may": {
        "type": "boolean"
+      },
+      "alt_cost": {
+       "type": "integer",
+       "minimum": 0
       }
      },
      "required": [
@@ -4108,6 +4791,18 @@
         },
         {
          "$ref": "#/$defs/expr"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "fuel_cost": {
+           "const": true
+          }
+         },
+         "required": [
+          "fuel_cost"
+         ],
+         "additionalProperties": false
         }
        ]
       },
@@ -4118,7 +4813,11 @@
         "entry_destroy",
         "destroy_own",
         "attack_destroy",
-        "attack_destroy_require"
+        "attack_destroy_require",
+        "return_hand",
+        "entry_break_own_shield",
+        "enters_tapped",
+        "opp_may_shield_add"
        ]
       },
       "floor": {
@@ -4126,6 +4825,9 @@
        "minimum": 0
       },
       "per": {
+       "type": "boolean"
+      },
+      "must": {
        "type": "boolean"
       },
       "do": {
@@ -4250,18 +4952,36 @@
      }
     },
     "add_civs": {},
+    "attack_cost": {},
+    "battle_by_cost": {},
     "break_chooser": {
      "enum": [
-      "victim"
+      "victim",
+      "victim_optional",
+      "victim_always"
      ]
     },
+    "choice_replacement": {},
+    "cost_set": {},
+    "enters_untapped": {},
+    "galaxy_shield": {},
+    "grant_alt_cost": {},
+    "ignore_deny": {},
+    "ignore_effects_from": {},
+    "ignore_keywords": {},
+    "ignore_no_leave": {},
     "indestructible": {},
     "mana_number": {},
+    "mana_producer": {},
     "must_attack_creature": {},
     "must_be_attacked": {},
     "must_be_chosen": {},
+    "must_be_chosen_max_bundle": {},
+    "negate_cost_reduction": {},
     "no_leave": {},
     "player_rush": {},
+    "remove_types": {},
+    "reveal_hand": {},
     "s_back": {
      "anyOf": [
       {
@@ -4272,6 +4992,7 @@
       }
      ]
     },
+    "set_civs": {},
     "win_all_battles": {}
    },
    "additionalProperties": false,
@@ -4281,34 +5002,51 @@
      "add_names",
      "add_of",
      "add_races",
+     "add_types",
      "allow",
+     "attack_cost",
+     "battle_by_cost",
      "battle_indestructible",
      "battle_power",
      "break_chooser",
      "breaks",
      "breaks_add",
      "breaks_max",
+     "breaks_mul",
      "breaks_per_power",
+     "choice_replacement",
      "cost",
      "cost_may",
      "cost_min",
+     "cost_set",
      "cross_reduce",
      "crystal_soul",
+     "declared_cost_reduce",
      "deny",
      "double_power",
+     "enters_untapped",
      "evo_reduce",
      "gachinko_cost",
      "gain",
+     "galaxy_shield",
      "grant",
+     "grant_alt_cost",
      "ignore",
      "ignore_cannot_attack",
+     "ignore_deny",
+     "ignore_effects_from",
      "ignore_ids",
+     "ignore_keywords",
+     "ignore_no_leave",
      "indestructible",
      "mana_number",
+     "mana_producer",
      "must_attack_creature",
      "must_be_attacked",
      "must_be_blocked",
      "must_be_chosen",
+     "must_be_chosen_max_bundle",
+     "negate_cost_reduction",
      "no_leave",
      "opt_reduce",
      "player_rush",
@@ -4316,9 +5054,12 @@
      "power_set",
      "power_when",
      "races",
+     "remove_types",
      "require",
+     "reveal_hand",
      "s_back",
      "sac_reduce",
+     "set_civs",
      "trigger_double",
      "unblockable_vs_creatures",
      "win_all_battles"
@@ -4343,18 +5084,26 @@
       "break_before",
       "cast",
       "choose",
+      "cross",
       "draw",
       "evolve_base",
+      "g_strike_used",
+      "gachinko",
       "janken",
       "link_established",
       "lose",
       "move",
       "mugon_used",
+      "ninja_strike_used",
+      "ol_used",
+      "sac_reduce_used",
+      "shield_plus_used",
       "summon",
       "tap",
       "trigger",
       "turn_end",
       "turn_start",
+      "under_placed",
       "untap",
       "use_s_trigger"
      ]
@@ -4632,6 +5381,9 @@
     },
     "target": {},
     "attacker": {},
+    "host": {},
+    "src": {},
+    "breaker": {},
     "opponent": {},
     "top": {},
     "ord": {
@@ -4666,8 +5418,10 @@
       "d_d_d",
       "generate",
       "kirifudash",
+      "mugen_climb",
       "revolution_change",
-      "rinne"
+      "rinne",
+      "s_trigger"
      ]
     },
     "subject": {},
@@ -4699,6 +5453,12 @@
       "rock",
       "scissors",
       "paper"
+     ]
+    },
+    "result": {
+     "enum": [
+      "win",
+      "lose"
      ]
     }
    },
@@ -4789,6 +5549,7 @@
     "keyword": {},
     "mana_all_civs": {},
     "mana_boost": {},
+    "no_extra_turn": {},
     "no_lose": {},
     "odrive": {},
     "protect_hand": {},
