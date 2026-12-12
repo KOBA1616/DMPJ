@@ -15704,3 +15704,13 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第780弾: op gachinko が1回ごとに両プレイヤー分の {ev: gachinko, subject: 見せたカード, player, result: win|lose} を発表する（効果解決後にまとめて）。「見せた時」は when: {event: gachinko, subject: self}＋zone: deck、「勝った時」は when: {event: gachinko, player: you, result: win}。filter attacking（現在攻撃中のクリーチャー）も追加。対象 dmx08-019 獣鬼トラマル、dmex12-051 逆転王女プリン。T1795-T1796、tests/test_vocab_pilot780.py。
 
 照合: converted **10,750 → 10,759** / rejects **911 → 902**。次の番号: パイロット781 / プロト T1797。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第781弾: ignore_keywords breaker／第782弾: mill deny／第783弾: state 効果拡張
+
+第781弾: mod ignore_keywords: [breaker] の常在型がバトルゾーンにある間、全クリーチャーのブレイカー族によるブレイク数を既定の1に戻し、ブレイカー系キーワード印も外す（breaks_add の相対加算は残す）。対象 dmex19-054 終わりポンの助。T1797-T1798、tests/test_vocab_pilot781.py（対照つき）。
+
+第782弾: permissions に mill 行為（default true）を追加し、山札→墓地の移動を移動適用時に permits で止める。「相手は自身の山札からカードを墓地に置くことはできない」は static affects {zone: deck, owner: opp} / mod {deny: [mill]}。対象 promoy17-047 S.Q.QX/5.S.U.。T1799、tests/test_vocab_pilot782.py（対照つき）。
+
+第783弾: kind: state の effect に win/lose 以外の通常 op 列も書けるようにし、条件を満たしたら状況起因処理として実行する。「自分のマナゾーンに水のカードがなければ、このクリーチャーを破壊する」用。対象 dmx22a-049 飢えと乾き ケローラ。T1800、tests/test_vocab_pilot783.py（対照つき）。
+
+照合: converted **10,759 → 10,762** / rejects **902 → 899**。次の番号: パイロット784 / プロト T1801。rust_sync スタンプは次の機構追加とまとめて再記録する。

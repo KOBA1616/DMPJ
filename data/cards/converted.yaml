@@ -550576,3 +550576,84 @@ cards:
             ref: c
   keywords:
   - s_trigger
+- id: dmex19-054
+  name: 終わりポンの助
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 3
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 「ブレイカー」能力を無視する。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_keywords:
+      - breaker
+  source:
+    official: dmex19-054
+    review: pending
+    notes: 第781弾 ignore_keywords [breaker] で登録。
+- id: promoy17-047
+  name: S.Q.QX/5.S.U.
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - グランセクト
+  mana: 1
+  text: 相手は自身の山札からカードを墓地に置くことはできない。
+  abilities:
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+    mod:
+      deny:
+      - mill
+  source:
+    official: promoy17-047
+    review: pending
+    notes: 第782弾 mill deny で登録。
+- id: dmx22a-049
+  name: 飢えと乾き ケローラ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 1
+  power: 2000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 自分のマナゾーンに水のカードがなければ、このクリーチャーを破壊する。
+  abilities:
+  - kind: state
+    if:
+      not:
+        exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - water
+    effect:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmx22a-049
+    review: pending
+    notes: 第783弾 state 効果拡張で登録。
