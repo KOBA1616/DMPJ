@@ -562712,3 +562712,147 @@ cards:
         - attack_player
         - block
       duration: until_next_own_turn_start
+- id: dmrp22-1a
+  name: サッヴァーク-MAX
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 7
+  power: 11000
+  races:
+  - マスター・ドラゴン
+  - メタリカ
+  - レクスターズ
+  mana: 1
+  s_max: true
+  keywords:
+  - blocker
+  - double_breaker
+  text: '相手のクリーチャーが攻撃する時、自分の、光のタマシードを１枚含むアンタップしているタマシードを合計３枚、タップしてもよい。そうしたら、このカードを自分の手札から出す。
+
+    S-MAX進化：自分がゲームに負ける時、かわりにこのクリーチャーを破壊するか、自分の手札から《サッヴァーク-MAX》を１枚捨てる。（このクリーチャーは進化元を必要としない。自分のS-MAX進化クリーチャーが２体以上あれば、そのうちの１体を残し、残りをすべて手札に戻す）
+
+    ブロッカー　W・ブレイカー
+
+    自分のクリーチャーは、ブロック中破壊されない。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          all:
+          - cmp:
+            - count:
+                zone: bz
+                owner: you
+                filter:
+                  types:
+                  - tamaseed
+                  tapped: false
+                  civs:
+                  - light
+            - '>='
+            - 1
+          - cmp:
+            - count:
+                zone: bz
+                owner: you
+                filter:
+                  types:
+                  - tamaseed
+                  tapped: false
+            - '>='
+            - 3
+        then:
+        - op: tap
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - tamaseed
+              tapped: false
+              civs:
+              - light
+            count: 1
+        - op: tap
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - tamaseed
+              tapped: false
+            count: 2
+        - op: move
+          select:
+            ref: self
+            count: 1
+          to: bz
+          reason: put
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+    instead:
+    - op: if
+      cond:
+        exists:
+          zone: hand
+          owner: you
+          filter:
+            name: サッヴァーク-MAX
+      then:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              ref: self
+              count: 1
+            to: graveyard
+            reason: destroy
+        - - op: discard
+            select:
+              zone: hand
+              owner: you
+              chooser: you
+              filter:
+                name: サッヴァーク-MAX
+              count: 1
+      else:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: graveyard
+        reason: destroy
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      battle_indestructible:
+        when: blocking
+  source:
+    official: dmrp22-1a
+    review: pending
+    notes: 'CZ班: gap blocking_condition_indestructible は stale。「ブロック中破壊されない」は dmrp22-029
+      先例どおり mod battle_indestructible {when: blocking}（第698弾）を自分のクリーチャー全体へ。S-MAX進化は
+      s_max: true＋敗北置換の標準形（dm24rp2-sp3 同型）。相手攻撃時の手札誘発は zone: hand の trigger（when attack
+      subject opp）＋may。光タマシード1枚を含むアンタップタマシード合計3枚のタップは、光1枚→残り2枚の2段 tap で表し、枚数不足時の部分タップを防ぐため
+      exists 相当の count 条件（光>=1 かつ合計>=3）で全体を束ねた。原文どおり厳密。'
+    aliases:
+    - dmrp22-3b
+    - dmrp22-s1
