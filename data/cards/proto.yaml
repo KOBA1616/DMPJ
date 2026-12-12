@@ -61087,3 +61087,17 @@ cards:
       select: {ref: self}
       to: graveyard
       reason: destroy
+- id: T1822
+  name: 試験用タイプ選別呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: choose
+    select: {zone: deck, owner: you, from_top: 3, count: any, distinct_types: true, look: true}
+    as: pile
+  - op: move
+    select: {ref: pile}
+    to: hand
+    reason: return
