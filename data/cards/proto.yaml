@@ -61717,3 +61717,11 @@ cards:
   - kind: static
     affects: {zone: any, owner: any}
     mod: {set_civs: []}
+- id: T1872
+  name: 試験用キッカー呪文
+  types: [spell]
+  civs: [fire]
+  cost: 3
+  mana: 1
+  kicker: {cost: 9, civs: [fire, fire], then: [{op: draw, count: 1}]}
+  spell: [{op: draw, count: 1}]

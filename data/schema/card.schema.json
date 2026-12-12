@@ -283,6 +283,28 @@
   "pay_mana_filter": {
    "$ref": "#/$defs/filter"
   },
+  "kicker": {
+   "type": "object",
+   "properties": {
+    "cost": {
+     "type": "integer"
+    },
+    "civs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "then": {
+     "$ref": "#/$defs/ops"
+    }
+   },
+   "required": [
+    "cost",
+    "then"
+   ],
+   "additionalProperties": false
+  },
   "evolve_civs": {
    "type": "array",
    "items": {
@@ -755,6 +777,28 @@
     },
     "pay_mana_filter": {
      "$ref": "#/$defs/filter"
+    },
+    "kicker": {
+     "type": "object",
+     "properties": {
+      "cost": {
+       "type": "integer"
+      },
+      "civs": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "then": {
+       "$ref": "#/$defs/ops"
+      }
+     },
+     "required": [
+      "cost",
+      "then"
+     ],
+     "additionalProperties": false
     },
     "evolve_civs": {
      "type": "array",

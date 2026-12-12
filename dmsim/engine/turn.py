@@ -2032,6 +2032,27 @@ def h_play(eng, t):
                     eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]]))
                     return None
             t["bz_count"] = cnt + 1
+    if getattr(d, "kicker", None) and not t["free"] and not t.get("kicker_done"):   # 第868弾: キッカー任意追加支払い
+        if t.get("kicker_yn") is None:
+            ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}], prompt="キッカー: 追加で支払う")
+            if dd:
+                return dd
+            t["kicker_yn"] = ans[0] == 0
+        if t["kicker_yn"] and not t.get("kicker_paid"):
+            choices = eng._mana_choices(cid, p, face, cost=d.kicker["cost"], civs=d.kicker.get("civs") or None)
+            if not choices:
+                t["kicker_yn"] = False
+            else:
+                opts = [{"key": "mana:" + ",".join(sorted(s.cards[c].defn for c in ch)), "cids": ch} for ch in choices]
+                ans, dd = eng.ask(t, p, "pay_mana", opts)
+                if dd:
+                    return dd
+                t.setdefault("summon_paid", []).extend(opts[ans[0]]["cids"])
+                t["kicker_paid"] = True
+                if opts[ans[0]]["cids"]:
+                    eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]]))
+                    return None
+        t["kicker_done"] = True
     if d.tap_entry and d.is_creature() and not t.get("to_shield") and "tap_entry_yn" not in t:   # d は解決済みの面（第259弾の d.face(face) はツインパクトで壊れるため修正）
         # タップして出してもよい（第259弾）: 召喚時にタップ状態で出すか選ぶ
         ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}], prompt="タップして出す")
@@ -2193,7 +2214,8 @@ def h_play(eng, t):
             env["ddd_paid"] = True   # D・D・D で唱えた（第149弾。「この呪文を『D・D・D』で唱えたなら」）
         spell_ops = list(d.spell) + (list(d.sst_spell) if s.cards[cid].sst else []) \
             + (list(d.stp_spell) if s.cards[cid].stp else []) \
-            + (list(d.odrive_spell) if s.cards[cid].odrive else [])
+            + (list(d.odrive_spell) if s.cards[cid].odrive else []) \
+            + (list(d.kicker["then"]) if getattr(d, "kicker", None) and t.get("kicker_paid") else [])
         reps = 1 + (s.cards[cid].bazurenda if d.bazurenda else 0)   # バズレンダ呪文は能力を1+追加回数使う
         cev = {"ev": "cast", "player": p, "subject": ref, "unpaid": bool(t["free"]),
                "from": from_zone}   # 唱えた元のゾーン（第226弾: 「手札から唱えた時」の照合用）
