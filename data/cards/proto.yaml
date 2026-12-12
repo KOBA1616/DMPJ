@@ -61843,3 +61843,24 @@ cards:
         select: {ref: self}
         to: bz
         reason: put
+- id: T1880
+  name: 試験用ゴッドゲート
+  types: [spell]
+  civs: [water]
+  cost: 6
+  mana: 1
+  keywords: [s_trigger]
+  spell:
+  - op: choose
+    select: {zone: deck, owner: you, from_top: 5, look: true, filter: {race_has: ゴッド, cost_le: 9}, count: 1, up_to: true}
+    as: god
+  - op: move
+    select: {ref: god}
+    to: bz
+    reason: put
+  - op: may
+    body:
+    - op: move
+      select: {zone: hand, owner: you, filter: {race_has: ゴッド, linkable_to: {ref: god}}, count: 1}
+      to: bz
+      reason: summon

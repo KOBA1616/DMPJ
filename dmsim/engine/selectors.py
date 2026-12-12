@@ -760,6 +760,23 @@ class SelectorMixin:
                         ok = True; break
             if ok != bool(f["linkable_with_bz_god"]):
                 return False
+        if "linkable_to" in f:
+            # 第876弾: 参照束縛つきリンク可否（そのゴッドにリンクできる）
+            refs = (env.get("vars") or {}).get(f["linkable_to"].get("ref")) if isinstance(f["linkable_to"], dict) else None
+            ok = False
+            for r in (refs or []):
+                if not isinstance(r, (list, tuple)) or not self.s.alive(r):
+                    continue
+                m = r[0]
+                if self.s.cards[m].zone != "bz":
+                    continue
+                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                    ok = True; break
+                sa, sb = self.link_side(cid), self.link_side(m)
+                if sa is not None and sb is not None and sa != sb and sa not in [self.link_side(x) for x in self.link_members(m)]:
+                    ok = True; break
+            if not ok:
+                return False
         if "fortifying" in f:   # 「シールドを要塞化している城」（第178弾）: この城が今シールドを要塞化している
             is_f = c.fortifies is not None and self.s.alive(c.fortifies) \
                 and self.s.cards[c.fortifies[0]].zone == "shield"
