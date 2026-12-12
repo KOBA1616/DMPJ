@@ -61258,3 +61258,15 @@ cards:
   - kind: static
     affects: {zone: hand, owner: you, filter: {types: [spell]}}
     mod: {ignore_deny: [cast]}
+- id: T1835
+  name: 試験用タイプ除去獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    if: {cmp: [{count: {zone: bz, owner: you, filter: {types: [creature]}}}, '<', 4]}
+    mod: {remove_types: [creature]}

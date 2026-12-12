@@ -327,7 +327,7 @@ class TurnMixin:
                 continue
             d = self.cdef(cid)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
-                if "spell" not in f.types or not f.mana_cast or not self.permits(cid, "cast"):
+                if "spell" not in f.types or not (f.mana_cast or self.permits(cid, "cast_from_mana")) or not self.permits(cid, "cast"):
                     continue
                 if self._mana_choices(cid, p, fi, limit=1):
                     seen_cm.add(dn)

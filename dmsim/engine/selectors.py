@@ -732,6 +732,13 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "has_ability" in f:
+            # 第825弾: 定型能力を持つ（mana_bakutan 等の面欄・キーワード・pattern）
+            want = f["has_ability"]
+            fd = self.fdef(cid)
+            has = bool(getattr(fd, want, None)) or want in (fd.keywords or [])
+            if has != True:
+                return False
         if "text_has" in f:
             if f["text_has"] not in (self.fdef(cid).text or ""):   # 第819弾
                 return False
@@ -994,7 +1001,7 @@ class SelectorMixin:
         chooser = env["you"] if ch == "random" else (1 - env["you"] if ch == "opponent"
                                                       else self._rel(ch, env))
         if ch != "random":   # 第778弾: 「相手が選ぶ時、かわりに自分が選ぶ」（choice_replacement 常在型）
-            for src in self.bz_tops():
+            for src in self.bz_tops() + [c for p in (0, 1) for c in self.zlist("shield", p) if self.s.cards[c].face_up]:
                 sctrl = self.s.cards[src].controller
                 if sctrl == chooser:
                     continue

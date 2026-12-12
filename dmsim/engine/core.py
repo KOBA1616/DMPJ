@@ -1019,6 +1019,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["civs"].append(cv)
             if "races" in m:   # 第659弾: 種族置換（「〜はすべてドラゴンになる」）。add_races の追加より先に置き換える
                 ch["races"] = list(m["races"])
+            for tp in m.get("remove_types", []):   # 第824弾
+                if tp in ch["types"]:
+                    ch["types"].remove(tp)
             for tp in m.get("add_types", []):   # 第796弾: カードタイプ追加（「カードタイプにクリーチャーを追加する」）
                 if tp not in ch["types"]:
                     ch["types"].append(tp)
