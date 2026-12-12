@@ -558711,3 +558711,79 @@ cards:
         - creature
     mod:
       breaks_mul: 2
+- id: dmr18-011
+  name: 獣軍隊 シュパック
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ゲリラ・コマンド
+  - 侵略者
+  mana: 1
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: mana
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: opp
+      - <=
+      - 2
+    mod:
+      allow:
+      - summon_from_mana
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    optional: true
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        filter:
+          types:
+          - creature
+          evolution: true
+        count: any
+        up_to: true
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: tap
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+      cause:
+        by: opp
+        kind:
+        - spell
+        - ability
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+  text: 相手のシールドが２つ以下なら、クリーチャーを自分のマナゾーンから召喚し、自分のターンの終わりに、進化クリーチャーを好きな数、自分のマナゾーンから手札に戻してもよい。相手の呪文の効果またはクリーチャーの能力によって、自分のクリーチャーがタップした時、自分のクリーチャーをすべてアンタップする。
+  source:
+    official: dmr18-011
+    review: pending
+    notes: 第836弾 tap cause/by で相手の呪文・能力によるタップ誘発。相手のシールドが2つ以下なら自分のマナゾーンのクリーチャー全般に召喚を許可する常在型（原文に回数・ターン制限なし。出典原文は「召喚し、」で「てもよい」を欠くが常在許可として扱った）。自分のターンの終わりは、自分のマナゾーンの進化クリーチャーを好きな数手札に戻す任意誘発で表現。「相手の効果で自分のクリーチャーがタップされた時」の条項は、tap
+      イベントに起こしたプレイヤー（by）が記録されないため照合できず unsupported。
