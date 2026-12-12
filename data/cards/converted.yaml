@@ -556010,3 +556010,35 @@ cards:
     - dm25rp4-sec23
   keywords:
   - speed_attacker
+- id: dmx12a-014
+  name: 聖騎士サーベルフィーリ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: 能力を使ってもよい
+  source:
+    official: dmx12a-014
+    review: pending
+    notes: 第818弾 use_ability で登録。
+    aliases:
+    - promoy2-009
+    - promoy2-009b
+  power: 4000
+  races:
+  - レインボー・ファントム
+  abilities:
+  - kind: activate
+    cost:
+      tap: self
+    effect:
+    - op: use_ability
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: 1
