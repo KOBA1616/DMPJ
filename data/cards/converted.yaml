@@ -555388,3 +555388,334 @@ cards:
                   sum:
                   - cost_of: a
                   - -1
+- id: dm26rp1-s008
+  name: 暴龍のT ミリオンベジータ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  power: 18000
+  races:
+  - アース・ドラゴン
+  - キカイヒーロー
+  - アーク・セラフィム
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    optional: true
+    instead:
+    - op: choose
+      select:
+        zone: mana
+        owner: you
+        count: 3
+      as: cost3
+    - op: move
+      select:
+        ref: cost3
+        count: all
+      to: graveyard
+      reason: put
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: hyper
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: any
+      owner: opp
+    mod:
+      deny:
+      - enter_bz_non_execution
+  text: 'このクリーチャーを自分のマナゾーンから召喚してもよい。
+
+    マッハファイター
+
+    Q・ブレイカー
+
+    相手のエレメントは、相手の手札以外から出ない。
+
+    相手のエレメントは、実行以外の方法で出ない。
+
+    自分のクリーチャーが離れる時、かわりに自分のマナゾーンにあるカードを３枚、墓地に置いてもよい。'
+  source:
+    official: dm26rp1-s008
+    review: pending
+    aliases:
+    - dm26rp1-sec009
+    notes: 第813弾 enter_bz_non_execution で登録。
+  keywords:
+  - summon_from_mana
+  - quad_breaker
+- id: dmrp19-008
+  name: ゴリオ・ブゴリ <バイラス・ゲイル.Star>
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - nature
+  cost: 4
+  power: 6000
+  races:
+  - ビーストフォーク
+  - アース・ドラゴン
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - light
+    - civs:
+      - nature
+  text: 'スター進化：レクスターズ、光のクリーチャー、または自然のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    W・ブレイカー
+
+    自分のクリーチャーがバトルする時、そのバトル中、そのクリーチャーのパワーを２倍にする。'
+  source:
+    official: dmrp19-008
+    review: pending
+    notes: 第814弾 end_of_battle で登録。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_start
+      subject:
+        owner: you
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        double_power: true
+      duration: end_of_battle
+- id: dm24bd6-024
+  name: 「異形」の頂天 クリス=ゼ=ブブ
+  types:
+  - creature
+  civs: []
+  cost: 12
+  power: 13579
+  races:
+  - ゼニス・セレス
+  mana: 1
+  crystal_soul: 3
+  text: '水晶ソウル３（このクリーチャーを召喚する時、自分のマナゾーンにある裏向きのカードのマナの数字は３になる）
+
+    T・ブレイカー
+
+    自分のクリーチャーが出た時、相手のクリーチャーを１体選んでもよい。その２体をバトルさせる。
+
+    クリーチャーは、パワーではなくコストの大きさを比べてバトルする。
+
+    エターナル・Κ（このクリーチャーが離れる時、かわりに自分のマナゾーンにある裏向きのカードを３枚、表向きにしてもよい）'
+  source:
+    official: dm24bd6-024
+    review: pending
+    aliases:
+    - dm23ex3-009
+    notes: 第815弾 battle_by_cost で登録。
+  keywords:
+  - triple_breaker
+  - eternal_kappa
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: event.subject
+          count: 1
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      battle_by_cost: true
+- id: dm26sd1-g004
+  name: 輝く革命 ボルシャック・フレア
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 7
+  mana: 1
+  text: '革命チェンジ：コスト５以上のアーマード（自分の指定のクリーチャーが攻撃する時、そのクリーチャーと手札にあるこのクリーチャーを入れ替えてもよい）
+
+    ブロッカースピードアタッカーW・ブレイカー
+
+    各ターン、はじめて自分のクリーチャーがバトルする時、そのクリーチャーはそのバトルに勝つ。
+
+    各ターン、はじめて出る相手のクリーチャーは、タップして出る。
+
+    自分のターンの終わりに、このクリーチャーをアンタップする。'
+  source:
+    official: dm26sd1-g004
+    review: pending
+    aliases:
+    - dm23rp3-07a
+    - dm23rp3-09b
+    - dm23rp3-s07
+    notes: 第814弾 end_of_battle で登録。
+  power: 10500
+  races:
+  - アーマード・ドラゴン
+  keywords:
+  - blocker
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 5
+          race_has: アーマード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        ref: self
+  - kind: trigger
+    when:
+      event: battle_start
+      subject:
+        owner: you
+    first_time: true
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        win_all_battles: true
+      duration: end_of_battle
+  - kind: trigger
+    when:
+      event: move
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+      to: bz
+    first_time: true
+    effect:
+    - op: tap
+      select:
+        ref: event.subject
