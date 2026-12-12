@@ -61739,3 +61739,15 @@ cards:
   - kind: static
     affects: crossed
     mod: {power: 20000, grant: [powered_breaker]}
+- id: T1874
+  name: 試験用図書館
+  types: [land]
+  civs: [zero]
+  cost: 0
+  mana: 1
+  abilities:
+  - kind: activate
+    zone: mana
+    cost: {tap: self}
+    if: {cmp: [{count: {zone: hand, owner: you}}, "==", 7]}
+    effect: [{op: draw, count: 1}]

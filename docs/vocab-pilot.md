@@ -15849,3 +15849,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 867 mod `set_civs`（文明置換、空=無色）。対象 dmex17-cho38。proto T1871、テスト tests/test_vocab_pilot867.py。次の番号: パイロット868 / プロト T1872。
 - 868 面宣言 `kicker {cost, civs, then}`（任意追加支払いで呪文区画追加）。対象 dmex18-025。proto T1872、テスト tests/test_vocab_pilot868.py。次の番号: パイロット869 / プロト T1873。
 - 869 `cross_reduce.alt_cost`（通常クロスコストと並ぶ代替クロスコスト）。対象 dm23ex2-081。proto T1873、テスト tests/test_vocab_pilot869.py。次の番号: パイロット870 / プロト T1874。
+- 870 activate `zone: mana`（マナゾーン起動、攻撃前のみ提示）。対象 dmex18-032。proto T1874、テスト tests/test_vocab_pilot870.py。次の番号: パイロット871 / プロト T1875。

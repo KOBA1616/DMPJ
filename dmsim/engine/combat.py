@@ -125,6 +125,19 @@ class CombatMixin:
         使った後も攻撃できるため、攻撃を強制されているクリーチャーでも使える。"""
         can = {o["cid"] for o in attack_opts}
         out = []
+        # 第870弾: マナゾーン起動（land。攻撃前・手札条件等は ability if で判定）
+        if not self.s.turn_counters.get("attacked"):
+            for cid in self.zlist("mana", a):
+                if self.s.cards[cid].tapped:
+                    continue
+                for i, ab in self.abilities(cid, "activate"):
+                    if ab.get("zone") != "mana":
+                        continue
+                    env = {"you": a, "self": self.s.ref(cid), "vars": {}}
+                    if "if" in ab and not self.eval_cond(ab["if"], env):
+                        continue
+                    if ab.get("cost", {}).get("tap") == "self":
+                        out.append({"key": f"activate:{self.s.cards[cid].defn}:{i}", "cid": cid, "ab": i, "tap": cid})
         for cid in self.bz_tops(a):
             for i, ab in self.abilities(cid, "activate"):
                 env = {"you": a, "self": self.s.ref(cid), "vars": {}}
