@@ -568244,3 +568244,68 @@ cards:
   source:
     official: dm35-003
     review: pending
+- id: dmex18-s01
+  name: Black Lotus
+  types:
+  - artifact
+  civs: []
+  cost: 0
+  mana: 1
+  text: 'このArtifactが出た時、封印を３つ付ける。（カードを封印するには、自分の山札の上から１枚目を裏向きのままそのカードの上に置く）
+
+    自分のターンのはじめに、このArtifactに付けた封印を１つ、自分の山札の下に置く。
+
+    このArtifactの封印がすべてなくなった時、これを墓地に置く。このターン中、次にカードを使う時、そのコストを最大３少なくしてもよい。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: attach_seal
+      select:
+        ref: self
+      count: 3
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: remove_seal
+      select:
+        ref: self
+      count: 1
+      to: deck
+      position: bottom
+  - kind: trigger
+    when:
+      event: move
+      reason: seal
+      sealed_from: self
+    if:
+      cmp:
+      - seals_on: self
+      - ==
+      - 0
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+    - op: modify
+      select:
+        zone: hand
+        owner: you
+      mod:
+        cost_may:
+          amount: 3
+          min: 0
+          once: true
+      duration: end_of_turn
+  source:
+    official: dmex18-s01
+    review: pending
+    aliases:
+    - dmex08-020
