@@ -726,7 +726,7 @@ class EventMixin:
                 if ev.get(k) is not None:
                     rec[k] = ev[k]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used", "sac_reduce_used"):
             return [dict(ev)]
         raise ValueError(kind)
 
@@ -1179,6 +1179,9 @@ class EventMixin:
         if "host" in when:   # 第811弾: 下に置かれた宿主（under_placed）
             if rec.get("host") is None or not self._ref_match(when["host"], rec["host"], env):
                 return False
+        if "src" in when:   # 第847弾: 能力の発生源（sac_reduce_used のササゲール持ち等）
+            if rec.get("src") is None or not self._ref_match(when["src"], rec["src"], env):
+                return False
         if "opponent" in when:   # バトルの相手（battle_start の対戦クリーチャー）。self なら「このクリーチャーが攻撃された側でバトルする時」
             if rec.get("opponent") is None or not self._ref_match(when["opponent"], rec["opponent"], env):
                 return False
@@ -1525,6 +1528,10 @@ class EventMixin:
             # 単独で動いた時）は、通常の発生源（bz_tops）に既に含まれており、ここで加えると
             # from_under 誘発が二重に収集されるため加えない（第299弾で実測・修正）
             sources.append((rec["host"][0], host_lki, True))
+        if rec["ev"] == "sac_reduce_used" and rec.get("src"):
+            _sc = s.cards[rec["src"][0]]
+            sources.append((rec["src"][0], {"defn": _sc.defn, "face": _sc.face, "controller": _sc.controller,
+                                            "zone": "bz", "ref": list(rec["src"])}, False))   # 第847弾: 破壊済みのササゲール持ちも発生源（bz 時代の姿で）
         if rec["ev"] == "evolve_base":   # 進化元になる時（第150弾）: 重ねられた側は bz_tops から外れているので、進化元自身を発生源に加える
             sources.append((rec["subject"][0], None, False))
         win = s.windows[-1] if s.windows else 0

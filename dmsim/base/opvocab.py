@@ -56,6 +56,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'janken': {'win': 'ops?', 'lose': 'ops?'},
     'move_under_to_event': {},
     'move_to_event': {'select': 'selector'},
+    'emit_sac_reduce_used': {},
     'shield_plus': {'each': 'bool?', 'count': 'int?'},
     'sforce_link': {},
     'castle_link': {},

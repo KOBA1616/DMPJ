@@ -984,6 +984,15 @@ def _shield_plus_tuck(eng, p, target):
     s.mut_card(tucked).top_of = target
 
 
+@op("emit_sac_reduce_used")
+def op_emit_sac_reduce_used(eng, t, op, env):
+    # 第847弾: 召喚先の入場後に sac_reduce_used を発表する（遅延誘発の effect 用）
+    subj = (env.get("event") or {}).get("subject") or env.get("self")
+    srcs = (env.get("vars") or {}).get("sac_srcs") or []
+    eng._defer(t, [eng.ev_task([{"ev": "sac_reduce_used", "subject": subj, "src": list(r), "player": env["you"]} for r in srcs], env)])
+    return None
+
+
 @op("shield_plus", each="bool?", count="int?")
 def op_shield_plus(eng, t, op, env):
     """シールド・プラス: 自分の山札の上から1枚を、自分のシールド1つの下に置く（束は1つと数える）。

@@ -61426,3 +61426,29 @@ cards:
   - kind: trigger
     when: {event: shield_plus_used, player: you}
     effect: [{op: draw, count: 1}]
+- id: T1849
+  name: 試験用ササゲール獣
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {sac_reduce: 2}
+  - kind: trigger
+    when: {event: sac_reduce_used, src: self}
+    effect:
+    - op: modify
+      select: {ref: event.subject}
+      mod: {grant: [speed_attacker]}
+      duration: end_of_turn
+- id: T1850
+  name: 試験用ディスペクター獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 6000
+  races: [ディスペクター]
+  mana: 1

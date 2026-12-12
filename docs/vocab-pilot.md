@@ -15826,3 +15826,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 844 `opt_reduce.then` に `entry_break_own_shield`（出た時に自分のシールドを1つブレイク）と `enters_tapped`（タップして出る）を追加。対象 dm24ex4-090 / dmrp07-012。proto T1845/T1846、テスト tests/test_vocab_pilot844.py。次の番号: パイロット845 / プロト T1847。
 - 845 `opt_reduce.then` に `opp_may_shield_add`（減らして実行したら、相手は山札上1枚を新しいシールドとして置いてもよい）を追加。対象 dmbd15-005。proto T1847、テスト tests/test_vocab_pilot845.py。次の番号: パイロット846 / プロト T1848。
 - 846 `shield_plus_used` イベント（subject: 差したシールド、player: 使用者）。対象 dm29-009。proto T1848、テスト tests/test_vocab_pilot846.py。次の番号: パイロット847 / プロト T1849。
+- 847 `sac_reduce_used` イベント（subject: 軽減先、src: ササゲール持ち、when.src: self で照合。召喚先の入場後に発表し、破壊済みの発生源も bz 時代の姿で誘発する）。対象 dmrp19-054。proto T1849/T1850、テスト tests/test_vocab_pilot847.py。次の番号: パイロット848 / プロト T1851。

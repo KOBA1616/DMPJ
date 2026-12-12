@@ -2190,6 +2190,10 @@ def h_play(eng, t):
                                            "to": "deck", "reason": "put", "position": "bottom"}]}],
                              {"you": p, "self": ref, "vars": {}}))   # ターンの終わりに山札の下へ
     if t.get("sac"):       # ササゲール: 軽減したら破壊する（支払いの一部。実行の解決より先に行う）
+        # 第847弾: sac_reduce_used（subject: 軽減先、src: ササゲール持ち）を破壊より先に発表する
         eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(c), "to": "graveyard", "reason": "destroy"}
                                for c in t["sac"]]))
+        eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "move", "to": "bz", "subject": "self"},
+                               "effect": [{"op": "emit_sac_reduce_used"}]}],
+                             {"you": p, "self": ref, "vars": {"sac_srcs": [s.ref(c) for c in t["sac"]]}}))
     return None
