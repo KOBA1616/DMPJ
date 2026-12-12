@@ -562997,3 +562997,77 @@ cards:
     review: pending
     notes: 'DE班。第841弾 choose_race chooser:opp＋not_race_has {declared: r} で「相手に種族をひとつ選ばせる。選ばれた種族以外の相手クリーチャーをすべてタップ」を表す。シンパシーは
       static（zone: hand）の cost count 式＋cost_min: 1（dm21-020先例、下限は原文どおり1）。原文どおり厳密。'
+- id: dm23ex2-064
+  name: 凶鬼90号 ゾレーゴ / 「大当たり！もう一本!!」
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 7000
+  races:
+  - マフィ・ギャング
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選び、破壊する。'
+  faces:
+  - name: 凶鬼90号 ゾレーゴ
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 6
+    power: 7000
+    races:
+    - マフィ・ギャング
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - name: 「大当たり！もう一本!!」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    spell:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        trigger_double:
+          when:
+            event: move
+            to: bz
+            subject:
+              owner: you
+              filter:
+                types:
+                - creature
+          source_subject: true
+          first_per_turn: true
+      duration: end_of_turn
+  source:
+    official: dm23ex2-064
+    review: pending
+    aliases:
+    - dmrp09-019
+    notes: 'DF班。呪文面「このターン、次に自分のクリーチャーが出て、それの能力がトリガーする時、１度のかわりに２度トリガーする」は、第264弾 trigger_double
+      {when: move to bz subject {owner: you, filter: creature}, source_subject: true,
+      first_per_turn: true} を modify（duration: end_of_turn）で自身に付ける形。first_per_turn
+      が「次に（最初の一致だけ）」を、source_subject が「それの能力」を担う。注: 解決後の呪文カード（墓地）への modify 付与が誘発収集時に読まれるかは先例が無く投入前に要確認（第264弾
+      docs は modify 付与の継続的効果を収集時に見るとするが、affected のゾーン条件は未確認）。クリーチャー面は W・ブレイカー＋出た時破壊1体。原文どおり厳密。'
