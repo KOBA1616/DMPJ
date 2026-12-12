@@ -567674,3 +567674,64 @@ cards:
     - dm23rp4x-03b
     - dm23rp4x-s01
     - dm23rp4x-s01x
+- id: dm25ex2-066
+  name: キング・ザ・ポップコーン7
+  types:
+  - creature
+  civs: []
+  cost: 10
+  power: 4000
+  races:
+  - ジョーカーズ
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（このカードをシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
+
+    このクリーチャーが出た時、相手は自身の山札の上から３枚を表向きにする。こうして表向きにしたカード１枚につき、自分はそのカードと同じコストの相手のクリーチャーを１体選んでもよい。相手は表向きにしたカードと選ばれたクリーチャーを、好きな順序で山札の下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: opp
+        from_top: 3
+        count: 3
+      reveal: true
+      as: revealed
+    - op: repeat
+      over: revealed
+      as: x
+      body:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              cost_eq_ref:
+                ref: x
+            count: 1
+          to: deck
+          reason: return
+          position: bottom
+          order: choose
+    - op: move
+      select:
+        ref: revealed
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  source:
+    official: dm25ex2-066
+    review: pending
