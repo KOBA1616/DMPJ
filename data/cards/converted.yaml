@@ -562856,3 +562856,46 @@ cards:
     aliases:
     - dmrp22-3b
     - dmrp22-s1
+- id: dm23-021
+  name: 守護聖天フォルス・リュード
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 4
+  power: 5000
+  races:
+  - ガーディアン
+  mana: 1
+  evolve_from:
+    races:
+    - ガーディアン
+  text: 進化：自分のガーディアン１体の上に置く。このクリーチャーをバトルゾーンに出した時、相手は種族をひとつ選ぶ。選ばれた種族以外のクリーチャーとバトルする時、自分のクリーチャーのパワーは+6000される。
+  source:
+    official: dm23-021
+    review: pending
+    notes: 第841弾 choose_race chooser:opp＋not_race_has declared。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose_race
+      chooser: opp
+      as: r
+  - kind: static
+    affects:
+      owner: you
+      zone: bz
+      filter:
+        types:
+        - creature
+    mod:
+      battle_power:
+        amount: 6000
+        opponent_filter:
+          not_race_has:
+            declared: r
