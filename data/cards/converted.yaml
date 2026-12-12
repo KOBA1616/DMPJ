@@ -562634,3 +562634,81 @@ cards:
       flip_up＋turn_end の delayed_trigger で flip_down（このターンの終わりまで表向き）。召喚許可は static
       affects deck/you filter{deck_top（第810弾）,face_up,types:[evolution]} if is_turn:you
       mod allow summon_from_deck_top（dm26sd1-j009先例、回数制限なし＝原文どおり）。原文どおり厳密。
+- id: dmrp13-006
+  name: 仮面のマジン・クロスノーム
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 7
+  power: 13000
+  races:
+  - メタリカ
+  - チーム銀河
+  - スペシャルズ
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'ギャラクシールド [lw05]（このカードを使うコストの代わりに、 [lw05]を支払ってもよい。そうしたら、このカードを表向きにし、新しいシールドとしてシールドゾーンに置く）
+
+    自分のターンのはじめに、このクリーチャーが表向きで自分のシールドゾーンにあれば、コストを支払ったものとして召喚する。
+
+    T・ブレイカー
+
+    相手のカードの効果によって、このクリーチャーが攻撃できない時、その効果を無視する。
+
+    このクリーチャーが攻撃する時、カードを２枚まで引き、その後、相手のクリーチャーを２体まで選ぶ。次の自分のターンのはじめまで、それらは攻撃もブロックもできない。'
+  source:
+    official: dmrp13-006
+    review: pending
+    notes: 'CX班。ignore_restriction_effects は第765弾 mod ignore_cannot_attack: true の常在型（相手の効果による攻撃不可を無効化、召喚酔いは対象外）。「2枚まで引く」は
+      repeat 2＋may draw の確立形。攻撃もブロックもできないは modify deny [attack_creature, attack_player,
+      block] duration until_next_own_turn_start（dmrp15-014同文先例）。ギャラクシールドと表向きシールドからの召喚は
+      partial の形。'
+  galaxy_shield:
+    cost: 5
+    civs:
+    - light
+    - water
+  abilities:
+  - kind: trigger
+    zone: shield
+    when:
+      event: turn_start
+      player: you
+    if:
+      face_up: true
+    effect:
+    - op: summon_self
+  - kind: static
+    affects: self
+    mod:
+      ignore_cannot_attack: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: repeat
+      times: 2
+      body:
+      - op: may
+        body:
+        - op: draw
+          count: 1
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+      mod:
+        deny:
+        - attack_creature
+        - attack_player
+        - block
+      duration: until_next_own_turn_start
