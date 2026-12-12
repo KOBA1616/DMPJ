@@ -560417,3 +560417,49 @@ cards:
   keywords:
   - blocker
   - double_breaker
+- id: dmx12b-013
+  name: 超竜ファイバード
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 8
+  power: 13000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: '進化?自分のアーマード・ドラゴン１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、進化ではないファイアー・バードをすべて、自分のマナゾーンからバトルゾーンに出す。デュエルロードでプレイしている場合は、さらに進化ファイアー・バードを好きな数、自分のマナゾーンからバトルゾーンに出してもよい。
+
+    T・ブレイカー（このクリーチャーはシールドを３枚ブレイクする）'
+  evolve_from:
+    races:
+    - アーマード・ドラゴン
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        filter:
+          race_has: ファイアー・バード
+          evolution: false
+        count: all
+      to: bz
+      reason: put
+  source:
+    official: dmx12b-013
+    review: pending
+    notes: 'CH班: CIPは進化でないファイアー・バードすべてをマナから出す move count: all（race_has＋evolution:
+      false）。「デュエルロードでプレイしている場合は、さらに進化ファイアー・バードを好きな数出してもよい」は、本シミュレーターにデュエルロード形式のフラグが無く条件が常に偽のため、対象が空集合になる能力として置かなかった（CG班
+      dm26ex3-064 の多人数条項の2人戦落とし込み先例どおり。形式対応時は要再検討）。進化元はアーマード・ドラゴン、T・ブレイカーはキーワード。gap
+      duel_road は上記落とし込みで解消。'
