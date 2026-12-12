@@ -22,7 +22,7 @@ def core_ops() -> dict[str, dict[str, str]]:
     from ..base.opvocab import OP_ARGS
     return OP_ARGS
 
-EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "untap", "cross",
+EVENTS = {"move", "draw", "cast", "summon", "attack", "block", "break", "tap", "untap", "cross", "gachinko",
           "turn_start", "turn_end", "battle_win", "battle_lose", "choose", "battle", "battle_start", "attack_end", "attack_unblocked", "break_before", "lose", "mugon_used", "evolve_base", "link_established",
           "use_s_trigger", "battle_end", "trigger", "janken"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
@@ -33,7 +33,7 @@ REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "b
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
 VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash", "mugen_climb"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
 DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end"}
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser"}
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost"}   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -746,6 +746,22 @@ class Checker:
         if "break_chooser" in m:   # 第663弾: ブレイクされるシールドの選択者（キュロロ型）。"victim"＝シールドの持ち主が選ぶ
             if m["break_chooser"] != "victim":
                 raise DefError(f"{where}: break_chooser must be 'victim'")
+        if "choice_replacement" in m:   # 第778弾: {zone: bz} / {filter: {...}} の範囲で相手の選択を肩代わりする
+            cr = m["choice_replacement"]
+            if not isinstance(cr, dict) or set(cr) - {"zone", "filter"} or not cr:
+                raise DefError(f"{where}: choice_replacement needs {{zone}} and/or {{filter}}")
+            if "zone" in cr and cr["zone"] not in self.zones:
+                raise DefError(f"{where}: choice_replacement.zone unknown")
+            if "filter" in cr:
+                self.filter(cr["filter"], where)
+        if "attack_cost" in m:   # 第779弾: {kind: sacrifice|discard|tap_others, count: N, filter: {...}}
+            ac = m["attack_cost"]
+            if not isinstance(ac, dict) or ac.get("kind") not in ("sacrifice", "discard", "tap_others") \
+                    or not isinstance(ac.get("count", 1), int) or ac.get("count", 1) < 1 \
+                    or set(ac) - {"kind", "count", "filter"}:
+                raise DefError(f"{where}: attack_cost needs kind sacrifice|discard|tap_others, optional count/filter")
+            if "filter" in ac:
+                self.filter(ac["filter"], where)
         if "add_names" in m:
             if not isinstance(m["add_names"], list) or not m["add_names"] or not all(isinstance(x, str) for x in m["add_names"]):
                 raise DefError(f"{where}: add_names must be a non-empty list of card names")
@@ -1042,6 +1058,8 @@ class Checker:
             raise DefError(f"{where}: bad top '{w['top']}'")
         if "via" in w and w["via"] not in VIAS:
             raise DefError(f"{where}: unknown via '{w['via']}'")
+        if "result" in w and w["result"] not in ("win", "lose"):   # 第780弾: ガチンコ・ジャッジの勝敗
+            raise DefError(f"{where}: result must be win or lose")
         if "by" in w and w["by"] not in ("you", "opp"):
             raise DefError(f"{where}: bad by '{w['by']}'")
         if "opp_hand" in w and w["opp_hand"] not in ("rock", "scissors", "paper"):   # ジャンケンで相手が出した手（第271弾）

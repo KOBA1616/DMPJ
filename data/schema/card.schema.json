@@ -949,6 +949,9 @@
        },
        "tap": {
         "type": "boolean"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
        }
       },
       "required": [
@@ -4321,11 +4324,13 @@
      }
     },
     "add_civs": {},
+    "attack_cost": {},
     "break_chooser": {
      "enum": [
       "victim"
      ]
     },
+    "choice_replacement": {},
     "indestructible": {},
     "mana_number": {},
     "must_attack_creature": {},
@@ -4353,6 +4358,7 @@
      "add_of",
      "add_races",
      "allow",
+     "attack_cost",
      "battle_indestructible",
      "battle_power",
      "break_chooser",
@@ -4360,6 +4366,7 @@
      "breaks_add",
      "breaks_max",
      "breaks_per_power",
+     "choice_replacement",
      "cost",
      "cost_may",
      "cost_min",
@@ -4417,6 +4424,7 @@
       "cross",
       "draw",
       "evolve_base",
+      "gachinko",
       "janken",
       "link_established",
       "lose",

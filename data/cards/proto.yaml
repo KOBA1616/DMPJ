@@ -60710,3 +60710,68 @@ cards:
   - kind: static
     affects: {zone: mana, owner: any, filter: {types: [creature]}}
     mod: {deny: [enter_bz]}
+- id: T1791
+  name: 試験用身代わり獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: replace
+    when: {event: battle, subject: self}
+    optional: true
+    instead:
+    - op: battle_substitute
+      select: {zone: bz, owner: you, filter: {types: [creature], races: [プロト]}}
+- id: T1792
+  name: 試験用プロト獣
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 5000
+  races: [プロト]
+  mana: 1
+- id: T1793
+  name: 試験用選択肩代わり獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {choice_replacement: {zone: bz}}
+- id: T1794
+  name: 試験用攻撃コスト獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 6000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {attack_cost: {kind: sacrifice, count: 1}}
+- id: T1795
+  name: 試験用ガチンコ呪文
+  types: [spell]
+  civs: [nature]
+  cost: 2
+  mana: 1
+  spell:
+  - {op: gachinko, times: 1}
+- id: T1796
+  name: 試験用ガチンコ誘発獣
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: deck
+    when: {event: gachinko, subject: self}
+    effect:
+    - {op: draw, count: 1}

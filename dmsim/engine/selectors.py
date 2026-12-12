@@ -940,6 +940,24 @@ class SelectorMixin:
         ch = sel.get("chooser", "you")
         chooser = env["you"] if ch == "random" else (1 - env["you"] if ch == "opponent"
                                                       else self._rel(ch, env))
+        if ch != "random":   # 第778弾: 「相手が選ぶ時、かわりに自分が選ぶ」（choice_replacement 常在型）
+            for src in self.bz_tops():
+                sctrl = self.s.cards[src].controller
+                if sctrl == chooser:
+                    continue
+                for _, ab in self.abilities(src, "static"):
+                    cr = ab.get("mod", {}).get("choice_replacement")
+                    if not cr:
+                        continue
+                    if "if" in ab and not self._static_cond(ab["if"], {"you": sctrl, "self": self.s.ref(src), "vars": {}}):
+                        continue
+                    if any(("zone" not in cr or self.s.cards[c].zone == cr["zone"])
+                           and ("filter" not in cr or self.filter_match(c, cr["filter"], env=env))
+                           for c in cands):
+                        chooser = sctrl
+                        break
+                if chooser == sctrl:
+                    break
         # 相手に選ばれないクリーチャーは候補から外す（be_chosen）。自分のカードを自分が選ぶ時は関係ない。
         # 範囲つきの保護（deny の {action: be_chosen, other: <発生源フィルタ>}）は、選択の発生源
         # （解決中のカード = env の self）を other として照合する（第164弾。それ以外は発生源なし）

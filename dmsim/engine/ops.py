@@ -1231,10 +1231,21 @@ def op_gachinko(eng, t, op, env):
             eng._raw_move(a, "deck", "bottom")
         eng._raw_move(b, "deck", "bottom")
         st["done"] += 1
+        # 第780弾: ガチンコ・ジャッジの結果をイベントとして発表する。
+        # subject は自分の見せたカード、result は勝敗（見せた側から見た win/lose）。
+        # 両プレイヤー分を出す（相手側は result が反転する）。
+        st.setdefault("events", []).append(
+            {"ev": "gachinko", "subject": s.ref(a), "player": me, "controller": me,
+             "result": "win" if win else "lose"})
+        st["events"].append(
+            {"ev": "gachinko", "subject": s.ref(b), "player": opp, "controller": opp,
+             "result": "lose" if win else "win"})
         if win:
             st["wins"] += 1
         elif op.get("until_lose"):
             break
+    if st.get("events"):   # 第780弾: 誘発は効果の解決後にまとめて発表する
+        eng._defer(t, [eng.ev_task(st.pop("events"), env)])
     env.setdefault("vars", {})[op.get("as", "wins")] = st["wins"]
     if "mine_as" in op:
         env.setdefault("vars", {})[op["mine_as"]] = [s.ref(st["held"])] if st["held"] is not None else []
@@ -1798,7 +1809,7 @@ def op_put_under(eng, t, op, env):
     return None
 
 
-@op("battle_substitute", tap="bool?")
+@op("battle_substitute", tap="bool?", select="selector?")
 def op_battle_substitute(eng, t, op, env):
     """バトル相手の置換（when: {event: battle}）の印。実際の入れ替えは combat の _battle_substitute が行う。
     tap: true なら、代わりにバトルするクリーチャーをタップする（スーパーガードマン。第186弾）。"""

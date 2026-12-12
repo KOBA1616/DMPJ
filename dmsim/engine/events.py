@@ -710,7 +710,7 @@ class EventMixin:
             if ev.get("via"):   # 第768弾: タップの理由の印（ムゲンクライムの支払い等）を when.via で照合できるよう載せる
                 rec["via"] = ev["via"]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko"):
             return [dict(ev)]
         raise ValueError(kind)
 
@@ -1190,6 +1190,8 @@ class EventMixin:
         if "stacked" in when and bool(rec.get("stacked")) != when["stacked"]:   # 進化として重ねて出たか（第150弾で照合を有効化。第28弾の未実装分）
             return False
         if "player" in when and rec.get("player") != self._rel(when["player"], env):
+            return False
+        if "result" in when and rec.get("result") != when["result"]:   # 第780弾: ガチンコの勝敗
             return False
         if "opp_hand" in when:   # ジャンケンで相手が出した手（第271弾）: 相手＝この能力のコントローラーの対戦相手
             hands = rec.get("hands")

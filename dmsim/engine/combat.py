@@ -56,6 +56,27 @@ class CombatMixin:
             return creature_opts, False
         return creature_opts, True
 
+    def _attack_cost(self, cid):
+        """第779弾: 攻撃時の支払いゲート（mod attack_cost）。無ければ None。"""
+        for _, ab in self.abilities(cid, "static"):
+            ac = ab.get("mod", {}).get("attack_cost")
+            if ac and ab.get("affects") in (None, "self"):
+                return ac
+        return None
+
+    def _attack_cost_candidates(self, cid, ac):
+        a = self.s.cards[cid].controller
+        f = ac.get("filter", {})
+        if ac["kind"] == "discard":
+            pool = list(self.zlist("hand", a))
+        elif ac["kind"] == "tap_others":
+            pool = [x for x in self.bz_tops(a) if x != cid and not self.s.cards[x].tapped
+                    and "creature" in self.chars_ro(x)["types"]]
+        else:   # sacrifice
+            pool = [x for x in self.bz_tops(a) if x != cid
+                    and "creature" in self.chars_ro(x)["types"]]
+        return [x for x in pool if self.filter_match(x, f, env={"you": a, "vars": {}})]
+
     def _attack_options(self, a):
         lim = self._action_limit(a, "attack")   # 攻撃回数の制限（第254弾）
         if lim is not None and self.s.turn_counters.get(f"atk_decl:{a}", 0) >= lim:
@@ -76,6 +97,9 @@ class CombatMixin:
                 if (self.s.turn_counters.get(f"rush:{cid}") == self.s.turn or self.chars_ro(cid).get("player_rush")) and not self.s.cards[cid].tapped \
                         and "creature" in self.chars_ro(cid)["types"] and self.permits(cid, "attack_player"):
                     out.append({"key": f"attack:{dfn}:player", "cid": cid, "target": "player"})
+                continue
+            ac = self._attack_cost(cid)   # 第779弾: 支払えない攻撃は選択肢に出さない
+            if ac and len(self._attack_cost_candidates(cid, ac)) < ac.get("count", 1):
                 continue
             player_opt = {"key": f"attack:{dfn}:player", "cid": cid, "target": "player"} \
                 if self.permits(cid, "attack_player") else None
@@ -178,6 +202,18 @@ class CombatMixin:
             ctrl = s.cards[p[0]].controller
             rec = {"ev": "battle", "subject": p, "opponent": q, "controller": ctrl}
             opts = []
+            # 第777弾: 逆方向（自身のバトルを他のクリーチャーに代わらせる）。
+            # 置換能力の持ち主自身が p で、instead の battle_substitute に select がある形。
+            for i, ab in self.abilities(p[0], "replace"):
+                if ab["when"]["event"] != "battle" or not self._pattern_match(ab["when"], rec, p[0], None):
+                    continue
+                for o in ab.get("instead", []):
+                    if o.get("op") == "battle_substitute" and "select" in o:
+                        env = {"you": ctrl, "self": p, "vars": {}}
+                        for cand in self.candidates(o["select"], env):
+                            if cand != p[0] and cand != q[0] and self.s.cards[cand].zone == "bz":
+                                opts.append({"key": f"battle_sub:{self.s.cards[cand].defn}:{i}",
+                                             "cid": cand, "tap": False})
             for src in self.bz_tops(ctrl):
                 if src == p[0] or src == q[0]:
                     continue
@@ -429,6 +465,30 @@ def h_attack(eng, t):
         eng._pop(t)
         eng._expire("during_attack")
         return None
+    if ph == 0 and not t.get("attack_cost_paid"):             # 第779弾: 攻撃時の支払い
+        ac = eng._attack_cost(att[0])
+        if ac:
+            cands = eng._attack_cost_candidates(att[0], ac)
+            n = ac.get("count", 1)
+            if len(cands) < n:   # 支払えない（宣言後に盤面が変わった）: 攻撃中止
+                t["cancelled"] = True
+                return None
+            ans, d = eng.ask(t, a, "choose_cards", [eng._card_option(c) for c in cands], n, n,
+                             prompt="攻撃のコストを支払う")
+            if d:
+                return d
+            t["attack_cost_paid"] = True
+            picked = [cands[i] for i in ans]
+            if ac["kind"] == "tap_others":
+                eng._push(eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in picked]))
+            elif ac["kind"] == "discard":
+                eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(c), "to": "graveyard",
+                                        "reason": "discard"} for c in picked]))
+            else:
+                eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(c), "to": "graveyard",
+                                        "reason": "destroy"} for c in picked]))
+            return None
+        t["attack_cost_paid"] = True
     if ph == 0:                                               # 506 攻撃クリーチャー指定
         t["phase"] = 1
         s.turn_counters[f"atk_decl:{a}"] = s.turn_counters.get(f"atk_decl:{a}", 0) + 1   # 攻撃回数の制限用（第254弾）
