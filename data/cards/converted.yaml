@@ -561177,3 +561177,271 @@ cards:
     review: pending
     notes: CQ班。第839弾 duelmate型印＋psychic型印（第823弾）で存在条件を any_of types で表し、各ブレイク前は break_before
       誘発＋play_free（resolve_to deck / bottom、dm26sd1-i001 先例）。ジャストダイバーは partial の形。
+- id: dm26ex3-053
+  name: Dの機関 オール・フォー・ワン
+  types:
+  - field
+  - d2_field
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: '自分のターンの終わりに、自分のクリーチャーを１体破壊してもよい。そうしたら、そのクリーチャーよりコストが最大２大きい、水の、進化ではないクリーチャーを１体、自分の手札から出す。
+
+    （他の D２フィールドが出た時、この D２フィールドを破壊する）
+
+    **Dスイッチ：自分のクリーチャーが出て、その能力がトリガーする時、この D２フィールドをゲーム中で１度上下逆さまにしてもよい。そうしたら、その能力は１度のかわりに２度トリガーする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        to: graveyard
+        reason: destroy
+        as: destroyed
+      - op: if
+        cond:
+          exists:
+            ref: destroyed
+        then:
+        - op: move
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              civs:
+              - water
+              evolution: false
+              cost_ge:
+                sum:
+                - cost_of: destroyed
+                - 1
+              cost_le:
+                sum:
+                - cost_of: destroyed
+                - 2
+            count: 1
+          to: bz
+          reason: put
+  - kind: static
+    affects: self
+    mod:
+      trigger_double:
+        when:
+          event: move
+          to: bz
+          subject:
+            owner: you
+            filter:
+              types:
+              - creature
+        source_subject: true
+        may: true
+        cost:
+        - op: dswitch
+  source:
+    official: dm26ex3-053
+    review: pending
+    aliases:
+    - dm26rp2-t003
+    - dmex15-b062
+    - dmr22-015
+    - promoy15-074
+    notes: 'CR班: trigger_double（第264弾）の may＋cost 形で解消。cost に op dswitch を置き、ゲーム中1度の上下逆さまを支払いとして、自分のクリーチャーが出てその能力がトリガーする時に2度トリガーさせる（dmex03-s02
+      の tap cost 先例形）。ターン終わりの破壊→水クリーチャー出しは partial の形。原文どおり厳密。'
+- id: dm34-009
+  name: 蒼世神 ADAM
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 7
+  power: 8000
+  races:
+  - ゴッド
+  - オリジン
+  mana: 1
+  keywords:
+  - double_breaker
+  - meteor_burn
+  - right_g_link
+  evolve_from:
+    races:
+    - オリジン
+  text: '進化 - 自分のオリジン１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選ぶ。相手はそのクリーチャーを自身の山札の一番下に置く。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)
+
+    G・リンク《創聖神 EVE》の右横。
+
+    メテオバーン - このクリーチャーがリンクしていて攻撃する時、このクリーチャーの下にあるカードを５枚墓地に置いてもよい。そうした場合、相手のマナゾーンにあるカードをすべて裏向きにして、新しいシールドとして、持ち主のシールドゾーンに加える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      to: deck
+      reason: put
+      position: bottom
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - link_count: self
+      - '>='
+      - 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          under_of: self
+          count: 5
+        to: graveyard
+        reason: put
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: move
+          select:
+            zone: mana
+            owner: opp
+            count: all
+          to: shield
+          reason: put
+          face_down: true
+  source:
+    official: dm34-009
+    review: pending
+    aliases:
+    - dm34-009hc
+    notes: 'CR班: 攻撃時メテオバーンは dm34-018 等の確立形（may＋under move as paid＋exists 分岐）で、リンク条件は
+      link_count>=2（dmc58-001 先例）、G・リンク右横は right_g_link（dm34-007 EVE の left_g_link
+      対）。下5枚を墓地に置いた場合のみ相手マナ全てを裏向きでシールドへ（move face_down）。進化元はオリジン。meteor_burn キーワードは付けない（離脱置換型と区別、dm34-018
+      先例）。原文どおり厳密。'
+- id: dm25ex4-038
+  name: 怒流牙 ウンノ・ダルク
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが攻撃する時、自分の、サイキック・クリーチャーまたはデュエルメイト・クリーチャーがあれば、自分の山札の上から１枚をシールド化してもよい。'
+  source:
+    official: dm25ex4-038
+    review: pending
+    notes: CS班。第839弾 duelmate型印＋第823弾 psychic型印で存在条件を any_of types で表した。
+  power: 7500
+  races:
+  - メカ・デル・ソル
+  - シノビ
+  keywords:
+  - blocker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - duelmate
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+        to: shield
+        reason: charge
+- id: dm25ex4-044
+  name: 怒流牙 モチヅキ・ダルク
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  text: このクリーチャーが攻撃する時、自分の、サイキック・クリーチャーまたはデュエルメイト・クリーチャーがあれば、コスト４以下のクリーチャーを１体、自分の墓地から出してもよい。
+  source:
+    official: dm25ex4-044
+    review: pending
+    notes: CS班。第839弾 duelmate型印＋第823弾 psychic型印で存在条件を any_of types で表した。
+  power: 3000
+  races:
+  - メカ・デル・ソル
+  - シノビ
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - duelmate
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 4
+          count: 1
+        to: bz
+        reason: put
