@@ -1192,7 +1192,8 @@
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz"
         ]
        },
        "once": {
@@ -1729,7 +1730,8 @@
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz"
         ]
        },
        "dynamic": {
@@ -1930,7 +1932,8 @@
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz"
         ]
        },
        "once": {
@@ -2143,6 +2146,22 @@
       "required": [
        "op",
        "body"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "repeat_spell"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
       ],
       "additionalProperties": false
      },
@@ -3524,7 +3543,9 @@
          "evolve_civ_any",
          "generate",
          "generate_from_deck_top",
+         "generate_from_graveyard",
          "guardman",
+         "look_at_deck",
          "mana_charge",
          "mill",
          "s_trigger",
@@ -3566,7 +3587,9 @@
            "evolve_civ_any",
            "generate",
            "generate_from_deck_top",
+           "generate_from_graveyard",
            "guardman",
+           "look_at_deck",
            "mana_charge",
            "mill",
            "s_trigger",
@@ -3648,6 +3671,9 @@
            "you",
            "opp"
           ]
+         },
+         "resolve_to": {
+          "type": "string"
          }
         },
         "required": [
@@ -3687,7 +3713,9 @@
          "evolve_civ_any",
          "generate",
          "generate_from_deck_top",
+         "generate_from_graveyard",
          "guardman",
+         "look_at_deck",
          "mana_charge",
          "mill",
          "s_trigger",
@@ -3729,7 +3757,9 @@
            "evolve_civ_any",
            "generate",
            "generate_from_deck_top",
+           "generate_from_graveyard",
            "guardman",
+           "look_at_deck",
            "mana_charge",
            "mill",
            "s_trigger",
@@ -3811,6 +3841,9 @@
            "you",
            "opp"
           ]
+         },
+         "resolve_to": {
+          "type": "string"
          }
         },
         "required": [

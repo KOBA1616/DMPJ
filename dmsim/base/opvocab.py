@@ -35,6 +35,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'rush': {'select': 'selector'},
     'use_entry_abilities': {'select': 'selector', 'count': 'int?'},
     'use_triggered_ability': {},
+    'repeat_spell': {'select': 'selector'},   # 第790弾: 唱えた呪文の能力をもう一度使う
     'cancel_attack': {},
     'shuffle': {'player': 'player?', 'player_from': 'str?', 'zone': 'zone?'},
     'win': {'player': 'player?'},

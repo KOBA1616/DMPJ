@@ -26,6 +26,8 @@ actions:
   cast:                  {default: true,  rule: "601",    ja: 唱えられる}
   slayer:                {default: false, rule: "unverified", ja: バトルで負けた時、相手も破壊する}
   be_chosen:             {default: true,  rule: "unverified", ja: 相手に選ばれる}
+  look_at_deck:          {default: true,  rule: "unverified", ja: "山札を見られる（第788弾。誰も山札を見ることはできない）"}
+  generate_from_graveyard: {default: false, rule: "unverified", ja: "墓地からタマシード等を実行できる（第789弾）"}
   mana_charge:           {default: true,  rule: "unverified", ja: "手札をマナゾーンに置ける（第785弾。マナチャージの禁止）"}
   enter_bz_non_summon:   {default: true,  rule: "unverified", ja: "召喚以外の方法でバトルゾーンに出せる（第786弾）"}
   mill:                  {default: true,  rule: "unverified", ja: "山札から墓地に置ける（第782弾。相手は自身の山札からカードを墓地に置くことはできない）"}

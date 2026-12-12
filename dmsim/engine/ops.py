@@ -1673,6 +1673,32 @@ def op_use_triggered_ability(eng, t, op, env):
     return None
 
 
+@op("repeat_spell", select="selector")
+def op_repeat_spell(eng, t, op, env):
+    """唱えた呪文の能力をもう一度使う（第790弾）。
+    select で指したカードの呪文面の spell 列を、効果の使用者の能力として実行する。
+    「自分が唱えたナイト呪文の能力を、追加でもう一度使ってもよい」は
+    trigger cast ＋ may ＋ repeat_spell {select: {ref: event.subject}} と書く。"""
+    cids = eng.candidates(op["select"], env)
+    if not cids and isinstance(op["select"].get("ref"), str) and op["select"]["ref"].startswith("event."):
+        # 唱えた呪文は解決後に墓地へ移って世代が変わるため、参照の cid で引く
+        ref = (env.get("event") or {}).get(op["select"]["ref"].split(".", 1)[1])
+        if ref:
+            cids = [ref[0]]
+    children = []
+    for cid in cids:
+        d = eng.cdef(cid)
+        faces = d.faces or [d]
+        for f in faces:
+            if "spell" in f.types and f.spell:
+                child_env = {"you": env["you"], "self": eng.s.ref(cid), "vars": {}}
+                children.append(eng._child(f.spell, child_env))
+                break
+    if children:
+        eng._defer(t, children)
+    return None
+
+
 @op("choose_player", **{"as": "str"})
 def op_choose_player(eng, t, op, env):
     """プレイヤーを1人選んで変数に入れる（「プレイヤーを1人選ぶ。そのプレイヤーは〜」第192弾）。

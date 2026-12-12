@@ -60864,3 +60864,73 @@ cards:
   - kind: static
     affects: self
     mod: {must_attack_creature: {filter: {power_le: 2222}}}
+- id: T1805
+  name: 試験用山札見禁止獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 1000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: any}
+    mod: {deny: [look_at_deck]}
+- id: T1806
+  name: 試験用墓地使用呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  mana: 1
+  spell:
+  - op: choose
+    select: {zone: graveyard, owner: you, filter: {types: [spell, tamaseed]}, count: 1}
+    as: chosen
+  - op: modify
+    select: {ref: chosen}
+    mod: {allow: [{action: cast_from_graveyard, resolve_to: graveyard}, generate_from_graveyard]}
+    duration: end_of_turn
+- id: T1807
+  name: 試験用ナイト呪文
+  types: [spell]
+  civs: [water]
+  cost: 1
+  races: [ナイト]
+  mana: 1
+  spell:
+  - {op: draw, count: 1}
+- id: T1808
+  name: 試験用呪文再使用獣
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 3000
+  races: [ナイト]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: cast, subject: {owner: you, filter: {types: [spell], races: [ナイト]}}}
+    effect:
+    - op: may
+      body:
+      - op: repeat_spell
+        select: {ref: event.subject}
+- id: T1809
+  name: 試験用アンタップ封じ獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: choose
+      select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+      as: chosen
+    - op: tap
+      select: {ref: chosen}
+    - op: modify
+      select: {ref: chosen}
+      mod: {deny: [untap_at_start]}
+      duration: while_source_in_bz

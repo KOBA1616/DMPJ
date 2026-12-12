@@ -288,6 +288,22 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
+        seen_gg = set()   # 第789弾: 墓地からタマシード等を実行する（generate_from_graveyard 許可）
+        for cid in self.zlist("graveyard", p):
+            dn = self.s.cards[cid].defn
+            if dn in seen_gg or not self.permits(cid, "generate_from_graveyard"):
+                continue
+            d = self.cdef(cid)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                if "spell" in f.types or "creature" in f.types:
+                    continue
+                if self._can_play_face(cid, p, fi):
+                    seen_gg.add(dn)
+                    opt = {"key": f"play:{dn}:ggrave" if fi is None else f"play:{dn}:{fi}:ggrave",
+                           "cid": cid, "name": f.name}
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
         seen_cm = set()   # 自分のマナゾーンから通常コストで唱える（第470弾）: 自身の mana_cast
         for cid in self.zlist("mana", p):
             dn = self.s.cards[cid].defn
@@ -1343,6 +1359,8 @@ def st_main(eng, t):                                    # 504
             task["cost_civs"] = fd.recycle.get("civs", fd.civs)
         if o.get("grave_cast"):   # 墓地から通常コストで唱える（第226弾）: コストは通常どおり計算する
             task["grave_cast"] = True
+            if o.get("grave_resolve_to"):
+                task["grave_resolve_to"] = o["grave_resolve_to"]   # 第789弾
         if o.get("mana_cast"):   # 自分のマナゾーンから通常コストで唱える（第470弾）: コストは通常どおり計算する
             task["mana_cast"] = True
         if o.get("rinne"):   # 輪廻∞（第267弾）: 呪文側をバトルゾーンに置いたまま唱える

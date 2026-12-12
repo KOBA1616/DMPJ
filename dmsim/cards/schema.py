@@ -44,7 +44,7 @@ def _build() -> dict:
                       {"type": "object", "properties": {"action": {"enum": sorted(actions)}, "other": ref("filter"), "only": VAR_REF, "once": {"type": "boolean"},
                                                        "max_per_turn": {"type": "integer", "minimum": 1},
                                                        "free": {"anyOf": [{"type": "boolean"}, ref("filter")]},
-                                                       "count": {"enum": sorted(TURN_COUNT_KINDS)}, "by": {"enum": ["you", "opp"]}},
+                                                       "count": {"enum": sorted(TURN_COUNT_KINDS)}, "by": {"enum": ["you", "opp"]}, "resolve_to": {"type": "string"}},
                        "required": ["action"], "additionalProperties": False}]}
     face_props = {
         "name": {"type": "string"}, "types": {"type": "array", "items": {"enum": sorted(CARD_TYPES)}},

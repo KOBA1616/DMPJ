@@ -1084,7 +1084,11 @@ class SelectorMixin:
         mn = 0 if sel.get("up_to") or any_n else mx
         if mx == 0:
             return [], None
-        opts = [self._card_option(c, sel.get("look", False)) for c in cands]
+        _look = sel.get("look", False)
+        if _look and any(self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
+                         for c in cands):
+            _look = False   # 第788弾: 「誰も山札を見ることはできない」
+        opts = [self._card_option(c, _look) for c in cands]
         a, d = self.ask(t, chooser, "choose_cards", opts, mn, mx)
         if d:
             return None, d
