@@ -566935,3 +566935,30 @@ cards:
     review: pending
     aliases:
     - dmex18-044
+- id: dmex18-032
+  name: Library of Alexandria
+  types:
+  - land
+  civs:
+  - zero
+  cost: 0
+  mana: 1
+  text: 自分のターン中、攻撃の前に、自分の手札がちょうど７枚なら、マナゾーンにあるこのカードをタップしてもよい。そうしたら、カードを１枚引く。
+  abilities:
+  - kind: activate
+    zone: mana
+    cost:
+      tap: self
+    if:
+      cmp:
+      - count:
+          zone: hand
+          owner: you
+      - ==
+      - 7
+    effect:
+    - op: draw
+      count: 1
+  source:
+    official: dmex18-032
+    review: pending
