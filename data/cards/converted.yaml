@@ -552642,3 +552642,266 @@ cards:
         count: all
         filter:
           race_has: ゴッド
+- id: dm24ex2-016
+  name: 勝熱夢双 モモキング
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 5
+  power: 7000
+  races:
+  - ジョーカーズ
+  - ヒーロー・ドラゴン
+  - レクスターズ
+  keywords:
+  - double_breaker
+  mana: 1
+  text: 'W・ブレイカー
+
+    このクリーチャーが出た時、相手の「ブロッカー」を持つクリーチャーを１体選び、破壊する。
+
+    各ターン、はじめて自分のクリーチャーが攻撃する時、自分の山札の上から２枚をマナゾーンに置き、カードを２枚まで、自分のマナゾーンから手札に戻し、その後、自分のマナゾーンにあるジョーカーズをすべてアンタップする。
+
+    各ターンに一度、自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、クリーチャーを１体、自分の手札から召喚してもよい。（コストは支払う）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          keyword: blocker
+        count: 1
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+      to: mana
+      reason: put
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count:
+          upto: 2
+      to: hand
+      reason: return
+    - op: untap
+      select:
+        zone: mana
+        owner: you
+        filter:
+          race_has: ジョーカーズ
+        count: all
+  - kind: trigger
+    once_per_turn: true
+    when:
+      event: attack_end
+      broke: true
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_paid
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: dm24ex2-016
+    review: pending
+    notes: 'AK班: 攻撃の終わりに手札からコストを支払って召喚は第793弾 play_paid（may＋play_paid、select は手札のクリーチャー1体）。各ターンに一度は
+      once_per_turn、ブレイク条件は when attack_end＋broke: true（キリフダッシュ確立形）。出た時のブロッカー破壊と、はじめての攻撃時（first_time）は
+      partial の形のまま。原文どおり厳密。'
+    aliases:
+    - dm24ex2-chog08
+- id: dm25ex3-rp2s01
+  name: 華謡の精霊カンツォーネ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 5500
+  races:
+  - マジック・エンジェル・コマンド
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+  text: 'NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。
+
+    超魂レイド（このクリーチャーが出た時、山札の上から３枚を表向きにする。その中からこのクリーチャーの進化元になれるカードを１枚、この下に置いてもよい。残りを好きな順序で山札の下に置く）
+
+    ブロッカー
+
+    このクリーチャーが出た時、相手のエレメントを1つ選び、シールド化してもよい。
+
+    このクリーチャーが破壊された時、下にあったカードをすべて墓地から、自分のNEOクリーチャーまたは進化クリーチャー１体の下に置くか、表向きの１つのシールドとしてシールド化する。'
+  source:
+    official: dm25ex3-rp2s01
+    review: pending
+    aliases:
+    - dm25ex3-rp2sec02
+    - dm25rp2-s01
+    - dm25rp2-sec02
+    notes: 'AK班: 破壊された時、下にあったカードは event.was_under（第294弾）で墓地から参照。NEO/進化クリーチャーの下に置くか表向きの1つのシールドとしてシールド化するかの二択は
+      modal。シールド化は1枚を face_up でシールドに置き（as: sh_base で束ね直し）、残りを stack_on でその上に重ねて1つの束にする（move
+      face_up＋第148弾 stack_on）。下のカードが無ければ何も起きず（exists で門番）、置く先のNEO/進化クリーチャーが居なければシールド化のみ（実行不能な選択肢を出さない）。超魂レイド・ブロッカー・出た時のシールド化は
+      partial の形のまま。原文どおり厳密。'
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: reveal_until
+      as: pile
+      filter: {}
+      count: 3
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          filter:
+            evo_source_of: self
+      then:
+      - op: may
+        body:
+        - op: put_under
+          select:
+            count: 1
+            up_to: true
+            ref: pile
+            filter:
+              evo_source_of: self
+          onto:
+            ref: self
+    - op: move
+      select:
+        count: all
+        ref: pile
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          count: 1
+        to: shield
+        reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          ref: event.was_under
+          zone: graveyard
+      then:
+      - op: if
+        cond:
+          exists:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              any_of:
+              - types:
+                - evolution
+              - neo: true
+        then:
+        - op: modal
+          modes:
+          - - op: put_under
+              select:
+                ref: event.was_under
+                zone: graveyard
+                count: all
+              onto:
+                zone: bz
+                owner: you
+                filter:
+                  types:
+                  - creature
+                  any_of:
+                  - types:
+                    - evolution
+                  - neo: true
+                count: 1
+          - &id376
+            - op: choose
+              select:
+                ref: event.was_under
+                zone: graveyard
+                count: 1
+              as: sh_one
+            - op: move
+              select:
+                ref: sh_one
+                count: 1
+              to: shield
+              reason: put
+              face_up: true
+              as: sh_base
+            - op: move
+              select:
+                ref: event.was_under
+                zone: graveyard
+                count: all
+              to: shield
+              reason: put
+              face_up: true
+              stack_on:
+                ref: sh_base
+                count: 1
+        else: *id376
