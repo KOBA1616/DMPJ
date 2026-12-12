@@ -566397,3 +566397,73 @@ cards:
     - dmc55-003
     notes: 第859弾 linked_with_names で《神帝アージュ》とのリンク条件を表した。link_to は第197弾の名前指定リンク形（右横=pos
       right、上側=pos up）。離脱敗北は move 誘発＋name_has＋lose。
+- id: dmrp05-029
+  faces:
+  - name: フットンダ/ネルネ・ネルネルネ
+    types:
+    - creature
+    civs:
+    - zero
+    cost: 4
+    power: 2222
+    races:
+    - ジョーカーズ
+    mana: 1
+    text: 'このクリーチャーがバトルゾーンに出た時、このクリーチャーをタップする。その後、相手のクリーチャーを１体選び、タップする。
+
+      このクリーチャーがタップしている間、選ばれたクリーチャーはアンタップしない。'
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: tap
+        select:
+          ref: self
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: chosen
+      - op: tap
+        select:
+          ref: chosen
+      - op: modify
+        select:
+          ref: chosen
+        mod:
+          deny:
+          - be_untapped
+        duration: while_source_tapped
+  - name: フットンダ/ネルネ・ネルネルネ
+    types:
+    - spell
+    civs:
+    - zero
+    cost: 6
+    mana: 1
+    text: 相手のタップしているクリーチャーを１体選び、持ち主の山札の一番下に置く。その後、カードを１枚引く。
+    spell:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          tapped: true
+        count: 1
+      to: deck
+      reason: put
+      position: bottom
+    - op: draw
+      count: 1
+  source:
+    official: dmrp05-029
+    review: pending
