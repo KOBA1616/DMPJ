@@ -564393,3 +564393,180 @@ cards:
       to: mana
       reason: put
       tapped: true
+- id: dm25ex3-rp2s08
+  name: PERFE910-御代紅海
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 5
+  power: 9000
+  races:
+  - エンジェル・コマンド
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+  keywords:
+  - blocker
+  - double_breaker
+  - g_neo
+  text: 'G-NEO進化：光、火、または自然のクリーチャー１体の上に置いてもよい。（カードが下にあれば、NEO進化クリーチャーとして扱い、離れる時、かわりに下のカードすべてが離れる）
+
+    ブロッカー　マッハファイター　W・ブレイカー
+
+    自分のNEO進化クリーチャーは、カードが３枚以上含まれていて、そのパワーが０より大きければ離れない。
+
+    自分のNEOクリーチャーが攻撃する時、自分の山札の上から１枚をマナゾーンに置いてもよい。そうしたら、自分のマナゾーンにあるクリーチャーを１体、そのNEOクリーチャーの下に置くか、手札に加える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        neo: true
+        bundle_size_ge: 3
+        power_ge: 1
+    mod:
+      no_leave: true
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          neo: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: mana
+        reason: put
+        as: did
+      - op: if
+        cond:
+          exists:
+            ref: did
+        then:
+        - op: modal
+          modes:
+          - - op: put_under
+              select:
+                zone: mana
+                owner: you
+                filter:
+                  types:
+                  - creature
+                count: 1
+              onto:
+                ref: event.subject
+          - - op: move
+              select:
+                zone: mana
+                owner: you
+                filter:
+                  types:
+                  - creature
+                count: 1
+              to: hand
+              reason: return
+  source:
+    official: dm25ex3-rp2s08
+    review: pending
+    aliases:
+    - dm25ex3-rp2sec09
+    - dm25rp2-s08
+    - dm25rp2-sec09
+- id: dm24ex1-044
+  name: 眠りの森のメイ様
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  text: 'このクリーチャーはタップして出る。
+
+    このクリーチャーをアンタップする時、かわりに自分の山札の上から１枚目を表向きにする。それがドリームメイトなら、出してもよい。それ以外なら、マナゾーンに置く。'
+  source:
+    official: dm24ex1-044
+    review: pending
+    notes: 'DS班: タップして出るは keywords enters_tapped。アンタップ置換は kind: replace when {event:
+      untap, subject: self}（dm28-022 先例形。ターン開始時の一括アンタップも untap イベント経由）。instead で上1枚を
+      choose look/reveal で束ね、ドリームメイトなら may で出してもよい（断れば山札上に残る）、それ以外ならマナゾーンへ。'
+    aliases:
+    - dmex12-042
+    - dmr05-038
+    - dmr05-038m
+  power: 5000
+  races:
+  - ドリームメイト
+  keywords:
+  - enters_tapped
+  abilities:
+  - kind: replace
+    when:
+      event: untap
+      subject: self
+    instead:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: all
+        look: true
+      as: pile
+      reveal: true
+    - op: if
+      cond:
+        exists:
+          ref: pile
+          filter:
+            race_has: ドリームメイト
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: pile
+            count: all
+          to: bz
+          reason: put
+      else:
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: mana
+        reason: put
