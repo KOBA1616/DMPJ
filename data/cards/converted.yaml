@@ -550657,3 +550657,109 @@ cards:
     official: dmx22a-049
     review: pending
     notes: 第783弾 state 効果拡張で登録。
+- id: dmrp13-013
+  name: 「古の守護者」
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - ガーディアン
+  - チーム銀河
+  mana: 1
+  text: 相手が自分のシールドを選ぶ時、かわりに自分が選んでもよい。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      break_chooser: victim_optional
+  source:
+    official: dmrp13-013
+    review: pending
+    notes: 第784弾 break_chooser victim_optional で登録。
+- id: dm25ex2-cho050
+  name: リアリティ・ヴォイド
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 3
+  mana: 1
+  text: 次の自分のターンのはじめまで、相手は自身の手札をマナゾーンに置けない。
+  spell:
+  - op: modify
+    select:
+      zone: hand
+      owner: opp
+      count: 1
+    mod:
+      deny:
+      - mana_charge
+    duration: until_next_own_turn_start
+    dynamic: true
+  source:
+    official: dm25ex2-cho050
+    review: pending
+    aliases:
+    - dm15-047
+    notes: 第785弾 mana_charge deny（modify dynamic）で登録。
+- id: dmrp18-a12
+  name: 洗脳センノー
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 3
+  power: 4000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 相手は、自身のターン中、召喚以外の方法でクリーチャーをバトルゾーンに出せない。
+  abilities:
+  - kind: static
+    affects:
+      zone: any
+      owner: opp
+      filter:
+        types:
+        - creature
+    if:
+      is_turn: opp
+    mod:
+      deny:
+      - enter_bz_non_summon
+  source:
+    official: dmrp18-a12
+    review: pending
+    aliases:
+    - dmex09-007
+    - dmrp01-012
+    - dmrp18-b12
+    - promoy16-117
+    - promoy17-058
+    notes: 第786弾 enter_bz_non_summon deny で登録。
+- id: dmrp08-058
+  name: ホンヤクツーヤク
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 3
+  power: 3000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: このクリーチャーが攻撃する時、可能ならパワー2222以下のクリーチャーを攻撃する。
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      must_attack_creature:
+        filter:
+          power_le: 2222
+  source:
+    official: dmrp08-058
+    review: pending
+    notes: 第787弾 must_attack_creature filter で登録。

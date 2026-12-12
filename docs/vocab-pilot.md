@@ -15714,3 +15714,15 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第783弾: kind: state の effect に win/lose 以外の通常 op 列も書けるようにし、条件を満たしたら状況起因処理として実行する。「自分のマナゾーンに水のカードがなければ、このクリーチャーを破壊する」用。対象 dmx22a-049 飢えと乾き ケローラ。T1800、tests/test_vocab_pilot783.py（対照つき）。
 
 照合: converted **10,759 → 10,762** / rejects **902 → 899**。次の番号: パイロット784 / プロト T1801。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第784弾: break_chooser victim_optional／第785弾: mana_charge deny／第786弾: enter_bz_non_summon deny／第787弾: must_attack_creature filter
+
+第784弾: break_chooser: victim_optional で「相手が自分のシールドを選ぶ時、かわりに自分が選んでもよい」を表す（ブレイク時のシールド選択で被害者に肩代わりを諮問）。対象 dmrp13-013「古の守護者」。T1801、tests/test_vocab_pilot784.py。
+
+第785弾: permissions に mana_charge 行為を追加。手札のカードに deny [mana_charge] が及んでいればチャージステップで置けない。「次の自分のターンのはじめまで、相手は自身の手札をマナゾーンに置けない」は modify dynamic＋duration until_next_own_turn_start。対象 dm25ex2-cho050 リアリティ・ヴォイド。T1802、tests/test_vocab_pilot785.py。
+
+第786弾: permissions に enter_bz_non_summon 行為を追加し、reason が summon 以外の入場を移動適用時に止める。affects zone: any も有効化。対象 dmrp18-a12 洗脳センノー。T1803、tests/test_vocab_pilot786.py。
+
+第787弾: must_attack_creature: {filter: {...}} で「可能ならパワー2222以下のクリーチャーを攻撃する」を表す（合法な攻撃先にフィルタ一致があれば攻撃先をそれらに限る）。対象 dmrp08-058 ホンヤクツーヤク。T1804、tests/test_vocab_pilot787.py。
+
+照合: converted **10,762 → 10,766** / rejects **899 → 895**。次の番号: パイロット788 / プロト T1805。rust_sync スタンプは次の機構追加とまとめて再記録する。
