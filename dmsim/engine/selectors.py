@@ -312,6 +312,8 @@ class SelectorMixin:
                 if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（civs_of と同じ）: ゾーン内のカード群の名前の和集合
                     return sorted({self._chars_val(c, "name") for c in self.candidates(v, env)})
                 return sorted({self._chars_val(c[0], "name") for c in self._expr_refs(v, env)})
+            if "mod" in x:   # 第855弾: 剰余
+                return self.eval_expr(x["mod"][0], env) % x["mod"][1]
             if "sum" in x:
                 return sum(self.eval_expr(v, env) for v in x["sum"])
             if "mul" in x:
@@ -329,7 +331,7 @@ class SelectorMixin:
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
+                  "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "mod", "bundles", "declared",
                   "total_cost", "total_power", "max_power", "max_printed_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。

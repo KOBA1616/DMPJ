@@ -639,6 +639,11 @@ class Checker:
                 for e in v:
                     self.expr(e, where)
                 return
+            if k == "mod":   # 第855弾: 剰余 [expr, 正の整数]
+                if not isinstance(v, list) or len(v) != 2 or not isinstance(v[1], int) or v[1] <= 0:
+                    raise DefError(f"{where}: mod needs [expr, positive int]")
+                self.expr(v[0], where)
+                return
             if k in ("min", "max"):   # 第545弾: 小さい方／大きい方（「〜していれば」の二値化に min で上限をかける）
                 if not isinstance(v, list) or not v:
                     raise DefError(f"{where}: {k} needs a non-empty list of exprs")

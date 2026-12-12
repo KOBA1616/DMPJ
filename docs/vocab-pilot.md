@@ -15834,3 +15834,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 852 `opt_reduce.amount: {fuel_cost: true}`（捨てた燃料のコスト合計ぶん軽減）。対象 dm24ex3-042。proto T1856、テスト tests/test_vocab_pilot852.py。次の番号: パイロット853 / プロト T1857。
 - 853 `opt_reduce.must: true`（必須の選択＋軽減。reduce/normal諮問を省略）。対象 dmrp19-002。あわせて dm24ex3-042/T1856 の affects を `affects: self, zone: hand` 形へ修正（dict形では opt_reduce が集約されなかった）。proto T1857、テスト tests/test_vocab_pilot853.py。次の番号: パイロット854 / プロト T1858。
 - 854 `modal unchosen_only: true`（このゲーム中まだ選んでいないモードだけ、game_countersに記録）。対象 dm25ex2-026。proto T1858、テスト tests/test_vocab_pilot854.py。次の番号: パイロット855 / プロト T1859。
+- 855 式 `mod: [expr, 正の整数]`（剰余。シールド数偶奇等）。対象 dm23ex3-027。proto T1859、テスト tests/test_vocab_pilot855.py。次の番号: パイロット856 / プロト T1860。

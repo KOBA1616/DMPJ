@@ -3522,6 +3522,21 @@
         "$ref": "#/$defs/expr"
        }
       },
+      "mod": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "$ref": "#/$defs/expr"
+        },
+        {
+         "type": "integer",
+         "minimum": 1
+        }
+       ],
+       "items": false,
+       "minItems": 2,
+       "maxItems": 2
+      },
       "mul": {
        "type": "array",
        "items": {

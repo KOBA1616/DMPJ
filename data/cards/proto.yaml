@@ -61544,3 +61544,19 @@ cards:
       modes:
       - [{op: draw, count: 1}]
       - [{op: draw, count: 2}]
+- id: T1859
+  name: 試験用偶数攻撃獣
+  types: [creature]
+  civs: [zero]
+  cost: 10
+  power: 10001
+  mana: 1
+  abilities:
+  - kind: static
+    if: {all: [{exists: {ref: self, filter: {entered_this_turn: true}}}, {cmp: [{mod: [{bundles: {owner: opp}}, 2]}, "==", 0]}]}
+    affects: self
+    mod: {allow: [{action: attack_player}]}
+  - kind: static
+    if: {exists: {ref: self, filter: {entered_this_turn: true}}}
+    affects: self
+    mod: {allow: [{action: attack_creature, other: {cost_odd: false}}]}
