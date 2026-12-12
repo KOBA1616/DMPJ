@@ -563071,3 +563071,89 @@ cards:
       first_per_turn: true} を modify（duration: end_of_turn）で自身に付ける形。first_per_turn
       が「次に（最初の一致だけ）」を、source_subject が「それの能力」を担う。注: 解決後の呪文カード（墓地）への modify 付与が誘発収集時に読まれるかは先例が無く投入前に要確認（第264弾
       docs は modify 付与の継続的効果を収集時に見るとするが、affected のゾーン条件は未確認）。クリーチャー面は W・ブレイカー＋出た時破壊1体。原文どおり厳密。'
+- id: dmc43-019
+  name: エルメテウス・雷撃・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '自分のシールドが１枚もない時、このクリーチャーは「スピードアタッカー」を得る。
+
+    自分の最後のシールドがブレイクされる時、相手のパワー4000以下のクリーチャーを１体破壊してから、そのシールドをブレイクする。
+
+    自分の最後のシールドが墓地に置かれる時、相手のパワー4000以下のクリーチャーを１体破壊してから、そのシールドを墓地に置く。
+
+    W・ブレイカー'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: you
+      - ==
+      - 0
+    mod:
+      grant:
+      - speed_attacker
+  - kind: replace
+    continue: true
+    when:
+      event: break
+      player: you
+    if:
+      cmp:
+      - bundles:
+          owner: you
+      - ==
+      - 1
+    instead:
+    - &id393
+      op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 4000
+        count: 1
+      to: graveyard
+      reason: destroy
+  - kind: replace
+    when:
+      event: move
+      from: shield
+      to: graveyard
+      subject:
+        owner: you
+    if:
+      cmp:
+      - bundles:
+          owner: you
+      - ==
+      - 1
+    instead:
+    - *id393
+    - op: move
+      select:
+        ref: event.subject
+        count: 1
+      to: graveyard
+      reason: put
+  source:
+    official: dmc43-019
+    review: pending
+    aliases:
+    - dm25-001
+    notes: 'DI班: シールド0枚でスピードアタッカーは static if count shield==0 grant。最後のシールドのブレイクは dm24-006
+      先例（replace continue:true＋bundles==1）で破壊してからブレイク。最後のシールドが墓地に置かれる時は move shield→graveyard
+      の replace（bundles==1）で破壊＋event.subject を墓地へ運ぶ。W・ブレイカーはキーワード。原文厳密。'
