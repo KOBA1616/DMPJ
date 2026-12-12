@@ -61481,3 +61481,14 @@ cards:
   - kind: static
     affects: self
     mod: {declared_cost_reduce: {kind: ddd, amount: 2, min: 0}}
+- id: T1854
+  name: 試験用山札固定獣
+  types: [creature]
+  civs: [nature]
+  cost: 4
+  power: 12000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: opp}
+    mod: {deny: [look_at_deck, flip_up, shuffle_deck]}

@@ -15829,3 +15829,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 847 `sac_reduce_used` イベント（subject: 軽減先、src: ササゲール持ち、when.src: self で照合。召喚先の入場後に発表し、破壊済みの発生源も bz 時代の姿で誘発する）。対象 dmrp19-054。proto T1849/T1850、テスト tests/test_vocab_pilot847.py。次の番号: パイロット848 / プロト T1851。
 - 848 面宣言 `additional_cost {select, to, reason}`（必須追加コスト。支払えない時は実行候補に出さず、無料実行でも支払う）。対象 dmex08-090。proto T1851/T1852、テスト tests/test_vocab_pilot848.py。次の番号: パイロット849 / プロト T1853。
 - 849 mod `declared_cost_reduce {kind: ddd|vividraw, amount, min}`（宣言コストだけの軽減。vividraw は選択肢提示と支払い、ddd は play_self via: d_d_d に適用）。対象 dm25ex3-059 / dmrp16-s09。proto T1853、テスト tests/test_vocab_pilot849.py。次の番号: パイロット850 / プロト T1854。
+- 850 `shuffle_deck` deny（permissions 追加、_shuffle で照合。山札の順序を変えられない）。対象 dm25ex1-049。proto T1854、テスト tests/test_vocab_pilot850.py。次の番号: パイロット851 / プロト T1855。

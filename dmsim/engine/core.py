@@ -1308,6 +1308,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         s.pub.append(rec)
 
     def _shuffle(self, p: int, zone: str = "deck"):
+        if zone == "deck" and any(not self.permits(c, "shuffle_deck") for c in self.s.zones["deck"][p]):
+            return   # 第850弾: 山札の順序を変えられない
         self.note_public("shuffle", player=p, zone=zone)
         lst = self.s.zones[zone][p]
         for i in range(len(lst) - 1, 0, -1):
