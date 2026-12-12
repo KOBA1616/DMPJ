@@ -564785,3 +564785,44 @@ cards:
     review: pending
     aliases:
     - dm29-009hc
+- id: dmrp19-054
+  name: 機勇 スタバ-２
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ヒューマノイド
+  - ビーストフォーク
+  - ディスタス
+  mana: 1
+  text: 'ササゲール２（ディスペクターを召喚する時、コストを２少なくしてもよい。そうしたら、このクリーチャーを破壊する。そのディスペクターのコストは０以下にはならない）
+
+    このクリーチャーの「ササゲール」能力を使った時、そのコストを少なくしたディスペクターに、このターン「スピードアタッカー」と「マッハファイター」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない。「マッハファイター」を持つクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      sac_reduce: 2
+  - kind: trigger
+    when:
+      event: sac_reduce_used
+      src: self
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        grant:
+        - speed_attacker
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  source:
+    official: dmrp19-054
+    review: pending
