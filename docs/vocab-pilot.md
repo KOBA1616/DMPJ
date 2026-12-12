@@ -15839,3 +15839,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 857 フィルタ `was_attacked_this_turn`（被攻撃履歴 hist:attack_on）。対象 dm36-038（「このクリーチャーを攻撃できるクリーチャーは自分を攻撃できない」は can_attack フィルタ＋deny attack_player で近似ではなく攻撃可能範囲として表現）。proto T1861、テスト tests/test_vocab_pilot857.py。次の番号: パイロット858 / プロト T1862。
 - 858 `via: s_trigger`（S・トリガーで唱えた呪文の cast／解決後 move に経路印、VIAS追加）。対象 dm08-s05。proto T1862、テスト tests/test_vocab_pilot858.py。次の番号: パイロット859 / プロト T1863。
 - 859 フィルタ `linked_with_names: [名前...]`（特定名すべてとリンクしている）。対象 dmx21-017。proto T1863、テスト tests/test_vocab_pilot859.py。次の番号: パイロット860 / プロト T1864。
+- 860 mod `must_be_chosen_max_bundle`＋extremal `min/max_bundle_size`（束サイズ最大の選択強制）。対象 dmex08-153（「カワイイと思う」主観条項はジョーカーズ指定として登録、主観判定自体は対象外として注記）。proto T1864、テスト tests/test_vocab_pilot860.py。次の番号: パイロット861 / プロト T1865。

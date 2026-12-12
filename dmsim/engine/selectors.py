@@ -1009,8 +1009,11 @@ class SelectorMixin:
             out = [c for c in out if c not in excluded]
         if "extremal" in sel and out:   # 「パワーが一番小さい／大きいクリーチャー」（第162弾）: 候補の中で現在パワー（常在型の修整込み）が最小／最大のものだけに絞る。同点はすべて残し、どちらを選ぶかは chooser の選択に委ねる
             # min_cost / max_cost は「コストが一番小さい／大きいカード」（第508弾）: 現在コストで同じ絞り込みをする
-            key = "power" if sel["extremal"].endswith("power") else "cost"
-            pw = {c: self.chars_ro(c)[key] for c in out}
+            if sel["extremal"].endswith("bundle_size"):   # 第860弾
+                pw = {c: 1 + len(self.s.cards[c].under) for c in out}
+            else:
+                key = "power" if sel["extremal"].endswith("power") else "cost"
+                pw = {c: self.chars_ro(c)[key] for c in out}
             edge = min(pw.values()) if sel["extremal"].startswith("min") else max(pw.values())
             out = [c for c in out if pw[c] == edge]
         return out
@@ -1088,6 +1091,17 @@ class SelectorMixin:
                      if self.s.cards[c].zone != "bz"
                      or self.s.cards[c].controller not in must_by_ctrl
                      or c in must_by_ctrl[self.s.cards[c].controller]]
+        # 第860弾: 束サイズ最大の選択強制（カワイさ一番）
+        maxb_ctrl = {self.s.cards[c].controller for c in cands
+                     if self.s.cards[c].zone == "bz" and self.s.cards[c].controller != chooser
+                     and self.chars_ro(c).get("must_be_chosen_max_bundle")}
+        for ctrl in maxb_ctrl:
+            pool = [c for c in cands if self.s.cards[c].zone == "bz" and self.s.cards[c].controller == ctrl]
+            if pool:
+                edge = max(1 + len(self.s.cards[c].under) for c in pool)
+                cands = [c for c in cands if self.s.cards[c].zone != "bz"
+                         or self.s.cards[c].controller != ctrl
+                         or 1 + len(self.s.cards[c].under) == edge]
         if "distinct_from" in sel:   # 「自分のどのクリーチャーともコストが異なる」（第147弾・型1）: 参照集合のコストと重なる候補を外す。
             # 評価は選択開始時に1回だけ（＝出す前の場。選んだカードが出た後に場のコストが増えても残りの選択には影響しない）
             ref_costs = {self.chars_ro(c)["cost"] for c in self.candidates(sel["distinct_from"], env)}
