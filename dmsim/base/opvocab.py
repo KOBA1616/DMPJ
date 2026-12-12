@@ -74,7 +74,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'invade': {'onto': 'selector'},
     'summon_on': {'parts': 'any', 'tapped': 'bool?'},
     'attach_seal': {'select': 'selector', 'count': 'int?'},
-    'remove_seal': {'select': 'selector', 'count': 'int?'},
+    'remove_seal': {'select': 'selector', 'count': 'int?', 'to': 'zone?', 'position': 'any?'},
     'end_turn': {},
     'use_partner': {'of': 'str?', 'exclude_self': 'bool?', 'pending': 'bool?', 'any_number': 'bool?'},
     'use_cip': {'select': 'selector', 'optional': 'bool?'},
