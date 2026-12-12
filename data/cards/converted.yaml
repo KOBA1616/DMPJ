@@ -566145,3 +566145,91 @@ cards:
     aliases:
     - dmc40-008
     - dmc55-014
+- id: dmex08-153
+  name: ちょっと☆きゃわ☆じょらごん
+  types:
+  - creature
+  neo: true
+  civs:
+  - zero
+  cost: 7
+  power: 5000
+  races:
+  - マスター・ドラゴン
+  - ジョーカーズ
+  mana: 1
+  evolve_from:
+    races:
+    - ジョーカーズ
+  text: 'NEO進化：自分の、カワイイと思うジョーカーズ・クリーチャー１体の上に置いてもよい。
+
+    このクリーチャーは、下に重ねたカード１枚につき、カワイさ+１される。
+
+    このクリーチャーが攻撃する時、カワイイと思うジョーカーズを１体、自分の手札から相手に見せ、このクリーチャーの下に置いてもよい。
+
+    相手が自分のクリーチャーを選ぶ時、可能ならカワイさが一番のクリーチャーを選ぶ。
+
+    ジョラゴン・ポップ １:このクリーチャーがバトルゾーンを離れる時、かわりにこのクリーチャーの下に重ねたカードを１枚、自分の墓地に置いてもよい。それがジョーカーズ・クリーチャーなら、そのクリーチャーの「このクリーチャーがバトルゾーンに出た時」で始まる能力を１つ使ってもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: put_under
+        select:
+          zone: hand
+          owner: you
+          filter:
+            races:
+            - ジョーカーズ
+          count: 1
+        onto:
+          ref: self
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      must_be_chosen_max_bundle: true
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      subject: self
+      from: bz
+    if:
+      exists:
+        under_of:
+          ref: self
+    instead:
+    - op: move
+      select:
+        under_of:
+          ref: self
+        count: 1
+      to: graveyard
+      reason: put
+      as: popped
+    - op: if
+      cond:
+        exists:
+          ref: popped
+          filter:
+            types:
+            - creature
+            races:
+            - ジョーカーズ
+      then:
+      - op: use_cip
+        select:
+          ref: popped
+        optional: true
+  source:
+    official: dmex08-153
+    review: pending
