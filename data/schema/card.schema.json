@@ -4196,6 +4196,10 @@
         "amount": {
          "type": "integer"
         },
+        "cost_set": {
+         "type": "integer",
+         "minimum": 0
+        },
         "cost_min": {
          "type": "integer"
         },
@@ -4607,6 +4611,7 @@
      ]
     },
     "choice_replacement": {},
+    "cost_set": {},
     "galaxy_shield": {},
     "ignore_deny": {},
     "ignore_keywords": {},
@@ -4654,6 +4659,7 @@
      "cost",
      "cost_may",
      "cost_min",
+     "cost_set",
      "cross_reduce",
      "crystal_soul",
      "deny",

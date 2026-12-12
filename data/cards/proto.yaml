@@ -61319,3 +61319,14 @@ cards:
   - kind: trigger
     when: {event: tap, subject: {owner: you, filter: {types: [creature]}}, cause: {by: opp, kind: [spell, ability]}}
     effect: [{op: draw, count: 1}]
+- id: T1840
+  name: 試験用コスト固定獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp, filter: {cost_le: 7, not_types: [creature]}}
+    mod: {cost_set: 8}
