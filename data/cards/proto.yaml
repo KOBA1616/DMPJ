@@ -61876,3 +61876,14 @@ cards:
   - kind: static
     affects: self
     mod: {mana_producer: true}
+- id: T1882
+  name: 試験用桃天守閣
+  types: [field, d2_field]
+  civs: [fire, nature]
+  cost: 5
+  races: [ジョーカーズ, チーム切札]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {enters_untapped: true, deny: [{action: be_tapped, by: opp}]}
