@@ -560587,3 +560587,82 @@ cards:
       true、if is_turn: you）で表した（マナ版 dm25ex3-rp4008 の3経路併記形の墓地版。第789弾 generate_from_graveyard）。スター進化・召喚時能力は
       partial の形。text は原文と完全一致。 エンジン側の注意: allow の once 消費は summon/cast/generate の経路ごとに分かれており（generate
       は消費印なし）、種類をまたいだ合計1回制限は未完（マナ版の登録先例 dm25ex3-rp4008 と同じ制限）。'
+- id: dm23rp2x-03a
+  name: Kl’avia Tune
+  types:
+  - creature
+  civs:
+  - water
+  cost: 8
+  power: 12000
+  races:
+  - マジック・コマンド・ドラゴン
+  mana: 1
+  text: 'ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、次の自分のターンのはじめまで、相手のコスト７以下のクリーチャーは攻撃もブロックもできない。
+
+    相手のコスト７以下の、クリーチャーではないカードを使うコストは、かわりに８になる。
+
+    このクリーチャーは、相手のコスト７以下の、エレメントの能力または呪文によって選ばれない。'
+  source:
+    official: dm23rp2x-03a
+    review: pending
+    notes: 第837弾 cost_set:8。CIPは gain static＋duration で次の自分のターンのはじめまで。選ばれないは be_chosen
+      deny by:opp other cost_le:7。
+    aliases:
+    - dm23rp2-03a
+    - dm23rp2-05b
+    - dm23rp2-s03
+    - dm23rp2x-05b
+    - dm23rp2x-s03
+    - dm23rp2x-s03x
+  keywords:
+  - blocker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        gain:
+        - kind: static
+          affects:
+            owner: opp
+            zone: bz
+            filter:
+              types:
+              - creature
+              cost_le: 7
+          mod:
+            deny:
+            - attack_player
+            - attack_creature
+            - block
+      duration: until_next_own_turn_start
+  - kind: static
+    affects:
+      owner: opp
+      zone: any
+      filter:
+        cost_le: 7
+        not_types:
+        - creature
+    mod:
+      cost_set: 8
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        by: opp
+        other:
+          cost_le: 7
