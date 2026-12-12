@@ -558481,3 +558481,233 @@ cards:
     - dm25rp3-sec20
   keywords:
   - blocker
+- id: dm26ex3-dcr011
+  name: 流星のガイアッシュ・カイザー
+  types:
+  - creature
+  civs:
+  - water
+  - nature
+  cost: 6
+  mana: 1
+  text: '相手のターンの終わりに、相手がそのターン中、マナゾーンのカードをタップせずに、クリーチャーを出すか呪文を唱えていて、自分の 《流星のガイアッシュ・カイザー》がなければ、このクリーチャーをコストを支払わずに召喚してもよい。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、カードを２枚引く。
+
+    自分のコスト10以上のクリーチャーの召喚コストを４少なくする。ただしコストは０以下にならない。
+
+    相手のクリーチャーは、出たターンに自分を攻撃できない。'
+  source:
+    official: dm26ex3-dcr011
+    review: pending
+    notes: 第835弾 cast_unpaid＋enter_unpaid の合算条件で相手ターン終わりの無料召喚（play_free）。自分の同名不在は
+      count==0。出たターン自分を攻撃できないは entered_this_turn 対象の attack_player deny。コスト軽減は partial
+      の形。
+    aliases:
+    - dm22rp1-tr6
+    - dm22rp2-tr7
+    - dm22rp2x-tr7
+    - dm23bd1-se003
+    - dm23ex1-015
+    - dm24ex1-pr4
+    - dm25ex2-cho013
+    - dm25ex3-rp1tr8
+    - dm25ex3-str5
+    - dm25rp1-tr08
+    - dm26sd1-a007
+    - dm26sd1-h001
+    - dm26sd1-h001sec
+    - dm26sd1-h001star
+    - dm26sd1-l007
+    - dmart05-004
+    - dmart18-003
+    - dmex17-021
+    - promoy21-077
+    - promoy22-015
+  power: 8000
+  races:
+  - ブルー・コマンド・ドラゴン
+  - グリーン・コマンド・ドラゴン
+  - ハンター
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        cost_ge: 10
+        types:
+        - creature
+    mod:
+      cost: -4
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+    if:
+      all:
+      - is_turn: opp
+      - any:
+        - cmp:
+          - turn_count:
+              kind: enter_unpaid
+              owner: opp
+          - '>='
+          - 1
+        - cmp:
+          - turn_count:
+              kind: cast_unpaid
+              owner: opp
+          - '>='
+          - 1
+      - cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              name: 流星のガイアッシュ・カイザー
+        - ==
+        - 0
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+  - kind: static
+    affects:
+      owner: opp
+      zone: bz
+      filter:
+        types:
+        - creature
+        entered_this_turn: true
+    mod:
+      deny:
+      - attack_player
+- id: dm26rp1-td004
+  name: 爆藍月 スケルハンター
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  mana: 1
+  text: 'ハイパーエナジー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、カードを２枚引いてもよい。
+
+    相手のクリーチャーは、出たターンに攻撃できない。
+
+    相手のクリーチャーは、ターンのはじめ以外、アンタップしない。'
+  source:
+    official: dm26rp1-td004
+    review: pending
+    notes: 第833弾 be_untapped deny（効果アンタップ禁止、ターン開始時一括は通る）。出たターン攻撃不可は entered_this_turn
+      対象の deny。
+    aliases:
+    - dm24ex3-rp3002
+    - dm24rp3-002
+  power: 7000
+  races:
+  - グレートメカオー
+  keywords:
+  - hyper_energy
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 2
+  - kind: static
+    affects:
+      owner: opp
+      zone: bz
+      filter:
+        types:
+        - creature
+        entered_this_turn: true
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+  - kind: static
+    affects:
+      owner: opp
+      zone: bz
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - be_untapped
+- id: dmx14-004
+  name: 紫電城 バルザーク
+  types:
+  - field
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: 城-自分のシールドをひとつ選び、このカードを付けて要塞化する。その要塞化されたシールドがシールドゾーンから離れた時、このカードを自分の墓地に置く。（「S・トリガー」能力を使う場合は、このカードを墓地に置く前に使う）バトルゾーンにある自分のクリーチャーがブレイクするシールドの数を２倍にする。この城を付けて要塞化したシールドが他の城によって要塞化されていなければ、そのシールドが相手のクリーチャーにブレイクされる時、かわりに自分のシールドを１枚手札に加えてもよい。
+  source:
+    official: dmx14-004
+    review: pending
+    notes: 第834弾 breaks_mul:2 でブレイク数2倍。
+    aliases:
+    - dm30-s04
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: castle_link
+  - kind: replace
+    when:
+      event: break
+      player: you
+      shield:
+        castle_of: self
+        castle_only: self
+    optional: true
+    instead:
+    - op: move
+      select:
+        count: 1
+        zone: shield
+        owner: you
+        exclude:
+          ref: event.shield
+      to: hand
+      reason: put
+  - kind: static
+    affects:
+      owner: you
+      zone: bz
+      filter:
+        types:
+        - creature
+    mod:
+      breaks_mul: 2
