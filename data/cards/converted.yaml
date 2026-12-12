@@ -551540,3 +551540,238 @@ cards:
     mod:
       deny:
       - attack_target_change
+- id: dmrp04m-s07
+  name: スペリオル・シルキード
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  mana: 1
+  text: 'Q・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、パワーが12000より小さいクリーチャーをすべて持ち主のマナゾーンに置く。
+
+    このクリーチャーがバトルゾーンを離れた時、コストが10以下の進化ではないクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。
+
+    カードをこのクリーチャーの上に置くことはできない。'
+  source:
+    official: dmrp04m-s07
+    review: pending
+    notes: 第802弾 be_stacked_on deny で登録。
+  power: 21000
+  races:
+  - グランセクト
+  keywords:
+  - quad_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_stacked_on
+- id: dm33-030
+  name: 変身人形イルルカ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  text: 「墓地進化」を持つクリーチャーを１体
+  source:
+    official: dm33-030
+    review: pending
+    notes: 第803弾 grave_evo フィルタで登録。
+  power: 3000
+  races:
+  - デスパペット
+  - オリジン
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+      effect:
+      - op: move
+        select:
+          ref: self
+        to: graveyard
+        reason: destroy
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      from: bz
+      to: graveyard
+      reason: destroy
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        count: 4
+        look: true
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - creature
+          grave_evo: true
+        count: 1
+        up_to: true
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+- id: dm32-027
+  name: ギガジョーカー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  mana: 1
+  text: 自分の進化クリーチャーを攻撃する
+  source:
+    official: dm32-027
+    review: pending
+    notes: 第787弾 must_attack_creature filter で登録。
+  power: 3000
+  races:
+  - キマイラ
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: chosen
+      - op: modify
+        select:
+          ref: chosen
+        mod:
+          must_attack_creature:
+            filter:
+              types:
+              - evolution
+        duration: end_of_turn
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - evolution
+    mod:
+      grant:
+      - slayer
+- id: dm28-006
+  name: 黒神龍アマデウス
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  mana: 1
+  text: '自分のマナゾーンまたは墓地に、同じ名前を持つカードが２枚以上あれば、このクリーチャーを破壊する。
+
+    T・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)'
+  source:
+    official: dm28-006
+    review: pending
+    notes: 第805弾 max_name_count＋state で登録。
+  power: 15000
+  races:
+  - ドラゴン・ゾンビ
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: state
+    if:
+      cmp:
+      - max_name_count:
+          zone:
+          - mana
+          - graveyard
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: destroy
+- id: dmex15-b023
+  text: '黒神龍アマデウス: T・ブレイカー 自分のマナゾーンまたは墓地に、同じ名前を持つカードが２枚以上あれば、このクリーチャーを破壊する。 / 「ぼくだって！決闘者なんだ」:
+    S・トリガー 自分の山札の上から１枚目をマナゾーンに置く。その後、それと同じコストを持つ他のカードが自分のマナゾーンになければ、自分の山札の上から１枚目をマナゾーンに置く。'
+  faces:
+  - name: 黒神龍アマデウス
+    types:
+    - creature
+    civs:
+    - darkness
+    cost: 7
+    power: 15000
+    races:
+    - ドラゴン・ゾンビ
+    keywords:
+    - triple_breaker
+  - name: 「ぼくだって！決闘者なんだ」
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 4
+    keywords:
+    - s_trigger
+    spell:
+    - op: mana_put
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+  source:
+    official: dmex15-b023
+    review: pending
+    notes: 第805弾 max_name_count＋state で登録。
+  abilities:
+  - kind: state
+    if:
+      cmp:
+      - max_name_count:
+          zone:
+          - mana
+          - graveyard
+          owner: you
+      - '>='
+      - 2
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: destroy

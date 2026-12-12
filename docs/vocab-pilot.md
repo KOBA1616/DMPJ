@@ -15770,3 +15770,11 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 第801弾: generate_from_mana 許可（マナのタマシード等を実行）。対象候補 dmrp21-023 は「そうしたら」追随が未表現のため登録見送り。T1819。
 
 照合: converted **10,781 → 10,783** / rejects **880 → 878**。次の番号: パイロット802 / プロト T1820。
+
+## 第802弾: be_stacked_on deny／第803弾: grave_evo／第805弾: max_name_count
+
+第802弾: permissions be_stacked_on。対象 dmrp04m-s07。T1820。
+第803弾: フィルタ grave_evo。対象 dm33-030。あわせて must_attack_creature filter で dm32-027 を登録。
+第805弾: 式 max_name_count（対象群の同名最大枚数）。対象 dm28-006 / dmex15-b023。T1821。
+
+照合: converted **10,783 → 10,788** / rejects **878 → 873**。次の番号: パイロット806 / プロト T1822。
