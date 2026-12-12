@@ -280,6 +280,9 @@
    ],
    "additionalProperties": false
   },
+  "pay_mana_filter": {
+   "$ref": "#/$defs/filter"
+  },
   "evolve_civs": {
    "type": "array",
    "items": {
@@ -749,6 +752,9 @@
       "select"
      ],
      "additionalProperties": false
+    },
+    "pay_mana_filter": {
+     "$ref": "#/$defs/filter"
     },
     "evolve_civs": {
      "type": "array",

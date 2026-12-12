@@ -109,6 +109,7 @@ class Face:
     free_if: dict | None = None                           # 条件を満たす間はコストを支払わずに召喚できる（G・ゼロ）
     cast_if: dict | None = None                           # 条件を満たす間だけ唱えられる（第689弾: 憎悪と怒りの獄門）
     additional_cost: dict | None = None                   # 必須追加コスト {select, to, reason}（第848弾）
+    pay_mana_filter: dict | None = None                   # 支払いマナ限定フィルタ（第863弾）
     galaxy_shield: dict | None = None                     # ギャラクシールド: {cost, civs} 代替コストで表向きにシールド化する
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs} 支払い時に追加でこのコストを好きな回数払える
     tap_entry: bool = False                               # タップして出してもよい（第259弾）: 召喚時にタップ状態で出すか選べる
@@ -192,6 +193,7 @@ class CardDef:
     free_if: dict | None = None
     cast_if: dict | None = None
     additional_cost: dict | None = None
+    pay_mana_filter: dict | None = None
     galaxy_shield: dict | None = None
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs}
     tap_entry: bool = False                               # タップして出してもよい（第259弾）
@@ -1437,6 +1439,8 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 or ac2.get("to", "graveyard") not in chk.zones or ac2.get("reason", "destroy") not in REASONS:
             raise DefError(f"{where}: additional_cost needs {{select, to?, reason?}}")
         chk.selector(ac2["select"], where + ".additional_cost")
+    if "pay_mana_filter" in raw:   # 第863弾
+        chk.filter(raw["pay_mana_filter"], where + ".pay_mana_filter")
     if "galaxy_shield" in raw:
         gs = raw["galaxy_shield"]
         if not isinstance(gs, dict) or not isinstance(gs.get("cost"), int) or set(gs.get("civs", [])) - CIVS:
@@ -1565,7 +1569,7 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 evolve_civs=tuple(raw.get("evolve_civs") or ()), evolve_zones=tuple(raw.get("evolve_zones") or ()),
                 soul_shift=raw.get("soul_shift"),
                 cost_reduce_per_evo=int(raw.get("cost_reduce_per_evo", 0)),
-                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), additional_cost=raw.get("additional_cost"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), over_hyper=bool(raw.get("over_hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
+                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), additional_cost=raw.get("additional_cost"), pay_mana_filter=raw.get("pay_mana_filter"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), over_hyper=bool(raw.get("over_hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
 
 
 def load_rule_table(name: str) -> dict:

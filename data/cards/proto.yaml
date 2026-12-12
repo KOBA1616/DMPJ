@@ -61664,3 +61664,12 @@ cards:
       duration: until_next_own_turn_start
       dynamic: true
       if: {exists: {ref: self, filter: {tapped: true}}}
+- id: T1867
+  name: 試験用教化獣
+  types: [creature]
+  civs: [zero]
+  cost: 2
+  power: 6000
+  mana: 1
+  pay_mana_filter: {colorless: true}
+  keywords: [double_breaker]

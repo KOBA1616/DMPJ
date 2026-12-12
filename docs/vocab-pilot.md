@@ -15842,3 +15842,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 860 mod `must_be_chosen_max_bundle`＋extremal `min/max_bundle_size`（束サイズ最大の選択強制）。対象 dmex08-153（「カワイイと思う」主観条項はジョーカーズ指定として登録、主観判定自体は対象外として注記）。proto T1864、テスト tests/test_vocab_pilot860.py。次の番号: パイロット861 / プロト T1865。
 - 861 duration `while_source_tapped`（発生源がタップしている間だけ継続効果が効く）。対象 dmrp05-029。proto T1865、テスト tests/test_vocab_pilot861.py。次の番号: パイロット862 / プロト T1866。
 - 862 `modify if: <cond>`（継続条件。_ce_appliesで毎回評価）。対象 dm25bd2-001。proto T1866、テスト tests/test_vocab_pilot862.py。次の番号: パイロット863 / プロト T1867。
+- 863 面宣言 `pay_mana_filter`（支払いに使えるマナの限定）。対象 dm23ex3-052。proto T1867、テスト tests/test_vocab_pilot863.py。次の番号: パイロット864 / プロト T1868。

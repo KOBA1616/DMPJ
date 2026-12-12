@@ -1118,7 +1118,9 @@ class TurnMixin:
             # コスト軽減で0になった札は支払いなしにならず、文明の支払いが必要（112.2b）。文明なしの札は従来どおり支払いなし。
             return [[]]
         cs = 0 if raw_cost else ch.get("crystal_soul", 0)   # 水晶ソウル（第154弾）: このカードの支払いでは裏向きマナの数字が cs になる（置換。文明は得ない）
-        untapped = [c for c in self.zlist("mana", p) if c != cid and c not in (exclude or ()) and not self.s.cards[c].tapped]   # 実行するカード自身は支払いに使えない（第191弾: マナゾーンから出す時、自分をタップして払えてしまっていた）。exclude は進化元に確定したマナ等（第218弾Ω）
+        untapped = [c for c in self.zlist("mana", p) if c != cid and c not in (exclude or ()) and not self.s.cards[c].tapped]
+        if not raw_cost and getattr(d, "pay_mana_filter", None):   # 第863弾: 支払いマナ限定
+            untapped = [c for c in untapped if self.filter_match(c, d.pay_mana_filter, env={"you": p, "self": self.s.ref(cid)})]   # 実行するカード自身は支払いに使えない（第191弾: マナゾーンから出す時、自分をタップして払えてしまっていた）。exclude は進化元に確定したマナ等（第218弾Ω）
         # --- 第212弾: ブーストの発生源を集める ---
         fb = None if raw_cost else getattr(d, "mana_boost", None)   # 出すカード自身の宣言（この支払いだけ）
         if raw_cost:
