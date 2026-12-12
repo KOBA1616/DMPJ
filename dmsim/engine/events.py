@@ -395,6 +395,9 @@ class EventMixin:
             c = s.mut_card(cid)
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
+            if ev["to"] == "bz" and ev.get("reason") != "summon" and c.zone != "hold" \
+                    and not self.permits(cid, "enter_bz_non_summon"):
+                return []   # 第786弾: 「召喚以外の方法でクリーチャーをバトルゾーンに出せない」
             if ev["to"] in ("shield", "mana") and c.zone == "bz" \
                     and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
                 return []
@@ -1092,7 +1095,7 @@ class EventMixin:
                     return False
         if "zone" in pat:   # subject のいるゾーン（第212弾追加: 「自分のマナゾーンのカードをタップした時」等）。離れた時は lki のゾーンで見る
             z = lki["zone"] if lki else self.s.cards[cid].zone
-            if z != pat["zone"]:
+            if pat["zone"] != "any" and z != pat["zone"]:
                 return False
         ctrl = lki["controller"] if lki else self.s.cards[cid].controller
         if "owner" in pat and pat["owner"] != "any" and ctrl != self._rel(pat["owner"], env):

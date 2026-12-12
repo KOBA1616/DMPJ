@@ -744,8 +744,8 @@ class Checker:
             if not isinstance(m["races"], list) or not m["races"] or not all(isinstance(x, str) for x in m["races"]):
                 raise DefError(f"{where}: races must be a non-empty list of race names")
         if "break_chooser" in m:   # 第663弾: ブレイクされるシールドの選択者（キュロロ型）。"victim"＝シールドの持ち主が選ぶ
-            if m["break_chooser"] != "victim":
-                raise DefError(f"{where}: break_chooser must be 'victim'")
+            if m["break_chooser"] not in ("victim", "victim_optional"):
+                raise DefError(f"{where}: break_chooser must be 'victim' or 'victim_optional'")
         if "choice_replacement" in m:   # 第778弾: {zone: bz} / {filter: {...}} の範囲で相手の選択を肩代わりする
             cr = m["choice_replacement"]
             if not isinstance(cr, dict) or set(cr) - {"zone", "filter"} or not cr:
@@ -891,8 +891,11 @@ class Checker:
                 raise DefError(f"{where}: must_be_chosen must be true")
         if "must_attack_creature" in m:   # 「可能ならクリーチャーを攻撃する」（第171弾）: 攻撃できるクリーチャーがいればプレイヤーを攻撃できない
             mac = m["must_attack_creature"]
-            if mac is not True and not (isinstance(mac, dict) and set(mac) == {"first_only"} and mac["first_only"] is True):
-                raise DefError(f"{where}: must_attack_creature must be true or {{first_only: true}}")
+            if mac is not True and not (isinstance(mac, dict) and set(mac) == {"first_only"} and mac["first_only"] is True) \
+                    and not (isinstance(mac, dict) and set(mac) == {"filter"}):
+                raise DefError(f"{where}: must_attack_creature must be true, {{first_only: true}} or {{filter: ...}}")
+            if isinstance(mac, dict) and "filter" in mac:
+                self.filter(mac["filter"], where)
         if "battle_indestructible" in m:
             bi = m["battle_indestructible"]
             if bi is not True and not (isinstance(bi, dict) and set(bi) in ({"opponent_filter"}, {"when"})):
@@ -1229,7 +1232,7 @@ class Checker:
             raise DefError(f"{where}: unknown zone '{ab['zone']}'")
         aff = ab.get("affects")
         if isinstance(aff, dict):
-            if aff.get("zone", "bz") not in self.zones:
+            if aff.get("zone", "bz") not in self.zones and aff.get("zone") != "any":
                 raise DefError(f"{where}: unknown zone '{aff['zone']}'")
             self.filter(aff.get("filter", {}), where)
         if "redirect" in ab:   # 攻撃先変更（第171弾）: アンタップをコストに攻撃先を変える起動型能力だけ

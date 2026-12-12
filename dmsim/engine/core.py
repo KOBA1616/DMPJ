@@ -545,7 +545,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
     def _shield_break_chooser(self, victim: int, by: int) -> int:
         """ブレイクされるシールドの選択者（第663弾: キュロロ型）。
         被害者のバトルゾーンに break_chooser: victim の常在型があれば被害者が選ぶ。
-        それ以外は攻撃者（by）が選ぶ。"""
+        それ以外は攻撃者（by）が選ぶ。victim_optional（第784弾）は h_break 側で諮問する。"""
         for src in self.bz_tops(victim):
             for _, ab in self.abilities(src, "static"):
                 if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim":
@@ -556,6 +556,19 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                         continue
                 return victim
         return by
+
+    def _shield_chooser_optional(self, victim: int) -> bool:
+        """第784弾: break_chooser: victim_optional（「かわりに自分が選んでもよい」）があるか。"""
+        for src in self.bz_tops(victim):
+            for _, ab in self.abilities(src, "static"):
+                if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim_optional":
+                    continue
+                if "if" in ab:
+                    env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
+                    if not self._static_cond(ab["if"], env):
+                        continue
+                return True
+        return False
 
     def _ignored_ids(self, cid: int) -> set[str]:
         """id で指定して無視されている能力（「真上の▪️能力を無視する」など）。
@@ -696,7 +709,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     aff = ab.get("affects", {})
                     if ab.get("zone", "bz") != "bz":
                         continue
-                    if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") == c.zone:
+                    if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") in (c.zone, "any"):
                         env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                         if self._subject_match(aff, cid, env, None, base=True) and \
                                 ("if" not in ab or self._static_cond(ab["if"], env)):
@@ -858,7 +871,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             aff = ab.get("affects", {})
             if ab.get("zone", "bz") != "bz":
                 continue   # 別のゾーンで働く常在型（シールド・ゴーの静的など）は、バトルゾーンの発生源からは働かない
-            if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") == c.zone:
+            if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") in (c.zone, "any"):
                 env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                 if self._subject_match(aff, cid, env, None, base=True) and \
                         ("if" not in ab or self._static_cond(ab["if"], env)):
@@ -958,7 +971,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if m.get("player_rush"):   # 出たターンにプレイヤーだけは攻撃できる（第261弾）
                 ch["player_rush"] = True
             _mac = m.get("must_attack_creature")
-            if isinstance(_mac, dict):   # 「可能ならクリーチャーを攻撃する」（第171弾）: そのクリーチャーの初回攻撃だけ、攻撃できるクリーチャーがいればプレイヤーを攻撃できない
+            if isinstance(_mac, dict) and "filter" in _mac:
+                pass   # 第787弾: フィルタ形は combat の _taunt_filter が直接見る
+            elif isinstance(_mac, dict):   # 「可能ならクリーチャーを攻撃する」（第171弾）: そのクリーチャーの初回攻撃だけ、攻撃できるクリーチャーがいればプレイヤーを攻撃できない
                 ch["must_attack_creature_first"] = True
             elif _mac:   # 常時: 攻撃できるクリーチャーがいればプレイヤーを攻撃できない
                 ch["must_attack_creature"] = True

@@ -1281,7 +1281,10 @@ def st_draw(eng, t):                                    # 502
 def st_charge(eng, t):                                  # 503
     s = eng.s
     a = s.active
-    opts = eng._distinct_hand_options(a, "charge") + [{"key": "pass"}]
+    # 第785弾: マナチャージ禁止（手札のカードが mana_charge を deny されていれば置けない）
+    _hand = eng.zlist("hand", a)
+    opts = (eng._distinct_hand_options(a, "charge")
+            if not _hand or any(eng.permits(c, "mana_charge") for c in _hand) else []) + [{"key": "pass"}]
     ans, d = eng.ask(t, a, "charge", opts)
     if d:
         return d

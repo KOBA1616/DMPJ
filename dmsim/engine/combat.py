@@ -54,6 +54,15 @@ class CombatMixin:
         _mac = _ch["must_attack_creature"] or (_ch.get("must_attack_creature_first") and _attacked == 0)
         if _mac and creature_opts:
             return creature_opts, False
+        # 第787弾: must_attack_creature {filter}（「可能ならパワー2222以下のクリーチャーを攻撃する」）
+        for _, ab in self.abilities(cid, "static"):
+            mac = ab.get("mod", {}).get("must_attack_creature")
+            if isinstance(mac, dict) and "filter" in mac and ab.get("affects") in (None, "self"):
+                hit = [o for o in creature_opts
+                       if self.filter_match(o["target"][0], mac["filter"],
+                                            env={"you": self.s.cards[cid].controller, "vars": {}})]
+                if hit:
+                    return hit, False
         return creature_opts, True
 
     def _attack_cost(self, cid):
@@ -641,7 +650,19 @@ def h_break(eng, t):
     if t["phase"] == 0:
         n = min(t["count"], len(shields))
         opts = [eng._card_option(c) for c in shields]
-        ans, d = eng.ask(t, eng._shield_break_chooser(victim, t["by"]), "choose_shields", opts, n, n)
+        chooser = eng._shield_break_chooser(victim, t["by"])
+        if chooser != victim and not t.get("chooser_asked") and eng._shield_chooser_optional(victim):
+            # 第784弾: 「相手が自分のシールドを選ぶ時、かわりに自分が選んでもよい」
+            ans, d = eng.ask(t, victim, "yes_no", [{"key": "yes"}, {"key": "no"}],
+                             prompt="かわりに自分がシールドを選ぶ")
+            if d:
+                return d
+            t["chooser_asked"] = True
+            t["chooser_victim"] = ans[0] == 0
+            return None
+        if t.get("chooser_victim"):
+            chooser = victim
+        ans, d = eng.ask(t, chooser, "choose_shields", opts, n, n)
         if d:
             return d
         t["chosen"] = [shields[i] for i in ans]

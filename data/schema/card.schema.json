@@ -3516,6 +3516,7 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
          "evolve_base",
@@ -3524,6 +3525,7 @@
          "generate",
          "generate_from_deck_top",
          "guardman",
+         "mana_charge",
          "mill",
          "s_trigger",
          "seal_release",
@@ -3556,6 +3558,7 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
            "evolve_base",
@@ -3564,6 +3567,7 @@
            "generate",
            "generate_from_deck_top",
            "guardman",
+           "mana_charge",
            "mill",
            "s_trigger",
            "seal_release",
@@ -3675,6 +3679,7 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
          "evolve_base",
@@ -3683,6 +3688,7 @@
          "generate",
          "generate_from_deck_top",
          "guardman",
+         "mana_charge",
          "mill",
          "s_trigger",
          "seal_release",
@@ -3715,6 +3721,7 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
            "evolve_base",
@@ -3723,6 +3730,7 @@
            "generate",
            "generate_from_deck_top",
            "guardman",
+           "mana_charge",
            "mill",
            "s_trigger",
            "seal_release",
@@ -4334,7 +4342,8 @@
     "attack_cost": {},
     "break_chooser": {
      "enum": [
-      "victim"
+      "victim",
+      "victim_optional"
      ]
     },
     "choice_replacement": {},

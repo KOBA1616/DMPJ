@@ -264,6 +264,8 @@ class BreakTask(TypedDict):
     breaker: NotRequired[Ref]        # ブレイクしたクリーチャー（攻撃、またはクリーチャーの効果）
     declared: NotRequired[list]      # 宣言済みの S・トリガー [[cid, face | None]]
     fire_break: NotRequired[bool]    # ブレイクのイベントを起こすか（効果でシールドを手札に加える時は起こさない）
+    chooser_asked: NotRequired[bool] # シールド選択の肩代わり諮問済み（第784弾）
+    chooser_victim: NotRequired[bool]
     brk_list: NotRequired[list[int]]        # 置換の諮問対象のシールド（chosen の写し。第146弾）
     brk_i: NotRequired[int]                 # 諮問中のシールドの添字
     brk_p: NotRequired[int]                 # 諮問中のプレイヤーの添字（ターン・プレイヤーから）

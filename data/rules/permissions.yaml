@@ -26,6 +26,8 @@ actions:
   cast:                  {default: true,  rule: "601",    ja: 唱えられる}
   slayer:                {default: false, rule: "unverified", ja: バトルで負けた時、相手も破壊する}
   be_chosen:             {default: true,  rule: "unverified", ja: 相手に選ばれる}
+  mana_charge:           {default: true,  rule: "unverified", ja: "手札をマナゾーンに置ける（第785弾。マナチャージの禁止）"}
+  enter_bz_non_summon:   {default: true,  rule: "unverified", ja: "召喚以外の方法でバトルゾーンに出せる（第786弾）"}
   mill:                  {default: true,  rule: "unverified", ja: "山札から墓地に置ける（第782弾。相手は自身の山札からカードを墓地に置くことはできない）"}
   be_tapped:             {default: true,  rule: "unverified", ja: "タップされる（第769弾。相手はこのクリーチャーをタップできない、は deny by:opp）"}
   guardman:              {default: false, rule: "507.1a", other: attacker, ja: 攻撃先を自分の他のクリーチャーからこのクリーチャーに変更できる（ガードマン）}
