@@ -61270,3 +61270,15 @@ cards:
     affects: self
     if: {cmp: [{count: {zone: bz, owner: you, filter: {types: [creature]}}}, '<', 4]}
     mod: {remove_types: [creature]}
+- id: T1836
+  name: 試験用攻撃履歴獣
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    if: {is_turn: opp}
+    affects: {zone: bz, owner: opp, filter: {types: [creature], attacked_this_turn: false}}
+    mod: {require: [attack]}

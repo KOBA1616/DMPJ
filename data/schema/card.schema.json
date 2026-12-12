@@ -166,6 +166,7 @@
      "type": "object",
      "properties": {
       "any_of": {},
+      "attacked_this_turn": {},
       "attacking": {},
       "can_attack": {},
       "castle": {},
@@ -233,6 +234,7 @@
       "types": {},
       "ultimate_evolution": {},
       "vanilla": {},
+      "victory": {},
       "vividraw": {},
       "zone": {}
      },
@@ -608,6 +610,7 @@
        "type": "object",
        "properties": {
         "any_of": {},
+        "attacked_this_turn": {},
         "attacking": {},
         "can_attack": {},
         "castle": {},
@@ -675,6 +678,7 @@
         "types": {},
         "ultimate_evolution": {},
         "vanilla": {},
+        "victory": {},
         "vividraw": {},
         "zone": {}
        },
@@ -2915,6 +2919,7 @@
    "type": "object",
    "properties": {
     "any_of": {},
+    "attacked_this_turn": {},
     "attacking": {},
     "can_attack": {},
     "castle": {},
@@ -2981,6 +2986,7 @@
     "types": {},
     "ultimate_evolution": {},
     "vanilla": {},
+    "victory": {},
     "vividraw": {}
    },
    "additionalProperties": false

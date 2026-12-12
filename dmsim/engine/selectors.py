@@ -732,6 +732,14 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "attacked_this_turn" in f:
+            attacked = any(cid in self.s.turn_counters.get(f"hist:attackers:{p}", []) for p in (0, 1))
+            if attacked != bool(f["attacked_this_turn"]):   # 第828弾
+                return False
+        if "victory" in f:
+            has = "victory" in (self.fdef(cid).keywords or []) or "Victory Icon" in (self.fdef(cid).text or "")
+            if has != bool(f["victory"]):   # 第829弾
+                return False
         if "has_ability" in f:
             # 第825弾: 定型能力を持つ（mana_bakutan 等の面欄・キーワード・pattern）
             want = f["has_ability"]
