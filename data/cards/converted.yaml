@@ -561541,3 +561541,603 @@ cards:
         from_top: 2
       to: mana
       reason: put
+- id: dm39-010
+  name: 彼方からの言霊
+  types:
+  - spell
+  civs:
+  - water
+  cost: 7
+  mana: 1
+  text: 'バトルゾーンにある自分のサイキック・クリーチャー１体につき１枚、カードを引いてもよい。
+
+    このターン、名前に《覚醒者》とある自分のクリーチャーが攻撃する時、バトルゾーンにあるクリーチャーを１体選び、持ち主の手札に戻してもよい。'
+  source:
+    official: dm39-010
+    review: pending
+    notes: CU班。第823弾 psychic型印のcount式でドロー枚数、delayed_trigger（once:false、end_of_turn）で「このターン、覚醒者が攻撃する時」を表した。
+  spell:
+  - op: may
+    body:
+    - op: draw
+      count:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - psychic
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          name_has: 覚醒者
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: any
+          filter:
+            types:
+            - creature
+          count: 1
+        to: hand
+        reason: return
+    duration: end_of_turn
+    once: false
+- id: dm39-046
+  name: ヤミノキルマジロ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  mana: 1
+  text: 'S・トリガー
+
+    このクリーチャーをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選ぶ。そのターン、そのクリーチャーのパワーは-1000される。バトルゾーンにある自分のサイキック・クリーチャー１体につき、選んだクリーチャーのパワーはさらに-1000される。(パワー０以下のクリーチャーは破壊される)'
+  source:
+    official: dm39-046
+    review: pending
+    notes: CU班。第823弾 psychic型印のcount式で「1体につきさらに-1000」を表した。
+  power: 2000
+  races:
+  - ダーク・モンスター
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: modify
+      select:
+        ref: t
+        count: 1
+      mod:
+        power: -1000
+      duration: end_of_turn
+    - op: modify
+      select:
+        ref: t
+        count: 1
+      mod:
+        power:
+          amount: -1000
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - psychic
+      duration: end_of_turn
+- id: dm39-051
+  name: メビウス・トルネード
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: 相手の、パワー5000以下のクリーチャーを１体破壊する。バトルゾーンに自分のサイキック・クリーチャーがあれば、相手の、パワー5000以下のクリーチャーをもう１体破壊する。
+  source:
+    official: dm39-051
+    review: pending
+    notes: CU班。第823弾 psychic型印で存在条件を表し、条件成立時のみ2体目を破壊する。
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        power_le: 5000
+      count: 1
+  - op: if
+    cond:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - psychic
+    then:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 5000
+        count: 1
+- id: dmc65-010
+  name: 爆竜フレームシヴァXX
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  mana: 1
+  text: 'バトルゾーンにある自分の、コスト５以下のサイキック・クリーチャーはブロックされない。
+
+    このクリーチャーが攻撃する時、自分の山札を見る。その中から名前に《超次元》とある呪文を１枚選び、相手に見せてから自分の手札に加えてもよい。その後、山札をシャッフルする。'
+  source:
+    official: dmc65-010
+    review: pending
+    notes: CU班。第823弾 psychic型印で常在型の対象を絞り、攻撃時の山札サーチは look:true choose＋shuffle の先例形。
+    aliases:
+    - dm36-060
+  power: 5000
+  races:
+  - アーマード・ドラゴン
+  - フレイム・コマンド
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - psychic
+        cost_le: 5
+    mod:
+      grant:
+      - unblockable
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          look: true
+          filter:
+            types:
+            - spell
+            name_has: 超次元
+          count: 1
+        as: t
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: hand
+        reason: draw
+    - op: shuffle
+- id: dmd18-013
+  name: 鬼カイザー 「滅」
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  text: スピードアタッカー（このクリーチャーは召喚酔いしない）このクリーチャーが攻撃する時、相手のサイキック・クリーチャーを１体破壊する。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  source:
+    official: dmd18-013
+    review: pending
+    notes: CU班。第823弾 psychic型印で攻撃時の破壊対象を絞った。
+    aliases:
+    - dmx08-s04
+    - dmx14-025
+  power: 7000
+  races:
+  - レッド・コマンド・ドラゴン
+  - ハンター
+  - エイリアン
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - psychic
+        count: 1
+- id: dmex04-029
+  name: ボルシャック・スーパーヒーロー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時、パワー3000以下のサイキックではないクリーチャーをすべて破壊する。その後、パワー5000以下のサイキック・クリーチャーをすべて破壊する。'
+  source:
+    official: dmex04-029
+    review: pending
+    notes: CU班。第823弾 psychic型印＋not_typesで「サイキックではない/サイキック・クリーチャー」を区別し、出た時の全破壊2段を表した。
+    aliases:
+    - dmr02-011
+    - dmx18-004
+    - promoy11-026
+    - promoy12-011
+    - promoy13-007
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - ハンター
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          not_types:
+          - psychic
+          power_le: 3000
+        count: all
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - psychic
+          power_le: 5000
+        count: all
+- id: dmr02-022
+  name: 予言者ガガ・クルトン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    バトルゾーンに自分のサイキック・クリーチャーがなければ、このクリーチャーは相手プレイヤーを攻撃できない。'
+  source:
+    official: dmr02-022
+    review: pending
+    notes: CU班。第823弾 psychic型印の存在否定条件つき常在型で「なければ相手プレイヤーを攻撃できない」を表した。
+  power: 2500
+  races:
+  - ライトブリンガー
+  - エイリアン
+  keywords:
+  - blocker
+  abilities:
+  - kind: static
+    if:
+      not:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - psychic
+    affects: self
+    mod:
+      deny:
+      - attack_player
+- id: dmr03-024
+  name: ザ・美食秘宝サイキック・イーター
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  mana: 1
+  text: 'S・トリガー
+
+    ブロッカー
+
+    このクリーチャーは攻撃することができない。
+
+    このクリーチャーがバトルゾーンを離れた時、相手は自身のサイキック・クリーチャーを１体選び、破壊する。'
+  source:
+    official: dmr03-024
+    review: pending
+    notes: CU班。第823弾 psychic型印＋chooser:oppで「相手は自身のサイキックを1体選び破壊」を表した。
+  power: 4000
+  races:
+  - パンドラボックス
+  - エイリアン
+  keywords:
+  - s_trigger
+  - blocker
+  - cannot_attack
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - psychic
+        count: 1
+        chooser: opp
+- id: dmr04-024
+  name: 問答無用だ！鬼丸ボーイ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: 'S・トリガー(このクリーチャーをシールドゾーンから手札に加える時、コストを支払わずにすぐ召喚してもよい)
+
+    このクリーチャーをバトルゾーンに出した時、相手のサイキック・クリーチャーを、パワーの合計が8000以下になるように好きな数選び、破壊する。'
+  source:
+    official: dmr04-024
+    review: pending
+    notes: CU班。第823弾 psychic型印＋selector total_power_leで「パワー合計8000以下になるように好きな数」を表した。
+    aliases:
+    - promoy10-048
+    - promoy11-028
+  power: 2000
+  races:
+  - ヒューマノイド
+  - ハンター
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - psychic
+        count: any
+        total_power_le: 8000
+- id: dmr05-054
+  name: 希望の親衛隊ファンク
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  text: 'バトルゾーンにある相手のサイキック・クリーチャーすべてのパワーは-5000される。(パワー０以下のクリーチャーは破壊される)
+
+    バトルゾーンにある相手のサイキック以外のクリーチャーすべてのパワーは-1000される。'
+  source:
+    official: dmr05-054
+    review: pending
+    notes: CU班。第823弾 psychic型印＋not_typesで相手サイキック-5000／それ以外-1000の常在型2本。
+  power: 5000
+  races:
+  - ダークロード
+  - ハンター
+  - エイリアン
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - psychic
+    mod:
+      power: -5000
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        not_types:
+        - psychic
+    mod:
+      power: -1000
+- id: dmr05-062
+  name: 鬼姫モエル
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、パワー6000以下のサイキック・クリーチャーをすべて破壊する。
+
+    このクリーチャーは攻撃されない。'
+  source:
+    official: dmr05-062
+    review: pending
+    notes: CU班。第823弾 psychic型印で出た時の全破壊対象を絞った。攻撃されないは partial の keyword。
+    aliases:
+    - dmr05-062m
+  power: 3000
+  races:
+  - ヒューマノイド
+  - ハンター
+  - エイリアン
+  keywords:
+  - cannot_be_attacked
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - psychic
+          power_le: 6000
+        count: all
+- id: dmr05-106
+  name: まどろみのレッサーくん
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  text: このクリーチャーのパワーは、バトルゾーンにある相手のサイキック・クリーチャー１体につき+5000される。
+  source:
+    official: dmr05-106
+    review: pending
+    notes: CU班。第823弾 psychic型印のcount式で「相手のサイキック1体につき+5000」を表した。
+  power: 3000
+  races:
+  - ドリームメイト
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 5000
+        count:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - psychic
+- id: dmx06-017
+  name: ぶっとべ！サイキック
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: S・トリガー(この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい)相手のパワー11000以下のサイキック・クリーチャーを１体、破壊する。
+  source:
+    official: dmx06-017
+    review: pending
+    notes: CU班。第823弾 psychic型印で破壊対象を絞った。S・トリガーは keyword。
+  keywords:
+  - s_trigger
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - psychic
+        power_le: 11000
+      count: 1
+- id: dmx07-s01
+  name: 猛虎ライガー・ブレード
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、コスト３以下の、サイキック以外のクリーチャーをすべて破壊する。その後、コスト９以下のサイキック・クリーチャーをすべて破壊する。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dmx07-s01
+    review: pending
+    notes: CU班。第823弾 psychic型印＋not_typesでコスト条件つき全破壊2段を表した。
+    aliases:
+    - promoy13-034
+  power: 7000
+  races:
+  - デーモン・コマンド
+  - ハンター
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          not_types:
+          - psychic
+          cost_le: 3
+        count: all
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - psychic
+          cost_le: 9
+        count: all
