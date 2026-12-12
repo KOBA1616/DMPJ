@@ -451,6 +451,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             iids = self._ignored_ids(cid)
             if iids:
                 out = [(i, ab) for i, ab in out if ab.get("id") not in iids]
+        if out and any(ab.get("keyword") == "g_strike" for _, ab in out) \
+                and not self.permits(cid, "g_strike"):
+            # 第797弾: deny g_strike の間、G・ストライク能力は出ない
+            out = [(i, ab) for i, ab in out if ab.get("keyword") != "g_strike"]
         return out
 
     def _gained_statics(self, cid: int, lists=None) -> list[dict]:

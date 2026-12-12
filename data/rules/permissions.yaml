@@ -26,6 +26,7 @@ actions:
   cast:                  {default: true,  rule: "601",    ja: 唱えられる}
   slayer:                {default: false, rule: "unverified", ja: バトルで負けた時、相手も破壊する}
   be_chosen:             {default: true,  rule: "unverified", ja: 相手に選ばれる}
+  g_strike:              {default: true,  rule: "unverified", ja: "G・ストライクを使える（第797弾）"}
   look_at_deck:          {default: true,  rule: "unverified", ja: "山札を見られる（第788弾。誰も山札を見ることはできない）"}
   generate_from_graveyard: {default: false, rule: "unverified", ja: "墓地からタマシード等を実行できる（第789弾）"}
   mana_charge:           {default: true,  rule: "unverified", ja: "手札をマナゾーンに置ける（第785弾。マナチャージの禁止）"}

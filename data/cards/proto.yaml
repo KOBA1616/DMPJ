@@ -61005,3 +61005,26 @@ cards:
       select: {zone: bz, owner: you, filter: {types: [tamaseed]}, count: all}
       mod: {add_types: [creature], power_set: 8000}
       duration: end_of_turn
+- id: T1815
+  name: 試験用Gストライク封じ獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - op: modify
+      select: {zone: shield, owner: opp, count: all}
+      mod: {deny: [g_strike]}
+      duration: during_attack
+- id: T1816
+  name: 試験用Gストライク獣
+  types: [creature]
+  civs: [light]
+  cost: 2
+  power: 1000
+  keywords: [g_strike]
+  mana: 1
