@@ -15823,3 +15823,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 841 choose_race/choose_number/choose_name/choose_civ の `chooser: opp`（相手に選ばせる）＋ race_has/not_race_has の {declared:} 解決。対象 dm23-021。proto T1842、テスト tests/test_vocab_pilot841.py。次の番号: パイロット842 / プロト T1843。
 - 842 式 `max_printed_power`（カードに書かれた一番大きいパワー、印刷値）。対象 dmrp14-s11。proto T1843、テスト tests/test_vocab_pilot842.py。次の番号: パイロット843 / プロト T1844。
 - 843 フィルタ `bundle_size_ge`/`bundle_size_le`（束に含まれるカード枚数＝自身＋下のカード）。対象 dm25ex3-rp2s08。proto T1844、テスト tests/test_vocab_pilot843.py。次の番号: パイロット844 / プロト T1845。
+- 844 `opt_reduce.then` に `entry_break_own_shield`（出た時に自分のシールドを1つブレイク）と `enters_tapped`（タップして出る）を追加。対象 dm24ex4-090 / dmrp07-012。proto T1845/T1846、テスト tests/test_vocab_pilot844.py。次の番号: パイロット845 / プロト T1847。

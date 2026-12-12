@@ -61376,3 +61376,27 @@ cards:
   - kind: static
     affects: {zone: bz, owner: you, filter: {types: [creature], bundle_size_ge: 3, power_ge: 1}}
     mod: {no_leave: true}
+- id: T1845
+  name: 試験用軽減タップ獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 1, then: enters_tapped}}
+- id: T1846
+  name: 試験用軽減ブレイク獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 1, then: entry_break_own_shield}}
