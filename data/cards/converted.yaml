@@ -557856,3 +557856,210 @@ cards:
                 - creature
                 keyword: s_trigger
               count: 1
+- id: dmr01-014
+  name: 一つ目鋼人ガガ・ナオス
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 4500
+  races:
+  - グレートメカオー
+  - エイリアン
+  mana: 1
+  text: 'スペース・チャージ：水（自分のマナゾーンに水のカードが置かれた時、このクリーチャーの q 能力を使ってもよい）
+
+    q 相手のシールドをひとつ選んで見る。相手の山札の上から１枚目を裏向きのまま、そのシールドの下に置かせてもよい。そうした場合、相手は、選んで見たカードを自身の山札の一番下に置く。'
+  source:
+    official: dmr01-014
+    review: pending
+    notes: 'BS班: スペース・チャージ：水は第10弾型（move to mana 誘発、subject filter civs [water]、may）。効果は相手シールドを1つ選んで見る（choose
+      zone shield look、dmr19-061 先例形）、相手山札の上1枚をそのシールドの下に置く（put_under onto ref、onto
+      がシールドなら束になる実装）、そうした場合に選んで見たカードだけを山札の一番下へ（move card_only: true で下のカードはシールドとして残る）。山札が空なら
+      t が無く後続は行わない。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: opp
+          count: 1
+          look: true
+        as: sh
+      - op: may
+        body:
+        - op: choose
+          select:
+            zone: deck
+            owner: opp
+            from_top: 1
+            count: 1
+          as: t
+        - op: if
+          cond:
+            exists:
+              ref: t
+          then:
+          - op: put_under
+            select:
+              ref: t
+            onto:
+              ref: sh
+          - op: move
+            select:
+              ref: sh
+            to: deck
+            reason: put
+            position: bottom
+            card_only: true
+- id: dmr06-030
+  name: 炎龍秘伝カイザー・フレイム
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 7
+  mana: 1
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: レッド・コマンド・ドラゴン
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  - kind: replace
+    zone: hold
+    optional: true
+    when:
+      event: move
+      to: graveyard
+      reason: resolve
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          victory: true
+          race_has: レッド・コマンド・ドラゴン
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: return
+      position: top
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        keyword: blocker
+      count: all
+  text: 'アタック・チャンス-レッド・コマンド・ドラゴン(自分のレッド・コマンド・ドラゴンが攻撃する時、この呪文をコストを支払わずに唱えてもよい)
+
+    相手の「ブロッカー」を持つクリーチャーをすべて破壊する。
+
+    バトルゾーンに自分の(ビクトリー)を持つレッド・コマンド・ドラゴンがあれば、この呪文を唱えた後、墓地に置くかわりに山札の一番上に置いてもよい。'
+  source:
+    official: dmr06-030
+    review: pending
+    notes: 'BS班: 第829弾 victory フィルタで解消。アタック・チャンス（declare＋play_free）とブロッカー破壊は partial
+      のまま。「バトルゾーンに自分の victory レッド・コマンド・ドラゴンがあれば、唱えた後、墓地のかわりに山札の一番上に置いてもよい」は紋章系の replace（zone
+      hold、reason resolve の墓地送りを置換、dm25ex3-tf12 先例形）に optional: true と if exists（victory＋race_has
+      レッド・コマンド・ドラゴン）を付け、instead は move to deck position top。注: victory 保持側の印を持つ登録カードは現時点で無く、保持カード登録までは条件は成立しない。原文どおり厳密。'
+- id: dmx01-029
+  name: 巡霊者ウイニング・スター
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: 自分の(ビクトリー)を持つクリーチャーはすべてのバトルに勝つ。
+  source:
+    official: dmx01-029
+    review: pending
+    notes: 'BS班: 第829弾 victory フィルタで解消。static affects 自分 bz の victory クリーチャー、mod win_all_battles:
+      true。注: victory 保持側の印を持つ登録カードは現時点で無く、保持カード登録までは対象は現れない。原文どおり厳密。'
+  power: 3000
+  races:
+  - コスモ・ウォーカー
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        victory: true
+    mod:
+      win_all_battles: true
+- id: dmx03-001
+  name: 巡霊者スーパー・ウイニング・スター
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  text: 自分の(ビクトリー)を持つクリーチャーは「ブロッカー」を得、すべてのバトルに勝ち、自分のターンの終わりにアンタップされる。
+  source:
+    official: dmx03-001
+    review: pending
+    notes: 'BS班: 第829弾 victory フィルタで解消。static で自分の victory クリーチャーにブロッカー付与＋win_all_battles、自分のターンの終わり（turn_end
+      player you）に同範囲を全てアンタップ。注: victory 保持側の印を持つ登録カードは現時点で無く、保持カード登録までは対象は現れない。原文どおり厳密。'
+  power: 3000
+  races:
+  - コスモ・ウォーカー
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        victory: true
+    mod:
+      grant:
+      - blocker
+      win_all_battles: true
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          victory: true
+        count: all
