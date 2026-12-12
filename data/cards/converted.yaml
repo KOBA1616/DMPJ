@@ -566752,3 +566752,76 @@ cards:
     - dm23rp4x-tf05
     - dm24ex4-pr023
     - dmrp22-027
+- id: dmex19-s10
+  name: 水の魔術師マジックス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - トリックス
+  - チームウェイブ
+  - スペシャルズ
+  mana: 1
+  bazurenda:
+    cost: 1
+    civs:
+    - water
+  text: 'バズレンダ [cc01]（このクリーチャーのコストを支払う時、追加で[cc01]を好きな回数支払ってもよい。このクリーチャーが出た時、その[OL]能力を１回と、追加で[cc01]支払った回数、使う）
+
+    [OL]呪文を１枚、自分の墓地から手札に戻す。
+
+    自分のクリーチャーの[OL]能力を使った時、それがこのターン中３回目なら、コストの合計が６以下になるよう、呪文を２枚まで自分の手札から選び、コストを支払わずに唱えてもよい。'
+  abilities:
+  - kind: trigger
+    bazurenda: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - spell
+        count: 1
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: ol_used
+      player: you
+    if:
+      cmp:
+      - turn_count:
+          kind: ol_used
+          owner: you
+      - ==
+      - 3
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - spell
+          count: 2
+          up_to: true
+          total_cost_le: 6
+        as: spells
+      - op: play_free
+        select:
+          ref: spells
+  source:
+    official: dmex19-s10
+    review: pending
+    aliases:
+    - dmrp14-s02
