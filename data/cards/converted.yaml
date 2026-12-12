@@ -567383,3 +567383,66 @@ cards:
     aliases:
     - dm23ex1-035
     - dmex17-052
+- id: dm26ex2-mc023
+  name: ヨミとイズモの計画
+  types:
+  - spell
+  civs:
+  - water
+  - darkness
+  cost: 9
+  mana: 1
+  races:
+  - ゴッド
+  text: 'シンパシー：自分の墓地にあるゴッド・カード
+
+    自分の山札の上から４枚を墓地に置く。
+
+    クリーチャーを１体、自分の墓地から出してもよい。その後、それにリンクできる好きな数のゴッドを、自分の墓地からリンクして出してもよい。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            race_has: ゴッド
+  spell:
+  - op: mill
+    owner: you
+    count: 4
+  - op: may
+    body:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      to: bz
+      reason: put
+      as: base
+  - op: may
+    body:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          race_has: ゴッド
+          linkable_to:
+            ref: base
+        count: any
+      to: bz
+      reason: put
+  source:
+    official: dm26ex2-mc023
+    review: pending
+    aliases:
+    - dm22ex2-022
