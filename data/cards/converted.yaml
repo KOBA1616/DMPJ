@@ -566825,3 +566825,29 @@ cards:
     review: pending
     aliases:
     - dmrp14-s02
+- id: dmex17-cho38
+  name: 希望のジョー星
+  types:
+  - field
+  - d2_field
+  civs:
+  - zero
+  cost: 3
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'このゲームで使用するカード、そのコスト、そのテキスト内のコストはすべて、文明を失う。（無色となる）
+
+    （他のD２フィールドが出た時、このD２フィールドを自分の墓地に置く）'
+  abilities:
+  - kind: static
+    affects:
+      zone: any
+      owner: any
+    mod:
+      set_civs: []
+  source:
+    official: dmex17-cho38
+    review: pending
+    aliases:
+    - dmex12-022
