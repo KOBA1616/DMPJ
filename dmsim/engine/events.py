@@ -2028,6 +2028,10 @@ def h_resolve_pending(eng, t):
             # 第808弾: 「[OL]能力を使った時」合成レコード（ability 本体つき、use_triggered_ability で再使用）
             eng._collect_triggers({"ev": "ol_used", "subject": p["src"], "ability": ab,
                                    "player": p["controller"], "controller": p["controller"]})
+        if ab.get("keyword") == "ninja_strike" and p.get("src"):
+            # 第856弾: 「ニンジャ・ストライクを使った時」合成レコード
+            eng._collect_triggers({"ev": "ninja_strike_used", "subject": p["src"],
+                                   "player": p["controller"], "controller": p["controller"]})
         if ab.get("keyword") == "g_strike" and p.get("src"):
             # 第807弾: 「G・ストライクを使った時」合成レコード
             eng._collect_triggers({"ev": "g_strike_used", "subject": p["src"],

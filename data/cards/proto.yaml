@@ -61560,3 +61560,17 @@ cards:
     if: {exists: {ref: self, filter: {entered_this_turn: true}}}
     affects: self
     mod: {allow: [{action: attack_creature, other: {cost_odd: false}}]}
+- id: T1860
+  name: 試験用バイケン獣
+  types: [creature]
+  civs: [water]
+  cost: 6
+  power: 6000
+  races: [シノビ]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: ninja_strike_used, player: you, subject: {filter: {races: [シノビ]}}}
+    effect:
+    - op: may
+      body: [{op: draw, count: 1}]
