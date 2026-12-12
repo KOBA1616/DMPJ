@@ -61864,3 +61864,15 @@ cards:
       select: {zone: hand, owner: you, filter: {race_has: ゴッド, linkable_to: {ref: god}}, count: 1}
       to: bz
       reason: summon
+- id: T1881
+  name: 試験用フロッグ
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 1000
+  races: [アウトレイジ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {mana_producer: true}
