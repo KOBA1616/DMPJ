@@ -429,6 +429,17 @@ class SelectorMixin:
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
+        if kind == "cast_unpaid":   # 第835弾: cid リスト＋filter 対応（enter_unpaid と同じ方式）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"cast_unpaid:{p}", []))
+                f = spec.get("filter")
+                if f:
+                    if any(isinstance(v, dict) for v in f.values()):
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
+                total += len(lst)
+            return total
         if kind == "graveyard_put":   # 第764弾: このターンに墓地に置かれたカード（行き先が墓地の全移動。cid リスト＋filter 対応。記録は events の _record_history）
             total = 0
             for p in players:

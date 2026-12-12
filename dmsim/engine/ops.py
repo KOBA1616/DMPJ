@@ -243,6 +243,8 @@ def op_tap(eng, t, op, env, kind="tap"):
         return d
     if kind == "tap":   # 第769弾: 「相手はこのクリーチャーをタップできない」（be_tapped の deny）は効果のタップを止める
         cids = [c for c in cids if eng.permits(c, "be_tapped", by_player=env["you"])]
+    if kind == "untap":   # 第833弾: 「ターンのはじめ以外、アンタップしない」（be_untapped の deny）は効果のアンタップを止める
+        cids = [c for c in cids if eng.permits(c, "be_untapped", by_player=env["you"])]
     if kind == "tap" and op.get("no_untap_next"):
         for c in cids:
             eng.s.mut_card(c).no_untap_next = True

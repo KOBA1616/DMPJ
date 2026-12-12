@@ -33,7 +33,7 @@ REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "b
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
 VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash", "mugen_climb"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
 DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end", "while_source_in_bz", "end_of_battle"}   # while_source_in_bz（第791弾）: 発生源がバトルゾーンにある間
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "remove_types"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_mul", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_min", "cost_may", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "remove_types"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear"}   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -53,7 +53,7 @@ FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
 TURN_COUNT_KINDS = {"shield_put", "shield_left", "mana_put", "cast", "summon", "attack", "destroyed",
                     "broke_by_self", "broke_by_self_attack", "draw", "broken", "enter", "discard", "leave", "tap", "untap", "untap_creature",
-                    "block", "enter_unpaid", "attack_by", "attack_on", "tap_by", "dynamo_tap", "battle_win", "shield_to_graveyard", "graveyard_put", "shield_to_hand"}   # shield_to_hand: 第775弾。このターンにシールドが手札に加えられた回数（束単位、host 付きの下のカードは数えない）   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）。graveyard_put: 第764弾。このターンに墓地に置かれたカードの枚数（行き先が墓地の全移動を cid リスト＋filter で数える）
+                    "block", "enter_unpaid", "cast_unpaid", "attack_by", "attack_on", "tap_by", "dynamo_tap", "battle_win", "shield_to_graveyard", "graveyard_put", "shield_to_hand"}   # shield_to_hand: 第775弾。このターンにシールドが手札に加えられた回数（束単位、host 付きの下のカードは数えない）   # dynamo_tap: 第322弾。このターンに「ダイナモ」能力を使うためにタップした自分のダイナモの体数（op_modify の add_of 適用で記録。重複は数えない）。battle_win: 第382弾。このターンにそのプレイヤーのクリーチャーがバトルに勝った回数（combat の battle_win レコードの controller で集約。相打ち・敗北は数えない）。shield_to_graveyard: 第512弾。このターンにシールドゾーンから墓地に置かれたカードの枚数（cid リスト＋filter 対応。enter_unpaid と同じ方式）。graveyard_put: 第764弾。このターンに墓地に置かれたカードの枚数（行き先が墓地の全移動を cid リスト＋filter で数える）
 TURN_COUNT_ANY_KINDS = {"destroyed", "attack", "graveyard_put"}   # graveyard_put: 第764弾（「いずれかのプレイヤーの墓地に置かれていたら」の条件用）
 ORD_KINDS = {"mana_put", "enter", "cast", "summon", "draw", "attack", "attack_by", "tap_by"}   # when の {ord: ...} で照合できる kind。tap_by: 第575弾（attack_by と同じ方式のクリーチャー単位のタップ回数）
 
@@ -587,8 +587,8 @@ class Checker:
                     if "distinct" in v and (kind != "attack" or not isinstance(v["distinct"], bool)):
                         raise DefError(f"{where}: turn_count distinct is only for kind: attack, as a bool")
                     if "filter" in v:
-                        if kind not in ("attack", "enter_unpaid", "shield_to_graveyard", "summon", "graveyard_put"):
-                            raise DefError(f"{where}: turn_count filter is only for kind: attack / enter_unpaid / shield_to_graveyard / summon / graveyard_put")
+                        if kind not in ("attack", "enter_unpaid", "cast_unpaid", "shield_to_graveyard", "summon", "graveyard_put"):
+                            raise DefError(f"{where}: turn_count filter is only for kind: attack / enter_unpaid / cast_unpaid / shield_to_graveyard / summon / graveyard_put")
                         self.filter(v["filter"], where)
                 return
             if k == "used_count":   # 「使った」履歴の特性つき数え {owner?, filter?}（バンドC1 U19）
@@ -804,6 +804,9 @@ class Checker:
                     self.count_spec(ba["count"], where)
             elif not isinstance(ba, int) or isinstance(ba, bool):
                 raise DefError(f"{where}: breaks_add must be an int or {{amount, count}}")
+        if "breaks_mul" in m:   # 第834弾: ブレイク数の乗算（「ブレイクするシールドの数を2倍にする」）
+            if not isinstance(m["breaks_mul"], int) or isinstance(m["breaks_mul"], bool) or m["breaks_mul"] < 1:
+                raise DefError(f"{where}: breaks_mul must be an int >= 1")
         if "breaks_max" in m:   # ブレイク数の上限（第336弾）: 「攻撃1回につきシールドをN枚しかブレイクできない」
             if not isinstance(m["breaks_max"], int) or isinstance(m["breaks_max"], bool) or m["breaks_max"] < 0:
                 raise DefError(f"{where}: breaks_max must be an int >= 0")

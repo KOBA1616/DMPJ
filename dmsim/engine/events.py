@@ -347,6 +347,10 @@ class EventMixin:
                 rec.setdefault("ord", {})["cast"] = n
                 if rec.get("subject") is not None:   # 唱えた呪文は「使った」履歴（印刷特性のスナップショット）
                     tc.setdefault(f"hist:used:{p}", []).append(self._used_snapshot(rec["subject"][0]))
+                if rec.get("unpaid"):   # 第835弾: マナをタップせずに唱えた呪文の履歴（enter_unpaid の呪文版）
+                    self._hist_bump("cast_unpaid", p)
+                    if rec.get("subject") is not None:
+                        tc.setdefault(f"cast_unpaid:{p}", []).append(rec["subject"][0])
             elif ev == "draw":
                 n = self._hist_bump("draw", rec["player"])
                 rec.setdefault("ord", {})["draw"] = n   # draw の ord は枚単位（レコードは1枚ずつ）

@@ -15806,3 +15806,12 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 第813弾 enter_bz_non_execution、第814弾 duration end_of_battle、第815弾 battle_by_cost、第816弾 ignore_no_leave、第817弾 use_attack_trigger、第818弾 use_ability、第819弾 新カードタイプ印＋second_player＋text_has、第820弾 ignore_deny、第821弾 spell/creature_cost_of、第822弾 galaxy_shield付与、第823弾 psychic/forbidden型、第824弾 remove_types、第825弾 has_ability、第826弾 choice_replacementシールド走査、第827弾 cast_from_mana、第828弾 attacked_this_turn、第829弾 victoryフィルタ。
 
 第15弾は新規登録50件（converted 10,812 → 10,862、rejects 849 → 799）。次の番号: パイロット830 / プロト T1837。
+
+## 第830-835弾（2026-12-12、第16弾）
+
+- 830 `enter_shield`/`enter_mana` deny の全ゾーン起点化（events.py で bz 起点条件を外した）。
+- 831 `flip_up` deny（permissions 追加、op_flip_up で照合。choose reveal/gachinko 等の公開経路は対象外）。
+- 832 `break` op の `chooser` 引数（opvocab と @op 宣言の両方。proto T1837）。
+- 833 `be_untapped` deny（permissions 追加、op untap で除外。ターン開始時の一括アンタップは op を通らないため通る。「ターンのはじめ以外、アンタップしない」用）。対象 dm26rp1-td004。
+- 834 mod `breaks_mul`（ブレイク数乗算、defs/schema/core 集約。breaks_add の前に適用、breaks_max の上限は後）。対象 dmx14-004。
+- 835 turn_count `cast_unpaid`（マナをタップせずに唱えた呪文の履歴、enter_unpaid の呪文版。cid リスト＋filter 対応）。対象 dm26ex3-dcr011。proto T1838、テスト tests/test_vocab_pilot833.py。

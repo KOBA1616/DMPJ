@@ -3706,6 +3706,7 @@
          "be_chosen",
          "be_stacked_on",
          "be_tapped",
+         "be_untapped",
          "block",
          "cast",
          "cast_free",
@@ -3758,6 +3759,7 @@
            "be_chosen",
            "be_stacked_on",
            "be_tapped",
+           "be_untapped",
            "block",
            "cast",
            "cast_free",
@@ -3839,6 +3841,7 @@
            "broke_by_self_attack",
            "broken",
            "cast",
+           "cast_unpaid",
            "destroyed",
            "discard",
            "draw",
@@ -3892,6 +3895,7 @@
          "be_chosen",
          "be_stacked_on",
          "be_tapped",
+         "be_untapped",
          "block",
          "cast",
          "cast_free",
@@ -3944,6 +3948,7 @@
            "be_chosen",
            "be_stacked_on",
            "be_tapped",
+           "be_untapped",
            "block",
            "cast",
            "cast_free",
@@ -4025,6 +4030,7 @@
            "broke_by_self_attack",
            "broken",
            "cast",
+           "cast_unpaid",
            "destroyed",
            "discard",
            "draw",
@@ -4167,6 +4173,10 @@
        "additionalProperties": false
       }
      ]
+    },
+    "breaks_mul": {
+     "type": "integer",
+     "minimum": 1
     },
     "breaks_max": {
      "type": "integer",
@@ -4638,6 +4648,7 @@
      "breaks",
      "breaks_add",
      "breaks_max",
+     "breaks_mul",
      "breaks_per_power",
      "choice_replacement",
      "cost",

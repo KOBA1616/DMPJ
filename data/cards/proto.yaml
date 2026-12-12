@@ -61293,3 +61293,18 @@ cards:
   - kind: static
     affects: {zone: any, owner: opp}
     mod: {deny: [enter_shield, flip_up]}
+- id: T1838
+  name: 試験用封じ城獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  keywords: [double_breaker]
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: opp, filter: {types: [creature]}}
+    mod: {deny: [be_untapped]}
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {breaks_mul: 2}
