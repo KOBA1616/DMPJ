@@ -567217,3 +567217,64 @@ cards:
     - dm36-052
     - dmx14-021
     - dmx24-026
+- id: dmex08-222
+  name: 黒ひげ危機一発
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 5
+  power: 12000
+  races:
+  - リキッド・ピープル
+  - パンドラボックス
+  mana: 1
+  keywords:
+  - blocker
+  - triple_breaker
+  - slayer
+  text: 'ブロッカー
+
+    T・ブレイカー
+
+    スレイヤー
+
+    このクリーチャーが召喚によってバトルゾーンに出た時、カードを３枚引き、このクリーチャーを手札に戻す。その後、自分の手札を１枚、相手に見ないで選ばせ、それを見せる。相手がこのカードを選んだ場合、バトルゾーンに出す。
+
+    このカードはデッキに１枚だけ入れることができる。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: draw
+      count: 3
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        chooser: opp
+        count: 1
+      reveal: true
+      as: picked
+    - op: if
+      cond:
+        ref_is_self: picked
+      then:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  source:
+    official: dmex08-222
+    review: pending
