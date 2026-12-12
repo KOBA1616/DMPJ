@@ -554021,3 +554021,596 @@ cards:
           ref: self
       duration: end_of_turn
       once: true
+- id: dm23ex3-014
+  name: Dの頂点 ニルヴァーナ・ゼニシア
+  types:
+  - field
+  - d2_field
+  civs:
+  - light
+  cost: 3
+  races:
+  - ゼニス
+  mana: 1
+  text: 'このＤ２フィールドが出た時、相手のクリーチャーを１体選び、タップする。そのクリーチャーは、このD２フィールドがある間アンタップしない。
+
+    （他のD２フィールドが出た時、このD２フィールドを破壊する）**Dスイッチ：相手のターンのはじめに、このD２フィールドをゲーム中で一度上下逆さまにしてもよい。そうしたら、自分のクリーチャーをすべてアンタップし、このターン、それらに「ブロッカー」を与える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: chosen
+    - op: tap
+      select:
+        ref: chosen
+    - op: modify
+      select:
+        ref: chosen
+      mod:
+        deny:
+        - untap_at_start
+      duration: while_source_in_bz
+  - kind: trigger
+    dswitch: true
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: dswitch
+      - op: untap
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+      - op: modify
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+        mod:
+          grant:
+          - blocker
+        duration: end_of_turn
+  source:
+    official: dm23ex3-014
+    review: pending
+    notes: 'AQ班: 第791弾 duration while_source_in_bz で解消（dm23rp2x-030 レゴミールと同形）。出た時に相手クリーチャー1体を
+      choose で束ねてタップし、modify（deny untap_at_start、duration while_source_in_bz）でこのD2フィールドがある間アンタップしない形とした。Dスイッチは
+      partial の形（dswitch: true の turn_start opp 誘発＋may）。原文どおり厳密。'
+- id: dm25ex2-cho003
+  name: D2P ヘビーポップ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  mana: 1
+  text: 'W・ブレイカー
+
+    自分のターンの終わりに、カードを１枚引いてもよい。その後、光のコスト３以下のクリーチャーを１体、自分の手札から出してもよい。
+
+    自分のターンのはじめに、自分のD２フィールドと、自分の同じ名前のクリーチャーが４体以上あれば、自分はゲームに勝つ。'
+  power: 6500
+  races:
+  - エンジェル・コマンド
+  - マスター・イニシャルズ
+  keywords:
+  - double_breaker
+  source:
+    official: dm25ex2-cho003
+    review: pending
+    notes: 'AQ班: 第805弾 max_name_count で解消。ターン終わりは may で1枚引く、その後 may で光のコスト3以下のクリーチャーを手札から出す（move
+      put）。ターンのはじめの勝利は、自分のD2フィールドの存在（exists types d2_field）と max_name_count {zone:
+      bz, owner: you, filter: {types: [creature]}} >= 4 を if の all で併せ、op win。W・ブレイカーはキーワード。原文どおり厳密。'
+    aliases:
+    - dmex08-105
+    - dmr21-s01
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - light
+            cost_le: 3
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    if:
+      all:
+      - exists:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - d2_field
+      - cmp:
+        - max_name_count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>='
+        - 4
+    effect:
+    - op: win
+      player: you
+- id: dm26ex1-n002
+  name: ジョギメラゴン＆メラビート ～Jの焔舞～
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  mana: 1
+  text: '{GS} G・ストライク
+
+    自分の、ジョーカーズとマナゾーンにあるジョーカーズ・カードが合計４つ以上なら、このクリーチャーの召喚コストを３少なくする。
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から４枚を見る。その中からジョーカーズ・カードを１枚表向きにし、手札に加えてもよい。残りを好きな順序で山札の下に置く。
+
+    このクリーチャーの攻撃先は変更されない。'
+  power: 10000
+  races:
+  - ジョーカーズ・ドラゴン
+  keywords:
+  - g_strike
+  - speed_attacker
+  - double_breaker
+  source:
+    official: dm26ex1-n002
+    review: pending
+    notes: 'AQ班: 第800弾 attack_target_change deny で解消（static affects self / mod deny
+      [attack_target_change]、dmrp06-s08 先例）。召喚コスト-3は手札の自己常在型（zone: hand, affects:
+      self）に、自分のジョーカーズ（bz）とマナのジョーカーズ・カードの合計>=4の if を付け mod cost: -3。出た時は山札上4枚を choose
+      look で束ね、ジョーカーズ・カード1枚まで手札へ、残り（世代差し替え後の pile）を好きな順序で山札の下へ。G・ストライク／スピードアタッカー／W・ブレイカーはキーワード。原文どおり厳密。'
+    aliases:
+    - dm26ex1-secn002
+    - dm26ex1-secn002cho
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter: &id378
+              race_has: ジョーカーズ
+        - count:
+            zone: mana
+            owner: you
+            filter: *id378
+      - '>='
+      - 4
+    mod:
+      cost: -3
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        count: 4
+        look: true
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter: *id378
+        count: 1
+        up_to: true
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_target_change
+- id: dm26sd1-j011
+  name: 黒豆だんしゃく / 白米男しゃく
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  mana: 1
+  text: 'T・ブレイカー（このクリーチャーはシールドを３つブレイクする）
+
+    相手の「このクリーチャーが出た時」で始まる能力を持つクリーチャーが出た時、そのクリーチャーを持ち主のマナゾーンに置く。'
+  power: 12000
+  races:
+  - グランセクト
+  - スペシャルズ
+  source:
+    official: dm26sd1-j011
+    review: pending
+    notes: 'AQ班: 第795弾 has_cip フィルタで解消。相手の「このクリーチャーが出た時」で始まる能力を持つクリーチャーが出た時は when
+      {event: move, to: bz, subject: {owner: opp, filter: {types: [creature], has_cip:
+      true}}} の誘発で、そのクリーチャー（event.subject）を持ち主のマナゾーンに置く。T・ブレイカーはキーワード。原文どおり厳密。'
+    aliases:
+    - dm23bd5-018
+    - dm23rp2-tr09
+    - dm23rp2x-tr09
+    - dmex12-012
+    - dmex19-014
+    - dmrp05-009
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          has_cip: true
+    effect:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+- id: dmex08-212
+  name: 王盟合体 サンダイオー
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 10
+  mana: 1
+  text: 'Ｊ・Ｏ・Ｅ ３ (このクリーチャーを、コストを３少なくして召喚してもよい。そうしたら、このターンの終わりに、これを自分の山札の一番下に置く。下に置いたら、カードを１枚引く)
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーの攻撃先は変更できない。
+
+    このクリーチャーがシールドをブレイクする時、バトルゾーンまたはマナゾーンに自分のジョーカーズが合計10枚以上あれば、相手はかわりにそのシールドを墓地に置く。'
+  power: 9000
+  races:
+  - ジョーカーズ
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 3
+        then: deck_bottom_draw
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_target_change
+  - kind: replace
+    when:
+      event: break
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter: &id379
+              race_has: ジョーカーズ
+        - count:
+            zone: mana
+            owner: you
+            filter: *id379
+      - '>='
+      - 10
+    instead:
+    - op: move
+      select:
+        ref: event.shield
+        count: 1
+      to: graveyard
+      reason: put
+  source:
+    official: dmex08-212
+    review: pending
+    notes: 'AQ班: 第800弾 attack_target_change deny で解消（static affects self / mod deny
+      [attack_target_change]）。ブレイク置換は dmsp02-002 先例の kind: replace / when {event:
+      break, subject: self} に、バトルゾーン＋マナゾーンの自分のジョーカーズ合計>=10の if を付け、instead で event.shield
+      を墓地へ置く。J・O・E 3 は partial の opt_reduce 形、スピードアタッカー／W・ブレイカーはキーワード。原文どおり厳密。'
+    aliases:
+    - dmrp04s-s07
+- id: dmex15-b054
+  name: 友情の誓い
+  types:
+  - field
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 5
+  mana: 1
+  text: '自分の最初のターンのはじめに、このフィールドが自分の手札にあれば、自分の手札にある他の多色カードを１枚、相手に見せてもよい。そうしたら、このフィールドを出す。
+
+    多色カードを自分のマナゾーンに置いた時、そのカードをアンタップする。
+
+    自分のマナゾーンにある多色カードのマナの数字を１にする。'
+  source:
+    official: dmex15-b054
+    review: pending
+    notes: 'AQ班: 第812弾 first_own_turn で解消。初手配置は AP班 dmex15-b037 と同形（手札 zone の turn_start
+      誘発＋if first_own_turn、他の多色カードの公開は choose filter multicolor other、選べたら自身を move
+      put で出す）。多色カードをマナに置いた時のアンタップは move to mana 誘発（subject filter multicolor）で event.subject
+      を untap。マナの数字1は常在型 affects {zone: mana, owner: you, filter: {multicolor: true}}
+      / mod mana_number: 1（第212弾）。原文どおり厳密。'
+    aliases:
+    - dmex08-163
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_start
+      player: you
+    if:
+      first_own_turn: true
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          other: true
+          filter:
+            multicolor: true
+          count: 1
+          up_to: true
+        as: shown
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: shown
+          - '>='
+          - 1
+        then:
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: mana
+      subject:
+        owner: you
+        filter:
+          multicolor: true
+    effect:
+    - op: untap
+      select:
+        ref: event.subject
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        multicolor: true
+    mod:
+      mana_number: 1
+- id: dmr12-v02
+  name: 絶頂神話 カツムゲン
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - fire
+  cost: 9
+  mana: 1
+  text: クライマックス・ドロン・ゴー：自分の、コスト７以上の火のエグザイル・クリーチャーが破壊された時、このクリーチャーを自分の手札からバトルゾーンに出してもよい。自分の他の、名前に《絶頂神話
+    カツムゲン》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。相手のカードがシールドゾーンに加えられた時またはシールドゾーンを離れた時、バトルゾーンにある相手のクリーチャーを１体選ぶ。そのクリーチャーとこのクリーチャーをバトルさせる。ゴッドとバトル中、このクリーチャーは無限のパワーを得る。T・ブレイカー
+  source:
+    official: dmr12-v02
+    review: pending
+    notes: 'AR班: クライマックス・ドロン・ゴーは zone: hand の trigger（自分のコスト7以上の火のエグザイル・クリーチャーが破壊された時）＋may＋move
+      ref: self to: bz reason: put。同名エグザイルの入場禁止は手札/墓地/マナ/山札/シールドの各ゾーンへの static deny
+      enter_bz（発生源自身はバトルゾーンにいるため対象外）。相手のカードがシールドゾーンに加えられた時／離れた時は move 誘発2本＋choose＋force_battle。ゴッドとバトル中の無限パワーは
+      battle_power {amount: 1073741824, opponent_filter: {race_has: ゴッド}}（-∞の power_set:
+      -1073741824 先例と同型の番兵値）。types に exile_creature を追加。T・ブレイカーは partial のキーワード。原文どおり厳密。'
+  power: 13000
+  races:
+  - アウトレイジOMG
+  keywords:
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - exile_creature
+          civs:
+          - fire
+          cost_ge: 7
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        name_has: 絶頂神話 カツムゲン
+        types:
+        - exile_creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        name_has: 絶頂神話 カツムゲン
+        types:
+        - exile_creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        name_has: 絶頂神話 カツムゲン
+        types:
+        - exile_creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        name_has: 絶頂神話 カツムゲン
+        types:
+        - exile_creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        name_has: 絶頂神話 カツムゲン
+        types:
+        - exile_creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: trigger
+    when:
+      event: move
+      to: shield
+      subject:
+        owner: opp
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: force_battle
+      a:
+        ref: self
+      b:
+        ref: t
+  - kind: trigger
+    when:
+      event: move
+      from: shield
+      subject:
+        owner: opp
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: t
+    - op: force_battle
+      a:
+        ref: self
+      b:
+        ref: t
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 1073741824
+        opponent_filter:
+          race_has: ゴッド
