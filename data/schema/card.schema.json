@@ -4594,6 +4594,7 @@
       "trigger",
       "turn_end",
       "turn_start",
+      "under_placed",
       "untap",
       "use_s_trigger"
      ]
@@ -4871,6 +4872,7 @@
     },
     "target": {},
     "attacker": {},
+    "host": {},
     "opponent": {},
     "top": {},
     "ord": {

@@ -61155,3 +61155,16 @@ cards:
   - kind: static
     affects: {zone: deck, owner: you, filter: {deck_top: true, types: [creature]}}
     mod: {allow: [summon_from_deck_top]}
+- id: T1827
+  name: 試験用下置き反応獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: under_placed, host: self}
+    effect:
+    - op: untap
+      select: {ref: self}
