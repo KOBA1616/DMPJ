@@ -552356,3 +552356,289 @@ cards:
     mod:
       grant:
       - speed_attacker
+- id: dm26sd1-b004
+  name: SSS級天災 デッドダムド
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - nature
+  cost: 8
+  mana: 1
+  text: '進化：水、闇、または自然のクリーチャー１体の上に置く。
+
+    SSS級侵略 [天災]：水、闇、または自然のコマンド（自分の指定のクリーチャーが攻撃する時、バトルゾーン、自分の手札、墓地、マナゾーンにあるこのカードをその上に重ねてもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーを他のクリーチャーの上に重ねた時、相手のクリーチャーを１体選び、破壊するか、持ち主のマナゾーンに置くか、手札に戻す。'
+  source:
+    official: dm26sd1-b004
+    review: pending
+    notes: 'gap sss_class_invasion は既存語彙で解消。SSS級侵略はS級侵略の第183弾 declare＋invade 形を、原文の4ゾーン（バトルゾーン・手札・墓地・マナゾーン）分列挙した（dm26ex2-mc006
+      は手札・墓地・バトルゾーンの3ゾーン先例、マナは dm26ex2-015 先例）。進化元は evolve_from civs。W・ブレイカーはキーワード。「他のクリーチャーの上に重ねた時」は
+      move to bz の誘発＋効果冒頭で exists {under_of: self} を確認する形（進化・侵略で重ねて出た場合のみ実行。under_of
+      確認のタイミングは要確認の組合せ）。対象を1体選んでから modal で破壊／マナ／手札戻しを選ぶ。'
+    aliases:
+    - dm22ex1-cho19
+    - dm22ex1-chog10
+    - dm23bd3-001
+    - dm25ex3-rp4tr7
+    - dm25rp4-tr7
+    - dmart22-002
+    - dmbd10-002
+    - dmrp18-a16
+    - dmrp18-b16
+    - promoy21-028
+    - promoy21-057
+  power: 11000
+  races:
+  - トリニティ・コマンド
+  - S級侵略者
+  keywords:
+  - double_breaker
+  evolve_from:
+    civs:
+    - water
+    - darkness
+    - nature
+  abilities:
+  - kind: declare
+    zone: bz
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - nature
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - nature
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: graveyard
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - nature
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: mana
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - nature
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          under_of: self
+      then:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: t
+      - op: modal
+        modes:
+        - - op: destroy
+            select:
+              ref: t
+        - - op: move
+            select:
+              ref: t
+            to: mana
+            reason: put
+        - - op: move
+            select:
+              ref: t
+            to: hand
+            reason: return
+- id: promoy12-084
+  name: 最終章 カツエンド
+  types:
+  - creature
+  - exile_creature
+  civs:
+  - fire
+  cost: 8
+  mana: 1
+  text: 'クライマックス・ドロン・ゴー：自分の、コスト７以上の火のエグザイル・クリーチャーが破壊された時、このクリーチャーを自分の手札からバトルゾーンに出してもよい。
+
+    自分の他の、名前に《最終章 カツエンド》とあるエグザイル・クリーチャーをバトルゾーンに出すことはできない。
+
+    このクリーチャーをバトルゾーンに出した時、相手のゴッドのリンクを無限の数、外す。その後、相手のゴッドを無限の数破壊する。
+
+    W・ブレイカー'
+  source:
+    official: promoy12-084
+    review: pending
+    notes: 'gap climax_dorongo は既存語彙で解消。同型の dmr12-028（神撃のカツドンDASH、climax_dorongo 解消済み登録先例）の形を写した:
+      手札 zone の trigger（自分のエグザイル・クリーチャー破壊時）＋play_free self。本カードは対象が「コスト7以上の火のエグザイル・クリーチャー」のため
+      filter に civs [fire]・cost_ge 7 を追加。「他の同名エグザイルを出せない」は各ゾーン deny [enter_bz] 常在型5件（dmr12-028
+      と同型、name は最終章 カツエンド）。出た時は op unlink（相手の linked_god 全体、「無限の数」=count all）→ 相手のゴッド（race_has
+      ゴッド）すべて破壊。W・ブレイカーはキーワード、types に exile_creature を併記（dmr12-028 と同じ）。'
+  power: 8000
+  races:
+  - アウトレイジMAX
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - exile_creature
+          civs:
+          - fire
+          cost_ge: 7
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+          count: 1
+  - kind: static
+    affects:
+      zone: hand
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 最終章 カツエンド
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 最終章 カツエンド
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 最終章 カツエンド
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 最終章 カツエンド
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: you
+      filter:
+        types:
+        - exile_creature
+        name: 最終章 カツエンド
+      other: true
+    mod:
+      deny:
+      - enter_bz
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: unlink
+      select:
+        zone: bz
+        owner: opp
+        count: all
+        filter:
+          linked_god: true
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        count: all
+        filter:
+          race_has: ゴッド
