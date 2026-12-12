@@ -835,8 +835,8 @@ class Checker:
                 self.filter(er["filter"], where + ".evo_reduce.filter")
         if "cross_reduce" in m:   # クロスのコスト軽減（第241弾）: ギア側・ホスト側どちらの常在型からもよい
             cr = m["cross_reduce"]
-            if not isinstance(cr, dict) or set(cr) - {"amount", "min", "host", "gear", "may"} or not isinstance(cr.get("amount"), int) \
-                    or ("min" in cr and not isinstance(cr["min"], int)) or ("may" in cr and not isinstance(cr["may"], bool)):
+            if not isinstance(cr, dict) or set(cr) - {"amount", "min", "host", "gear", "may", "alt_cost"} or not isinstance(cr.get("amount"), int) \
+                    or ("min" in cr and not isinstance(cr["min"], int)) or ("may" in cr and not isinstance(cr["may"], bool)) or ("alt_cost" in cr and not isinstance(cr["alt_cost"], int)):
                 raise DefError(f"{where}: cross_reduce must be {{amount: int, min?: int, host?: filter, gear?: filter, may?: bool}}")
             for fk in ("host", "gear"):
                 if fk in cr:

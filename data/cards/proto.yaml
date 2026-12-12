@@ -61725,3 +61725,17 @@ cards:
   mana: 1
   kicker: {cost: 9, civs: [fire, fire], then: [{op: draw, count: 1}]}
   spell: [{op: draw, count: 1}]
+- id: T1873
+  name: 試験用銀河弓
+  types: [cross_gear]
+  civs: [fire]
+  cost: 10
+  races: [ナイト, サムライ]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod: {cross_reduce: {amount: 0, alt_cost: 1}}
+  - kind: static
+    affects: crossed
+    mod: {power: 20000, grant: [powered_breaker]}

@@ -662,10 +662,13 @@ class TurnMixin:
         chg = self.chars_ro(g)
         chh = self.chars_ro(host)
         mand, opt, floor = 0, 0, 0
+        alts = []
         for e in list(chg.get("cross_reduce", [])):
             if "host" in e and not self.filter_match(host, e["host"]):
                 continue
-            if e.get("may"):
+            if "alt_cost" in e:
+                alts.append(e["alt_cost"])   # 第869弾: 代替クロスコスト（通常と並ぶ選択肢）
+            elif e.get("may"):
                 opt += e["amount"]
             else:
                 mand += e["amount"]
@@ -673,7 +676,9 @@ class TurnMixin:
         for e in list(chh.get("cross_reduce", [])):
             if "gear" in e and not self.filter_match(g, e["gear"]):
                 continue
-            if e.get("may"):
+            if "alt_cost" in e:
+                alts.append(e["alt_cost"])
+            elif e.get("may"):
                 opt += e["amount"]
             else:
                 mand += e["amount"]
@@ -681,7 +686,7 @@ class TurnMixin:
         hi = chg["pay_cost"] - mand
         lo = max(floor, hi - opt)
         base = self.cdef(g).cost - chg["pay_cost"]
-        return [eff + base for eff in range(lo, hi + 1)]
+        return sorted({eff + base for eff in range(lo, hi + 1)} | {a + base for a in alts})
 
     def _cross_options(self, p) -> list[dict]:
         """メインステップに、バトルゾーンのクロスギアのマナコストをもう一度支払って自分のクリーチャーにクロスする（303.3b, 504.2）。

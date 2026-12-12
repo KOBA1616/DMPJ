@@ -15848,3 +15848,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 866 turn_count `ol_used`（[OL]能力使用回数）。対象 dmex19-s10（原文の文字化け部は「自分の」と推定して登録、要確認）。proto T1870、テスト tests/test_vocab_pilot866.py。次の番号: パイロット867 / プロト T1871。
 - 867 mod `set_civs`（文明置換、空=無色）。対象 dmex17-cho38。proto T1871、テスト tests/test_vocab_pilot867.py。次の番号: パイロット868 / プロト T1872。
 - 868 面宣言 `kicker {cost, civs, then}`（任意追加支払いで呪文区画追加）。対象 dmex18-025。proto T1872、テスト tests/test_vocab_pilot868.py。次の番号: パイロット869 / プロト T1873。
+- 869 `cross_reduce.alt_cost`（通常クロスコストと並ぶ代替クロスコスト）。対象 dm23ex2-081。proto T1873、テスト tests/test_vocab_pilot869.py。次の番号: パイロット870 / プロト T1874。
