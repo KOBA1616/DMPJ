@@ -560666,3 +560666,193 @@ cards:
         by: opp
         other:
           cost_le: 7
+- id: dmr16g-030
+  name: 要塞目 フォトレザウルス(DMR16極 30/54)
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  text: ガードマン（自分の他のクリーチャーが攻撃される時、このクリーチャーをタップしてもよい。そうした場合、攻撃クリーチャーはかわりにこのクリーチャーを攻撃する）バトルゾーンにある自分のフォートレス１枚につき、このクリーチャーのパワーは+4000され、シールドをさらに１枚ブレイクする。
+  source:
+    official: dmr16g-030
+    review: pending
+    notes: 第839弾 fortress型印で数える。
+    aliases:
+    - dmr16s-031
+  power: 4000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  keywords:
+  - guardman
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power:
+        amount: 4000
+        count: &id391
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - fortress
+      breaks_add:
+        amount: 1
+        count: *id391
+- id: dmrp20-033
+  name: ググッピー ＜鮫.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 5
+  power: 8000
+  races:
+  - ムートピア
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - water
+  text: 'このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりに、このクリーチャーを手札に戻す。
+
+    スター進化：レクスターズまたは水のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーはブロックされない。'
+  source:
+    official: dmrp20-033
+    review: pending
+    aliases:
+    - dmrp20-coro07
+    notes: 第838弾 opt_reduce then return_hand。
+  keywords:
+  - double_breaker
+  - unblockable
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: return_hand
+- id: dmrp20-s02
+  name: マニフェスト ＜リーフ.Star＞
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 6
+  power: 11000
+  races:
+  - トリックス
+  - サイバー・ウイルス
+  - レクスターズ
+  mana: 1
+  star: true
+  evolve_from:
+    any_of:
+    - race_has: レクスターズ
+    - civs:
+      - water
+  text: 'このクリーチャーの召喚コストを２少なくしてもよい。そうしたら、このターンの終わりに、このクリーチャーを手札に戻す。
+
+    スター進化：レクスターズまたは水のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の山札を見て、その中からカードを２枚まで手札に加える。その後、山札をシャッフルする。'
+  source:
+    official: dmrp20-s02
+    review: pending
+    notes: 第838弾 opt_reduce then return_hand。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        then: return_hand
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        look: true
+        count: 2
+        up_to: true
+      as: t
+    - op: move
+      select:
+        ref: t
+        count: all
+      to: hand
+      reason: put
+    - op: shuffle
+- id: dm26rp2-015
+  name: Dの機動 ヴァイス・ヴァーチュー
+  types:
+  - field
+  - d2_field
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  keywords:
+  - g_strike
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    自分のターンの終わりに、カードを１枚引いてもよい。
+
+    （他のD2フィールドが出た時、このD2フィールドを破壊する）
+
+    **Dスイッチ：クリーチャーが自分を攻撃する時、このD2フィールドをゲーム中で１度上下逆さまにしてもよい。そうしたら、コスト５以下でその文明がすべて自分のマナゾーンにある、クリーチャーではないカードを１枚、自分の手札からコストを支払わずに実行してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    dswitch: true
+    when:
+      event: attack
+      target: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            cost_le: 5
+            not_types:
+            - creature
+            civs_subset_of_mana: true
+          count: 1
+          up_to: true
+  source:
+    official: dm26rp2-015
+    review: pending
+    notes: 第840弾 civs_subset_of_mana。Dスイッチは dswitch trigger、攻撃対象 self。
