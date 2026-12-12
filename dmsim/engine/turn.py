@@ -1844,10 +1844,13 @@ def h_play(eng, t):
         cyc = bool(s.turn_counters[ckey])
     s.turn_counters[flag] = int(d.is_creature())
     if ch0["opt_reduce"] and not t["free"] and not t.get("reduce_done"):    # B・A・D / J・O・E: 減らして実行するか選ぶ
-        ans, dd = eng.ask(t, p, "choose_cards", [{"key": "reduce"}, {"key": "normal"}], 1, 1)
-        if dd:
-            return dd
-        t["reduced"] = ans[0] == 0
+        if ch0["opt_reduce"].get("must"):   # 第853弾: 必須の選択＋軽減（「選ぶ。〜少なくする」）
+            t["reduced"] = True
+        else:
+            ans, dd = eng.ask(t, p, "choose_cards", [{"key": "reduce"}, {"key": "normal"}], 1, 1)
+            if dd:
+                return dd
+            t["reduced"] = ans[0] == 0
         t["reduce_done"] = True
     if t.get("reduced") and ch0["opt_reduce"].get("do") and not t.get("fuel_done"):
         # 支払い時の行動（手札を見せる・捨てる、シールドを手札に加える、墓地の呪文を山札に戻す等）を先に行う

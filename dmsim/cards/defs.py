@@ -944,8 +944,8 @@ class Checker:
                 raise DefError(f"{where}: opt_reduce needs amount (int or expr)")
             if isinstance(o.get("amount"), dict) and o["amount"] != {"fuel_cost": True}:   # 第518弾: 式 / 第852弾: 燃料コスト合計
                 self.expr(o["amount"], where)
-            if set(o) - {"amount", "then", "floor", "per", "do"}:
-                raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do'})}")
+            if set(o) - {"amount", "then", "floor", "per", "do", "must"}:
+                raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do', 'must'})}")
             if "then" in o and o["then"] not in ("destroy", "deck_bottom_draw", "entry_destroy", "destroy_own", "attack_destroy", "attack_destroy_require", "return_hand", "entry_break_own_shield", "enters_tapped", "opp_may_shield_add"):
                 raise DefError(f"{where}: opt_reduce.then must be destroy / deck_bottom_draw / entry_destroy / destroy_own / attack_destroy / attack_destroy_require / return_hand / entry_break_own_shield / enters_tapped / opp_may_shield_add")
             if "do" in o:

@@ -565725,10 +565725,8 @@ cards:
     - op: draw
       count: 1
   - kind: static
-    affects:
-      zone: hand
-      owner: you
-      self_only: true
+    affects: self
+    zone: hand
     mod:
       opt_reduce:
         amount:

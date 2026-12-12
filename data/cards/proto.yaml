@@ -61514,5 +61514,18 @@ cards:
   mana: 1
   abilities:
   - kind: static
-    affects: {zone: hand, owner: you, self_only: true}
+    affects: self
+    zone: hand
     mod: {opt_reduce: {amount: {fuel_cost: true}, floor: 1, do: {select: {zone: hand, owner: you, count: 1}, move_to: graveyard, min: 0, max: 1}}}
+- id: T1857
+  name: 試験用必須軽減呪文
+  types: [spell]
+  civs: [light]
+  cost: 10
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: {fuel_cost: true}, floor: 0, must: true, do: {select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, min: 1, max: 1}}}
+  spell: [{op: draw, count: 1}]

@@ -4677,6 +4677,9 @@
       "per": {
        "type": "boolean"
       },
+      "must": {
+       "type": "boolean"
+      },
       "do": {
        "type": "object",
        "properties": {
