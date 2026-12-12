@@ -1002,6 +1002,9 @@ def op_shield_plus(eng, t, op, env):
         while s.zones["deck"][p]:
             rest = [c for c in eng.zlist("shield", p) if c not in done]
             if not rest:
+                if done and not os_.get("sp_ev"):
+                    os_["sp_ev"] = True
+                    eng._defer(t, [eng.ev_task([{"ev": "shield_plus_used", "subject": s.ref(c), "player": p} for c in done], env)])
                 return None
             a, d = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in rest], 1, 1)
             if d:
@@ -1029,6 +1032,9 @@ def op_shield_plus(eng, t, op, env):
                 break
         _shield_plus_tuck(eng, p, st["target"])
         st["n"] += 1
+    if st.get("n") and not os_.get("sp_ev"):
+        os_["sp_ev"] = True
+        eng._defer(t, [eng.ev_task([{"ev": "shield_plus_used", "subject": s.ref(st["target"]), "player": p}], env)])
     return None
 
 

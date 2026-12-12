@@ -726,7 +726,7 @@ class EventMixin:
                 if ev.get(k) is not None:
                     rec[k] = ev[k]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used"):
             return [dict(ev)]
         raise ValueError(kind)
 

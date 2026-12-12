@@ -61412,3 +61412,17 @@ cards:
     affects: self
     zone: hand
     mod: {opt_reduce: {amount: 1, then: opp_may_shield_add}}
+- id: T1848
+  name: 試験用シールドプラス獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect: [{op: shield_plus}]
+  - kind: trigger
+    when: {event: shield_plus_used, player: you}
+    effect: [{op: draw, count: 1}]
