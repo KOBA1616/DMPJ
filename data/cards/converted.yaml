@@ -557413,3 +557413,56 @@ cards:
     mod:
       deny:
       - be_chosen
+- id: dm22ex1-078
+  name: 超次元ガロウズ・ホール
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  text: 'サイキックではないクリーチャーを１体選び、持ち主の手札に戻す。
+
+    水または闇のコスト７以下のサイキック・クリーチャーを１体、自分の超次元ゾーンから出す。
+
+    （ゲーム開始時、サイキック・クリーチャーは山札には含めず、自身の超次元ゾーンに置き、バトルゾーン以外のゾーンに行った場合、そこに戻す）'
+  source:
+    official: dm22ex1-078
+    review: pending
+    aliases:
+    - dmbd13-019
+    - dmex17-079
+    - dmr01-050
+    - dmx25-017
+    notes: 'BQ班: 第823弾 psychic 型印で解消。「サイキックではないクリーチャー」は filter types [creature]＋not_types
+      [psychic] で選び持ち主の手札へ（move to hand）。「水または闇のコスト7以下のサイキック・クリーチャーを超次元ゾーンから出す」は move
+      select {zone: hyper, owner: you, filter: {types: [psychic], civs: [water, darkness],
+      cost_le: 7}, count: 1} to bz reason: put（dm22ex1-126 先例形＋psychic 型で厳密化。civs
+      はいずれか一致）。原文どおり厳密。なお psychic 型を持つカード自体の登録はまだ無く、型印つきカードが入るまでは出す対象は現れない。'
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        not_types:
+        - psychic
+      count: 1
+    to: hand
+    reason: put
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - psychic
+        civs:
+        - water
+        - darkness
+        cost_le: 7
+      count: 1
+    to: bz
+    reason: put
