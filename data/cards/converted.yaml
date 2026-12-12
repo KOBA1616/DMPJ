@@ -567179,3 +567179,41 @@ cards:
     review: pending
     aliases:
     - dm24rp1-004
+- id: dm26ex2-057
+  name: プロジェクト・ゴッド
+  types:
+  - spell
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  text: 自分の山札の上から５枚を墓地に置く。その中から、バトルゾーンにある自分のゴッドとリンクできるゴッドを、好きな数リンクして出してもよい。
+  spell:
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 5
+      count: 5
+    to: graveyard
+    reason: put
+    as: milled
+  - op: may
+    body:
+    - op: move
+      select:
+        ref: milled
+        filter:
+          linkable_with_bz_god: true
+        count: 5
+        up_to: true
+      to: bz
+      reason: put
+  source:
+    official: dm26ex2-057
+    review: pending
+    aliases:
+    - dm23ex1-053
+    - dm36-052
+    - dmx14-021
+    - dmx24-026
