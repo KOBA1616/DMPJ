@@ -75,6 +75,8 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'end_turn': {},
     'use_partner': {'of': 'str?', 'exclude_self': 'bool?', 'pending': 'bool?', 'any_number': 'bool?'},
     'use_cip': {'select': 'selector', 'optional': 'bool?'},
+    'use_attack_trigger': {'select': 'selector', 'optional': 'bool?'},   # 第817弾
+    'use_ability': {'select': 'selector', 'optional': 'bool?'},   # 第818弾: 他クリーチャーの能力を1つ使う
     'choose_player': {'as': 'str'},
     'choose': {'select': 'selector', 'reveal': 'bool?', 'as': 'str'},
     'strigger': {'select': 'selector', 'mode': 'str'},

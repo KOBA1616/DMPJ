@@ -26,6 +26,7 @@
    "type": "array",
    "items": {
     "enum": [
+     "artifact",
      "creature",
      "cross_gear",
      "d2_field",
@@ -34,10 +35,17 @@
      "evolution",
      "exile_creature",
      "field",
+     "forbidden",
+     "forbidden_field",
      "g_castle",
+     "king_cell",
+     "land",
+     "mugon_field",
+     "psychic",
      "spell",
      "t2_field",
-     "tamaseed"
+     "tamaseed",
+     "wd_field"
     ]
    }
   },
@@ -158,6 +166,7 @@
      "type": "object",
      "properties": {
       "any_of": {},
+      "attacked_this_turn": {},
       "attacking": {},
       "can_attack": {},
       "castle": {},
@@ -188,6 +197,7 @@
       "fortifying": {},
       "fushigi": {},
       "grave_evo": {},
+      "has_ability": {},
       "has_cip": {},
       "hyper": {},
       "keyword": {},
@@ -219,10 +229,12 @@
       "spell_cost_ge": {},
       "spell_cost_le": {},
       "tapped": {},
+      "text_has": {},
       "twinpact": {},
       "types": {},
       "ultimate_evolution": {},
       "vanilla": {},
+      "victory": {},
       "vividraw": {},
       "zone": {}
      },
@@ -458,6 +470,7 @@
      "type": "array",
      "items": {
       "enum": [
+       "artifact",
        "creature",
        "cross_gear",
        "d2_field",
@@ -466,10 +479,17 @@
        "evolution",
        "exile_creature",
        "field",
+       "forbidden",
+       "forbidden_field",
        "g_castle",
+       "king_cell",
+       "land",
+       "mugon_field",
+       "psychic",
        "spell",
        "t2_field",
-       "tamaseed"
+       "tamaseed",
+       "wd_field"
       ]
      }
     },
@@ -590,6 +610,7 @@
        "type": "object",
        "properties": {
         "any_of": {},
+        "attacked_this_turn": {},
         "attacking": {},
         "can_attack": {},
         "castle": {},
@@ -620,6 +641,7 @@
         "fortifying": {},
         "fushigi": {},
         "grave_evo": {},
+        "has_ability": {},
         "has_cip": {},
         "hyper": {},
         "keyword": {},
@@ -651,10 +673,12 @@
         "spell_cost_ge": {},
         "spell_cost_le": {},
         "tapped": {},
+        "text_has": {},
         "twinpact": {},
         "types": {},
         "ultimate_evolution": {},
         "vanilla": {},
+        "victory": {},
         "vividraw": {},
         "zone": {}
        },
@@ -1198,6 +1222,7 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
@@ -1755,6 +1780,7 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
@@ -1957,6 +1983,7 @@
        "duration": {
         "enum": [
          "during_attack",
+         "end_of_battle",
          "end_of_turn",
          "permanent",
          "until_next_opp_turn_end",
@@ -2671,6 +2698,44 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "use_ability"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "optional": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "use_attack_trigger"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "optional": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "use_cip"
        },
        "select": {
@@ -2854,6 +2919,7 @@
    "type": "object",
    "properties": {
     "any_of": {},
+    "attacked_this_turn": {},
     "attacking": {},
     "can_attack": {},
     "castle": {},
@@ -2884,6 +2950,7 @@
     "fortifying": {},
     "fushigi": {},
     "grave_evo": {},
+    "has_ability": {},
     "has_cip": {},
     "hyper": {},
     "keyword": {},
@@ -2914,10 +2981,12 @@
     "spell_cost_ge": {},
     "spell_cost_le": {},
     "tapped": {},
+    "text_has": {},
     "twinpact": {},
     "types": {},
     "ultimate_evolution": {},
     "vanilla": {},
+    "victory": {},
     "vividraw": {}
    },
    "additionalProperties": false
@@ -3203,6 +3272,8 @@
       "var": {
        "type": "string"
       },
+      "spell_cost_of": {},
+      "creature_cost_of": {},
       "cost_of": {
        "anyOf": [
         {
@@ -3416,6 +3487,9 @@
     "first_own_turn": {
      "type": "boolean"
     },
+    "second_player": {
+     "type": "boolean"
+    },
     "marked": {
      "anyOf": [
       {
@@ -3615,9 +3689,11 @@
          "cast_free",
          "cast_from_deck_top",
          "cast_from_graveyard",
+         "cast_from_mana",
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_execution",
          "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
@@ -3664,9 +3740,11 @@
            "cast_free",
            "cast_from_deck_top",
            "cast_from_graveyard",
+           "cast_from_mana",
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_execution",
            "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
@@ -3795,9 +3873,11 @@
          "cast_free",
          "cast_from_deck_top",
          "cast_from_graveyard",
+         "cast_from_mana",
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_execution",
          "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
@@ -3844,9 +3924,11 @@
            "cast_free",
            "cast_from_deck_top",
            "cast_from_graveyard",
+           "cast_from_mana",
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_execution",
            "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
@@ -4480,6 +4562,7 @@
     },
     "add_civs": {},
     "attack_cost": {},
+    "battle_by_cost": {},
     "break_chooser": {
      "enum": [
       "victim",
@@ -4488,7 +4571,10 @@
      ]
     },
     "choice_replacement": {},
+    "galaxy_shield": {},
+    "ignore_deny": {},
     "ignore_keywords": {},
+    "ignore_no_leave": {},
     "indestructible": {},
     "mana_number": {},
     "must_attack_creature": {},
@@ -4496,6 +4582,7 @@
     "must_be_chosen": {},
     "no_leave": {},
     "player_rush": {},
+    "remove_types": {},
     "s_back": {
      "anyOf": [
       {
@@ -4518,6 +4605,7 @@
      "add_types",
      "allow",
      "attack_cost",
+     "battle_by_cost",
      "battle_indestructible",
      "battle_power",
      "break_chooser",
@@ -4536,11 +4624,14 @@
      "evo_reduce",
      "gachinko_cost",
      "gain",
+     "galaxy_shield",
      "grant",
      "ignore",
      "ignore_cannot_attack",
+     "ignore_deny",
      "ignore_ids",
      "ignore_keywords",
+     "ignore_no_leave",
      "indestructible",
      "mana_number",
      "must_attack_creature",
@@ -4554,6 +4645,7 @@
      "power_set",
      "power_when",
      "races",
+     "remove_types",
      "require",
      "s_back",
      "sac_reduce",

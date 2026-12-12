@@ -395,6 +395,9 @@ class EventMixin:
             c = s.mut_card(cid)
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
+            if ev["to"] == "bz" and ev.get("reason") not in ("summon", "cast") and ev.get("via") != "generate" \
+                    and c.zone != "hold" and not self.permits(cid, "enter_bz_non_execution"):
+                return []   # 第813弾: 「実行以外の方法で出ない」
             if ev["to"] == "bz" and ev.get("reason") != "summon" and c.zone != "hold" \
                     and not self.permits(cid, "enter_bz_non_summon"):
                 return []   # 第786弾: 「召喚以外の方法でクリーチャーをバトルゾーンに出せない」
@@ -417,7 +420,7 @@ class EventMixin:
                 # 「〜ゾーンを離れない」（第49弾はバトルゾーン。第760弾で墓地・マナなど他のゾーンにも一般化）:
                 # 置換を経た最終的な移動に対して判定し、該当すれば移動自体が起こらない。
                 # no_leave の印は常在型の affects が届くカードにだけ付くので、対象ゾーンは affects 側で決まる
-                for nl in self.chars_ro(cid)["no_leave"]:
+                for nl in ([] if self.chars_ro(cid).get("ignore_no_leave") else self.chars_ro(cid)["no_leave"]):   # 第816弾
                     if nl.get("except_destroy") and ev["reason"] == "destroy":
                         continue   # 「破壊される以外は離れない」型: 破壊だけは通す
                     if nl.get("except_battle") and ev.get("battle"):

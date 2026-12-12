@@ -777,14 +777,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
+                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "crystal_soul": 0, "mana_number": None,
                     "ignore_cannot_attack": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-              "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False,
+              "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False, "battle_by_cost": False,
               "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
@@ -997,6 +997,14 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["battle_indestructible_filters"].append(m["battle_indestructible"]["opponent_filter"])
             if m.get("win_all_battles"):   # 「このクリーチャーはすべてのバトルに勝つ」（第61弾）
                 ch["win_all_battles"] = True
+            if m.get("battle_by_cost"):   # 第815弾
+                ch["battle_by_cost"] = True
+            if m.get("ignore_no_leave"):   # 第816弾
+                ch["ignore_no_leave"] = True
+            if m.get("ignore_deny"):   # 第820弾
+                ch["ignore_deny"] = list(m["ignore_deny"])
+            if m.get("galaxy_shield"):   # 第822弾
+                ch["galaxy_shield"] = m["galaxy_shield"]
             if m.get("indestructible"):   # 「破壊されない」（第127弾）
                 ch["indestructible"] = True
             if m.get("crystal_soul"):   # 水晶ソウルの付与（第154弾）: 自前宣言と競合したら大きい方
@@ -1011,6 +1019,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["civs"].append(cv)
             if "races" in m:   # 第659弾: 種族置換（「〜はすべてドラゴンになる」）。add_races の追加より先に置き換える
                 ch["races"] = list(m["races"])
+            for tp in m.get("remove_types", []):   # 第824弾
+                if tp in ch["types"]:
+                    ch["types"].remove(tp)
             for tp in m.get("add_types", []):   # 第796弾: カードタイプ追加（「カードタイプにクリーチャーを追加する」）
                 if tp not in ch["types"]:
                     ch["types"].append(tp)
@@ -1193,7 +1204,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     else:
                         return True
             return False
-        if hit(ch["deny"]):
+        if hit(ch["deny"]) and action not in (ch.get("ignore_deny") or []):   # 第820弾
             _ig = ch.get("ignore_cannot_attack")   # 第765弾: 「攻撃できない効果は無効になる」類は、その範囲では禁止が無かったことにする（101.2 の例外ではなく効果による無効化）
             if not (action in ("attack_player", "attack_creature")
                     and (_ig == "all" or (_ig == "player" and action == "attack_player"))):

@@ -15800,3 +15800,9 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 第812弾: cond first_own_turn（自分の最初のターン）。対象 dmex15-b037 / dm25ex2-056 / dm25ex2-053。T1828。
 
 第14弾は新規登録50件（converted 10,762 → 10,812、rejects 899 → 849）。機構パイロット第784-812弾＋各班答案。次の番号: パイロット813 / プロト T1829。
+
+## 第813-829弾まとめ／第15弾まとめ
+
+第813弾 enter_bz_non_execution、第814弾 duration end_of_battle、第815弾 battle_by_cost、第816弾 ignore_no_leave、第817弾 use_attack_trigger、第818弾 use_ability、第819弾 新カードタイプ印＋second_player＋text_has、第820弾 ignore_deny、第821弾 spell/creature_cost_of、第822弾 galaxy_shield付与、第823弾 psychic/forbidden型、第824弾 remove_types、第825弾 has_ability、第826弾 choice_replacementシールド走査、第827弾 cast_from_mana、第828弾 attacked_this_turn、第829弾 victoryフィルタ。
+
+第15弾は新規登録50件（converted 10,812 → 10,862、rejects 849 → 799）。次の番号: パイロット830 / プロト T1837。
