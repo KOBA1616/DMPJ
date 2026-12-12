@@ -556873,3 +556873,543 @@ cards:
         - op: mark
           name: mugon_gate_99
           scope: game
+- id: dm22rp2x-4a
+  name: Law儿-怪Hawk
+  types:
+  - tamaseed
+  civs:
+  - water
+  cost: 3
+  power: 8000
+  races:
+  - マジック・コマンド
+  - ACE
+  mana: 1
+  ace: true
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    タマシードが攻撃する時、そのタマシードが持つ「このタマシードが出た時」で始まる能力を使ってもよい。
+
+    自分の水のクリーチャーまたは水のタマシードが合計４つ以上なければ、バトルゾーンにあるこのタマシードはクリーチャーとして扱わない。
+
+    このクリーチャーが攻撃する時、このターン、自分の、クリーチャーではないタマシードはすべて、カードタイプに「クリーチャー」を追加し、「W・ブレイカー」を得、パワーが8000になる。'
+  source:
+    official: dm22rp2x-4a
+    review: pending
+    notes: 'BO班: 第796弾 add_types＋既存 use_cip で解消。ACE条件（水のクリーチャー/タマシード合計4つ未満ではクリーチャーとして扱わない）は
+      ace: true（第179弾）が処理する。「タマシードが攻撃する時」は所有者の限定が原文に無いため owner: any の攻撃誘発＋use_cip
+      optional（そのタマシードの「このタマシードが出た時」能力を1つ使ってもよい）。攻撃時付与は modify dynamic＋duration end_of_turn
+      で、自分のクリーチャーではないタマシードすべてに add_types [creature]＋grant double_breaker＋power_set
+      8000。W・ブレイカーはキーワード。原文どおり厳密。注: use_cip は use_cip を含む能力を候補から除くエンジン仕様のため、再帰的な CIP
+      再利用は起きない。'
+    aliases:
+    - dm22rp2-4a
+    - dm22rp2-6b
+    - dm22rp2-s4
+    - dm22rp2x-6b
+    - dm22rp2x-s4
+    - dm22rp2x-s4x
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: any
+        filter:
+          types:
+          - tamaseed
+    effect:
+    - op: use_cip
+      select:
+        ref: event.subject
+      optional: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - tamaseed
+          not_types:
+          - creature
+        count: all
+      mod:
+        add_types:
+        - creature
+        grant:
+        - double_breaker
+        power_set: 8000
+      duration: end_of_turn
+      dynamic: true
+- id: dm25ex3-rp4008
+  name: 凶乱タル月光ノ夜鏡
+  types:
+  - tamaseed
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  text: 'シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    このタマシードが出た時、自分の手札を１枚タップしてマナゾーンに置いてもよい。その後、このタマシードを自分のNEOクリーチャーまたは進化クリーチャー１体の下に置いてもよい。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    【鏡・ソウル】
+
+    自分のターン中、デーモン・コマンド・カードを１枚、自分のマナゾーンから実行してもよい。（コストは支払う）'
+  source:
+    official: dm25ex3-rp4008
+    review: pending
+    notes: 'BO班: 第827弾 cast_from_mana で解消。超魂Xの【鏡・ソウル】は choukon: true の常在型で、自分のターン中（if
+      is_turn: you）に自分のマナゾーンのデーモン・コマンド・カードへ実行許可を与える。実行は召喚/詠唱/ジェネレートの3経路に分かれるため allow
+      に summon_from_mana・cast_from_mana・generate_from_mana を各 once: true で併記した（コストは支払う通常実行）。シンカライズと出た時能力は
+      partial の形。原文どおり厳密。エンジン側の注意: cast_from_mana/generate_from_mana 経路は現行では allow
+      の once 消費を共有しておらず、種類をまたいだ合計1枚制限は未完（summon_from_mana のみ once 消費あり）。'
+    aliases:
+    - dm25rp4-008
+    - dm25rp4-chosec10
+  races:
+  - デーモン・コマンド
+  - フュージョナー
+  keywords:
+  - shinka_rise
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hand
+          owner: you
+          count: 1
+        to: mana
+        reason: charge
+        tapped: true
+    - op: may
+      body:
+      - op: put_under
+        select:
+          ref: self
+        onto:
+          zone: bz
+          owner: you
+          filter:
+            any_of:
+            - types:
+              - evolution
+            - neo: true
+          count: 1
+  - kind: static
+    choukon: true
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        race_has: デーモン・コマンド
+    if:
+      is_turn: you
+    mod:
+      allow:
+      - action: summon_from_mana
+        once: true
+      - action: cast_from_mana
+        once: true
+      - action: generate_from_mana
+        once: true
+- id: dm25ex4-014
+  name: 「友情」の樹極 フィオナ・シャングリラ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 10
+  power: 12000
+  races:
+  - フィオナ・ガーディアン
+  - ソニック・コマンド
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - effect:
+    - body:
+      - op: move
+        reason: put
+        select:
+          from_top: 2
+          owner: you
+          zone: deck
+        to: mana
+      op: may
+    kind: trigger
+    when:
+      event: move
+      subject:
+        filter:
+          neo: true
+          types:
+          - creature
+        owner: you
+      to: bz
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - psychic
+          - forbidden
+    mod:
+      cost: -4
+  text: 'カードタイプにサイキックまたは禁断とあるエレメントがあれば、このクリーチャーの召喚コストを４少なくする。
+
+    NEO進化：光、火または自然のクリーチャー１体の上に置いてもよい。（カードが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    マッハファイター
+
+    T・ブレイカー
+
+    自分のNEOクリーチャーが出た時、自分の山札の上から２枚をマナゾーンに置いてもよい。'
+  source:
+    official: dm25ex4-014
+    review: pending
+    notes: 'BO班: 第823弾 psychic/forbidden 型印で解消。「カードタイプにサイキックまたは禁断とあるエレメントがあれば」は所有者・ゾーンの限定が原文に無いため、バトルゾーンのエレメント（owner:
+      any）で types [psychic, forbidden] の存在条件とし、手札の自己常在型で召喚コスト-4。NEO進化・マッハファイター・T・ブレイカー・NEO誘発は
+      partial の形。原文どおり厳密。なお psychic/forbidden 型を持つカード自体の登録はまだ無く、型印が付いたカードが入るまでは条件は成立しない。'
+  keywords:
+  - triple_breaker
+- id: dm26ex1-024
+  name: 禁断 ～解放せしX～
+  types:
+  - forbidden
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: 'この鼓動が出た時、これに封印を６つ付け、その後、カードを１枚引く。
+
+    この鼓動は離れない。
+
+    禁断解放：この鼓動の封印がすべて外れた時、自分の山札を見る。クリーチャーを１体、自分の山札、マナゾーン、または墓地から出してもよい。その後、山札をシャッフルする。
+
+    （カードを封印するには、自分の山札の上から１枚を裏向きでそのカードの上に置く。コマンドが出た時、その持ち主はそのコマンドと同じ文明を持つ自身のカードから封印を１つ、墓地に置く）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: attach_seal
+      select:
+        ref: self
+      count: 6
+    - op: draw
+      count: 1
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      subject: self
+    instead: []
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: seal
+      sealed_from: self
+    if:
+      cmp:
+      - seals_on: self
+      - ==
+      - 0
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - deck
+          - mana
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+          look: true
+        to: bz
+        reason: put
+    - op: shuffle
+      player: you
+  source:
+    official: dm26ex1-024
+    review: pending
+    notes: 'BO班: 第823弾 forbidden 型印で解消。禁断の鼓動は types: [forbidden]。封印6つ＋ドロー、離れない置換（instead:
+      []）、禁断解放（封印がすべて外れた時、山札を見てクリーチャー1体を山札/マナ/墓地から出してもよい＋シャッフル）は partial の形を基に、「出す」は
+      play_free ではなく move to bz reason: put＋look に直した。原文どおり厳密。エンジン側の注意: ゲーム開始時にバトルゾーンへ置く配置はカード本文ではなくデッキ構築側の規則で、現行エンジンに開始配置の処理は無い。'
+    aliases:
+    - dmex17-014
+- id: dm26rp1-002
+  name: 神帝の黒月 ジ・オリジナル
+  types:
+  - g_castle
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: '（G城は実行したら、表向きでシールド化される。このカードが表向きで自分のシールドゾーンを離れる時、かわりに墓地に置く）
+
+    このG城が表向きで、自分のシールドゾーンに置かれた時または離れた時、相手のタップしているクリーチャーを好きな数選び、持ち主の手札に戻してもよい。
+
+    自分のターンの終わりに、カードを１枚引いてもよい。
+
+    相手がクリーチャーを選ぶ時、かわりに自分が選ぶ。'
+  source:
+    official: dm26rp1-002
+    review: pending
+    notes: 'BO班: 第778弾 choice_replacement＋第826弾シールド走査で解消。「相手がクリーチャーを選ぶ時、かわりに自分が選ぶ」は
+      zone: shield の常在型 choice_replacement {filter: {types: [creature]}}（表向きシールドの
+      G城からも走査される）。表向きで置かれた時/離れた時・ターン終了時ドローは partial の形。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    zone: shield
+    when:
+      event: move
+      to: shield
+      subject: self
+      face_up: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            tapped: true
+          count: any
+        to: hand
+        reason: return
+  - kind: trigger
+    zone: shield
+    when:
+      event: move
+      from: shield
+      subject: self
+      face_up: true
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            tapped: true
+          count: any
+        to: hand
+        reason: return
+  - kind: trigger
+    zone: shield
+    if:
+      face_up: true
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    zone: shield
+    affects: self
+    mod:
+      choice_replacement:
+        filter:
+          types:
+          - creature
+- id: dm37-s05
+  name: 大地竜機シロガシラ・ジュカイ
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 7
+  mana: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーまたは自分の他のクリーチャーを召喚してバトルゾーンに出した時、自分の山札の上から３枚を見る。その中に「マナ爆誕」能力を持つクリーチャーがあれば１体、タップして自分のマナゾーンに置き、「マーシャル・タッチ」能力を持つクリーチャーがあれば１体、バトルゾーンに出してもよい。その後、残りを好きな順序で山札の一番下に置く。
+
+    W・ブレイカー
+
+    マナ爆誕９(このクリーチャーを自分のマナゾーンから、コスト９を支払って召喚してもよい)'
+  source:
+    official: dm37-s05
+    review: pending
+    notes: 'BO班: 第825弾 has_ability で解消。召喚誘発（このクリーチャーまたは自分の他のクリーチャーを召喚して出した時）で山札の上3枚を
+      choose count: all＋look で束縛し、その中から has_ability: mana_bakutan のクリーチャー1体をタップしてマナへ（あれば必須）、マーシャル・タッチ持ち1体を出してもよい（may）、残りは好きな順序で山札の下へ（order:
+      choose）。マーシャル・タッチは面欄・キーワードが無いため、保持者の印刷形「マーシャル・タッチ(／（」の text_has で判定した（参照側の「「マーシャル・タッチ」能力を持つ」とは区別できる）。W・ブレイカーとマナ爆誕9はキーワード/面欄。多色のマナタップ置きはエンジンの多色ルール。原文どおり厳密。エンジン側の注意:
+      has_ability は getattr の真偽で見るため mana_bakutan: 0 のカードは現行では一致しない。'
+  power: 6000
+  races:
+  - アーマード・ドラゴン
+  - ガイア・コマンド
+  keywords:
+  - double_breaker
+  mana_bakutan: 9
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      reason: summon
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        count: all
+        look: true
+      as: top3
+    - op: move
+      select:
+        ref: top3
+        zone: deck
+        filter:
+          types:
+          - creature
+          has_ability: mana_bakutan
+        count: 1
+      to: mana
+      reason: put
+      tapped: true
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: top3
+          zone: deck
+          filter:
+            types:
+            - creature
+            any_of:
+            - text_has: マーシャル・タッチ(
+            - text_has: マーシャル・タッチ（
+          count: 1
+        to: bz
+        reason: put
+    - op: move
+      select:
+        ref: top3
+        zone: deck
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+- id: dmx25-s07
+  name: 偽りの名 シャーロック
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 10
+  power: 23000
+  races:
+  - アンノウン
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。Q・ブレイカーこのクリーチャーがバトルゾーンに出た時、サイキック・クリーチャーをすべて破壊する。誰も、サイキック・クリーチャーをバトルゾーンに出すことはできない。相手がクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。（ただし、このクリーチャーを攻撃またはブロックしてもよい）
+  source:
+    official: dmx25-s07
+    review: pending
+    notes: 'BP班: 第823弾 psychic 型印で解消。出た時のサイキック・クリーチャー全破壊は destroy select {zone: bz,
+      owner: any, filter: {types: [psychic]}, count: all}、「誰もサイキック・クリーチャーをバトルゾーンに出すことはできない」は
+      static affects {zone: any, owner: any, filter: {types: [psychic]}}＋mod {deny:
+      [enter_bz]}（enter_bz は召喚・効果・革命チェンジすべてを止める）。「相手がクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない」は
+      static affects self＋mod {deny: [be_chosen]}（be_chosen の候補除外は選ぶ側と別のコントローラーのカードだけに効くため自分の選択・攻撃・ブロックは妨げない。dmc47-017
+      先例）。Q・ブレイカーはキーワード、マナゾーンにタップして置くは多色カードのルール（405.1）で自動。原文どおり厳密。なお psychic 型を持つカード自体の登録はまだ無く、型印つきカードが入るまでは破壊・入場禁止の対象は現れない。'
+    aliases:
+    - dmr04-s01
+    - dmx19-s50
+  keywords:
+  - quad_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - psychic
+        count: all
+  - kind: static
+    affects:
+      zone: any
+      owner: any
+      filter:
+        types:
+        - psychic
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen
