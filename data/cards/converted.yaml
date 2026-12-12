@@ -562899,3 +562899,101 @@ cards:
         opponent_filter:
           not_race_has:
             declared: r
+- id: dm23bd7-009
+  name: 英知の防壁
+  types:
+  - spell
+  civs:
+  - light
+  - darkness
+  cost: 4
+  mana: 1
+  text: 'このターン、自分のエレメントは、呪文によって選ばれない。
+
+    相手のエレメントを１つ選び、破壊する。その後、その相手は山札の上から１枚目をシールド化する。その相手は、この呪文を、コストを支払わずに唱えてもよい。'
+  source:
+    official: dm23bd7-009
+    review: pending
+    notes: 'DD班: エレメントはバトルゾーンのカード全般（typesを絞らない先例）。選ばれないは modify dynamic＋duration end_of_turn
+      で deny be_chosen other {types: [spell]}（dm25ex2-004 partialの形）。相手のシールド化は move
+      deck from_top:1 owner:opp to shield reason: charge。相手の再唱は may player:opp の中で
+      play_free {select: {ref: self}, player: opp}（第287弾 player:opp。相手視点で再解決され、連鎖も自然に再帰する）。原文どおり厳密。注:
+      解決中の呪文自身への play_free は先例が無く、エンジン挙動（世代照合・解決後の墓地送りとの競合）は投入前に要確認。'
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      count: all
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+    duration: end_of_turn
+    dynamic: true
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      count: 1
+  - op: move
+    select:
+      zone: deck
+      owner: opp
+      from_top: 1
+    to: shield
+    reason: charge
+  - op: may
+    player: opp
+    body:
+    - op: play_free
+      select:
+        ref: self
+      player: opp
+- id: dm21-008
+  name: アーク・リンク・スパーク
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  text: 'シンパシー：アーク・セラフィムとセイント・ヘッド(この呪文を唱える時支払うコストは、バトルゾーンにある自分のアーク・セラフィムまたはセイント・ヘッド１体につき１少なくなる。ただし、コストは１より少なくならない)
+
+    相手に種族をひとつ選ばせる。バトルゾーンにある相手の、選ばれた種族以外のクリーチャーをすべてタップする。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - アーク・セラフィム
+            - セイント・ヘッド
+      cost_min: 1
+  spell:
+  - op: choose_race
+    chooser: opp
+    as: r
+  - op: tap
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        not_race_has:
+          declared: r
+      count: all
+  source:
+    official: dm21-008
+    review: pending
+    notes: 'DE班。第841弾 choose_race chooser:opp＋not_race_has {declared: r} で「相手に種族をひとつ選ばせる。選ばれた種族以外の相手クリーチャーをすべてタップ」を表す。シンパシーは
+      static（zone: hand）の cost count 式＋cost_min: 1（dm21-020先例、下限は原文どおり1）。原文どおり厳密。'
