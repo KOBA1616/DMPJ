@@ -562141,3 +562141,98 @@ cards:
           - psychic
           cost_le: 9
         count: all
+- id: dm22ex1-006
+  name: 不夜城艦 クランヴィア
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - ムートピア
+  mana: 1
+  text: 'このクリーチャーが出た時、自分の山札をシャッフルする。その後、上から３枚を表向きにし、その中の呪文をすべて、このクリーチャーの下に置く。残りを墓地に置く。
+
+    自分の手札から呪文を唱えた時、唱えた後で墓地に置くかわりに、このクリーチャーの下に置いてもよい。
+
+    このクリーチャーが攻撃する時、このクリーチャーの下から、自分のマナゾーンにあるカードと同じ文明を持つ呪文を１枚、コストを支払わずに唱えてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: shuffle
+      player: you
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+      reveal: true
+    - op: put_under
+      select:
+        ref: pile
+        filter:
+          types:
+          - spell
+        count: all
+      onto:
+        ref: self
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: graveyard
+      reason: put
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: resolve
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    instead:
+    - op: put_under
+      select:
+        ref: event.subject
+      onto:
+        ref: self
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          under_of: self
+          filter:
+            types:
+            - spell
+            civs:
+              civs_of:
+                zone: mana
+                owner: you
+          count: 1
+  source:
+    official: dm22ex1-006
+    review: pending
+    aliases:
+    - dmrp08-s03
+    notes: 'CT班: 出た時は shuffle→上3枚 choose（look+reveal）→呪文すべて put_under self→残り（pile
+      の残り）墓地。手札から唱えた呪文の解決後移動は replace（from: hand, to: graveyard, reason: resolve,
+      subject は自分の呪文、optional）で put_under self に置換（チャージャー等で墓地に行かない呪文は置換対象外＝原文の「墓地に置くかわりに」に一致）。攻撃時は
+      under_of: self の呪文を play_free、文明条件は filter civs: {civs_of: {zone: mana, owner:
+      you}}（マナにある文明のいずれかと一致＝「同じ文明を持つ」）。原文どおり厳密。'
