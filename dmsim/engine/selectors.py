@@ -692,6 +692,13 @@ class SelectorMixin:
             if not any(self.filter_match(refs[0][0], {k: v for k, v in sub.items() if k != "zone"},
                                          None, base, env) for sub in efs):
                 return False
+        if "evolve_from_filter" in f:
+            # 第809弾: 候補自身の evolve_from 条件が指定フィルタに合う（「ドラゴンから進化するクリーチャー」）
+            ef = self.fdef(cid).evolve_from
+            efs = ef if isinstance(ef, list) else ([ef] if ef else [])
+            want = f["evolve_from_filter"]
+            if not any(all(sub.get(k) == v for k, v in want.items()) for sub in efs):
+                return False
         if "linked_god" in f:
             linked = self.link_side(cid) is not None and len(self.link_members(cid)) >= 2
             if linked != bool(f["linked_god"]):

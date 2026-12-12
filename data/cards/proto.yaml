@@ -61130,3 +61130,17 @@ cards:
     - op: may
       body:
       - op: use_triggered_ability
+- id: T1825
+  name: 試験用進化元参照獣
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, subject: self, to: bz}
+    effect:
+    - op: choose
+      select: {zone: hand, owner: you, filter: {evolve_from_filter: {race_has: ドラゴン}}, count: 1, up_to: true}
+      as: chosen
