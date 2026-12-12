@@ -59,6 +59,9 @@ def op_cross_free(eng, t, op, env):
     tg = eng.s.ref(targets[0])
     for cid in gears:
         eng.s.mut_card(cid).crossed = list(tg)
+    # 第770弾: クロスしたことをイベントとして発表する（when: {event: cross, subject: ギア, target: クリーチャー}）
+    eng._defer(t, [eng.ev_task([{"ev": "cross", "subject": eng.s.ref(cid), "target": list(tg),
+                                 "controller": eng.s.cards[cid].controller} for cid in gears], env)])
     return None
 
 
@@ -238,6 +241,8 @@ def op_tap(eng, t, op, env, kind="tap"):
     cids, d = eng.select(t, op["select"], env)
     if d:
         return d
+    if kind == "tap":   # 第769弾: 「相手はこのクリーチャーをタップできない」（be_tapped の deny）は効果のタップを止める
+        cids = [c for c in cids if eng.permits(c, "be_tapped", by_player=env["you"])]
     if kind == "tap" and op.get("no_untap_next"):
         for c in cids:
             eng.s.mut_card(c).no_untap_next = True
@@ -678,8 +683,12 @@ def op_set_var(eng, t, op, env):
 
 @op("extra_turn", player="player?")
 def op_extra_turn(eng, t, op, env):
-    """追加ターン（500.5）。現在のターンの直後に1つずつ積む。"""
-    eng.s.extra_turns.insert(0, eng._rel(op.get("player", "you"), env))
+    """追加ターン（500.5）。現在のターンの直後に1つずつ積む。
+    第766弾: 常在型 no_extra_turn があれば追加できない（積まない）。"""
+    player = eng._rel(op.get("player", "you"), env)
+    if eng._extra_turn_blocked(player):
+        return
+    eng.s.extra_turns.insert(0, player)
 
 
 @op("step_mod", player="player", step="step", mode="str", turns="int?")
@@ -1222,10 +1231,21 @@ def op_gachinko(eng, t, op, env):
             eng._raw_move(a, "deck", "bottom")
         eng._raw_move(b, "deck", "bottom")
         st["done"] += 1
+        # 第780弾: ガチンコ・ジャッジの結果をイベントとして発表する。
+        # subject は自分の見せたカード、result は勝敗（見せた側から見た win/lose）。
+        # 両プレイヤー分を出す（相手側は result が反転する）。
+        st.setdefault("events", []).append(
+            {"ev": "gachinko", "subject": s.ref(a), "player": me, "controller": me,
+             "result": "win" if win else "lose"})
+        st["events"].append(
+            {"ev": "gachinko", "subject": s.ref(b), "player": opp, "controller": opp,
+             "result": "lose" if win else "win"})
         if win:
             st["wins"] += 1
         elif op.get("until_lose"):
             break
+    if st.get("events"):   # 第780弾: 誘発は効果の解決後にまとめて発表する
+        eng._defer(t, [eng.ev_task(st.pop("events"), env)])
     env.setdefault("vars", {})[op.get("as", "wins")] = st["wins"]
     if "mine_as" in op:
         env.setdefault("vars", {})[op["mine_as"]] = [s.ref(st["held"])] if st["held"] is not None else []
@@ -1789,7 +1809,7 @@ def op_put_under(eng, t, op, env):
     return None
 
 
-@op("battle_substitute", tap="bool?")
+@op("battle_substitute", tap="bool?", select="selector?")
 def op_battle_substitute(eng, t, op, env):
     """バトル相手の置換（when: {event: battle}）の印。実際の入れ替えは combat の _battle_substitute が行う。
     tap: true なら、代わりにバトルするクリーチャーをタップする（スーパーガードマン。第186弾）。"""

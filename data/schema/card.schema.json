@@ -36,6 +36,7 @@
      "field",
      "g_castle",
      "spell",
+     "t2_field",
      "tamaseed"
     ]
    }
@@ -157,6 +158,9 @@
      "type": "object",
      "properties": {
       "any_of": {},
+      "attacking": {},
+      "can_attack": {},
+      "castle": {},
       "civs": {},
       "civs_all": {},
       "colorless": {},
@@ -201,6 +205,7 @@
       "pattern": {},
       "power_ge": {},
       "power_le": {},
+      "power_mod": {},
       "race_has": {},
       "races": {},
       "races_all": {},
@@ -458,6 +463,7 @@
        "field",
        "g_castle",
        "spell",
+       "t2_field",
        "tamaseed"
       ]
      }
@@ -579,6 +585,9 @@
        "type": "object",
        "properties": {
         "any_of": {},
+        "attacking": {},
+        "can_attack": {},
+        "castle": {},
         "civs": {},
         "civs_all": {},
         "colorless": {},
@@ -623,6 +632,7 @@
         "pattern": {},
         "power_ge": {},
         "power_le": {},
+        "power_mod": {},
         "race_has": {},
         "races": {},
         "races_all": {},
@@ -941,6 +951,9 @@
        },
        "tap": {
         "type": "boolean"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
        }
       },
       "required": [
@@ -1771,9 +1784,26 @@
         ]
        },
        "position": {
-        "enum": [
-         "bottom",
-         "top"
+        "anyOf": [
+         {
+          "enum": [
+           "bottom",
+           "top"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "from_top": {
+            "type": "integer",
+            "minimum": 1
+           }
+          },
+          "required": [
+           "from_top"
+          ],
+          "additionalProperties": false
+         }
         ]
        },
        "card_only": {
@@ -1977,9 +2007,26 @@
         ]
        },
        "resolve_position": {
-        "enum": [
-         "bottom",
-         "top"
+        "anyOf": [
+         {
+          "enum": [
+           "bottom",
+           "top"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "from_top": {
+            "type": "integer",
+            "minimum": 1
+           }
+          },
+          "required": [
+           "from_top"
+          ],
+          "additionalProperties": false
+         }
         ]
        },
        "face": {
@@ -2721,6 +2768,9 @@
    "type": "object",
    "properties": {
     "any_of": {},
+    "attacking": {},
+    "can_attack": {},
+    "castle": {},
     "civs": {},
     "civs_all": {},
     "colorless": {},
@@ -2764,6 +2814,7 @@
     "pattern": {},
     "power_ge": {},
     "power_le": {},
+    "power_mod": {},
     "race_has": {},
     "races": {},
     "races_all": {},
@@ -3456,6 +3507,7 @@
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_tapped",
          "block",
          "cast",
          "cast_free",
@@ -3464,12 +3516,15 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_mana",
+         "enter_shield",
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
          "generate",
          "generate_from_deck_top",
          "guardman",
+         "mill",
          "s_trigger",
          "seal_release",
          "slayer",
@@ -3492,6 +3547,7 @@
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_tapped",
            "block",
            "cast",
            "cast_free",
@@ -3500,12 +3556,15 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_mana",
+           "enter_shield",
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
            "generate",
            "generate_from_deck_top",
            "guardman",
+           "mill",
            "s_trigger",
            "seal_release",
            "slayer",
@@ -3572,11 +3631,18 @@
            "shield_left",
            "shield_put",
            "shield_to_graveyard",
+           "shield_to_hand",
            "summon",
            "tap",
            "tap_by",
            "untap",
            "untap_creature"
+          ]
+         },
+         "by": {
+          "enum": [
+           "you",
+           "opp"
           ]
          }
         },
@@ -3600,6 +3666,7 @@
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_tapped",
          "block",
          "cast",
          "cast_free",
@@ -3608,12 +3675,15 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_mana",
+         "enter_shield",
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
          "generate",
          "generate_from_deck_top",
          "guardman",
+         "mill",
          "s_trigger",
          "seal_release",
          "slayer",
@@ -3636,6 +3706,7 @@
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_tapped",
            "block",
            "cast",
            "cast_free",
@@ -3644,12 +3715,15 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_mana",
+           "enter_shield",
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
            "generate",
            "generate_from_deck_top",
            "guardman",
+           "mill",
            "s_trigger",
            "seal_release",
            "slayer",
@@ -3716,11 +3790,18 @@
            "shield_left",
            "shield_put",
            "shield_to_graveyard",
+           "shield_to_hand",
            "summon",
            "tap",
            "tap_by",
            "untap",
            "untap_creature"
+          ]
+         },
+         "by": {
+          "enum": [
+           "you",
+           "opp"
           ]
          }
         },
@@ -4250,11 +4331,14 @@
      }
     },
     "add_civs": {},
+    "attack_cost": {},
     "break_chooser": {
      "enum": [
       "victim"
      ]
     },
+    "choice_replacement": {},
+    "ignore_keywords": {},
     "indestructible": {},
     "mana_number": {},
     "must_attack_creature": {},
@@ -4282,6 +4366,7 @@
      "add_of",
      "add_races",
      "allow",
+     "attack_cost",
      "battle_indestructible",
      "battle_power",
      "break_chooser",
@@ -4289,6 +4374,7 @@
      "breaks_add",
      "breaks_max",
      "breaks_per_power",
+     "choice_replacement",
      "cost",
      "cost_may",
      "cost_min",
@@ -4303,6 +4389,7 @@
      "ignore",
      "ignore_cannot_attack",
      "ignore_ids",
+     "ignore_keywords",
      "indestructible",
      "mana_number",
      "must_attack_creature",
@@ -4343,8 +4430,10 @@
       "break_before",
       "cast",
       "choose",
+      "cross",
       "draw",
       "evolve_base",
+      "gachinko",
       "janken",
       "link_established",
       "lose",
@@ -4666,6 +4755,7 @@
       "d_d_d",
       "generate",
       "kirifudash",
+      "mugen_climb",
       "revolution_change",
       "rinne"
      ]
@@ -4699,6 +4789,12 @@
       "rock",
       "scissors",
       "paper"
+     ]
+    },
+    "result": {
+     "enum": [
+      "win",
+      "lose"
      ]
     }
    },
@@ -4789,6 +4885,7 @@
     "keyword": {},
     "mana_all_civs": {},
     "mana_boost": {},
+    "no_extra_turn": {},
     "no_lose": {},
     "odrive": {},
     "protect_hand": {},

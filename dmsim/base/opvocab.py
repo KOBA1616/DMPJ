@@ -80,7 +80,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'choose_name': {'as': 'str', 'exclude': 'any?'},
     'choose_civ': {'as': 'str', 'exclude': 'any?'},
     'put_under': {'select': 'selector', 'onto': 'selector'},
-    'battle_substitute': {'tap': 'bool?'},
+    'battle_substitute': {'tap': 'bool?', 'select': 'selector?'},   # select（第777弾）: 自身のバトルを代わらせる相手の選択（逆方向）
     'force_battle': {'a': 'selector', 'b': 'selector?'},
 }
 

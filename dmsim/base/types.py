@@ -247,6 +247,7 @@ class AttackTask(TypedDict):
     decl: NotRequired[int]               # 使用宣言の段階（506.3b〜）
     subbed: NotRequired[list[int]]       # 身代わりバトルの置換を済ませた側（0=攻撃側, 1=攻撃先）
     redirect_done: NotRequired[bool]     # 攻撃先変更（第171弾）の諮問を済ませたか
+    attack_cost_paid: NotRequired[bool]  # 攻撃コスト支払い済み（第779弾）
     answer: NotRequired[list[int]]
 
 
