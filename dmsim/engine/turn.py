@@ -154,6 +154,8 @@ class TurnMixin:
                     out.append(opt)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
                 ac = f.alt_cost   # 代替コスト: 別額を払う / 行動で払う（if があれば条件成立時のみ提示）
+                if ac and ac.get("from_zone", "hand") != "hand":
+                    continue   # 第864弾: 起点ゾーン限定（墓地等は別ループ）
                 if ac:
                     if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
                         continue
@@ -192,6 +194,32 @@ class TurnMixin:
                 if mc and self._climb_ready(cid, p, fi, mc):
                     opt = {"key": f"{o['key']}:climb" if fi is None else f"{o['key']}:{fi}:climb", "cid": cid,
                            "name": f.name, "climb": True}
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
+        seen_alt = set()   # 第864弾: alt_cost from_zone: graveyard
+        for cid in self.zlist("graveyard", p):
+            dn = self.s.cards[cid].defn
+            if dn in seen_alt:
+                continue
+            d = self.cdef(cid)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                ac = f.alt_cost
+                if not ac or ac.get("from_zone") != "graveyard":
+                    continue
+                if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
+                    continue
+                ok = True
+                if "cost" in ac:
+                    ok = bool(self._mana_choices(cid, p, fi, cost=ac["cost"], limit=1, civs=ac.get("civs")))
+                if ok and "do" in ac:
+                    ok = all(sum(1 for c in self._alt_step_cands(st, p, cid)
+                                 if not st.get("tap") or not self.s.cards[c].tapped) >= st["count"]
+                             for st in ac["do"])
+                if ok:
+                    seen_alt.add(dn)
+                    opt = {"key": f"play:{dn}:alt" if fi is None else f"play:{dn}:{fi}:alt",
+                           "cid": cid, "name": f.name, "alt": True}
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)

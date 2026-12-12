@@ -1469,6 +1469,8 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 raise DefError(f"{where}: alt_cost do step owner は you/opp のみ（第292弾で owner を honor するようになった）")
         if "if" in ac:
             chk.cond(ac["if"], where + ": alt_cost.if")
+        if "from_zone" in ac and ac["from_zone"] not in chk.zones:
+            raise DefError(f"{where}: alt_cost.from_zone must be a zone")   # 第864弾
     if "vividraw" in raw:
         vd = raw["vividraw"]
         if not isinstance(vd, dict) or not isinstance(vd.get("cost"), int) or set(vd.get("civs", [])) - CIVS:

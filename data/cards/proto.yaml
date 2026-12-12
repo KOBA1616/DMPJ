@@ -61673,3 +61673,12 @@ cards:
   mana: 1
   pay_mana_filter: {colorless: true}
   keywords: [double_breaker]
+- id: T1868
+  name: 試験用冥幽獣
+  types: [creature]
+  civs: [darkness]
+  cost: 5
+  power: 9000
+  mana: 1
+  alt_cost: {cost: 3, civs: [darkness], from_zone: graveyard, do: [{zone: bz, filter: {types: [creature]}, count: 1, to: graveyard, reason: destroy}]}
+  keywords: [blocker, double_breaker]
