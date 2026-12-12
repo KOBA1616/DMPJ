@@ -61954,3 +61954,17 @@ cards:
   - kind: static
     affects: self
     mod: {grant_alt_cost: {filter: {types: [creature, tamaseed], cost_le: 4}, cost: 2, civs: [light, light]}}
+- id: T1887
+  name: 試験用QQQX
+  types: [creature]
+  civs: [nature]
+  cost: 4
+  power: 4000
+  races: [グランセクト]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when: {event: move, from: deck, to: hand, subject: {owner: opp, filter: {sideways: true}}}
+    effect:
+    - op: lose
+      player: opp
