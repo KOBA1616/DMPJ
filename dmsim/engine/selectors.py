@@ -279,6 +279,16 @@ class SelectorMixin:
             if "prev_shield_added" in x:   # 前のターンに、そのプレイヤーがシールドを加えた回数（バンドB U18。prev_counters の hist:shield_put を読む）
                 spec = x["prev_shield_added"]
                 return self.s.prev_counters.get(f"hist:shield_put:{self._rel(spec.get('owner', 'you'), env)}", 0)
+            if "spell_cost_of" in x or "creature_cost_of" in x:   # 第821弾: ツインパクト反対面コスト
+                key = "spell_cost_of" if "spell_cost_of" in x else "creature_cost_of"
+                want = "spell" if key == "spell_cost_of" else "creature"
+                vals = []
+                for c in self._expr_refs(x[key], env):
+                    d = self.cdef(c[0])
+                    for f in (d.faces or [d]):
+                        if want in f.types:
+                            vals.append(f.cost or 0)
+                return max(vals, default=0)
             if "cost_of" in x:   # 参照カード（複数なら最大）のコスト
                 return max((self._chars_val(c[0], "cost") for c in self._expr_refs(x["cost_of"], env)), default=0)
             if "power_of" in x:   # 参照カード（複数なら最大）の現在パワー（第116弾で追加。cost_of の対）
@@ -317,7 +327,7 @@ class SelectorMixin:
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
+                  "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
                   "total_cost", "total_power", "max_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。

@@ -3259,6 +3259,8 @@
       "var": {
        "type": "string"
       },
+      "spell_cost_of": {},
+      "creature_cost_of": {},
       "cost_of": {
        "anyOf": [
         {
@@ -4552,6 +4554,8 @@
      ]
     },
     "choice_replacement": {},
+    "galaxy_shield": {},
+    "ignore_deny": {},
     "ignore_keywords": {},
     "ignore_no_leave": {},
     "indestructible": {},
@@ -4602,9 +4606,11 @@
      "evo_reduce",
      "gachinko_cost",
      "gain",
+     "galaxy_shield",
      "grant",
      "ignore",
      "ignore_cannot_attack",
+     "ignore_deny",
      "ignore_ids",
      "ignore_keywords",
      "ignore_no_leave",

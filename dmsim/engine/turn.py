@@ -180,7 +180,7 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-                gs = f.galaxy_shield   # ギャラクシールド: 代替コストで表向きにシールド化する選択肢
+                gs = f.galaxy_shield or self.chars_ro(cid).get("galaxy_shield")   # ギャラクシールド（第822弾: 付与形）: 代替コストで表向きにシールド化する選択肢
                 if gs and self._mana_choices(cid, p, fi, cost=gs["cost"], limit=1, civs=gs["civs"]):
                     opt = {"key": f"{o['key']}:gshield" if fi is None else f"{o['key']}:{fi}:gshield", "cid": cid,
                            "name": f.name, "gshield": True}

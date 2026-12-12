@@ -61247,3 +61247,14 @@ cards:
       to: graveyard
       reason: destroy
     - {op: draw, count: 1}
+- id: T1834
+  name: 試験用禁止無視獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: hand, owner: you, filter: {types: [spell]}}
+    mod: {ignore_deny: [cast]}
