@@ -555059,3 +555059,208 @@ cards:
         ref: event.subject
       to: mana
       reason: put
+- id: dm09-018
+  name: 大勇者「猛虎の怒り」
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ビーストフォーク
+  mana: 1
+  evolve_from:
+    races:
+    - ビーストフォーク
+  text: '進化-自分のビーストフォーク１体の上に置く。
+
+    このクリーチャーが攻撃するとき、相手の「ブロッカー」を持つクリーチャーを１体選んでもよい。このターン、そのクリーチャーは、可能であればこのクリーチャーの攻撃をブロックし、このクリーチャーは他のクリーチャーにブロックされない。
+
+    このクリーチャーがブロックされたとき、このターンの終わりまで、このクリーチャーのパワーは+3000される。'
+  source:
+    official: dm09-018
+    review: pending
+    notes: 'AU班: 攻撃時、相手ブロッカー1体を選び require block（可能であればブロック）＋選んだ1体以外の相手クリーチャーに dynamic
+      modify で deny block only:{var:atk}（このクリーチャーへのブロックだけ禁止、後から出たクリーチャーにも及ぶ）。ブロックされた時は
+      when {event:block, attacker:self} でパワー+3000（ターン終わりまで）。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: opp
+          filter: &id380
+            types:
+            - creature
+            keyword: blocker
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            ref: self
+          as: atk
+        - op: choose
+          select:
+            zone: bz
+            owner: opp
+            filter: *id380
+            count: 1
+          as: chosen
+        - op: modify
+          select:
+            ref: chosen
+          mod:
+            require:
+            - block
+          duration: end_of_turn
+        - op: modify
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            exclude:
+              ref: chosen
+            count: all
+          mod:
+            deny:
+            - action: block
+              only:
+                var: atk
+          duration: end_of_turn
+          dynamic: true
+  - kind: trigger
+    when:
+      event: block
+      attacker: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 3000
+      duration: end_of_turn
+- id: dm14-068
+  name: マインド・キャプチャー
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  text: このターン、自分のクリーチャーが攻撃する時、相手のアンタップされている｢ブロッカー｣を持つクリーチャーを１体選んでもよい。そのクリーチャーは可能であればブロックし、自分のクリーチャーは他のクリーチャーにブロックされない。
+  source:
+    official: dm14-068
+    review: pending
+    notes: 'AU班: delayed_trigger（once:false、duration end_of_turn）でこのターン自分のクリーチャーが攻撃するたび、相手のアンタップ・ブロッカー1体を選び
+      require block＋他は dynamic modify deny block only:{var:atk}（攻撃クリーチャーへのブロックだけ禁止）。原文どおり厳密。'
+  spell:
+  - op: delayed_trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    duration: end_of_turn
+    once: false
+    effect:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: opp
+          filter: &id381
+            types:
+            - creature
+            keyword: blocker
+            tapped: false
+      then:
+      - op: may
+        body:
+        - op: choose
+          select:
+            ref: event.subject
+          as: atk
+        - op: choose
+          select:
+            zone: bz
+            owner: opp
+            filter: *id381
+            count: 1
+          as: chosen
+        - op: modify
+          select:
+            ref: chosen
+          mod:
+            require:
+            - block
+          duration: end_of_turn
+        - op: modify
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            exclude:
+              ref: chosen
+            count: all
+          mod:
+            deny:
+            - action: block
+              only:
+                var: atk
+          duration: end_of_turn
+          dynamic: true
+- id: dm23bd7-004
+  name: 衒影の精霊 リアリテル / 「この記憶もロック完了だね」
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 6500
+  races:
+  - エンジェル・コマンド
+  - トゥルース
+  mana: 1
+  text: 'W・ブレイカー
+
+    相手は各ターンに一度しか、自分または自分のクリーチャーを攻撃できない。'
+  source:
+    official: dm23bd7-004
+    review: pending
+    notes: 'AU班: 相手クリーチャー全体への常在型に if turn_count{kind:attack,owner:opp}>=1 を付け deny
+      attack_player/attack_creature（第161弾の turn_count 常在型の応用）。相手がそのターン1回攻撃した後は攻撃できない。W・ブレイカーはキーワード。原文どおり厳密。'
+    aliases:
+    - promoy23-062
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+    if:
+      cmp:
+      - turn_count:
+          kind: attack
+          owner: opp
+      - '>='
+      - 1
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
