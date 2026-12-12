@@ -565746,3 +565746,64 @@ cards:
     aliases:
     - dm24rp4-025
     - promoy23-106
+- id: dmrp19-002
+  name: 天聖王儀 アルカディア・グローリー
+  types:
+  - spell
+  civs:
+  - light
+  cost: 10
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: 'この呪文を唱える時、相手のクリーチャーを１体選ぶ。この呪文を唱えるコストを、そのクリーチャーのコストの数少なくする。ただし、コストは０以下にならない。
+
+    相手のクリーチャーを１体選び、表向きにシールド化する。
+
+    このターン、自分のクリーチャーはすべてのバトルに勝つ。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount:
+          fuel_cost: true
+        floor: 0
+        must: true
+        do:
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          min: 1
+          max: 1
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    to: shield
+    reason: put
+    face_up: true
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      win_all_battles: true
+    duration: end_of_turn
+    dynamic: true
+  source:
+    official: dmrp19-002
+    review: pending
