@@ -61587,3 +61587,19 @@ cards:
     if: {all: [{is_turn: opp}, {exists: {ref: self, filter: {tapped: true, was_attacked_this_turn: false}}}]}
     affects: {zone: bz, owner: opp, filter: {types: [creature], can_attack: true}}
     mod: {deny: [attack_player]}
+- id: T1862
+  name: 試験用バイラス獣
+  types: [creature]
+  civs: [nature]
+  cost: 5
+  power: 9000
+  races: [アース・ドラゴン]
+  mana: 1
+  abilities:
+  - kind: replace
+    when: {event: move, to: graveyard, reason: resolve, via: s_trigger, subject: {owner: you, filter: {types: [spell]}}}
+    instead:
+    - op: move
+      select: {ref: event.subject}
+      to: hand
+      reason: return

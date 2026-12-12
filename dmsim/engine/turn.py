@@ -2167,12 +2167,15 @@ def h_play(eng, t):
             cev["recycle"] = True
         if t.get("via"):
             cev["via"] = t["via"]   # 出し方の印（第149弾。when: {event: cast, via: d_d_d} の照合用）
+        if t.get("st"):
+            cev["via"] = "s_trigger"   # 第858弾: S・トリガーで唱えた印
         if t.get("rinne"):
             cev["via"] = "rinne"   # 輪廻∞（第267弾）: バトルゾーンから唱えた印（マナ・チャージ誘発の照合用）
         tasks = [eng.ev_task(cev), *([eng._child(spell_ops, env)] * reps)]
         if not t.get("rinne"):   # 輪廻∞（第267弾）: カードはバトルゾーンに残るので解決後の移動は無い
             tasks.append(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": t.get("resolve_to", "hand" if cyc else d.resolve_to),
                                       "reason": "resolve", "position": t.get("resolve_position", "top"),
+                                      **({"via": "s_trigger"} if t.get("st") else {}),   # 第858弾: 解決後移動にも経路印（replace when via 照合用）
                                       **({"face_down": True} if d.resolve_face_down else {})}))   # 水晶チャージャー（第228弾）: 裏向きで置く
         if d.after_resolve:
             tasks.append(eng._child(d.after_resolve, env))
