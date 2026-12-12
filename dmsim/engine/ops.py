@@ -1362,11 +1362,14 @@ def op_gachinko(eng, t, op, env):
     return None
 
 
-_GACHA_KINDS = ("dogiragon",)   # ガチャの種類（今はドギラゴン・ガチャのみ。ドキンダム・ガチャは別表）
-_GACHA_NAMES = {1: "boost", 2: "replenish", 3: "break", 4: "destroy", 5: "fight", 6: "strike"}
+_GACHA_KINDS = ("dogiragon", "dokindam")   # ガチャの種類（第268弾・第765弾）
+_GACHA_NAMES = {
+    "dogiragon": {1: "boost", 2: "replenish", 3: "break", 4: "destroy", 5: "fight", 6: "strike"},
+    "dokindam": {1: "grave", 2: "replenish", 3: "recycle", 4: "forget", 5: "weaken", 6: "revive"},
+}
 
 
-def _gacha_spin_ops(roll: int) -> list[dict]:
+def _dogiragon_spin_ops(roll: int) -> list[dict]:
     """ドギラゴン・ガチャ 1 回分の効果（出目 → op 列）。出目は 1..6。
     1 ブースト: 山札の上から1枚をマナゾーンに置く / 2 リプレニッシュ: カードを1枚引く /
     3 ブレイク: 自分のクリーチャー1体がこのターンの終わりまでシールドをさらに1枚ブレイクする /
@@ -1407,12 +1410,57 @@ def _gacha_spin_ops(roll: int) -> list[dict]:
              "to": "bz", "reason": "put"}]
 
 
+def _dokindam_spin_ops(roll: int) -> list[dict]:
+    """ドキンダム・ガチャ 1 回分の効果（出目 → op 列）。出目は 1..6。
+    1 グレイブ: 山札の上から3枚を墓地に置く / 2 リプレニッシュ: カードを1枚引く /
+    3 リサイクル: 自分の墓地からカードを1枚選び、手札に戻す /
+    4 フォーゲット: 相手は手札を1枚捨てる（相手が選ぶ）/
+    5 ウィークン: 相手のクリーチャー1体を選び、このターンの終わりまでパワーを -9000 する /
+    6 リバイブ: 自分の墓地から進化ではないクリーチャー1体をバトルゾーンに出す。
+    選ぶものが無い出目は、そのまま何も起きない（選べない選択は決定を出さない）。
+    （第765弾。op: mill / op: discard はエンジン未実装のため使わない——
+    どちらも converted.yaml には使われているが OPS に登録が無く実行時に
+    KeyError になる潜伏債務。ここでは move / draw / modify の既存語彙で書く。）"""
+    if roll == 1:
+        return [{"op": "move",
+                 "select": {"zone": "deck", "owner": "you", "from_top": 3},
+                 "to": "graveyard", "reason": "put"}]
+    if roll == 2:
+        return [{"op": "draw", "count": 1}]
+    if roll == 3:
+        return [{"op": "move",
+                 "select": {"zone": "graveyard", "owner": "you", "count": 1},
+                 "to": "hand", "reason": "return"}]
+    if roll == 4:
+        return [{"op": "move",
+                 "select": {"zone": "hand", "owner": "opp", "count": 1,
+                            "chooser": "opponent"},
+                 "to": "graveyard", "reason": "discard"}]
+    if roll == 5:
+        return [{"op": "modify",
+                 "select": {"zone": "bz", "owner": "opp",
+                            "filter": {"types": ["creature"]}, "count": 1},
+                 "mod": {"power": -9000}, "duration": "end_of_turn"}]
+    return [{"op": "move",
+             "select": {"zone": "graveyard", "owner": "you",
+                        "filter": {"types": ["creature"], "not_types": ["evolution"]},
+                        "count": 1},
+             "to": "bz", "reason": "put"}]
+
+
+def _gacha_spin_ops(kind: str, roll: int) -> list[dict]:
+    """ガチャ 1 回分の効果（種類 → 出目 → op 列）。"""
+    if kind == "dokindam":
+        return _dokindam_spin_ops(roll)
+    return _dogiragon_spin_ops(roll)
+
+
 @op("gacha", kind="str", times="expr?")
 def op_gacha(eng, t, op, env):
-    """ドギラゴン・ガチャ（第268弾）: 1d6 を times 回（既定1）振り、回すたびにその出目の能力を使う。
+    """ガチャ（第268弾・第765弾）: 1d6 を times 回（既定1）振り、回すたびにその出目の能力を使う。
     出目はガチャフィギュアの結果と同じく両プレイヤーに見える公開情報で、s.pub に kind: "gacha" で記録する。
     1回分の振りと効果の解決は専用タスク gacha が1回ずつ行う（後の出目は前の効果の解決が終わってから振る）。
-    kind はガチャの種類（今は dogiragon のみ）。"""
+    kind はガチャの種類（dogiragon / dokindam）。"""
     if op["kind"] not in _GACHA_KINDS:
         raise ValueError(f"unknown gacha kind '{op['kind']}'")
     n = eng.eval_expr(op.get("times", 1), env)
@@ -1423,8 +1471,8 @@ def op_gacha(eng, t, op, env):
 
 @task("gacha", GachaTask)
 def h_gacha(eng, t):
-    """ドギラゴン・ガチャの1回分: 出目を振って公開記録し、その効果を子タスクで解決してから次を振る。
-    （第268弾。_defer した子タスクが終わるとこのタスクが再び頂点に来るので、spin を消して次へ進む）"""
+    """ガチャの1回分: 出目を振って公開記録し、その効果を子タスクで解決してから次を振る。
+    （第268弾・第765弾。_defer した子タスクが終わるとこのタスクが再び頂点に来るので、spin を消して次へ進む）"""
     from .state import rng_below
     s = eng.s
     if "spin" in t:
@@ -1437,8 +1485,8 @@ def h_gacha(eng, t):
     t["remaining"] -= 1
     s.pub.append({"n": len(s.pub), "turn": s.turn, "kind": "gacha",
                   "viewers": [0, 1], "player": t["controller"],
-                  "result": roll, "name": _GACHA_NAMES[roll]})
-    eng._push(eng._child(_gacha_spin_ops(roll), t["env"]))
+                  "result": roll, "name": _GACHA_NAMES[t["kind"]][roll]})
+    eng._push(eng._child(_gacha_spin_ops(t["kind"], roll), t["env"]))
     return None
 
 

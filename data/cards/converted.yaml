@@ -37643,7 +37643,7 @@ cards:
       reason: put
   - kind: static
     mod:
-      battle_power:
+      power_when:
         amount: 1000
         count:
           zone: graveyard
@@ -37651,7 +37651,7 @@ cards:
           filter:
             races:
             - ファイアー・バード
-        only: attacking
+        when: attacking
     affects: self
   source:
     official: dm23sd1-009
@@ -53523,9 +53523,9 @@ cards:
       affects:
         ref: self
       mod:
-        battle_power:
+        power_when:
           amount: 1000
-          only: attacking
+          when: attacking
           count:
             zone: graveyard
             owner: you
@@ -54095,9 +54095,9 @@ cards:
         affects:
           ref: self
         mod:
-          battle_power:
+          power_when:
             amount: 1000
-            only: attacking
+            when: attacking
             count:
               zone: graveyard
               owner: you
@@ -54132,9 +54132,9 @@ cards:
       affects:
         ref: self
       mod:
-        battle_power:
+        power_when:
           amount: 1000
-          only: attacking
+          when: attacking
           count:
             zone: graveyard
             owner: you
@@ -91339,9 +91339,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 999999
-        only: attacking
+        when: attacking
   source:
     official: dmex12-007
     review: pending
@@ -97553,9 +97553,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 1000
-        only: attacking
+        when: attacking
         count:
           zone: graveyard
           owner: you
@@ -98711,9 +98711,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 2000
-        only: attacking
+        when: attacking
         count:
           zone: graveyard
           owner: you
@@ -172418,8 +172418,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 1000
+        when: attacking
         count:
           zone: graveyard
           owner: you
@@ -172470,8 +172471,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 1000
+        when: attacking
         count:
           zone: graveyard
           owner: you
@@ -172522,8 +172524,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 1000
+        when: attacking
         count:
           zone: graveyard
           owner: you
@@ -172574,8 +172577,9 @@ cards:
   - kind: static
     affects: self
     mod:
-      battle_power:
+      power_when:
         amount: 1000
+        when: attacking
         count:
           zone: graveyard
           owner: you
@@ -328202,7 +328206,7 @@ cards:
   - affects: self
     kind: static
     mod:
-      battle_power:
+      power_when:
         amount: 1000
         count:
           filter:
@@ -328210,7 +328214,7 @@ cards:
             - fire
           owner: you
           zone: graveyard
-        only: attacking
+        when: attacking
   text: 'NEO進化：火のクリーチャー１体の上に置いてもよい。（カードが下にあれば、これをNEO進化クリーチャーとして扱う）
 
     パワード・ブレイカー（このクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）
@@ -568400,3 +568404,148 @@ cards:
     - dmrp20-b16
     - promoy23-001
     - promoy23-004
+- id: dmd35-005
+  name: ドキンダム・チャンス
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  keywords:
+  - s_trigger
+  spell:
+  - op: gacha
+    kind: dokindam
+    times: 2
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）ドキンダム・ガチャを２度回す。回すたびに、その能力を使う。
+  source:
+    official: dmd35-005
+    review: pending
+- id: dmd35-006
+  name: 轟烈X ベガスダラー
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 3
+  power: 4000
+  races:
+  - ソニック・コマンド
+  - マジック・コマンド
+  - イニシャルズ
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: gacha
+      kind: dokindam
+      times: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    このクリーチャーがバトルゾーンに出た時、ドキンダム・ガチャを１度回して、その能力を使う。'
+  source:
+    official: dmd35-006
+    review: pending
+- id: dmd35-002
+  name: ドキンダムBLACK
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - 禁断ソニック・コマンド
+  - マスター・イニシャルズ
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: gacha
+      kind: dokindam
+      times: 1
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - field
+      then:
+      - op: gacha
+        kind: dokindam
+        times: 1
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、ドキンダム・ガチャを１度回して、その能力を使う。その後、自分のフィールドがバトルゾーンにあれば、もう１度ドキンダム・ガチャを回して、その能力を使う。'
+  source:
+    official: dmd35-002
+    review: pending
+- id: dmd35-003
+  name: 轟獣X ゲリランチャー
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - ソニック・コマンド
+  - ゲリラ・コマンド
+  - イニシャルズ
+  mana: 1
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+    if:
+      all:
+      - is_turn: opp
+      - cmp:
+        - turn_count:
+            kind: enter_unpaid
+            owner: opp
+            filter:
+              types:
+              - creature
+        - '>='
+        - 1
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: gacha
+      kind: dokindam
+      times: 1
+  text: 侵略ZERO：相手のターンの終わりに、そのターン相手がコストを支払わずにクリーチャーをバトルゾーンに出していたら、このクリーチャーを自分の手札からバトルゾーンに出してもよい。このクリーチャーが攻撃する時、ドキンダム・ガチャを１度回して、その能力を使う。
+  source:
+    official: dmd35-003
+    review: pending

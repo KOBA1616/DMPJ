@@ -62030,3 +62030,46 @@ cards:
   - kind: static
     affects: self
     mod: {ignore_effects_from: {cost_le: 5}}
+- id: T1892
+  name: 試験ドキンダム獣
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 1000
+  races: [テスト]
+  text: このクリーチャーがバトルゾーンに出た時、ドキンダム・ガチャを１度回す。回すたびに、その能力を使う。（第765弾）
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: gacha
+      kind: dokindam
+      times: 1
+- id: T1893
+  name: 試験ドキンダム・チャンス
+  types: [spell]
+  civs: [fire]
+  cost: 3
+  mana: 1
+  keywords: [s_trigger]
+  text: S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）ドキンダム・ガチャを２度回す。回すたびに、その能力を使う。
+  spell:
+  - op: gacha
+    kind: dokindam
+    times: 2
+- id: T1894
+  name: 試験ドキンダム・ベガスダラー型
+  types: [creature]
+  civs: [darkness, fire]
+  cost: 3
+  power: 4000
+  races: [ソニック・コマンド, マジック・コマンド, イニシャルズ]
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。このクリーチャーがバトルゾーンに出た時、ドキンダム・ガチャを１度回して、その能力を使う。
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: gacha
+      kind: dokindam
+      times: 1
