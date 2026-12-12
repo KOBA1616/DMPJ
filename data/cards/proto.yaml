@@ -61330,3 +61330,15 @@ cards:
   - kind: static
     affects: {zone: any, owner: opp, filter: {cost_le: 7, not_types: [creature]}}
     mod: {cost_set: 8}
+- id: T1841
+  name: 試験用要塞獣
+  types: [creature, fortress]
+  civs: [nature]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {opt_reduce: {amount: 2, then: return_hand}}

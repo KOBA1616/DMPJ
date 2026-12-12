@@ -758,6 +758,14 @@ class SelectorMixin:
             has = bool(getattr(fd, want, None)) or want in (fd.keywords or [])
             if has != True:
                 return False
+        if "civs_subset_of_mana" in f:
+            # 第840弾: その文明がすべて自分のマナゾーンにある（env の you 基準、無ければ持ち主基準）
+            p = env["you"] if env and isinstance(env.get("you"), int) else c.owner
+            mana_civs = set()
+            for m in self.s.zones["mana"][p]:
+                mana_civs |= set(self.chars_ro(m)["civs"])
+            if (set(ch["civs"]) <= mana_civs) != bool(f["civs_subset_of_mana"]):
+                return False
         if "text_has" in f:
             if f["text_has"] not in (self.fdef(cid).text or ""):   # 第819弾
                 return False

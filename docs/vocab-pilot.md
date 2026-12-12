@@ -15817,3 +15817,6 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 835 turn_count `cast_unpaid`（マナをタップせずに唱えた呪文の履歴、enter_unpaid の呪文版。cid リスト＋filter 対応）。対象 dm26ex3-dcr011。proto T1838、テスト tests/test_vocab_pilot833.py。
 - 836 tap/untap イベントへの by/cause 帰属（ev_task の帰属を move から tap/untap へ拡張、レコードに載せ when.cause で照合）。対象 dmr18-011。proto T1839、テスト tests/test_vocab_pilot836.py。次の番号: パイロット837 / プロト T1840。
 - 837 mod `cost_set`（支払いコスト固定値置換、defs/schema/core。cost 増減の後に適用し複数あれば最大値）。対象 dm23rp2x-03a。proto T1840、テスト tests/test_vocab_pilot837.py。次の番号: パイロット838 / プロト T1841。
+- 838 opt_reduce.then `return_hand`（減らして実行したらターンの終わりに手札に戻す）。対象 dmrp20-033 / dmrp20-s02。
+- 839 型印 `gr` / `fortress` / `duelmate` 追加。対象 dmr16g-030（fortress を数える）。
+- 840 フィルタ `civs_subset_of_mana`（その文明がすべて自分のマナゾーンにある）。対象 dm26rp2-015。proto T1841、テスト tests/test_vocab_pilot838.py。次の番号: パイロット841 / プロト T1842。
