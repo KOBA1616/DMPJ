@@ -567790,3 +567790,90 @@ cards:
   source:
     official: dmex07-m12
     review: pending
+- id: dm25ex2-064
+  name: 激ウマ！王道じるしのモモダンゴ
+  types:
+  - spell
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 6
+  mana: 1
+  races:
+  - ジョーカーズ
+  - チーム切札
+  keywords:
+  - s_trigger
+  - yobinion
+  text: 'S・トリガー
+
+    ヨビニオン（自分の山札の上から、この呪文よりコストが小さいクリーチャーが出るまで表向きにしてもよい。そのクリーチャーを出す。残りをシャッフルし、山札の下に置く）
+
+    自分のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーに「ブロッカー」と「スピードアタッカー」を与える。
+
+    この呪文の「ヨビニオン」で出したのがジョーカーズなら、この呪文を唱えた後、墓地のかわりにマナゾーンに置く。'
+  spell:
+  - op: may
+    body:
+    - op: reveal_until
+      filter:
+        types:
+        - creature
+        cost_le: 5
+      count: 1
+      as: found
+      rest_as: rest
+    - op: if
+      cond:
+        exists:
+          ref: found
+          filter:
+            race_has: ジョーカーズ
+      then:
+      - op: set_var
+        name: to_mana
+        value: true
+    - op: move
+      select:
+        ref: found
+        count: all
+      to: bz
+      reason: put
+    - op: move
+      select:
+        ref: rest
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: shuffle
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    mod:
+      grant:
+      - blocker
+      - speed_attacker
+    duration: until_next_own_turn_start
+  after_resolve:
+  - op: if
+    cond:
+      var: to_mana
+    then:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  source:
+    official: dm25ex2-064
+    review: pending
+    notes: 'ヨビニオンは reveal_until（creature/cost_le 5＝この呪文より小さい）＋move bz＋残り order: shuffle/position:
+      bottom で分解し、結果を found に束縛。ジョーカーズ判定は exists race_has で set_var し、条件付き行き先は set_var＋after_resolve（dm25bd3-018
+      先例）でマナへ。'
