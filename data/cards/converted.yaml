@@ -565554,3 +565554,117 @@ cards:
   source:
     official: dmrp16-s09
     review: pending
+- id: dm25ex1-049
+  faces:
+  - name: Q.Q.G.QX.
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 4
+    power: 12000
+    races:
+    - グランセクト
+    mana: 1
+    keywords:
+    - cannot_attack_player
+    text: 'このクリーチャーは、相手プレイヤーを攻撃できない。
+
+      このクリーチャーが出た時、自分の山札の上から１枚をマナゾーンに置いてもよい。
+
+      相手は自身の山札を見れず、表向きにできず、順序を変えられない。'
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+            count: 1
+          to: mana
+          reason: put
+    - kind: static
+      affects:
+        zone: deck
+        owner: opp
+      mod:
+        deny:
+        - look_at_deck
+        - flip_up
+        - shuffle_deck
+  - name: 「この子はさわらせないわ！」
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 7
+    mana: 1
+    races:
+    - グランセクト・ワード
+    keywords:
+    - s_trigger
+    text: 'S・トリガー
+
+      自分の山札をシャッフルし、上から１枚を表向きにする。それがパワー12000以上のクリーチャーなら、タップして出してもよい。次の自分のターンのはじめまで、相手のクリーチャーが攻撃する時、可能ならそのクリーチャーを攻撃する。'
+    spell:
+    - op: shuffle
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: all
+        look: true
+      as: top
+      reveal: true
+    - op: if
+      cond:
+        exists:
+          ref: top
+          filter:
+            types:
+            - creature
+            power_ge: 12000
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            ref: top
+            count: all
+          to: bz
+          reason: put
+          tapped: true
+          as: entered
+        - op: if
+          cond:
+            exists:
+              ref: entered
+          then:
+          - op: modify
+            select:
+              ref: entered
+            mod:
+              must_be_attacked: true
+            duration: until_next_own_turn_start
+          - op: modify
+            select:
+              zone: bz
+              owner: opp
+              filter:
+                types:
+                - creature
+            mod:
+              must_attack_creature: true
+            duration: until_next_own_turn_start
+            dynamic: true
+  source:
+    official: dm25ex1-049
+    review: pending
