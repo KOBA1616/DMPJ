@@ -565419,3 +565419,138 @@ cards:
     aliases:
     - dm23rp1-7b
     - dm23rp1-s5
+- id: dm25ex3-059
+  name: HIMEGYA-流予見618
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - ファイアー・バード
+  - テクノ・サムライ
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+  keywords:
+  - g_neo
+  alt_cost:
+    cost: 2
+    civs: []
+    if:
+      all:
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - light
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - nature
+  text: '自分のマナゾーンに光、火、自然の各文明があれば、このクリーチャーを[cc02]支払って召喚してもよい。
+
+    NEO進化：光、火、または自然のクリーチャー１体の上に置いてもよい。（カードが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    自分の「D・D・D」コストを２少なくする。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      declared_cost_reduce:
+        kind: ddd
+        amount: 2
+        min: 0
+  source:
+    official: dm25ex3-059
+    review: pending
+    aliases:
+    - dm25rp4-051
+- id: dmrp16-s09
+  name: 結晶龍 プロタゴニスト
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 4
+  power: 5000
+  races:
+  - スピリット・クォーツ・ドラゴン
+  - 美孔麗王国
+  mana: 1
+  text: '相手がクリーチャーを選ぶ時、自分の他のクリーチャーがバトルゾーンにあれば、このクリーチャーは選べない。
+
+    自分のターン中、１枚目のカードを引く時、かわりに自分の手札をシャッフルして山札の下に置き、その後、その手札の枚数より１枚多くカードを引く。
+
+    自分の「ビビッドロー」能力のコストを最大２少なくする。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+    mod:
+      deny:
+      - be_chosen
+  - kind: replace
+    when:
+      event: draw
+      player: you
+      ord:
+        kind: draw
+        eq: 1
+    if:
+      is_turn: you
+    instead:
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        count: all
+      as: h
+    - op: move
+      select:
+        ref: h
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: shuffle
+    - op: draw
+      count:
+        sum:
+        - count:
+            ref: h
+        - 1
+  - kind: static
+    affects: self
+    mod:
+      declared_cost_reduce:
+        kind: vividraw
+        amount: 2
+        min: 0
+  source:
+    official: dmrp16-s09
+    review: pending
