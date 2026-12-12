@@ -61345,6 +61345,7 @@ cards:
 - id: T1842
   name: 試験用宣言獣
   types: [creature]
+  races: [試験種族]
   civs: [light]
   cost: 3
   power: 3000

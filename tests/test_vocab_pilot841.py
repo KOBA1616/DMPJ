@@ -84,7 +84,7 @@ def test_pilot841_proto_parse_and_schema():
 def test_pilot841_not_race_has_declared(rules_full):
     e = setup(rules_full, {"bz": ["T1842"]})
     mine = next(c for c in e.zlist("bz", 0) if e.s.cards[c].defn == "T1842")
-    e.s.declares["r"] = "ガーディアン"
+    e.s.declares["r"] = "ガーディアン"  # 試験種族以外
     assert e.filter_match(mine, {"not_race_has": {"declared": "r"}}) is True
-    e.s.declares["r"] = "試験"
+    e.s.declares["r"] = "試験種族"
     assert e.filter_match(mine, {"not_race_has": {"declared": "r"}}) is False
