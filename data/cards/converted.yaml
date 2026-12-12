@@ -566851,3 +566851,53 @@ cards:
     review: pending
     aliases:
     - dmex12-022
+- id: dmex18-025
+  name: ウルザの激怒
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  kicker:
+    cost: 9
+    civs:
+    - fire
+    - fire
+    then:
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: 3
+      to: graveyard
+      reason: put
+  text: 'この呪文を唱えられなくする効果を無視する。
+
+    相手のパワー3000以下のクリーチャーを１体破壊する。
+
+    キッカー[ff09] （この呪文を唱える時、さらに[ff09]を支払ってもよい。そうしたら、この呪文は次の o能力を得る）
+
+    o相手のシールドを３つ選び、持ち主の墓地に置く。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      ignore_deny:
+      - cast
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        power_le: 3000
+      count: 1
+    to: graveyard
+    reason: destroy
+  source:
+    official: dmex18-025
+    review: pending
