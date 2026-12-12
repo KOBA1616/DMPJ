@@ -15746,3 +15746,13 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第793弾: op play_paid {select}（コストを支払って召喚／唱える。支払えないカードは実行しない）。対象 dmrp08-024 ハタモチ・チュリス。あわせて第780弾 gachinko イベントの誘発形で dmex12-040 / dmex12-054 / dmr05-037（見せたカードの行き先変更）を登録。T1811、tests/test_vocab_pilot793.py。
 
 照合: converted **10,770 → 10,775** / rejects **891 → 886**。次の番号: パイロット794 / プロト T1812。
+
+## 第794弾: break_chooser victim_always／第795弾: has_cip／第796弾: add_types
+
+第794弾: break_chooser に victim_always（どちらの場にあってもシールドの持ち主が選ぶ）を追加。対象 dm12-009 メロッペ。T1812、tests/test_vocab_pilot794.py。
+
+第795弾: フィルタ has_cip（「このクリーチャーが出た時」で始まる能力を持つ）。対象 dm26rp3-td004 地封龍 ギャイア。T1813、tests/test_vocab_pilot795.py。
+
+第796弾: mod add_types（カードタイプ追加）。対象候補 dm22rp2x-4a は第2条項（クリーチャーとして扱わない条件）が厳密に表せないため登録見送り。T1814、tests/test_vocab_pilot796.py。
+
+照合: converted **10,775 → 10,777** / rejects **886 → 884**。次の番号: パイロット797 / プロト T1815。

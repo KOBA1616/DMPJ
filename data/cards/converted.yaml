@@ -551130,3 +551130,87 @@ cards:
           ref: self
         to: mana
         reason: put
+- id: dm12-009
+  name: メロッペ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - サイバーロード
+  mana: 1
+  text: 自分のシールドを相手が選ぶ時、相手が選ぶかわりに自分が選ぶ。相手のシールドを自分が選ぶ時、自分が選ぶかわりに相手自身が選ぶ。
+  source:
+    official: dm12-009
+    review: pending
+    notes: 第794弾 break_chooser victim_always で登録。
+  abilities:
+  - kind: static
+    mod:
+      break_chooser: victim_always
+    affects: self
+- id: dm26rp3-td004
+  name: 地封龍 ギャイア(DM26RP3 TD4/TD5)
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 9
+  power: 18000
+  races:
+  - ガイア・コマンド・ドラゴン
+  - 暴拳王国
+  mana: 1
+  text: 'Q・ブレイカー
+
+    相手の「このクリーチャーが出た時」で始まる能力を持つクリーチャーが出る時、相手はかわりにそれをマナゾーンに置く。
+
+    自分のターンに１度、クリーチャーを自分のマナゾーンから召喚してもよい。'
+  source:
+    official: dm26rp3-td004
+    review: pending
+    notes: 第795弾 has_cip フィルタで登録。
+    aliases:
+    - dm22ex1-015
+    - dm22ex1-chog05
+    - dm24ex1-pr3
+    - dm25ex2-010
+    - dm26ex3-dcr009
+    - dm26sd1-h007
+    - dm26sd1-y002f
+    - dmart05-003
+    - dmrp16-s05
+    - promoy25-014
+  keywords:
+  - quad_breaker
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+          has_cip: true
+      to: bz
+      reason: summon
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      allow:
+      - action: summon_from_mana
+        once: true
