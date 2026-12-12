@@ -567059,3 +567059,52 @@ cards:
   source:
     official: dm26ex2-014
     review: pending
+- id: dmex12-dr6
+  name: 光神龍スペル・デル・フィン
+  types:
+  - creature
+  civs:
+  - light
+  cost: 9
+  power: 6000
+  races:
+  - アポロニア・ドラゴン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'Ｗ・ブレイカー
+
+    相手は、手札を表向きにしてプレイする。相手の手札にある呪文１枚につき、このクリーチャーのパワーを+2000する。
+
+    相手は、呪文を唱えることができない。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      reveal_hand: true
+      power:
+        amount: 2000
+        count:
+          zone: hand
+          owner: opp
+          filter:
+            types:
+            - spell
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - spell
+    mod:
+      deny:
+      - cast
+  source:
+    official: dmex12-dr6
+    review: pending
+    aliases:
+    - dm22-001
+    - dmbd05-007
+    - dmc46-022
+    - dmc66-025
