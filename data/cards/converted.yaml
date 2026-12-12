@@ -556230,3 +556230,135 @@ cards:
       count: all
     to: mana
     reason: put
+- id: dm22ex1-103
+  name: 王家の秘宝
+  types:
+  - tamaseed
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  text: 'このタマシードが出た時、相手の、クリーチャー１体またはタマシードを１枚選び、持ち主の超次元ゾーンに置く。
+
+    このタマシードが離れた時、相手は、このタマシードの効果で超次元ゾーンに置いたクリーチャーまたはタマシードを、超次元ゾーンから出す。'
+  source:
+    official: dm22ex1-103
+    review: pending
+    notes: 'BE班: CIPで相手のクリーチャー1体またはタマシード1枚を choose して exiled に束縛し、持ち主の超次元ゾーン（hyper、dm25ex4-009等先例）へ
+      move。離れた時の返却は delayed_trigger（when: move from bz subject {ref: self}、duration:
+      permanent）で exiled 参照を保持し、超次元ゾーンにある場合のみ（ref＋zone: hyper）バトルゾーンへ move する。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          any_of:
+          - types:
+            - creature
+          - types:
+            - tamaseed
+        count: 1
+      as: exiled
+    - op: move
+      select:
+        ref: exiled
+        count: all
+      to: hyper
+      reason: put
+    - op: delayed_trigger
+      when:
+        event: move
+        from: bz
+        subject:
+          ref: self
+      duration: permanent
+      effect:
+      - op: move
+        select:
+          ref: exiled
+          zone: hyper
+          count: all
+        to: bz
+        reason: put
+- id: dmbd07-b-001
+  name: オヴ・シディア†
+  types:
+  - creature
+  civs:
+  - light
+  cost: 10
+  mana: 1
+  text: 'シンパシー：自分のシールドゾーンにある表向きのカード（このクリーチャーを召喚する時支払うコストは、自分のシールドゾーンにある表向きのカード１枚につき１少なくなる。ただしコストは０以下にならない）
+
+    ブロッカー
+
+    T・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、次の自分のターンのはじめまで、このクリーチャーは破壊されない。
+
+    このクリーチャーが攻撃する時、自分のシールド１つに重ねた表向きのカードを好きな枚数、コストを支払わずに使ってもよい。'
+  races:
+  - メタリカ
+  - サバキスト
+  power: 15000
+  keywords:
+  - blocker
+  - triple_breaker
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          bundle_of:
+            zone: shield
+            owner: you
+          filter:
+            face_up: true
+      cost_min: 0
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        indestructible: true
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: shield
+          owner: you
+          count: 1
+        as: sh
+      - op: play_free
+        select:
+          under_of: sh
+          filter:
+            face_up: true
+          count: any
+  source:
+    official: dmbd07-b-001
+    review: pending
+    notes: 'BE班: シンパシー（bundle_of表向き数え）とCIP破壊されないはpartial形。攻撃時は may の中で自分のシールド1つを choose
+      して束縛し、その下に重ねた表向きカード（under_of＋filter face_up。束トップ自体は含めない）を count: any で好きな枚数
+      play_free する。原文どおり厳密。'
