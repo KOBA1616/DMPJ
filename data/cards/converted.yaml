@@ -555264,3 +555264,127 @@ cards:
       deny:
       - attack_player
       - attack_creature
+- id: dm26ex1-025
+  name: 十四番龍 アクロスラピュタズ Par青天井
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 14
+  mana: 1
+  text: 'シンパシー：相手のマナゾーンにあるカード（このカードの実行コストを、相手のマナゾーンにあるカード１枚につき１少なくする。ただしコストは０以下にならない）
+
+    マッハファイター
+
+    Q・ブレイカー
+
+    このクリーチャーが攻撃する時、バトルゾーンにあるエレメントを１つと、その持ち主のマナゾーンにある、それよりコストが小さいエレメントを１つ選んでもよい。選ばれたエレメントの持ち主は、それらを入れ替える。'
+  source:
+    official: dm26ex1-025
+    review: pending
+    notes: 'AX班: シンパシーは static zone:hand affects:self mod cost{amount:-1,count:{zone:mana,owner:opp}}
+      cost_min:1（dm21-020先例）。マッハファイターはpartialの出た時modify形。入れ替えは持ち主でmodal分岐し、各枝でmay→bzのエレメントをchoose
+      as:a→swap{out:{ref:a},out_to:mana,in:{zone:mana,owner:持ち主側,filter:{any_of:[creature/tamaseed/field/cross_gear],cost_le:{sum:[{cost_of:a},-1]}},count:1}}（J・チェンジ第24弾のswap形。マナ側は呪文面のみのカードを除くため永久タイプに限定）。原文どおり厳密。'
+    aliases:
+    - dm25ex3-rp1s05
+    - dm25ex3-rp1sec06
+    - dm25rp1-s05
+    - dm25rp1-sec06
+  power: 19000
+  races:
+  - ジャイアント・ドラゴン
+  keywords:
+  - quad_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: mana
+          owner: opp
+      cost_min: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: may
+          body:
+          - op: choose
+            select:
+              zone: bz
+              owner: you
+              count: 1
+            as: a
+          - op: swap
+            out:
+              ref: a
+            out_to: mana
+            in:
+              zone: mana
+              owner: you
+              count: 1
+              filter:
+                any_of:
+                - types:
+                  - creature
+                - types:
+                  - tamaseed
+                - types:
+                  - field
+                - types:
+                  - cross_gear
+                cost_le:
+                  sum:
+                  - cost_of: a
+                  - -1
+      - - op: may
+          body:
+          - op: choose
+            select:
+              zone: bz
+              owner: opp
+              count: 1
+            as: a
+          - op: swap
+            out:
+              ref: a
+            out_to: mana
+            in:
+              zone: mana
+              owner: opp
+              count: 1
+              filter:
+                any_of:
+                - types:
+                  - creature
+                - types:
+                  - tamaseed
+                - types:
+                  - field
+                - types:
+                  - cross_gear
+                cost_le:
+                  sum:
+                  - cost_of: a
+                  - -1
