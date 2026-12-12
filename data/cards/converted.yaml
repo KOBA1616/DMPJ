@@ -565807,3 +565807,64 @@ cards:
   source:
     official: dmrp19-002
     review: pending
+- id: dm25ex2-026
+  name: デス・ザ・ロストの黒像
+  types:
+  - tamaseed
+  civs:
+  - darkness
+  cost: 4
+  races:
+  - デーモン・コマンド・ドラゴン
+  - レクスターズ
+  mana: 1
+  keywords:
+  - shinka_rise
+  text: 'シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    自分のターンの終わりに、次のうち、このゲーム中、このタマシードの効果でまだ選んでいないものを１つ選ぶ。
+
+    ▶相手のシールドを１つ選び、持ち主の墓地に置く。
+
+    ▶相手は自身の手札を２枚選び、捨てる。
+
+    ▶自分のシールドを２つ、手札に加える。ただし、その「S・トリガー」は使えない。
+
+    ▶自分はゲームに負ける。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: modal
+      unchosen_only: true
+      modes:
+      - - op: move
+          select:
+            zone: shield
+            owner: opp
+            count: 1
+          to: graveyard
+          reason: put
+      - - op: move
+          select:
+            zone: hand
+            owner: opp
+            count: 2
+            chooser: opp
+          to: graveyard
+          reason: discard
+      - - op: move
+          select:
+            zone: shield
+            owner: you
+            count: 2
+          to: hand
+          reason: put
+          strigger: 'off'
+      - - op: lose
+          player: you
+  source:
+    official: dm25ex2-026
+    review: pending
