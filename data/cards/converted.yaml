@@ -568309,3 +568309,41 @@ cards:
     review: pending
     aliases:
     - dmex08-020
+- id: dmart26-002
+  name: "ゲンム装備【ヘビィボウガン】vs.波衣竜 \n∞龍 ゲンムエンペラー(DMART26 2/6)"
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 8
+  power: 9000
+  races:
+  - ∞マスター・ドラゴン
+  - チーム零
+  mana: 1
+  keywords:
+  - infinite_breaker
+  - blocker
+  mugen_climb:
+    tap: 4
+    cost: 4
+    civs:
+    - water
+    - darkness
+  text: 'ムゲンクライム ４（自分のクリーチャーを４体タップし、[wd04]支払って、このクリーチャーを自分の手札または墓地から召喚してもよい）
+
+    ∞ブレイカー
+
+    ブロッカー
+
+    コスト５以下の、クリーチャーの能力と呪文の効果を無視する。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      ignore_effects_from:
+        cost_le: 5
+  source:
+    official: dmart26-002
+    review: pending
