@@ -568116,3 +568116,58 @@ cards:
     - dmex15-a020
     - dmex19-m40
     - dmrp07-m01
+- id: dmrp03-003
+  name: 鬼の轟き 参角
+  types:
+  - creature
+  civs:
+  - light
+  cost: 8
+  power: 12000
+  races:
+  - メタリカ
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: T・ブレイカー自分のターンの終わりに、次のうちいずれか１つを選ぶ。??カードを１枚引く。??自分の手札の枚数以下のコストを持つクリーチャーを１体、自分の手札からバトルゾーンに出す。ラビリンス：相手のクリーチャーが攻撃する時、自分のシールドの数が相手より多ければ、自分のクリーチャーを１体アンタップしてもよい。そうしたら、相手クリーチャーの攻撃先をそのクリーチャーに変更する。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: modal
+      modes:
+      - - op: draw
+          count: 1
+      - - op: move
+          select:
+            zone: hand
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_le:
+                count:
+                  zone: hand
+                  owner: you
+            count: 1
+          to: bz
+          reason: put
+  - kind: activate
+    cost:
+      untap:
+        types:
+        - creature
+    redirect:
+      cost_only: true
+    if:
+      cmp:
+      - bundles:
+          owner: you
+      - '>'
+      - bundles:
+          owner: opp
+  source:
+    official: dmrp03-003
+    review: pending
