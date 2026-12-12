@@ -560033,3 +560033,387 @@ cards:
             types:
             - creature
             race_has: アーマード・ドラゴン
+- id: dm22rp2x-tf9
+  name: 地震
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 1
+  mana: 1
+  text: '自分のマナゾーンのカードを好きな枚数タップする。
+
+    こうしてタップした枚数を1000倍した数以下のパワーを持ち、「飛行」を持たないクリーチャーをすべて破壊する。
+
+    こうしてタップした枚数４枚ごとに、各プレイヤーは自身のシールドを１つブレイクする。'
+  source:
+    official: dm22rp2x-tf9
+    review: pending
+    notes: 'CF班: gap dynamic_power_threshold_by_tapped_count は stale。タップするマナを choose
+      count:any で束ねて tap し、set_var で枚数を保存、破壊対象は filter power_le {mul:[1000,{var:n}]}（FILTER_EXPR_KEYS
+      の式）＋ exclude {text_has: 飛行}（第819弾 text_has の否定を exclude で表す）で全クリーチャー。「4枚ごとに各プレイヤーは自身のシールドを1つブレイク」は
+      repeat over picked でカウンタを進め、4の倍数（到達可能な上限80まで列挙）で op break（player:you/opp、chooser
+      は第832弾で各自身）を実行する形にした。原文どおり厳密。'
+    aliases:
+    - dm22rp2-t9
+    - dm22rp2-tf9
+    - dmex18-027
+    - promoy25-044
+  spell:
+  - op: choose
+    select:
+      zone: mana
+      owner: you
+      filter:
+        tapped: false
+      count: any
+    as: picked
+  - op: tap
+    select:
+      ref: picked
+  - op: set_var
+    name: n
+    value:
+      count:
+        ref: picked
+  - op: move
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        power_le:
+          mul:
+          - 1000
+          - var: n
+      exclude:
+        zone: bz
+        owner: any
+        filter:
+          text_has: 飛行
+      count: all
+    to: graveyard
+    reason: destroy
+  - op: set_var
+    name: c
+    value: 0
+  - op: repeat
+    over: picked
+    as: cur
+    body:
+    - op: set_var
+      name: c
+      value:
+        sum:
+        - var: c
+        - 1
+    - op: if
+      cond:
+        any:
+        - cmp:
+          - var: c
+          - ==
+          - 4
+        - cmp:
+          - var: c
+          - ==
+          - 8
+        - cmp:
+          - var: c
+          - ==
+          - 12
+        - cmp:
+          - var: c
+          - ==
+          - 16
+        - cmp:
+          - var: c
+          - ==
+          - 20
+        - cmp:
+          - var: c
+          - ==
+          - 24
+        - cmp:
+          - var: c
+          - ==
+          - 28
+        - cmp:
+          - var: c
+          - ==
+          - 32
+        - cmp:
+          - var: c
+          - ==
+          - 36
+        - cmp:
+          - var: c
+          - ==
+          - 40
+        - cmp:
+          - var: c
+          - ==
+          - 44
+        - cmp:
+          - var: c
+          - ==
+          - 48
+        - cmp:
+          - var: c
+          - ==
+          - 52
+        - cmp:
+          - var: c
+          - ==
+          - 56
+        - cmp:
+          - var: c
+          - ==
+          - 60
+        - cmp:
+          - var: c
+          - ==
+          - 64
+        - cmp:
+          - var: c
+          - ==
+          - 68
+        - cmp:
+          - var: c
+          - ==
+          - 72
+        - cmp:
+          - var: c
+          - ==
+          - 76
+        - cmp:
+          - var: c
+          - ==
+          - 80
+      then:
+      - op: break
+        player: you
+        chooser: you
+        count: 1
+      - op: break
+        player: opp
+        chooser: opp
+        count: 1
+- id: dm26ex3-064
+  name: ドラゴカリプス・デイ
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 7
+  races:
+  - ドラゴン
+  mana: 1
+  text: 'ゲーム開始時に２人以上の相手がいたなら、自分のシールドゾーンにあるこの呪文に「S・トリガー」を与える。
+
+    ドラゴンではないクリーチャーをすべて破壊する。'
+  source:
+    official: dm26ex3-064
+    review: pending
+    notes: 'CG班: 「ドラゴンではないクリーチャーをすべて破壊する」は destroy select {zone: bz, owner: any, filter:
+      {types: [creature], not_race_has: ドラゴン}, count: all}。「ゲーム開始時に2人以上の相手がいたなら」は2人対戦エンジンでは相手が常に1人のため条件が常に偽で、対象が空集合になる能力として置かなかった（dm23bd4-002等の多人数条項の2人戦落とし込み先例どおり）。多人数戦対応時は要再検討。'
+    aliases:
+    - dm23bd4-004
+    - dm25ex3-td22
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        not_race_has: ドラゴン
+      count: all
+- id: dm26sd1-t012
+  name: 超七極 Gio / 巨大設計図
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  cost: 9
+  power: 11500
+  races:
+  - エンジェル・コマンド
+  - 侵略者
+  mana: 1
+  text: 'このクリーチャーを召喚する時、自分の手札にある他のコスト９のカードを好きな数、表向きにしてもよい。こうして表向きにしたカード１枚につき、このクリーチャーの召喚コストを１少なくする。ただしコストは０以下にならない。
+
+    進化：光のクリーチャー１体の上に置く。
+
+    ブロッカー　W・ブレイカー'
+  faces:
+  - name: 超七極 Gio
+    types:
+    - creature
+    - evolution
+    civs:
+    - light
+    cost: 9
+    power: 11500
+    races:
+    - エンジェル・コマンド
+    - 侵略者
+    keywords:
+    - blocker
+    - double_breaker
+    evolve_from:
+      civs:
+      - light
+      types:
+      - creature
+    abilities:
+    - kind: static
+      affects: self
+      zone: hand
+      mod:
+        opt_reduce:
+          amount: 1
+          per: true
+          floor: 1
+          do:
+            select:
+              zone: hand
+              owner: you
+              other: true
+              filter:
+                cost_ge: 9
+                cost_le: 9
+  - name: 巨大設計図
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 2
+    spell:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - creature
+          cost_ge: 7
+        count: all
+      to: hand
+      reason: put
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  source:
+    official: dm26sd1-t012
+    review: pending
+    notes: 'CG班: クリーチャー面の「手札の他のコスト9のカードを好きな数表向きにし1枚につき1少なく（0以下にならない）」は opt_reduce
+      {amount: 1, per: true, floor: 1, do: {select: {zone: hand, owner: you, other:
+      true, filter: {cost_ge: 9, cost_le: 9}}}}（dmr07-037の見せるdo＋dmr18-039のper/floor先例。「0以下にならない」は
+      floor: 1）。進化は evolve_from 光のクリーチャー、ブロッカー/W・ブレイカーは面キーワード。呪文面は上4枚を choose look
+      で束ね、コスト7以上のクリーチャーすべてを手札へ、残り（世代変化で pile に残る分）を好きな順序で山札の下へ。gap reveal_hand_cost_reduction
+      は stale。原文どおり厳密。'
+    aliases:
+    - dm23rp1-t8
+    - dm23rp1-tf8
+    - dmex17-105
+- id: dm32-s09
+  name: 神羅トルネード・ムーン
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 7
+  power: 22000
+  races:
+  - ルナティック・エンペラー
+  - ジャイアント
+  mana: 1
+  text: '究極進化-自分の進化クリーチャー１体の上に置く。
+
+    Q・ブレイカー(このクリーチャーはシールドを４枚ブレイクする)
+
+    自分のジャイアントがブロックされた時、そのジャイアントは相手のシールドを２枚ブレイクする。'
+  source:
+    official: dm32-s09
+    review: pending
+    notes: 'CG班: 究極進化は types [creature, evolution]＋evolve_from {types: [evolution]}、Q・ブレイカーは
+      known_keywords。ブロックされた時は when {event: block, attacker: {owner: you, filter:
+      {race_has: ジャイアント}}}（攻撃側が自分のジャイアント）で照合し、op break count 2 で相手シールド2枚をブレイクする。gap
+      block_trigger_attacker_filter は stale。原文どおり厳密。'
+  evolve_from:
+    types:
+    - evolution
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      attacker:
+        owner: you
+        filter:
+          race_has: ジャイアント
+    effect:
+    - op: break
+      player: opp
+      count: 2
+  keywords:
+  - quad_breaker
+- id: dmr05-042
+  name: 偽りの名オラオラ・レオーネ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 6000
+  races:
+  - エンジェル・コマンド
+  - アンノウン
+  mana: 1
+  text: 'ブロッカー(相手クリーチャーが攻撃する時、このクリーチャーをタップして、その攻撃を阻止してもよい。その後、その相手クリーチャーとバトルする)
+
+    相手のターンに、クリーチャーがそのターンまだ一度も攻撃していなければ、相手のクリーチャーは可能であれば攻撃する。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  source:
+    official: dmr05-042
+    review: pending
+    notes: 'CG班: ブロッカー/W・ブレイカーは known_keywords。「相手のターンに、そのターンまだ一度も攻撃していない相手のクリーチャーは可能であれば攻撃する」は
+      static if {is_turn: opp}＋affects {zone: bz, owner: opp, filter: {types: [creature],
+      attacked_this_turn: false}}（第828弾フィルタ）＋mod require [attack]。攻撃済みでアンタップし直したクリーチャーは対象から外れる。gap
+      conditional_require_attack は stale。原文どおり厳密。'
+    aliases:
+    - dmr05-042m
+  abilities:
+  - kind: static
+    if:
+      is_turn: opp
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        attacked_this_turn: false
+    mod:
+      require:
+      - attack
+  keywords:
+  - blocker
+  - double_breaker
