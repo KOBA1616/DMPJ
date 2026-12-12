@@ -561445,3 +561445,99 @@ cards:
           count: 1
         to: bz
         reason: put
+- id: dm25ex4-047
+  name: 粉砕鉄拳オニナグリ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: 'バトル中、このクリーチャーのパワーを+4000する。
+
+    このクリーチャーが攻撃する時、自分の、サイキック・クリーチャーまたはデュエルメイト・クリーチャーがあれば、相手のコスト３以下のエレメントを１つ選び、破壊してもよい。'
+  source:
+    official: dm25ex4-047
+    review: pending
+    notes: CS班。第839弾 duelmate型印＋第823弾 psychic型印で存在条件を any_of types で表した。 バトル中+4000は
+      static battle_power、エレメントはbz全般（dm23rp4x-020先例）。
+  power: 2000
+  races:
+  - ヒューマノイド
+  - ハンター
+  - エイリアン
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 4000
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - duelmate
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le: 3
+          count: 1
+- id: dm25ex4-050
+  name: 怒魂長の超人
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが攻撃する時、自分の、サイキック・クリーチャーまたはデュエルメイト・クリーチャーがあれば、自分の山札の上から２枚をマナゾーンに置く。'
+  source:
+    official: dm25ex4-050
+    review: pending
+    notes: CS班。第839弾 duelmate型印＋第823弾 psychic型印で存在条件を any_of types で表した。
+  power: 6000
+  races:
+  - ジャイアント
+  - ビーストフォーク
+  - ハンター
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - duelmate
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+      to: mana
+      reason: put
