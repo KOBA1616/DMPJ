@@ -15756,3 +15756,9 @@ T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 �
 第796弾: mod add_types（カードタイプ追加）。対象候補 dm22rp2x-4a は第2条項（クリーチャーとして扱わない条件）が厳密に表せないため登録見送り。T1814、tests/test_vocab_pilot796.py。
 
 照合: converted **10,775 → 10,777** / rejects **886 → 884**。次の番号: パイロット797 / プロト T1815。
+
+## 第797弾: g_strike deny
+
+permissions に g_strike 行為を追加し、deny 中は g_strike キーワード能力が abilities() から出ない。「このクリーチャーの攻撃中、相手はG・ストライクを使えない」は攻撃時誘発で相手シールド全体に deny g_strike を during_attack で付ける形。対象 dm26ex2-044 / dm26ex1-sp001。あわせて enter_shield deny で dmrp06-052 / dmrp22-037 を登録。T1815-T1816、tests/test_vocab_pilot797.py。
+
+照合: converted **10,777 → 10,781** / rejects **884 → 880**。次の番号: パイロット798 / プロト T1817。

@@ -551214,3 +551214,223 @@ cards:
       allow:
       - action: summon_from_mana
         once: true
+- id: dm26ex2-044
+  name: 轟速 ザ・リフル
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  text: 'スピードアタッカー
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    このクリーチャーの攻撃中、相手は「G・ストライク」を使えない。'
+  source:
+    official: dm26ex2-044
+    review: pending
+    notes: 第797弾 g_strike deny で登録。
+  power: 4000
+  races:
+  - ソニック・コマンド
+  - 侵略者
+  - フュージョナー
+  keywords:
+  - speed_attacker
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: shield
+        owner: opp
+        count: all
+      mod:
+        deny:
+        - g_strike
+      duration: during_attack
+- id: dm26ex1-sp001
+  name: 覇帝なき侵略 レッドゾーンF
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 6
+  power: 11000
+  races:
+  - ソニック・コマンド
+  - 侵略者
+  mana: 1
+  evolve_from:
+    civs:
+    - fire
+    types:
+    - creature
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - fire
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: self
+    effect:
+    - op: untap
+      select:
+        ref: self
+    - op: move
+      select:
+        ref: self
+      card_only: true
+      to: graveyard
+      reason: destroy
+    first_time: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: shield
+        owner: opp
+        count: all
+      mod:
+        deny:
+        - g_strike
+      duration: during_attack
+  source:
+    official: dm26ex1-sp001
+    review: pending
+    aliases:
+    - dm22ex1-011
+    - dm24ex3-rp3tr3
+    - dm24rp3-tr03
+    - dm25sd2-001
+    - dm26sd1-w003
+    notes: 第797弾 g_strike deny で登録。
+  keywords:
+  - double_breaker
+  text: '進化：火のクリーチャー１体の上に置く。
+
+    侵略：火のコマンド
+
+    W・ブレイカー
+
+    このクリーチャーの攻撃中、相手は「G・ストライク」を使えない。
+
+    各ターン、このクリーチャーの最初の攻撃の終わりに、このクリーチャーをアンタップし、一番上のカードを破壊する。'
+- id: dmrp06-052
+  name: バニャーニャ・タンク
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 4000
+  races:
+  - グランセクト
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - nature
+  abilities:
+  - effect:
+    - body:
+      - op: move
+        reason: put
+        select:
+          count: 1
+          filter:
+            face_up: true
+          owner: any
+          zone: shield
+        to: mana
+      op: may
+    kind: trigger
+    when:
+      event: tap
+      subject: self
+  - kind: static
+    affects:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - enter_shield
+  text: 'NEO進化：自分の自然のクリーチャー１体の上に置いてもよい。（クリーチャーが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    このクリーチャーがタップした時、表向きのカードを１枚、いずれかのプレイヤーのシールドゾーンから選び、持ち主のマナゾーンに置いてもよい。
+
+    バトルゾーンにあるクリーチャーは、シールドゾーンに置けない。'
+  source:
+    official: dmrp06-052
+    review: pending
+    notes: 第776弾 enter_shield deny で登録。
+- id: dmrp22-037
+  name: 鬼星の絆 フウジン天＆ライジン天
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - デモニオ
+  - 鬼レクスターズ
+  mana: 1
+  text: '{GS} G・ストライク（このクリーチャーを自分のシールドゾーンから手札に加える時、相手に見せ、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    相手のシールドがなければ、このクリーチャーに「スピードアタッカー」を与える。（「スピードアタッカー」を持つクリーチャーは召喚酔いしない）
+
+    相手のターン中、相手はシールドゾーンにカードを置けない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: opp
+      - ==
+      - 0
+    mod:
+      grant:
+      - speed_attacker
+  - kind: static
+    if:
+      is_turn: opp
+    affects:
+      zone: any
+      owner: opp
+    mod:
+      deny:
+      - enter_shield
+  source:
+    official: dmrp22-037
+    review: pending
+    notes: enter_shield deny で登録。
+  keywords:
+  - g_strike
