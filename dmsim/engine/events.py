@@ -401,8 +401,7 @@ class EventMixin:
             if ev["to"] == "bz" and ev.get("reason") != "summon" and c.zone != "hold" \
                     and not self.permits(cid, "enter_bz_non_summon"):
                 return []   # 第786弾: 「召喚以外の方法でクリーチャーをバトルゾーンに出せない」
-            if ev["to"] in ("shield", "mana") and c.zone == "bz" \
-                    and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
+            if ev["to"] in ("shield", "mana") and not self.permits(cid, f"enter_{ev['to']}"):   # 第776/830弾: シールド／マナゾーンに置けない（全ゾーン起点）
                 return []
             if ev["to"] == "hand" and c.zone == "graveyard" and not self.permits(cid, "salvage"):
                 return []   # 第798弾: 「墓地から手札に戻すことができない」

@@ -61282,3 +61282,14 @@ cards:
     if: {is_turn: opp}
     affects: {zone: bz, owner: opp, filter: {types: [creature], attacked_this_turn: false}}
     mod: {require: [attack]}
+- id: T1837
+  name: 試験用シールド封じ獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: any, owner: opp}
+    mod: {deny: [enter_shield, flip_up]}

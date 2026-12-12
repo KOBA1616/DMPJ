@@ -1028,6 +1028,28 @@
        },
        "st_first": {
         "type": "boolean"
+       },
+       "chooser": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        }
       },
       "required": [
@@ -3700,6 +3722,7 @@
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "flip_up",
          "g_strike",
          "generate",
          "generate_from_deck_top",
@@ -3751,6 +3774,7 @@
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "flip_up",
            "g_strike",
            "generate",
            "generate_from_deck_top",
@@ -3884,6 +3908,7 @@
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "flip_up",
          "g_strike",
          "generate",
          "generate_from_deck_top",
@@ -3935,6 +3960,7 @@
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "flip_up",
            "g_strike",
            "generate",
            "generate_from_deck_top",
