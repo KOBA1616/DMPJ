@@ -718,6 +718,10 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "deck_top" in f:
+            top = c.zone == "deck" and self.s.zones["deck"][c.owner] and self.s.zones["deck"][c.owner][0] == cid
+            if top != bool(f["deck_top"]):   # 第810弾: 山札の一番上
+                return False
         if "grave_evo" in f:
             if bool(getattr(self.fdef(cid), "grave_evo", False)) != bool(f["grave_evo"]):   # 第803弾
                 return False

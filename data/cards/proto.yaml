@@ -61144,3 +61144,14 @@ cards:
     - op: choose
       select: {zone: hand, owner: you, filter: {evolve_from_filter: {race_has: ドラゴン}}, count: 1, up_to: true}
       as: chosen
+- id: T1826
+  name: 試験用山札上付与獣
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: deck, owner: you, filter: {deck_top: true, types: [creature]}}
+    mod: {allow: [summon_from_deck_top]}
