@@ -558272,3 +558272,212 @@ cards:
       shield_plus 形と挙動が異なる可能性がある。'
     aliases:
     - dm30-010
+- id: dm24ex3-tf16
+  name: 極悪！獄鬼夜城
+  types:
+  - field
+  - d2_field
+  civs:
+  - darkness
+  - fire
+  cost: 2
+  races:
+  - 鬼札王国
+  mana: 1
+  text: '各プレイヤーのターンの終わりに、そのターン、クリーチャーが攻撃していれば、そのプレイヤーはシールドを１つ選ぶ。そのシールドをブレイクする。
+
+    鬼タイム ：自分と相手のシールドの数が合計６つ以下なら、誰もシールドゾーンにカードを置けない。
+
+    （他のD２フィールドが出た時、このD２フィールドを破壊する）'
+  source:
+    official: dm24ex3-tf16
+    review: pending
+    aliases:
+    - dm24rp4-t05
+    - dmrp16-028
+    notes: 'BW班: 各プレイヤーのターン終わりは turn_end 誘発を player you/opp の2本に分け、そのターン攻撃したかは turn_count
+      attack owner any >=1、そのプレイヤー自身がシールドを選んでブレイクは第832弾 op break {player: そのプレイヤー,
+      chooser: そのプレイヤー}。鬼タイム（両者シールド合計6以下、bundles 合計の cmp）は static if つき affects {zone:
+      any, owner: any} mod deny [enter_shield] で、第830弾の全ゾーン起点適用により山札・手札等からのシールド化も止まる。D2フィールドの破壊注記は
+      d2_field 型の既定。原文どおり厳密。'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: attack
+            owner: any
+        - '>='
+        - 1
+      then:
+      - op: break
+        player: you
+        chooser: you
+        count: 1
+  - kind: trigger
+    when:
+      event: turn_end
+      player: opp
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - turn_count:
+            kind: attack
+            owner: any
+        - '>='
+        - 1
+      then:
+      - op: break
+        player: opp
+        chooser: opp
+        count: 1
+  - kind: static
+    if:
+      cmp:
+      - sum:
+        - bundles:
+            owner: you
+        - bundles:
+            owner: opp
+      - <=
+      - 6
+    affects:
+      zone: any
+      owner: any
+    mod:
+      deny:
+      - enter_shield
+- id: dm25rp3-015
+  name: ～禁じられた蒸熱～
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 5000
+  races:
+  - サイバー・ウイルス
+  - スチーム・ナイト
+  mana: 1
+  text: 'D・D・D [ww02]（自分のクリーチャーが攻撃する時、このカードを [ww02]支払って自分の手札から実行してもよい）
+
+    NEO進化：光、水、または闇のクリーチャー１体の上に置いてもよい。（カードが下にあれば、これをNEO進化クリーチャーとして扱う）
+
+    このクリーチャーが出た時、カードを１枚引く。
+
+    相手は、自身の山札を見れず、表向きにできない。'
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - darkness
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 2
+        civs:
+        - water
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+    mod:
+      deny:
+      - look_at_deck
+      - flip_up
+  source:
+    official: dm25rp3-015
+    review: pending
+    notes: 'BW班: 「相手は自身の山札を見れず、表向きにできない」は static affects {zone: deck, owner: opp}
+      mod deny [look_at_deck, flip_up]（第788弾 look_at_deck＋第831弾 flip_up deny）。D・D・D・NEO進化・出た時ドローは
+      partial の形。原文どおり厳密。'
+    aliases:
+    - dm25rp3-sec16
+- id: dm25rp3-029
+  name: 試算の妖精
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 4500
+  races:
+  - ジャイアント・スノーフェアリー
+  mana: 1
+  text: 'D・D・D [ll02]（自分のクリーチャーが攻撃する時、このカードを [ll02]支払って自分の手札から実行してもよい）
+
+    NEO進化：光、水、または自然のクリーチャー１体の上に置いてもよい。
+
+    ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    相手は、自身の山札から手札以外のゾーンにカードを置けない。'
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - water
+    - nature
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 2
+        civs:
+        - light
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+    mod:
+      deny:
+      - enter_bz
+      - enter_shield
+      - enter_mana
+      - mill
+  source:
+    official: dm25rp3-029
+    review: pending
+    notes: 'BW班: 「相手は自身の山札から手札以外のゾーンにカードを置けない」は static affects {zone: deck, owner:
+      opp} mod deny [enter_bz, enter_shield, enter_mana, mill]。第830弾で enter_shield/enter_mana
+      が全ゾーン起点に効くようになり山札→シールド/マナも止まる（enter_bz は山札→バトルゾーン、mill は山札→墓地。手札行き＝ドローは止めない）。D・D・D・NEO進化・ブロッカーは
+      partial の形。原文どおり厳密。'
+    aliases:
+    - dm25rp3-sec20
+  keywords:
+  - blocker
