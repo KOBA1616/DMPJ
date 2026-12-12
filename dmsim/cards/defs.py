@@ -942,7 +942,7 @@ class Checker:
             o = m["opt_reduce"]
             if not isinstance(o, dict) or not (isinstance(o.get("amount"), int) or isinstance(o.get("amount"), dict)):
                 raise DefError(f"{where}: opt_reduce needs amount (int or expr)")
-            if isinstance(o.get("amount"), dict):   # 第518弾: 軽減額を式で書く（マスターB・A・D の「このターンに召喚した数」連動）
+            if isinstance(o.get("amount"), dict) and o["amount"] != {"fuel_cost": True}:   # 第518弾: 式 / 第852弾: 燃料コスト合計
                 self.expr(o["amount"], where)
             if set(o) - {"amount", "then", "floor", "per", "do"}:
                 raise DefError(f"{where}: opt_reduce has unknown keys {sorted(set(o) - {'amount', 'then', 'floor', 'per', 'do'})}")

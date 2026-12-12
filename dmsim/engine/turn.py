@@ -776,7 +776,12 @@ class TurnMixin:
         base = d.cost if cost is None else cost
         o = self.chars_ro(cid, face)["opt_reduce"]
         if o:
-            if isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
+            if o["amount"] == {"fuel_cost": True}:   # 第852弾: 燃料候補の最大コストで見積もる
+                env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid)}
+                do = o.get("do") or {}
+                cands = [c for c in self.candidates(do["select"], env) if c != cid] if "select" in do else []
+                base = max(o.get("floor", 0), base - max([self.chars_ro(c)["cost"] for c in cands], default=0))
+            elif isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
                 env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid), "vars": {}}
                 base = max(o.get("floor", 0), base - self.eval_expr(o["amount"], env))
             else:
@@ -798,6 +803,8 @@ class TurnMixin:
     def _opt_amount(self, o, fuel, env=None) -> int:
         """実際に得る軽減量: per なら支払い時の行動の件数 × amount。
         amount が式（第518弾）の場合は式の値そのもの。"""
+        if o["amount"] == {"fuel_cost": True}:   # 第852弾: 捨てた燃料のコスト合計
+            return sum(self.chars_ro(c)["cost"] for c in fuel)
         if isinstance(o["amount"], dict):
             return self.eval_expr(o["amount"], env or {})
         return o["amount"] * (len(fuel) if o.get("per") else 1)

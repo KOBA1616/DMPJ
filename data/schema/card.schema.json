@@ -4641,6 +4641,18 @@
         },
         {
          "$ref": "#/$defs/expr"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "fuel_cost": {
+           "const": true
+          }
+         },
+         "required": [
+          "fuel_cost"
+         ],
+         "additionalProperties": false
         }
        ]
       },

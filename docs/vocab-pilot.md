@@ -15831,3 +15831,4 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 - 849 mod `declared_cost_reduce {kind: ddd|vividraw, amount, min}`（宣言コストだけの軽減。vividraw は選択肢提示と支払い、ddd は play_self via: d_d_d に適用）。対象 dm25ex3-059 / dmrp16-s09。proto T1853、テスト tests/test_vocab_pilot849.py。次の番号: パイロット850 / プロト T1854。
 - 850 `shuffle_deck` deny（permissions 追加、_shuffle で照合。山札の順序を変えられない）。対象 dm25ex1-049。proto T1854、テスト tests/test_vocab_pilot850.py。次の番号: パイロット851 / プロト T1855。
 - 851 `use_s_trigger` レコードへの `breaker` 帰属＋`when.breaker: self` 照合。対象 dm05-010。proto T1855、テスト tests/test_vocab_pilot851.py。次の番号: パイロット852 / プロト T1856。
+- 852 `opt_reduce.amount: {fuel_cost: true}`（捨てた燃料のコスト合計ぶん軽減）。対象 dm24ex3-042。proto T1856、テスト tests/test_vocab_pilot852.py。次の番号: パイロット853 / プロト T1857。

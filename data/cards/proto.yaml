@@ -61505,3 +61505,14 @@ cards:
     effect:
     - op: may
       body: [{op: untap, select: {ref: self}}]
+- id: T1856
+  name: 試験用燃料軽減獣
+  types: [creature]
+  civs: [water]
+  cost: 9
+  power: 5000
+  mana: 1
+  abilities:
+  - kind: static
+    affects: {zone: hand, owner: you, self_only: true}
+    mod: {opt_reduce: {amount: {fuel_cost: true}, floor: 1, do: {select: {zone: hand, owner: you, count: 1}, move_to: graveyard, min: 0, max: 1}}}
