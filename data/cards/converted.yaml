@@ -552168,3 +552168,44 @@ cards:
     - op: may
       body:
       - op: use_triggered_ability
+- id: dmx22a-004
+  name: 熱血龍 ボルシャック・クロス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  mana: 1
+  text: スピードアタッカーパワーアタッカー+5000T・ブレイカー誰もサイキック・クリーチャーをバトルゾーンに出せない。
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 5000
+        when: attacking
+  - kind: static
+    affects:
+      zone: hyper
+      owner: any
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - enter_bz
+  source:
+    official: dmx22a-004
+    review: pending
+    notes: 'パワーアタッカー+5000は static affects self / mod power_when {amount: 5000, when:
+      attacking} の確立形。「誰もサイキック・クリーチャーをバトルゾーンに出せない」は、サイキック・クリーチャーは超次元ゾーンにのみ置かれバトルゾーン以外へ行くとそこへ戻る（登録先例の注記どおり超次元ゾーンにはサイキック・クリーチャーしか置かれない）ため、static
+      affects {zone: hyper, owner: any, filter: {types: [creature]}} / mod {deny:
+      [enter_bz]} で表した。owner: any が「誰も」。スピードアタッカー／T・ブレイカーはキーワード。'
+    aliases:
+    - promoy13-023
