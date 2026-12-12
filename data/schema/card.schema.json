@@ -171,12 +171,15 @@
       "crossed_ge": {},
       "crossed_le": {},
       "crossed_name": {},
+      "deck_top": {},
       "destroyed_this_turn": {},
       "duplicate_name": {},
       "entered_from": {},
+      "entered_prev_own_turn": {},
       "entered_this_turn": {},
       "evo_source_of": {},
       "evolution": {},
+      "evolve_from_filter": {},
       "evolves_from": {},
       "exlife": {},
       "face_down": {},
@@ -184,6 +187,8 @@
       "fortified": {},
       "fortifying": {},
       "fushigi": {},
+      "grave_evo": {},
+      "has_cip": {},
       "hyper": {},
       "keyword": {},
       "left_bz_this_turn": {},
@@ -598,12 +603,15 @@
         "crossed_ge": {},
         "crossed_le": {},
         "crossed_name": {},
+        "deck_top": {},
         "destroyed_this_turn": {},
         "duplicate_name": {},
         "entered_from": {},
+        "entered_prev_own_turn": {},
         "entered_this_turn": {},
         "evo_source_of": {},
         "evolution": {},
+        "evolve_from_filter": {},
         "evolves_from": {},
         "exlife": {},
         "face_down": {},
@@ -611,6 +619,8 @@
         "fortified": {},
         "fortifying": {},
         "fushigi": {},
+        "grave_evo": {},
+        "has_cip": {},
         "hyper": {},
         "keyword": {},
         "left_bz_this_turn": {},
@@ -1192,7 +1202,8 @@
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz"
         ]
        },
        "once": {
@@ -1629,6 +1640,25 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "may_pay_mana"
+       },
+       "cost": {
+        "type": "integer"
+       },
+       "else": {
+        "$ref": "#/$defs/ops"
+       }
+      },
+      "required": [
+       "op",
+       "cost"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "mekurade"
        },
        "filter": {
@@ -1729,7 +1759,8 @@
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz"
         ]
        },
        "dynamic": {
@@ -1930,7 +1961,8 @@
          "permanent",
          "until_next_opp_turn_end",
          "until_next_own_turn_end",
-         "until_next_own_turn_start"
+         "until_next_own_turn_start",
+         "while_source_in_bz"
         ]
        },
        "once": {
@@ -2068,6 +2100,44 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "play_paid"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "play_self"
        },
        "cost": {
@@ -2143,6 +2213,22 @@
       "required": [
        "op",
        "body"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "repeat_spell"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
       ],
       "additionalProperties": false
      },
@@ -2781,12 +2867,15 @@
     "crossed_ge": {},
     "crossed_le": {},
     "crossed_name": {},
+    "deck_top": {},
     "destroyed_this_turn": {},
     "duplicate_name": {},
     "entered_from": {},
+    "entered_prev_own_turn": {},
     "entered_this_turn": {},
     "evo_source_of": {},
     "evolution": {},
+    "evolve_from_filter": {},
     "evolves_from": {},
     "exlife": {},
     "face_down": {},
@@ -2794,6 +2883,8 @@
     "fortified": {},
     "fortifying": {},
     "fushigi": {},
+    "grave_evo": {},
+    "has_cip": {},
     "hyper": {},
     "keyword": {},
     "left_bz_this_turn": {},
@@ -2992,6 +3083,9 @@
     "distinct_races": {
      "type": "boolean"
     },
+    "distinct_types": {
+     "type": "boolean"
+    },
     "extremal": {
      "enum": [
       "min_power",
@@ -3040,6 +3134,9 @@
        "$ref": "#/$defs/selector"
       },
       "distinct_type_count": {
+       "$ref": "#/$defs/selector"
+      },
+      "max_name_count": {
        "$ref": "#/$defs/selector"
       },
       "distinct_race_count": {
@@ -3316,6 +3413,9 @@
       "opp"
      ]
     },
+    "first_own_turn": {
+     "type": "boolean"
+    },
     "marked": {
      "anyOf": [
       {
@@ -3504,9 +3604,11 @@
          "attack_creature",
          "attack_player",
          "attack_summoning_sick",
+         "attack_target_change",
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_stacked_on",
          "be_tapped",
          "block",
          "cast",
@@ -3516,16 +3618,23 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "g_strike",
          "generate",
          "generate_from_deck_top",
+         "generate_from_graveyard",
+         "generate_from_mana",
          "guardman",
+         "look_at_deck",
+         "mana_charge",
          "mill",
          "s_trigger",
+         "salvage",
          "seal_release",
          "slayer",
          "summon",
@@ -3544,9 +3653,11 @@
            "attack_creature",
            "attack_player",
            "attack_summoning_sick",
+           "attack_target_change",
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_stacked_on",
            "be_tapped",
            "block",
            "cast",
@@ -3556,16 +3667,23 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "g_strike",
            "generate",
            "generate_from_deck_top",
+           "generate_from_graveyard",
+           "generate_from_mana",
            "guardman",
+           "look_at_deck",
+           "mana_charge",
            "mill",
            "s_trigger",
+           "salvage",
            "seal_release",
            "slayer",
            "summon",
@@ -3644,6 +3762,9 @@
            "you",
            "opp"
           ]
+         },
+         "resolve_to": {
+          "type": "string"
          }
         },
         "required": [
@@ -3663,9 +3784,11 @@
          "attack_creature",
          "attack_player",
          "attack_summoning_sick",
+         "attack_target_change",
          "be_attacked",
          "be_blocked",
          "be_chosen",
+         "be_stacked_on",
          "be_tapped",
          "block",
          "cast",
@@ -3675,16 +3798,23 @@
          "cross_free",
          "d_switch",
          "enter_bz",
+         "enter_bz_non_summon",
          "enter_mana",
          "enter_shield",
          "evolve_base",
          "evolve_base_any",
          "evolve_civ_any",
+         "g_strike",
          "generate",
          "generate_from_deck_top",
+         "generate_from_graveyard",
+         "generate_from_mana",
          "guardman",
+         "look_at_deck",
+         "mana_charge",
          "mill",
          "s_trigger",
+         "salvage",
          "seal_release",
          "slayer",
          "summon",
@@ -3703,9 +3833,11 @@
            "attack_creature",
            "attack_player",
            "attack_summoning_sick",
+           "attack_target_change",
            "be_attacked",
            "be_blocked",
            "be_chosen",
+           "be_stacked_on",
            "be_tapped",
            "block",
            "cast",
@@ -3715,16 +3847,23 @@
            "cross_free",
            "d_switch",
            "enter_bz",
+           "enter_bz_non_summon",
            "enter_mana",
            "enter_shield",
            "evolve_base",
            "evolve_base_any",
            "evolve_civ_any",
+           "g_strike",
            "generate",
            "generate_from_deck_top",
+           "generate_from_graveyard",
+           "generate_from_mana",
            "guardman",
+           "look_at_deck",
+           "mana_charge",
            "mill",
            "s_trigger",
+           "salvage",
            "seal_release",
            "slayer",
            "summon",
@@ -3803,6 +3942,9 @@
            "you",
            "opp"
           ]
+         },
+         "resolve_to": {
+          "type": "string"
          }
         },
         "required": [
@@ -3845,6 +3987,12 @@
         "type": "object"
        }
       ]
+     }
+    },
+    "add_types": {
+     "type": "array",
+     "items": {
+      "type": "string"
      }
     },
     "races": {
@@ -4334,7 +4482,9 @@
     "attack_cost": {},
     "break_chooser": {
      "enum": [
-      "victim"
+      "victim",
+      "victim_optional",
+      "victim_always"
      ]
     },
     "choice_replacement": {},
@@ -4365,6 +4515,7 @@
      "add_names",
      "add_of",
      "add_races",
+     "add_types",
      "allow",
      "attack_cost",
      "battle_indestructible",
@@ -4433,17 +4584,20 @@
       "cross",
       "draw",
       "evolve_base",
+      "g_strike_used",
       "gachinko",
       "janken",
       "link_established",
       "lose",
       "move",
       "mugon_used",
+      "ol_used",
       "summon",
       "tap",
       "trigger",
       "turn_end",
       "turn_start",
+      "under_placed",
       "untap",
       "use_s_trigger"
      ]
@@ -4721,6 +4875,7 @@
     },
     "target": {},
     "attacker": {},
+    "host": {},
     "opponent": {},
     "top": {},
     "ord": {

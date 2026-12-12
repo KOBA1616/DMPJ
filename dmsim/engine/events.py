@@ -395,9 +395,14 @@ class EventMixin:
             c = s.mut_card(cid)
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
+            if ev["to"] == "bz" and ev.get("reason") != "summon" and c.zone != "hold" \
+                    and not self.permits(cid, "enter_bz_non_summon"):
+                return []   # 第786弾: 「召喚以外の方法でクリーチャーをバトルゾーンに出せない」
             if ev["to"] in ("shield", "mana") and c.zone == "bz" \
                     and not self.permits(cid, f"enter_{ev['to']}"):   # 第776弾: 「バトルゾーンのクリーチャーはシールド／マナゾーンに置けない」
                 return []
+            if ev["to"] == "hand" and c.zone == "graveyard" and not self.permits(cid, "salvage"):
+                return []   # 第798弾: 「墓地から手札に戻すことができない」
             if ev["to"] == "graveyard" and c.zone == "deck" and not self.permits(cid, "mill"):
                 return []   # 第782弾: 「相手は自身の山札からカードを墓地に置くことはできない」
             from_zone = ev.get("from") if c.zone == "hold" else c.zone
@@ -1092,7 +1097,7 @@ class EventMixin:
                     return False
         if "zone" in pat:   # subject のいるゾーン（第212弾追加: 「自分のマナゾーンのカードをタップした時」等）。離れた時は lki のゾーンで見る
             z = lki["zone"] if lki else self.s.cards[cid].zone
-            if z != pat["zone"]:
+            if pat["zone"] != "any" and z != pat["zone"]:
                 return False
         ctrl = lki["controller"] if lki else self.s.cards[cid].controller
         if "owner" in pat and pat["owner"] != "any" and ctrl != self._rel(pat["owner"], env):
@@ -1161,6 +1166,9 @@ class EventMixin:
                 return False
         if "attacker" in when:   # ブロックされた時などの、攻撃クリーチャーの条件（self なら「このクリーチャーがブロックされた時」）
             if rec.get("attacker") is None or not self._ref_match(when["attacker"], rec["attacker"], env):
+                return False
+        if "host" in when:   # 第811弾: 下に置かれた宿主（under_placed）
+            if rec.get("host") is None or not self._ref_match(when["host"], rec["host"], env):
                 return False
         if "opponent" in when:   # バトルの相手（battle_start の対戦クリーチャー）。self なら「このクリーチャーが攻撃された側でバトルする時」
             if rec.get("opponent") is None or not self._ref_match(when["opponent"], rec["opponent"], env):
@@ -1997,6 +2005,14 @@ def h_resolve_pending(eng, t):
                             "subject": s.cards[rec["subject"][0]].defn if rec.get("subject") else None})
         if "if" in ab and not eng.eval_cond(ab["if"], env):   # 条件は解決時に確認（603.4, 605.2a）
             return None
+        if ab.get("bazurenda") and p.get("src"):
+            # 第808弾: 「[OL]能力を使った時」合成レコード（ability 本体つき、use_triggered_ability で再使用）
+            eng._collect_triggers({"ev": "ol_used", "subject": p["src"], "ability": ab,
+                                   "player": p["controller"], "controller": p["controller"]})
+        if ab.get("keyword") == "g_strike" and p.get("src"):
+            # 第807弾: 「G・ストライクを使った時」合成レコード
+            eng._collect_triggers({"ev": "g_strike_used", "subject": p["src"],
+                                   "player": p["controller"], "controller": p["controller"]})
         n = 1
         if ab.get("bazurenda") and p.get("src") and s.alive(p["src"]):
             n += s.cards[p["src"][0]].bazurenda   # バズレンダ: [OL]能力を1回+追加で支払った回数使う

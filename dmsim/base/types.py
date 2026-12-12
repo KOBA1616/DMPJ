@@ -41,6 +41,7 @@ class Option(TypedDict, total=False):
     fushigi: NotRequired[bool]           # フシギバース（墓地から召喚する選択肢）
     recycle: NotRequired[bool]           # リサイクル（墓地から代替コストで唱える選択肢。第172弾）
     grave_cast: NotRequired[bool]        # 墓地から通常コストで唱える選択肢（第226弾）
+    grave_resolve_to: NotRequired[str]  # 墓地から唱えた後の行き先（第789弾）
     mana_cast: NotRequired[bool]         # 自分のマナゾーンから通常コストで唱える選択肢（第470弾）
     rinne: NotRequired[bool]             # 輪廻∞: 呪文側をバトルゾーンに置いたまま唱える選択肢（第267弾）
     bakutan: NotRequired[bool]           # マナ爆誕（マナゾーンから固定コストで召喚する選択肢。第191弾）
@@ -264,6 +265,8 @@ class BreakTask(TypedDict):
     breaker: NotRequired[Ref]        # ブレイクしたクリーチャー（攻撃、またはクリーチャーの効果）
     declared: NotRequired[list]      # 宣言済みの S・トリガー [[cid, face | None]]
     fire_break: NotRequired[bool]    # ブレイクのイベントを起こすか（効果でシールドを手札に加える時は起こさない）
+    chooser_asked: NotRequired[bool] # シールド選択の肩代わり諮問済み（第784弾）
+    chooser_victim: NotRequired[bool]
     brk_list: NotRequired[list[int]]        # 置換の諮問対象のシールド（chosen の写し。第146弾）
     brk_i: NotRequired[int]                 # 諮問中のシールドの添字
     brk_p: NotRequired[int]                 # 諮問中のプレイヤーの添字（ターン・プレイヤーから）
@@ -345,6 +348,7 @@ class PlayTask(TypedDict):
     climb_done: NotRequired[bool]        # ムゲンクライム: クリーチャーのタップが済んだ
     recycle: NotRequired[bool]           # リサイクルとして実行する（第172弾: 解決後は山札の一番下へ）
     grave_cast: NotRequired[bool]        # 墓地から唱えた（第226弾: 解決後は山札の一番下へ）
+    grave_resolve_to: NotRequired[str]   # 墓地から唱えた後の行き先（第789弾）
     mana_cast: NotRequired[bool]         # 自分のマナゾーンから唱えた（第470弾）
     rinne: NotRequired[bool]             # 輪廻∞で唱えた（第267弾: カードはバトルゾーンに残る）
     bakutan: NotRequired[bool]           # マナ爆誕として実行する（第191弾: マナゾーンから固定コストで召喚）

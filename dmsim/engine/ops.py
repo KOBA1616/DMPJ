@@ -607,6 +607,60 @@ def op_pay_or_lose(eng, t, op, env):
     return None
 
 
+@op("may_pay_mana", cost="int", **{"else": "ops?"})
+def op_may_pay_mana(eng, t, op, env):
+    """マナを支払ってもよい。支払わなければ else を実行する（第792弾）。
+    「[1]を支払ってもよい。そうしなければ、このクリーチャーを破壊する」用。
+    支払えない場合は else が確定する。"""
+    s = eng.s
+    p = env["you"]
+    anchor = env["self"][0] if env.get("self") else next(iter(s.cards))
+    choices = eng._mana_choices(anchor, p, None, cost=op["cost"], civs=[], raw_cost=True)
+    if not choices:
+        if op.get("else"):
+            eng._defer(t, [eng._child(op["else"], env)])
+        return None
+    if not t.get("os", {}).get("may_pay_asked"):
+        ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}],
+                          prompt=f"マナ{op['cost']}を支払う")
+        if dd:
+            return dd
+        t.setdefault("os", {})["may_pay_asked"] = True
+        if ans[0] == 1:
+            if op.get("else"):
+                eng._defer(t, [eng._child(op["else"], env)])
+            return None
+    opts = [{"key": "mana:" + ",".join(sorted(s.cards[c].defn for c in ch)), "cids": ch} for ch in choices]
+    ans, dd = eng.ask(t, p, "pay_mana", opts)
+    if dd:
+        return dd
+    if opts[ans[0]]["cids"]:
+        eng._defer(t, [eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]])])
+    return None
+
+
+@op("play_paid", select="selector", player="player?")
+def op_play_paid(eng, t, op, env):
+    """コストを支払って召喚する／唱える（第793弾）。
+    「山札の上から1枚目を見る。それがクリーチャーなら召喚してもよい。
+    それが呪文なら唱えてもよい（コストは支払う）」用。支払えないカードは実行しない。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    who = eng._rel(op.get("player", "you"), env)
+    tasks = []
+    for c in cids:
+        d_ = eng.cdef(c)
+        faces = d_.faces or [d_]
+        for fi, f in enumerate(faces):
+            if eng._mana_choices(c, who, fi if d_.faces else None, limit=1):
+                tasks.append(eng.play_task(c, who, False, fi if d_.faces else None))
+                break
+    if tasks:
+        eng._defer(t, tasks)
+    return None
+
+
 @op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?", non_attack_only="bool?")
 def op_no_lose(eng, t, op, env):
     """敗北の防止（第188弾）: player は duration の間ゲームに負けない（＝相手はゲームに勝てない）。
@@ -1673,6 +1727,32 @@ def op_use_triggered_ability(eng, t, op, env):
     return None
 
 
+@op("repeat_spell", select="selector")
+def op_repeat_spell(eng, t, op, env):
+    """唱えた呪文の能力をもう一度使う（第790弾）。
+    select で指したカードの呪文面の spell 列を、効果の使用者の能力として実行する。
+    「自分が唱えたナイト呪文の能力を、追加でもう一度使ってもよい」は
+    trigger cast ＋ may ＋ repeat_spell {select: {ref: event.subject}} と書く。"""
+    cids = eng.candidates(op["select"], env)
+    if not cids and isinstance(op["select"].get("ref"), str) and op["select"]["ref"].startswith("event."):
+        # 唱えた呪文は解決後に墓地へ移って世代が変わるため、参照の cid で引く
+        ref = (env.get("event") or {}).get(op["select"]["ref"].split(".", 1)[1])
+        if ref:
+            cids = [ref[0]]
+    children = []
+    for cid in cids:
+        d = eng.cdef(cid)
+        faces = d.faces or [d]
+        for f in faces:
+            if "spell" in f.types and f.spell:
+                child_env = {"you": env["you"], "self": eng.s.ref(cid), "vars": {}}
+                children.append(eng._child(f.spell, child_env))
+                break
+    if children:
+        eng._defer(t, children)
+    return None
+
+
 @op("choose_player", **{"as": "str"})
 def op_choose_player(eng, t, op, env):
     """プレイヤーを1人選んで変数に入れる（「プレイヤーを1人選ぶ。そのプレイヤーは〜」第192弾）。
@@ -1803,7 +1883,7 @@ def op_put_under(eng, t, op, env):
     onto, d = eng.select(t, op["onto"], env)
     if d:
         return d
-    if onto:
+    if onto and eng.permits(onto[0], "be_stacked_on"):   # 第802弾: 「カードをこのクリーチャーの上に置くことはできない」
         eng._defer(t, [{"t": "put_under", "cid": c, "gen": eng.s.cards[c].gen, "onto": eng.s.ref(onto[0])}
                        for c in os_["cards"]])
     return None

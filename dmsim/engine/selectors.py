@@ -169,6 +169,10 @@ class SelectorMixin:
                 finally:
                     for c in added:
                         self._distinct_costing.discard(c)
+            if "max_name_count" in x:   # 第805弾: 対象カード群で最も多い同名の枚数
+                from collections import Counter
+                names = Counter(self.cdef(c).name for c in self.candidates(x["max_name_count"], env))
+                return max(names.values(), default=0)
             if "distinct_type_count" in x:   # 対象カード群にあるカードタイプの種類数（多重タイプはすべて数える。第212弾）
                 # distinct_cost_count と同じ作法: 評価中のカードは印刷特性で見る（再入防止）
                 added = []
@@ -310,7 +314,7 @@ class SelectorMixin:
         raise ValueError(f"bad expr {x}")
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
-    _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
+    _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
@@ -485,6 +489,8 @@ class SelectorMixin:
             return bool(self.s.turn_counters.get(f"{c['self_marked']}:{env['self'][0]}:{env['self'][1]}"))
         if "is_turn" in c:
             return self.s.active == self._rel(c["is_turn"], env)
+        if "first_own_turn" in c:   # 第812弾: 自分の最初のターンか
+            return (self.s.active == env["you"] and self.s.turn <= 2) == bool(c["first_own_turn"])
         if "face_up" in c:   # このカード自身が表向きか（表向きシールドのギャラクシールド等）
             return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].face_up == c["face_up"]
         if "hyper" in c:   # このカード自身がハイパーモードか（ハイパー化の旗と Zラッシュの窓の両方を見る）
@@ -688,6 +694,13 @@ class SelectorMixin:
             if not any(self.filter_match(refs[0][0], {k: v for k, v in sub.items() if k != "zone"},
                                          None, base, env) for sub in efs):
                 return False
+        if "evolve_from_filter" in f:
+            # 第809弾: 候補自身の evolve_from 条件が指定フィルタに合う（「ドラゴンから進化するクリーチャー」）
+            ef = self.fdef(cid).evolve_from
+            efs = ef if isinstance(ef, list) else ([ef] if ef else [])
+            want = f["evolve_from_filter"]
+            if not any(all(sub.get(k) == v for k, v in want.items()) for sub in efs):
+                return False
         if "linked_god" in f:
             linked = self.link_side(cid) is not None and len(self.link_members(cid)) >= 2
             if linked != bool(f["linked_god"]):
@@ -707,6 +720,26 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "deck_top" in f:
+            top = c.zone == "deck" and self.s.zones["deck"][c.owner] and self.s.zones["deck"][c.owner][0] == cid
+            if top != bool(f["deck_top"]):   # 第810弾: 山札の一番上
+                return False
+        if "grave_evo" in f:
+            if bool(getattr(self.fdef(cid), "grave_evo", False)) != bool(f["grave_evo"]):   # 第803弾
+                return False
+        if "has_cip" in f:
+            # 「このクリーチャーが出た時」で始まる能力を持つ（第795弾）
+            has = any(ab.get("kind") == "trigger" and (ab.get("when") or {}).get("event") == "move"
+                      and (ab.get("when") or {}).get("subject") == "self"
+                      and (ab.get("when") or {}).get("to") == "bz"
+                      for _, ab in self.abilities(cid))
+            if has != bool(f["has_cip"]):
+                return False
+        if "entered_prev_own_turn" in f:
+            # 「この前の自分のターンに出た」（第792弾）: 自分のターンは2ターン周期
+            prev = self.s.turn - 2
+            if (c.entered_turn == prev and prev >= 1) != bool(f["entered_prev_own_turn"]):
+                return False
         if "mugen_climb" in f and (self.fdef(cid).mugen_climb is not None) != bool(f["mugen_climb"]):
             return False   # 「『ムゲンクライム』能力を持つカード」
         if "partner" in f:   # [P]能力を持つカード（キズナのパートナー。第260弾で追加）
@@ -995,7 +1028,7 @@ class SelectorMixin:
             t.setdefault("os", {})["chosen"] = picked
             return picked, None
         if "total_cost_le" in sel or "total_cost_ge" in sel or "total_power_le" in sel or "total_power_ge" in sel \
-                or sel.get("distinct_costs") or sel.get("distinct_names") or sel.get("distinct_races"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）。distinct_races は「種族が異なる」制約の同型（第633弾）
+                or sel.get("distinct_costs") or sel.get("distinct_names") or sel.get("distinct_races") or sel.get("distinct_types"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）。distinct_races は「種族が異なる」制約の同型（第633弾）
             # 軸ごとの (特性キー, 上限, 下限)。パワーは chars の現在パワー（常在型の修整込み）を使う
             limits = []
             if "total_cost_le" in sel or "total_cost_ge" in sel:
@@ -1013,12 +1046,19 @@ class SelectorMixin:
             distinct = bool(sel.get("distinct_costs"))
             distinct_names = bool(sel.get("distinct_names"))
             distinct_races = bool(sel.get("distinct_races"))
+            distinct_types = bool(sel.get("distinct_types"))   # 第806弾
 
             def _fits(picked, c, totals=None):
                 if distinct and self.chars_ro(c)["cost"] in {self.chars_ro(x)["cost"] for x in picked}:
                     return False   # 「コストが異なる」: 既に選んだカードと同じコストは選べない（ハイパーエナジー支払いの used 述語と同じ形）
                 if distinct_names and self.chars_ro(c)["name"] in {self.chars_ro(x)["name"] for x in picked}:
                     return False   # 「名前が異なる」: 既に選んだカードと同じ名前は選べない（第263弾。龍マナ武装の Jack-Pot）
+                if distinct_types:
+                    picked_types = set()
+                    for x in picked:
+                        picked_types.update(self.chars_ro(x).get("types") or [])
+                    if set(self.chars_ro(c).get("types") or []) & picked_types:
+                        return False
                 if distinct_races:
                     # 「種族が異なる」: 既に選んだカードと種族を1つでも共有するカードは選べない（第633弾。種族選別。多重種族はすべて数える）
                     picked_races = set()
@@ -1084,7 +1124,11 @@ class SelectorMixin:
         mn = 0 if sel.get("up_to") or any_n else mx
         if mx == 0:
             return [], None
-        opts = [self._card_option(c, sel.get("look", False)) for c in cands]
+        _look = sel.get("look", False)
+        if _look and any(self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
+                         for c in cands):
+            _look = False   # 第788弾: 「誰も山札を見ることはできない」
+        opts = [self._card_option(c, _look) for c in cands]
         a, d = self.ask(t, chooser, "choose_cards", opts, mn, mx)
         if d:
             return None, d
