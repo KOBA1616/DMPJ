@@ -555773,3 +555773,99 @@ cards:
     pos: left
   - name: 起源神エレクトロン
     pos: down
+- id: dmrp15-019
+  name: 鬼槍の一撃
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 6
+  races:
+  - 鬼札王国
+  mana: 1
+  text: 鬼タイム ：自分と相手のシールドの数が合計６つ以下なら、このターン、クリーチャーがバトルゾーンを離れない効果を無視する。 / パワー4000以下のクリーチャーをすべて破壊する。
+  spell:
+  - op: if
+    cond:
+      cmp:
+      - sum:
+        - bundles:
+            owner: you
+        - bundles:
+            owner: opp
+      - <=
+      - 6
+    then:
+    - op: modify
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        ignore_no_leave: true
+      duration: end_of_turn
+  - op: move
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+        power_le: 4000
+      count: all
+    to: graveyard
+    reason: destroy
+  source:
+    official: dmrp15-019
+    review: pending
+    notes: 第816弾 ignore_no_leave で登録。
+- id: dm26ex3-038
+  name: 行くよー！アオハル、ハイチーズ！
+  types:
+  - spell
+  civs:
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 8
+  races:
+  - ドラゴン娘の絆
+  - アオハル組
+  mana: 1
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: アオハル組
+    effect:
+    - op: play_free
+      select:
+        ref: self
+  text: '{GS} G・ストライク
+
+    アタック・チャンス：アオハル組（自分の指定のクリーチャーが攻撃する時、このカードをコストを支払わずに実行してもよい）
+
+    自分のクリーチャー１体の、攻撃する時にトリガーする能力を１つ使う。'
+  source:
+    official: dm26ex3-038
+    review: pending
+    notes: 第817弾 use_attack_trigger で登録。
+  keywords:
+  - g_strike
+  spell:
+  - op: use_attack_trigger
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
