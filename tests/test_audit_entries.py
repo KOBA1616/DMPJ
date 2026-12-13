@@ -8,3 +8,11 @@ def test_audit_runs_and_no_missing_files():
     rep = A.audit()
     assert rep["n"] > 0
     assert not [m for _, m in rep["problems"] if "ファイルが無い" in m or "読めない" in m]
+
+
+def test_harden_with_hand_adds_pred():
+    from dmsim.base.loopspec import LoopSpec, Pred
+    from dmsim.discovery.harden import _with_hand
+    ls = LoopSpec(name="x", kind="deterministic", minimal=[Pred(0, {"name": "a"}, 1, ">=", zone="hand")])
+    out = _with_hand(ls, ["a", "b"])
+    assert {(p.match["name"], p.n) for p in out.minimal} == {("a", 2), ("b", 1)}

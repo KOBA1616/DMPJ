@@ -117,6 +117,7 @@ def run_daily(seconds: float = 300, orders: int = 30, width: int = 200) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reduce", nargs="*", help="最小Mを求め直す登録簿のid")
+    ap.add_argument("--harden", nargs="*", help="入口Mを補強する登録簿のid（手札の自由枠を戻して段1・段2が増える札を M に入れる。提案を logs/audit_entries/ に書く）")
     ap.add_argument("--reach", action="store_true"); ap.add_argument("--deck")
     ap.add_argument("--orders", type=int, default=30); ap.add_argument("--width", type=int, default=200)
     a = ap.parse_args()
@@ -127,6 +128,15 @@ def main():
     for o in rep["orphans"]: print("孤立(登録簿から参照なし)", o)
     for rid in a.reduce or []:
         print(reduce_entry(rid))
+    for rid in a.harden or []:
+        from dmsim.base.workspace import load_rules
+        from dmsim.base.loopspec import LoopSpec
+        from dmsim.discovery.harden import harden_entry
+        row = R.get(rid); ls = LoopSpec.from_json((ROOT / row["entry"]).read_text(encoding="utf-8"))
+        new, rep = harden_entry(load_rules(), ls)
+        d = ROOT / "logs" / "audit_entries"; d.mkdir(parents=True, exist_ok=True)
+        (d / f"{rid}_hard.json").write_text(new.to_json(), encoding="utf-8")
+        print(rid, json.dumps(rep, ensure_ascii=False))
     if a.reach:
         if not a.deck: ap.error("--reach には --deck が要る")
         for r in R.entries():
