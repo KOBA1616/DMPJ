@@ -12,8 +12,32 @@ from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario  # noqa: E402
 
 
-@pytest.fixture(scope="session")
-def rules():
+@pytest.fixture(autouse=True, scope="module")
+def _skip_converted_per_module(request):
+    """DMSIM_SKIP_CONVERTED は環境変数（プロセス全体）なので、モジュール先頭で pop するテストが多数あると、
+    収集時の最後の import が勝って実行順で結果が変わる（並列実行で unknown card）。
+    モジュール単位で、converted.yaml を要求するか（先頭で pop しているか）に合わせて設定し直し、終わったら戻す。
+    module スコープなので、モジュール内の module スコープ fixture（load_rules を呼ぶ rules など）より先に効く。"""
+    path = str(request.node.fspath)
+    try:
+        src = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        src = ""
+    wants = 'environ.pop("DMSIM_SKIP_CONVERTED"' in src
+    saved = os.environ.get("DMSIM_SKIP_CONVERTED")
+    if wants:
+        os.environ.pop("DMSIM_SKIP_CONVERTED", None)
+    else:
+        os.environ["DMSIM_SKIP_CONVERTED"] = "1"
+    yield
+    if saved is None:
+        os.environ.pop("DMSIM_SKIP_CONVERTED", None)
+    else:
+        os.environ["DMSIM_SKIP_CONVERTED"] = saved
+
+
+@pytest.fixture(scope="module")
+def rules():   # module スコープ: converted の要否（_skip_converted_per_module）がモジュールごとに違うため
     return load_rules()
 
 
