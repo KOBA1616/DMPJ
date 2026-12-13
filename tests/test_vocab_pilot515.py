@@ -78,7 +78,22 @@ from dmsim.cards.defs import DefError, load_tables, parse_card
 from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import scenario  # noqa: E402
 from tests._conv_cache import proto_card  # noqa: E402
-from tests.test_vocab_pilot513 import _settle_to_main  # noqa: E402
+
+
+def _settle_to_main(e):
+    """チャージまで進めてメインの決定を返す（パイロット512の作法。#647 で消えた pilot513 から移した）。"""
+    d = e.advance()
+    for _ in range(60):
+        if d is None:
+            raise AssertionError("ゲームが終わった")
+        if d["kind"] == "main":
+            return d
+        if d["kind"] in ("attack", "charge"):
+            e.answer([[o["key"] for o in d["options"]].index("pass")])
+        else:
+            e.answer([0])
+        d = e.advance()
+    raise AssertionError("main に届かない")
 
 TABLES = load_tables()
 

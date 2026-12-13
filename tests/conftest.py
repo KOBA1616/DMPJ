@@ -36,8 +36,8 @@ def _skip_converted_per_module(request):
         os.environ["DMSIM_SKIP_CONVERTED"] = saved
 
 
-@pytest.fixture(scope="session")
-def rules():
+@pytest.fixture(scope="module")
+def rules():   # module スコープ: converted の要否（_skip_converted_per_module）がモジュールごとに違うため
     return load_rules()
 
 
