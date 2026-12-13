@@ -163,6 +163,9 @@
   "spell": {
    "$ref": "#/$defs/ops"
   },
+  "spell_after": {
+   "$ref": "#/$defs/ops"
+  },
   "evolve_from": {
    "anyOf": [
     {
@@ -207,6 +210,7 @@
       "has_ability": {},
       "has_cip": {},
       "hyper": {},
+      "illustrator": {},
       "keyword": {},
       "left_bz_this_turn": {},
       "link_members_ge": {},
@@ -235,9 +239,11 @@
       "race_has": {},
       "races": {},
       "races_all": {},
+      "rarity": {},
       "sealed": {},
       "sforce": {},
       "sideways": {},
+      "souls_share_ref": {},
       "spell_cost_ge": {},
       "spell_cost_le": {},
       "tapped": {},
@@ -393,6 +399,15 @@
    "type": "integer",
    "minimum": 1
   },
+  "souls": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "enter_mana_tapped": {
+   "type": "boolean"
+  },
   "mana_boost": {
    "type": "object",
    "properties": {
@@ -487,12 +502,15 @@
     "additionalProperties": false
    }
   },
+  "rarity": {},
+  "illustrator": {},
   "evolve_count": {},
   "evolve_zone": {},
   "evolve_any": {},
   "evolve_max": {},
   "cost_reduce_per_evo": {},
   "resolve_to": {},
+  "resolve_position": {},
   "resolve_face_down": {},
   "alt_cost": {},
   "s_back": {},
@@ -663,6 +681,9 @@
     "spell": {
      "$ref": "#/$defs/ops"
     },
+    "spell_after": {
+     "$ref": "#/$defs/ops"
+    },
     "evolve_from": {
      "anyOf": [
       {
@@ -707,6 +728,7 @@
         "has_ability": {},
         "has_cip": {},
         "hyper": {},
+        "illustrator": {},
         "keyword": {},
         "left_bz_this_turn": {},
         "link_members_ge": {},
@@ -735,9 +757,11 @@
         "race_has": {},
         "races": {},
         "races_all": {},
+        "rarity": {},
         "sealed": {},
         "sforce": {},
         "sideways": {},
+        "souls_share_ref": {},
         "spell_cost_ge": {},
         "spell_cost_le": {},
         "tapped": {},
@@ -893,6 +917,15 @@
      "type": "integer",
      "minimum": 1
     },
+    "souls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "enter_mana_tapped": {
+     "type": "boolean"
+    },
     "mana_boost": {
      "type": "object",
      "properties": {
@@ -989,12 +1022,15 @@
     },
     "text": {},
     "mana": {},
+    "rarity": {},
+    "illustrator": {},
     "evolve_count": {},
     "evolve_zone": {},
     "evolve_any": {},
     "evolve_max": {},
     "cost_reduce_per_evo": {},
     "resolve_to": {},
+    "resolve_position": {},
     "resolve_face_down": {},
     "alt_cost": {},
     "s_back": {},
@@ -1104,6 +1140,35 @@
       },
       "required": [
        "op"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "become"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "duration": {
+        "enum": [
+         "during_attack",
+         "end_of_battle",
+         "end_of_turn",
+         "permanent",
+         "until_next_opp_turn_end",
+         "until_next_own_turn_end",
+         "until_next_own_turn_start",
+         "while_source_in_bz",
+         "while_source_tapped"
+        ]
+       }
+      },
+      "required": [
+       "op",
+       "select"
       ],
       "additionalProperties": false
      },
@@ -1408,6 +1473,35 @@
       "required": [
        "op",
        "as"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "copy_abilities"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       },
+       "duration": {
+        "enum": [
+         "during_attack",
+         "end_of_battle",
+         "end_of_turn",
+         "permanent",
+         "until_next_opp_turn_end",
+         "until_next_own_turn_end",
+         "until_next_own_turn_start",
+         "while_source_in_bz",
+         "while_source_tapped"
+        ]
+       }
+      },
+      "required": [
+       "op",
+       "select"
       ],
       "additionalProperties": false
      },
@@ -2143,6 +2237,28 @@
        "order": {
         "type": "string"
        },
+       "order_by": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
        "tapped": {
         "type": "boolean"
        },
@@ -2275,6 +2391,40 @@
        },
        "non_attack_only": {
         "type": "boolean"
+       }
+      },
+      "required": [
+       "op"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "oni_time"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
        }
       },
       "required": [
@@ -2656,6 +2806,40 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "shield_deck_swap"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "required": [
+       "op"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "shield_plus"
        },
        "each": {
@@ -2712,6 +2896,40 @@
          "hyper",
          "mana",
          "shield"
+        ]
+       }
+      },
+      "required": [
+       "op"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "skip_turn"
+       },
+       "player": {
+        "anyOf": [
+         {
+          "enum": [
+           "you",
+           "opp"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "var": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "var"
+          ],
+          "additionalProperties": false
+         }
         ]
        }
       },
@@ -3246,6 +3464,7 @@
     "has_ability": {},
     "has_cip": {},
     "hyper": {},
+    "illustrator": {},
     "keyword": {},
     "left_bz_this_turn": {},
     "link_members_ge": {},
@@ -3273,9 +3492,11 @@
     "race_has": {},
     "races": {},
     "races_all": {},
+    "rarity": {},
     "sealed": {},
     "sforce": {},
     "sideways": {},
+    "souls_share_ref": {},
     "spell_cost_ge": {},
     "spell_cost_le": {},
     "tapped": {},
@@ -3425,7 +3646,17 @@
      ]
     },
     "ref": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
     },
     "total_cost_le": {
      "$ref": "#/$defs/expr"
@@ -3859,6 +4090,21 @@
     },
     "extra_turn": {
      "type": "boolean"
+    },
+    "cast_via_named": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "from": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "additionalProperties": false
     }
    },
    "additionalProperties": false
@@ -4774,10 +5020,70 @@
       "min": {
        "type": "integer",
        "minimum": 0
+      },
+      "via": {
+       "enum": [
+        "d_d_d",
+        "generate",
+        "kirifudash",
+        "mugen_climb",
+        "revolution_change",
+        "rinne",
+        "s_trigger"
+       ]
       }
      },
      "required": [
       "amount"
+     ],
+     "additionalProperties": false
+    },
+    "grant_tap_reduce": {
+     "type": "object",
+     "properties": {
+      "amount": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "once": {
+       "type": "boolean"
+      },
+      "must": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "amount"
+     ],
+     "additionalProperties": false
+    },
+    "mugen_climb": {
+     "type": "object",
+     "properties": {
+      "tap": {
+       "type": "integer"
+      },
+      "cost": {
+       "type": "integer"
+      },
+      "civs": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "darkness",
+         "fire",
+         "light",
+         "nature",
+         "water",
+         "zero"
+        ]
+       }
+      }
+     },
+     "required": [
+      "tap",
+      "cost",
+      "civs"
      ],
      "additionalProperties": false
     },
@@ -4917,6 +5223,20 @@
       }
      ]
     },
+    "ignore_effects_from": {
+     "type": "object",
+     "properties": {
+      "cost_le": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_multicolor": {
+       "type": "boolean"
+      }
+     },
+     "minProperties": 1,
+     "additionalProperties": false
+    },
     "trigger_double": {
      "type": "object",
      "properties": {
@@ -4953,6 +5273,7 @@
     },
     "add_civs": {},
     "attack_cost": {},
+    "attack_target_choice": {},
     "battle_by_cost": {},
     "break_chooser": {
      "enum": [
@@ -4967,7 +5288,6 @@
     "galaxy_shield": {},
     "grant_alt_cost": {},
     "ignore_deny": {},
-    "ignore_effects_from": {},
     "ignore_keywords": {},
     "ignore_no_leave": {},
     "indestructible": {},
@@ -5005,6 +5325,7 @@
      "add_types",
      "allow",
      "attack_cost",
+     "attack_target_choice",
      "battle_by_cost",
      "battle_indestructible",
      "battle_power",
@@ -5031,6 +5352,7 @@
      "galaxy_shield",
      "grant",
      "grant_alt_cost",
+     "grant_tap_reduce",
      "ignore",
      "ignore_cannot_attack",
      "ignore_deny",
@@ -5041,6 +5363,7 @@
      "indestructible",
      "mana_number",
      "mana_producer",
+     "mugen_climb",
      "must_attack_creature",
      "must_be_attacked",
      "must_be_blocked",
@@ -5087,6 +5410,7 @@
       "cross",
       "draw",
       "evolve_base",
+      "execute",
       "g_strike_used",
       "gachinko",
       "janken",
