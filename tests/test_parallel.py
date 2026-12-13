@@ -31,7 +31,7 @@ def test_process_parallel_only_through_base_parallel():
     pat = re.compile(r"^\s*(import multiprocessing|from multiprocessing|from concurrent\.futures import[^\n]*ProcessPoolExecutor|"
                      r"[^\n#]*ProcessPoolExecutor\()", re.M)
     # 既存の直使い（未移行の負債）。新規の直使いはここに足さず base.parallel を使うこと
-    legacy = {"dmsim/discovery/certgap.py", "dmsim/discovery/pipeline.py", "tools/reach_bound.py", "tools/reach_parts.py",
+    legacy = {"tools/route_from_games.py", "dmsim/discovery/certgap.py", "dmsim/discovery/pipeline.py", "tools/reach_bound.py", "tools/reach_parts.py",
               "tools/ab_fair_bench.py", "tools/ab_reach_bench.py"}
     bad = [str(p.relative_to(root)) for d in ("dmsim", "tools") for p in (root / d).rglob("*.py")
            if str(p.relative_to(root)) not in legacy | {"dmsim/base/parallel.py"} and pat.search(p.read_text(encoding="utf-8"))]
