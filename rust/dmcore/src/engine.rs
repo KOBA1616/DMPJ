@@ -917,8 +917,16 @@ impl Engine {
         if !self.s.hold.is_empty() {
             return uns("hold");
         }
-        let was_extra = !self.s.extra_turns.is_empty();
+        let mut was_extra = !self.s.extra_turns.is_empty();
         self.s.active = if was_extra { self.s.extra_turns.remove(0) } else { 1 - self.s.active };
+        // 第917弾: 次のターンをとばす（op skip_turn が積んだ分をここで消費する）
+        while self.s.skip_turns.contains(&self.s.active) {
+            if let Some(pos) = self.s.skip_turns.iter().position(|&x| x == self.s.active) {
+                self.s.skip_turns.remove(pos);
+            }
+            was_extra = !self.s.extra_turns.is_empty();
+            self.s.active = if was_extra { self.s.extra_turns.remove(0) } else { 1 - self.s.active };
+        }
         self.s.extra_turn = was_extra;   // 第263弾: このターンが追加ターンか（cond {extra_turn} の読み先）
         self.s.turn += 1;
         if self.s.turn > self.turn_limit {
