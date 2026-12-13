@@ -15,7 +15,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'uncross': {'select': 'selector'},
     'unlink': {'select': 'selector', 'as': 'str?'},
     'cross_free': {'gear': 'selector', 'to': 'selector'},
-    'move': {'select': 'selector', 'to': 'zone', 'reason': 'reason', 'position': 'position?', 'card_only': 'bool?', 'order': 'str?', 'tapped': 'bool?', 'untapped': 'bool?', 'face_up': 'bool?', 'face_down': 'bool?', 'seal': 'int?', 'stack_on': 'selector?', 'stack_evo': 'bool?', 'evo_source': 'selector?', 'strigger': 'str?', 'as': 'str?', 'no_trigger': 'bool?'},
+    'move': {'select': 'selector', 'to': 'zone', 'reason': 'reason', 'position': 'position?', 'card_only': 'bool?', 'order': 'str?', 'order_by': 'player?', 'tapped': 'bool?', 'untapped': 'bool?', 'face_up': 'bool?', 'face_down': 'bool?', 'seal': 'int?', 'stack_on': 'selector?', 'stack_evo': 'bool?', 'evo_source': 'selector?', 'strigger': 'str?', 'as': 'str?', 'no_trigger': 'bool?'},
     'together': {'body': 'ops'},
     'draw': {'player': 'players?', 'count': 'expr?'},
     'tap': {'select': 'selector', 'no_untap_next': 'bool?'},
@@ -51,6 +51,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'no_lose': {'player': 'players?', 'duration': 'duration?', 'once': 'bool?', 'deck_out_only': 'bool?', 'non_attack_only': 'bool?'},
     'set_var': {'name': 'str', 'value': 'any?'},
     'extra_turn': {'player': 'player?'},
+    'skip_turn': {'player': 'player?'},   # 第917弾: 次のターンをとばす
     'step_mod': {'player': 'player', 'step': 'step', 'mode': 'str', 'turns': 'int?'},
     'delayed_trigger': {'when': 'any', 'effect': 'ops', 'duration': 'duration?', 'once': 'bool?'},
     'play_free': {'select': 'selector', 'resolve_to': 'zone?', 'resolve_position': 'position?', 'face': 'str?', 'as': 'str?', 'player': 'player?'},
