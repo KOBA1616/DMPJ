@@ -1,0 +1,101 @@
+"""登録簿の入口(entry)の点検。日次実行にも使える。
+  python tools/audit_entries.py                 # 静的点検(速い): 入口ファイルの有無・名前の整合・旧定義(_v1)・孤立ファイル・証明書の起点
+  python tools/audit_entries.py --reduce ID     # minimal_board で最小Mを求め直し、現行の入口より小さければ提案を logs/audit_entries/ に書く(遅い、数分)
+  python tools/audit_entries.py --reach --deck data/decks/X.yaml [--orders 30]   # 各入口の4T以内到達を reach_oracle で一覧
+入口はループの最小パーツだけ(フィニッシュは段2)。*_v1 は誤った旧定義。終了コード: 問題があれば 1。"""
+import argparse, json, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from dmsim.base import registry as R
+
+ENTRY_DIR = ROOT / "data" / "loops" / "entry"
+
+
+def audit(reg_path=None) -> dict:
+    rows = R.entries(reg_path) if reg_path else R.entries()
+    problems, info = [], []
+    used = set()
+    for r in rows:
+        rid, typ = r["id"], r.get("types") or []
+        e = r.get("entry")
+        if not e:
+            if "loop" in typ:
+                problems.append((rid, "loop 型なのに入口ファイルが無い"))
+            else:
+                info.append((rid, "入口なし(" + ",".join(typ) + ")"))
+            continue
+        p = ROOT / e
+        used.add(p.resolve())
+        if not p.exists():
+            problems.append((rid, f"入口ファイルが無い: {e}")); continue
+        stem = p.stem
+        if stem.endswith("_v1"):
+            problems.append((rid, f"旧定義(_v1)の入口を指している: {e}（現行の入口へ置き換える）"))
+        elif stem != rid and p.parent.name == "auto" and stem != rid:
+            problems.append((rid, f"登録簿のidと入口のファイル名が違う: {stem}"))
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if not d.get("minimal"):
+                problems.append((rid, "入口の minimal が空"))
+        except Exception as ex:   # noqa: BLE001
+            problems.append((rid, f"入口が読めない: {ex}"))
+        if "loop" in typ and not (r.get("certificate") or {}).get("moves") and not R.cert_row(rid):
+            info.append((rid, "自動証明書なし（minimal_board の縮約は証明書の起点が要る）"))
+    orphans = sorted(str(p.relative_to(ROOT)) for p in ENTRY_DIR.rglob("*.json") if p.resolve() not in used and p.parent.name != "auto")
+    return {"n": len(rows), "problems": problems, "info": info, "orphans": orphans}
+
+
+def reduce_entry(rid: str, write: bool = False) -> dict:
+    from dmsim.base.workspace import load_rules
+    from dmsim.base.loopspec import LoopSpec
+    from dmsim.discovery import minboard as MB
+    row = R.get(rid)
+    crow = R.cert_row(rid) or row
+    origin = (crow.get("certificate") or {}).get("origin")
+    if not row or not row.get("entry") or not origin or origin.startswith("play:"):
+        return {"id": rid, "skipped": "入口か起点が無い（play: 起点は inner 証明書の再生が要るので対象外）"}
+    rules = load_rules()
+    ls = LoopSpec.from_json((ROOT / row["entry"]).read_text(encoding="utf-8"))
+    k = origin if origin.startswith("attack:") else f"attack:{origin}:player"
+    try:
+        mb = MB.minimal_board(rules, MB.board_spec(ls, 1), k, name=rid, max_nodes=800)
+    except AssertionError:
+        return {"id": rid, "failed": "現行の入口の盤面でループが成立しない（入口が過不足 or 起点の鍵が盤面でずれる）"}
+    cur = sum(p.n for p in ls.minimal)
+    new = sum(p.n for p in mb.loopspec.minimal)
+    out = {"id": rid, "current": cur, "reduced": new, "removed": len(mb.removed), "tests": mb.tests}
+    if new < cur or write:
+        d = ROOT / "logs" / "audit_entries"; d.mkdir(parents=True, exist_ok=True)
+        (d / f"{rid}_min.json").write_text(mb.loopspec.to_json(), encoding="utf-8")
+        out["proposal"] = str((d / f"{rid}_min.json").relative_to(ROOT))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reduce", nargs="*", help="最小Mを求め直す登録簿のid")
+    ap.add_argument("--reach", action="store_true"); ap.add_argument("--deck")
+    ap.add_argument("--orders", type=int, default=30); ap.add_argument("--width", type=int, default=200)
+    a = ap.parse_args()
+    rep = audit()
+    print(f"登録簿 {rep['n']} 件")
+    for rid, m in rep["problems"]: print("NG ", rid, m)
+    for rid, m in rep["info"]: print("   ", rid, m)
+    for o in rep["orphans"]: print("孤立(登録簿から参照なし)", o)
+    for rid in a.reduce or []:
+        print(reduce_entry(rid))
+    if a.reach:
+        if not a.deck: ap.error("--reach には --deck が要る")
+        for r in R.entries():
+            e = r.get("entry")
+            if e and "loop" in (r.get("types") or []) and not Path(e).stem.endswith("_v1"):
+                name = Path(e).relative_to("data/loops/entry").with_suffix("").as_posix()
+                subprocess.run([sys.executable, "tools/reach_oracle.py", "--entry", name, "--deck", a.deck,
+                                "--orders", str(a.orders), "--width", str(a.width), "--max-own-turn", "4"], cwd=ROOT)
+    return 1 if rep["problems"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
