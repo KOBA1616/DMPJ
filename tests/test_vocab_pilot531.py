@@ -15,7 +15,7 @@ opt_reduce を渡す。chars 集約は affects 経由の mod も合算するた�
 """
 
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _rules():

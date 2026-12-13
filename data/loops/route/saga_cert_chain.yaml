@@ -1,0 +1,34 @@
+# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）
+name: saga_cert_chain
+via: ''
+generated: entryroute.route_from_chains
+stages:
+- name: M の場の札がすべて場
+  weight: 250
+  all:
+  - zone: bz
+    match:
+      name: dmrp03-s03
+    n: 1
+- name: 加えて M の墓地の部品
+  weight: 280
+  all:
+  - zone: bz
+    match:
+      name: dmrp03-s03
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm22ex1-025
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm22ex2-021
+    n: 1
+  - zone: graveyard
+    match:
+      name: dmrp03-036
+    n: 2
+- name: 入口
+  weight: 300
+  entry: auto/saga_cert

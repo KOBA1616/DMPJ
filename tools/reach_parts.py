@@ -5,7 +5,7 @@ from collections import Counter
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn

@@ -1,0 +1,67 @@
+name: obs_auto_jashin_ore_deckout_1354afd5
+generated: gameroute.route_from_games
+stages:
+- name: 2ターン目終わりに部品(到達局の多数)
+  weight: 100.0
+  all:
+  - zone: bz
+    match:
+      name: dm25rp4-066
+    n: 1
+- name: 3ターン目終わりに部品(到達局の多数)
+  weight: 100.0
+  all:
+  - zone: bz
+    match:
+      name: dm25rp4-066
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+- name: 4ターン目終わりに部品(到達局の多数)
+  weight: 100.0
+  all:
+  - zone: bz
+    match:
+      name: dm20-013
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm20-013
+    n: 1
+  - zone: bz
+    match:
+      name: dm25rp4-066
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm25rp4-066
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-001
+    n: 1
+  - zone: bz
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm25sd1-003
+    n: 1
+  - zone: bz
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26ex1-018
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm26ex2-pr004
+    n: 1
+- name: 入口
+  weight: 300.0
+  entry: auto/jashin_ore_deckout

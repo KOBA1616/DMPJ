@@ -5,7 +5,7 @@ CIP: 1ドロー＋手札から進化できるクリーチャー（cost≤5）を
 """
 
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _rules():

@@ -13,7 +13,7 @@ replace {optional: true, when: {event: lose}}（第283弾 S-MAX 形）。
 """
 
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _rules():

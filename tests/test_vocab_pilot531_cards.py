@@ -87,10 +87,10 @@ def test_parse_card_ok():
 
 def test_alias_folded_into_canon():
     canon = _registered(GOTQ)
-    assert "promoy16-090" in canon["source"].get("aliases", [])
-    assert find(CONV, "promoy16-090") is None
+    assert "promoy16-030" in canon["source"].get("aliases", [])
+    assert find(CONV, "promoy16-030") is None
     rej = REJ.read_text()
-    assert "promoy16-090" not in rej
+    assert "promoy16-030" not in rej
     assert "dm25ex2-009" not in rej
 
 

@@ -13,7 +13,7 @@ instead: destroy self）を載せれば書けるはず、という設計。
 """
 
 from tests.conftest import setup
-from dmsim.cards.defs import load_rules
+from dmsim.base.workspace import load_rules
 
 
 def _rules():
