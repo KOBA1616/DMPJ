@@ -118,11 +118,12 @@ def test_break_replace_parses():
 
 
 def test_continue_validation():
-    """continue は break の replace にだけ書ける（それ以外は DefError）。"""
+    """continue は break か move の replace にだけ書ける（それ以外は DefError）。
+    第897弾で move へ一般化したため、move の置換は通る。"""
     base = {"id": "test-cont", "name": "試験", "types": ["creature"], "civs": ["fire"],
             "cost": 3, "power": 3000, "races": ["テスト"], "text": "",
             "source": {"official": "test-cont", "review": "pending"}}
-    bad_event = dict(base, abilities=[{"kind": "replace", "when": {"event": "move", "to": "graveyard"},
+    bad_event = dict(base, abilities=[{"kind": "replace", "when": {"event": "draw"},
                                        "continue": True, "instead": [{"op": "draw", "count": 1}]}])
     with pytest.raises(DefError):
         parse_card(bad_event, TABLES)
@@ -130,6 +131,9 @@ def test_continue_validation():
                                       "continue": True, "effect": [{"op": "draw", "count": 1}]}])
     with pytest.raises(DefError):
         parse_card(bad_kind, TABLES)
+    good_move = dict(base, abilities=[{"kind": "replace", "when": {"event": "move", "to": "graveyard"},
+                                       "continue": True, "instead": [{"op": "draw", "count": 1}]}])
+    parse_card(good_move, TABLES)
 
 
 # ---------- 実挙動 ----------
