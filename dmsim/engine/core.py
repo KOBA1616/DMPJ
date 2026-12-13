@@ -29,7 +29,7 @@ from .turn import TurnMixin
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
 _MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
-                  "no_leave", "cross_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
+                  "no_leave", "cross_reduce", "declared_cost_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
 class IllegalAnswer(ValueError):
@@ -310,6 +310,19 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             self._pw_busy = False
 
     def _ce_applies(self, ce, cid, ref) -> bool:
+        if ce.get("cond") is not None:   # 第862弾: modify 継続条件
+            src = ce.get("src")
+            env = {"you": ce.get("controller", 0), "self": self.s.ref(src) if src is not None else None, "vars": {}}
+            if not self.eval_cond(ce["cond"], env):
+                return False
+        if ce.get("duration") == "while_source_in_bz":   # 第791弾: 発生源が離れたら効かない
+            src = ce.get("src")
+            if src is None or self.s.cards[src].zone != "bz":
+                return False
+        if ce.get("duration") == "while_source_tapped":   # 第861弾: 発生源がタップしている間だけ
+            src = ce.get("src")
+            if src is None or self.s.cards[src].zone != "bz" or not self.s.cards[src].tapped:
+                return False
         if ce["affected"] is not None:
             return ref in ce["affected"]
         f = ce["filter"]
@@ -319,6 +332,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         if f["owner"] != "any" and c.controller != f["owner"]:
             return False
         return self.filter_match(cid, f["filter"], base=True)
+
+    def hand_revealed(self, p: int) -> bool:
+        """第872弾: p の手札が表向き公開されているか（相手の bz の reveal_hand 常在型）。"""
+        return any(self.chars_ro(c).get("reveal_hand") for c in self.bz_tops(1 - p))
 
     def abilities(self, cid: int, kind: str | None = None) -> list[tuple[int, dict]]:
         """(添字, 能力) の列。無視されている能力は除く（608.4）。
@@ -447,6 +464,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             iids = self._ignored_ids(cid)
             if iids:
                 out = [(i, ab) for i, ab in out if ab.get("id") not in iids]
+        if out and any(ab.get("keyword") == "g_strike" for _, ab in out) \
+                and not self.permits(cid, "g_strike"):
+            # 第797弾: deny g_strike の間、G・ストライク能力は出ない
+            out = [(i, ab) for i, ab in out if ab.get("keyword") != "g_strike"]
         return out
 
     def _gained_statics(self, cid: int, lists=None) -> list[dict]:
@@ -545,17 +566,33 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
     def _shield_break_chooser(self, victim: int, by: int) -> int:
         """ブレイクされるシールドの選択者（第663弾: キュロロ型）。
         被害者のバトルゾーンに break_chooser: victim の常在型があれば被害者が選ぶ。
-        それ以外は攻撃者（by）が選ぶ。"""
-        for src in self.bz_tops(victim):
+        それ以外は攻撃者（by）が選ぶ。victim_optional（第784弾）は h_break 側で諮問する。"""
+        for src in self.bz_tops(victim) + self.bz_tops(by):
             for _, ab in self.abilities(src, "static"):
-                if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim":
+                bc = ab.get("mod", {}).get("break_chooser")
+                if ab.get("zone", "bz") != "bz" or bc not in ("victim", "victim_always"):
                     continue
+                if bc == "victim" and self.s.cards[src].controller != victim:
+                    continue   # victim は被害者の場にある時だけ。victim_always（第794弾）はどちらの場でも
                 if "if" in ab:
                     env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                     if not self._static_cond(ab["if"], env):
                         continue
                 return victim
         return by
+
+    def _shield_chooser_optional(self, victim: int) -> bool:
+        """第784弾: break_chooser: victim_optional（「かわりに自分が選んでもよい」）があるか。"""
+        for src in self.bz_tops(victim):
+            for _, ab in self.abilities(src, "static"):
+                if ab.get("zone", "bz") != "bz" or ab.get("mod", {}).get("break_chooser") != "victim_optional":
+                    continue
+                if "if" in ab:
+                    env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
+                    if not self._static_cond(ab["if"], env):
+                        continue
+                return True
+        return False
 
     def _ignored_ids(self, cid: int) -> set[str]:
         """id で指定して無視されている能力（「真上の▪️能力を無視する」など）。
@@ -696,7 +733,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     aff = ab.get("affects", {})
                     if ab.get("zone", "bz") != "bz":
                         continue
-                    if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") == c.zone:
+                    if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") in (c.zone, "any"):
                         env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                         if self._subject_match(aff, cid, env, None, base=True) and \
                                 ("if" not in ab or self._static_cond(ab["if"], env)):
@@ -751,16 +788,17 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "breaks": 0, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [],
                     "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [],
                     "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
-                    "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False,
+                    "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "reveal_hand": False, "mana_producer": False, "enters_untapped": False, "grant_alt_cost": [], "ignore_effects_from": None, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "crystal_soul": 0, "mana_number": None,
+                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "declared_cost_reduce": [], "grant_alt_cost": [], "ignore_effects_from": None, "crystal_soul": 0, "mana_number": None,
+                    "ignore_cannot_attack": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
               "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
-              "must_be_blocked": False, "must_be_chosen": False, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-              "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False,
-              "indestructible": False, "crystal_soul": d.crystal_soul, "mana_number": None, "s_back": None}
+              "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "reveal_hand": False, "mana_producer": False, "enters_untapped": False, "grant_alt_cost": [], "ignore_effects_from": None, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
+              "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False, "battle_by_cost": False,
+              "indestructible": False, "declared_cost_reduce": [], "grant_alt_cost": [], "ignore_effects_from": None, "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
         tkey = self._chars_template_key(cid, face, c, d)
         if tkey is not None:
             t = self._xcache.get(tkey)
@@ -808,7 +846,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if ab.get("affects") != "self" or "if" in ab or any(ab.get(g) for g in ("sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive")):
                     return False
                 m = ab["mod"]
-                if "power_when" in m or "cost_may" in m or "ignore" in m or "ignore_ids" in m or "grant" in m:
+                if "power_when" in m or "cost_may" in m or "ignore" in m or "ignore_ids" in m or "ignore_cannot_attack" in m or "grant" in m:
                     return False
                 if any(isinstance(m.get(k), dict) for k in ("power", "breaks", "breaks_add", "cost")):
                     return False
@@ -857,7 +895,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             aff = ab.get("affects", {})
             if ab.get("zone", "bz") != "bz":
                 continue   # 別のゾーンで働く常在型（シールド・ゴーの静的など）は、バトルゾーンの発生源からは働かない
-            if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") == c.zone:
+            if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") in (c.zone, "any"):
                 env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                 if self._subject_match(aff, cid, env, None, base=True) and \
                         ("if" not in ab or self._static_cond(ab["if"], env)):
@@ -933,6 +971,11 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                                     if isinstance(e, dict) and e.get("once") else e)
             ch["deny"] += m.get("deny", [])
             ch["require"] += m.get("require", [])
+            _ica = m.get("ignore_cannot_attack")   # 「攻撃できない能力／効果を無効にする」（第765弾）。true は attack_player/attack_creature の禁止を両方、"player" はプレイヤー攻撃の禁止だけを permits で読み飛ばす。召喚酔いは _can_attack 側の判定なので対象外
+            if _ica is True:
+                ch["ignore_cannot_attack"] = "all"
+            elif _ica == "player" and ch["ignore_cannot_attack"] != "all":
+                ch["ignore_cannot_attack"] = "player"
             if "no_leave" in m:   # 「バトルゾーンを離れない」（第49弾）。true は無条件、辞書は例外の指定
                 nl = m["no_leave"]
                 ch["no_leave"].append({} if nl is True else dict(nl))
@@ -949,10 +992,26 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["unblockable_vs_creatures"] = True
             if m.get("must_be_chosen"):   # 「相手が選ぶ時、可能ならこのクリーチャーを選ぶ」（第199弾）
                 ch["must_be_chosen"] = True
+            if m.get("must_be_chosen_max_bundle"):   # 第860弾: 束サイズ最大の選択強制
+                ch["must_be_chosen_max_bundle"] = True
+            if m.get("negate_cost_reduction"):   # 第865弾
+                ch["negate_cost_reduction"] = True
+            if m.get("reveal_hand"):   # 第872弾: 手札を表向きにしてプレイする
+                ch["reveal_hand"] = True
+            if m.get("mana_producer"):   # 第877弾: バトルゾーンにあればマナとしてタップできる
+                ch["mana_producer"] = True
+            if m.get("enters_untapped"):   # 第878弾: タップして出る時かわりにアンタップして出る
+                ch["enters_untapped"] = True
+            if m.get("grant_alt_cost"):   # 第882弾: 他カードへの代替コスト付与
+                ch["grant_alt_cost"].append(m["grant_alt_cost"])
+            if m.get("ignore_effects_from"):   # 第887弾: コストN以下の能力・呪文効果を無視
+                ch["ignore_effects_from"] = m["ignore_effects_from"]
             if m.get("player_rush"):   # 出たターンにプレイヤーだけは攻撃できる（第261弾）
                 ch["player_rush"] = True
             _mac = m.get("must_attack_creature")
-            if isinstance(_mac, dict):   # 「可能ならクリーチャーを攻撃する」（第171弾）: そのクリーチャーの初回攻撃だけ、攻撃できるクリーチャーがいればプレイヤーを攻撃できない
+            if isinstance(_mac, dict) and "filter" in _mac:
+                pass   # 第787弾: フィルタ形は combat の _taunt_filter が直接見る
+            elif isinstance(_mac, dict):   # 「可能ならクリーチャーを攻撃する」（第171弾）: そのクリーチャーの初回攻撃だけ、攻撃できるクリーチャーがいればプレイヤーを攻撃できない
                 ch["must_attack_creature_first"] = True
             elif _mac:   # 常時: 攻撃できるクリーチャーがいればプレイヤーを攻撃できない
                 ch["must_attack_creature"] = True
@@ -965,6 +1024,16 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["battle_indestructible_filters"].append(m["battle_indestructible"]["opponent_filter"])
             if m.get("win_all_battles"):   # 「このクリーチャーはすべてのバトルに勝つ」（第61弾）
                 ch["win_all_battles"] = True
+            if m.get("battle_by_cost"):   # 第815弾
+                ch["battle_by_cost"] = True
+            if m.get("ignore_no_leave"):   # 第816弾
+                ch["ignore_no_leave"] = True
+            if m.get("ignore_deny"):   # 第820弾
+                ch["ignore_deny"] = list(m["ignore_deny"])
+            if m.get("galaxy_shield"):   # 第822弾
+                ch["galaxy_shield"] = m["galaxy_shield"]
+            if m.get("declared_cost_reduce"):   # 第849弾
+                ch["declared_cost_reduce"].append(m["declared_cost_reduce"])
             if m.get("indestructible"):   # 「破壊されない」（第127弾）
                 ch["indestructible"] = True
             if m.get("crystal_soul"):   # 水晶ソウルの付与（第154弾）: 自前宣言と競合したら大きい方
@@ -974,11 +1043,19 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if "mana_number" in m:   # マナの数字の変更（第212弾）: 「Nにする」置換。重なったら大きい方を採る。0への置換もありうる（第236弾: 未設定は None で区別）
                 cur = ch["mana_number"]
                 ch["mana_number"] = m["mana_number"] if cur is None else max(cur, m["mana_number"])
+            if "set_civs" in m:   # 第867弾: 文明置換
+                ch["civs"] = list(m["set_civs"])
             for cv in m.get("add_civs", []):   # 文明追加（第62弾）
                 if cv not in ch["civs"]:
                     ch["civs"].append(cv)
             if "races" in m:   # 第659弾: 種族置換（「〜はすべてドラゴンになる」）。add_races の追加より先に置き換える
                 ch["races"] = list(m["races"])
+            for tp in m.get("remove_types", []):   # 第824弾
+                if tp in ch["types"]:
+                    ch["types"].remove(tp)
+            for tp in m.get("add_types", []):   # 第796弾: カードタイプ追加（「カードタイプにクリーチャーを追加する」）
+                if tp not in ch["types"]:
+                    ch["types"].append(tp)
             for r in m.get("add_races", []):   # 種族追加（「種族に〜を追加する」）
                 if r not in ch["races"]:
                     ch["races"].append(r)
@@ -1062,18 +1139,38 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["evo_reduce_min"] = max(ch["evo_reduce_min"], m["evo_reduce"].get("min", 0))
             if "opt_reduce" in m:
                 ch["opt_reduce"] = m["opt_reduce"]
+        _cset = [m["cost_set"] for m in mods if "cost_set" in m]   # 第837弾: 支払いコストの固定値置換（「かわりに8になる」）
+        if _cset:
+            ch["pay_cost"] = max(_cset)
         ch["pay_cost"] = max(cost_min, ch["pay_cost"])        # コストは0より小さくならない（既定）
         for m in mods:      # パワード・ブレイカー: 最終パワー N ごとに1つ多くブレイクする（ブレイカー能力の1つ）
             if m.get("breaks_per_power"):
                 n = 1 + max(0, ch["power"]) // m["breaks_per_power"]
                 ch["break_opts"].append(n)
                 ch["breaks"] = max(ch["breaks"], n)
+        _bmul = 1
+        for m in mods:      # 第834弾: ブレイク数乗算
+            if m.get("breaks_mul"):
+                _bmul *= m["breaks_mul"]
+        if _bmul != 1:
+            if not ch["break_opts"]:
+                ch["break_opts"] = [ch["breaks"]]
+            ch["break_opts"] = [v * _bmul for v in ch["break_opts"]]
+            ch["breaks"] = max(ch["break_opts"])
         if ch["breaks_add"]:   # 相対ブレイク（breaks_add）: max 合成の後に、使う能力の値すべて（能力が無い場合の既定1を含む）へ加算する。
             # 509.2c の選択肢も加算後の集合になる。0 未満にはならない。breaks_add が 0 のカードでは従来と完全一致する
             if not ch["break_opts"]:
                 ch["break_opts"] = [ch["breaks"]]
             ch["break_opts"] = [max(0, v + ch["breaks_add"]) for v in ch["break_opts"]]
             ch["breaks"] = max(ch["break_opts"])
+        # 第781弾: 「ブレイカー能力を無視する」（ignore_keywords: [breaker] の常在型が場にあれば、
+        # ブレイカー族によるブレイク数を既定の1に戻す。breaks_add 等の相対加算は残す）
+        if "creature" in ch["types"] and c.zone == "bz" and any(
+                "breaker" in ab.get("mod", {}).get("ignore_keywords", [])
+                for src in self.bz_tops() for _, ab in self.abilities(src, "static")):
+            ch["break_opts"] = [max(0, 1 + ch["breaks_add"])]
+            ch["breaks"] = ch["break_opts"][0]
+            ch["keywords"] = {k for k in ch["keywords"] if "breaker" not in k}
         if breaks_cap is not None:   # ブレイク数の上限（第336弾）: max 合成と breaks_add の後に、使う能力の値すべてを上限で切り取る
             ch["break_opts"] = [min(v, breaks_cap) for v in ch["break_opts"]]
             ch["breaks"] = min(ch["breaks"], breaks_cap)
@@ -1127,7 +1224,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
     def _permits_face(self, cid: int, action: str, face: int | None) -> bool:
         return self.permits(cid, action, face=face)
 
-    def permits(self, cid: int, action: str, other: int | None = None, face: int | None = None) -> bool:
+    def permits(self, cid: int, action: str, other: int | None = None, face: int | None = None,
+                by_player: int | None = None) -> bool:
         """101.2:「できない」は「できる」に勝つ。禁止 → 許可 → 既定値の順に見る。
         other は相手側のカード（攻撃先・攻撃クリーチャー・ブロッカー）。要素の other フィルタはそれに当てる。"""
         if action == "enter_bz" and self._dream_duplicate(cid):
@@ -1139,7 +1237,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if isinstance(e, str):
                     if e == action:
                         return True
-                elif e["action"] == action and (other is None or self.filter_match(other, self._other_filter(e.get("other", {}), cid))) and self._only_ok(e, other):
+                elif e["action"] == action and (other is None or self.filter_match(other, self._other_filter(e.get("other", {}), cid))) and self._only_ok(e, other) \
+                        and ("by" not in e or (by_player is not None and (by_player != self.s.cards[cid].controller) == (e["by"] == "opp"))):   # 第769弾: by は行為の主体（持ち主から見た you/opp）
                     if "max_per_turn" in e:   # 第182弾（実行制限・回数型）: そのターンに count 種の出来事を
                         # max_per_turn 回以上していれば禁止。count 省略時は action 名を履歴 kind とする
                         kind = e.get("count", e["action"])
@@ -1148,8 +1247,11 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     else:
                         return True
             return False
-        if hit(ch["deny"]):
-            return False
+        if hit(ch["deny"]) and action not in (ch.get("ignore_deny") or []):   # 第820弾
+            _ig = ch.get("ignore_cannot_attack")   # 第765弾: 「攻撃できない効果は無効になる」類は、その範囲では禁止が無かったことにする（101.2 の例外ではなく効果による無効化）
+            if not (action in ("attack_player", "attack_creature")
+                    and (_ig == "all" or (_ig == "player" and action == "attack_player"))):
+                return False
         if hit(ch["allow"]):
             return True
         return self.rules.actions[action]["default"]
@@ -1235,6 +1337,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         s.pub.append(rec)
 
     def _shuffle(self, p: int, zone: str = "deck"):
+        if zone == "deck" and any(not self.permits(c, "shuffle_deck") for c in self.s.zones["deck"][p]):
+            return   # 第850弾: 山札の順序を変えられない
         self.note_public("shuffle", player=p, zone=zone)
         lst = self.s.zones[zone][p]
         for i in range(len(lst) - 1, 0, -1):
@@ -1296,7 +1400,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         c.vivid = False                             # ビビッドローの表向きも消える（引いたターンの記録 drawn_turn は残す）
         c.dswitched = False                         # Dスイッチの使用済みも消える（新しいオブジェクトとして出直したら再び使える。第151弾）
         dest = self.zlist(to, c.controller if self.zshared(to) else c.owner)
-        if position == "top" and self.rules.zones[to]["ordered"]:
+        if isinstance(position, dict) and "from_top" in position:   # 第772弾: 山札の上からN枚目に挿入
+            dest.insert(min(position["from_top"] - 1, len(dest)), cid)
+        elif position == "top" and self.rules.zones[to]["ordered"]:
             dest.insert(0, cid)
         else:
             dest.append(cid)

@@ -810,6 +810,11 @@ impl Engine {
                 "cost_le" => d.cost <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_ge" => d.cost >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_odd" => (d.cost % 2 == 1) == v.as_bool().unwrap_or(false),   // 第692弾: コストが奇数か
+                "power_mod" => {   // 第767弾: パワーの剰余（現在のパワーで判定）
+                    let m = v.get("mod").and_then(|x| x.as_i64()).unwrap_or(0);
+                    let eq = v.get("eq").and_then(|x| x.as_i64()).unwrap_or(-1);
+                    m >= 2 && self.filter_power(cid) % m == eq
+                }
                 "power_le" => self.filter_power(cid) <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "power_ge" => self.filter_power(cid) >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "tapped" => c.tapped == v.as_bool().unwrap_or(false),
@@ -2452,7 +2457,7 @@ impl Engine {
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
-            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "s_back": null,
+            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "ignore_cannot_attack": null, "s_back": null,
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
     }
 
@@ -3079,11 +3084,24 @@ impl Engine {
                             e.as_array_mut().unwrap().push(snap);
                         }
                     }
-                    if frm == "bz" && to != "bz" && !has_host {   // 下にあったカードはクリーチャーとして離れた数に入れない
-                        self.hist_bump("leave", ctrl, 1);
-                        if to == "graveyard" && rec["reason"] == json!("destroy") {
-                            self.hist_bump("destroyed", ctrl, 1);
+                    if frm == "bz" && to != "bz" {
+                        if !has_host {   // 下にあったカードはクリーチャーとして離れた数に入れない
+                            self.hist_bump("leave", ctrl, 1);
+                            if to == "graveyard" && rec["reason"] == json!("destroy") {
+                                self.hist_bump("destroyed", ctrl, 1);
+                                // 第764弾（Python と同じ）: 破壊された cid リストも残す（filter destroyed_this_turn 用）
+                                self.push_list(format!("destroyed:{}", ctrl), rec["subject"][0].as_i64().unwrap());
+                            }
                         }
+                        if to == "graveyard" || to == "mana" {
+                            // 第764弾（Python と同じ）: バトルゾーンを離れた cid リスト（filter left_bz_this_turn 用。下のカードも数える）
+                            self.push_list(format!("left_bz:{}", ctrl), rec["subject"][0].as_i64().unwrap());
+                        }
+                    }
+                    if to == "graveyard" {
+                        // 第764弾（Python と同じ）: 墓地に置かれた枚数＋cid リスト（turn_count kind: graveyard_put 用）
+                        self.hist_bump("graveyard_put", ctrl, 1);
+                        self.push_list(format!("grave_put:{}", ctrl), rec["subject"][0].as_i64().unwrap());
                     }
                     if to == "graveyard" && rec["reason"] == json!("discard") {
                         self.hist_bump("discard", ctrl, 1);

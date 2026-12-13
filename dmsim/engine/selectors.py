@@ -169,6 +169,10 @@ class SelectorMixin:
                 finally:
                     for c in added:
                         self._distinct_costing.discard(c)
+            if "max_name_count" in x:   # 第805弾: 対象カード群で最も多い同名の枚数
+                from collections import Counter
+                names = Counter(self.cdef(c).name for c in self.candidates(x["max_name_count"], env))
+                return max(names.values(), default=0)
             if "distinct_type_count" in x:   # 対象カード群にあるカードタイプの種類数（多重タイプはすべて数える。第212弾）
                 # distinct_cost_count と同じ作法: 評価中のカードは印刷特性で見る（再入防止）
                 added = []
@@ -224,6 +228,8 @@ class SelectorMixin:
                 return sum(self.chars(c)["power"] for c in self.candidates(x["total_power"], env))
             if "max_power" in x:   # 対象カード群の最大パワー（対象が無ければ0。第219弾）
                 return max((self.chars(c)["power"] for c in self.candidates(x["max_power"], env)), default=0)
+            if "max_printed_power" in x:   # 第842弾: カードに書かれた一番大きいパワー（印刷値、修整なし）
+                return max((self.fdef(c).power or 0 for c in self.candidates(x["max_printed_power"], env)), default=0)
             if "link_count" in x:   # このカードがリンクしているカードの枚数（リンクしていなければ1）
                 return len(self.link_members(env["self"][0])) if env.get("self") else 0
             if "seals" in x:   # そのプレイヤーの封印の総数（自分のカードに付いている封印を全部数える）
@@ -275,6 +281,16 @@ class SelectorMixin:
             if "prev_shield_added" in x:   # 前のターンに、そのプレイヤーがシールドを加えた回数（バンドB U18。prev_counters の hist:shield_put を読む）
                 spec = x["prev_shield_added"]
                 return self.s.prev_counters.get(f"hist:shield_put:{self._rel(spec.get('owner', 'you'), env)}", 0)
+            if "spell_cost_of" in x or "creature_cost_of" in x:   # 第821弾: ツインパクト反対面コスト
+                key = "spell_cost_of" if "spell_cost_of" in x else "creature_cost_of"
+                want = "spell" if key == "spell_cost_of" else "creature"
+                vals = []
+                for c in self._expr_refs(x[key], env):
+                    d = self.cdef(c[0])
+                    for f in (d.faces or [d]):
+                        if want in f.types:
+                            vals.append(f.cost or 0)
+                return max(vals, default=0)
             if "cost_of" in x:   # 参照カード（複数なら最大）のコスト
                 return max((self._chars_val(c[0], "cost") for c in self._expr_refs(x["cost_of"], env)), default=0)
             if "power_of" in x:   # 参照カード（複数なら最大）の現在パワー（第116弾で追加。cost_of の対）
@@ -296,6 +312,8 @@ class SelectorMixin:
                 if isinstance(v, dict) and set(v) != {"ref"}:   # セレクタ形（civs_of と同じ）: ゾーン内のカード群の名前の和集合
                     return sorted({self._chars_val(c, "name") for c in self.candidates(v, env)})
                 return sorted({self._chars_val(c[0], "name") for c in self._expr_refs(v, env)})
+            if "mod" in x:   # 第855弾: 剰余
+                return self.eval_expr(x["mod"][0], env) % x["mod"][1]
             if "sum" in x:
                 return sum(self.eval_expr(v, env) for v in x["sum"])
             if "mul" in x:
@@ -310,11 +328,11 @@ class SelectorMixin:
         raise ValueError(f"bad expr {x}")
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
-    _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "link_count", "seals", "seals_on",
+    _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
                   "crossed_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
-                  "var", "cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "bundles", "declared",
-                  "total_cost", "total_power", "max_power"}
+                  "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "mod", "bundles", "declared",
+                  "total_cost", "total_power", "max_power", "max_printed_power"}
 
     # 従来から複合キー辞書（{distinct_cost_count: ..., base: 0} 等）でも式として読んでいたキー。
     # 単一キー制限をかけると variety breaker の mod が壊れるため、これらは従来どおりキー有無で判定する
@@ -415,6 +433,28 @@ class SelectorMixin:
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
+        if kind == "cast_unpaid":   # 第835弾: cid リスト＋filter 対応（enter_unpaid と同じ方式）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"cast_unpaid:{p}", []))
+                f = spec.get("filter")
+                if f:
+                    if any(isinstance(v, dict) for v in f.values()):
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
+                total += len(lst)
+            return total
+        if kind == "graveyard_put":   # 第764弾: このターンに墓地に置かれたカード（行き先が墓地の全移動。cid リスト＋filter 対応。記録は events の _record_history）
+            total = 0
+            for p in players:
+                lst = list(s.turn_counters.get(f"grave_put:{p}", []))
+                f = spec.get("filter")
+                if f:
+                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
+                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    lst = [c for c in lst if self.filter_match(c, f, env=env)]
+                total += len(lst)
+            return total
         if kind == "shield_to_graveyard":   # 第512弾: このターンにシールドゾーンから墓地に置かれたカード（cid リスト＋filter 対応。enter_unpaid と同じ方式。記録は events の _record_history）
             total = 0
             for p in players:
@@ -474,6 +514,13 @@ class SelectorMixin:
             return bool(self.s.turn_counters.get(f"{c['self_marked']}:{env['self'][0]}:{env['self'][1]}"))
         if "is_turn" in c:
             return self.s.active == self._rel(c["is_turn"], env)
+        if "second_player" in c:   # 第819弾: 自分が後攻か（ターン2の開始時点で active でない側が後攻）
+            return (env["you"] == 1) == bool(c["second_player"])
+        if "ref_is_self" in c:   # 第875弾: 選ばれた束がこのカード自身か
+            var = (env.get("vars") or {}).get(c["ref_is_self"]) or []
+            return bool(env.get("self")) and any(list(r) == list(env["self"]) for r in var if isinstance(r, (list, tuple)))
+        if "first_own_turn" in c:   # 第812弾: 自分の最初のターンか
+            return (self.s.active == env["you"] and self.s.turn <= 2) == bool(c["first_own_turn"])
         if "face_up" in c:   # このカード自身が表向きか（表向きシールドのギャラクシールド等）
             return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].face_up == c["face_up"]
         if "hyper" in c:   # このカード自身がハイパーモードか（ハイパー化の旗と Zラッシュの窓の両方を見る）
@@ -522,15 +569,20 @@ class SelectorMixin:
             # 第716弾: 値が式の評価結果（未宣言の {declared:} は 0）など文字列でない時は一致しない
             # （「一致しない」側に倒れる declares の既定値と同義。文字列以外を in で照合すると TypeError）。
             rh = f["race_has"]
+            if isinstance(rh, dict) and "declared" in rh:   # 第841弾
+                rh = self.s.declares.get(rh["declared"], 0)
             if not isinstance(rh, str) or not any(rh in r for r in ch["races"]):
                 return False
         if "not_race_has" in f:
             pats = f["not_race_has"] if isinstance(f["not_race_has"], list) else [f["not_race_has"]]
+            pats = [self.s.declares.get(p["declared"], 0) if isinstance(p, dict) and "declared" in p else p for p in pats]   # 第841弾
             pats = [p for p in pats if isinstance(p, str)]   # 第716弾: race_has と同型のガード
             if any(p in r for p in pats for r in ch["races"]):
                 return False
-        if "name_has" in f and not any(f["name_has"] in nm for nm in names):
-            return False
+        if "name_has" in f:   # リスト形（第764弾）: すべての部分文字列を含む（「名前に《ゼン》と《アク》とある」用。文字列形は従来どおり）
+            pats = f["name_has"] if isinstance(f["name_has"], list) else [f["name_has"]]
+            if not all(any(p in nm for nm in names) for p in pats if isinstance(p, str)):
+                return False
         if "twinpact" in f and bool(self.cdef(cid).faces) != bool(f["twinpact"]):
             return False
         if "vividraw" in f:
@@ -559,12 +611,36 @@ class SelectorMixin:
                 return False
         if "not_name" in f and f["not_name"] in names:
             return False
+        if "name_not_has" in f:   # 第764弾: 名前にその文字列を含まない（name_has の否定。進化元の「名前に《・》を含まない」用）
+            pats = f["name_not_has"] if isinstance(f["name_not_has"], list) else [f["name_not_has"]]
+            if any(isinstance(p, str) and any(p in nm for nm in names) for p in pats):
+                return False
+        for k, lstkey in (("destroyed_this_turn", "destroyed"), ("left_bz_this_turn", "left_bz")):
+            if k in f:   # 第764弾: このターンの移動履歴（events の _record_history が turn_counters に残す cid リスト）で照合
+                lst = self.s.turn_counters.get(f"{lstkey}:{c.controller}", [])
+                if (cid in lst) != bool(f[k]):
+                    return False
+        if "name_suffix" in f:   # 第764弾: 名前の末尾がその文字列か（「名前の最後が『ん』の音」用。リスト形はいずれかの末尾に一致）
+            sufs = f["name_suffix"] if isinstance(f["name_suffix"], list) else [f["name_suffix"]]
+            if not any(nm.endswith(suf) for suf in sufs for nm in names if isinstance(suf, str)):
+                return False
+        if "duplicate_name" in f:   # 第764弾: 同じゾーン・同じ側に同名のカードが他にもあるか（「同じ名前のクリーチャーが2体以上あれば、それらをすべて」用）
+            side = c.controller if c.zone == "bz" else c.owner
+            myname = self.cdef(cid).name
+            dup = any(o != cid and self.cdef(o).name == myname
+                      for o in self.s.zones[c.zone][side])
+            if dup != bool(f["duplicate_name"]):
+                return False
         for k, key, cmp in (("cost_le", "cost", int.__le__), ("cost_ge", "cost", int.__ge__),
                             ("power_le", "power", int.__le__), ("power_ge", "power", int.__ge__)):
             if k in f and not cmp(ch[key], f[k]):
                 return False
         if "cost_odd" in f and ((ch["cost"] or 0) % 2 == 1) != bool(f["cost_odd"]):   # 第692弾: コストが奇数か
             return False
+        if "power_mod" in f:   # 第767弾: パワーの剰余（現在のパワーで判定。「最後の三桁が500」用）
+            pm = f["power_mod"]
+            if ch["power"] is None or ch["power"] % pm["mod"] != pm["eq"]:
+                return False
         if "spell_cost_le" in f or "spell_cost_ge" in f:   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
             d = self.cdef(cid)
             sp = next((fc for fc in d.faces if "spell" in fc.types), None)
@@ -651,10 +727,67 @@ class SelectorMixin:
             if not any(self.filter_match(refs[0][0], {k: v for k, v in sub.items() if k != "zone"},
                                          None, base, env) for sub in efs):
                 return False
+        if "evolve_from_filter" in f:
+            # 第809弾: 候補自身の evolve_from 条件が指定フィルタに合う（「ドラゴンから進化するクリーチャー」）
+            ef = self.fdef(cid).evolve_from
+            efs = ef if isinstance(ef, list) else ([ef] if ef else [])
+            want = f["evolve_from_filter"]
+            if not any(all(sub.get(k) == v for k, v in want.items()) for sub in efs):
+                return False
         if "linked_god" in f:
             linked = self.link_side(cid) is not None and len(self.link_members(cid)) >= 2
             if linked != bool(f["linked_god"]):
                 return False   # 「リンクしているゴッド」: リンク位置を持ち、実際に2体以上でリンクしている
+        if "linked_with_names" in f:
+            names = {self.fdef(m).name for m in self.link_members(cid) if m != cid}
+            if not set(f["linked_with_names"]) <= names:
+                return False   # 第859弾: 特定名とリンクしている
+        if "linkable_with_bz_god" in f:
+            # 第874弾: バトルゾーンにある自分のゴッドとリンクできるゴッドか
+            owner = env.get("you", c.controller) if env else c.controller
+            ok = False
+            for m in self.bz_tops(owner):
+                if m == cid:
+                    continue
+                # 名前指定リンク（どちらかの link_to が相手名を指す）
+                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                    ok = True; break
+                # 位置リンク（左/中央/右が異なるゴッド同士）
+                sa, sb = self.link_side(cid), self.link_side(m)
+                if sa is not None and sb is not None and sa != sb:
+                    # 既に同位置がリンク済みなら不可
+                    if sa not in [self.link_side(x) for x in self.link_members(m)]:
+                        ok = True; break
+            if ok != bool(f["linkable_with_bz_god"]):
+                return False
+        if "linkable_to" in f:
+            # 第876弾: 参照束縛つきリンク可否（そのゴッドにリンクできる）
+            refs = (env.get("vars") or {}).get(f["linkable_to"].get("ref")) if isinstance(f["linkable_to"], dict) else None
+            ok = False
+            for r in (refs or []):
+                if not isinstance(r, (list, tuple)) or not self.s.alive(r):
+                    continue
+                m = r[0]
+                if self.s.cards[m].zone != "bz":
+                    continue
+                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                    ok = True; break
+                sa, sb = self.link_side(cid), self.link_side(m)
+                if sa is not None and sb is not None and sa != sb and sa not in [self.link_side(x) for x in self.link_members(m)]:
+                    ok = True; break
+            if not ok:
+                return False
+        if "cost_eq_ref" in f:
+            # 第880弾: 参照カードと同じコスト
+            refs = (env.get("vars") or {}).get(f["cost_eq_ref"].get("ref")) if isinstance(f["cost_eq_ref"], dict) and env else None
+            if not refs or ch["cost"] not in [self.chars_ro(r[0])["cost"] for r in refs if isinstance(r, (list, tuple))]:
+                return False
+        if "sideways" in f:
+            if bool(getattr(c, "sideways", False)) != bool(f["sideways"]):
+                return False
+        if "link_members_ge" in f:
+            if len(self.link_members(cid)) < f["link_members_ge"]:
+                return False
         if "fortifying" in f:   # 「シールドを要塞化している城」（第178弾）: この城が今シールドを要塞化している
             is_f = c.fortifies is not None and self.s.alive(c.fortifies) \
                 and self.s.cards[c.fortifies[0]].zone == "shield"
@@ -670,6 +803,63 @@ class SelectorMixin:
         if "entered_this_turn" in f:
             if (c.entered_turn == self.s.turn) != bool(f["entered_this_turn"]):
                 return False   # 「このターン中に出た」: entered_turn はバトルゾーンに出たターン（それ以外は -1）
+        if "attacked_this_turn" in f:
+            attacked = any(cid in self.s.turn_counters.get(f"hist:attackers:{p}", []) for p in (0, 1))
+            if attacked != bool(f["attacked_this_turn"]):   # 第828弾
+                return False
+        if "was_attacked_this_turn" in f:
+            was = self.s.turn_counters.get(f"hist:attack_on:{cid}", 0) > 0
+            if was != bool(f["was_attacked_this_turn"]):   # 第857弾: 被攻撃履歴
+                return False
+        if "bundle_size_ge" in f or "bundle_size_le" in f:
+            # 第843弾: 束に含まれるカード枚数（自身＋下のカード）
+            n = 1 + len(c.under)
+            if "bundle_size_ge" in f and n < f["bundle_size_ge"]:
+                return False
+            if "bundle_size_le" in f and n > f["bundle_size_le"]:
+                return False
+        if "victory" in f:
+            has = "victory" in (self.fdef(cid).keywords or []) or "Victory Icon" in (self.fdef(cid).text or "")
+            if has != bool(f["victory"]):   # 第829弾
+                return False
+        if "has_ability" in f:
+            # 第825弾: 定型能力を持つ（mana_bakutan 等の面欄・キーワード・pattern）
+            want = f["has_ability"]
+            fd = self.fdef(cid)
+            has = bool(getattr(fd, want, None)) or want in (fd.keywords or [])
+            if has != True:
+                return False
+        if "civs_subset_of_mana" in f:
+            # 第840弾: その文明がすべて自分のマナゾーンにある（env の you 基準、無ければ持ち主基準）
+            p = env["you"] if env and isinstance(env.get("you"), int) else c.owner
+            mana_civs = set()
+            for m in self.s.zones["mana"][p]:
+                mana_civs |= set(self.chars_ro(m)["civs"])
+            if (set(ch["civs"]) <= mana_civs) != bool(f["civs_subset_of_mana"]):
+                return False
+        if "text_has" in f:
+            if f["text_has"] not in (self.fdef(cid).text or ""):   # 第819弾
+                return False
+        if "deck_top" in f:
+            top = c.zone == "deck" and self.s.zones["deck"][c.owner] and self.s.zones["deck"][c.owner][0] == cid
+            if top != bool(f["deck_top"]):   # 第810弾: 山札の一番上
+                return False
+        if "grave_evo" in f:
+            if bool(getattr(self.fdef(cid), "grave_evo", False)) != bool(f["grave_evo"]):   # 第803弾
+                return False
+        if "has_cip" in f:
+            # 「このクリーチャーが出た時」で始まる能力を持つ（第795弾）
+            has = any(ab.get("kind") == "trigger" and (ab.get("when") or {}).get("event") == "move"
+                      and (ab.get("when") or {}).get("subject") == "self"
+                      and (ab.get("when") or {}).get("to") == "bz"
+                      for _, ab in self.abilities(cid))
+            if has != bool(f["has_cip"]):
+                return False
+        if "entered_prev_own_turn" in f:
+            # 「この前の自分のターンに出た」（第792弾）: 自分のターンは2ターン周期
+            prev = self.s.turn - 2
+            if (c.entered_turn == prev and prev >= 1) != bool(f["entered_prev_own_turn"]):
+                return False
         if "mugen_climb" in f and (self.fdef(cid).mugen_climb is not None) != bool(f["mugen_climb"]):
             return False   # 「『ムゲンクライム』能力を持つカード」
         if "partner" in f:   # [P]能力を持つカード（キズナのパートナー。第260弾で追加）
@@ -680,6 +870,24 @@ class SelectorMixin:
             has_sf = any(ab.get("sforce") or any(o.get("op") == "sforce_link" for o in ab.get("effect", []))
                          for ab in self.fdef(cid).abilities)
             if has_sf != bool(f["sforce"]):
+                return False
+        if "castle" in f:   # 「城」（第773弾）: 定義に castle_link 能力を持つか g_castle 型かで判定（要塞化の有無ではない）
+            d = self.fdef(cid)
+            is_castle = "g_castle" in d.types or any(
+                any(o.get("op") == "castle_link" for o in ab.get("effect", []))
+                for ab in d.abilities)
+            if is_castle != bool(f["castle"]):
+                return False
+        if "attacking" in f:   # 「攻撃しているクリーチャー」（第780弾）: 進行中の攻撃タスクの攻撃側
+            is_atk = any(t.get("t") == "attack" and t.get("attacker", [None])[0] == cid
+                         and not t.get("cancelled") for t in self.s.tasks)
+            if is_atk != bool(f["attacking"]):
+                return False
+        if "can_attack" in f:   # 「攻撃できるクリーチャー」（第774弾）: タップ・召喚酔い・攻撃禁止を見た判定
+            can = (c.zone == "bz" and not c.tapped and "creature" in ch["types"]
+                   and (c.entered_turn != self.s.turn or self.permits(cid, "attack_summoning_sick"))
+                   and (self.permits(cid, "attack_player") or self.permits(cid, "attack_creature")))
+            if can != bool(f["can_attack"]):
                 return False
         if "pattern" in f and not _pattern_of(self.fdef(cid), f["pattern"]):
             return False   # 「『マッハファイター』を持つ」「『J・O・E』能力を持つ」（第528弾）: keyword_patterns の展開形を定義に持つかで判定する（sforce と同型の定義判定）
@@ -850,8 +1058,11 @@ class SelectorMixin:
             out = [c for c in out if c not in excluded]
         if "extremal" in sel and out:   # 「パワーが一番小さい／大きいクリーチャー」（第162弾）: 候補の中で現在パワー（常在型の修整込み）が最小／最大のものだけに絞る。同点はすべて残し、どちらを選ぶかは chooser の選択に委ねる
             # min_cost / max_cost は「コストが一番小さい／大きいカード」（第508弾）: 現在コストで同じ絞り込みをする
-            key = "power" if sel["extremal"].endswith("power") else "cost"
-            pw = {c: self.chars_ro(c)[key] for c in out}
+            if sel["extremal"].endswith("bundle_size"):   # 第860弾
+                pw = {c: 1 + len(self.s.cards[c].under) for c in out}
+            else:
+                key = "power" if sel["extremal"].endswith("power") else "cost"
+                pw = {c: self.chars_ro(c)[key] for c in out}
             edge = min(pw.values()) if sel["extremal"].startswith("min") else max(pw.values())
             out = [c for c in out if pw[c] == edge]
         return out
@@ -890,6 +1101,24 @@ class SelectorMixin:
         ch = sel.get("chooser", "you")
         chooser = env["you"] if ch == "random" else (1 - env["you"] if ch == "opponent"
                                                       else self._rel(ch, env))
+        if ch != "random":   # 第778弾: 「相手が選ぶ時、かわりに自分が選ぶ」（choice_replacement 常在型）
+            for src in self.bz_tops() + [c for p in (0, 1) for c in self.zlist("shield", p) if self.s.cards[c].face_up]:
+                sctrl = self.s.cards[src].controller
+                if sctrl == chooser:
+                    continue
+                for _, ab in self.abilities(src, "static"):
+                    cr = ab.get("mod", {}).get("choice_replacement")
+                    if not cr:
+                        continue
+                    if "if" in ab and not self._static_cond(ab["if"], {"you": sctrl, "self": self.s.ref(src), "vars": {}}):
+                        continue
+                    if any(("zone" not in cr or self.s.cards[c].zone == cr["zone"])
+                           and ("filter" not in cr or self.filter_match(c, cr["filter"], env=env))
+                           for c in cands):
+                        chooser = sctrl
+                        break
+                if chooser == sctrl:
+                    break
         # 相手に選ばれないクリーチャーは候補から外す（be_chosen）。自分のカードを自分が選ぶ時は関係ない。
         # 範囲つきの保護（deny の {action: be_chosen, other: <発生源フィルタ>}）は、選択の発生源
         # （解決中のカード = env の self）を other として照合する（第164弾。それ以外は発生源なし）
@@ -911,6 +1140,17 @@ class SelectorMixin:
                      if self.s.cards[c].zone != "bz"
                      or self.s.cards[c].controller not in must_by_ctrl
                      or c in must_by_ctrl[self.s.cards[c].controller]]
+        # 第860弾: 束サイズ最大の選択強制（カワイさ一番）
+        maxb_ctrl = {self.s.cards[c].controller for c in cands
+                     if self.s.cards[c].zone == "bz" and self.s.cards[c].controller != chooser
+                     and self.chars_ro(c).get("must_be_chosen_max_bundle")}
+        for ctrl in maxb_ctrl:
+            pool = [c for c in cands if self.s.cards[c].zone == "bz" and self.s.cards[c].controller == ctrl]
+            if pool:
+                edge = max(1 + len(self.s.cards[c].under) for c in pool)
+                cands = [c for c in cands if self.s.cards[c].zone != "bz"
+                         or self.s.cards[c].controller != ctrl
+                         or 1 + len(self.s.cards[c].under) == edge]
         if "distinct_from" in sel:   # 「自分のどのクリーチャーともコストが異なる」（第147弾・型1）: 参照集合のコストと重なる候補を外す。
             # 評価は選択開始時に1回だけ（＝出す前の場。選んだカードが出た後に場のコストが増えても残りの選択には影響しない）
             ref_costs = {self.chars_ro(c)["cost"] for c in self.candidates(sel["distinct_from"], env)}
@@ -922,7 +1162,7 @@ class SelectorMixin:
             t.setdefault("os", {})["chosen"] = picked
             return picked, None
         if "total_cost_le" in sel or "total_cost_ge" in sel or "total_power_le" in sel or "total_power_ge" in sel \
-                or sel.get("distinct_costs") or sel.get("distinct_names") or sel.get("distinct_races"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）。distinct_races は「種族が異なる」制約の同型（第633弾）
+                or sel.get("distinct_costs") or sel.get("distinct_names") or sel.get("distinct_races") or sel.get("distinct_types"):   # 合計制限つきの「好きな数」選択: 1枚ずつ積み上げる。軸はコスト／パワー（第144弾で一般化）。distinct_costs は「コストが異なる」制約の述語として同じ分岐に乗る（第147弾・型2／型3）。distinct_names は「名前が異なる」制約の同型（第263弾）。distinct_races は「種族が異なる」制約の同型（第633弾）
             # 軸ごとの (特性キー, 上限, 下限)。パワーは chars の現在パワー（常在型の修整込み）を使う
             limits = []
             if "total_cost_le" in sel or "total_cost_ge" in sel:
@@ -940,12 +1180,19 @@ class SelectorMixin:
             distinct = bool(sel.get("distinct_costs"))
             distinct_names = bool(sel.get("distinct_names"))
             distinct_races = bool(sel.get("distinct_races"))
+            distinct_types = bool(sel.get("distinct_types"))   # 第806弾
 
             def _fits(picked, c, totals=None):
                 if distinct and self.chars_ro(c)["cost"] in {self.chars_ro(x)["cost"] for x in picked}:
                     return False   # 「コストが異なる」: 既に選んだカードと同じコストは選べない（ハイパーエナジー支払いの used 述語と同じ形）
                 if distinct_names and self.chars_ro(c)["name"] in {self.chars_ro(x)["name"] for x in picked}:
                     return False   # 「名前が異なる」: 既に選んだカードと同じ名前は選べない（第263弾。龍マナ武装の Jack-Pot）
+                if distinct_types:
+                    picked_types = set()
+                    for x in picked:
+                        picked_types.update(self.chars_ro(x).get("types") or [])
+                    if set(self.chars_ro(c).get("types") or []) & picked_types:
+                        return False
                 if distinct_races:
                     # 「種族が異なる」: 既に選んだカードと種族を1つでも共有するカードは選べない（第633弾。種族選別。多重種族はすべて数える）
                     picked_races = set()
@@ -1011,7 +1258,11 @@ class SelectorMixin:
         mn = 0 if sel.get("up_to") or any_n else mx
         if mx == 0:
             return [], None
-        opts = [self._card_option(c, sel.get("look", False)) for c in cands]
+        _look = sel.get("look", False)
+        if _look and any(self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
+                         for c in cands):
+            _look = False   # 第788弾: 「誰も山札を見ることはできない」
+        opts = [self._card_option(c, _look) for c in cands]
         a, d = self.ask(t, chooser, "choose_cards", opts, mn, mx)
         if d:
             return None, d

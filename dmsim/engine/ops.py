@@ -7,6 +7,22 @@ from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import op, task
 
 
+@op("unlink", select="selector", **{"as": "str?"})
+def op_unlink(eng, t, op, env):
+    """リンクを外す（第764弾）: 選んだゴッドの G・リンクを外す（eng.unlink の効果 op 化。
+    中央G・リンクの宣言手順にある unlink とは別に、効果で「ゴッド1体のリンクを外す／
+    すべてのゴッドのリンクを外す」ために使う。残りが1枚だけになればそのリンクも解消する
+    （eng.unlink の既定）。リンクしていない対象には何もしない。
+    as を付けると、外したカードの参照を変数に入れる（「そうした場合」の分岐用）。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for cid in cids:
+        eng.unlink(cid)
+    if op.get("as"):
+        env.setdefault("vars", {})[op["as"]] = [eng.s.ref(c) for c in cids]
+    return None
+
 @op("uncross", select="selector")
 def op_uncross(eng, t, op, env):
     """クロスを外す（第170弾）: 選んだクロスギアの crossed を外す。ギアはバトルゾーンに残る（303.5）。
@@ -43,6 +59,9 @@ def op_cross_free(eng, t, op, env):
     tg = eng.s.ref(targets[0])
     for cid in gears:
         eng.s.mut_card(cid).crossed = list(tg)
+    # 第770弾: クロスしたことをイベントとして発表する（when: {event: cross, subject: ギア, target: クリーチャー}）
+    eng._defer(t, [eng.ev_task([{"ev": "cross", "subject": eng.s.ref(cid), "target": list(tg),
+                                 "controller": eng.s.cards[cid].controller} for cid in gears], env)])
     return None
 
 
@@ -222,6 +241,10 @@ def op_tap(eng, t, op, env, kind="tap"):
     cids, d = eng.select(t, op["select"], env)
     if d:
         return d
+    if kind == "tap":   # 第769弾: 「相手はこのクリーチャーをタップできない」（be_tapped の deny）は効果のタップを止める
+        cids = [c for c in cids if eng.permits(c, "be_tapped", by_player=env["you"])]
+    if kind == "untap":   # 第833弾: 「ターンのはじめ以外、アンタップしない」（be_untapped の deny）は効果のアンタップを止める
+        cids = [c for c in cids if eng.permits(c, "be_untapped", by_player=env["you"])]
     if kind == "tap" and op.get("no_untap_next"):
         for c in cids:
             eng.s.mut_card(c).no_untap_next = True
@@ -247,7 +270,7 @@ def op_hyper_release(eng, t, op, env):
     if d:
         return d
     for c in cids:
-        if eng.fdef(c).hyper:
+        if eng.fdef(c).hyper or eng.fdef(c).over_hyper:
             eng.s.mut_card(c).hyper = True
     return None
 
@@ -294,6 +317,8 @@ def op_flip_up(eng, t, op, env):
     if d:
         return d
     for c in cids:
+        if not eng.permits(c, "flip_up"):   # 第831弾
+            continue
         card = eng.s.mut_card(c)
         if card.zone == "shield":
             if not card.face_up:
@@ -301,6 +326,30 @@ def op_flip_up(eng, t, op, env):
                 eng.note_public("face_up", c)
         elif card.zone == "mana":
             card.face_down = False
+    return None
+
+
+@op("flip_face_down", select="selector")
+def op_flip_face_down(eng, t, op, env):
+    """第871弾: 表向きシールドを裏向きにする。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        card = eng.s.mut_card(c)
+        if card.zone == "shield":
+            card.face_up = False
+    return None
+
+
+@op("make_sideways", select="selector")
+def op_make_sideways(eng, t, op, env):
+    """第881弾: 山札内のカードを横向きにする（5.S.D.）。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    for c in cids:
+        eng.s.mut_card(c).sideways = True
     return None
 
 
@@ -329,7 +378,7 @@ def op_may(eng, t, op, env):
     return None
 
 
-@op("modal", modes="oplists", count="int?", repeat="bool?", player="players?")
+@op("modal", modes="oplists", count="int?", repeat="bool?", player="players?", unchosen_only="bool?")
 def op_modal(eng, t, op, env):
     """「次のうちいずれか1つを選ぶ」「次の中から2回選ぶ（同じものを選んでもよい）」。選ぶのは効果の使用者。
     repeat なしは count 個の異なるモードを選び、書かれた順に解決する。repeat ありは1つずつ count 回選び、選んだ順に解決する。
@@ -345,20 +394,30 @@ def op_modal(eng, t, op, env):
         else:
             who = eng._rel(pl, env)
     n = op.get("count", 1)
-    opts = [{"key": f"mode:{i}"} for i in range(len(op["modes"]))]
+    used_key = None
+    avail = list(range(len(op["modes"])))
+    if op.get("unchosen_only"):   # 第854弾: このゲーム中まだ選んでいないものだけ
+        used_key = f"modal_used:{env['self'][0]}:{env['self'][1]}"
+        used = eng.s.game_counters.get(used_key, [])
+        avail = [i for i in avail if i not in used]
+        if not avail:
+            return
+    opts = [{"key": f"mode:{i}"} for i in avail]
     picked = t["os"].setdefault("picked", [])
     if op.get("repeat"):
         while len(picked) < n:
             a, d = eng.ask(t, who, "choose_mode", opts)
             if d:
                 return d
-            picked.append(a[0])
+            picked.append(avail[a[0]])
         order = picked
     else:
         a, d = eng.ask(t, who, "choose_mode", opts, n, n)
         if d:
             return d
-        order = sorted(a)
+        order = sorted(avail[i] for i in a)
+    if used_key:
+        eng.s.game_counters[used_key] = sorted(set(eng.s.game_counters.get(used_key, [])) | set(order))
     eng._defer(t, [eng._child(op["modes"][i], env) for i in order])
 
 
@@ -383,13 +442,14 @@ def op_repeat(eng, t, op, env):
     eng._defer(t, [eng._child(op["body"], env) for _ in range(n)])
 
 
-@op("break", player="player?", count="expr?", st_first="bool?")
+@op("break", player="player?", count="expr?", st_first="bool?", chooser="player?")
 def op_break(eng, t, op, env):
     """効果でブレイクする。出た S・トリガーは、この効果の処理が終わってから解決する（101.4d）。
     ただし S・トリガーの解決中のブレイクなら、すでに待機している効果より先にその場で解決する（101.4g）。
     st_first: 「ブレイクしてもよい。その後、…」のように、後続の文が S・トリガーの解決を待つ効果（エメラルーダ。koba 確認 2026-10-28）。
     宣言された S・トリガーをその場で先に解決してから、続きを処理する。"""
-    eng._defer(t, [{"t": "break", "victim": eng._rel(op.get("player", "opp"), env), "by": env["you"],
+    eng._defer(t, [{"t": "break", "victim": eng._rel(op.get("player", "opp"), env),
+                     "by": eng._rel(op["chooser"], env) if op.get("chooser") else env["you"],
                      "count": eng.eval_expr(op.get("count", 1), env), "phase": 0,
                      "in_effect": bool(env.get("in_st")) or bool(op.get("st_first")), **eng._breaker(env)}])
 
@@ -431,7 +491,7 @@ def _bake_only(mod, eng, env):
     return mod
 
 
-@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?")
+@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?", **{"if": "cond?"})
 def op_modify(eng, t, op, env):
     """継続的効果を生成する。既定では解決時の範囲に固定（110.2e）。
     dynamic: true は「相手のクリーチャーは〜できない」のように、後から入ったカードにも及ぶ範囲指定。"""
@@ -449,6 +509,8 @@ def op_modify(eng, t, op, env):
                             for name in (eng.eval_expr(r, env) if isinstance(r, dict) else [r])]
     ce = {"id": s.seq, "mod": mod, "duration": eng._duration(op.get("duration", "end_of_turn"), env),
           "controller": env["you"], "src": env["self"][0] if env.get("self") else None}
+    if "if" in op:
+        ce["cond"] = op["if"]   # 第862弾: 継続条件（評価のたびに照合）
     if "add_of" in op["mod"]:      # ダイナモ: このクリーチャー（効果の発生源）のパワーと能力を対象に加える
         ce["add_from"] = env["self"]
     if op.get("dynamic"):
@@ -586,6 +648,60 @@ def op_pay_or_lose(eng, t, op, env):
     return None
 
 
+@op("may_pay_mana", cost="int", **{"else": "ops?"})
+def op_may_pay_mana(eng, t, op, env):
+    """マナを支払ってもよい。支払わなければ else を実行する（第792弾）。
+    「[1]を支払ってもよい。そうしなければ、このクリーチャーを破壊する」用。
+    支払えない場合は else が確定する。"""
+    s = eng.s
+    p = env["you"]
+    anchor = env["self"][0] if env.get("self") else next(iter(s.cards))
+    choices = eng._mana_choices(anchor, p, None, cost=op["cost"], civs=[], raw_cost=True)
+    if not choices:
+        if op.get("else"):
+            eng._defer(t, [eng._child(op["else"], env)])
+        return None
+    if not t.get("os", {}).get("may_pay_asked"):
+        ans, dd = eng.ask(t, p, "yes_no", [{"key": "yes"}, {"key": "no"}],
+                          prompt=f"マナ{op['cost']}を支払う")
+        if dd:
+            return dd
+        t.setdefault("os", {})["may_pay_asked"] = True
+        if ans[0] == 1:
+            if op.get("else"):
+                eng._defer(t, [eng._child(op["else"], env)])
+            return None
+    opts = [{"key": "mana:" + ",".join(sorted(s.cards[c].defn for c in ch)), "cids": ch} for ch in choices]
+    ans, dd = eng.ask(t, p, "pay_mana", opts)
+    if dd:
+        return dd
+    if opts[ans[0]]["cids"]:
+        eng._defer(t, [eng.ev_task([{"ev": "tap", "subject": s.ref(c)} for c in opts[ans[0]]["cids"]])])
+    return None
+
+
+@op("play_paid", select="selector", player="player?")
+def op_play_paid(eng, t, op, env):
+    """コストを支払って召喚する／唱える（第793弾）。
+    「山札の上から1枚目を見る。それがクリーチャーなら召喚してもよい。
+    それが呪文なら唱えてもよい（コストは支払う）」用。支払えないカードは実行しない。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    who = eng._rel(op.get("player", "you"), env)
+    tasks = []
+    for c in cids:
+        d_ = eng.cdef(c)
+        faces = d_.faces or [d_]
+        for fi, f in enumerate(faces):
+            if eng._mana_choices(c, who, fi if d_.faces else None, limit=1):
+                tasks.append(eng.play_task(c, who, False, fi if d_.faces else None))
+                break
+    if tasks:
+        eng._defer(t, tasks)
+    return None
+
+
 @op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?", non_attack_only="bool?")
 def op_no_lose(eng, t, op, env):
     """敗北の防止（第188弾）: player は duration の間ゲームに負けない（＝相手はゲームに勝てない）。
@@ -662,8 +778,12 @@ def op_set_var(eng, t, op, env):
 
 @op("extra_turn", player="player?")
 def op_extra_turn(eng, t, op, env):
-    """追加ターン（500.5）。現在のターンの直後に1つずつ積む。"""
-    eng.s.extra_turns.insert(0, eng._rel(op.get("player", "you"), env))
+    """追加ターン（500.5）。現在のターンの直後に1つずつ積む。
+    第766弾: 常在型 no_extra_turn があれば追加できない（積まない）。"""
+    player = eng._rel(op.get("player", "you"), env)
+    if eng._extra_turn_blocked(player):
+        return
+    eng.s.extra_turns.insert(0, player)
 
 
 @op("step_mod", player="player", step="step", mode="str", turns="int?")
@@ -900,6 +1020,15 @@ def _shield_plus_tuck(eng, p, target):
     s.mut_card(tucked).top_of = target
 
 
+@op("emit_sac_reduce_used")
+def op_emit_sac_reduce_used(eng, t, op, env):
+    # 第847弾: 召喚先の入場後に sac_reduce_used を発表する（遅延誘発の effect 用）
+    subj = (env.get("event") or {}).get("subject") or env.get("self")
+    srcs = (env.get("vars") or {}).get("sac_srcs") or []
+    eng._defer(t, [eng.ev_task([{"ev": "sac_reduce_used", "subject": subj, "src": list(r), "player": env["you"]} for r in srcs], env)])
+    return None
+
+
 @op("shield_plus", each="bool?", count="int?")
 def op_shield_plus(eng, t, op, env):
     """シールド・プラス: 自分の山札の上から1枚を、自分のシールド1つの下に置く（束は1つと数える）。
@@ -918,6 +1047,9 @@ def op_shield_plus(eng, t, op, env):
         while s.zones["deck"][p]:
             rest = [c for c in eng.zlist("shield", p) if c not in done]
             if not rest:
+                if done and not os_.get("sp_ev"):
+                    os_["sp_ev"] = True
+                    eng._defer(t, [eng.ev_task([{"ev": "shield_plus_used", "subject": s.ref(c), "player": p} for c in done], env)])
                 return None
             a, d = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in rest], 1, 1)
             if d:
@@ -945,6 +1077,9 @@ def op_shield_plus(eng, t, op, env):
                 break
         _shield_plus_tuck(eng, p, st["target"])
         st["n"] += 1
+    if st.get("n") and not os_.get("sp_ev"):
+        os_["sp_ev"] = True
+        eng._defer(t, [eng.ev_task([{"ev": "shield_plus_used", "subject": s.ref(st["target"]), "player": p}], env)])
     return None
 
 
@@ -1206,21 +1341,35 @@ def op_gachinko(eng, t, op, env):
             eng._raw_move(a, "deck", "bottom")
         eng._raw_move(b, "deck", "bottom")
         st["done"] += 1
+        # 第780弾: ガチンコ・ジャッジの結果をイベントとして発表する。
+        # subject は自分の見せたカード、result は勝敗（見せた側から見た win/lose）。
+        # 両プレイヤー分を出す（相手側は result が反転する）。
+        st.setdefault("events", []).append(
+            {"ev": "gachinko", "subject": s.ref(a), "player": me, "controller": me,
+             "result": "win" if win else "lose"})
+        st["events"].append(
+            {"ev": "gachinko", "subject": s.ref(b), "player": opp, "controller": opp,
+             "result": "lose" if win else "win"})
         if win:
             st["wins"] += 1
         elif op.get("until_lose"):
             break
+    if st.get("events"):   # 第780弾: 誘発は効果の解決後にまとめて発表する
+        eng._defer(t, [eng.ev_task(st.pop("events"), env)])
     env.setdefault("vars", {})[op.get("as", "wins")] = st["wins"]
     if "mine_as" in op:
         env.setdefault("vars", {})[op["mine_as"]] = [s.ref(st["held"])] if st["held"] is not None else []
     return None
 
 
-_GACHA_KINDS = ("dogiragon",)   # ガチャの種類（今はドギラゴン・ガチャのみ。ドキンダム・ガチャは別表）
-_GACHA_NAMES = {1: "boost", 2: "replenish", 3: "break", 4: "destroy", 5: "fight", 6: "strike"}
+_GACHA_KINDS = ("dogiragon", "dokindam")   # ガチャの種類（第268弾・第765弾）
+_GACHA_NAMES = {
+    "dogiragon": {1: "boost", 2: "replenish", 3: "break", 4: "destroy", 5: "fight", 6: "strike"},
+    "dokindam": {1: "grave", 2: "replenish", 3: "recycle", 4: "forget", 5: "weaken", 6: "revive"},
+}
 
 
-def _gacha_spin_ops(roll: int) -> list[dict]:
+def _dogiragon_spin_ops(roll: int) -> list[dict]:
     """ドギラゴン・ガチャ 1 回分の効果（出目 → op 列）。出目は 1..6。
     1 ブースト: 山札の上から1枚をマナゾーンに置く / 2 リプレニッシュ: カードを1枚引く /
     3 ブレイク: 自分のクリーチャー1体がこのターンの終わりまでシールドをさらに1枚ブレイクする /
@@ -1261,12 +1410,57 @@ def _gacha_spin_ops(roll: int) -> list[dict]:
              "to": "bz", "reason": "put"}]
 
 
+def _dokindam_spin_ops(roll: int) -> list[dict]:
+    """ドキンダム・ガチャ 1 回分の効果（出目 → op 列）。出目は 1..6。
+    1 グレイブ: 山札の上から3枚を墓地に置く / 2 リプレニッシュ: カードを1枚引く /
+    3 リサイクル: 自分の墓地からカードを1枚選び、手札に戻す /
+    4 フォーゲット: 相手は手札を1枚捨てる（相手が選ぶ）/
+    5 ウィークン: 相手のクリーチャー1体を選び、このターンの終わりまでパワーを -9000 する /
+    6 リバイブ: 自分の墓地から進化ではないクリーチャー1体をバトルゾーンに出す。
+    選ぶものが無い出目は、そのまま何も起きない（選べない選択は決定を出さない）。
+    （第765弾。op: mill / op: discard はエンジン未実装のため使わない——
+    どちらも converted.yaml には使われているが OPS に登録が無く実行時に
+    KeyError になる潜伏債務。ここでは move / draw / modify の既存語彙で書く。）"""
+    if roll == 1:
+        return [{"op": "move",
+                 "select": {"zone": "deck", "owner": "you", "from_top": 3},
+                 "to": "graveyard", "reason": "put"}]
+    if roll == 2:
+        return [{"op": "draw", "count": 1}]
+    if roll == 3:
+        return [{"op": "move",
+                 "select": {"zone": "graveyard", "owner": "you", "count": 1},
+                 "to": "hand", "reason": "return"}]
+    if roll == 4:
+        return [{"op": "move",
+                 "select": {"zone": "hand", "owner": "opp", "count": 1,
+                            "chooser": "opponent"},
+                 "to": "graveyard", "reason": "discard"}]
+    if roll == 5:
+        return [{"op": "modify",
+                 "select": {"zone": "bz", "owner": "opp",
+                            "filter": {"types": ["creature"]}, "count": 1},
+                 "mod": {"power": -9000}, "duration": "end_of_turn"}]
+    return [{"op": "move",
+             "select": {"zone": "graveyard", "owner": "you",
+                        "filter": {"types": ["creature"], "not_types": ["evolution"]},
+                        "count": 1},
+             "to": "bz", "reason": "put"}]
+
+
+def _gacha_spin_ops(kind: str, roll: int) -> list[dict]:
+    """ガチャ 1 回分の効果（種類 → 出目 → op 列）。"""
+    if kind == "dokindam":
+        return _dokindam_spin_ops(roll)
+    return _dogiragon_spin_ops(roll)
+
+
 @op("gacha", kind="str", times="expr?")
 def op_gacha(eng, t, op, env):
-    """ドギラゴン・ガチャ（第268弾）: 1d6 を times 回（既定1）振り、回すたびにその出目の能力を使う。
+    """ガチャ（第268弾・第765弾）: 1d6 を times 回（既定1）振り、回すたびにその出目の能力を使う。
     出目はガチャフィギュアの結果と同じく両プレイヤーに見える公開情報で、s.pub に kind: "gacha" で記録する。
     1回分の振りと効果の解決は専用タスク gacha が1回ずつ行う（後の出目は前の効果の解決が終わってから振る）。
-    kind はガチャの種類（今は dogiragon のみ）。"""
+    kind はガチャの種類（dogiragon / dokindam）。"""
     if op["kind"] not in _GACHA_KINDS:
         raise ValueError(f"unknown gacha kind '{op['kind']}'")
     n = eng.eval_expr(op.get("times", 1), env)
@@ -1277,8 +1471,8 @@ def op_gacha(eng, t, op, env):
 
 @task("gacha", GachaTask)
 def h_gacha(eng, t):
-    """ドギラゴン・ガチャの1回分: 出目を振って公開記録し、その効果を子タスクで解決してから次を振る。
-    （第268弾。_defer した子タスクが終わるとこのタスクが再び頂点に来るので、spin を消して次へ進む）"""
+    """ガチャの1回分: 出目を振って公開記録し、その効果を子タスクで解決してから次を振る。
+    （第268弾・第765弾。_defer した子タスクが終わるとこのタスクが再び頂点に来るので、spin を消して次へ進む）"""
     from .state import rng_below
     s = eng.s
     if "spin" in t:
@@ -1291,8 +1485,8 @@ def h_gacha(eng, t):
     t["remaining"] -= 1
     s.pub.append({"n": len(s.pub), "turn": s.turn, "kind": "gacha",
                   "viewers": [0, 1], "player": t["controller"],
-                  "result": roll, "name": _GACHA_NAMES[roll]})
-    eng._push(eng._child(_gacha_spin_ops(roll), t["env"]))
+                  "result": roll, "name": _GACHA_NAMES[t["kind"]][roll]})
+    eng._push(eng._child(_gacha_spin_ops(t["kind"], roll), t["env"]))
     return None
 
 
@@ -1351,7 +1545,7 @@ def op_play_self(eng, t, op, env):
     civs は代替コストで必要な文明（省略時はカード自身の文明）。
     via は出し方の印（第149弾。D・D・D の declare だけが via: d_d_d を付ける。キリフダッシュには付けない）。"""
     task = eng.play_task(env["self"][0], env["you"], False)
-    task["cost_override"] = op["cost"]
+    task["cost_override"] = eng._declared_cost(env["you"], "ddd", op["cost"]) if op.get("via") == "d_d_d" else op["cost"]
     if "civs" in op:
         task["cost_civs"] = op["civs"]
     if "via" in op:
@@ -1486,7 +1680,7 @@ def op_attach_seal(eng, t, op, env):
     return None
 
 
-@op("remove_seal", select="selector", count="int?")
+@op("remove_seal", select="selector", count="int?", to="zone?", position="any?")
 def op_remove_seal(eng, t, op, env):
     """封印を外す: 選んだカードそれぞれから count 枚（既定1）までの封印を墓地に置く。
     移動イベントとして処理するので、「封印が離れた時」「封印がすべてなくなった時」が誘発する。
@@ -1508,7 +1702,7 @@ def op_remove_seal(eng, t, op, env):
     evs = []
     for cid in cids:
         for seal in list(s.cards[cid].seals)[:n]:
-            evs.append({"ev": "move", "subject": s.ref(seal), "to": "graveyard", "reason": "seal"})
+            evs.append({"ev": "move", "subject": s.ref(seal), "to": op.get("to", "graveyard"), "reason": "seal", **({"position": op["position"]} if op.get("position") else {})})
     if evs:
         eng._defer(t, [eng.ev_task(evs, env)])
     return None
@@ -1637,6 +1831,32 @@ def op_use_triggered_ability(eng, t, op, env):
     return None
 
 
+@op("repeat_spell", select="selector")
+def op_repeat_spell(eng, t, op, env):
+    """唱えた呪文の能力をもう一度使う（第790弾）。
+    select で指したカードの呪文面の spell 列を、効果の使用者の能力として実行する。
+    「自分が唱えたナイト呪文の能力を、追加でもう一度使ってもよい」は
+    trigger cast ＋ may ＋ repeat_spell {select: {ref: event.subject}} と書く。"""
+    cids = eng.candidates(op["select"], env)
+    if not cids and isinstance(op["select"].get("ref"), str) and op["select"]["ref"].startswith("event."):
+        # 唱えた呪文は解決後に墓地へ移って世代が変わるため、参照の cid で引く
+        ref = (env.get("event") or {}).get(op["select"]["ref"].split(".", 1)[1])
+        if ref:
+            cids = [ref[0]]
+    children = []
+    for cid in cids:
+        d = eng.cdef(cid)
+        faces = d.faces or [d]
+        for f in faces:
+            if "spell" in f.types and f.spell:
+                child_env = {"you": env["you"], "self": eng.s.ref(cid), "vars": {}}
+                children.append(eng._child(f.spell, child_env))
+                break
+    if children:
+        eng._defer(t, children)
+    return None
+
+
 @op("choose_player", **{"as": "str"})
 def op_choose_player(eng, t, op, env):
     """プレイヤーを1人選んで変数に入れる（「プレイヤーを1人選ぶ。そのプレイヤーは〜」第192弾）。
@@ -1683,7 +1903,7 @@ def op_strigger(eng, t, op, env):
     return None
 
 
-@op("choose_race", **{"as": "str", "exclude": "any?"})
+@op("choose_race", chooser="player?", **{"as": "str", "exclude": "any?"})   # 第841弾: chooser: opp で相手に選ばせる
 def op_choose_race(eng, t, op, env):
     """「種族をひとつ選ぶ」: ゲームに出てくるカードの種族名（「/」で区切られた1種族ずつ）から1つ選び、変数に入れる。
     exclude（第716弾: 「メカ・デル・ソル以外の種族」のように選べない種族名の列。文字列1つでも可）で指定した種族は選択肢から外す。
@@ -1693,7 +1913,7 @@ def op_choose_race(eng, t, op, env):
         excl = [excl]
     names = sorted({r for d in {c.defn for c in eng.s.cards} for r in eng.rules.cards[d].races} - set(excl))
     opts = [{"key": f"race:{r}", "name": r} for r in names]
-    a, d = eng.ask(t, env["you"], "choose_race", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_race", opts, 1, 1)
     if d:
         return d
     env.setdefault("races", {})[op["as"]] = names[a[0]]
@@ -1701,21 +1921,21 @@ def op_choose_race(eng, t, op, env):
     return None
 
 
-@op("choose_number", min="int?", max="int?", **{"as": "str"})
+@op("choose_number", min="int?", max="int?", chooser="player?", **{"as": "str"})
 def op_choose_number(eng, t, op, env):
     """「数字を1つ言う」（宣言プリミティブ。バンドC2 U97／バンドB U3）: min〜max の整数から1つ選び、
     GameState.declares に入れる。後段は式 {declared: 名前} で読む。範囲は原文どおり指定する（既定は 0〜10）。
     chooser は効果の解決者（env の you）。相手に選ばせる形は今回の範囲外（統一の未確定事項）。"""
     lo, hi = op.get("min", 0), op.get("max", 10)
     opts = [{"key": f"num:{n}", "name": str(n)} for n in range(lo, hi + 1)]
-    a, d = eng.ask(t, env["you"], "choose_one", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_one", opts, 1, 1)
     if d:
         return d
     eng.s.declares[op["as"]] = lo + a[0]
     return None
 
 
-@op("choose_name", **{"as": "str", "exclude": "any?"})
+@op("choose_name", chooser="player?", **{"as": "str", "exclude": "any?"})
 def op_choose_name(eng, t, op, env):
     """「カードの名前を1つ言う」（宣言プリミティブ）: 対戦中の両デッキ＋各ゾーンに存在するカード名から
     1つ選び、GameState.declares に入れる。後段は式 {declared: 名前} で読む（filter の name 等）。
@@ -1726,20 +1946,25 @@ def op_choose_name(eng, t, op, env):
         excl = [excl]
     names = sorted({eng.rules.cards[c.defn].name for c in eng.s.cards} - set(excl))
     opts = [{"key": f"name:{n}", "name": n} for n in names]
-    a, d = eng.ask(t, env["you"], "choose_name", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_name", opts, 1, 1)
     if d:
         return d
     eng.s.declares[op["as"]] = names[a[0]]
     return None
 
 
-@op("choose_civ", **{"as": "str"})
+@op("choose_civ", chooser="player?", **{"as": "str", "exclude": "any?"})
 def op_choose_civ(eng, t, op, env):
     """「文明をひとつ選ぶ」（宣言プリミティブ）: 5文明から1つ選び、GameState.declares に入れる。
-    後段は式 {declared: 名前} で読む（filter の civs / not_civs は文字列を単一文明として扱う）。"""
-    civs = ["light", "water", "darkness", "fire", "nature"]
+    後段は式 {declared: 名前} で読む（filter の civs / not_civs は文字列を単一文明として扱う）。
+    exclude（第764弾: 「闇以外の文明をひとつ選ぶ」のように選べない文明の列。文字列1つでも可）で
+    指定した文明は選択肢から外す（choose_name の exclude と同形）。"""
+    excl = op.get("exclude") or []
+    if isinstance(excl, str):
+        excl = [excl]
+    civs = [cv for cv in ("light", "water", "darkness", "fire", "nature") if cv not in excl]
     opts = [{"key": f"civ:{cv}", "name": cv} for cv in civs]
-    a, d = eng.ask(t, env["you"], "choose_civ", opts, 1, 1)
+    a, d = eng.ask(t, eng._rel(op.get("chooser", "you"), env), "choose_civ", opts, 1, 1)
     if d:
         return d
     eng.s.declares[op["as"]] = civs[a[0]]
@@ -1762,13 +1987,13 @@ def op_put_under(eng, t, op, env):
     onto, d = eng.select(t, op["onto"], env)
     if d:
         return d
-    if onto:
+    if onto and eng.permits(onto[0], "be_stacked_on"):   # 第802弾: 「カードをこのクリーチャーの上に置くことはできない」
         eng._defer(t, [{"t": "put_under", "cid": c, "gen": eng.s.cards[c].gen, "onto": eng.s.ref(onto[0])}
                        for c in os_["cards"]])
     return None
 
 
-@op("battle_substitute", tap="bool?")
+@op("battle_substitute", tap="bool?", select="selector?")
 def op_battle_substitute(eng, t, op, env):
     """バトル相手の置換（when: {event: battle}）の印。実際の入れ替えは combat の _battle_substitute が行う。
     tap: true なら、代わりにバトルするクリーチャーをタップする（スーパーガードマン。第186弾）。"""
@@ -1806,6 +2031,57 @@ def _uses_cip(x) -> bool:
     if isinstance(x, list):
         return any(_uses_cip(v) for v in x)
     return False
+
+
+@op("use_ability", select="selector", optional="bool?")
+def op_use_ability(eng, t, op, env):
+    """選んだカードの能力（誘発・起動）を1つ使う（第818弾）。
+    効果の self は選んだカードに移る。常在型は対象外。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    you = env["you"]
+    cands = [(c, i, ab) for c in cids for i, ab in eng.abilities(c)
+             if ab.get("kind") in ("trigger", "activate") and ab.get("effect")]
+    if not cands:
+        return None
+    opts = [{"key": f"ab:{eng.s.cards[c].defn}:{i}", "cid": c, "ab": i} for c, i, _ in cands]
+    if op.get("optional"):
+        opts.append({"key": "none"})
+    a, d = eng.ask(t, you, "use_ability", opts)
+    if d:
+        return d
+    if a[0] >= len(cands):
+        return None
+    c, i, ab = cands[a[0]]
+    eng._defer(t, [eng._child(ab["effect"], dict(env, self=eng.s.ref(c), event=None, vars={}))])
+    return None
+
+
+@op("use_attack_trigger", select="selector", optional="bool?")
+def op_use_attack_trigger(eng, t, op, env):
+    """選んだカードの「攻撃する時」にトリガーする能力を1つ使う（第817弾、use_cip の攻撃版）。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    you = env["you"]
+    def _is_atk(ab):
+        w = ab.get("when") or {}
+        return ab.get("kind") == "trigger" and w.get("event") == "attack" and w.get("subject") == "self"
+    cands = [(c, i, ab) for c in cids for i, ab in eng.abilities(c, "trigger") if _is_atk(ab)]
+    if not cands:
+        return None
+    opts = [{"key": f"atk:{eng.s.cards[c].defn}:{i}", "cid": c, "ab": i} for c, i, _ in cands]
+    if op.get("optional"):
+        opts.append({"key": "none"})
+    a, d = eng.ask(t, you, "use_attack_trigger", opts)
+    if d:
+        return d
+    if a[0] >= len(cands):
+        return None
+    c, i, ab = cands[a[0]]
+    eng._defer(t, [eng._child(ab["effect"], dict(env, self=eng.s.ref(c), event=None, vars={}))])
+    return None
 
 
 @op("use_cip", select="selector", optional="bool?")

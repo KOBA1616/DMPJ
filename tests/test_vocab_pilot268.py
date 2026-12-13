@@ -158,11 +158,13 @@ def test_pilot268_protos_parse():
                            "when": {"event": "move", "to": "bz", "subject": "self"},
                            "effect": [{"op": "gacha", "kind": "dogiragon", "times": 1}]}]}
     parse_card(dict(base), TABLES)
+    # 統合 2026-12-12: dokindam は第765弾の移植で有効な kind になったため、
+    # 未知 kind の例を dokidoki に替えた。
     with pytest.raises(DefError):
         bad = dict(base)
         bad["abilities"] = [{"kind": "trigger",
                              "when": {"event": "move", "to": "bz", "subject": "self"},
-                             "effect": [{"op": "gacha", "kind": "dokindam", "times": 1}]}]
+                             "effect": [{"op": "gacha", "kind": "dokidoki", "times": 1}]}]
         parse_card(bad, TABLES)
     with pytest.raises(DefError):
         bad = dict(base)

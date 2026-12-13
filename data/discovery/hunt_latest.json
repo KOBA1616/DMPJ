@@ -1,7 +1,7 @@
 {
- "time": "2026-12-10T18:29:38+0000",
- "head": "37be7e17",
- "games": 21,
+ "time": "2026-12-12T18:36:04+0000",
+ "head": "6178ce05",
+ "games": 20,
  "errors": 0,
  "regression": {
   "akashic": {
@@ -43,28 +43,22 @@
  },
  "regression_failed": [],
  "stages": {
-  "none": 40,
-  "registered": 10
+  "none": 38,
+  "registered": 5
  },
  "skipped": {
-  "registered": 2,
-  "no_winner": 2,
+  "registered": 6,
   "seen": 1
  },
  "registered": [
-  "lw-b6450f5c9454",
-  "lw-18ea10222833",
-  "lw-471cd2ec4608",
-  "lw-f35b9aad9036",
-  "lw-af5bd75ca076",
-  "lw-790b4d11bd0b",
-  "lw-d9ca224109d3",
-  "lw-e76e4af1c65e",
-  "lw-882198bfa93a",
-  "lw-2837a9143c68"
+  "lw-f6fea00b60d6",
+  "lw-ea1bae047246",
+  "lw-0663a6322cc4",
+  "lw-710f0bfe789d",
+  "lw-5d9223189612"
  ],
  "certified": [],
- "seconds": 634.5,
+ "seconds": 1024.0,
  "config": {
   "decks": [
    "data/decks/akashic.yaml",
@@ -113,7 +107,7 @@
    "data/decks/saga_user_v1.yaml"
   ],
   "games_per_deck": 4,
-  "seed": 20261210,
+  "seed": 20261212,
   "seconds": 600,
   "total_seconds": 3000,
   "tail": 3,

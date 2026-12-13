@@ -15617,3 +15617,253 @@ T1751 テルス型＋T1748 マナ割り獣＋T1752 自マナ割り獣。実挙�
 新規登録1件: dmx11-068（alias なし）。submit は警告なしで合格。照合: converted **10,093 → 10,094** / rejects **1,493 → 1,492**。エンジン変更なし。mana_zone_lock は全2件（シェルフォ-２・テルス・ルース）が解消し**クラスタ完結**。
 
 **このラウンドで語彙追加バッチの新規登録が累計50件に到達した**ため、区切りとして PR を作成する（スタック先は PR #733 のブランチ claude/convert-batch-20261206）。
+
+## 語彙追加バッチ20261210（再変換ラウンド798〜、一括記録）
+
+2026-12-10 の語彙追加バッチ（ブランチ claude/vocab-batch-20261210、PR #742 のブランチへスタック）。新規登録 +50件（converted 10,144→10,194、rejects 1,544→1,493）。
+
+特徴: **新規語彙・エンジン変更はゼロ**。対象とした語彙不足の申告はすべて stale で、既存語彙の組合せと登録済み先例のイディオムで原文どおりに解消した。検証は agent_convert submit の validate + vocab_reject（＝従来のパイロット相当の検証は既存イディオムの流用であるため新規パイロットテストは追加せず、答案は提出前に validate で事前確認したものを含む）。
+
+主な解消イディオム:
+- battle_substitute 標準形（自分の他のクリーチャーのバトルを代わる形。第1弾 dmrp01-001 と同形）: ステージュラ、ゴルファンタジスタ。逆方向（このクリーチャーのバトルを他のクリーチャーに代わらせる形: パコネコ、シアン）は未対応のまま残課題。
+- deny 系: s_trigger（shield/owner フィルタ＋if tapped）、enter_bz（手札以外の5ゾーン）、be_blocked（other の power 比較）、attack_creature/attack_player/block（modify + until_next_own_turn_start）。
+- セレクタ/参照: crossed_to / host_of / name_of / name_has / prev_shield_added / entered 式 / cost_of sum 式。
+- 置換: not_from（mana→bz、shield break→手札捨て）、position: bottom、stack_on（resolve→shield）、unpaid 出場置換。
+- その他: cast_free allow、delayed_trigger、alt_cost 複数ゾーン、evo_reduce / evolve_base_any、grant charger、mod.gain battle_power、choose_number、twinpact フィルタ、mugon_used 誘発、use_cip、play_free の resolve_to。
+
+未投入の検証済み答案11件（F班: dm26ex4-027、dm31-003、dm39-009、dmd24-029、dmex04-041、dmex16-047、dmr20-016、dmr21-014、dmrp04s-026、dmrp04s-044、promoy22-073）が ~/workspace/dmpj_work/vocab_answers_20261210/F/ に保管されており、次のバッチはこれらの submit から始められる。
+
+残課題（機構が無く見送り、詳細は vocab_answers_20261210/{A,B,C,D,E2,F}/NOTES.md）: (ビクトリー)特性フィルタ、be_tapped の deny、山札の上から2枚目への挿入、レアリティフィルタ、ガチンコ・ジャッジ勝敗イベント、イラストレーターフィルタ、ネクスト・ブレイカー、継続アンタップ封じの duration、deck_bottom_order_owner の順序決定者一般化、cross_free_op の複合形、destroyed_this_turn_filter（このターン破壊されたカードの履歴フィルタ）、hyper_mode のパワー変化を伴う形、negate 系（効果無効化そのもの）、trigger_suppression の常在形ほか。
+
+## 語彙追加バッチ第12弾（2026-12-12、再変換ラウンド相当・一括記録）
+
+ブランチ work/resume-20261212（PR #754 のブランチ claude/vocab-batch-20261211-10 へスタック）。新規登録 +50件（converted 10,662→10,712、rejects 1,000→949。ほかに alias 吸収済み promoy17-057 の rejects 行掃除1件は新規登録に含めない）。
+
+特徴: 新規語彙・エンジン変更はゼロ。在範囲 pure gap の残り299枚をA〜Y班で全件検討し、申告 gap が stale で既存語彙・登録先例のイディオムで原文どおり解消した50件を投入した（第764・765弾で入った graveyard_put / ignore_cannot_attack 等の新機構で解消した分を含む）。検証は agent_convert submit の validate + vocab_reject。
+
+保留・判断待ち: dm22ex1-079 ドンドン選べナウ（「相手はその5枚を2つの束に分ける」を部分集合選択で表す答案は検証済みだが、空の束も選べる形になるため原文一致の判断待ちとして未投入）。dmr19-016 は原文に「???」の伏せ字があり変換不能。dmx22b-021 パーロック・dmx22b-109・dm23rp1-t4 はパズル/外部入力系で変換対象外が妥当。
+
+残課題（機構が無く見送り、詳細は ~/workspace/dmpj_work/vocab_answers_20261212/{A..Y}/NOTES.md）: (ビクトリー)特性フィルタ（victory_icon_filter 4・victory_trait 2、カード側の特性保持が前提）、ガチンコ公開/勝敗イベント（gachinko_reveal_trigger 3ほか）、copy_abilities 3、attack_cost（攻撃時の支払いゲート、dm06-s06/dmc66-016/dmrp08-013）、be_tapped の deny、cross イベント誘発、extra_turn 制限、power_mod フィルタ（パワー下3桁500、2件）、ムゲンクライム支払いタップの via 区別（3件）、choice_replacement 2、rarity_filter 2、battle_substitute 逆方向 2 ほか。
+
+## 第766弾: no_extra_turn（追加ターンの禁止。常在型キー、no_lose と同型）
+
+対象: dmex14-s01「新時代の福音」（誰もターンを追加できない）、dm23bd1-004 頂災混成 セーゼン・ザ・フメイト（誰も追加できない＋誰も攻撃される以外の方法で負けない）、dm25ex1-054 ヴァルハラの天宝（相手は追加できない＋自分は攻撃される以外の方法で負けない）。dmr19-016 は原文に「???」の伏せ字があり対象外。
+
+形: kind: static, no_extra_turn: true（誰も）／{player: opp}（持ち主の相手だけ）。判定は op extra_turn の追加時点で events._extra_turn_blocked が両プレイヤーのバトルゾーンの常在型を走査する（if があれば評価）。既に積まれた追加ターンは取り消さない。敗北防止側は既存の no_lose {non_attack_only: true}（第533弾）で、セーゼンは {player: opp} の2本目を併記して両プレイヤー分とした。
+
+エンジン変更: defs.py ABILITY_KEYS＋検証、schema.py 経由で card.schema.json 再生成、events.py _extra_turn_blocked、ops.py op_extra_turn、ability_features.py トークン追加。no_extra_turn 常在型は affects を持たないため rustcore._is_plain にならず Python 経路に落ちる（Rust 側変更なし）。rust_sync は test_rust_* 429 passed＋スタンプ起因6件、スタンプ再記録後に test_rust_connect 全通過で stamp 1539d20e558d17c1 を再記録。
+
+T1773 追加ターン禁止獣＋T1774 相手追加ターン禁止獣＋T1775 追加ターン呪文＋T1776 相手追加ターン呪文。実挙動: (1) 対照では追加ターンが積まれ次のチャージが再び自分、(2) T1773 が居ると積まれず相手のターンへ、(3) T1774 では自分は追加でき相手はできない。テスト: tests/test_vocab_pilot766.py 6 passed。
+
+### 再変換ラウンド相当（第766弾）: 3件 — 結果（新規登録3件）
+
+新規登録3件: dmex14-s01、dm23bd1-004（alias dm23bd1-be002）、dm25ex1-054。照合: converted **10,729 → 10,732** / rejects **932 → 929**。extra_turn_restriction は伏せ字の dmr19-016 を除き解消。
+
+次の番号: パイロット767 / プロト T1777。
+
+## 第767弾: power_mod フィルタ（パワーの剰余）／第768弾: ムゲンクライム支払いタップの via イベント化
+
+第767弾: filter power_mod: {mod: 1000, eq: 500}（「パワーの最後の三桁が500」）。現在のパワー（常在修整込み）で判定。defs FILTER_KEYS＋検証、selectors 照合、Rust filter_ok にも同判定。あわせて events._subject_match の式評価を FILTER_EXPR_KEYS のみに限定（辞書形フィルタ値を式と誤認しないため）。対象 dm39-023（modify dynamic＋win_all_battles）、dm38-006（誘発条件＋may shield_plus count: 2）。T1777-T1779、tests/test_vocab_pilot767.py 5 passed。
+
+第768弾: ムゲンクライムの支払いタップを ev_task に載せ via: mugen_climb を付ける（第436弾マナタップと同じ作法）。when: {event: tap, subject: self, via: mugen_climb} で「ムゲンクライム能力を使ってこのクリーチャーをタップした時」を表す。VIAS に mugen_climb 追加、tap レコードへ via を引き継ぐ。対象 dmrp16-073、dmrp16-091、dmsd16-012。T1780-T1781、tests/test_vocab_pilot768.py 3 passed。
+
+照合: converted **10,732 → 10,737** / rejects **932 → 924**（第766弾分含む累計は各コミット参照）。次の番号: パイロット769 / プロト T1782。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第769弾: be_tapped deny（by）／第770弾: cross イベント／第771弾: t2_field 型／第772弾: move position {from_top}
+
+第769弾: permissions.yaml に be_tapped 行為（default true）を追加し、allow/deny 項目に by: you/opp（行為の主体プレイヤー、持ち主から見た相対）を追加。「相手はこのクリーチャーをタップできない」は static affects self / mod {deny: [{action: be_tapped, by: opp}]}。op tap は実行時に permits(cid, "be_tapped", by_player=効果の使用者) で除外する（自分の効果のタップは止めない）。対象 dm10-066 不屈のウレックス。T1782、tests/test_vocab_pilot769.py（対照: deny 無しはタップされる）。
+
+第770弾: cross イベントを新設。通常クロス（turn の cross タスク、支払い／無料とも）と効果クロス（op cross_free）の両方で {ev: cross, subject: ギア, target: クリーチャー, controller} を発表する。「このクリーチャーにクロスギアをクロスする時」は when: {event: cross, target: self}。対象 dm16-033 式神シャーマン、dm30-034 閃光 イナズマ・カブト（zone: mana 誘発＋subject/target フィルタ＋cross_free）。T1783-T1784、tests/test_vocab_pilot770.py（対照: 別クリーチャーへのクロスでは誘発しない）。
+
+第771弾: t2_field 型を CARD_TYPES に追加。types: [field, t2_field] と併記し、D2フィールド（第151弾）と同じ一意性（両プレイヤー合わせて1枚、新しい T2 が出たら先の T2 は持ち主の墓地へ）を D2 とは別グループで適用。対象 dmex08-274 トミカタウン。T1785、tests/test_vocab_pilot771.py。
+
+第772弾: move の position に {from_top: N}（山札の上からN枚目の位置に挿入。山札が短ければ一番下）を追加。defs 検証＋schema＋core._raw_move。対象 dm38-024 アクア・リアクター。T1786、tests/test_vocab_pilot772.py。
+
+照合: converted **10,740 → 10,745** / rejects **921 → 916**。次の番号: パイロット773 / プロト T1787。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第773弾: filter castle／第774弾: filter can_attack／第775弾: turn_count shield_to_hand／第776弾: enter_shield・enter_mana deny
+
+第773弾: filter castle: true は定義に castle_link 能力を持つか g_castle 型かで判定（要塞化の有無ではない）。「自分の城をシールドゾーンに置いた時」は古典の城が実行でバトルゾーンに出て castle_link で要塞化する現行形に合わせ when: {event: move, subject: {owner: you, filter: {castle: true}}, to: bz}。対象 dm31-024 T2・オガプー。T1787-T1788、tests/test_vocab_pilot773.py（対照: 城でないフィールドでは誘発しない）。
+
+第774弾: filter can_attack: true はタップ状態・召喚酔い・攻撃禁止（attack_player/attack_creature deny）を見たエンジン判定。「攻撃できるクリーチャーを1体選ぶ」の選択プール用。対象 dm10-050 ポゼスト・マフラー（chooser: opp＋modify require [attack]）。tests/test_vocab_pilot774.py。
+
+第775弾: turn_count kind shield_to_hand はシールドゾーンから手札への移動を束単位で数える（host 付きの下のカードは数えない）。対象 dmrp03-048 “SNG”シンガー。T1789、tests/test_vocab_pilot775.py。
+
+第776弾: permissions に enter_shield / enter_mana 行為（default true）を追加し、バトルゾーンからシールド／マナへの移動を移動適用時に permits で止める。「バトルゾーンにあるクリーチャーは、シールドゾーンとマナゾーンに置けない」は static affects {zone: bz, owner: any, filter: {types: [creature]}} / mod {deny: [enter_shield, enter_mana]}（逆方向は既存 enter_bz deny）。対象 dmrp16-017 バリバリ・ケドケド。T1790、tests/test_vocab_pilot776.py（対照: ロック無しではマナへ置ける）。
+
+照合: converted **10,746 → 10,750** / rejects **915 → 911**。次の番号: パイロット777 / プロト T1791。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第777弾: battle_substitute 逆方向／第778弾: choice_replacement／第779弾: attack_cost／第780弾: gachinko イベント
+
+第777弾: replace when: {event: battle, subject: self} / instead: [{op: battle_substitute, select: {...}}] で、自身のバトルを select に合う自分のクリーチャーに代わらせるか諮問する（標準形＝他のクリーチャーのバトルを代わる形は従来どおり）。対象 dmc47-017 囚われのパコネコ、dm24rp2-048 ムーンベル シアン。T1791-T1792、tests/test_vocab_pilot777.py。
+
+第778弾: mod choice_replacement: {zone: bz} / {filter: {...}} の常在型で、相手が範囲内のカードを選ぶ時かわりに持ち主が選ぶ（select の chooser 差し替え。候補集合は不変）。if で鬼タイム条件も付けられる。対象 dmrp22-003「復活」の鬼 ヨミノ晴明R、dmrp15-s10「迅雷」の鬼 ライジン天。T1793、tests/test_vocab_pilot778.py（対照つき）。
+
+第779弾: mod attack_cost: {kind: sacrifice|discard|tap_others, count: N, filter: {...}} の攻撃時支払いゲート。支払えない時は攻撃選択肢が出ず、宣言時に支払い先を選ぶ。あわせて rule_convert.split が「〜しなければ、このクリーチャーは攻撃できない」を cannot_attack キーワードにしないよう修正。対象 dm06-s06 憤怒の猛将ダイダロス、dmc66-016 金剛の超人、dmrp08-013 三身の歩み 復器。T1794、tests/test_vocab_pilot779.py（対照つき）。
+
+第780弾: op gachinko が1回ごとに両プレイヤー分の {ev: gachinko, subject: 見せたカード, player, result: win|lose} を発表する（効果解決後にまとめて）。「見せた時」は when: {event: gachinko, subject: self}＋zone: deck、「勝った時」は when: {event: gachinko, player: you, result: win}。filter attacking（現在攻撃中のクリーチャー）も追加。対象 dmx08-019 獣鬼トラマル、dmex12-051 逆転王女プリン。T1795-T1796、tests/test_vocab_pilot780.py。
+
+照合: converted **10,750 → 10,759** / rejects **911 → 902**。次の番号: パイロット781 / プロト T1797。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第781弾: ignore_keywords breaker／第782弾: mill deny／第783弾: state 効果拡張
+
+第781弾: mod ignore_keywords: [breaker] の常在型がバトルゾーンにある間、全クリーチャーのブレイカー族によるブレイク数を既定の1に戻し、ブレイカー系キーワード印も外す（breaks_add の相対加算は残す）。対象 dmex19-054 終わりポンの助。T1797-T1798、tests/test_vocab_pilot781.py（対照つき）。
+
+第782弾: permissions に mill 行為（default true）を追加し、山札→墓地の移動を移動適用時に permits で止める。「相手は自身の山札からカードを墓地に置くことはできない」は static affects {zone: deck, owner: opp} / mod {deny: [mill]}。対象 promoy17-047 S.Q.QX/5.S.U.。T1799、tests/test_vocab_pilot782.py（対照つき）。
+
+第783弾: kind: state の effect に win/lose 以外の通常 op 列も書けるようにし、条件を満たしたら状況起因処理として実行する。「自分のマナゾーンに水のカードがなければ、このクリーチャーを破壊する」用。対象 dmx22a-049 飢えと乾き ケローラ。T1800、tests/test_vocab_pilot783.py（対照つき）。
+
+照合: converted **10,759 → 10,762** / rejects **902 → 899**。次の番号: パイロット784 / プロト T1801。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第784弾: break_chooser victim_optional／第785弾: mana_charge deny／第786弾: enter_bz_non_summon deny／第787弾: must_attack_creature filter
+
+第784弾: break_chooser: victim_optional で「相手が自分のシールドを選ぶ時、かわりに自分が選んでもよい」を表す（ブレイク時のシールド選択で被害者に肩代わりを諮問）。対象 dmrp13-013「古の守護者」。T1801、tests/test_vocab_pilot784.py。
+
+第785弾: permissions に mana_charge 行為を追加。手札のカードに deny [mana_charge] が及んでいればチャージステップで置けない。「次の自分のターンのはじめまで、相手は自身の手札をマナゾーンに置けない」は modify dynamic＋duration until_next_own_turn_start。対象 dm25ex2-cho050 リアリティ・ヴォイド。T1802、tests/test_vocab_pilot785.py。
+
+第786弾: permissions に enter_bz_non_summon 行為を追加し、reason が summon 以外の入場を移動適用時に止める。affects zone: any も有効化。対象 dmrp18-a12 洗脳センノー。T1803、tests/test_vocab_pilot786.py。
+
+第787弾: must_attack_creature: {filter: {...}} で「可能ならパワー2222以下のクリーチャーを攻撃する」を表す（合法な攻撃先にフィルタ一致があれば攻撃先をそれらに限る）。対象 dmrp08-058 ホンヤクツーヤク。T1804、tests/test_vocab_pilot787.py。
+
+照合: converted **10,762 → 10,766** / rejects **899 → 895**。次の番号: パイロット788 / プロト T1805。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第788弾: look_at_deck deny／第789弾: generate_from_graveyard＋resolve_to／第790弾: repeat_spell／第791弾: duration while_source_in_bz
+
+第788弾: permissions に look_at_deck 行為を追加し、look つき選択で山札候補が非公開になる。「誰も山札を見ることはできない」は static affects {zone: deck, owner: any} / mod {deny: [look_at_deck]}。対象 dmx12b-066 巡霊者メスタポ。T1805、tests/test_vocab_pilot788.py。
+
+第789弾: generate_from_graveyard 許可（墓地のタマシード等を実行）と cast_from_graveyard allow 項目の resolve_to（唱えた後の行き先指定。graveyard なら山札下送りなし）を追加。対象 dm22rp1-014 ♪面白き こともなき墓地を 面白く。T1806-T1807、tests/test_vocab_pilot789.py。
+
+第790弾: op repeat_spell {select} で唱えた呪文の spell 列をもう一度実行する。対象 dm28-004 氷牙の魔筆マクシミリアン王。T1807-T1808、tests/test_vocab_pilot790.py。
+
+第791弾: modify duration while_source_in_bz（発生源がバトルゾーンにある間だけ継続的効果が効く）。対象 dm23rp2x-030 星姫械 レゴミール。T1809、tests/test_vocab_pilot791.py。
+
+照合: converted **10,766 → 10,770** / rejects **895 → 891**。次の番号: パイロット792 / プロト T1810。rust_sync スタンプは次の機構追加とまとめて再記録する。
+
+## 第792弾: entered_prev_own_turn＋may_pay_mana／第793弾: play_paid
+
+第792弾: フィルタ entered_prev_own_turn（この前の自分のターンに出た）と op may_pay_mana {cost, else}（マナを支払ってもよい。そうしなければ else）を追加。対象 dmex18-073 飛びかかるジャガー。T1810、tests/test_vocab_pilot792.py。
+
+第793弾: op play_paid {select}（コストを支払って召喚／唱える。支払えないカードは実行しない）。対象 dmrp08-024 ハタモチ・チュリス。あわせて第780弾 gachinko イベントの誘発形で dmex12-040 / dmex12-054 / dmr05-037（見せたカードの行き先変更）を登録。T1811、tests/test_vocab_pilot793.py。
+
+照合: converted **10,770 → 10,775** / rejects **891 → 886**。次の番号: パイロット794 / プロト T1812。
+
+## 第794弾: break_chooser victim_always／第795弾: has_cip／第796弾: add_types
+
+第794弾: break_chooser に victim_always（どちらの場にあってもシールドの持ち主が選ぶ）を追加。対象 dm12-009 メロッペ。T1812、tests/test_vocab_pilot794.py。
+
+第795弾: フィルタ has_cip（「このクリーチャーが出た時」で始まる能力を持つ）。対象 dm26rp3-td004 地封龍 ギャイア。T1813、tests/test_vocab_pilot795.py。
+
+第796弾: mod add_types（カードタイプ追加）。対象候補 dm22rp2x-4a は第2条項（クリーチャーとして扱わない条件）が厳密に表せないため登録見送り。T1814、tests/test_vocab_pilot796.py。
+
+照合: converted **10,775 → 10,777** / rejects **886 → 884**。次の番号: パイロット797 / プロト T1815。
+
+## 第797弾: g_strike deny
+
+permissions に g_strike 行為を追加し、deny 中は g_strike キーワード能力が abilities() から出ない。「このクリーチャーの攻撃中、相手はG・ストライクを使えない」は攻撃時誘発で相手シールド全体に deny g_strike を during_attack で付ける形。対象 dm26ex2-044 / dm26ex1-sp001。あわせて enter_shield deny で dmrp06-052 / dmrp22-037 を登録。T1815-T1816、tests/test_vocab_pilot797.py。
+
+照合: converted **10,777 → 10,781** / rejects **884 → 880**。次の番号: パイロット798 / プロト T1817。
+
+## 第798弾: salvage deny／第800弾: attack_target_change deny／第801弾: generate_from_mana
+
+第798弾: permissions salvage（墓地→手札移動を止める）。対象 dm31-007。T1817。
+第800弾: permissions attack_target_change（deny 中は redirect 諮問を出さない）。対象 dmrp06-s08。T1818。
+第801弾: generate_from_mana 許可（マナのタマシード等を実行）。対象候補 dmrp21-023 は「そうしたら」追随が未表現のため登録見送り。T1819。
+
+照合: converted **10,781 → 10,783** / rejects **880 → 878**。次の番号: パイロット802 / プロト T1820。
+
+## 第802弾: be_stacked_on deny／第803弾: grave_evo／第805弾: max_name_count
+
+第802弾: permissions be_stacked_on。対象 dmrp04m-s07。T1820。
+第803弾: フィルタ grave_evo。対象 dm33-030。あわせて must_attack_creature filter で dm32-027 を登録。
+第805弾: 式 max_name_count（対象群の同名最大枚数）。対象 dm28-006 / dmex15-b023。T1821。
+
+照合: converted **10,783 → 10,788** / rejects **878 → 873**。次の番号: パイロット806 / プロト T1822。
+
+## 第806弾: distinct_types／第807弾: g_strike_used
+
+第806弾: selector distinct_types（異なるカードタイプ）。対象 dm26rp2-s003 / dmrp21-034。T1822。
+第807弾: g_strike_used イベント。対象 dm24ex2-028 / dm25ex1-032。T1823。
+
+照合: converted **10,788 → 10,792** / rejects **873 → 869**。次の番号: パイロット808 / プロト T1824。
+
+## 第808弾: ol_used／第809弾: evolve_from_filter／第810弾: deck_top／第811弾: under_placed
+
+第808弾: ol_used イベント（[OL]能力を使った時、ability 本体つき）。対象 dmrp14-008。T1824。
+第809弾: フィルタ evolve_from_filter。T1825（対象カードは partial 無しのため登録見送り）。
+第810弾: フィルタ deck_top。対象 dm26rp3-003。T1826。
+第811弾: under_placed イベント＋when.host。T1827。
+
+照合: converted **10,792 → 10,801** / rejects **869 → 860**（AG/AH/AI/AJ班答案含む）。次の番号: パイロット812 / プロト T1828。
+
+## 第812弾: first_own_turn／第14弾まとめ
+
+第812弾: cond first_own_turn（自分の最初のターン）。対象 dmex15-b037 / dm25ex2-056 / dm25ex2-053。T1828。
+
+第14弾は新規登録50件（converted 10,762 → 10,812、rejects 899 → 849）。機構パイロット第784-812弾＋各班答案。次の番号: パイロット813 / プロト T1829。
+
+## 第813-829弾まとめ／第15弾まとめ
+
+第813弾 enter_bz_non_execution、第814弾 duration end_of_battle、第815弾 battle_by_cost、第816弾 ignore_no_leave、第817弾 use_attack_trigger、第818弾 use_ability、第819弾 新カードタイプ印＋second_player＋text_has、第820弾 ignore_deny、第821弾 spell/creature_cost_of、第822弾 galaxy_shield付与、第823弾 psychic/forbidden型、第824弾 remove_types、第825弾 has_ability、第826弾 choice_replacementシールド走査、第827弾 cast_from_mana、第828弾 attacked_this_turn、第829弾 victoryフィルタ。
+
+第15弾は新規登録50件（converted 10,812 → 10,862、rejects 849 → 799）。次の番号: パイロット830 / プロト T1837。
+
+## 第830-835弾（2026-12-12、第16弾）
+
+- 830 `enter_shield`/`enter_mana` deny の全ゾーン起点化（events.py で bz 起点条件を外した）。
+- 831 `flip_up` deny（permissions 追加、op_flip_up で照合。choose reveal/gachinko 等の公開経路は対象外）。
+- 832 `break` op の `chooser` 引数（opvocab と @op 宣言の両方。proto T1837）。
+- 833 `be_untapped` deny（permissions 追加、op untap で除外。ターン開始時の一括アンタップは op を通らないため通る。「ターンのはじめ以外、アンタップしない」用）。対象 dm26rp1-td004。
+- 834 mod `breaks_mul`（ブレイク数乗算、defs/schema/core 集約。breaks_add の前に適用、breaks_max の上限は後）。対象 dmx14-004。
+- 835 turn_count `cast_unpaid`（マナをタップせずに唱えた呪文の履歴、enter_unpaid の呪文版。cid リスト＋filter 対応）。対象 dm26ex3-dcr011。proto T1838、テスト tests/test_vocab_pilot833.py。
+- 836 tap/untap イベントへの by/cause 帰属（ev_task の帰属を move から tap/untap へ拡張、レコードに載せ when.cause で照合）。対象 dmr18-011。proto T1839、テスト tests/test_vocab_pilot836.py。次の番号: パイロット837 / プロト T1840。
+- 837 mod `cost_set`（支払いコスト固定値置換、defs/schema/core。cost 増減の後に適用し複数あれば最大値）。対象 dm23rp2x-03a。proto T1840、テスト tests/test_vocab_pilot837.py。次の番号: パイロット838 / プロト T1841。
+- 838 opt_reduce.then `return_hand`（減らして実行したらターンの終わりに手札に戻す）。対象 dmrp20-033 / dmrp20-s02。
+- 839 型印 `gr` / `fortress` / `duelmate` 追加。対象 dmr16g-030（fortress を数える）。
+- 840 フィルタ `civs_subset_of_mana`（その文明がすべて自分のマナゾーンにある）。対象 dm26rp2-015。proto T1841、テスト tests/test_vocab_pilot838.py。次の番号: パイロット841 / プロト T1842。
+- 841 choose_race/choose_number/choose_name/choose_civ の `chooser: opp`（相手に選ばせる）＋ race_has/not_race_has の {declared:} 解決。対象 dm23-021。proto T1842、テスト tests/test_vocab_pilot841.py。次の番号: パイロット842 / プロト T1843。
+- 842 式 `max_printed_power`（カードに書かれた一番大きいパワー、印刷値）。対象 dmrp14-s11。proto T1843、テスト tests/test_vocab_pilot842.py。次の番号: パイロット843 / プロト T1844。
+- 843 フィルタ `bundle_size_ge`/`bundle_size_le`（束に含まれるカード枚数＝自身＋下のカード）。対象 dm25ex3-rp2s08。proto T1844、テスト tests/test_vocab_pilot843.py。次の番号: パイロット844 / プロト T1845。
+- 844 `opt_reduce.then` に `entry_break_own_shield`（出た時に自分のシールドを1つブレイク）と `enters_tapped`（タップして出る）を追加。対象 dm24ex4-090 / dmrp07-012。proto T1845/T1846、テスト tests/test_vocab_pilot844.py。次の番号: パイロット845 / プロト T1847。
+- 845 `opt_reduce.then` に `opp_may_shield_add`（減らして実行したら、相手は山札上1枚を新しいシールドとして置いてもよい）を追加。対象 dmbd15-005。proto T1847、テスト tests/test_vocab_pilot845.py。次の番号: パイロット846 / プロト T1848。
+- 846 `shield_plus_used` イベント（subject: 差したシールド、player: 使用者）。対象 dm29-009。proto T1848、テスト tests/test_vocab_pilot846.py。次の番号: パイロット847 / プロト T1849。
+- 847 `sac_reduce_used` イベント（subject: 軽減先、src: ササゲール持ち、when.src: self で照合。召喚先の入場後に発表し、破壊済みの発生源も bz 時代の姿で誘発する）。対象 dmrp19-054。proto T1849/T1850、テスト tests/test_vocab_pilot847.py。次の番号: パイロット848 / プロト T1851。
+- 848 面宣言 `additional_cost {select, to, reason}`（必須追加コスト。支払えない時は実行候補に出さず、無料実行でも支払う）。対象 dmex08-090。proto T1851/T1852、テスト tests/test_vocab_pilot848.py。次の番号: パイロット849 / プロト T1853。
+- 849 mod `declared_cost_reduce {kind: ddd|vividraw, amount, min}`（宣言コストだけの軽減。vividraw は選択肢提示と支払い、ddd は play_self via: d_d_d に適用）。対象 dm25ex3-059 / dmrp16-s09。proto T1853、テスト tests/test_vocab_pilot849.py。次の番号: パイロット850 / プロト T1854。
+- 850 `shuffle_deck` deny（permissions 追加、_shuffle で照合。山札の順序を変えられない）。対象 dm25ex1-049。proto T1854、テスト tests/test_vocab_pilot850.py。次の番号: パイロット851 / プロト T1855。
+- 851 `use_s_trigger` レコードへの `breaker` 帰属＋`when.breaker: self` 照合。対象 dm05-010。proto T1855、テスト tests/test_vocab_pilot851.py。次の番号: パイロット852 / プロト T1856。
+- 852 `opt_reduce.amount: {fuel_cost: true}`（捨てた燃料のコスト合計ぶん軽減）。対象 dm24ex3-042。proto T1856、テスト tests/test_vocab_pilot852.py。次の番号: パイロット853 / プロト T1857。
+- 853 `opt_reduce.must: true`（必須の選択＋軽減。reduce/normal諮問を省略）。対象 dmrp19-002。あわせて dm24ex3-042/T1856 の affects を `affects: self, zone: hand` 形へ修正（dict形では opt_reduce が集約されなかった）。proto T1857、テスト tests/test_vocab_pilot853.py。次の番号: パイロット854 / プロト T1858。
+- 854 `modal unchosen_only: true`（このゲーム中まだ選んでいないモードだけ、game_countersに記録）。対象 dm25ex2-026。proto T1858、テスト tests/test_vocab_pilot854.py。次の番号: パイロット855 / プロト T1859。
+- 855 式 `mod: [expr, 正の整数]`（剰余。シールド数偶奇等）。対象 dm23ex3-027。proto T1859、テスト tests/test_vocab_pilot855.py。次の番号: パイロット856 / プロト T1860。
+- 856 `ninja_strike_used` イベント（keyword_patterns のニンジャ系 declare に keyword: ninja_strike を付け、解決時に合成レコード発表）。対象 dm26ex3-dcr006。proto T1860、テスト tests/test_vocab_pilot856.py。次の番号: パイロット857 / プロト T1861。
+- 857 フィルタ `was_attacked_this_turn`（被攻撃履歴 hist:attack_on）。対象 dm36-038（「このクリーチャーを攻撃できるクリーチャーは自分を攻撃できない」は can_attack フィルタ＋deny attack_player で近似ではなく攻撃可能範囲として表現）。proto T1861、テスト tests/test_vocab_pilot857.py。次の番号: パイロット858 / プロト T1862。
+- 858 `via: s_trigger`（S・トリガーで唱えた呪文の cast／解決後 move に経路印、VIAS追加）。対象 dm08-s05。proto T1862、テスト tests/test_vocab_pilot858.py。次の番号: パイロット859 / プロト T1863。
+- 859 フィルタ `linked_with_names: [名前...]`（特定名すべてとリンクしている）。対象 dmx21-017。proto T1863、テスト tests/test_vocab_pilot859.py。次の番号: パイロット860 / プロト T1864。
+- 860 mod `must_be_chosen_max_bundle`＋extremal `min/max_bundle_size`（束サイズ最大の選択強制）。対象 dmex08-153（「カワイイと思う」主観条項はジョーカーズ指定として登録、主観判定自体は対象外として注記）。proto T1864、テスト tests/test_vocab_pilot860.py。次の番号: パイロット861 / プロト T1865。
+- 861 duration `while_source_tapped`（発生源がタップしている間だけ継続効果が効く）。対象 dmrp05-029。proto T1865、テスト tests/test_vocab_pilot861.py。次の番号: パイロット862 / プロト T1866。
+- 862 `modify if: <cond>`（継続条件。_ce_appliesで毎回評価）。対象 dm25bd2-001。proto T1866、テスト tests/test_vocab_pilot862.py。次の番号: パイロット863 / プロト T1867。
+- 863 面宣言 `pay_mana_filter`（支払いに使えるマナの限定）。対象 dm23ex3-052。proto T1867、テスト tests/test_vocab_pilot863.py。次の番号: パイロット864 / プロト T1868。
+- 864 `alt_cost.from_zone`（代替コストの起点ゾーン限定、graveyard対応）。対象 dm26rp1-s005。proto T1868、テスト tests/test_vocab_pilot864.py。次の番号: パイロット865 / プロト T1869。
+- 865 mod `negate_cost_reduction`（相手のコスト軽減能力無効、opt_reduce/cost_mayを止める。無料実行は除外）。対象 dm24ex4-063。proto T1869、テスト tests/test_vocab_pilot865.py。次の番号: パイロット866 / プロト T1870。
+- 866 turn_count `ol_used`（[OL]能力使用回数）。対象 dmex19-s10（原文の文字化け部は「自分の」と推定して登録、要確認）。proto T1870、テスト tests/test_vocab_pilot866.py。次の番号: パイロット867 / プロト T1871。
+- 867 mod `set_civs`（文明置換、空=無色）。対象 dmex17-cho38。proto T1871、テスト tests/test_vocab_pilot867.py。次の番号: パイロット868 / プロト T1872。
+- 868 面宣言 `kicker {cost, civs, then}`（任意追加支払いで呪文区画追加）。対象 dmex18-025。proto T1872、テスト tests/test_vocab_pilot868.py。次の番号: パイロット869 / プロト T1873。
+- 869 `cross_reduce.alt_cost`（通常クロスコストと並ぶ代替クロスコスト）。対象 dm23ex2-081。proto T1873、テスト tests/test_vocab_pilot869.py。次の番号: パイロット870 / プロト T1874。
+- 870 activate `zone: mana`（マナゾーン起動、攻撃前のみ提示）。対象 dmex18-032。proto T1874、テスト tests/test_vocab_pilot870.py。次の番号: パイロット871 / プロト T1875。
+- 871 declare走査ゾーンに shield（表向きのみ）追加＋op `flip_face_down`。対象 dm26ex2-014。proto T1875、テスト tests/test_vocab_pilot871.py。次の番号: パイロット872 / プロト T1876。
+- 872 mod `reveal_hand`（相手は手札を表向きにしてプレイする、hand_revealed判定）。対象 dmex12-dr6。proto T1876、テスト tests/test_vocab_pilot872.py。次の番号: パイロット873 / プロト T1877。
+- 873 `no_leave: {by_opp_creature_ability: true}`（相手クリーチャー能力では離れない）。対象 dm24ex3-rp1004。proto T1877、テスト tests/test_vocab_pilot873.py。次の番号: パイロット874 / プロト T1878。
+- 874 フィルタ `linkable_with_bz_god`（場の自分のゴッドとリンクできるゴッド。名前指定／位置リンク両対応。リンクして出す移動自体は通常move＋入場時リンク処理に委ねる注記）。対象 dm26ex2-057。proto T1878、テスト tests/test_vocab_pilot874.py。次の番号: パイロット875 / プロト T1879。
+- 875 cond `ref_is_self: <var名>`（選ばれた束がこのカード自身か。デッキ1枚制限文は先例どおり定義に表さない）。対象 dmex08-222。proto T1879、テスト tests/test_vocab_pilot875.py。次の番号: パイロット876 / プロト T1880。
+- 876 フィルタ `linkable_to: {ref: <var>}`（参照個体にリンクできるゴッド）。対象 dm26ex2-mc014。proto T1880、テスト tests/test_vocab_pilot876.py。次の番号: パイロット877 / プロト T1881。
+- 877 mod `mana_producer`（バトルゾーンにあればマナとしてタップできる、_mana_choicesプール追加）。対象 dmr09-069。proto T1881、テスト tests/test_vocab_pilot877.py。次の番号: パイロット878 / プロト T1882。
+- 878 mod `enters_untapped`（タップして出る時かわりにアンタップして出る）。対象 dmex19-038（キリフダッシュ[fn02]=cost2 fire/nature先例、be_tapped deny by opp併記。発生源タイプ限定は注記）。proto T1882、テスト tests/test_vocab_pilot878.py。次の番号: パイロット879 / プロト T1883。
+- 879 declare走査ゾーンに deck（山札上1枚目のみ）追加。対象 dm23rp4x-01a（swap out_to: deck併用）。proto T1883、テスト tests/test_vocab_pilot879.py。次の番号: パイロット880 / プロト T1884。
+- 880 フィルタ `cost_eq_ref: {ref: <var>}`（参照カードと同じコスト、repeat overと併用）。対象 dm25ex2-066（選ばれた集合の蓄積・相手順序は注記）。proto T1884、テスト tests/test_vocab_pilot880.py。次の番号: パイロット881 / プロト T1885。
+- 881 op `make_sideways`＋Card.sideways（5.S.D.横向き印。引いた時敗北は注記）。対象 dmex07-m12。proto T1885、テスト tests/test_vocab_pilot881.py。次の番号: パイロット882 / プロト T1886。
+- 882 mod `grant_alt_cost {filter, cost, civs}`（他カードへの代替コスト付与、chars集約）。対象 dm22rp2x-1a / dm23bd6-016。proto T1886、テスト tests/test_vocab_pilot882.py。次の番号: パイロット883 / プロト T1887。
+- 883 フィルタ `sideways`（横向きカードの手札入り敗北誘発）。対象 dm26sd1-k003（ブレイク置換はreplace move shield→hand＋move deck position from_top4＋make_sideways注記）。proto T1887、テスト tests/test_vocab_pilot883.py。次の番号: パイロット884 / プロト T1888。
+- 884 redirect `cost_only: true`（攻撃先をアンタップしたクリーチャーに限定）。対象 dmrp03-003。proto T1888、テスト tests/test_vocab_pilot884.py。次の番号: パイロット885 / プロト T1889。
+- 885 フィルタ `link_members_ge`（リンク群枚数）。対象 dm35-003（G・ゼロ free_if＋link_to 3方向）。proto T1889、テスト tests/test_vocab_pilot885.py。次の番号: パイロット886 / プロト T1890。
+- 886 artifact永久化＋remove_seal `to/position`。対象 dmex18-s01（次回軽減は注記）。proto T1890、テスト tests/test_vocab_pilot886.py。次の番号: パイロット887 / プロト T1891。
+- 887 mod `ignore_effects_from {cost_le}`（コストN以下の能力・呪文効果を無視、∞コスト/パワーは仮置き注記）。対象 dmart26-002。proto T1891、テスト tests/test_vocab_pilot887.py。次の番号: パイロット888 / プロト T1892。
