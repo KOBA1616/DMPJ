@@ -94,6 +94,8 @@ def test_audit_catches_a_duplicated_trigger_and_passes_the_fixed_card():
     assert audit.audit_card(rules, t.D)["ok"] is True                 # 原文どおり 2枚引く
     cd = rules.cards[t.D]
     cd.abilities.append(copy.deepcopy(next(a for a in cd.abilities if a.get("effect") == [{"op": "draw", "count": 2}])))   # 二重登録を再現
+    for k in [k for k in rules.__dict__ if k.startswith('_') and k.endswith(('_cache', '_plain', '_gain', '_sets', '_defns'))]:
+        rules.__dict__.pop(k)           # 定義だけで決まる派生キャッシュは、定義を書き換えたら捨てる
     bad = audit.audit_card(rules, t.D)
     assert bad["ok"] is False and bad["measured"]["draws"] == 4
     assert audit.predict_cip("このクリーチャーが出た時、カードを２枚引く。") == {"draws": 2, "discards": 0}

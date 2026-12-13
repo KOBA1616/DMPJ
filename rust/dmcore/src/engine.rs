@@ -1196,8 +1196,14 @@ impl Engine {
             let kc = format!("casts:{}", p);
             let nc = self.s.turn_counters.get(&kc).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
             self.s.turn_counters.insert(kc, json!(nc));   // 第261弾: このターン唱えた呪文の数（Python と同じ）
-            let cev = self.ev_task(vec![json!({"ev": "cast", "player": p, "subject": r, "unpaid": free, "from": from_zone})]);   // from は第226弾
-            let mv = self.ev_task(vec![json!({"ev": "move", "subject": r, "from": from_zone, "to": self.def(cid).resolve_to.clone(), "reason": "resolve", "position": "top"})]);
+            let mut cast_rec = json!({"ev": "cast", "player": p, "subject": r, "unpaid": free, "from": from_zone});   // from は第226弾
+            let mut mv_rec = json!({"ev": "move", "subject": r, "from": from_zone, "to": self.def(cid).resolve_to.clone(), "reason": "resolve", "position": "top"});
+            if st {
+                cast_rec["via"] = json!("s_trigger");   // 第858弾: S・トリガーで唱えた印（解決後移動にも載せる）
+                mv_rec["via"] = json!("s_trigger");
+            }
+            let cev = self.ev_task(vec![cast_rec]);
+            let mv = self.ev_task(vec![mv_rec]);
             self.push(vec![cev, json!({"t": "effect", "ops": ops, "pc": 0, "env": env, "os": {}}), mv]);
             return Ok(None);
         }
@@ -1330,6 +1336,9 @@ impl Engine {
             return Ok(None);
         }
         if ph == 0 {
+            if !self.s.tasks.last().unwrap().get("attack_cost_paid").map_or(false, |v| v.as_bool() == Some(true)) {
+                self.tset("attack_cost_paid", json!(true));   // 第779弾: 攻撃コストの語彙は Rust 未移植（持つ札は未対応で Python へ）。コストなしの経路だけ同じ記録を残す
+            }
             self.tset("phase", json!(1));
             let kd = format!("atk_decl:{}", a);
             let nd = self.s.turn_counters.get(&kd).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
@@ -2452,13 +2461,20 @@ impl Engine {
         kw.extend(gk);
         kw.sort();
         kw.dedup();
-        json!({"power": power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races, "keywords": kw,
+        let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races, "keywords": kw,
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "ignore_cannot_attack": null, "s_back": null,
-            "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false})
+            "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false});
+        // json! の再帰上限を避けて追加の欄を足す（Python core.py の chars と同じ既定値。第877・887・815弾ほか）
+        let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
+            "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": []});
+        for (k, v) in extra.as_object().unwrap() {
+            chars[k.as_str()] = v.clone();
+        }
+        chars
     }
 
     fn game_lose(&mut self, loser: i64, reason: &str) {
@@ -3056,6 +3072,9 @@ impl Engine {
                     if frm == "shield" && to != "shield" && !has_host {
                         self.hist_bump("shield_left", ctrl, 1);
                     }
+                    if frm == "shield" && to == "hand" && !has_host {
+                        self.hist_bump("shield_to_hand", ctrl, 1);   // 第775弾（Python events.py と同じ）
+                    }
                     if frm == "shield" && to == "graveyard" && !has_host {
                         // 第512弾（Python と同じ）: 「このターン、シールドから墓地に置かれた」条件用に cid リストも残す
                         self.push_list(format!("shield_grave:{}", ctrl), rec["subject"][0].as_i64().unwrap());
@@ -3156,6 +3175,13 @@ impl Engine {
                         let k = format!("hist:used:{}", p);
                         let e = self.s.turn_counters.entry(k).or_insert(json!([]));
                         e.as_array_mut().unwrap().push(snap);
+                    }
+                    if rec.get("unpaid").and_then(|v| v.as_bool()) == Some(true) {   // 第835弾: マナをタップせずに唱えた呪文の履歴
+                        self.hist_bump("cast_unpaid", p, 1);
+                        if let Some(c) = rec["subject"][0].as_i64() {
+                            let e = self.s.turn_counters.entry(format!("cast_unpaid:{}", p)).or_insert(json!([]));
+                            e.as_array_mut().unwrap().push(json!(c));
+                        }
                     }
                 }
                 "block" => { self.hist_bump("block", rec["controller"].as_i64().unwrap(), 1); }
