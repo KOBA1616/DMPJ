@@ -1,0 +1,154 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm24ex1-038"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm24ex1-043"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm06-085"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp07-009"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm23ex2-009"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ b6450f5c9454（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 21,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm24ex1-038",
+     "dm24ex1-038",
+     "dm24ex1-043",
+     "dm24ex1-043"
+    ],
+    "graveyard": [
+     "dm06-085",
+     "dm06-085",
+     "dmrp07-009",
+     "dmrp07-009"
+    ],
+    "hand": [
+     "dm23ex2-009",
+     "dmrp12-s01",
+     "dm01-010",
+     "dm24ex1-038",
+     "dm24ex1-038"
+    ],
+    "mana": [
+     "dm24ex3-rp3tr6",
+     "dmd08-015",
+     "dm01-048",
+     "dmrp12-s01",
+     "dm24ex1-043",
+     "dmrp12-s01",
+     "dm23ex2-009",
+     "dm01-038",
+     "dmrp07-009",
+     "dm23ex2-009"
+    ],
+    "shield": [
+     "dm23bd7-035",
+     "dmd08-015",
+     "dmrp07-009",
+     "dm01-019",
+     "dm06-085"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm24ex1-038": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm24ex1-043": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-b6450f5c9454.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=13 資源変化=loop_deck_out,resource_mana,resource_board,loop_break,resource_hand,loop_discard 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {'bz': ['dm24ex1-038', 'dm24ex1-038', 'dm24ex1-043', 'dm24ex1-043'], 'graveyard': ['dm06-085', 'dm06-085', 'dmrp07-009', 'dmrp07-009'], 'hand': ['dm23ex2-009']}、起点 attack:dm24ex1-038:player、seed 1"
+ }
+}
