@@ -121,6 +121,12 @@ def record_win_moves(rules, ls, cert: dict, seed: int, *, max_turn: int = 4, bud
     return [[x["kind"], x["keys"]] for x in eng.log[at:] if x["p"] == 0]
 
 
+def _where(s, defn: str) -> str:
+    """自分(0)の札 defn がいるゾーン名（複数あれば使える所を優先）。無ければ none。"""
+    found = [z for z, pl in s.zones.items() for cid in (pl[0] if pl else []) if s.cards[cid].defn == defn]
+    return next((z for z in ("hand", "bz") if z in found), found[0] if found else "none")
+
+
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
             fallback: bool = False, start=None, wait: bool = True, tutors: dict | None = None) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
@@ -196,6 +202,18 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     cur.answer(order)
                     out["approx"] = out.get("approx", 0) + 1
                     continue
+                if d["kind"] == "attack" and all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) and out.get("finish_attacks", 0) < 30:
+                    # 台本を使い切ったのに決着していない: 勝ち手段は攻撃の続き（シールドを割り切る）。プレイヤーへ攻撃できる限り攻撃する
+                    alt = next((x for x, k in enumerate(have) if k.startswith("attack:") and k.endswith(":player")), None)
+                    if alt is not None:
+                        out["finish_attacks"] = out.get("finish_attacks", 0) + 1
+                        cur.answer([alt])
+                        continue
+                if d["kind"] == "main" and "pass" in have and out.get("passes", 0) < 6 and any(scripts[t][ptr[t]][0] == "attack" for t in range(len(scripts)) if ptr[t] < len(scripts[t])):
+                    # 台本の次が攻撃なのにメインの局面: 手を打ち終えている（出す札が違う・無い）。パスして攻撃へ進む
+                    out["passes"] = out.get("passes", 0) + 1
+                    cur.answer([have.index("pass")])
+                    continue
                 if d["kind"] == "main" and out.get("catchup", 0) < 4:
                     # メインの手: 台本の先の手（攻撃など）に要る札が手札にあるのに台本がそこへ進めない時、その札を出して追いつく（引き順で出す順が変わる局）
                     up = {tok for t in range(len(scripts)) for q in range(ptr[t], min(ptr[t] + WINDOW, len(scripts[t]))) for w in scripts[t][q][1] for tok in w.split(":")[1:] if tok in core}
@@ -249,6 +267,10 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                         out.update(cause="need_card", miss={"phase": "win", "why": "引き待ちで max_turn を超えた", "need": sorted(need - avail)})
                         break
                     continue
+                wanted = {tok for st in nxt for w in st[1] for tok in w.replace(",", ":").split(":")[1:] if tok in idset}
+                out["where"] = {c: _where(cur.s, c) for c in sorted(wanted)}   # 台本が次に要る札が今どこにあるか（札が無い／札はあるが打てない の切り分け）
+                if wanted and not need:
+                    out["held"] = any(z in ("hand", "bz") for z in out["where"].values())   # True: 札は使える所にあるのに打てない（マナ・条件）／False: まだ引けていない・別の所にある
                 out.update(cause="need_card" if need - avail else "win_step", miss={"phase": "win", "step": min(ptr), "why": why, "have": [d["kind"], have[:8]],
                                                    "want": [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])][:2]})
                 break
