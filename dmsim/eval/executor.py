@@ -215,6 +215,12 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     cur.answer([next((x for x, k in enumerate(have) if _core_key([k], core)), 0)])
                     out["approx"] = out.get("approx", 0) + 1
                     continue
+                if d["kind"] == "yes_no" and "yes" in have:
+                    # 任意効果の確認: 台本に無い（引き順で追加の誘発が出た）時は、台本の直近の同種の答え（無ければ yes）に合わせる。近似
+                    last = next((sc[q][1][0] for sc in scripts for q in range(min(ptr[0], len(sc)) - 1, -1, -1) if sc[q][0] == "yes_no"), "yes")
+                    cur.answer([have.index(last) if last in have else have.index("yes")])
+                    out["approx"] = out.get("approx", 0) + 1
+                    continue
                 if d["kind"] == "choose_shields":
                     cur.answer(list(range(d["min"])))   # 割るシールドの選び（どれでも同じ。山札を見ない先頭から）
                     continue
