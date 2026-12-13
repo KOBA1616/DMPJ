@@ -73,6 +73,47 @@ def reduce_entry(rid: str, write: bool = False) -> dict:
     return out
 
 
+def run_daily(seconds: float = 300, orders: int = 12, width: int = 150) -> dict:
+    """日次用: 静的点検＋4T到達の一覧。到達は未測定（logs/reach_oracle に無い）の入口だけ、残り時間の範囲で回す（新しく登録されたループにも自動で当たる）。"""
+    import time
+    from collections import Counter
+    from dmsim.cards.decks import load_deck
+    t0 = time.time()
+    rep = audit()
+    decks = sorted((ROOT / "data" / "decks").glob("*.yaml")) + sorted((ROOT / "data" / "decks" / "auto").glob("*.yaml"))
+    decks = [d for d in decks if "fill" not in d.stem]
+    reach, skipped = [], []
+    for r in R.entries():
+        e = r.get("entry")
+        if not e or "loop" not in (r.get("types") or []) or Path(e).stem.endswith("_v1") or not (ROOT / e).exists():
+            continue
+        name = Path(e).relative_to("data/loops/entry").with_suffix("").as_posix()
+        need = Counter()
+        for p in json.loads((ROOT / e).read_text(encoding="utf-8"))["minimal"]:
+            if p["match"].get("name"): need[p["match"]["name"]] += p["n"]
+        deck = None
+        for d in decks:
+            try:
+                have = Counter(load_deck(str(d)))
+            except Exception:   # noqa: BLE001
+                continue
+            if all(have[c] >= min(n, 4) for c, n in need.items()):
+                deck = d; break
+        if deck is None:
+            skipped.append((r["id"], "入口の札が揃うデッキが無い")); continue
+        out = ROOT / "logs" / "reach_oracle" / f"{name.replace('/', '_')}_{deck.stem}.json"
+        if out.exists():
+            continue
+        if time.time() - t0 > seconds:
+            skipped.append((r["id"], "予算切れ（翌日に続き）")); continue
+        subprocess.run([sys.executable, "tools/reach_oracle.py", "--entry", name, "--deck", str(deck.relative_to(ROOT)),
+                        "--orders", str(orders), "--width", str(width), "--max-own-turn", "4"], cwd=ROOT, capture_output=True)
+        if out.exists():
+            rows = json.loads(out.read_text())
+            reach.append({"id": r["id"], "deck": deck.stem, "reached_4t": sum(1 for x in rows if x["reached"]), "orders": len(rows)})
+    return {"audit_problems": rep["problems"], "orphans": rep["orphans"], "reach": reach, "skipped": skipped, "seconds": round(time.time() - t0)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reduce", nargs="*", help="最小Mを求め直す登録簿のid")
