@@ -107,12 +107,13 @@ def raw_table(ls, turns=(3, 4, 6), deck=None) -> dict:
 
 def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6, budget: int = 200, n_det: int = 8,
             opp_level: int = 0, route: str | None = None, route_log: str | None = None,
-            route_opts: dict | None = None, trace=None):
+            route_opts: dict | None = None, trace=None, fill_any: bool = False):
     """1局。trace(eng, turn): 自分の各ターン終了時（と開始時 0）に呼ぶ観測用の口（既定 None、解剖ツール用）。
     戻り値 dict: seed, first, opp, cards_turn, entry_turn（0=開始時、未到達 None）, verdict（ruler.judge）, res。
     opp_level: 相手の抵抗の段階（search.opponent.resistance）。0 は従来の無抵抗。opp_deck を渡すとデッキだけ差し替える。
     route: 経路の名前（data/loops/route/）。渡すと葉の評価に経路の段の点を足す（search.route_goal、既定 None は従来どおり）。
     route_opts: search.route_goal.make_value_fn の切り替え（mult / partial / elsewhere / away）。
+    fill_any: 入口の穴埋め札（墓地の名前指定 n>=4）を「墓地の合計が元の合計以上」で数える（穴埋め札が違うデッキ用。reach_bound と同じ数え方）。
     段の到達は route を渡さなくても名前があれば記録したいので、記録だけは route_log で別に指定できる。"""
     deck = list(deck or L.deck_of(ls))
     opp_model, lvl_deck = resistance(opp_level)
@@ -120,6 +121,9 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
     first = seed % 2
     alts = core_alts(ls)
     me = 0
+    if fill_any:
+        from .reach_bound import MinimalGoal
+        entry_goal = MinimalGoal(ls, True)
     t0 = time.perf_counter()
     res = GameResult(seed=seed, first_player=first, opp=opp_model.name if opp_model else "none")
     rec = {"cards_turn": None, "cards_turn_any": None, "entry_turn": None, "entry_mana": None, "route": route, "stage_turn": {}}
@@ -135,7 +139,7 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
             rec["cards_turn"] = t
         if rec["cards_turn_any"] is None and alts and any_met(e, me, alts):   # 旧い数え方（マナも数える、並記用）
             rec["cards_turn_any"] = t
-        if rec["entry_turn"] is None and not L.unmet(e, ls):
+        if rec["entry_turn"] is None and (entry_goal.met(e) if fill_any else not L.unmet(e, ls)):
             rec["entry_turn"] = t
             rec["entry_mana"] = len(e.s.zones["mana"][me])
         if stages:
