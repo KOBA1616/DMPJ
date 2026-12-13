@@ -1,6 +1,6 @@
 """律速を補う札を候補から自動で選んで、別のデッキファイルに組み直す（デッキ・入口を問わない）。
 reach_bottleneck が「枚数では補えない（4枚積み済み）」と出した札の供給手段を足す:
-  mill（山札の上から墓地へ）／draw（引く・山札から手札へ）を効果データから自動分類し、
+  mill（山札の上から墓地へ）／draw（引く・山札から手札へ）／ramp（マナ加速）／cheat（踏み倒し）を効果データから自動分類し、
   同じ文明で安い札を点数順に選び、入口M・中核に使わない札（穴埋め）の枠だけを置き換える。元のデッキは書き換えない。
   supply_candidates(rules, deck, ls, kind, max_cost=3) -> [(score, cost, card_id)]
   rebuild(rules, deck, ls, kind, n_swap=8, per_card=4) -> 新しい札ID列"""
@@ -35,6 +35,12 @@ def supply_kind(card) -> Counter:
                     c["mill"] += int(sel.get("from_top", 1) or 1) if str(sel.get("from_top", 1)).isdigit() else 1
                 elif to == "hand":
                     c["draw"] += 1
+                elif to == "mana":
+                    c["ramp"] += 1
+            elif e.get("op") == "move" and e.get("to") == "mana" and sel.get("zone") in ("deck", "hand"):
+                c["ramp"] += 1
+            elif e.get("op") == "play_free":
+                c["cheat"] += 1
     return c
 
 
