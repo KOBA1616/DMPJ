@@ -65,9 +65,19 @@ def free_slots(deck, ls) -> list[int]:
     return [i for i, cid in enumerate(deck) if cid not in keep]
 
 
-def rebuild(rules, deck, ls, kind: str, n_swap: int = 8, per_card: int = 4, max_cost: int = 3) -> list[str]:
+def rebuild(rules, deck, ls, kind: str, n_swap: int = 8, per_card: int = 4, max_cost: int = 3, trim: tuple = ()) -> list[str]:
+    """trim: 中核の札IDを1枚ずつ外して枠にする（入口Mが要る枚数は残す）。n_swap は穴埋め枠の数に足して数える。"""
     cands = supply_candidates(rules, deck, ls, kind, max_cost)
     slots = free_slots(deck, ls)[:n_swap]
+    need = {}
+    for p in ls.minimal:
+        nm = p.match.get("name")
+        if nm:
+            need[nm] = max(need.get(nm, 0), p.n)
+    for cid in trim:
+        idx = [i for i, c in enumerate(deck) if c == cid]
+        if len(idx) > need.get(cid, 0):
+            slots.append(idx[-1])
     new = list(deck)
     it = iter(cands)
     cur, left = None, 0

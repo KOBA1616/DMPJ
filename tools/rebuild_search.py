@@ -11,6 +11,7 @@ from dmsim.cards.decks import load_deck
 from dmsim.eval import loop_entry as L
 from dmsim.eval import reach_bound as RB
 from dmsim.eval.reach_bound import DECISION_OWN_TURN
+from dmsim.eval.reach_bottleneck import find_bottlenecks
 from dmsim.discovery.rebuild_supply import rebuild
 
 
@@ -38,9 +39,16 @@ def main():
     rules, ls = load_rules(), L.load(a.entry)
     base = load_deck(a.deck)
     variants = {"base": base}
+    # 中核のうち「引けるかどうかが到達の早さに効かない」札（gap が小さい）を1枚ずつ外して枠にする案も足す
+    with Pool(a.workers) as p:
+        rows0 = p.map(_one, [(a.entry, base, sd, a.screen_width, DECISION_OWN_TURN) for sd in range(1, 41)], chunksize=1)
+    bn = [b for b in find_bottlenecks(rules, ls, base, rows0, fast_turn=DECISION_OWN_TURN) if b["gap"] is not None]
+    weak = tuple(b["name"] for b in sorted(bn, key=lambda b: abs(b["gap"]))[:2])
+    print("trim candidates (gap small):", weak, flush=True)
     for kind in ("mill", "draw", "ramp", "cheat"):
         for ns in (4, 8):
             variants[f"{kind}{ns}"] = rebuild(rules, base, ls, kind, n_swap=ns)
+        variants[f"{kind}4_trim"] = rebuild(rules, base, ls, kind, n_swap=4, trim=weak)
     scored = []
     for name, deck in variants.items():
         s = measure(ls, deck, range(1, a.screen_n + 1), a.screen_width, DECISION_OWN_TURN, a.workers)
