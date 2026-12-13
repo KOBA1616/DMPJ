@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 
 from ..base.loopspec import Pred
-from ..search.turn import own_turn
+from ..search.api import own_turn
 
 ZONES = ("bz", "graveyard", "hand", "mana")
 
