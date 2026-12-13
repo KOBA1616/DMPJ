@@ -43,8 +43,19 @@ def audit(reg_path=None) -> dict:
             problems.append((rid, f"入口が読めない: {ex}"))
         if "loop" in typ and not (r.get("certificate") or {}).get("moves") and not R.cert_row(rid):
             info.append((rid, "自動証明書なし（minimal_board の縮約は証明書の起点が要る）"))
+    # 棄却側(rejected)・経路の段(route_stages)のファイル欠落（日次のコミットに入口・経路のファイルが入らなかった時に出る。測定は欠落行を飛ばす）
+    reg = R.load() if not reg_path else R.load(reg_path)
+    missing = []
+    for r in reg["rejected"]:
+        e = r.get("entry")
+        if e and not (ROOT / e).exists():
+            missing.append((r["id"], f"棄却行の入口ファイルが無い: {e}"))
+    for r in rows + reg["rejected"]:
+        rs = r.get("route_stages")
+        if isinstance(rs, str) and not (ROOT / "data" / "loops" / "route" / f"{rs}.yaml").exists():
+            missing.append((r["id"], f"経路の段ファイルが無い: {rs}"))
     orphans = sorted(str(p.relative_to(ROOT)) for p in ENTRY_DIR.rglob("*.json") if p.resolve() not in used and p.parent.name != "auto")
-    return {"n": len(rows), "problems": problems, "info": info, "orphans": orphans}
+    return {"n": len(rows), "problems": problems, "info": info, "orphans": orphans, "missing": missing}
 
 
 def reduce_entry(rid: str, write: bool = False) -> dict:
@@ -111,7 +122,7 @@ def run_daily(seconds: float = 300, orders: int = 30, width: int = 200) -> dict:
         if out.exists():
             rows = json.loads(out.read_text())
             reach.append({"id": r["id"], "deck": deck.stem, "reached_4t": sum(1 for x in rows if x["reached"]), "orders": len(rows)})
-    return {"audit_problems": rep["problems"], "orphans": rep["orphans"], "reach": reach, "skipped": skipped, "params": {"orders": orders, "width": width, "max_own_turn": 4}, "seconds": round(time.time() - t0)}
+    return {"audit_problems": rep["problems"], "missing_files": rep["missing"], "orphans": rep["orphans"], "reach": reach, "skipped": skipped, "params": {"orders": orders, "width": width, "max_own_turn": 4}, "seconds": round(time.time() - t0)}
 
 
 def main():
@@ -125,6 +136,7 @@ def main():
     print(f"登録簿 {rep['n']} 件")
     for rid, m in rep["problems"]: print("NG ", rid, m)
     for rid, m in rep["info"]: print("   ", rid, m)
+    for rid, m in rep["missing"]: print("欠落", rid, m)
     for o in rep["orphans"]: print("孤立(登録簿から参照なし)", o)
     for rid in a.reduce or []:
         print(reduce_entry(rid))

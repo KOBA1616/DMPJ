@@ -57,6 +57,9 @@ def main(argv=None):
         left = cfg.get("total_seconds", 1500) - (time.time() - t_start)
         au = audit_entries.run_daily(seconds=max(min(left, 300), 0))
         d = json.loads(latest.read_text(encoding="utf-8")); d["entry_audit"] = au
+        # 登録簿に載った入口・経路のファイルがコミットから漏れないよう、未追跡のファイルを一覧に残す（日次のコミットはこの一覧も add する）
+        st = subprocess.run(["git", "status", "--porcelain", "data/loops", "data/registry"], cwd=ROOT, capture_output=True, text=True).stdout
+        d["files_to_commit"] = [l[3:] for l in st.splitlines() if l.strip()]
         latest.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         print("entry_audit:", len(au["audit_problems"]), "problems,", len(au["reach"]), "reach measured")
     except Exception as ex:   # noqa: BLE001  点検の失敗で日次を止めない
