@@ -52,7 +52,7 @@ def measure(cid: str, part: str, n: int, *, width: int = 300) -> dict:
         r.pop("reach_rows", None)
         out.update(entry_reach=r["entry_reach"], cards=r["cards"], stage2=r["stage2"], kill_3_4=r["kill_3_4"], via=r["via"], route=r["route"])
     elif part == "bound":
-        rows = RB.reach_bound(rules, name, seeds, width=width, max_own_turn=6)
+        rows = RB.reach_bound(rules, name, seeds, width=width, max_own_turn=RB.DECISION_OWN_TURN)
         out.update(RB.summarize(rows), width=width)
     elif part == "finish":
         cr = R.cert_row(cid, reg)

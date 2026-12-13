@@ -11,7 +11,7 @@ from dmsim.base.workspace import load_rules
 from dmsim.cards.decks import load_deck
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
-from dmsim.eval.reach_bound import MinimalGoal, own_turn
+from dmsim.eval.reach_bound import MinimalGoal, own_turn, DECISION_OWN_TURN as RB_DECISION
 from dmsim.search.api import reach_target
 from dmsim.discovery.rebuild_supply import supply_kind
 
@@ -63,7 +63,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entry", required=True); ap.add_argument("--deck", required=True)
     ap.add_argument("--orders", type=int, default=60); ap.add_argument("--width", type=int, default=200)
-    ap.add_argument("--max-own-turn", type=int, default=4); ap.add_argument("--top", type=int, default=12)
+    ap.add_argument("--max-own-turn", type=int, default=RB_DECISION); ap.add_argument("--top", type=int, default=12)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--tag", default="")
     a = ap.parse_args()
     with Pool(a.workers) as p:

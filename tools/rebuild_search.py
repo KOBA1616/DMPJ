@@ -10,6 +10,7 @@ from dmsim.base.workspace import load_rules
 from dmsim.cards.decks import load_deck
 from dmsim.eval import loop_entry as L
 from dmsim.eval import reach_bound as RB
+from dmsim.eval.reach_bound import DECISION_OWN_TURN
 from dmsim.discovery.rebuild_supply import rebuild
 
 
@@ -23,7 +24,6 @@ def measure(entry, deck, seeds, width, mt, workers):
         rows = p.map(_one, [(entry, deck, sd, width, mt) for sd in seeds], chunksize=1)
     s = RB.summarize(rows)
     n = len(rows)
-    s["within5"] = sum(1 for r in rows if r["reached"] and r["own_turn"] <= 5) / n
     s["mean_best"] = sum(r["best"] for r in rows) / n
     return s
 
@@ -43,9 +43,9 @@ def main():
             variants[f"{kind}{ns}"] = rebuild(rules, base, ls, kind, n_swap=ns)
     scored = []
     for name, deck in variants.items():
-        s = measure(ls, deck, range(1, a.screen_n + 1), a.screen_width, 5, a.workers)
-        scored.append((s["within5"], s["mean_best"], name))
-        print("screen", name, {k: round(s[k], 3) for k in ("reached", "within4", "within5", "mean_best")}, flush=True)
+        s = measure(ls, deck, range(1, a.screen_n + 1), a.screen_width, DECISION_OWN_TURN, a.workers)
+        scored.append((s["within4"], s["mean_best"], name))
+        print("screen", name, {k: round(s[k], 3) for k in ("reached", "within4", "within4", "mean_best")}, flush=True)
     scored.sort(reverse=True)
     out = {"screen": scored, "confirm": {}}
     for _, _, name in scored[:a.top]:
@@ -53,7 +53,7 @@ def main():
         if name != "base":
             Path("data/decks/auto").mkdir(parents=True, exist_ok=True)
             Path(f"data/decks/auto/{a.tag}_{name}.yaml").write_text(yaml.safe_dump({"name": f"{a.tag}_{name}", "note": "rebuild_search の案。元は不変", "deck": deck}, allow_unicode=True, sort_keys=False))
-        s = measure(ls, deck, range(1, a.confirm_n + 1), a.confirm_width, 4, a.workers)
+        s = measure(ls, deck, range(1, a.confirm_n + 1), a.confirm_width, DECISION_OWN_TURN, a.workers)
         out["confirm"][name] = s
         print("confirm", name, {k: round(s[k], 4) for k in ("reached", "within4")}, flush=True)
     Path("logs").mkdir(exist_ok=True)
