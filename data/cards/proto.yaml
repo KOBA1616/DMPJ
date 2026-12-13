@@ -1554,11 +1554,9 @@ cards:
     effect:
     - op: may
       body:
-      - op: move
+      - op: play_free
         select:
           ref: self
-        to: bz
-        reason: put
   spell:
   - op: draw
     count: 1
@@ -15419,11 +15417,9 @@ cards:
     effect:
     - op: may
       body:
-      - op: move
+      - op: play_free
         select:
           ref: self
-        to: bz
-        reason: put
   spell:
   - op: draw
     count: 1
@@ -60977,6 +60973,7 @@ cards:
   mana: 1
   abilities:
   - kind: static
+    affects: self
     mod: {break_chooser: victim_always}
 - id: T1813
   name: 試験用登場能力獣

@@ -120,7 +120,8 @@ def free_cast(d):
             mod = ab.get("mod") or {}
             aff = ab.get("affects")
             if isinstance(aff, dict) and aff.get("zone") == "hand" and aff.get("owner", "you") == "you" and \
-                    set(mod.get("allow") or []) & {"cast_free", "play_free", "summon_free"}:
+                    {k for x in (mod.get("allow") or []) for k in (x if isinstance(x, dict) else [x])} \
+                    & {"cast_free", "play_free", "summon_free"}:
                 out.append(aff.get("filter") or {})
     return out
 

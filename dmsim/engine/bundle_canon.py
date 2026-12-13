@@ -204,6 +204,10 @@ def _norm_owner(raw, cov, ctx=None) -> object:
     プレイヤー（{"var": 名前}）は「自分か相手か選ぶ」ので "any"。それ以外の
     式（dict）はそのまま保持し（従来の両系統と同じ）、カバレッジに数える。"""
     if isinstance(raw, dict):
+        if set(raw) == {"owner_of"}:        # 束縛した札の持ち主（自分か相手かは実行時に決まる）
+            if cov is not None:
+                cov.owner_chosen += 1
+            return "any"
         if ctx is not None and set(raw) == {"var"} and raw["var"] in ctx.players:
             if cov is not None:
                 cov.owner_chosen += 1
@@ -262,7 +266,7 @@ def _resolve_src(sel: dict, ctx: _Ctx, default: str | None = None):
                 if isinstance(z, list) and cov is not None:
                     cov.zone_list += 1
                 return z, False
-            if ref in ("event.attacker", "event.opponent", "event.target"):
+            if ref in ("event.attacker", "event.opponent", "event.target", "event.under", "event.top"):
                 return "bz", False
             if ref == "event.shield":
                 prem = ctx.prem

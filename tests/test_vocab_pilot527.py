@@ -41,7 +41,8 @@ import pytest
 import yaml
 
 from dmsim.cards import schema
-from dmsim.cards.defs import DefError, load_rules, load_tables, parse_card
+from dmsim.cards.defs import DefError, load_tables, parse_card
+from dmsim.base.workspace import load_rules
 from tests.conftest import setup
 
 rules = load_rules()
