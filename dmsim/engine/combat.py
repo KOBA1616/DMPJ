@@ -65,6 +65,24 @@ class CombatMixin:
                     return hit, False
         return creature_opts, True
 
+    def _attack_target_chooser(self, a):
+        """第891弾: 攻撃先の選択を防御側が行う常在型 (mod attack_target_choice)。
+        防御側 (1-a) のバトルゾーンに該当する常在型を持つクリーチャーがいれば
+        そのコントローラー (1-a) を返し、無ければ None を返す。choice_replacement
+        （第778弾）と同型に常在型を直接走査する（if は _static_cond で見る）。"""
+        for c in self.bz_tops(1 - a):
+            for _, ab in self.abilities(c, "static"):
+                if not (ab.get("mod") or {}).get("attack_target_choice"):
+                    continue
+                if ab.get("affects") not in (None, "self"):
+                    continue
+                if ab.get("zone", "bz") != "bz":
+                    continue
+                if "if" in ab and not self._static_cond(ab["if"], {"you": 1 - a, "self": self.s.ref(c), "vars": {}}):
+                    continue
+                return 1 - a
+        return None
+
     def _attack_cost(self, cid):
         """第779弾: 攻撃時の支払いゲート（mod attack_cost）。無ければ None。"""
         for _, ab in self.abilities(cid, "static"):

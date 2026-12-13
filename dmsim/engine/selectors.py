@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from .state import rng_below
 from .registry import read_only
+from dmsim.cards.cardstore import illustrator_map, rarity_map
 
 
 def _civ_list(v) -> list:
@@ -126,6 +127,23 @@ class SelectorMixin:
             r = env["event"].get(name.split(".", 1)[1])
             return [r] if isinstance(r, list) else []
         return list(env.get("vars", {}).get(name, []))
+
+    def _resolve_filter_exprs(self, f, env):
+        """フィルタの辞書値のうち式だけを解決時に計算する（第908弾）。
+        cost_le: {cost_of: ...} 等の式値は eval_expr で数値化する一方、
+        cost_eq_ref / linkable_to の {ref: ...}、power_mod の {mod, eq}、
+        evolve_from_filter の {race_has: ...} は参照指定形・リテラルであって
+        式ではないので素通しする。従来は辞書値をすべて eval_expr に通して
+        いたため {ref: ...} は bad expr で落ち、cost_eq_ref 付き select は
+        この経路で壊れていた（第880弾の潜在バグ。filter_match 直では動く）。
+        式とみなすのは単一キーかつキーが _EXPR_KEYS にある辞書だけ
+        （実データの全数スキャンで確認した形に一致）。"""
+        if not f or not any(isinstance(v, dict) for v in f.values()):
+            return f
+        return {k: self.eval_expr(v, env)
+                if isinstance(v, dict) and len(v) == 1
+                and next(iter(v)) in self._EXPR_KEYS else v
+                for k, v in f.items()}
 
     def _chars_val(self, cid: int, key: str):
         """参照先の特性1項目。評価中のカード（_chars_busy）は印刷特性で見る（再入防止。第145弾の
@@ -259,8 +277,7 @@ class SelectorMixin:
                     lst = [c for c in lst if c != env["self"][0]]
                 f = spec.get("filter")
                 if f:   # 第515弾: 特性で絞る（「このターン自分の同名が出ていなければ」等。照合は問い合わせ時点の特性）
-                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
-                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    f = self._resolve_filter_exprs(f, env)
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 return len(lst)
             if "drew" in x:   # このターン、そのプレイヤーがカードを引いた枚数（第142弾）
@@ -407,8 +424,7 @@ class SelectorMixin:
                     lst = [c for c in lst if c != env["self"][0]]
                 f = spec.get("filter")
                 if f:
-                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
-                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    f = self._resolve_filter_exprs(f, env)
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]   # フィルタは問い合わせ時点の特性で照合する（バンドA の設計既定）
                 total += len(lst)
             return total
@@ -417,8 +433,7 @@ class SelectorMixin:
             for p in players:
                 lst = list(s.turn_counters.get(f"summoned:{p}", []))
                 f = spec["filter"]
-                if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
-                    f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                f = self._resolve_filter_exprs(f, env)
                 lst = [c for c in lst if self.filter_match(c, f, env=env)]   # フィルタは問い合わせ時点の特性で照合する（attack と同じ既定）
                 total += len(lst)
             return total
@@ -428,8 +443,7 @@ class SelectorMixin:
                 lst = list(s.turn_counters.get(f"enter_unpaid:{p}", []))
                 f = spec.get("filter")
                 if f:
-                    if any(isinstance(v, dict) for v in f.values()):
-                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    f = self._resolve_filter_exprs(f, env)
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
@@ -439,8 +453,7 @@ class SelectorMixin:
                 lst = list(s.turn_counters.get(f"cast_unpaid:{p}", []))
                 f = spec.get("filter")
                 if f:
-                    if any(isinstance(v, dict) for v in f.values()):
-                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    f = self._resolve_filter_exprs(f, env)
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
@@ -450,8 +463,7 @@ class SelectorMixin:
                 lst = list(s.turn_counters.get(f"grave_put:{p}", []))
                 f = spec.get("filter")
                 if f:
-                    if any(isinstance(v, dict) for v in f.values()):   # 式の値は問い合わせ時点の env で計算する
-                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    f = self._resolve_filter_exprs(f, env)
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
@@ -461,8 +473,7 @@ class SelectorMixin:
                 lst = list(s.turn_counters.get(f"shield_grave:{p}", []))
                 f = spec.get("filter")
                 if f:
-                    if any(isinstance(v, dict) for v in f.values()):
-                        f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+                    f = self._resolve_filter_exprs(f, env)
                     lst = [c for c in lst if self.filter_match(c, f, env=env)]
                 total += len(lst)
             return total
@@ -484,10 +495,42 @@ class SelectorMixin:
             return False
         return True
 
+    def _is_oni_time_cmp(self, cmpv) -> bool:
+        # 第909弾: 鬼タイム条件の形か。sum(count shield you, count shield opp)
+        # <= 6（sum の順序不問）。converted 全数スキャンでこの形は47件すべて
+        # 鬼タイム条件で、他の用途の同形 cmp は0件。
+        try:
+            a, op, b = cmpv
+        except (TypeError, ValueError):
+            return False
+        if op != "<=" or b != 6:
+            return False
+        if not isinstance(a, dict) or set(a) != {"sum"}:
+            return False
+        parts = a["sum"]
+        if not isinstance(parts, list) or len(parts) != 2:
+            return False
+        want = {frozenset({"zone": "shield", "owner": "you"}.items()),
+                frozenset({"zone": "shield", "owner": "opp"}.items())}
+        got = set()
+        for p in parts:
+            if not isinstance(p, dict) or set(p) != {"count"}:
+                return False
+            if not isinstance(p["count"], dict):
+                return False
+            got.add(frozenset(p["count"].items()))
+        return got == want
+
     def eval_cond(self, c, env) -> bool:
         if "exists" in c:
             return bool(self.candidates(c["exists"], env))
         if "cmp" in c:
+            # 第909弾: 鬼タイムの上書き旗。op oni_time が立てた
+            # turn_counters の oni_time:<player> があれば、そのプレイヤーの
+            # 鬼タイム条件はシールド合計にかかわらず満たすものとして扱う。
+            if self._is_oni_time_cmp(c["cmp"]) \
+                    and self.s.turn_counters.get(f"oni_time:{env.get('you')}"):
+                return True
             a, op, b = c["cmp"]
             a, b = self.eval_expr(a, env), self.eval_expr(b, env)
             return {"<": a < b, "<=": a <= b, "==": a == b, ">=": a >= b, ">": a > b}[op]
@@ -534,6 +577,16 @@ class SelectorMixin:
         if "ddd_paid" in c:   # D・D・D で実行した（第149弾。「この呪文を『D・D・D』で唱えたなら」）
             paid = bool(env.get("ddd_paid")) or (env.get("event") or {}).get("via") == "d_d_d"
             return paid == bool(c["ddd_paid"])
+        if "cast_via_named" in c:   # 第902弾: この呪文を特定カードの能力で唱えたか（h_play が env["cast_via"] に能力の主の ref、env["cast_from"] に唱えた元のゾーンを置く。op_play_free が PlayTask に via_card を刻む）
+            v = c["cast_via_named"]
+            ref = env.get("cast_via")
+            if not isinstance(ref, (list, tuple)) or not ref:
+                return False
+            if self.cdef(ref[0]).name != v["name"]:   # 印刷名で照合（add_names は見ない。能力の主は印刷名のカード）
+                return False
+            if "from" in v and env.get("cast_from") != v["from"]:
+                return False
+            return True
         if "subject_tapped" in c:   # イベントの対象が移動直前にタップしていたか（第330弾。「破壊された時、これがタップされていれば」: 対象自身の lki を読む）
             lki = (env.get("event") or {}).get("lki") or {}
             return bool(lki.get("tapped")) == bool(c["subject_tapped"])
@@ -711,7 +764,9 @@ class SelectorMixin:
                 return False
             efs = ef if isinstance(ef, list) else [ef]
             if not any(self.filter_match(cid, {k: v for k, v in sub.items() if k != "zone"},
-                                         lki, base, env) for sub in efs):
+                                         lki, base, env)
+                       or self._evo_match(cid, {k: v for k, v in sub.items() if k != "zone"},
+                                          evo=refs[0][0]) for sub in efs):
                 return False
         if "evolves_from" in f:   # 「そのクリーチャーから進化できるカード」（第337弾）。evo_source_of の鏡像:
             # 候補自身の evolve_from（zone を除く）のいずれかに参照カードが合うこと
@@ -725,7 +780,9 @@ class SelectorMixin:
                 return False
             efs = ef if isinstance(ef, list) else [ef]
             if not any(self.filter_match(refs[0][0], {k: v for k, v in sub.items() if k != "zone"},
-                                         None, base, env) for sub in efs):
+                                         None, base, env)
+                       or self._evo_match(refs[0][0], {k: v for k, v in sub.items() if k != "zone"},
+                                          evo=cid) for sub in efs):
                 return False
         if "evolve_from_filter" in f:
             # 第809弾: 候補自身の evolve_from 条件が指定フィルタに合う（「ドラゴンから進化するクリーチャー」）
@@ -778,9 +835,20 @@ class SelectorMixin:
             if not ok:
                 return False
         if "cost_eq_ref" in f:
-            # 第880弾: 参照カードと同じコスト
-            refs = (env.get("vars") or {}).get(f["cost_eq_ref"].get("ref")) if isinstance(f["cost_eq_ref"], dict) and env else None
+            # 第880弾: 参照カードと同じコスト。第908弾: {ref: 名前} は
+            # _expr_refs で解決する（vars／self／event.* を統一。第880弾の
+            # vars 形は従来どおり動く。置換の env は vars が空で event に
+            # 唱えられた呪文が入るため、{ref: "event.subject"} が要る）。
+            refs = self._expr_refs(f["cost_eq_ref"], env) if env else None
             if not refs or ch["cost"] not in [self.chars_ro(r[0])["cost"] for r in refs if isinstance(r, (list, tuple))]:
+                return False
+        if "souls_share_ref" in f:
+            # 第913弾: 参照カードとソウルを1つ以上共有する。ソウルは印刷特性
+            # （fdef）で見る。cost_eq_ref と同じく env が無ければ不一致。
+            refs = self._expr_refs(f["souls_share_ref"], env) if env else None
+            mine = set(self.fdef(cid).souls or ())
+            if not refs or not any(mine & set(self.fdef(r[0]).souls or ())
+                                   for r in refs if isinstance(r, (list, tuple))):
                 return False
         if "sideways" in f:
             if bool(getattr(c, "sideways", False)) != bool(f["sideways"]):
@@ -821,6 +889,22 @@ class SelectorMixin:
         if "victory" in f:
             has = "victory" in (self.fdef(cid).keywords or []) or "Victory Icon" in (self.fdef(cid).text or "")
             if has != bool(f["victory"]):   # 第829弾
+                return False
+        if "rarity" in f:
+            # 第893弾: 印刷レアリティ。定義に明記があればそれ（プロト札など）、無ければ
+            # by_product の公式データ写像で補う。写像に無い ID は一致しない。
+            want = f["rarity"] if isinstance(f["rarity"], list) else [f["rarity"]]
+            cd = self.cdef(cid)
+            r = getattr(cd, "rarity", None) or rarity_map().get(cd.id)
+            if r not in want:
+                return False
+        if "illustrator" in f:
+            # 第895弾: イラストレーター名（完全一致）。定義に明記があればそれ（プロト札など）、無ければ
+            # by_product の公式データ写像で補う。写像に無い ID は一致しない。
+            want = f["illustrator"] if isinstance(f["illustrator"], list) else [f["illustrator"]]
+            cd = self.cdef(cid)
+            v = getattr(cd, "illustrator", None) or illustrator_map().get(cd.id)
+            if v not in want:
                 return False
         if "has_ability" in f:
             # 第825弾: 定型能力を持つ（mana_bakutan 等の面欄・キーワード・pattern）
@@ -929,8 +1013,7 @@ class SelectorMixin:
             out = [c for c in s.cards[base].under
                    if not (sel.get("other") and env.get("self") and c == env["self"][0])]
             f = sel.get("filter", {})
-            if any(isinstance(v, dict) for v in f.values()):   # 式の値は解決時に計算する
-                f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+            f = self._resolve_filter_exprs(f, env)
             return [c for c in out if self.filter_match(c, f, env=env)]
         if "bundle_of" in sel:   # 「シールドの束に含まれるカード」（第148弾）: 解決した束（トップ）ごとに [トップ]＋その下すべてを候補にする。覆われている表向きカードも数え・選択の対象になる（ユーザー決定 2026-11-08）
             v = sel["bundle_of"]
@@ -947,8 +1030,7 @@ class SelectorMixin:
                     if c not in out:
                         out.append(c)
             f = sel.get("filter", {})
-            if any(isinstance(x, dict) for x in f.values()):   # 式の値は解決時に計算する
-                f = {k: self.eval_expr(x, env) if isinstance(x, dict) else x for k, x in f.items()}
+            f = self._resolve_filter_exprs(f, env)
             return [c for c in out if self.filter_match(c, f, env=env)]
         if "exlife_of" in sel:   # 「EXライフ」シールド: そのクリーチャーに紐付いた、今もシールドゾーンにあるカード
             refs = [env["self"]] if sel["exlife_of"] == "self" else env.get("vars", {}).get(sel["exlife_of"], [])
@@ -971,8 +1053,7 @@ class SelectorMixin:
                     if g not in out:
                         out.append(g)
             f = sel.get("filter", {})
-            if any(isinstance(v, dict) for v in f.values()):   # 式の値は解決時に計算する
-                f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+            f = self._resolve_filter_exprs(f, env)
             return [c for c in out if self.filter_match(c, f, env=env)]
         if "host_of" in sel:   # 「そのクロスギアをクロスしているクリーチャー」（第170弾）。値は "self" / 変数名 / セレクタ
             out = []
@@ -981,12 +1062,13 @@ class SelectorMixin:
                 if h is not None and h not in out:
                     out.append(h)
             f = sel.get("filter", {})
-            if any(isinstance(v, dict) for v in f.values()):   # 式の値は解決時に計算する
-                f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+            f = self._resolve_filter_exprs(f, env)
             return [c for c in out if self.filter_match(c, f, env=env)]
         if "ref" in sel:
             r = sel["ref"]
-            if r == "self":
+            if isinstance(r, list):   # 第917弾: 複数の変数を束ねる（「相手の手札1枚と相手のクリーチャー1体」を1回の移動で扱う）
+                refs = [x for nm in r for x in env.get("vars", {}).get(nm, [])]
+            elif r == "self":
                 refs = [env["self"]]
             elif r == "self_moved":   # このカード自身が離れた後の姿（ちょうど1回ゾーンを移った時だけ）。ラスト・バースト等
                 c = s.cards[env["self"][0]]
@@ -1010,8 +1092,7 @@ class SelectorMixin:
             else:
                 refs = env.get("vars", {}).get(r, [])
             f = sel.get("filter")   # 「その中の水のカード」: 変数のカードをさらに絞る
-            if f and any(isinstance(v, dict) for v in f.values()):   # 式の値は解決時に計算する（第229弾: 他の分岐と揃える）
-                f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+            f = self._resolve_filter_exprs(f, env)
             # zone を併記したら、そのゾーンにあるものだけ（第169弾。「そのカードが手札にあれば捨てる」
             # のような、移動済みかどうかを区別する選択に使う。従来は zone が無視されていたが、
             # ref＋zone の併記は実データに無く、素の読みどおりに絞る）
@@ -1043,8 +1124,7 @@ class SelectorMixin:
                 n = self.eval_expr(sel["from_bottom"], env)
                 lst = lst[max(0, len(lst) - n):]
             f = sel.get("filter", {})
-            if any(isinstance(v, dict) for v in f.values()):   # 式の値は解決時に計算する
-                f = {k: self.eval_expr(v, env) if isinstance(v, dict) else v for k, v in f.items()}
+            f = self._resolve_filter_exprs(f, env)
             for cid in lst:
                 if sel.get("other") and env.get("self") and cid == env["self"][0]:
                     continue
@@ -1075,12 +1155,18 @@ class SelectorMixin:
         o.update(extra)
         return o
 
-    def select(self, t: dict, sel: dict, env: dict):
+    def select(self, t: dict, sel: dict, env: dict, no_ignore: bool = False):
         """セレクタを解決して (cids, None) か (None, Decision) を返す。
-        選べる範囲で可能な限り選ぶ（605.2b）。「すべて」は選んだことにならない。"""
+        選べる範囲で可能な限り選ぶ（605.2b）。「すべて」は選んだことにならない。
+        no_ignore（第916弾）: 対象ではなく発生源・モデル・重ね先を選ぶ時は、ignore_effects_from の
+        除外をしない（進化元・クロス先・インベイド先・become／copy_abilities のモデル・choose の記録用選択）。"""
         if "chosen" in t.get("os", {}):
             return t["os"]["chosen"], None
         cands = self.candidates(sel, env)
+        if not no_ignore:   # 第916弾: 効果の発生源を無視するカードは対象から外す（count: all／ref 経路も含む）
+            src = env.get("self")
+            if src:
+                cands = [c for c in cands if not self._ignores_effect_from(c, src)]
         # count: any = 「好きな枚数」（0枚から候補の全部まで選べる）。count: all + up_to: true と同じ
         any_n = sel.get("count") == "any" or (sel.get("count") == "all" and sel.get("up_to"))
         if ("ref" in sel and "count" not in sel) or ("under_of" in sel and "count" not in sel) \

@@ -96,7 +96,7 @@ class Bundle:
 def _walk(ops, cond=False, delayed=False):
     for op in ops:
         o = op.get("op")
-        if o in ("move", "draw", "play_free", "put_under", "swap", "untap"):
+        if o in ("move", "draw", "play_free", "put_under", "swap", "untap", "shield_deck_swap"):
             yield op, cond, delayed
         for k in CHILD_KEYS:
             if k in op:
@@ -131,7 +131,7 @@ def _moves_of(ops, zone: str = "bz") -> list[Move]:
             src = zone if ref_self else sel.get("zone", "?")
             out.append(Move(src, op["to"], ref_self, dict(sel.get("filter", {})), cond, sel.get("owner", "you"),
                             delayed=dl, blind=src == "deck" and "from_top" in sel, many=_many(sel),
-                            alias=op.get("as"), ref=None if ref_self else sel.get("ref")))
+                            alias=op.get("as"), ref=None if ref_self or not isinstance(sel.get("ref"), str) else sel.get("ref")))
         elif o == "play_free":
             sel = op["select"]
             ref_self = sel.get("ref") == "self"
@@ -140,6 +140,9 @@ def _moves_of(ops, zone: str = "bz") -> list[Move]:
         elif o == "swap":   # 革命チェンジ: out（攻撃クリーチャー）が手札へ、in（自分）がバトルゾーンへ
             out.append(Move("bz", "hand", False, {}, cond, delayed=dl))
             out.append(Move("hand", "bz", True, {}, cond, delayed=dl))
+        elif o == "shield_deck_swap":   # 第901弾: シールドと山札を入れ替える
+            out.append(Move("shield", "deck", False, {}, cond, delayed=dl))
+            out.append(Move("deck", "shield", False, {}, cond, delayed=dl))
     return out
 
 
@@ -185,7 +188,8 @@ def bundles_of(rules) -> list[Bundle]:
             if f.spell:
                 # 呪文: 手札から唱えて墓地へ。手札に入ったら（再び）唱えられる
                 ms = ([Move("hand", f.resolve_to, True)] + _moves_of(f.spell)
-                      + _moves_of(f.after_resolve, f.resolve_to))
+                      + _moves_of(f.after_resolve, f.resolve_to)
+                      + _moves_of(f.spell_after, f.resolve_to))  # 第898弾
                 out.append(Bundle(cd.id, cd.name, Premise("move", "hand", subject="self", zone="hand"), ms,
                                   origin="spell", cost=f.cost))
         if "creature" in cd.types:   # クリーチャー: 手札から出す。手札に入ったら出せる

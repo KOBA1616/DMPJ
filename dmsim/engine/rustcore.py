@@ -379,7 +379,7 @@ def _is_plain_spell(d) -> bool:
     """Rust が動かせる呪文（段階3-a）: 効果が単純（_simple_effect）で、S・トリガー以外のキーワード・常在型・特別な唱え方を持たない。"""
     import dataclasses
     from ..cards.defs import CardDef
-    if d.types != ["spell"] or not d.spell or not _simple_effect(d.spell):
+    if d.types != ["spell"] or not d.spell or d.spell_after or not _simple_effect(d.spell):
         return False
     if not set(d.keywords) <= {"s_trigger", "charger"}:
         return False

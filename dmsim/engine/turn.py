@@ -190,7 +190,7 @@ class TurnMixin:
                         opt["face"] = fi
                     out.append(opt)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
-                mc = f.mugen_climb   # ムゲンクライム: 自分のクリーチャーをタップし代替コストを払って手札/墓地から実行
+                mc = f.mugen_climb or self.chars_ro(cid).get("mugen_climb")   # 第914弾: 付与形も見る（第822弾の galaxy_shield と同形）。ムゲンクライム: 自分のクリーチャーをタップし代替コストを払って手札/墓地から実行
                 if mc and self._climb_ready(cid, p, fi, mc):
                     opt = {"key": f"{o['key']}:climb" if fi is None else f"{o['key']}:{fi}:climb", "cid": cid,
                            "name": f.name, "climb": True}
@@ -230,7 +230,7 @@ class TurnMixin:
                 continue
             d = self.cdef(cid)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
-                mc = f.mugen_climb
+                mc = f.mugen_climb or self.chars_ro(cid).get("mugen_climb")   # 第914弾: 付与形も見る
                 if mc and self._climb_ready(cid, p, fi, mc):
                     seen_mc.add(dn)
                     opt = {"key": f"play:{dn}:climb" if fi is None else f"play:{dn}:{fi}:climb",
@@ -744,6 +744,7 @@ class TurnMixin:
 
     def _can_play_face(self, cid, p, face) -> bool:
         d = self.cdef(cid).face(face)
+        gtr = max([e["amount"] for e in self._grant_tap_reduce_avail(cid, face)] or [0])   # 第904弾: 付与されたハイパーエナジーの見積もり（may のため最大値）
         action = self._play_action(d, cid)
         if not self.permits(cid, action) or (d.is_creature() and not self.permits(cid, "enter_bz")):
             return False
@@ -762,7 +763,7 @@ class TurnMixin:
                 else:
                     n = 1
                 cost = max(1, d.cost - n * d.cost_reduce_per_evo) if d.cost_reduce_per_evo else None   # 「コストは0以下にはならない」= 最低1
-                return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, cost, None), self._sac_pool(d, p, cid), cid)), limit=1))
+                return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, cost, None, gtr), self._sac_pool(d, p, cid), cid)), limit=1))
             if isinstance(d.evolve_from, list):   # 進化V: フィルタごとに進化元が要る
                 if not self._evo_v_ready(cid, p, face):
                     return False
@@ -790,8 +791,8 @@ class TurnMixin:
                 cost = max(d.soul_shift["floor"], d.cost - red)
             else:
                 cost = max(1, d.cost - n * d.cost_reduce_per_evo) if d.cost_reduce_per_evo else None   # 「コストは0以下にはならない」= 最低1
-            return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._evo_base_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, cost, None), self._sac_pool(d, p, cid), cid), p)), limit=1))
-        return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, None, None), self._sac_pool(d, p, cid), cid)), limit=1))
+            return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._evo_base_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, cost, None, gtr), self._sac_pool(d, p, cid), cid), p)), limit=1))
+        return bool(self._mana_choices(cid, p, face, cost=self._opt_reduced(cid, face, d, self._sac_reduced(d, self._tap_reduced(d, p, None, None, gtr), self._sac_pool(d, p, cid), cid)), limit=1))
 
     def _declared_cost(self, p, kind, cost):
         """第849弾: 自分のバトルゾーンの declared_cost_reduce（kind 一致）を宣言コストに適用する。"""
@@ -848,13 +849,28 @@ class TurnMixin:
         return o["amount"] * (len(fuel) if o.get("per") else 1)
 
     @read_only
-    def _cost_may_avail(self, cid, face=None) -> list[dict]:
-        """今使える任意のコスト軽減（mod cost_may）。once のものは発生源ごとにターン中1回まで。"""
+    def _cost_may_avail(self, cid, face=None, via=None) -> list[dict]:
+        """今使える任意のコスト軽減（mod cost_may）。once のものは発生源ごとにターン中1回まで。
+        via 付き（第900弾）はその via での実行にだけ効く。via 無しは従来どおり印刷コストに効く。"""
         out = []
         if self._cost_reduction_negated(self.s.cards[cid].controller):
             return out
         for e in self.chars_ro(cid, face)["cost_may"]:
+            if e.get("via") != via:
+                continue
             if e.get("once") and self.s.turn_counters.get(f"cost_may:{e['src']}"):
+                continue
+            out.append(e)
+        return out
+
+    @read_only
+    def _grant_tap_reduce_avail(self, cid, face=None) -> list[dict]:
+        """今使えるハイパーエナジー付与（mod grant_tap_reduce）。once のものは発生源ごとにターン中1回まで（第904弾）。"""
+        out = []
+        if self._cost_reduction_negated(self.s.cards[cid].controller):
+            return out
+        for e in self.chars_ro(cid, face).get("grant_tap_reduce", []):
+            if e.get("once") and self.s.turn_counters.get(f"grant_tap_reduce:{e['src']}"):
                 continue
             out.append(e)
         return out
@@ -893,12 +909,15 @@ class TurnMixin:
     def _tap_pool(self, p) -> list[int]:
         return [c for c in self.bz_tops(p) if "creature" in self.chars_ro(c)["types"] and not self.s.cards[c].tapped]
 
-    def _tap_reduced(self, d, p, cost, tapped):
-        """ハイパーエナジー: タップしたクリーチャー1体につきコストを減らす（床は0）。tapped=None は最大限タップした場合。"""
-        if not d.tap_reduce:
+    def _tap_reduced(self, d, p, cost, tapped, extra=0):
+        """ハイパーエナジー: タップしたクリーチャー1体につきコストを減らす（床は0）。tapped=None は最大限タップした場合。
+        extra（第904弾）: 付与されたハイパーエナジーの量。ハイパーエナジーはキーワード1つのため
+        印刷 tap_reduce とは合算せず、大きい方を取る。"""
+        tr = max(d.tap_reduce, extra)
+        if tr <= 0:
             return cost
         n = len({self.chars_ro(c)["cost"] for c in self._tap_pool(p)}) if tapped is None else len(tapped)
-        return max(0, (d.cost if cost is None else cost) - n * d.tap_reduce)
+        return max(0, (d.cost if cost is None else cost) - n * tr)
 
     def _evo_base_reduced(self, cid, face, d, cost, p, chosen=None):
         """第234弾: 進化元依存のコスト軽減。(a) 出すカード自身の宣言 evo_base_reduce:
@@ -954,45 +973,52 @@ class TurnMixin:
             applied = True
         return out if applied else cost
 
-    def _evo_match(self, c, ef) -> bool:
+    def _evo_match(self, c, ef, evo=None) -> bool:
         """進化元フィルタへの一致。第232弾: 種族指定のあるフィルタには、evolve_base_any の
         許可を持つ進化元も一致する（「どんな種族の進化クリーチャーを置いてもよい」）。
         文明など種族以外の指定は許可では肩代わりしない。
         第273弾: 種族指定が race_has 形（{civs, race_has} の複合を含む）や any_of の枝に
         ある場合も肩代わりする。種族指定を取り除いた残りは通常どおり照合する。
         第304弾: 文明指定のあるフィルタには、evolve_civ_any の許可を持つ進化元も
-        一致する（対の形。種族など文明以外の指定は肩代わりしない）。"""
-        if self.filter_match(c, ef):
+        一致する（対の形。種族など文明以外の指定は肩代わりしない）。
+        第903弾: evo（進化するカード）がある時は permits へ other として渡す。
+        other 付きの許可（例: {races: [フェニックス]} にだけ効く進化許可）は、その
+        other に合う進化にだけ効く。evo 無しは従来どおり（other 無しの許可は無条件に
+        効き、other 付きの許可は絞り込み無しで効く＝後方互換）。"""
+        # 第913弾: 参照つきフィルタ（souls_share_ref {ref: self} 等）には進化する
+        # カード自身を env の self として渡す。evo 無しは従来どおり env 無し。
+        env = {"self": self.s.ref(evo)} if evo is not None else None
+        if self.filter_match(c, ef, env=env):
             return True
-        if self.permits(c, "evolve_base_any") and self._evo_race_waived(c, ef):
+        if self.permits(c, "evolve_base_any", other=evo) and self._evo_race_waived(c, ef, env):
             return True
-        return self.permits(c, "evolve_civ_any") and self._evo_civ_waived(c, ef)
+        return self.permits(c, "evolve_civ_any", other=evo) and self._evo_civ_waived(c, ef, env)
 
-    def _evo_race_waived(self, c, ef) -> bool:
+    def _evo_race_waived(self, c, ef, env=None) -> bool:
         """第273弾: ef の種族指定（races / race_has）を取り除いて c が一致するか。
         any_of は枝ごとに判定し、枝の外にあるキーも各枝へ合わせて見る。"""
         if "any_of" in ef:
             rest = {k: v for k, v in ef.items() if k != "any_of"}
-            return any(isinstance(b, dict) and self._evo_race_waived(c, {**rest, **b})
+            return any(isinstance(b, dict) and self._evo_race_waived(c, {**rest, **b}, env)
                        for b in ef["any_of"])
         if "races" not in ef and "race_has" not in ef:
             return False
         rest = {k: v for k, v in ef.items() if k not in ("races", "race_has")}
-        return self.filter_match(c, rest)
+        return self.filter_match(c, rest, env=env)
 
-    def _evo_civ_waived(self, c, ef) -> bool:
+    def _evo_civ_waived(self, c, ef, env=None) -> bool:
         """第304弾: ef の文明指定（civs / civs_all）を取り除いて c が一致するか。
         _evo_race_waived と対の形（レオパルド・グローリーソードの
         「このクロスギアに、好きな文明の進化クロスギアを置いてもよい」）。
         any_of は枝ごとに判定し、枝の外にあるキーも各枝へ合わせて見る。"""
         if "any_of" in ef:
             rest = {k: v for k, v in ef.items() if k != "any_of"}
-            return any(isinstance(b, dict) and self._evo_civ_waived(c, {**rest, **b})
+            return any(isinstance(b, dict) and self._evo_civ_waived(c, {**rest, **b}, env)
                        for b in ef["any_of"])
         if "civs" not in ef and "civs_all" not in ef:
             return False
         rest = {k: v for k, v in ef.items() if k not in ("civs", "civs_all")}
-        return self.filter_match(c, rest)
+        return self.filter_match(c, rest, env=env)
 
     @read_only
     def _evo_sources(self, cid, p, face=None) -> list[int]:
@@ -1004,12 +1030,12 @@ class TurnMixin:
             for ef in f.evolve_from:
                 pool = self._evo_filter_pool(cid, p, face, ef)
                 for c in pool:
-                    if c not in out and self._evo_match(c, {k: v for k, v in ef.items() if k != "zone"}):
+                    if c not in out and self._evo_match(c, {k: v for k, v in ef.items() if k != "zone"}, evo=cid):
                         out.append(c)
             return out
         ef = {k: v for k, v in (f.evolve_from or {}).items() if k != "zone"} or {}
         pool = self._evo_pool(cid, p, face)
-        return [c for c in pool if self._evo_match(c, ef)]
+        return [c for c in pool if self._evo_match(c, ef, evo=cid)]
 
     def _evo_for_gear(self, cid, face=None) -> bool:
         """第304弾: 進化する面がクロスギアか（進化クロスギア）。進化元は
@@ -1062,7 +1088,7 @@ class TurnMixin:
         for ef in f.evolve_from:
             pool = self._evo_filter_pool(cid, p, face, ef)
             ef = {k: v for k, v in ef.items() if k != "zone"}
-            hit = next((c for c in pool if c not in used and self._evo_match(c, ef)), None)
+            hit = next((c for c in pool if c not in used and self._evo_match(c, ef, evo=cid)), None)
             if hit is None:
                 return False
             used.add(hit)
@@ -1309,6 +1335,10 @@ def h_turn(eng, t):
         eng._raw_move(c, "graveyard")
     was_extra = bool(s.extra_turns)
     s.active = s.extra_turns.pop(0) if was_extra else 1 - s.active   # 500.5
+    while s.active in s.skip_turns:   # 第917弾: 次のターンをとばす（op skip_turn が積んだ分をここで消費する）
+        s.skip_turns.remove(s.active)
+        was_extra = bool(s.extra_turns)
+        s.active = s.extra_turns.pop(0) if was_extra else 1 - s.active
     s.extra_turn = was_extra   # 第263弾: このターンが追加ターンか（cond {extra_turn} の読み先）
     s.turn += 1
     if s.turn > eng.turn_limit:
@@ -1422,9 +1452,10 @@ def st_main(eng, t):                                    # 504
             task["cost_civs"] = fd.galaxy_shield["civs"]
         if o.get("climb"):
             fd = eng.cdef(o["cid"]).face(o.get("face"))
+            mc = fd.mugen_climb or eng.chars_ro(o["cid"]).get("mugen_climb")   # 第914弾: 付与形
             task["climb"] = True
-            task["cost_override"] = fd.mugen_climb["cost"]
-            task["cost_civs"] = fd.mugen_climb["civs"]
+            task["cost_override"] = mc["cost"]
+            task["cost_civs"] = mc["civs"]
         if o.get("alt"):
             fd = eng.cdef(o["cid"]).face(o.get("face"))
             task["alt"] = True
@@ -1545,10 +1576,58 @@ def h_activate(eng, t):
 def st_attack(eng, t):                                  # 505
     s = eng.s
     a = s.active
+    if s.turn_counters.get("atc_cid") is not None:
+        # 第891弾 phase 2: 防御側が攻撃先を選ぶ。phase 1 で攻撃者が選んだ
+        # クリーチャーについて _attack_options から対象だけを出し直す。
+        # phase 1 と phase 2 の間にゲーム行動は入らないので同一の選択肢になる。
+        # 状態は turn_counters に置く（ターンタスクは形検査があるため置けない。
+        # turn_counters はターン開始時にリセットされる）
+        cid = s.turn_counters["atc_cid"]
+        tgt = [o for o in eng._attack_options(a) if o["cid"] == cid]
+        ans, d = eng.ask(t, 1 - a, "attack_target", tgt)
+        if d:
+            return d
+        s.turn_counters.pop("atc_cid")
+        o = tgt[ans[0]]
+        s.turn_counters["attacked"] = True   # ビビッドロー: 「攻撃の前に」の判定
+        eng._push({"t": "attack", "attacker": s.ref(cid), "target": o["target"], "phase": 0, "cp": True})
+        return None
     with eng.chars_scope():   # 選択肢の列挙は読み取りだけ: 同じ状態での特性の計算を使い回す
         atk = eng._attack_options(a)
         forced = {o["cid"] for o in atk if "attack" in eng.chars_ro(o["cid"])["require"]}   # 506.1b 攻撃を強制されたクリーチャーは攻撃させなくてはいけない
         act = [o for o in eng._activate_options(a, atk) if o.get("tap") not in forced]       # タップ能力で攻撃を免れることはできない（タップしない under 形は免れないので可）
+    if eng._attack_target_chooser(a) is not None:
+        # 第891弾 phase 1: 攻撃者は攻撃するクリーチャーだけを選ぶ。対象は
+        # phase 2 で防御側が選ぶ。起動型能力と pass は通常どおり扱う
+        seen = set()
+        pick = []
+        for o in atk:
+            if o["cid"] in seen:
+                continue
+            seen.add(o["cid"])
+            pick.append({"key": f"attack:{s.cards[o['cid']].defn}:target", "cid": o["cid"]})
+        opts = pick + act + ([] if forced else [{"key": "pass"}])
+        ans, d = eng.ask(t, a, "attack", opts)
+        if d:
+            return d
+        o = opts[ans[0]]
+        if o["key"] == "pass":
+            eng._step_done(t)
+        elif o["key"].startswith("activate:"):                  # 602 起動型能力: コストを払い、効果は待機状態になる
+            if o.get("tap") is not None:
+                s.mut_card(o["tap"]).tapped = True
+            if o.get("tap_mana"):   # 複合コスト（マナもタップする）は activate タスクで残りを払ってから効果へ
+                eng._push({"t": "activate", "cid": o["cid"], "player": a, "ab": o["ab"]})
+            else:
+                ab = dict(eng.abilities(o["cid"], "activate"))[o["ab"]]
+                ops = list(ab["effect"])
+                if o.get("under_cost"):   # コスト: 下のカードを墓地に置く（効果より先に処理する。第53弾）
+                    ops = [{"op": "move", "select": {"under_of": "self", "count": o["under_cost"]},
+                            "to": "graveyard", "reason": "put"}] + ops
+                eng._push(eng._child(ops, {"you": a, "self": s.ref(o["cid"]), "vars": {}}))
+        else:
+            s.turn_counters["atc_cid"] = o["cid"]
+        return None
     opts = atk + act + ([] if forced else [{"key": "pass"}])
     ans, d = eng.ask(t, a, "attack", opts)
     if d:
@@ -1629,6 +1708,12 @@ def h_play(eng, t):
     if s.cards[cid].gen != t["gen"] or (s.cards[cid].zone in ("bz", "hold") and not t.get("rinne")):
         eng._pop(t)
         return None
+    # 第892弾: 実行が置換された（instead の解決後に再入）。実行しない。
+    # PlayTask の形検査があるため印は turn_counters に置く（第891弾の
+    # atc_cid と同じ作法。gen 付きでこの実行だけを指す）。
+    if s.turn_counters.get(f"exec_replaced:{cid}:{t['gen']}"):
+        eng._pop(t)
+        return None
     d = eng.cdef(cid).face(face)
     action = eng._play_action(d, cid)
     with eng.chars_scope():   # 読み取りだけの判定
@@ -1667,19 +1752,45 @@ def h_play(eng, t):
         step_i = t.get("alt_step", 0)
         if step_i < len(ac["do"]):
             st = ac["do"][step_i]
-            cands = eng._alt_step_cands(st, p, cid)   # 第292弾: owner を honor（共有 bz で相手のカードを払えない）
-            if len(cands) < st["count"]:
-                eng._pop(t)
-                return None
-            ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in cands], st["count"], st["count"])
-            if dd:
-                return dd
+            picked = t.get("alt_pick")
+            if picked is None:
+                cands = eng._alt_step_cands(st, p, cid)   # 第292弾: owner を honor（共有 bz で相手のカードを払えない）
+                if len(cands) < st["count"]:
+                    eng._pop(t)
+                    return None
+                ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in cands], st["count"], st["count"])
+                if dd:
+                    return dd
+                picked = [cands[i] for i in ans]
+                # 第894弾: 山札の一番下へ置く時は「好きな順序で」並べる。
+                # ask は候補数＝選択数だと選択肢を出さず候補順で返すため、
+                # 順序は order_cards 諮問で改めて決める（move op と同形）。
+                # shuffle 付きは順序をランダム化する文言のため対象外。
+                if (st.get("position") == "bottom" and not st.get("shuffle")
+                        and len(picked) > 1
+                        and len({eng.s.cards[c].defn for c in picked}) > 1):
+                    t["alt_pick"] = picked
+            if "alt_pick" in t:
+                # 第894弾: 順序の諮問（再入時もここから。選んだ札は alt_pick にある）。
+                oa, od = eng.ask(t, p, "order_cards",
+                                 [eng._card_option(c, True) for c in picked],
+                                 len(picked), len(picked))
+                if od:
+                    return od
+                picked = [picked[i] for i in oa]
+                del t["alt_pick"]
             if st.get("tap"):
                 # タップで支払う（第57弾）
-                evs = [{"ev": "tap", "subject": s.ref(cands[i])} for i in ans]
+                evs = [{"ev": "tap", "subject": s.ref(c)} for c in picked]
             else:
-                evs = [{"ev": "move", "subject": s.ref(cands[i]), "to": st["to"], "reason": st.get("reason", "pay")}
-                       for i in ans]
+                # 第894弾: do ステップの position（top/bottom）を ev move に
+                # 渡す。従来は渡しておらず、登録済み3枚（dm25ex2-cho014 /
+                # dmex09-004 / dm26rp3-tr009）の position: bottom が無視され
+                # 山札の上に置かれていた。ev 側は既定 top（events.py:558）。
+                evs = [{"ev": "move", "subject": s.ref(c), "to": st["to"],
+                        "reason": st.get("reason", "pay"),
+                        "position": st.get("position", "top")}
+                       for c in picked]
             t["alt_step"] = step_i + 1
             if evs:
                 eng._push(eng.ev_task(evs))
@@ -1735,7 +1846,7 @@ def h_play(eng, t):
                 ef_raw = face_def.evolve_from[len(chosen)]
                 ef = {k: v for k, v in ef_raw.items() if k != "zone"}
                 used = {r[0] for r in chosen}
-                cands = [c for c in eng._evo_filter_pool(cid, p, face, ef_raw) if c not in used and eng._evo_match(c, ef)]
+                cands = [c for c in eng._evo_filter_pool(cid, p, face, ef_raw) if c not in used and eng._evo_match(c, ef, evo=cid)]
                 if not cands:
                     eng._pop(t)
                     return None
@@ -1827,7 +1938,31 @@ def h_play(eng, t):
         eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(cands[ans[0]]),
                                 "to": ac2.get("to", "graveyard"), "reason": ac2.get("reason", "destroy")}]))
         return None
-    if d.tap_reduce and not t["free"] and not t.get("tap_done"):     # ハイパーエナジー: コストが異なるクリーチャーを好きな数タップ
+    if not t["free"] and not d.tap_reduce and not t.get("tap_grant_done"):   # 第904弾: ハイパーエナジーの付与（支払い経路での諮問）
+        # avail をタスクにキャッシュする: 再入時に再計算すると accepted の once 項が消えて index がずれるため
+        if "tap_grant_avail" not in t:
+            t["tap_grant_avail"] = eng._grant_tap_reduce_avail(cid, face)
+        avail = t["tap_grant_avail"]
+        i = t.get("tap_grant_i", 0)
+        while i < len(avail):
+            e = avail[i]
+            if e.get("must"):   # 強制の付与: 確認せずに適用する
+                t["tap_reduce_grant"] = e["amount"]
+                if e.get("once"):
+                    s.turn_counters[f"grant_tap_reduce:{e['src']}"] = 1
+                i += 1
+                continue
+            ans, dd = eng.ask(t, p, "choose_cards", [{"key": "grant"}, {"key": "normal"}], 1, 1)
+            if dd:
+                t["tap_grant_i"] = i
+                return dd
+            if ans and ans[0] == 0:
+                t["tap_reduce_grant"] = e["amount"]
+                if e.get("once"):
+                    s.turn_counters[f"grant_tap_reduce:{e['src']}"] = 1
+            i += 1
+        t["tap_grant_done"] = True
+    if (d.tap_reduce or t.get("tap_reduce_grant")) and not t["free"] and not t.get("tap_done"):     # ハイパーエナジー: コストが異なるクリーチャーを好きな数タップ
         chosen = t.setdefault("tap", [])
         used = {eng.chars_ro(c)["cost"] for c in chosen}
         cands = [c for c in eng._tap_pool(p) if c not in chosen and eng.chars_ro(c)["cost"] not in used]
@@ -1863,7 +1998,7 @@ def h_play(eng, t):
             t["launcher"] = [s.ref(pool[i]) for i in ans]
         t["launcher_done"] = True
     if t.get("climb") and not t.get("climb_done"):   # ムゲンクライム: 自分のクリーチャーを指定数タップする
-        mc = d.mugen_climb
+        mc = d.mugen_climb or eng.chars_ro(cid).get("mugen_climb")   # 第914弾: 付与形
         pool = [c for c in eng.bz_tops(p) if not s.cards[c].tapped and "creature" in eng.chars_ro(c)["types"]]
         if len(pool) < mc["tap"]:
             eng._pop(t)
@@ -1950,7 +2085,7 @@ def h_play(eng, t):
                 eng._push(*seq)
                 return None               # 行動の適用を終えてから支払いに進む
     if not t["free"] and not t.get("cost_may_done"):    # 任意のコスト軽減（cost_may）: 発生源ごとに使うか選ぶ
-        avail = eng._cost_may_avail(cid, face)
+        avail = eng._cost_may_avail(cid, face, via=t.get("via"))   # 第900弾: via 限定はその via での実行にだけ効く
         i = t.get("cost_may_i", 0)
         while i < len(avail):
             e = avail[i]
@@ -1978,15 +2113,19 @@ def h_play(eng, t):
             cost = max(d.soul_shift["floor"], d.cost - sum(eng.chars_ro(r[0])["cost"] for r in t.get("evo", [])))
         else:
             cost = max(1, d.cost - n * d.cost_reduce_per_evo) if d.cost_reduce_per_evo else None   # 「コストは0以下にはならない」= 最低1
-        cost = eng._sac_reduced(d, eng._tap_reduced(d, p, cost, t.get("tap", [])), t.get("sac", []), cid)
+        cost = eng._sac_reduced(d, eng._tap_reduced(d, p, cost, t.get("tap", []), t.get("tap_reduce_grant", 0)), t.get("sac", []), cid)
         cost = eng._evo_base_reduced(cid, face, d, cost, p, chosen=[r[0] for r in t.get("evo", [])])   # 第234弾: 進化元依存の軽減
         if t.get("reduced"):
             o = ch0["opt_reduce"]
             cost = max(o.get("floor", 0), (d.cost if cost is None else cost) - eng._opt_amount(o, t.get("fuel", []), {"you": p, "self": s.ref(cid), "vars": {}}))
-        if t.get("cost_may_total"):
-            cost = max(t.get("cost_may_min", 0), (d.cost if cost is None else cost) - t["cost_may_total"])
-        if t.get("cost_override") is not None:   # 代替コスト（キリフダッシュ等）は他の軽減より優先して総額を置き換える
-            cost = t["cost_override"]
+        if t.get("cost_may_total") and t.get("cost_override") is not None and t.get("via") is not None:
+            # 第900弾: via 限定の cost_may は代替コスト（キリフダッシュ等）にも効く
+            cost = max(t.get("cost_may_min", 0), t["cost_override"] - t["cost_may_total"])
+        else:
+            if t.get("cost_may_total"):
+                cost = max(t.get("cost_may_min", 0), (d.cost if cost is None else cost) - t["cost_may_total"])
+            if t.get("cost_override") is not None:   # 代替コスト（キリフダッシュ等）は他の軽減より優先して総額を置き換える
+                cost = t["cost_override"]
         choices = eng._mana_choices(cid, p, face, cost=cost, civs=t.get("cost_civs"),
                                     exclude={r[0] for r in t.get("evo", [])})   # 進化元に確定したカードは支払いに使えない（第218弾Ω: マナゾーンの進化元）
         if not choices:
@@ -2118,6 +2257,22 @@ def h_play(eng, t):
         t["odrive"] = bool(tapped_civs)
         t["odrive_civs"] = list(tapped_civs)
         t["od_done"] = True
+    # 第892弾: 実行の置換（execute_replacement_to_mana）。
+    # 支払い済みの実行について、相手（両プレイヤー）の replace 能力
+    # {event: execute} を諮る。置換されたら instead が積まれ、ここで
+    # 実行せずに抜ける（コストは支払い済みのまま。pop は instead の
+    # 解決後に再入した先頭で行う）。決定待ちなら Decision を返し、
+    # 再入時に同じゲートからやり直す（exec_gate 印は最終決定の後に
+    # だけ立てる）。印は PlayTask の形検査を避けて turn_counters に置く。
+    gate_key = f"exec_gate:{cid}:{t['gen']}"
+    if not s.turn_counters.get(gate_key):
+        r = eng._execute_replacement(t, cid, p)
+        if isinstance(r, dict):
+            return r
+        s.turn_counters[gate_key] = 1
+        if r:
+            s.turn_counters[f"exec_replaced:{cid}:{t['gen']}"] = 1
+            return None
     eng._pop(t)
     from_zone = s.cards[cid].zone
     if not t.get("rinne"):   # 輪廻∞（第267弾）: カードはバトルゾーンに残るので保留へ移さない
@@ -2218,6 +2373,9 @@ def h_play(eng, t):
             env["recycle_paid"] = True
         if t.get("via") == "d_d_d":
             env["ddd_paid"] = True   # D・D・D で唱えた（第149弾。「この呪文を『D・D・D』で唱えたなら」）
+        if t.get("via_card"):   # 第902弾: 特定カードの能力で唱えた（cast_via_named の照合用。op_play_free が刻む）
+            env["cast_via"] = t["via_card"]
+            env["cast_from"] = from_zone
         spell_ops = list(d.spell) + (list(d.sst_spell) if s.cards[cid].sst else []) \
             + (list(d.stp_spell) if s.cards[cid].stp else []) \
             + (list(d.odrive_spell) if s.cards[cid].odrive else []) \
@@ -2236,10 +2394,20 @@ def h_play(eng, t):
             cev["via"] = "s_trigger"   # 第858弾: S・トリガーで唱えた印
         if t.get("rinne"):
             cev["via"] = "rinne"   # 輪廻∞（第267弾）: バトルゾーンから唱えた印（マナ・チャージ誘発の照合用）
-        tasks = [eng.ev_task(cev), *([eng._child(spell_ops, env)] * reps)]
+        # 第898弾: バズレンダの繰り返しは子タスクを都度生成する。
+        # [child] * reps は同一 dict の繰り返しで、1回目の実行で pc が
+        # 進んだ同じオブジェクトが2回目以降も積まれ、即 pop されて
+        # 実行されない（実測: 追加2回支払ってもドローは1回）。第26弾の
+        # T078 はクリーチャー（誘発の繰り返しは events.py の別経路）の
+        # ため未検出だった既存の不具合で、登録済みバズレンダ呪文にも
+        # 同じ影響がある。vars も回ごとに新しくする（op_repeat_spell
+        # と同形）。spell_after は繰り返しの外で1回だけ実行する。
+        tasks = [eng.ev_task(cev), *[eng._child(spell_ops, dict(env, vars={})) for _ in range(reps)]]
+        if d.spell_after:   # 第898弾: バズレンダで繰り返されない後区画（解決中の1回限り。解決後の移動より前）
+            tasks.append(eng._child(d.spell_after, env))
         if not t.get("rinne"):   # 輪廻∞（第267弾）: カードはバトルゾーンに残るので解決後の移動は無い
             tasks.append(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": t.get("resolve_to", "hand" if cyc else d.resolve_to),
-                                      "reason": "resolve", "position": t.get("resolve_position", "top"),
+                                      "reason": "resolve", "position": t.get("resolve_position", d.resolve_position or "top"),
                                       **({"via": "s_trigger"} if t.get("st") else {}),   # 第858弾: 解決後移動にも経路印（replace when via 照合用）
                                       **({"face_down": True} if d.resolve_face_down else {})}))   # 水晶チャージャー（第228弾）: 裏向きで置く
         if d.after_resolve:
