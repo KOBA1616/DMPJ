@@ -1,7 +1,7 @@
 {
- "time": "2026-12-12T18:36:04+0000",
- "head": "6178ce05",
- "games": 20,
+ "time": "2026-12-13T18:26:35+0000",
+ "head": "8c966c32",
+ "games": 17,
  "errors": 0,
  "regression": {
   "akashic": {
@@ -43,22 +43,21 @@
  },
  "regression_failed": [],
  "stages": {
-  "none": 38,
-  "registered": 5
+  "none": 29,
+  "registered": 4
  },
  "skipped": {
-  "registered": 6,
-  "seen": 1
+  "no_winner": 3,
+  "registered": 3
  },
  "registered": [
-  "lw-f6fea00b60d6",
-  "lw-ea1bae047246",
-  "lw-0663a6322cc4",
-  "lw-710f0bfe789d",
-  "lw-5d9223189612"
+  "lw-693a7be7cf6e",
+  "lw-e7b1038bba15",
+  "lw-51202d238320",
+  "lw-e80f947d180a"
  ],
  "certified": [],
- "seconds": 1024.0,
+ "seconds": 487.5,
  "config": {
   "decks": [
    "data/decks/akashic.yaml",
@@ -73,10 +72,17 @@
    "data/decks/auto/jashin_part_a.yaml",
    "data/decks/auto/jashin_part_a_w1.yaml",
    "data/decks/auto/jashin_part_a_w2.yaml",
+   "data/decks/auto/jashin_user1_cheat.yaml",
+   "data/decks/auto/jashin_user1_draw.yaml",
+   "data/decks/auto/jashin_user1_mill.yaml",
+   "data/decks/auto/jashin_user1_ramp.yaml",
    "data/decks/auto/ore_cyc.yaml",
    "data/decks/auto/rebuilt_saga_basebuild_saga_v3.yaml",
    "data/decks/auto/saga_cert.yaml",
    "data/decks/auto/saga_user_v1_cert.yaml",
+   "data/decks/auto/user1_mill4.yaml",
+   "data/decks/auto/user1b_cheat4.yaml",
+   "data/decks/auto/user1b_cheat8.yaml",
    "data/decks/basebuild_akashic.yaml",
    "data/decks/basebuild_akashic_v1.yaml",
    "data/decks/basebuild_akashic_v2.yaml",
@@ -107,9 +113,9 @@
    "data/decks/saga_user_v1.yaml"
   ],
   "games_per_deck": 4,
-  "seed": 20261212,
-  "seconds": 600,
-  "total_seconds": 3000,
+  "seed": 20261213,
+  "seconds": 300,
+  "total_seconds": 1499.8187699317932,
   "tail": 3,
   "max_decisions": 20000,
   "regression": true,
@@ -118,12 +124,12 @@
   ],
   "killrate": true,
   "certgap": true,
-  "certgap_seconds": 540,
+  "certgap_seconds": 240,
   "certgap_item_seconds": 240,
   "rebuild": true,
   "rebuild_measure_games": 24,
   "killrate_games": 24,
-  "killrate_seconds": 1200,
+  "killrate_seconds": 780,
   "killrate_max_search": 2,
   "killrate_max_pairs": null,
   "policy": "mix",
