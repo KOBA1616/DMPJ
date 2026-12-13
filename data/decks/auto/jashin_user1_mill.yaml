@@ -1,0 +1,45 @@
+name: jashin_user1_mill
+note: user1 の穴埋め8枠をmill札に自動置換(rebuild_supply)。元は不変
+combos:
+- jashin_abyss
+deck:
+- dm25sd1-001
+- dm25sd1-001
+- dm25sd1-001
+- dm25sd1-001
+- dm20-013
+- dm20-013
+- dm20-013
+- dm20-013
+- dm26ex1-018
+- dm26ex1-018
+- dm26ex1-018
+- dm26ex1-018
+- dm25sd1-003
+- dm25sd1-003
+- dm25sd1-003
+- dm25sd1-003
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dmrp11-046
+- dmrp11-046
+- dmrp11-046
+- dmrp11-046
+- dm25ex3-035
+- dm25ex3-035
+- dm25ex3-035
+- dm25ex3-035
+- dm25sd1-010
+- dm25sd1-010
+- dm25sd1-010
+- dm25sd1-010
+- dm25ex3-044
+- dm25ex3-044
+- dm25ex3-044
+- dm25ex3-044
+- dm26sd1-m004
+- dm26sd1-m004
+- dm26sd1-m004
+- dm26sd1-m004
