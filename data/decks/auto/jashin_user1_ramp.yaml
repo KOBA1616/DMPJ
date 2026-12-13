@@ -1,0 +1,45 @@
+name: jashin_user1_ramp
+note: user1 の穴埋め枠をramp札に自動置換(rebuild_supply, 広め)。元は不変
+combos:
+- jashin_abyss
+deck:
+- dm25sd1-001
+- dm25sd1-001
+- dm25sd1-001
+- dm25sd1-001
+- dm20-013
+- dm20-013
+- dm20-013
+- dm20-013
+- dm26ex1-018
+- dm26ex1-018
+- dm26ex1-018
+- dm26ex1-018
+- dm25sd1-003
+- dm25sd1-003
+- dm25sd1-003
+- dm25sd1-003
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex2-pr004
+- dm26ex4-076
+- dm26ex4-076
+- dm26ex4-076
+- dm26ex4-076
+- dm26ex1-050
+- dm26ex1-050
+- dm26ex1-050
+- dm26ex1-050
+- dmr12-055
+- dmr12-055
+- dmr12-055
+- dmr12-055
+- dm26sd1-m014
+- dm26sd1-m014
+- dm26sd1-m014
+- dm26sd1-m014
+- dmex19-019
+- dmex19-019
+- dmex19-019
+- dmex19-019
