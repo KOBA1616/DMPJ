@@ -7,6 +7,7 @@
 pairs() は「デッキが入口の部品を持つ組」を機械的に拾う（デッキを足せば自動で測定対象になる）。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -211,9 +212,24 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
                       "max_turn": max_turn, "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else [], "opp_level": SC.OPP_LEVEL}}, proc
 
 
+def load_state(path) -> dict:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(path, state: dict) -> None:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(p)   # 書きかけで落ちても前の状態が残る
+
+
 def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cands: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
                  max_turn: int = 4, budget: int = 200, clock=time.time, log=print, measure=None,
-                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None) -> dict:
+                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None, state_path=None) -> dict:
     """全(入口, デッキ)の組を予算内で測る。1組の失敗で止めない。入口ごとの手順実行は1回だけ。
     certs（入口名→登録簿の証明書）があれば再生だけで測る。安い組から順に測り、重複・重すぎる組は order_pairs で間引いて rows に skipped で残す。"""
     measure = measure or measure_kill
@@ -221,10 +237,18 @@ def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cand
     t0, rows, procs = clock(), [], {}
     cost = {e: (1.0 if certs.get(e) and not (cands or {}).get(e) else 10.0) for e in entries}
     todo, dropped = order_pairs(pairs(entries, decks), cost, max_search=max_search, max_pairs=max_pairs)
+    state = load_state(state_path) if state_path else {}   # 中断しても続きから: 測り終えた組は保存して次回は飛ばす
+    sig = lambda e, d: f"{e}@{d}|{games}|{seed}|{max_turn}|{budget}|{decks[d] and hashlib.md5(','.join(sorted(decks[d])).encode()).hexdigest()[:8]}"  # noqa: E731
     rows += [{"entry": e, "deck": d, "skipped": why} for e, d, why in dropped]
     for e, dn in todo:
         if clock() - t0 > seconds:
             rows.append({"entry": e, "deck": dn, "skipped": "budget"})
+            continue
+        if sig(e, dn) in state:
+            r = dict(state[sig(e, dn)])
+            r["resumed"] = True
+            rows.append(r)
+            log(f"killrate {e}@{dn}: resumed {r.get('kill_estimate')}")
             continue
         try:
             r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}", cand=(cands or {}).get(e), **({"cert": certs[e]} if certs.get(e) else {}))
@@ -232,6 +256,9 @@ def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cand
         except Exception as ex:
             r = {"entry": e, "deck": dn, "error": f"{type(ex).__name__}: {ex}"}
         rows.append(r)
+        if state_path and "kill_estimate" in r:
+            state[sig(e, dn)] = r
+            save_state(state_path, state)
         log(f"killrate {e}@{dn}: {r.get('kill_estimate', r.get('error', r.get('skipped')))}")
     done = [r for r in rows if "kill_estimate" in r]
     best = max(done, key=lambda r: r["kill_estimate"], default=None)
