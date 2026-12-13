@@ -21,7 +21,7 @@ def _one(a):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--entries", nargs="+", required=True)
-    ap.add_argument("--seeds", type=int, default=30); ap.add_argument("--width", type=int, default=100); ap.add_argument("--max-own-turn", type=int, default=6)
+    ap.add_argument("--seeds", type=int, default=30); ap.add_argument("--width", type=int, default=100); ap.add_argument("--max-own-turn", type=int, default=4)
     a = ap.parse_args()
     for entry in a.entries:
         ls = L.load(entry)

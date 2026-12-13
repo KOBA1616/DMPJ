@@ -15,7 +15,7 @@ def _one(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entries", nargs="+", required=True); ap.add_argument("--seeds", type=int, default=100)
-    ap.add_argument("--width", type=int, default=100); ap.add_argument("--max-own-turn", type=int, default=6)
+    ap.add_argument("--width", type=int, default=100); ap.add_argument("--max-own-turn", type=int, default=RB.DECISION_OWN_TURN)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--deck", help="デッキyaml（入口のデッキの代わり）")
     ap.add_argument("--tag", default=""); ap.add_argument("--max-cands", type=int, default=6)
     ap.add_argument("--fill-any", action="store_true", help="穴埋めを札の種類によらない「墓地に合計7枚以上」で数える(穴埋め札が違うデッキ用)")

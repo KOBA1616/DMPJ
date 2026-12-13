@@ -12,3 +12,18 @@ def test_find_bottlenecks_shape():
     except KeyError as ex:
         pytest.skip(f"テスト用カードデータに無い札: {ex}")
     assert out and all({"name", "zone", "copies", "gap"} <= set(o) for o in out)
+
+
+def test_decision_turn_default_is_4():
+    """3〜4Tの判定は打ち切り4T(6Tまで探すとビームが薄まり4T到達を取りこぼす)。既定を変えたら理由を残すこと。"""
+    import inspect, re
+    from pathlib import Path
+    from dmsim.eval import reach_bound as RB
+    assert RB.DECISION_OWN_TURN == 4
+    assert inspect.signature(RB.reach_bound).parameters["max_own_turn"].default == 4
+    root = Path(__file__).resolve().parent.parent
+    for f in ("reach_bound", "reach_oracle", "rebuild_search", "reach_parts"):
+        src = (root / "tools" / f"{f}.py").read_text(encoding="utf-8")
+        assert "default=6" not in "".join(re.findall(r"max-own-turn[^\n]*", src)), f
+    from dmsim.eval.api import MeasureSettings
+    assert MeasureSettings().max_turn == 4
