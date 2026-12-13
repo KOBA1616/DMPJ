@@ -8,6 +8,7 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +24,7 @@ RUST_SYNC_NAMES = {0: "ok", 2: "build_failed", 3: "tests_failed"}
 def rust_sync() -> dict:
     """先頭で Rust の追従を確かめる（スタンプが古い時だけ作り直し・テスト・記録）。失敗しても止めず、Python だけで続ける。"""
     try:
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "rust_sync.py")], cwd=ROOT, timeout=3600)
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "rust_sync.py")], cwd=ROOT, timeout=600)   # 打ち切られる日次(30分上限)で使い切らない
         return {"code": r.returncode, "status": RUST_SYNC_NAMES.get(r.returncode, "error")}
     except Exception as e:   # maturin/cargo が無い環境など
         return {"code": -1, "status": f"error: {type(e).__name__}"}
@@ -37,8 +38,10 @@ def main(argv=None):
     ap.add_argument("--seed", type=int)
     ap.add_argument("--no-rust-sync", action="store_true", help="先頭の Rust 追従確認を省く")
     a = ap.parse_args(argv)
+    t_start = time.time()
     rs = rust_sync() if "--no-rust-sync" not in (argv if argv is not None else sys.argv[1:]) else {"status": "skipped"}
     cfg = AH.load_config(a.config, seconds=a.seconds, games_per_deck=a.games, seed=a.seed)
+    cfg["total_seconds"] = max(cfg.get("total_seconds", 1500) - (time.time() - t_start), 60)   # Rust 追従に使った分を全体の上限から引く
     s = AH.run_hunt(load_rules(), cfg)
     latest = Path(AH.OUT) / "hunt_latest.json"
     try:   # Rust 追従の結果を hunt_latest.json に残す

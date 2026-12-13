@@ -174,7 +174,7 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
         except Exception:
             continue
     return KR.run_killrate(rules, entries, decks, cands=cands, certs=auto, max_search=cfg.get("killrate_max_search", 2), max_pairs=cfg.get("killrate_max_pairs"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
-                           max_turn=4, log=log, clock=clock, measure=measure)
+                           max_turn=4, log=log, clock=clock, measure=measure, state_path=cfg.get("killrate_state"))
 
 
 def finish_rates(killrate: dict | None) -> dict:
@@ -242,6 +242,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
     def left() -> float:   # 全体の上限(total_seconds)までの残り。各段はこれと自分の予算の小さい方で動く
         return cfg.get("total_seconds", 1500) - (clock() - t0)
     cfg = dict(cfg)
+    cfg.setdefault("killrate_state", str(out_dir / "killrate_state.json"))   # 日をまたいでも同じ設定・同じ日のシードなら続きから
     summary["partial_phases"] = []
     out_dir.mkdir(parents=True, exist_ok=True)   # 途中で止まっても結果が残るよう、ゲーム段の直後にも書く
     (out_dir / "hunt_latest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
