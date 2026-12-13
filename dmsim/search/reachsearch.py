@@ -57,7 +57,7 @@ def _quiet(d, settled: bool) -> bool:
 
 def reach_target(eng: Engine, target: dict, me: int = 0, width: int = 300, max_depth: int = 80, max_turn: int = 6,
                  w: Weights | None = None, opp_policy=None, prio=None, settled: bool = False,
-                 reserve: int = 0, reserve_target: dict | None = None, goal=None, best_out: list | None = None) -> ReachResult:
+                 reserve: int = 0, reserve_target: dict | None = None, goal=None, best_out: list | None = None, max_cands: int = 6) -> ReachResult:
     """goal: 札の定義IDの枚数では書けない目標（型・文明での数え方）用の口。goal.met(eng)->bool と goal.fraction(eng)->float を持つ物を渡すと target の代わりに使う（target は {} でよい）。
 reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の段 reserve_target の充足率が高い局面」に予約する（点数に足さず、枝刈りで残す）。"""
     w = w or Weights()
@@ -86,7 +86,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
             if key in seen:
                 continue
             seen.add(key)
-            for ch in candidates(cur, d, w, 6):
+            for ch in candidates(cur, d, w, max_cands):
                 nodes += 1
                 child = cur.clone()
                 child.answer(ch)
