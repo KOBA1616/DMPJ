@@ -73,7 +73,7 @@ def reduce_entry(rid: str, write: bool = False) -> dict:
     return out
 
 
-def run_daily(seconds: float = 300, orders: int = 12, width: int = 150) -> dict:
+def run_daily(seconds: float = 300, orders: int = 30, width: int = 200) -> dict:
     """日次用: 静的点検＋4T到達の一覧。到達は未測定（logs/reach_oracle に無い）の入口だけ、残り時間の範囲で回す（新しく登録されたループにも自動で当たる）。"""
     import time
     from collections import Counter
@@ -111,7 +111,7 @@ def run_daily(seconds: float = 300, orders: int = 12, width: int = 150) -> dict:
         if out.exists():
             rows = json.loads(out.read_text())
             reach.append({"id": r["id"], "deck": deck.stem, "reached_4t": sum(1 for x in rows if x["reached"]), "orders": len(rows)})
-    return {"audit_problems": rep["problems"], "orphans": rep["orphans"], "reach": reach, "skipped": skipped, "seconds": round(time.time() - t0)}
+    return {"audit_problems": rep["problems"], "orphans": rep["orphans"], "reach": reach, "skipped": skipped, "params": {"orders": orders, "width": width, "max_own_turn": 4}, "seconds": round(time.time() - t0)}
 
 
 def main():
