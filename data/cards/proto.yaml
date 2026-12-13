@@ -62070,3 +62070,3847 @@ cards:
     - op: gacha
       kind: dokindam
       times: 1
+
+- id: T1895
+  name: 試験・正義ノ裁キ型
+  types: [spell]
+  civs: [light]
+  cost: 2
+  races: [裁きの紋章]
+  mana: 1
+  text: カードを１枚引く。 / この呪文を自分の手札から唱えた後、墓地に置くかわりに、表向きのままシールド１つの上に置く。 / このカードがシールドゾーンに表向きであれば、自分は、裁きの紋章を唱えられなくする効果を無視する。（第888弾）
+  spell:
+  - op: draw
+    player: you
+    count: 1
+  abilities:
+  - kind: replace
+    zone: hold
+    when: {event: move, subject: self, to: graveyard, reason: resolve}
+    instead:
+    - op: move
+      select: {ref: self}
+      to: shield
+      reason: put
+      face_up: true
+      stack_on: {zone: shield, owner: you, count: 1}
+  - kind: static
+    zone: shield
+    if: {face_up: true}
+    affects: {zone: hand, owner: you, filter: {types: [spell], races: [裁きの紋章]}}
+    mod: {ignore_deny: [cast]}
+- id: T1896
+  name: 試験・裁キ詠唱封じ獣
+  types: [creature]
+  civs: [darkness]
+  cost: 3
+  power: 3000
+  races: [試験]
+  mana: 1
+  text: 相手は裁きの紋章を唱えられない。（第888弾の対照用）
+  abilities:
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [spell], races: [裁きの紋章]}}
+    mod: {deny: [{action: cast}]}
+- id: T1897
+  name: 試験・裁キの小呪文
+  types: [spell]
+  civs: [light]
+  cost: 1
+  races: [裁きの紋章]
+  mana: 1
+  text: カードを１枚引く。（第888弾）
+  spell:
+  - op: draw
+    player: you
+    count: 1
+- id: T1898
+  name: 試験・ドンドン選べナウ型
+  types: [spell]
+  civs: [water]
+  cost: 4
+  mana: 1
+  text: 自分の山札の上から５枚を表向きにする。相手はその５枚を２つの束に分ける。自分は一方の束を手札に加え、もう一方を墓地に置く。（第889弾）
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 5
+      look: true
+      count: all
+    as: pile
+    reveal: true
+  - op: choose
+    select:
+      ref: pile
+      chooser: opp
+      look: true
+      count: any
+    as: pile_a
+  - op: modal
+    modes:
+    - - op: move
+        select:
+          ref: pile_a
+          count: all
+        to: hand
+        reason: return
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: graveyard
+        reason: put
+    - - op: move
+        select:
+          ref: pile_a
+          count: all
+        to: graveyard
+        reason: put
+      - op: move
+        select:
+          ref: pile
+          count: all
+        to: hand
+        reason: return
+- id: T1899
+  name: 試験・偽衒学者の交渉型
+  types: [spell]
+  civs: [light, water]
+  cost: 5
+  mana: 1
+  text: プレイヤーを２人選ぶ。それらのプレイヤーはカードを３枚まで引く。プレイヤーを２人選ぶ。それらのプレイヤーは自身の山札の上から１枚目をシールド化する。（第890弾）
+  spell:
+  - op: repeat
+    times: 3
+    body:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - op: repeat
+    times: 3
+    body:
+    - op: may
+      player: opp
+      body:
+      - op: draw
+        count: 1
+        player: opp
+  - op: move
+    select:
+      zone: deck
+      owner: you
+      from_top: 1
+    to: shield
+    reason: charge
+  - op: move
+    select:
+      zone: deck
+      owner: opp
+      from_top: 1
+    to: shield
+    reason: charge
+- id: T1900
+  name: 試験・水神ミヅハノメノカミ型
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 8000
+  races: [ミズガミ]
+  text: 相手のクリーチャーが攻撃するなら、その攻撃先は自分が選ぶ。（第891弾）
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      attack_target_choice: true
+- id: T1901
+  name: 試験・攻撃者型
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 3000
+  races: [テスト]
+  text: ''
+- id: T1902
+  name: 試験・実行置換クリーチャー型
+  types: [creature]
+  civs: [nature]
+  cost: 3
+  power: 2000
+  races: [テスト]
+  text: 各ターンに一度、相手がクリーチャーではないカードを実行する時、かわりにそのカードを持ち主のマナゾーンに置いてもよい。（第892弾）
+  abilities:
+  - kind: replace
+    optional: true
+    once_per_turn: true
+    when:
+      event: execute
+      player: opp
+      subject:
+        filter:
+          not_types: [creature]
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+- id: T1903
+  name: 試験・実行置換タマシード型
+  types: [tamaseed]
+  civs: [light]
+  cost: 2
+  races: [テスト]
+  text: 各ターンに１度、相手がクリーチャーではないカードを実行する時、このエレメントがタップしていれば、かわりにそのカードを持ち主のマナゾーンに置いてもよい。（第892弾）
+  abilities:
+  - kind: replace
+    optional: true
+    once_per_turn: true
+    if:
+      tapped: true
+    when:
+      event: execute
+      player: opp
+      subject:
+        filter:
+          not_types: [creature]
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+- id: T1904
+  name: 試験・タマシード型
+  types: [tamaseed]
+  civs: [nature]
+  cost: 1
+  races: [テスト]
+  text: ''
+- id: T1905
+  name: 試験・クリーチャー型
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [テスト]
+  text: ''
+- id: T1906
+  name: 試験・レアリティ呪文型
+  types: [spell]
+  civs: [water]
+  cost: 4
+  text: バトルゾーンとマナゾーンにあるベリーレアとスーパーレアのカードをすべて、持ち主の手札に戻す。（第893弾）
+  spell:
+  - op: move
+    select:
+      zone: [bz, mana]
+      owner: any
+      filter:
+        rarity: [VR, SR]
+      count: all
+    to: hand
+    reason: return
+- id: T1907
+  name: 試験・レアリティ対戦型
+  types: [creature]
+  civs: [water, fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  rarity: C
+  text: スーパーレアのクリーチャーとバトル中、このクリーチャーのパワーを+9000する。（第893弾）
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 9000
+        opponent_filter:
+          rarity: [SR]
+- id: T1908
+  name: 試験・SR型
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 10000
+  races: [テスト]
+  rarity: SR
+  keywords: [blocker]
+  text: ''
+- id: T1909
+  name: 試験・VR型
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [テスト]
+  rarity: VR
+  text: ''
+- id: T1910
+  name: 試験・C型
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 10000
+  races: [テスト]
+  rarity: C
+  keywords: [blocker]
+  text: ''
+- id: T1911
+  name: 試験・R型
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [テスト]
+  rarity: R
+  text: ''
+- id: T1912
+  name: 試験・無月の門・終型
+  types: [spell]
+  civs: [darkness]
+  cost: 8
+  mana: 1
+  alt_cost:
+    do:
+    - zone: bz
+      owner: you
+      filter:
+        races: [魔導具]
+      count: 2
+      to: deck
+      reason: put
+      position: bottom
+    - zone: graveyard
+      owner: you
+      filter:
+        races: [魔導具]
+      count: 2
+      to: deck
+      reason: put
+      position: bottom
+  spell:
+  - op: draw
+    player: you
+    count: 1
+  text: '無月の門・終：この呪文を、コストを支払うかわりに、自分の魔導具をバトルゾーンと墓地から２つずつ選び、好きな順序で自分の山札の一番下に置いて、唱えてもよい。カードを１枚引く。（第894弾）'
+- id: T1913
+  name: 試験・位置指定型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 6000
+  races: [ジョーカーズ]
+  mana: 1
+  alt_cost:
+    do:
+    - zone: bz
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+      to: deck
+      reason: put
+      position: bottom
+  keywords: [double_breaker]
+  text: 'コストを支払うかわりに、自分のクリーチャー１体を山札の一番下に置いて、このクリーチャーを召喚してもよい。（第894弾）'
+- id: T1914
+  name: 試験・魔導具甲
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [魔導具]
+  text: ''
+- id: T1915
+  name: 試験・魔導具乙
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [魔導具]
+  text: ''
+- id: T1916
+  name: 試験・魔導具丙
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [魔導具]
+  text: ''
+- id: T1917
+  name: 試験・魔導具丁
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [魔導具]
+  text: ''
+- id: T1918
+  name: 試験・位置省略型
+  types: [creature]
+  civs: [fire]
+  cost: 6
+  power: 6000
+  races: [ジョーカーズ]
+  mana: 1
+  alt_cost:
+    do:
+    - zone: bz
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+      to: deck
+      reason: put
+  keywords: [double_breaker]
+  text: 'コストを支払うかわりに、自分のクリーチャー１体を山札に置いて、このクリーチャーを召喚してもよい。（第894弾。position 省略＝既定 top の対照）'
+- id: T1919
+  name: 試験・イラストレーター呪文型
+  types: [spell]
+  civs: [water]
+  cost: 4
+  text: バトルゾーンとマナゾーンにあるイラストレーター名がShigenobu Matsumotoのクリーチャーをすべて、持ち主の手札に戻す。（第895弾）
+  spell:
+  - op: move
+    select:
+      zone: [bz, mana]
+      owner: any
+      filter:
+        illustrator: Shigenobu Matsumoto
+      count: all
+    to: hand
+    reason: return
+- id: T1920
+  name: 試験・イラストレーター軽減型
+  types: [creature]
+  civs: [fire]
+  cost: 4
+  power: 3000
+  races: [ヒューマノイド]
+  mana: 1
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types: [creature]
+        illustrator: Shigenobu Matsumoto
+    mod:
+      cost: -1
+      cost_min: 0
+  text: 自分の、イラストレーター名がShigenobu Matsumotoのクリーチャーの召喚コストを１少なくしてもよい。ただし、コストは０以下にならない。（第895弾）
+- id: T1921
+  name: 試験・松本型
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  illustrator: Shigenobu Matsumoto
+  text: ''
+- id: T1922
+  name: 試験・広岡型
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  illustrator: Masaki Hirooka
+  text: ''
+- id: T1923
+  name: 試験・無記名型
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: ''
+- id: T1924
+  name: 試験・松本コスト１型
+  types: [creature]
+  civs: [fire]
+  cost: 1
+  power: 1000
+  races: [テスト]
+  illustrator: Shigenobu Matsumoto
+  text: ''
+- id: T1925
+  name: 試験・become誘発型
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 1000
+  races: [サイバーロード]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: become
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+      duration: until_next_opp_turn_end
+  text: このクリーチャーが出た時、相手のクリーチャーを１体選ぶ。次の相手のターンの終わりまで、このクリーチャーはその選んだクリーチャーになる。（第896弾）
+- id: T1926
+  name: 試験・モデルA
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  races: [テスト]
+  mana: 1
+  keywords: [blocker]
+  abilities:
+  - kind: trigger
+    when:
+      event: block
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  text: ブロッカー。このクリーチャーがブロックした時、カードを１枚引く。（第896弾）
+- id: T1927
+  name: 試験・モデルB
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 1000
+  races: [テスト2]
+  mana: 1
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power: 2000
+  text: このクリーチャーのパワーを＋2000する。（第896弾）
+- id: T1928
+  name: 試験・めくりbecome型
+  types: [creature]
+  civs: [water, nature]
+  cost: 2
+  power: 1000
+  races: [サイバーロード, ビーストフォーク]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: battle
+      subject: self
+    effect:
+    - op: reveal_until
+      filter:
+        types: [creature]
+      as: revealed
+    - op: become
+      select:
+        ref: revealed
+      duration: end_of_turn
+    - op: move
+      select:
+        ref: revealed
+      to: graveyard
+      reason: discard
+    - op: move
+      select:
+        ref: revealed_rest
+      to: graveyard
+      reason: discard
+  text: このクリーチャーがバトルする時、自分の山札の上から、クリーチャーが出るまでカードを表向きにする。そのターンの終わりまで、このクリーチャーは、表向きにされたクリーチャーになる。表向きにしたカードをすべて墓地に置く。（第896弾）
+- id: T1929
+  name: 試験・モデルC
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  mana: 1
+  text: ''
+- id: T1930
+  name: 試験・めくり外れ呪文型
+  types: [spell]
+  civs: [water]
+  cost: 1
+  spell:
+  - op: draw
+    count: 1
+  text: カードを１枚引く。（第896弾）
+- id: T1931
+  name: 試験・メモッタ型
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 2000
+  races: [テスト]
+  mana: 1
+  keywords: [s_trigger]
+  abilities:
+  - kind: replace
+    optional: true
+    continue: true
+    when:
+      event: move
+      to: bz
+      subject: self
+    instead:
+    - op: become
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types: [creature]
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: become
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types: [creature]
+        duration: end_of_turn
+  text: このクリーチャーが出る時、相手のクリーチャーを１体選んでもよい。そうしたら、このクリーチャーはそのクリーチャーとして出る。このターンの終わりまで、このクリーチャーはその選んだクリーチャーである。自分のターンのはじめに、相手のクリーチャーを１体選んでもよい。そうしたら、このターンの終わりまで、このクリーチャーはその選んだクリーチャーになる。（第897弾）
+- id: T1932
+  name: 試験・モデルD
+  types: [creature]
+  civs: [fire]
+  cost: 3
+  power: 4000
+  races: [テスト]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  text: このクリーチャーが出た時、カードを１枚引く。（第897弾）
+- id: T1933
+  name: 試験・モデルE
+  types: [creature]
+  civs: [nature]
+  cost: 2
+  power: 6000
+  races: [テスト]
+  mana: 1
+  text: ''
+- id: T1934
+  name: 試験・墓地呼出
+  types: [spell]
+  civs: [water]
+  cost: 2
+  spell:
+  - op: choose
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types: [creature]
+      count: 1
+    as: target
+  - op: move
+    select:
+      ref: target
+    to: bz
+    reason: put
+  text: 自分の墓地からクリーチャーを１体選び、バトルゾーンに出す。（第897弾）
+- id: T1935
+  name: 試験・モデルF
+  types: [creature]
+  civs: [light]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      reason: summon
+    effect:
+    - op: draw
+      count: 1
+  text: このクリーチャーが召喚によって出た時、カードを１枚引く。（第897弾）
+- id: T1936
+  name: 試験・バズレンダ後区画呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  races: [チームウェイブ]
+  mana: 1
+  bazurenda:
+    cost: 1
+    civs: []
+  spell:
+  - op: choose
+    select:
+      zone: deck
+      owner: you
+      from_top: 2
+      look: true
+      count: all
+    as: pile
+  - op: choose
+    select:
+      ref: pile
+      count: 1
+    as: picked
+  - op: move
+    select:
+      ref: picked
+    to: deck
+    reason: put
+    position: bottom
+  spell_after:
+  - op: draw
+    count: 1
+  text: バズレンダ [cc01]（この呪文のコストを支払う時、追加で [cc01] を好きな回数支払ってもよい。そうしたら、その{OL} 能力を１回と、追加で [cc01] 支払った回数、使う）
+    {OL}自分の山札の上から２枚を見る。そのうちの１枚を、山札の一番下に置く。
+    カードを１枚引く。（第898弾）
+- id: T1937
+  name: 試験・バズレンダ全体繰り返し呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  races: [チームウェイブ]
+  mana: 1
+  bazurenda:
+    cost: 1
+    civs: []
+  spell:
+  - op: draw
+    count: 1
+  text: バズレンダ [cc01]（この呪文のコストを支払う時、追加で [cc01] を好きな回数支払ってもよい。そうしたら、その{OL} 能力を１回と、追加で [cc01] 支払った回数、使う）
+    {OL}カードを１枚引く。（第898弾・対照）
+- id: T1938
+  name: 試験・後区画呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  races: [チームウェイブ]
+  mana: 1
+  spell:
+  - op: draw
+    count: 1
+  spell_after:
+  - op: draw
+    count: 1
+  text: カードを１枚引く。その後、カードを１枚引く。（第898弾・バズレンダ無し）
+- id: T1939
+  name: 試験・後区画のみ呪文
+  types: [spell]
+  civs: [water]
+  cost: 2
+  races: [チームウェイブ]
+  mana: 1
+  spell_after:
+  - op: draw
+    count: 1
+  text: カードを１枚引く。（第898弾・spell 空）
+- id: T1940
+  name: 試験・デル・フィンの虹勲章
+  types:
+  - tamaseed
+  civs:
+  - light
+  - water
+  - nature
+  cost: 6
+  mana: 1
+  races:
+  - アポロニア・ドラゴン
+  - フュージョナー
+  keywords:
+  - shinka_rise
+  - unblockable
+  text: 'シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    このタマシードが出た時、各プレイヤーは自身のクリーチャーを１体選び、残りの自身のクリーチャーをすべて持ち主のマナゾーンに置く。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    このクリーチャーはブロックされない。
+
+    各ターンに１度、相手がクリーチャーではないカードを実行する時、このエレメントがタップしていれば、かわりにそのカードを持ち主のマナゾーンに置いてもよい。（第899弾）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      as: keep_you
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: choose
+      as: keep_opp
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: together
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+          exclude:
+            ref: keep_you
+        to: mana
+        reason: put
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: all
+          exclude:
+            ref: keep_opp
+        to: mana
+        reason: put
+  - kind: static
+    choukon: true
+    affects: self
+    mod:
+      grant:
+      - unblockable
+  - kind: replace
+    optional: true
+    once_per_turn: true
+    if:
+      tapped: true
+    when:
+      event: execute
+      player: opp
+      subject:
+        filter:
+          not_types:
+          - creature
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: mana
+      reason: put
+- id: T1941
+  name: 試験・勝熱龍主 モモキング
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ヒーロー・ドラゴン
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'スピードアタッカー
+
+    このクリーチャーが出た時、自分の山札の上から４枚を見る。その中からジョーカーズを１枚相手に見せ、手札に加えてもよい。残りを好きな順序で山札の下に置く。
+
+    このクリーチャーがシールドをブレイクした時、このターン中、自分が次に使う「キリフダッシュ」能力のコストを最大２少なくしてもよい。ただし、コストは１以下にはならない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 4
+        look: true
+        count: all
+      as: pile
+    - op: may
+      body:
+      - op: choose
+        select:
+          ref: pile
+          filter:
+            races:
+            - ジョーカーズ
+          count: 1
+        as: pick
+      - op: move
+        select:
+          ref: pick
+        to: hand
+        reason: put
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+      order: choose
+  - kind: trigger
+    when:
+      event: break
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+      duration: end_of_turn
+      dynamic: true
+      mod:
+        cost_may:
+          amount: 2
+          min: 1
+          once: true
+          via: kirifudash
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第900弾の検証用フィクスチャ（dmex19-m12 勝熱龍主 モモキング形＝partial＋ブレイク誘発）。
+- id: T1942
+  name: 試験・キリフダッシュ獣
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: キリフダッシュ [nn10]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを [nn10]支払って召喚してもよい）
+  abilities:
+  - kind: trigger
+    optional: true
+    when:
+      broke: true
+      event: attack_end
+      subject:
+        owner: you
+    zone: hand
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 10
+        civs:
+        - nature
+        via: kirifudash
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第900弾の検証用フィクスチャ（キリフダッシュ獣・コスト10）。
+- id: T1943
+  name: 試験・通常獣
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第900弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1944
+  name: 試験・キリフダッシュ小獣
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 1000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: キリフダッシュ [nn02]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを [nn02]支払って召喚してもよい）
+  abilities:
+  - kind: trigger
+    optional: true
+    when:
+      broke: true
+      event: attack_end
+      subject:
+        owner: you
+    zone: hand
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 2
+        civs:
+        - nature
+        via: kirifudash
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第900弾の検証用フィクスチャ（キリフダッシュ小獣・コスト2・下限1の試験）。
+- id: T1945
+  name: 試験・キリフダッシュ獣２
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: キリフダッシュ [nn10]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを [nn10]支払って召喚してもよい）
+  abilities:
+  - kind: trigger
+    optional: true
+    when:
+      broke: true
+      event: attack_end
+      subject:
+        owner: you
+    zone: hand
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 10
+        civs:
+        - nature
+        via: kirifudash
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第900弾の検証用フィクスチャ（キリフダッシュ獣２・once の試験）。
+- id: T1946
+  name: 試験・オールサンライズ
+  types:
+  - spell
+  civs:
+  - light
+  cost: 8
+  mana: 1
+  spell:
+  - op: shield_deck_swap
+  text: 自分のシールドゾーンにあるカードをすべてまとめてシャッフルし、裏向きにして１つのシールドにする。その後、そのシールドの束と自分の山札を入れ替える。（山札は１つのシールドになる）
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（dmex08-160 オールサンライズ形）。
+- id: T1947
+  name: 試験・マナの光精
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1948
+  name: 試験・炎の盾兵
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1949
+  name: 試験・水の盾兵
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1950
+  name: 試験・闇の盾兵
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1951
+  name: 試験・森の山札兵
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1952
+  name: 試験・光の山札兵
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1953
+  name: 試験・炎の山札兵
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1954
+  name: 試験・水の山札兵
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第901弾の検証用フィクスチャ（通常獣・対照）。
+- id: T1955
+  name: 試験・魔弾ロマノフ・ストライク
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  races:
+  - ナイト
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: target
+  - op: modify
+    select:
+      ref: target
+    mod:
+      power: -5000
+    duration: end_of_turn
+  - op: if
+    cond:
+      cast_via_named:
+        name: 邪眼皇ロマノフI世
+        from: graveyard
+    then:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+        exclude:
+          ref: target
+      mod:
+        power: -5000
+      duration: end_of_turn
+  text: '相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを－5000する。
+
+    自分の《邪眼皇ロマノフI世》の能力を使って、この呪文を墓地から唱えたら、このターン、相手の他のクリーチャーすべてのパワーを－5000する。'
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（dmpcd02-b10 形）。
+- id: T1956
+  name: 邪眼皇ロマノフI世
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 8000
+  races:
+  - ダークロード
+  - ドラゴン・ゾンビ
+  - ナイト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: play_free
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - spell
+          civs:
+          - darkness
+          cost_le: 6
+        count: 1
+      as: casted
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（ロマノフI世役。実カードは攻撃時誘発だが、play_free→via_card の記録は誘発種別に依らないため出場時誘発で駆動する）。
+- id: T1957
+  name: 試験・闇のマナ兵
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 1
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（闇マナ役）。
+- id: T1958
+  name: 試験・対戦用クリーチャーA
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（相手クリーチャー・選ぶ側）。
+- id: T1959
+  name: 試験・対戦用クリーチャーB
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - テスト
+  mana: 1
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（相手クリーチャー・他の側）。
+- id: T1960
+  name: 邪眼皇ロマノフI世
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 8000
+  races:
+  - ダークロード
+  - ドラゴン・ゾンビ
+  - ナイト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - spell
+          civs:
+          - darkness
+          cost_le: 6
+        count: 1
+      as: casted
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（ロマノフI世役・手札詠唱型。from 不一致の対照）。
+- id: T1961
+  name: 試験の魔術師
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 8000
+  races:
+  - ダークロード
+  - ドラゴン・ゾンビ
+  - ナイト
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: play_free
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - spell
+          civs:
+          - darkness
+          cost_le: 6
+        count: 1
+      as: casted
+  text: ''
+  source:
+    official: proto
+    review: pending
+    notes: 語彙パイロット第902弾の検証用フィクスチャ（別名の能力者。name 不一致の対照）。
+- id: T1962
+  name: 試験・ビッグバン・ラピア
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  - nature
+  cost: 3
+  mana: 1
+  power: 5000
+  races:
+  - ファイアー・バード
+  - フュージョナー
+  keywords:
+  - summon_from_graveyard
+  - summon_from_mana
+  text: 試験・このクリーチャーを、自分の墓地またはマナゾーンから召喚してもよい。超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）このクリーチャーが、好きな文明の好きな種族であるかのように、このクリーチャーからフェニックス・クリーチャーを進化させてもよい。
+  abilities:
+  - kind: static
+    choukon: true
+    affects: self
+    mod:
+      allow:
+      - action: evolve_base_any
+        other:
+          races:
+          - フェニックス
+      - action: evolve_civ_any
+        other:
+          races:
+          - フェニックス
+- id: T1963
+  name: 試験・ハンターの進化元
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - ハンター
+  text: 試験・進化元。
+- id: T1964
+  name: 試験・フェニックス進化（種族指定）
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - フェニックス
+  evolve_from:
+    races:
+    - ティラノ・ドレイク
+  text: 試験・ティラノ・ドレイクから進化するフェニックス。
+- id: T1965
+  name: 試験・ドラゴン進化（種族指定）
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - ドラゴン
+  evolve_from:
+    races:
+    - ティラノ・ドレイク
+  text: 試験・ティラノ・ドレイクから進化するドラゴン（対照）。
+- id: T1966
+  name: 試験・フェニックス進化（文明指定）
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - フェニックス
+  evolve_from:
+    civs:
+    - water
+    types:
+    - creature
+  text: 試験・水のクリーチャーから進化するフェニックス。
+- id: T1967
+  name: 試験・ドラゴン進化（文明指定）
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 4
+  mana: 1
+  power: 6000
+  races:
+  - ドラゴン
+  evolve_from:
+    civs:
+    - water
+    types:
+    - creature
+  text: 試験・水のクリーチャーから進化するドラゴン（対照）。
+- id: T1968
+  name: 試験・陽炎の精霊メルキウス
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  mana: 1
+  power: 4000
+  races:
+  - エンジェル・コマンド
+  keywords:
+  - blocker
+  text: 'ブロッカー
+
+    ジャストダイバー
+
+    このクリーチャーが出た時、自分の山札の上から３枚を表向きにする。その中から好きな枚数の呪文を手札に加え、残りを好きな順序で山札の下に置く。
+
+    各ターンに一度、自分が唱える呪文に「ハイパーエナジー」を与えてもよい。（その呪文を唱える時、コストが異なる自分のクリーチャーを好きな数タップしてもよい。こうしてタップしたクリーチャー１体につき、その呪文のコストを２少なくする。ただし、コストは０以下にはならない）
+
+    各ターンの終わりに、このクリーチャーをアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          types:
+          - spell
+        count: any
+      to: hand
+      reason: return
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      grant_tap_reduce:
+        amount: 2
+        once: true
+  - kind: trigger
+    when:
+      event: turn_end
+    effect:
+    - op: untap
+      select:
+        ref: self
+- id: T1969
+  name: 試験・呪文
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 6
+  mana: 1
+  spell:
+  - op: draw
+    count: 1
+  text: カードを１枚引く。
+- id: T1970
+  name: 試験・タップ役コスト2
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  power: 1000
+  races:
+  - テスト
+  text: ''
+- id: T1971
+  name: 試験・タップ役コスト5
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  power: 1000
+  races:
+  - テスト
+  text: ''
+- id: T1972
+  name: 試験・呪文2
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 4
+  mana: 1
+  spell:
+  - op: draw
+    count: 1
+  text: カードを１枚引く。
+- id: T1973
+  name: 試験・ハイパーエナジー持ち呪文
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 6
+  mana: 1
+  keywords:
+  - hyper_energy
+  spell:
+  - op: draw
+    count: 1
+  text: 'ハイパーエナジー（この呪文を唱える時、コストが異なる自分のクリーチャーを好きな数タップしてもよい。こうしてタップしたクリーチャー１体につき、この呪文のコストを２少なくする。ただし、コストは０以下にはならない）
+
+    カードを１枚引く。'
+- id: T1974
+  name: 試験・ケシキング型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  mana: 1
+  power: 5000
+  races:
+  - ジョーカーズ
+  - ジョーカース
+  keywords:
+  - blocker
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    相手のターン中、相手の呪文の効果が実行される時、「ノーン!!」と叫びながらこのクリーチャーを山札の下に置いてもよい。そうしたら、その呪文の効果を無視する。
+
+    自分のクリーチャーの持つ、相手プレイヤーを攻撃できない能力をすべて無視する。'
+  abilities:
+  - kind: replace
+    when:
+      event: execute
+      player: opp
+      subject:
+        filter:
+          types:
+          - spell
+    if:
+      is_turn: opp
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      position: bottom
+      reason: put
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      ignore_cannot_attack: player
+- id: T1976
+  name: 試験・攻撃不可型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 1
+  mana: 1
+  power: 1000
+  races:
+  - テスト
+  keywords:
+  - cannot_attack_player
+  text: このクリーチャーは相手プレイヤーを攻撃できない。（第905弾）
+- id: T1977
+  name: 試験・マーキュリー・ギガブリザード型
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  power: 15000
+  races:
+  - フェニックス
+  evolve_from:
+    races:
+    - グレートメカオー
+    - グランド・デビル
+    - リキッド・ピープル
+  evolve_count: 3
+  keywords:
+  - triple_breaker
+  text: '進化GV-自分のグレートメカオー、グランド・デビル、リキッド・ピープルのいずれか３体を重ねた上に置く。
+
+    メテオバーン - 呪文の効果が実行される時、このクリーチャーの下にあるカードを１枚選び墓地に置いてもよい。そうした場合、その呪文は効果を失い、持ち主の墓地に置かれる。
+
+    T・ブレイカー(このクリーチャーはシールドを３枚ブレイクする)'
+  abilities:
+  - kind: replace
+    when:
+      event: execute
+      subject:
+        filter:
+          types:
+          - spell
+    if:
+      exists:
+        under_of: self
+    optional: true
+    instead:
+    - op: move
+      select:
+        under_of: self
+        count: 1
+      to: graveyard
+      reason: put
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+- id: T1978
+  name: 試験・グレートメカオー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  power: 3000
+  races:
+  - グレートメカオー
+  text: ''
+- id: T1979
+  name: 試験・グランド・デビル
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  power: 3000
+  races:
+  - グランド・デビル
+  text: ''
+- id: T1980
+  name: 試験・リキッド・ピープル
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  power: 3000
+  races:
+  - リキッド・ピープル
+  text: ''
+- id: T1981
+  name: 試験・ケシカス型
+  types:
+  - creature
+  civs:
+  - zero
+  cost: 5
+  mana: 1
+  power: 5000
+  races:
+  - ジョーカーズ
+  text: 相手のクリーチャーがバトルゾーンに出て、その能力がトリガーする時、「ノーン!!」と叫びながらこのクリーチャーを破壊してもよい。そうしたら、その能力はトリガーしない。（例えば、「このクリーチャーがバトルゾーンに出た時」で始まる能力はトリガーしない）
+  abilities:
+  - kind: replace
+    when:
+      event: trigger
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    optional: true
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: destroy
+- id: T1982
+  name: 試験・出た時ドロー型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: このクリーチャーがバトルゾーンに出た時、カードを1枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: T1983
+  name: 試験・出場観測ドロー型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: クリーチャーがバトルゾーンに出た時、カードを1枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        filter:
+          types:
+          - creature
+    effect:
+    - op: draw
+      count: 1
+- id: T1984
+  name: 試験・オラマッハ・ザ・ジョニー型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  mana: 1
+  power: 13000
+  races:
+  - ジョーカーズ
+  keywords:
+  - triple_breaker
+  text: 'T・ブレイカー
+
+    マスター・マッハファイター（このクリーチャーは、出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる。このターン、このクリーチャーがバトルに勝った時、アンタップし、相手のシールドを１つブレイクする）
+
+    このクリーチャーが出た時、カードを１枚自分のマナゾーンから手札に戻す。
+
+    相手が呪文を唱えた時、その呪文とコストが同じジョーカーズ・カードを１枚、自分の手札から捨ててもよい。そうしたら、その呪文は効果を失う。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: mana
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: untap
+      select:
+        ref: self
+    - op: break
+      player: opp
+      count: 1
+  - kind: replace
+    when:
+      event: execute
+      player: opp
+      subject:
+        filter:
+          types:
+          - spell
+    if:
+      exists:
+        zone: hand
+        owner: you
+        filter:
+          races: &id001
+          - ジョーカーズ
+          cost_eq_ref: &id002
+            ref: event.subject
+    optional: true
+    instead:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        filter:
+          races: *id001
+          cost_eq_ref: *id002
+        count: 1
+      to: graveyard
+      reason: discard
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+- id: T1985
+  name: 試験・ジョーカーズ2
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - ジョーカーズ
+  text: ''
+- id: T1986
+  name: 試験・ジョーカーズ5
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  mana: 1
+  power: 4000
+  races:
+  - ジョーカーズ
+  text: ''
+- id: T1987
+  name: 試験・非ジョーカーズ2
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: ''
+- id: T1988
+  name: 試験・ジョーカーズ3
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  mana: 1
+  power: 3000
+  races:
+  - ジョーカーズ
+  text: ''
+- id: T1989
+  name: 試験・鬼時計型
+  types:
+  - spell
+  civs:
+  - darkness
+  - fire
+  cost: 3
+  mana: 1
+  races:
+  - 鬼札王国
+  text: 'このターン、自分と相手のシールドの数が合計６つ以下であるかのように、自分の「鬼タイム」能力を使う。
+
+    カードを１枚引く。'
+  spell:
+  - op: oni_time
+  - op: draw
+    count: 1
+- id: T1990
+  name: 試験・鬼タイム常在型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: 鬼タイム ：自分と相手のシールドの数が合計６つ以下なら、このクリーチャーのパワーを+4000し、「W・ブレイカー」を与える。
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: shield
+            owner: you
+        - count:
+            zone: shield
+            owner: opp
+      - <=
+      - 6
+    mod:
+      power: 4000
+      grant:
+      - double_breaker
+- id: T1991
+  name: 試験・鬼タイム無料召喚型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  power: 3000
+  races:
+  - テスト
+  text: 鬼タイム：自分と相手のシールドの数が合計６つ以下なら、このクリーチャーをコストを支払わずに召喚してもよい。
+  free_if:
+    cmp:
+    - sum:
+      - count:
+          zone: shield
+          owner: you
+      - count:
+          zone: shield
+          owner: opp
+    - <=
+    - 6
+- id: T1992
+  name: 試験・鬼タイム出た時ドロー型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: このクリーチャーがバトルゾーンに出た時、自分と相手のシールドの数が合計６つ以下なら、カードを１枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: shield
+            owner: you
+        - count:
+            zone: shield
+            owner: opp
+      - <=
+      - 6
+    effect:
+    - op: draw
+      count: 1
+- id: T1993
+  name: 試験・鬼タイム常在型（相手側）
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: 鬼タイム ：自分と相手のシールドの数が合計６つ以下なら、このクリーチャーのパワーを+4000し、「W・ブレイカー」を与える。
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: shield
+            owner: you
+        - count:
+            zone: shield
+            owner: opp
+      - <=
+      - 6
+    mod:
+      power: 4000
+      grant:
+      - double_breaker
+- id: T1994
+  name: 試験・闇マナ役
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  power: 1000
+  races:
+  - テスト
+  text: ''
+- id: T1995
+  name: 試験・シールド数条件対照型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - テスト
+  text: 自分のシールドが２つ以下なら、このクリーチャーのパワーを+1000する。
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: shield
+          owner: you
+      - <=
+      - 2
+    mod:
+      power: 1000
+- id: T1996
+  name: 試験・火マナ役
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  power: 1000
+  races:
+  - テスト
+  text: ''
+- id: T1997
+  name: 試験・S革命チェンジ型
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 8
+  power: 12500
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: 'S革命チェンジ：コスト５以上のアーマード（自分の指定のクリーチャーが攻撃する時、そのクリーチャーと、手札または表向きでシールドゾーンにあるこのクリーチャーを入れ替えてもよい）
+
+    スピードアタッカー　T・ブレイカー
+
+    このクリーチャーが「革命チェンジ」によって出た時または攻撃する時、自分の山札の上から２枚を見る。その中から１枚を表向きでシールド化し、もう１枚を手札に加える。
+
+    相手がクリーチャーではないカードを実行する時、かわりに自分のシールドゾーンにある表向きのカードを１枚裏向きにし、その実行するカードを持ち主の墓地に置いてもよい。（こうして墓地に置かれたカードは実行したことにならない）'
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 5
+          race_has: アーマード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: declare
+    zone: shield
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 5
+          race_has: アーマード
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      via: revolution_change
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: picked
+    - op: move
+      select:
+        ref: picked
+      to: shield
+      reason: put
+      face_up: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: hand
+      reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        look: true
+        count: all
+      as: pile
+    - op: choose
+      select:
+        ref: pile
+        count: 1
+      as: picked
+    - op: move
+      select:
+        ref: picked
+      to: shield
+      reason: put
+      face_up: true
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: hand
+      reason: put
+  - kind: replace
+    optional: true
+    when:
+      event: execute
+      player: opp
+      subject:
+        filter:
+          not_types:
+          - creature
+    if:
+      exists:
+        zone: shield
+        owner: you
+        filter:
+          face_up: true
+    instead:
+    - op: flip_face_down
+      select:
+        zone: shield
+        owner: you
+        filter:
+          face_up: true
+        count: 1
+    - op: move
+      select:
+        ref: event.subject
+      to: graveyard
+      reason: put
+- id: T1998
+  name: 試験・アーマード攻撃者型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: ''
+- id: T1999
+  name: 試験・アーマード４型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  text: ''
+- id: T2000
+  name: 試験・極限ファイナル革命型
+  types:
+  - creature
+  - dream_creature
+  civs:
+  - light
+  - nature
+  cost: 8
+  power: 15000
+  races:
+  - エクスドリーマー
+  - メガ・コマンド・ドラゴン
+  - 革命軍
+  - ハムカツ団
+  mana: 1
+  keywords:
+  - blocker
+  - triple_breaker
+  text: '革命チェンジ：光または自然の、パワー8000以上のクリーチャー
+
+    ブロッカー
+
+    マッハファイター
+
+    T・ブレイカー
+
+    自分のターンの終わりに、自分の山札の上から２枚をマナゾーンに置いてもよい。その後、コストの合計が７以下になるように、クリーチャーを２体まで自分の手札またはマナゾーンから出す。
+
+    極限ファイナル革命：このクリーチャーが出た時、このゲーム中に自分が他の「ファイナル革命」を使っていなければ、次の自分のターンのはじめまで、自分はゲームに負けず、相手のカードの効果によって、自分のクリーチャーは離れない。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - light
+          - nature
+          power_ge: 8000
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: turn_end
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          count: 2
+        to: mana
+        reason: charge
+    - op: move
+      select:
+        zone:
+        - hand
+        - mana
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 2
+        up_to: true
+        total_cost_le: 7
+      to: bz
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      not:
+        marked:
+          name: final_revolution
+          scope: game
+    effect:
+    - op: mark
+      name: final_revolution
+      scope: game
+    - op: no_lose
+      duration: until_next_own_turn_start
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        no_leave:
+          by_opp: true
+      duration: until_next_own_turn_start
+      dynamic: true
+- id: T2001
+  name: 試験・革命チェンジ攻撃者型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 8000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2002
+  name: 試験・コスト２型
+  types:
+  - creature
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2003
+  name: 試験・コスト５型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2004
+  name: 試験・コスト８型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2005
+  name: 試験・破壊呪文型
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 2
+  text: 相手のクリーチャーを１体選び、破壊する。
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+- id: T2006
+  name: 試験・攻撃者３型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2007
+  name: 試験・闇２型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 2000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2008
+  name: 試験・モモキングReVo型
+  types:
+  - creature
+  civs:
+  - fire
+  - nature
+  cost: 7
+  power: 11000
+  races:
+  - ヒーロー・ドラゴン
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: 'キリフダッシュ [fn08]（自分のクリーチャーの攻撃の終わりに、そのクリーチャーがその攻撃中にシールドをブレイクしていれば、このクリーチャーを
+    [fn08]支払って召喚してもよい）
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    自分の手札にあるチーム切札すべてに「キリフダッシュ [fn02]」を与える。
+
+    キリフダReVo：このクリーチャーが「キリフダッシュ」能力によってバトルゾーンに出た時、自分の山札の上から２枚をマナゾーンに置き、自分のマナゾーンから３枚まで手札に戻し、その後、自分のマナゾーンのカードをすべてアンタップする。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    optional: true
+    when:
+      event: attack_end
+      broke: true
+      subject:
+        owner: you
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost: 8
+        civs:
+        - fire
+        - nature
+        via: kirifudash
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        race_has: チーム切札
+    mod:
+      gain:
+      - kind: trigger
+        zone: hand
+        optional: true
+        when:
+          event: attack_end
+          broke: true
+          subject:
+            owner: you
+        effect:
+        - op: may
+          body:
+          - op: play_self
+            cost: 2
+            civs:
+            - fire
+            - nature
+            via: kirifudash
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+      via: kirifudash
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 2
+        count: 2
+      to: mana
+      reason: charge
+      tapped: true
+    - op: move
+      reason: return
+      select:
+        zone: mana
+        owner: you
+        count: 3
+        up_to: true
+      to: hand
+    - op: untap
+      select:
+        zone: mana
+        owner: you
+        count: all
+- id: T2009
+  name: 試験・チーム切札バニラ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  - チーム切札
+  mana: 1
+  text: ''
+- id: T2010
+  name: 試験・非チーム切札バニラ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: ''
+- id: T2011
+  name: 試験・攻撃者型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 5000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2012
+  name: 試験・ファイナル・ドッペル型
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - nature
+  cost: 7
+  power: 8000
+  races:
+  - ソウル・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  souls:
+  - H・ソウル
+  - M・ソウル
+  - E・ソウル
+  - K・ソウル
+  - W・ソウル
+  - B・ソウル
+  enter_mana_tapped: true
+  evolve_from:
+    souls_share_ref:
+      ref: self
+  text: 'マナゾーンに置く時、このカードはタップして置く。
+
+    進化-このクリーチャーと同じソウルをひとつでも持つ自分のクリーチャー１体の上に置く。
+
+    このクリーチャーが攻撃する時、このクリーチャーと同じソウルをひとつでも持つクリーチャーを２体、自分の手札から捨ててもよい。そうした場合、このクリーチャーをアンタップする。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          chooser: you
+          count: 2
+          filter:
+            types:
+            - creature
+            souls_share_ref:
+              ref: self
+      - op: untap
+        select:
+          ref: self
+- id: T2013
+  name: 試験・Hソウルバニラ型
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - リキッド・ピープル
+  mana: 1
+  souls:
+  - H・ソウル
+  text: ''
+- id: T2014
+  name: 試験・Mソウルバニラ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ジャイアント
+  mana: 1
+  souls:
+  - M・ソウル
+  text: ''
+- id: T2015
+  name: 試験・ソウル無しバニラ型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2016
+  name: 試験・ゲンムエンペラー型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 8
+  power: 8888
+  races:
+  - ∞・ドラゴン
+  - チーム零
+  mana: 1
+  mugen_climb:
+    tap: 4
+    cost: 4
+    civs:
+    - darkness
+  keywords:
+  - double_breaker
+  text: 'ムゲンクライム ４（自分のクリーチャーを４体タップし、 [dd04]支払って、このクリーチャーを自分の手札または墓地から召喚してもよい）
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、自分の山札の上から８枚を墓地に置いてもよい。
+
+    自分の墓地にあるクリーチャーすべてに「ムゲンクライム [dd03]」を与える。
+
+    自分のクリーチャーすべてに「セイバー：闇のドラゴン」を与える。（自分の闇のドラゴンが破壊される時、かわりに自分の「セイバー：闇のドラゴン」を持つクリーチャーを１体破壊してもよい）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 8
+        to: graveyard
+        reason: put
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      mugen_climb:
+        tap: 3
+        cost: 3
+        civs:
+        - darkness
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      gain:
+      - kind: replace
+        optional: true
+        when:
+          event: move
+          from: bz
+          subject:
+            filter:
+              civs:
+              - darkness
+              race_has: ドラゴン
+              types:
+              - creature
+            owner: you
+          to: graveyard
+        instead:
+        - op: move
+          reason: destroy
+          select:
+            ref: self
+          to: graveyard
+- id: T2017
+  name: 試験・闇ドラゴン型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2018
+  name: 試験・闇非ドラゴン型
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 2
+  power: 2000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  text: ''
+- id: T2019
+  name: 試験・火ドラゴン型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+- id: T2020
+  name: 試験・アタッカー型
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 5000
+  races:
+  - ジャイアント
+  mana: 1
+  text: ''
+- id: T2021
+  name: 試験・MAX-G型
+  types:
+  - creature
+  - evolution
+  civs:
+  - nature
+  cost: 6
+  power: 11000
+  races:
+  - マスター・ドラゴン
+  - ジョーカーズ
+  - レクスターズ
+  mana: 1
+  s_max: true
+  keywords:
+  - double_breaker
+  text: 'S-MAX進化：自分がゲームに負ける時、かわりにこのクリーチャーを破壊するか、自分の手札から《MAX-Gジョラゴン》を１枚捨てる。
+
+    W・ブレイカー
+
+    このクリーチャーが召喚によって出た時、または自分のターンのはじめに、カードを１枚引き、その後、自分の手札を１枚マナゾーンに置く。こうしてマナゾーンに置いたカードが、ジョーカーズまたはレクスターズの、クリーチャーまたはタマシードなら、次の相手のターンの終わりまで、その置いたカードが持つ能力をすべて、このクリーチャーに与える。'
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: lose
+    instead:
+    - op: if
+      cond:
+        exists:
+          zone: hand
+          owner: you
+          filter:
+            name: MAX-Gジョラゴン
+      then:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              ref: self
+              count: 1
+            to: graveyard
+            reason: destroy
+        - - op: discard
+            select:
+              zone: hand
+              owner: you
+              chooser: you
+              filter:
+                name: MAX-Gジョラゴン
+              count: 1
+      else:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: graveyard
+        reason: destroy
+  - kind: trigger
+    when:
+      event: summon
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        chooser: you
+        count: 1
+      as: put_card
+    - op: mana_put
+      select:
+        ref: put_card
+        count: 1
+      as: placed
+    - op: copy_abilities
+      select:
+        ref: placed
+        filter:
+          any_of:
+          - races:
+            - ジョーカーズ
+            types:
+            - creature
+          - races:
+            - ジョーカーズ
+            types:
+            - tamaseed
+          - races:
+            - レクスターズ
+            types:
+            - creature
+          - races:
+            - レクスターズ
+            types:
+            - tamaseed
+      duration: until_next_opp_turn_end
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: draw
+      count: 1
+    - op: choose
+      select:
+        zone: hand
+        owner: you
+        chooser: you
+        count: 1
+      as: put_card
+    - op: mana_put
+      select:
+        ref: put_card
+        count: 1
+      as: placed
+    - op: copy_abilities
+      select:
+        ref: placed
+        filter:
+          any_of:
+          - races:
+            - ジョーカーズ
+            types:
+            - creature
+          - races:
+            - ジョーカーズ
+            types:
+            - tamaseed
+          - races:
+            - レクスターズ
+            types:
+            - creature
+          - races:
+            - レクスターズ
+            types:
+            - tamaseed
+      duration: until_next_opp_turn_end
+- id: T2022
+  name: 試験・ジョーカーズ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: T2023
+  name: 試験・レクスターズ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - レクスターズ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: T2024
+  name: 試験・ドラゴン型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ドラゴン
+  mana: 1
+  text: ''
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: T2025
+  name: 試験・ジョーカーズ・タマシード型
+  types:
+  - tamaseed
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: T2026
+  name: 試験・ジョーカーズ超魂型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: trigger
+    choukon: true
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: T2027
+  name: 試験・自然マナ型
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 1
+  power: 1000
+  races:
+  - ビーストフォーク
+  mana: 1
+  text: ''
+  abilities: []
+- id: T2028
+  name: 試験・モモムゲン型
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  - fire
+  - nature
+  cost: 999
+  power: 1073741824
+  races:
+  - ディスペクター
+  - ∞マスター・ドラゴン
+  - ヒーロー・ドラゴン
+  - ジョーカーズ
+  mana: 1
+  mugen_climb:
+    tap: 5
+    cost: 5
+    civs:
+    - water
+    - darkness
+    - fire
+    - nature
+  keywords:
+  - ex_life
+  - world_breaker
+  text: 'ムゲンクライム ５（自分のクリーチャーを５体タップし、 [wdfn05]支払って、このカードを自分の手札または墓地から実行してもよい）
+
+    EXライフ
+
+    ワールド・ブレイカー
+
+    各ターン、はじめてこのクリーチャーが攻撃する時、アンタップする。
+
+    自分のタップしているクリーチャーがあれば、このクリーチャーに「ブロッカー」を与える。
+
+    多色ではない、クリーチャーの能力と呪文の効果を無視する。'
+  abilities:
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: untap
+      select:
+        ref: self
+        count: 1
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+          tapped: true
+    mod:
+      grant:
+      - blocker
+  - kind: static
+    affects: self
+    mod:
+      ignore_effects_from:
+        not_multicolor: true
+- id: T2029
+  name: 試験・単色破壊呪文
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  text: ''
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+      count: 1
+- id: T2030
+  name: 試験・多色破壊呪文
+  types:
+  - spell
+  civs:
+  - water
+  - darkness
+  cost: 4
+  mana: 1
+  text: ''
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+      count: 1
+- id: T2031
+  name: 試験・単色全体破壊呪文
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 2
+  mana: 1
+  text: ''
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+      count: all
+- id: T2032
+  name: 試験・単色出た時破壊
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+        count: 1
+- id: T2033
+  name: 試験・単色パワー低下
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 4000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+    mod:
+      power:
+        amount: -5000
+- id: T2034
+  name: 試験・単色進化
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 6
+  power: 6000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: ''
+  evolve_from:
+    types:
+    - creature
+- id: T2035
+  name: 試験・コスト５以下無視
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: ''
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      ignore_effects_from:
+        cost_le: 5
+- id: T2036
+  name: 試験・単色破壊呪文６
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  text: ''
+  spell:
+  - op: destroy
+    select:
+      zone: bz
+      owner: any
+      filter:
+        types:
+        - creature
+      count: 1
+- id: T2037
+  name: 夢幻の無
+  types:
+  - spell
+  civs:
+  - water
+  - darkness
+  cost: 999
+  mana: 1
+  races:
+  - チーム零
+  mugen_climb:
+    tap: 4
+    cost: 4
+    civs:
+    - water
+    - darkness
+  resolve_to: deck
+  resolve_position: bottom
+  text: 'ムゲンクライム ４（自分のクリーチャーを４体タップし、 [wd04]支払って、この呪文を自分の手札または墓地から唱えてもよい）
+
+    カードを１枚引く。
+
+    相手は次の自身のターンをとばしてもよい。そうしなければ、自分は、相手の手札を見ないで１枚選び、相手のクリーチャーを１体選ぶ。相手はそれらを好きな順序で山札の下に置く。その後、水または闇のクリーチャーを１体、自分の手札または墓地からバトルゾーンに出してもよい。
+
+    この呪文を唱えた後、墓地のかわりに山札の下に置く。'
+  spell:
+  - op: draw
+    count: 1
+  - op: may
+    player: opp
+    body:
+    - op: skip_turn
+      player: opp
+    else:
+    - op: choose
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+      as: hand_pick
+    - op: choose
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      as: crea_pick
+    - op: move
+      select:
+        ref:
+        - hand_pick
+        - crea_pick
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+      order_by: opp
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - water
+            - darkness
+          count: 1
+- id: T2038
+  name: 試験・スキップ呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: ''
+  spell:
+  - op: skip_turn
+    player: opp
+- id: T2039
+  name: 試験・束ね移動呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: ''
+  spell:
+  - op: choose
+    select:
+      zone: hand
+      owner: opp
+      count: 1
+      chooser: random
+    as: hand_pick
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: crea_pick
+  - op: move
+    select:
+      ref:
+      - hand_pick
+      - crea_pick
+    to: deck
+    position: bottom
+    reason: put
+    order: choose
+    order_by: opp
+- id: T2040
+  name: 試験・解決位置呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: ''
+  resolve_to: deck
+  resolve_position: bottom
+  spell:
+  - op: draw
+    count: 1
+- id: T2041
+  name: 試験・追加後スキップ呪文
+  types:
+  - spell
+  civs:
+  - water
+  cost: 1
+  mana: 1
+  text: ''
+  spell:
+  - op: extra_turn
+    player: opp
+  - op: skip_turn
+    player: opp
+- abilities:
+  - effect:
+    - op: discard
+      select:
+        count: 1
+        owner: you
+        zone: hand
+    - count: 1
+      op: draw
+    kind: trigger
+    when:
+      event: attack
+      subject: self
+  - if:
+      not:
+        self_marked: guardian_bullet_discard
+    instead:
+    - op: move
+      reason: put
+      select:
+        ref: event.subject
+      to: bz
+    - name: guardian_bullet_discard
+      of_self: true
+      op: mark
+    kind: replace
+    optional: true
+    when:
+      event: move
+      from: hand
+      reason: discard
+      subject:
+        filter:
+          cost_le: 3
+          types:
+          - creature
+        other: true
+        owner: you
+      to: graveyard
+  - effect:
+    - duration: end_of_turn
+      mod:
+        grant:
+        - speed_attacker
+      op: modify
+      select:
+        ref: event.subject
+    kind: trigger
+    when:
+      cause:
+        defn: T2042
+      event: move
+      reason: put
+      subject:
+        filter:
+          cost_le: 3
+          types:
+          - creature
+        other: true
+        owner: you
+      to: bz
+  civs:
+  - fire
+  cost: 5
+  id: T2042
+  keywords:
+  - speed_attacker
+  - double_breaker
+  mana: 1
+  name: グラディアン・バレット・ドラゴン
+  power: 7000
+  races:
+  - アーマード・ドラゴン
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の手札を１枚捨て、カードを１枚引く。
+
+    各ターンに一度、コスト３以下のクリーチャーを１体以上自分の手札から捨てる時、それらを墓地に置くかわりにすべて出してもよい。このターン、それらに「スピードアタッカー」を与える。'
+  types:
+  - creature
+- civs:
+  - fire
+  cost: 3
+  id: T2043
+  mana: 1
+  name: 試験・コスト3クリーチャー
+  power: 3000
+  races:
+  - ヒューマノイド
+  text: ''
+  types:
+  - creature
+- civs:
+  - fire
+  cost: 4
+  id: T2044
+  mana: 1
+  name: 試験・コスト4クリーチャー
+  power: 4000
+  races:
+  - ヒューマノイド
+  text: ''
+  types:
+  - creature
+- civs:
+  - fire
+  cost: 2
+  id: T2045
+  mana: 1
+  name: 試験・捨てられ呪文
+  spell:
+  - count: 1
+    op: draw
+  text: ''
+  types:
+  - spell
+- civs:
+  - fire
+  cost: 2
+  id: T2046
+  mana: 1
+  name: 試験・コスト2クリーチャー
+  power: 2000
+  races:
+  - ヒューマノイド
+  text: ''
+  types:
+  - creature
+- civs:
+  - fire
+  cost: 1
+  id: T2047
+  mana: 1
+  name: 試験・2枚捨て呪文
+  spell:
+  - op: discard
+    select:
+      count: 2
+      owner: you
+      zone: hand
+  text: ''
+  types:
+  - spell
+- civs:
+  - fire
+  cost: 1
+  id: T2048
+  mana: 1
+  name: 試験・1枚捨て呪文
+  spell:
+  - op: discard
+    select:
+      count: 1
+      owner: you
+      zone: hand
+  text: ''
+  types:
+  - spell
+- abilities:
+  - effect:
+    - op: discard
+      select:
+        count: 1
+        owner: you
+        zone: hand
+    - count: 1
+      op: draw
+    kind: trigger
+    when:
+      event: attack
+      subject: self
+  - instead:
+    - op: move
+      reason: put
+      select:
+        ref: event.subject
+      to: bz
+    kind: replace
+    once_per_turn: true
+    optional: true
+    when:
+      event: move
+      from: hand
+      reason: discard
+      subject:
+        filter:
+          cost_le: 3
+          types:
+          - creature
+        other: true
+        owner: you
+      to: graveyard
+  - effect:
+    - duration: end_of_turn
+      mod:
+        grant:
+        - speed_attacker
+      op: modify
+      select:
+        ref: event.subject
+    kind: trigger
+    when:
+      cause:
+        defn: T2049
+      event: move
+      reason: put
+      subject:
+        filter:
+          cost_le: 3
+          types:
+          - creature
+        other: true
+        owner: you
+      to: bz
+  civs:
+  - fire
+  cost: 5
+  id: T2049
+  keywords:
+  - speed_attacker
+  - double_breaker
+  mana: 1
+  name: 試験・各ターン一度置換型
+  power: 7000
+  races:
+  - アーマード・ドラゴン
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の手札を１枚捨て、カードを１枚引く。
+
+    各ターンに一度、コスト３以下のクリーチャーを１体以上自分の手札から捨てる時、それらを墓地に置くかわりにすべて出してもよい。このターン、それらに「スピードアタッカー」を与える。'
+  types:
+  - creature
