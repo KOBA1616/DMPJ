@@ -9,15 +9,15 @@ from dmsim.base.workspace import load_rules
 from dmsim.eval import reach_bound as RB
 
 def _one(a):
-    entry, sd, width, mt, deck, fill = a
-    return RB.reach_bound(load_rules(), entry, [sd], width=width, max_own_turn=mt, deck=deck, fill_any=fill, with_record=True)[0]
+    entry, sd, width, mt, deck, fill, mc = a
+    return RB.reach_bound(load_rules(), entry, [sd], width=width, max_own_turn=mt, deck=deck, fill_any=fill, with_record=True, max_cands=mc)[0]
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entries", nargs="+", required=True); ap.add_argument("--seeds", type=int, default=100)
     ap.add_argument("--width", type=int, default=100); ap.add_argument("--max-own-turn", type=int, default=6)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--deck", help="デッキyaml（入口のデッキの代わり）")
-    ap.add_argument("--tag", default="")
+    ap.add_argument("--tag", default=""); ap.add_argument("--max-cands", type=int, default=6)
     ap.add_argument("--fill-any", action="store_true", help="穴埋めを札の種類によらない「墓地に合計7枚以上」で数える(穴埋め札が違うデッキ用)")
     a = ap.parse_args()
     deck = None
@@ -28,7 +28,7 @@ def main():
     for entry in a.entries:
         t0 = time.time()
         with Pool(a.workers) as p:
-            rows = p.map(_one, [(entry, sd, a.width, a.max_own_turn, deck, a.fill_any) for sd in range(1, a.seeds + 1)], chunksize=1)
+            rows = p.map(_one, [(entry, sd, a.width, a.max_own_turn, deck, a.fill_any, a.max_cands) for sd in range(1, a.seeds + 1)], chunksize=1)
         s = RB.summarize(rows)
         RB.save_games(f"logs/reach_bound/games_{entry.replace('/', '_')}{a.tag}.jsonl", rows, entry=entry, deck_name=a.deck or "")
         for r in rows:

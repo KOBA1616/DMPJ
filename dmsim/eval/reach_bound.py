@@ -39,7 +39,7 @@ def own_turn(global_turn: int, first: bool) -> int:
     return (global_turn + 1) // 2 if first else global_turn // 2
 
 
-def reach_bound(rules, entry: str, seeds, *, deck=None, width: int = 300, max_own_turn: int = 6, opp_deck=None, fill_any: bool = False, with_record: bool = False) -> list[dict]:
+def reach_bound(rules, entry: str, seeds, *, deck=None, width: int = 300, max_own_turn: int = 6, opp_deck=None, fill_any: bool = False, with_record: bool = False, max_cands: int = 6) -> list[dict]:
     ls = L.load(entry) if isinstance(entry, str) else entry
     deck = list(deck or L.deck_of(ls))
     goal = MinimalGoal(ls, fill_any)
@@ -48,7 +48,7 @@ def reach_bound(rules, entry: str, seeds, *, deck=None, width: int = 300, max_ow
         fp = sd % 2                       # first_player=0 なら自分が先手
         first = fp == 0
         e = Engine.new_game(rules, [deck, list(opp_deck or ["T001"] * 40)], sd, fp)
-        r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal)
+        r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, max_cands=max_cands)
         row = {"seed": sd, "first": first, "reached": r.reached, "own_turn": own_turn(r.turn, first) if r.reached else None,
                "best": round(r.best_fraction, 3), "nodes": r.nodes}
         if r.reached and with_record:   # 開幕から M までの手の列（再生で同じ局面に戻せる）。make_record と同じ形
