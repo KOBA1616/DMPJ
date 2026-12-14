@@ -133,3 +133,54 @@ def measure_via_target(rules, ls, cert, script, k: int, spec_min: dict, seeds, *
         win += bool(w["procedural"])
     n = len(seeds) or 1
     return {"k": k, "reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3), "reach_turns": turns}
+
+
+class AnyGoal:
+    """複数の M' の盤面のどれかに届けばよい目標（reachsearch.reach_target の goal 口）。met になった時に、どの M' かを hit に残す。"""
+
+    def __init__(self, cands: list[dict]):
+        self.cands = cands   # [{"k", "at_turn", "target"}]
+        self.hit: dict | None = None
+
+    def met(self, eng) -> bool:
+        from ..search import reachsearch as RS
+        for c in self.cands:
+            if RS.board_met(eng, 0, c["target"]):
+                self.hit = c
+                return True
+        return False
+
+    def fraction(self, eng) -> float:
+        from ..search import reachsearch as RS
+        return max((RS.fraction(eng, 0, c["target"]) for c in self.cands), default=0.0)
+
+
+def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seed: int = 5, max_turn: int = 4) -> list[dict]:
+    """厳密な M'（着手ターン・召喚酔い込みで手順どおり勝てる）を k と at_turn の組ごとに求めて並べる。作れない組は除く。"""
+    out = []
+    for k in ks:
+        for at in at_turns:
+            m = derive(rules, ls, cert, script, k, seed=seed, max_turn=max_turn, at_turn=at)
+            if m and m.get("wins"):
+                out.append({"k": k, "at_turn": at, "target": target_of(m["spec_min"]), "size": m["size_min"]})
+    return out
+
+
+def measure_any(rules, ls, cert, script, cands, seeds, *, width: int = 100, max_turn: int = 4) -> dict:
+    """cands のどれかに届けば、その M' の k から残りの台本で実行する（(3) 厳密な M' の複数列挙）。"""
+    from ..search import reachsearch as RS
+    reach = win = 0
+    hits: list = []
+    seeds = list(seeds)
+    for sd in seeds:
+        e, _deck, _opp = X.build_start(rules, ls, sd, 0)
+        g = AnyGoal(cands)
+        r = RS.reach_target(e, {}, 0, width=width, max_depth=60, max_turn=max_turn, goal=g)
+        if not r.reached or g.hit is None:
+            continue
+        reach += 1
+        hits.append((g.hit["k"], g.hit["at_turn"]))
+        w = X.execute(rules, ls, cert, script[g.hit["k"]:], sd, max_turn=max_turn, start=r.engine, check_loop=False, wait=False)
+        win += bool(w["procedural"])
+    n = len(seeds) or 1
+    return {"reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3), "hits": hits}
