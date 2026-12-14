@@ -1128,6 +1128,12 @@ impl Engine {
             }
             t["sac_done"] = json!(true);
         }
+        if !free && !has(self.s.tasks.last().unwrap(), "tap_grant_done") {
+            // 第904弾（Python と同じ）: ハイパーエナジーの付与の諮問。plain には付与が無いので、空の avail を残して済ませる
+            let t = self.s.tasks.last_mut().unwrap();
+            t["tap_grant_avail"] = json!([]);
+            t["tap_grant_done"] = json!(true);
+        }
         self.s.turn_counters.insert(format!("last_play_creature:{}", p), json!(if is_spell || perm { 0 } else { 1 }));
         if !free && !has(self.s.tasks.last().unwrap(), "cost_may_done") {
             self.s.tasks.last_mut().unwrap()["cost_may_done"] = json!(true);
@@ -1166,6 +1172,8 @@ impl Engine {
         let paid: Vec<i64> = self.s.tasks.last().unwrap().get("summon_paid")
             .and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_i64()).collect()).unwrap_or_default();
         let evo: Vec<Value> = self.s.tasks.last().unwrap().get("evo").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        // 第892弾（Python と同じ）: 実行の置換ゲート。plain の対戦に execute の置換は無いので、通過の印だけ残す
+        self.s.turn_counters.insert(format!("exec_gate:{}:{}", cid, gen), json!(1));
         self.s.tasks.pop();
         // フォートE（Python 第168弾と同じ）: 召喚時にタップしたマナを種族のスナップショットつきで刻む
         let paid_snapshot: Vec<Value> = paid.iter()
