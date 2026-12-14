@@ -1,0 +1,46 @@
+"""開幕からの通しキル率（eval.api.measure_kill）を測り data/results/ に保存する。
+  python tools/run_quiet.py -- python tools/measure_kill_through.py DECK ENTRY[,ENTRY..] --games 100 --width 300 --workers 4 --save kill_v1
+DECK は data/decks/<DECK>.yaml。ENTRY は data/loops/entry の名前。証明書は登録簿にあればそれを使う。報告する数字はここが保存した jsonl から引く。"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from dmsim.cards.decks import load_deck  # noqa: E402
+from dmsim.discovery.killrate import auto_entries  # noqa: E402
+from dmsim.eval.api import measure_kill  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("deck")
+    ap.add_argument("entries")
+    ap.add_argument("--games", type=int, default=100)
+    ap.add_argument("--first-seed", type=int, default=100)
+    ap.add_argument("--width", type=int, default=300)
+    ap.add_argument("--info", default="cheat")
+    ap.add_argument("--target", default="m")
+    ap.add_argument("--opp", type=int, default=1)
+    ap.add_argument("--max-own-turn", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--save", default="kill")
+    a = ap.parse_args(argv)
+    sys.path.insert(0, str(ROOT / "tests"))
+    from _conv_cache import full_rules
+    rules = full_rules()
+    reg = {k: v for k, v in auto_entries().items() if v}
+    entries = [e for e in a.entries.split(",") if e] if a.target == "m" else []
+    r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
+                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target,
+                     certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}")
+    print(json.dumps({"deck": a.deck, "path": r.get("path"), **r["summary"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
