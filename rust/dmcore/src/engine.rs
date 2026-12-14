@@ -759,7 +759,7 @@ impl Engine {
         }
         let obj = sel.as_object().unwrap();
         let you = env["you"].as_i64().unwrap();
-        if obj.len() == 1 && sel.get("ref") == Some(&json!("self")) {
+        if sel.get("ref") == Some(&json!("self")) && obj.keys().all(|k| k == "ref" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
             let me = env["self"].clone();
             return Ok(Ok(if self.alive(&me) { vec![me[0].as_i64().unwrap()] } else { vec![] }));
         }
@@ -1091,11 +1091,10 @@ impl Engine {
             let key = format!("until_turn_start:{}", a);
             self.s.delayed.retain(|d| d["duration"] != json!(key));
         }
+        let n_cont = self.s.continuous.len();
         {
             let key = format!("until_turn_start:{}", a);
-            if self.s.continuous.iter().any(|c| c["duration"] == json!(key)) {
-                return uns("expire until_turn_start");
-            }
+            self.s.continuous.retain(|c| c["duration"] != json!(key));
         }
         // サイレントスキルは能力を持つカードだけ。plain では候補なし
         let mut zs = self.bz_tops(Some(a));
@@ -1117,6 +1116,9 @@ impl Engine {
         }
         ts.push(self.ev_task(vec![json!({"ev": "turn_start", "player": a})]));
         self.push(ts);
+        if self.s.continuous.len() != n_cont {
+            self.sba()?;   // 期限切れでパワー0以下になったものを先に破壊（703.1）
+        }
         Ok(None)
     }
 
@@ -1885,9 +1887,12 @@ impl Engine {
         match op["op"].as_str().unwrap_or("") {
             "modify" => {
                 // 継続的効果（パワーの修整・このターンの間）。対象は解決時に固定（110.2e）
-                if op.get("duration").map_or(false, |d| d != "end_of_turn") {
-                    return uns("modify duration");
-                }
+                let dur: String = match op.get("duration").and_then(|d| d.as_str()).unwrap_or("end_of_turn") {
+                    "end_of_turn" => "end_of_turn".to_string(),
+                    "during_attack" => "during_attack".to_string(),
+                    "until_next_own_turn_start" => format!("until_turn_start:{}", env["you"].as_i64().unwrap()),
+                    _ => return uns("modify duration"),
+                };
                 if op.get("dynamic").and_then(|v| v.as_bool()).unwrap_or(false) {
                     // 後から入ったカードにも及ぶ範囲指定。範囲は生成時に持ち主を固定してベイクする
                     let sel = &op["select"];
@@ -1896,7 +1901,7 @@ impl Engine {
                         "you" => json!(you), "opp" => json!(1 - you), "any" => json!("any"), _ => return uns("dynamic owner") };
                     self.s.seq += 1;
                     let src = env.get("self").and_then(|v| v.as_array()).map(|a| a[0].clone()).unwrap_or(Value::Null);
-                    let ce = json!({"id": self.s.seq, "mod": op["mod"], "duration": "end_of_turn", "controller": env["you"], "src": src,
+                    let ce = json!({"id": self.s.seq, "mod": op["mod"], "duration": dur, "controller": env["you"], "src": src,
                         "affected": Value::Null, "filter": {"zone": sel.get("zone").cloned().unwrap_or(json!("bz")), "owner": owner,
                         "filter": sel.get("filter").cloned().unwrap_or(json!({}))}});
                     self.s.continuous.push(ce);
@@ -1915,7 +1920,7 @@ impl Engine {
                         }
                     };
                     let src = env.get("self").and_then(|v| v.as_array()).map(|a| a[0].clone()).unwrap_or(Value::Null);
-                    let ce = json!({"id": self.s.seq, "mod": op["mod"], "duration": "end_of_turn", "controller": env["you"], "src": src,
+                    let ce = json!({"id": self.s.seq, "mod": op["mod"], "duration": dur, "controller": env["you"], "src": src,
                         "affected": cids.iter().map(|&c| self.refv(c)).collect::<Vec<_>>()});
                     self.s.continuous.push(ce);
                     let sba = self.sba_power_tasks();
