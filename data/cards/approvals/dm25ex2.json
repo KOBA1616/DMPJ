@@ -1,0 +1,14 @@
+{
+"dm25ex2-045": {
+"by": "human",
+"def_hash": "fb2e53863f5779c4",
+"note": "獄鬼夜城側の能力が未実装のため保留",
+"status": "pending",
+"uses": [
+"core",
+"op:destroy",
+"op:mark"
+],
+"vocab_ver": "7947edd16d87e8b9"
+}
+}

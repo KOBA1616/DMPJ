@@ -1,0 +1,15 @@
+{
+"dm22rp2x-tf1": {
+"by": "human",
+"def_hash": "ede250071c6f02ef",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:may",
+"op:mill",
+"op:play_free"
+],
+"vocab_ver": "4bfdb76e669f1270"
+}
+}
