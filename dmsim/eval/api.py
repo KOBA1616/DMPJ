@@ -184,7 +184,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 1500, m_alts: int = 8, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
@@ -274,7 +274,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             reached = True
         elif info == "cheat":
             alts: list = []
-            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=True, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
+            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
             reached, eng = r.reached, r.engine
             alt_engs = alts or [eng]
         else:
@@ -308,7 +308,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         return row
 
     rows = map_ordered(one, seeds, workers)
-    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
+    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "settled": settled, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
              "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
              "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
     basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
