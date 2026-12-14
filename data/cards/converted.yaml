@@ -570713,3 +570713,175 @@ cards:
       may {player: opp, else}。「相手はそれらを好きな順序で山札の下に置く」は新キー move order_by: opp＋セレクタ ref
       のリスト形。「この呪文を唱えた後、墓地のかわりに山札の下に置く」は新面項目 resolve_position: bottom＋resolve_to: deck。「水または闇のクリーチャーを手札または墓地から出す」は
       may＋play_free（zone リスト）。'
+- id: dm39-005
+  name: ファイナル・ドッペル
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - nature
+  cost: 7
+  power: 8000
+  races:
+  - ソウル・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  souls:
+  - H・ソウル
+  - M・ソウル
+  - E・ソウル
+  - K・ソウル
+  - W・ソウル
+  - B・ソウル
+  enter_mana_tapped: true
+  evolve_from:
+    souls_share_ref:
+      ref: self
+  text: 'マナゾーンに置く時、このカードはタップして置く
+
+    進化-このクリーチャーと同じソウルをひとつでも持つ自分のクリーチャー１体の上に置く。
+
+    このクリーチャーが攻撃する時、このクリーチャーと同じソウルをひとつでも持つクリーチャーを２体、自分の手札から捨ててもよい。そうした場合、このクリーチャーをアンタップする。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: discard
+        select:
+          zone: hand
+          owner: you
+          chooser: you
+          count: 2
+          filter:
+            types:
+            - creature
+            souls_share_ref:
+              ref: self
+      - op: untap
+        select:
+          ref: self
+  source:
+    official: dm39-005
+    review: pending
+    notes: '第913弾で追加された souls（覚醒編6種すべて）＋フィルタ souls_share_ref {ref: self}＋enter_mana_tapped
+      の確立形（proto T2012 と同形）。進化元照合は _evo_match が進化するカード自身を env self として渡す'
+- id: dm26sd1-v006
+  name: 清浄のカルマ インカ / オキヨメ・水晶チャージャー
+  mana: 1
+  text: '清浄のカルマ インカ: 相手のクリーチャーは、相手の手札以外から出ない。／ オキヨメ・水晶チャージャー: プレイヤーを１人選ぶ。そのプレイヤーは、自身の墓地を山札に加えてシャッフルする。
+    / 水晶チャージャー'
+  faces:
+  - name: 清浄のカルマ インカ
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 2
+    power: 2000
+    races:
+    - オラクル・セレス
+    - スノーフェアリー
+    abilities:
+    - kind: static
+      affects:
+        zone: deck
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: graveyard
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: mana
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: shield
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+    - kind: static
+      affects:
+        zone: hyper
+        owner: opp
+        count: all
+        filter:
+          types:
+          - creature
+      mod:
+        deny:
+        - enter_bz
+  - name: オキヨメ・水晶チャージャー
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    spell:
+    - op: modal
+      count: 1
+      modes:
+      - - op: move
+          select:
+            zone: graveyard
+            owner: you
+            count: all
+          to: deck
+          reason: put
+        - op: shuffle
+          player: you
+      - - op: move
+          select:
+            zone: graveyard
+            owner: opp
+            count: all
+          to: deck
+          reason: put
+        - op: shuffle
+          player: opp
+    keywords:
+    - crystal_charger
+  source:
+    official: dm26sd1-v006
+    review: pending
+    notes: 「相手のクリーチャーは相手の手札以外から出ない」はゾーン別（山札・墓地・マナ・シールド・超次元）の deny enter_bz（dm26rp1-014
+      改竄の炎 ボルメテウス・ハックと同文・同形）。呪文面のプレイヤー選択は自分/相手の2モード（dmd24-024 と同形）。水晶チャージャーはキーワード
+      crystal_charger（dm23ex3-015 等の先例）。
+    aliases:
+    - dm23ex3-024
+    - dm24bd5-030
+    - promoy23-074
