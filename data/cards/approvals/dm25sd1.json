@@ -1,0 +1,42 @@
+{
+"dm25sd1-001": {
+"by": "human",
+"def_hash": "94ce0bac489e095b",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:double_breaker",
+"op:destroy",
+"op:may",
+"op:move"
+],
+"vocab_ver": "2111cb730a822589"
+},
+"dm25sd1-003": {
+"by": "human",
+"def_hash": "ab41ce7a22517175",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:double_breaker",
+"op:choose",
+"op:may",
+"op:move"
+],
+"vocab_ver": "b69e5c1051e5997a"
+},
+"dm25sd1-010": {
+"by": "human",
+"def_hash": "725fac68f638d359",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:mill",
+"op:move"
+],
+"vocab_ver": "d5f333f903bc4a98"
+}
+}

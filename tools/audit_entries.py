@@ -35,8 +35,12 @@ def audit(reg_path=None) -> dict:
             problems.append((rid, f"旧定義(_v1)の入口を指している: {e}（現行の入口へ置き換える）"))
         elif stem != rid and p.parent.name == "auto" and stem != rid:
             problems.append((rid, f"登録簿のidと入口のファイル名が違う: {stem}"))
+        wins = {c["id"] for c in r.get("core") or [] if c.get("part") == "win"}
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
+            fin = sorted({m["match"]["name"] for m in d.get("minimal") or [] if m["match"].get("name") in wins and m.get("zone") == "bz"})
+            if fin:   # 場に出ている勝ち手段（part=win）は入口の最小パーツでない（段2の札）。--drop-finishers で外せるか確かめる
+                info.append((rid, f"入口の場にフィニッシュ札: {fin}"))
             if not d.get("minimal"):
                 problems.append((rid, "入口の minimal が空"))
         except Exception as ex:   # noqa: BLE001

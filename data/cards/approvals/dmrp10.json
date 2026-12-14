@@ -1,0 +1,15 @@
+{
+"dmrp10-053": {
+"by": "human",
+"def_hash": "07e24b42135758b1",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:discard",
+"op:draw",
+"op:modify"
+],
+"vocab_ver": "32982f98dea019d0"
+}
+}
