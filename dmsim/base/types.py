@@ -222,6 +222,7 @@ class EffectTask(TypedDict):
     env: Env
     os: dict
     answer: NotRequired[list[int]]
+    continue_replace: NotRequired[bool]  # 第897弾: 割り込み型の置換（元の出来事も適用する）。_replacement が付ける印
 
 
 class TurnTask(TypedDict):
@@ -312,6 +313,10 @@ class PlayTask(TypedDict):
     cost_may_total: NotRequired[int]     # cost_may で得た軽減の合計
     cost_may_min: NotRequired[int]       # cost_may の下限（使った発生源の最大）
     cost_may_done: NotRequired[bool]
+    tap_reduce_grant: NotRequired[int]   # 第904弾: 付与されたハイパーエナジーの量（1体あたりの軽減）
+    tap_grant_done: NotRequired[bool]    # 第904弾: ハイパーエナジー付与の諮問が終わった
+    tap_grant_avail: NotRequired[list]   # 第904弾: 付与の候補（再入時の再開用。再計算すると accepted の once 項が消えるためキャッシュする）
+    tap_grant_i: NotRequired[int]        # 第904弾: 付与の確認が済んだ発生源の数
     rush: NotRequired[bool]              # アビスラッシュ（墓地からの召喚）
     abyss: NotRequired[bool]             # 他の札から与えられたアビスラッシュ（付随処理を付ける）
     once_src: NotRequired[int]           # 回数制限つき許可（ターン1回）の発生源。使用したら記録する
@@ -328,6 +333,7 @@ class PlayTask(TypedDict):
     alt: NotRequired[bool]               # 代替コストで実行する
     vivid: NotRequired[bool]             # ビビッドローで実行する（第54弾: イベント・条件への伝播用）
     via: NotRequired[str]                # 出し方の印（第149弾: play_self の via。イベント・条件への伝播用）
+    via_card: NotRequired[list]          # 第902弾: 特定カードの能力で唱えた時の能力の主の ref（op_play_free が刻む。cast_via_named の照合用）
     alt_step: NotRequired[int]           # 代替コスト（行動形式）で済んだ段階
     evo_v: NotRequired[list]             # 進化V: フィルタごとに選んだ進化元
     evo_civs_sel: NotRequired[list]      # 超無限進化の文明条件: 選択途中の進化元（第218弾）
@@ -335,6 +341,7 @@ class PlayTask(TypedDict):
     fushigi: NotRequired[bool]           # フシギバースとして実行する
     fushigi_done: NotRequired[bool]      # フシギバース: 進化元代わりのクリーチャーをマナに置いた
     alt_done: NotRequired[bool]          # 代替コスト（行動形式）の支払いが終わった
+    alt_pick: NotRequired[list[int]]     # 第894弾: 代替コスト（行動形式）で選んだ札。山札の一番下へ置く時の順序諮問（order_cards）の再入で使う
     bz_yn_for: NotRequired[int]          # バズレンダ: 「追加で支払うか」を確認済みの回数
     bz_pay: NotRequired[bool]            # バズレンダ: その回は追加で支払う
     bz_paid_for: NotRequired[int]        # バズレンダ: 追加支払いが済んだ回数
@@ -428,6 +435,22 @@ class DoubleAskTask(TypedDict):
     once_key: str | None
     cost: list[dict] | None
     env: Env
+    answer: NotRequired[list[int]]
+
+
+class DenyTriggerTask(TypedDict):
+    """誘発の否認（第907弾）: 収集された誘発を保留し、{event: trigger} の
+    置換の諮問が終わるまで待つ。断られたら誘発を待機列へ戻す。"""
+    t: Literal["deny_trigger"]
+    pending: Pending
+    trig: dict
+    rec: dict
+    src: int
+    win: int
+    once_key: str | None
+    first_key: str | None
+    first_eid: int | None
+    pi: NotRequired[int]
     answer: NotRequired[list[int]]
 
 

@@ -20,11 +20,11 @@ _STRUCT_FIELDS = ("free_if", "cast_if", "alt_cost", "mugen_climb", "vividraw", "
                   "evolve_from", "evolve_any", "cost_reduce_per_evo", "neo", "grave_evo", "star", "s_max", "hyper", "crystal_soul", "tap_reduce", "mana_bakutan",
                   "recycle", "deck_evolution", "ace", "link_to", "declare", "evolve_zone", "evolve_count", "mana_boost",
                   "evolve_civs", "evolve_zones", "soul_shift", "grave_cast", "mana_cast", "mana_cast_bottom", "rinne", "resolve_face_down",
-                  "evo_base_reduce", "launcher", "evolve_total_cost_ge", "evolve_max",
-                  "additional_cost", "enter_mana_tapped", "kicker", "over_hyper", "pay_mana_filter")
+                  "evo_base_reduce", "launcher", "evolve_total_cost_ge", "evolve_max", "souls", "enter_mana_tapped",
+                  "additional_cost", "kicker", "over_hyper", "pay_mana_filter")
 # 効果を持たないカードの基本欄。変換データの最上位キーはこの集合か _STRUCT_FIELDS のどちらかに入っていること（tests/test_data_audit.py で検査）
 BASIC_FIELDS = ("id", "source", "mana", "name", "text", "cost", "types", "civs", "races", "power", "abilities", "keywords",
-                "spell", "sst_spell", "stp_spell", "odrive_spell", "faces", "resolve_to", "resolve_face_down", "after_resolve")
+                "spell", "sst_spell", "stp_spell", "odrive_spell", "faces", "resolve_to", "resolve_position", "resolve_face_down", "after_resolve", "spell_after")
 
 
 def _dump(*xs) -> str:

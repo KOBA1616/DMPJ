@@ -29,7 +29,7 @@ from .turn import TurnMixin
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
 _MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
-                  "no_leave", "cross_reduce", "declared_cost_reduce", "battle_indestructible_filters", "evo_gated", "s_back")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
+                  "no_leave", "cross_reduce", "declared_cost_reduce", "battle_indestructible_filters", "evo_gated", "s_back", "grant_tap_reduce")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
 class IllegalAnswer(ValueError):
@@ -333,13 +333,31 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             return False
         return self.filter_match(cid, f["filter"], base=True)
 
+    def _copy_of(self, cid: int) -> dict | None:
+        """第896弾: op become のコピー効果。bz にある間だけ、モデルの印刷特性の
+        スナップショットを返す。_ce_applies で affected・cond・期間を照合する。"""
+        if self.s.cards[cid].zone != "bz":
+            return None
+        ref = self.s.ref(cid)
+        for ce in self.s.continuous:
+            if "copy" in ce and self._ce_applies(ce, cid, ref):
+                return ce["copy"]
+        return None
+
     def hand_revealed(self, p: int) -> bool:
         """第872弾: p の手札が表向き公開されているか（相手の bz の reveal_hand 常在型）。"""
         return any(self.chars_ro(c).get("reveal_hand") for c in self.bz_tops(1 - p))
 
     def abilities(self, cid: int, kind: str | None = None) -> list[tuple[int, dict]]:
         """(添字, 能力) の列。無視されている能力は除く（608.4）。
-        継続的効果の mod.gain で得た能力は負の添字（-1, -2, ...）で返す。"""
+        継続的効果の mod.gain で得た能力は負の添字（-1, -2, ...）で返す。
+        第912弾: 手札のカードにも mod.gain が届く（バトルゾーンの常在型が
+        affects: {zone: hand} で与える能力）。誘発の収集は _collect_triggers
+        が手札のカードも発生源に加える（gainable の時）。
+        become で写したモデルの能力も負の添字（-1000-）で返す。
+        第903弾: 自身の choukon: true 印つき能力は自分の能力ではない（超魂Xは「下にあれば、
+        上のクリーチャーに与える」）。下のカードのものだけが、一番上のクリーチャーへ
+        負の添字（-5000-）で追加される。コピーで写したモデルの choukon 能力も同様に除く。"""
         if self.s.cards[cid].zone == "bz" and self.s.cards[cid].seals:
             return []   # 封印されているクリーチャーの能力は機能しない（封印が外れた時点から見える）
         fd0 = self.fdef(cid)
@@ -355,9 +373,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         if hit is None:   # ゲート付きの能力（sst/stp/dswitch/...）が1つも無い定義は、状態に依らない種類別の一覧を使い回す
             gates = ("sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive")
             plain = not any(ab.get(g) for ab in fd0.abilities for g in gates)
-            hit = pc[pk] = (plain, [(i, ab) for i, ab in enumerate(fd0.abilities) if kind is None or ab["kind"] == kind], fd0)
+            hit = pc[pk] = (plain, [(i, ab) for i, ab in enumerate(fd0.abilities) if (kind is None or ab["kind"] == kind) and not ab.get("choukon")], fd0)
         out = list(hit[1]) if hit[0] else [(i, ab) for i, ab in enumerate(fd0.abilities)
                if (kind is None or ab["kind"] == kind)
+               and not ab.get("choukon")
                and (not ab.get("sst") or self.s.cards[cid].sst)   # スーパー・S・トリガーの追加能力は印がある時だけ
                and (not ab.get("stp") or self.s.cards[cid].stp)   # S・トリガー・プラスも同様
                and (not ab.get("dswitch")
@@ -368,6 +387,24 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                and (not ab.get("odrive")
                     or (ab["odrive"] is True and self.s.cards[cid].odrive)
                     or (isinstance(ab.get("odrive"), str) and ab["odrive"] in self.s.cards[cid].odrive_civs))]   # O・ドライブで得る能力（odrive: <文明> はその文明をタップした時だけ）
+        cp = self._copy_of(cid)
+        if cp is not None:   # 第896弾: コピー中はモデルの印刷能力が基本列。ゲートはコピー側の状態で評価する
+            # 添字は負数（-1000-）にする：gain の付与能力と同じく、pending_ability が
+            # 自分の定義の abilities[i] を引かず inline の能力そのものを使うため。
+            # gain の -1, -2, ... とは重ならない範囲にする。
+            out = [(-1000 - i, ab) for i, ab in enumerate(cp["abilities"])
+                   if (kind is None or ab["kind"] == kind)
+                   and not ab.get("choukon")   # 第903弾: 写したモデルの超魂X能力も、写した側自身の能力ではない
+                   and (not ab.get("sst") or self.s.cards[cid].sst)
+                   and (not ab.get("stp") or self.s.cards[cid].stp)
+                   and (not ab.get("dswitch")
+                        or (not self.s.cards[cid].dswitched and self.permits(cid, "d_switch")))
+                   and (not ab.get("sforce") or self._sforce_active(cid))
+                   and (not ab.get("accel") or self._accel_active(cid))
+                   and (not ab.get("fort_e") or self._fort_e_active(cid, ab["fort_e"]))
+                   and (not ab.get("odrive")
+                        or (ab["odrive"] is True and self.s.cards[cid].odrive)
+                        or (isinstance(ab.get("odrive"), str) and ab["odrive"] in self.s.cards[cid].odrive_civs))]
         if self.s.cards[cid].zone == "bz" and kind != "static":
             ref = self.s.ref(cid)
             k = 0
@@ -442,6 +479,41 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                         if kind is None or gab["kind"] == kind:
                             k += 1
                             out.append((-k, gab))
+        if self.s.cards[cid].zone == "hand" and kind != "static":
+            # 第912弾: 手札への能力付与（ability_grant_to_hand）。バトルゾーンの
+            # 常在型が affects: {zone: hand}＋mod.gain で手札のカードに能力を与える。
+            # 適用判定は bz の gain と揃える（_subject_match＋static if）。継続的
+            # 効果の gain は _ce_applies が既にゾーンを見るため同じ分岐で扱う。
+            # 付与能力は負の添字（-1, -2, ...）で返す（bz の gain と同じ作法）。
+            ref = self.s.ref(cid)
+            k = 0
+            for ce in self.s.continuous:
+                for ab in ce["mod"].get("gain", []):
+                    k += 1
+                    if (kind is None or ab["kind"] == kind) and self._ce_applies(ce, cid, ref):
+                        out.append((-k, ab))
+            cards = self.s.cards
+            asrc = self._aff_sources()
+            if asrc is not None:
+                bz_list, _sh_list = asrc
+            else:
+                bz_list = [(src, ab) for src in self.s.zones["bz"][0] if cards[src].top_of < 0 and self._affects_others(src)
+                           for _, ab in self.abilities(src, "static")]
+            for src, ab in bz_list:   # バトルゾーンの発生源から（zone: hand の常在型だけ）
+                if ab.get("zone", "bz") != "bz" or "gain" not in (ab.get("mod") or {}):
+                    continue
+                aff = ab.get("affects", {})
+                if aff == "self":
+                    continue
+                env = {"you": cards[src].controller, "self": self.s.ref(src)}
+                if (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") != "hand":
+                    continue
+                if self._subject_match(aff, cid, env, None, base=True) and \
+                        ("if" not in ab or self._static_cond(ab["if"], env)):
+                    for gab in ab["mod"]["gain"]:
+                        if kind is None or gab["kind"] == kind:
+                            k += 1
+                            out.append((-k, gab))
         if self.s.cards[cid].zone == "bz" and self.s.cards[cid].under:
             k = 5000   # 超魂X: 下に重なっているカードの choukon 印つき能力は、一番上のクリーチャーが得る
             for u in self.s.cards[cid].under:
@@ -469,6 +541,47 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             # 第797弾: deny g_strike の間、G・ストライク能力は出ない
             out = [(i, ab) for i, ab in out if ab.get("keyword") != "g_strike"]
         return out
+
+    # ---- 第916弾: ignore_effects_from の実行時 enforcement ----
+    def _ignore_src_props(self, src_cid: int):
+        """効果の発生源カードの印刷コスト／文明（ignore_effects_from の照合用。定義から読むので再帰しない）。"""
+        c = self.s.cards[src_cid]
+        f = self.cdef(src_cid).face(c.face)
+        return f.cost, list(f.civs or [])
+
+    def _ignore_spec_matches(self, spec: dict, src_cid: int) -> bool:
+        """ignore_effects_from の1仕様が発生源に当たるか（全キーを AND で照合）。"""
+        cost, civs = self._ignore_src_props(src_cid)
+        if "cost_le" in spec:
+            if not isinstance(cost, int) or cost > spec["cost_le"]:
+                return False
+        if spec.get("not_multicolor") and len(civs) > 1:
+            return False
+        return True
+
+    def _ignores_effect_from(self, target_cid: int, src, spec=None) -> bool:
+        """対象カードが発生源の効果を無視するか。src は参照 [cid, gen]／cid／その列。
+        spec 省略時は対象の特性 ignore_effects_from を読む（chars 計算中は呼び出し側が
+        own_ign を渡すこと）。自分の効果は無視しない。"""
+        if spec is None:
+            spec = self.chars_ro(target_cid).get("ignore_effects_from")
+        if not spec or not src:
+            return False
+        if isinstance(src, (list, tuple)):
+            first = src[0] if src else None
+            src_cid = first[0] if isinstance(first, (list, tuple)) else first
+        else:
+            src_cid = src
+        if src_cid is None or src_cid == target_cid:
+            return False
+        return self._ignore_spec_matches(spec, src_cid)
+
+    def _ignores_ce(self, target_cid: int, ce: dict, spec=None) -> bool:
+        """継続的効果 ce を対象が無視するか。発生源は ce['src']（無ければ判定できず無視しない）。"""
+        src = ce.get("src")
+        if src is None:
+            return False
+        return self._ignores_effect_from(target_cid, src, spec)
 
     def _gained_statics(self, cid: int, lists=None) -> list[dict]:
         """常在型 mod.gain で得る常在型能力（第244弾）。第240弾の abilities() 展開と
@@ -787,15 +900,15 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     "keywords": set(), "name": d.name, "names": [d.name], "allow": [], "deny": [], "require": [],
                     "breaks": 0, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [],
                     "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [],
-                    "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
+                    "opt_reduce": None, "cost_may": [], "grant_tap_reduce": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
                     "must_be_attacked_first": False, "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "reveal_hand": False, "mana_producer": False, "enters_untapped": False, "grant_alt_cost": [], "ignore_effects_from": None, "must_attack_creature": False,
                     "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
-                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "declared_cost_reduce": [], "grant_alt_cost": [], "ignore_effects_from": None, "crystal_soul": 0, "mana_number": None,
+                    "battle_indestructible": False, "battle_indestructible_blocking": False, "win_all_battles": False, "battle_by_cost": False, "ignore_no_leave": False, "ignore_deny": [], "galaxy_shield": None, "mugen_climb": None, "declared_cost_reduce": [], "grant_alt_cost": [], "ignore_effects_from": None, "crystal_soul": 0, "mana_number": None,
                     "ignore_cannot_attack": None,
                     "s_back": None}
         ch = {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": list(d.types),
               "races": list(d.races), "keywords": set(d.keywords), "name": d.name, "names": [d.name],
-              "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
+              "allow": [], "deny": [], "require": [], "breaks": 1, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "opt_reduce": None, "cost_may": [], "grant_tap_reduce": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False, "must_be_attacked_first": False,
               "must_be_blocked": False, "must_be_chosen": False, "must_be_chosen_max_bundle": False, "negate_cost_reduction": False, "reveal_hand": False, "mana_producer": False, "enters_untapped": False, "grant_alt_cost": [], "ignore_effects_from": None, "must_attack_creature": False, "must_attack_creature_first": False, "player_rush": False, "unblockable_vs_creatures": False,
               "battle_indestructible": False, "battle_indestructible_blocking": False, "battle_indestructible_filters": [], "win_all_battles": False, "battle_by_cost": False,
               "indestructible": False, "declared_cost_reduce": [], "grant_alt_cost": [], "ignore_effects_from": None, "crystal_soul": d.crystal_soul, "mana_number": None, "ignore_cannot_attack": None, "s_back": None}
@@ -846,7 +959,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 if ab.get("affects") != "self" or "if" in ab or any(ab.get(g) for g in ("sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive")):
                     return False
                 m = ab["mod"]
-                if "power_when" in m or "cost_may" in m or "ignore" in m or "ignore_ids" in m or "ignore_cannot_attack" in m or "grant" in m:
+                if "power_when" in m or "cost_may" in m or "grant_tap_reduce" in m or "ignore" in m or "ignore_ids" in m or "ignore_cannot_attack" in m or "grant" in m:
                     return False
                 if any(isinstance(m.get(k), dict) for k in ("power", "breaks", "breaks_add", "cost")):
                     return False
@@ -875,12 +988,30 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             ch["types"].append("evolution")   # NEO進化・墓地進化: カードが下にあれば進化クリーチャーとして扱う
         if d.ace and "creature" not in ch["types"] and (c.zone != "bz" or self._ace_active(cid)):
             ch["types"].append("creature")   # ACEタマシード（第179弾）: バトルゾーンでは条件を満たす間だけクリーチャーとして扱う。他のゾーンでは「タマシード/クリーチャー」のカード（公式のカードタイプ）なので墓地・手札でもクリーチャー
+        if face is None:
+            cp = self._copy_of(cid)
+            if cp is not None:   # 第896弾: コピー中はモデルの印刷特性が基本テンプレート（own statics の前に置き換える）
+                ch["power"] = cp["power"]
+                ch["cost"] = cp["cost"]
+                ch["pay_cost"] = cp["cost"]
+                ch["civs"] = list(cp["civs"])
+                ch["types"] = list(cp["types"])
+                ch["races"] = list(cp["races"])
+                ch["keywords"] = set(cp["keywords"])
+                ch["name"] = cp["name"]
+                ch["names"] = [cp["name"]]
+                ch["crystal_soul"] = cp["crystal_soul"]
         own = self.abilities(cid, "static") if face is None else list(enumerate(d.abilities))
         ref = self.s.ref(cid)
         env_self = {"you": c.controller, "self": ref}
         mods = [ab["mod"] for _, ab in own
                 if ab["kind"] == "static" and ab.get("affects") == "self" and ab.get("zone", "bz") == c.zone and "mod" in ab
                 and ("if" not in ab or self._static_cond(ab["if"], env_self))]   # 条件つきの常在型（例:「墓地が13枚より少なければ攻撃できない」）は常に見直す
+        own_ign = None   # 第916弾: 自身の ignore_effects_from（他カードの常在型・継続的効果の除外用。own_ign が無ければ下の判定は短絡で素通りする）
+        for m in mods:
+            if isinstance(m, dict) and m.get("ignore_effects_from"):
+                own_ign = m["ignore_effects_from"]
+                break
         cards = self.s.cards
         aff_others = self._affects_others
         asrc = self._aff_sources()
@@ -898,7 +1029,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if "mod" in ab and aff != "self" and (aff.get("zone", "bz") if isinstance(aff, dict) else "bz") in (c.zone, "any"):
                 env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
                 if self._subject_match(aff, cid, env, None, base=True) and \
-                        ("if" not in ab or self._static_cond(ab["if"], env)):
+                        ("if" not in ab or self._static_cond(ab["if"], env)) and \
+                        not (own_ign and self._ignores_effect_from(cid, src, own_ign)):
                     mods.append(ab["mod"])
         for src, ab in sh_list:   # シールドゾーンから働く常在型（G・城など。zone: shield を宣言した能力だけ）
             aff = ab.get("affects", {})
@@ -908,11 +1040,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 continue
             env = {"you": self.s.cards[src].controller, "self": self.s.ref(src)}
             if self._subject_match(aff, cid, env, None, base=True) and \
-                    ("if" not in ab or self._static_cond(ab["if"], env)):
+                    ("if" not in ab or self._static_cond(ab["if"], env)) and \
+                    not (own_ign and self._ignores_effect_from(cid, src, own_ign)):
                 mods.append(ab["mod"])
         mods += [{**ce["mod"], "power": ce["mod"].get("power", 0) + ce["double_power"].get(cid, 0)}
                  if "double_power" in ce else ce["mod"]
-                 for ce in self.s.continuous if self._ce_applies(ce, cid, ref)]
+                 for ce in self.s.continuous
+                 if self._ce_applies(ce, cid, ref) and not (own_ign and self._ignores_ce(cid, ce, own_ign))]
         granted = set()
         for m in mods:
             granted.update(k for k in m.get("grant", []) if k not in ch["keywords"])
@@ -939,7 +1073,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                         and ("if" not in gab or self._static_cond(gab["if"], env_self)):
                     mods.append(gab["mod"])
         src_of = None   # 発生源つきで記録する mod（cost_may / 回数制限つき allow）の発生源マップ
-        if any("cost_may" in m or any(isinstance(e, dict) and e.get("once") for e in m.get("allow", [])) for m in mods):
+        if any("cost_may" in m or "grant_tap_reduce" in m or any(isinstance(e, dict) and e.get("once") for e in m.get("allow", [])) for m in mods):
             src_of = {}
             for _, ab in own:
                 if ab["kind"] == "static" and ab.get("affects") == "self" and ab.get("zone", "bz") == c.zone and "mod" in ab:
@@ -1032,6 +1166,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["ignore_deny"] = list(m["ignore_deny"])
             if m.get("galaxy_shield"):   # 第822弾
                 ch["galaxy_shield"] = m["galaxy_shield"]
+            if m.get("mugen_climb"):   # 第914弾
+                ch["mugen_climb"] = m["mugen_climb"]
             if m.get("declared_cost_reduce"):   # 第849弾
                 ch["declared_cost_reduce"].append(m["declared_cost_reduce"])
             if m.get("indestructible"):   # 「破壊されない」（第127弾）
@@ -1113,6 +1249,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             for m in mods:
                 if "cost_may" in m:
                     ch["cost_may"].append({**m["cost_may"], "src": (src_of or {}).get(id(m), cid)})
+        if any("grant_tap_reduce" in m for m in mods):   # 第904弾: ハイパーエナジー付与の発生源を引く（once の使用記録用）
+            for m in mods:
+                if "grant_tap_reduce" in m:
+                    ch["grant_tap_reduce"].append({**m["grant_tap_reduce"], "src": (src_of or {}).get(id(m), cid)})
         cost_min = 0
         for m in mods:      # 支払うコストの増減（コスト参照の cost は変えない: 「コスト5以下」はカードのコストで見る）
             if "cost" in m:

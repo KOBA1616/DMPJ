@@ -70,3 +70,51 @@ def converted_path(root: Path | None = None) -> Path:
     移行は tools/migrate_converted.py（ディレクトリを作って元ファイルを消す）だけで切り替わる。"""
     cards = (root or DATA) / "cards"
     return cards / "converted" if (cards / "converted").is_dir() else cards / "converted.yaml"
+
+
+_RARITY_MAP: dict[str, str] | None = None
+
+
+def rarity_map() -> dict[str, str]:
+    """印刷レアリティの写像 {カードID: 符号}（第893弾）。公式データ data/cards/raw/by_product/*.jsonl
+    から遅延読込してキャッシュする（全 converted / rejects ID を網羅。'' / '-' はそのまま載せるが
+    フィルタの符号としては使えない）。converted.yaml への移行はしない。"""
+    global _RARITY_MAP
+    if _RARITY_MAP is None:
+        import json
+
+        m: dict[str, str] = {}
+        raw_dir = (DATA / "cards" / "raw" / "by_product")
+        for f in sorted(raw_dir.glob("*.jsonl")):
+            for line in f.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                d = json.loads(line)
+                if d.get("id") and d.get("rarity"):
+                    m[d["id"]] = d["rarity"]
+        _RARITY_MAP = m
+    return _RARITY_MAP
+
+
+_ILLUSTRATOR_MAP: dict[str, str] | None = None
+
+
+def illustrator_map() -> dict[str, str]:
+    """イラストレーター名の写像 {カードID: 名前}（第895弾）。公式データ data/cards/raw/by_product/*.jsonl
+    から遅延読込してキャッシュする（全 converted / rejects ID を網羅。空文字は載せない）。
+    rarity_map()（第893弾）と同形。converted.yaml への移行はしない。"""
+    global _ILLUSTRATOR_MAP
+    if _ILLUSTRATOR_MAP is None:
+        import json
+
+        m: dict[str, str] = {}
+        raw_dir = (DATA / "cards" / "raw" / "by_product")
+        for f in sorted(raw_dir.glob("*.jsonl")):
+            for line in f.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                d = json.loads(line)
+                if d.get("id") and d.get("illustrator"):
+                    m[d["id"]] = d["illustrator"]
+        _ILLUSTRATOR_MAP = m
+    return _ILLUSTRATOR_MAP

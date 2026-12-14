@@ -151,6 +151,7 @@ class GameState:
     seq: int = 0                                            # タイムスタンプ／待機順の採番
     extra_turns: list[int] = field(default_factory=list)
     extra_turn: bool = False                                # このターンが追加ターンか（第263弾。h_turn が extra_turns からの開始時に立てる）
+    skip_turns: list[int] = field(default_factory=list)     # 次のターンをとばす（第917弾。op skip_turn が積み、h_turn が開始時に消費する。extra_turns と同形）
     turn_counters: dict = field(default_factory=dict)       # 「このターン N 回目」系
     prev_counters: dict = field(default_factory=dict)       # 前のターンの turn_counters の退避（st_start で消す直前にコピー。「前のターンに〜」の読み口）
     game_counters: dict = field(default_factory=dict)       # ゲーム単位の履歴（ターン開始で消えない。mark の scope: game の置き場所）
