@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Sequence
 
-from ..play_api import InfoLevel
+from ..play_api import InfoLevel, global_turns
 from . import lockcheck  # noqa: F401  （import 時に play_game の既定のロック判定役 lock_probe を登録する）
 
 API_VERSION = 1
@@ -274,12 +274,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             reached = True
         elif info == "cheat":
             alts: list = []
-            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
+            r = reach_target(e, {}, 0, width=width, max_turn=global_turns(max_own_turn), goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
             reached, eng = r.reached, r.engine
             alt_engs = alts or [eng]
         else:
             alt_engs = None
-            r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=2 * max_own_turn, seed=sd, opp_policy=pol, **(fair_opts or {}))
+            r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=global_turns(max_own_turn), seed=sd, opp_policy=pol, **(fair_opts or {}))
             reached, eng = r["reached"], r.get("engine")
         if not reached:
             row["cause"] = "no_reach"
