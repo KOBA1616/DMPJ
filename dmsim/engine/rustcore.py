@@ -446,7 +446,27 @@ def _is_plain_twin(d) -> bool:
 SPELLS = True   # 段階3-a の呪文を plain に含めるか（False で従来どおりクリーチャーだけ）
 
 
+def _is_plain_tamaseed(d) -> bool:
+    """純粋なタマシード（クリーチャーでない永続物）: 実行（ジェネレート）してバトルゾーンに出る。常在型・誘発・置換は他の札と同じ範囲。"""
+    import dataclasses
+    from ..cards.defs import CardDef
+    if d.types != ["tamaseed"] or d.evolve_from:
+        return False
+    if not set(d.keywords) <= _OK_KW or _self_mods(d) is None:
+        return False
+    skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source"}
+    for f in dataclasses.fields(type(d)):
+        if f.name in skip:
+            continue
+        dv = f.default if f.default is not dataclasses.MISSING else f.default_factory()
+        if getattr(d, f.name) != dv:
+            return False
+    return True
+
+
 def _is_plain(d) -> bool:
+    if d.types == ["tamaseed"] and not getattr(d, "faces", None):
+        return TAMASEEDS and _is_plain_tamaseed(d)
     if getattr(d, "faces", None):
         return TWINPACTS and _is_plain_twin(d)
     if EVOLUTION and d.types == ["creature", "evolution"]:
@@ -454,6 +474,9 @@ def _is_plain(d) -> bool:
     if SPELLS and d.types == ["spell"]:
         return _is_plain_spell(d)
     return _is_plain_creature(d)
+
+
+TAMASEEDS = True   # 段階4-g: 純粋なタマシード（ジェネレートで出る）を plain に含めるか
 
 
 EVOLUTION = True   # 段階3-e: 通常の進化（バトルゾーン）と超無限墓地進化（墓地の好きな数、1体ごとにコスト軽減）

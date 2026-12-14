@@ -410,3 +410,20 @@ def test_leave_replace_and_expr_filter_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_tamaseed_cards_match(real_env, seed):
+    """段階4-g: 純粋なタマシード（ジェネレートで出る。攻撃しない）を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if r.cards[i].types == ["tamaseed"]]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.5 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

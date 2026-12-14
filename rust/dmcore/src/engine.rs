@@ -1086,8 +1086,9 @@ impl Engine {
             self.s.tasks.pop();
             return Ok(None);
         }
-        let is_spell = !self.fdef(cid, face).types.iter().any(|t| t == "creature");
-        let denied = if is_spell { !self.permits(cid, "cast") } else { !self.permits(cid, "summon") || !self.permits(cid, "enter_bz") };
+        let perm = self.is_perm(cid, face);
+        let is_spell = !perm && !self.fdef(cid, face).types.iter().any(|t| t == "creature");
+        let denied = if perm { !self.permits(cid, "generate") } else if is_spell { !self.permits(cid, "cast") } else { !self.permits(cid, "summon") || !self.permits(cid, "enter_bz") };
         if denied {
             self.s.tasks.pop();
             return Ok(None);
@@ -1126,7 +1127,7 @@ impl Engine {
             }
             t["sac_done"] = json!(true);
         }
-        self.s.turn_counters.insert(format!("last_play_creature:{}", p), json!(if is_spell { 0 } else { 1 }));
+        self.s.turn_counters.insert(format!("last_play_creature:{}", p), json!(if is_spell || perm { 0 } else { 1 }));
         if !free && !has(self.s.tasks.last().unwrap(), "cost_may_done") {
             self.s.tasks.last_mut().unwrap()["cost_may_done"] = json!(true);
         }
@@ -1193,7 +1194,11 @@ impl Engine {
         if stp_bonus {
             self.s.cards[cid as usize].stp = true;
         }
-        let mut ev = json!({"ev": "move", "subject": r, "from": from_zone, "to": "bz", "reason": "summon", "controller": p, "unpaid": free});
+        let mut ev = if perm {
+            json!({"ev": "move", "subject": r, "from": from_zone, "to": "bz", "reason": "put", "controller": p, "via": "generate", "unpaid": free})
+        } else {
+            json!({"ev": "move", "subject": r, "from": from_zone, "to": "bz", "reason": "summon", "controller": p, "unpaid": free})
+        };
         if sst_bonus {
             ev["sst"] = json!(true);
         }
@@ -1209,7 +1214,7 @@ impl Engine {
         }
         if !paid_snapshot.is_empty() {
             self.s.cards[cid as usize].summon_tapped = paid_snapshot.clone();
-            if !is_spell {
+            if !is_spell && !perm {
                 ev["summon_tapped"] = json!(paid_snapshot);
             }
         }
@@ -1274,7 +1279,16 @@ impl Engine {
         self.fdef(cid, face).types.iter().any(|t| t == "evolution")
     }
 
+    /// クリーチャーでない永続物（タマシード）。実行（ジェネレート）してバトルゾーンに出る（Python の is_permanent）
+    fn is_perm(&self, cid: i64, face: Option<i64>) -> bool {
+        let t = &self.fdef(cid, face).types;
+        t.iter().any(|x| x == "tamaseed") && !t.iter().any(|x| x == "creature")
+    }
+
     fn can_play(&self, cid: i64, p: i64, face: Option<i64>) -> bool {
+        if self.is_perm(cid, face) {
+            return self.permits(cid, "generate") && !self.mana_choices_f(cid, p, face, None, 1).is_empty();
+        }
         if self.is_evo(cid, face) {
             if !self.permits(cid, "summon") || !self.permits(cid, "enter_bz") {
                 return false;
@@ -1305,6 +1319,9 @@ impl Engine {
             let k = &self.s.cards[c as usize];
             if k.tapped || (k.entered_turn == turn && !self.permits(c, "attack_summoning_sick")) {
                 continue;
+            }
+            if !self.def(c).types.iter().any(|t| t == "creature") {
+                continue;   // クリーチャーでないもの（タマシードなど）は攻撃できない（Python の _can_attack）
             }
             let dfn = k.defn.clone();
             if self.permits(c, "attack_player") {
@@ -3042,6 +3059,9 @@ impl Engine {
         if ev.get("stack_on").map_or(false, |v| !v.is_null()) {
             rec["stacked"] = json!(true);
         }
+        if let Some(v) = ev.get("via").filter(|v| v.as_str().map_or(false, |x| !x.is_empty())) {
+            rec["via"] = v.clone();   // 出し方の印（ジェネレート）。Python の _record_for と同じ
+        }
         if ev.get("battle").and_then(|v| v.as_bool()).unwrap_or(false) {
             rec["battle"] = json!(true);   // 第332弾（Python と同じ）
         }
@@ -3396,7 +3416,8 @@ impl Engine {
                 };
                 let chars_before = self.chars_json(cid);
                 let defn_before = self.s.cards[cid as usize].defn.clone();
-                let summon_hold = to == "bz" && czone == "hold" && reason == "summon";
+                let generate_hold = to == "bz" && czone == "hold" && reason == "put" && ev.get("via").and_then(|v| v.as_str()) == Some("generate");   // タマシードのジェネレート
+                let summon_hold = to == "bz" && czone == "hold" && (reason == "summon" || generate_hold);
                 let resolve_hold = czone == "hold" && ((to == "graveyard" || to == "mana" || to == "shield") && reason == "resolve" || to == "shield" && reason == "put");   // 唱え終えた呪文（スローリー・チェーンは自身をシールドへ）
                 if czone == "hold" && !summon_hold && !resolve_hold {
                     return uns(format!("move {}→{}", from, to));
@@ -3512,6 +3533,9 @@ impl Engine {
                 if ev.get("stack_on").map_or(false, |v| !v.is_null()) {
                     out[0]["stacked"] = json!(true);
                 }
+                if let Some(v) = ev.get("via").filter(|v| v.as_str().map_or(false, |x| !x.is_empty())) {
+                    out[0]["via"] = v.clone();
+                }
                 for k in ["cause", "cause_defn", "cause_kind"] {
                     if let Some(v) = ev.get(k) {
                         if v.as_str().map_or(false, |x| !x.is_empty()) {
@@ -3525,7 +3549,9 @@ impl Engine {
                     }
                 }
                 if to == "bz" {
-                    self.push_list(format!("entered:{}", after), cid);
+                    if self.def(cid).types.iter().any(|t| t == "creature") {
+                        self.push_list(format!("entered:{}", after), cid);   // 「このターンに出たクリーチャー」（タマシードは数えない）
+                    }
                     if self.def(cid).races.iter().any(|r| r.contains("コマンド")) {
                         // コマンドが出た時、同じ文明の自身のカードから封印を1つ墓地に置く
                         // （第673弾: seal_release 許可で禁断の封印外し禁止を表す。禁断が出ている間はタスクを積まない）
