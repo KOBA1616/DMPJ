@@ -18,6 +18,8 @@ pub struct CardDef {
     #[serde(default)]
     pub races: Vec<String>,
     #[serde(default)]
+    pub ace: bool,                          // ACEタマシード（4つ以上でバトルゾーンでもクリーチャー）
+    #[serde(default)]
     pub keywords: Vec<String>,
     #[serde(default)]
     pub abil: Vec<serde_json::Value>,

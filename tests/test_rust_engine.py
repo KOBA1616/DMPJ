@@ -427,3 +427,23 @@ def test_tamaseed_cards_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_ace_tamaseed_cards_match(real_env, seed):
+    """段階4-h: ACEタマシード（同じ文明が4つ以上でバトルゾーンでもクリーチャー）と、同じ文明のクリーチャーで組んだデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    aces = [i for i in pool if r.cards[i].types == ["tamaseed"] and getattr(r.cards[i], "ace", False)]
+    assert len(aces) >= 2
+    rnd = random.Random(seed)
+    civ = rnd.choice(sorted({c for i in aces for c in r.cards[i].civs}))
+    mates = [i for i in pool if civ in r.cards[i].civs and r.cards[i].types == ["creature"]]
+    mine = [i for i in aces if civ in r.cards[i].civs] or aces
+
+    def deck():
+        return [rnd.choice(mine) if rnd.random() < 0.45 else rnd.choice(mates) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

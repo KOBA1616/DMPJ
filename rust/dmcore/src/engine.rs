@@ -378,14 +378,7 @@ impl Engine {
                         .filter(|&c| self.s.cards[c as usize].zone == zone).map(|c| self.refv(c)).collect();
                     let name = t["name"].as_str().unwrap_or("").to_string();
                     let env0 = t["env"].clone();
-                    for task in self.s.tasks.iter_mut() {
-                        if task.get("env") == Some(&env0) {
-                            if !task["env"]["vars"].is_object() {
-                                task["env"]["vars"] = json!({});
-                            }
-                            task["env"]["vars"][name.as_str()] = json!(refs.clone());
-                        }
-                    }
+                    self.write_shared_var(&env0, &name, &refs);
                     None
                 }
                 "resolve_pending" => self.h_resolve_pending()?,
@@ -827,8 +820,8 @@ impl Engine {
         };
         for (k, v) in f.as_object().unwrap() {
             let ok = match k.as_str() {
-                "types" => sl(v).iter().any(|t| d.types.contains(t)),
-                "not_types" => !sl(v).iter().any(|t| d.types.contains(t)),
+                "types" => { let et = self.eff_types(cid); sl(v).iter().any(|t| et.contains(t)) },
+                "not_types" => { let et = self.eff_types(cid); !sl(v).iter().any(|t| et.contains(t)) },
                 "civs" => sl(v).iter().any(|t| d.civs.contains(t)),
                 "not_civs" => !sl(v).iter().any(|t| d.civs.contains(t)),
                 "races" => sl(v).iter().any(|t| d.races.contains(t)),
@@ -1285,6 +1278,39 @@ impl Engine {
         t.iter().any(|x| x == "tamaseed") && !t.iter().any(|x| x == "creature")
     }
 
+    /// ACEタマシード: 自分の、同じ文明のクリーチャーまたはタマシードがバトルゾーンに合計4つ以上ある（Python の _ace_active。定義の特性だけで数える）
+    fn ace_active(&self, cid: i64) -> bool {
+        let c = &self.s.cards[cid as usize];
+        if c.zone != "bz" {
+            return false;
+        }
+        let civs = self.def(cid).civs.clone();
+        let mut n = 0;
+        for &o in &self.s.zones["bz"][0] {
+            let oc = &self.s.cards[o as usize];
+            if oc.controller != c.controller {
+                continue;
+            }
+            let od = self.def(o);
+            if (od.types.iter().any(|t| t == "creature") || od.types.iter().any(|t| t == "tamaseed")) && od.civs.iter().any(|x| civs.contains(x)) {
+                n += 1;
+            }
+        }
+        n >= 4
+    }
+    /// 今のタイプ（Python の chars の types。ACEタマシードは、バトルゾーン以外では常に、バトルゾーンでは条件を満たす間クリーチャーでもある）
+    fn eff_types(&self, cid: i64) -> Vec<String> {
+        let d = self.def(cid);
+        let mut t = d.types.clone();
+        if d.ace && !t.iter().any(|x| x == "creature") && (self.s.cards[cid as usize].zone != "bz" || self.ace_active(cid)) {
+            t.push("creature".to_string());
+        }
+        t
+    }
+    fn is_creature_now(&self, cid: i64) -> bool {
+        self.eff_types(cid).iter().any(|t| t == "creature")
+    }
+
     fn can_play(&self, cid: i64, p: i64, face: Option<i64>) -> bool {
         if self.is_perm(cid, face) {
             return self.permits(cid, "generate") && !self.mana_choices_f(cid, p, face, None, 1).is_empty();
@@ -1320,7 +1346,7 @@ impl Engine {
             if k.tapped || (k.entered_turn == turn && !self.permits(c, "attack_summoning_sick")) {
                 continue;
             }
-            if !self.def(c).types.iter().any(|t| t == "creature") {
+            if !self.is_creature_now(c) {
                 continue;   // クリーチャーでないもの（タマシードなど）は攻撃できない（Python の _can_attack）
             }
             let dfn = k.defn.clone();
@@ -2002,14 +2028,7 @@ impl Engine {
                 let name = op["as"].as_str().unwrap_or("").to_string();
                 // Python は子の効果と env の辞書を共有する。同じ env（値が等しいもの）を持つタスクすべてに書く
                 let old = self.s.tasks.last().unwrap()["env"].clone();
-                for t in self.s.tasks.iter_mut() {
-                    if t.get("env") == Some(&old) {
-                        if !t["env"]["vars"].is_object() {
-                            t["env"]["vars"] = json!({});
-                        }
-                        t["env"]["vars"][name.as_str()] = json!(refs.clone());
-                    }
-                }
+                self.write_shared_var(&old, &name, &refs);
             }
             "shuffle" => {
                 let you = env["you"].as_i64().unwrap();
@@ -2039,6 +2058,29 @@ impl Engine {
     }
 
     /// t の次の op を children が終わった後に回す（書かれた順に解決する 605.2c）
+    /// Python は env の辞書を親子の効果（と置換の instead リスト）で共有する。同じ env（値が等しいもの）を持つ
+    /// スタック上の効果と、イベントタスクの instead に残った子すべてに変数を書く
+    fn write_shared_var(&mut self, old: &Value, name: &str, refs: &Vec<Value>) {
+        fn put(t: &mut Value, name: &str, refs: &Vec<Value>) {
+            if !t["env"]["vars"].is_object() {
+                t["env"]["vars"] = json!({});
+            }
+            t["env"]["vars"][name] = json!(refs.clone());
+        }
+        for t in self.s.tasks.iter_mut() {
+            if t.get("env") == Some(old) {
+                put(t, name, refs);
+            }
+            if let Some(ins) = t.get_mut("instead").and_then(|v| v.as_array_mut()) {
+                for e in ins.iter_mut() {
+                    if e.get("env") == Some(old) {
+                        put(e, name, refs);
+                    }
+                }
+            }
+        }
+    }
+
     fn defer(&mut self, children: Vec<Value>) {
         let t = self.s.tasks.last_mut().unwrap();
         t["pc"] = json!(t["pc"].as_i64().unwrap() + 1);
@@ -2387,7 +2429,7 @@ impl Engine {
         let mine = self.bz_tops(Some(me));
         let mut breaks = 0;
         for &c in &mine {
-            if self.def(c).types.iter().any(|t| t == "creature") {
+            if self.is_creature_now(c) {
                 breaks += self.chars_json(c)["breaks"].as_i64().unwrap_or(1);
             }
         }
@@ -2600,7 +2642,7 @@ impl Engine {
         kw.extend(gk);
         kw.sort();
         kw.dedup();
-        let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races, "keywords": kw,
+        let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": self.eff_types(cid), "races": d.races, "keywords": kw,
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
@@ -3353,7 +3395,7 @@ impl Engine {
                     let p = rec["controller"].as_i64().unwrap();
                     self.hist_bump("untap", p, 1);
                     let uc = rec["subject"][0].as_i64().unwrap();
-                    if self.alive(&rec["subject"]) && self.s.cards[uc as usize].zone == "bz" && self.def(uc).types.iter().any(|t| t == "creature") {
+                    if self.alive(&rec["subject"]) && self.s.cards[uc as usize].zone == "bz" && self.is_creature_now(uc) {
                         self.hist_bump("untap_creature", p, 1);
                     }
                 }
@@ -3549,7 +3591,7 @@ impl Engine {
                     }
                 }
                 if to == "bz" {
-                    if self.def(cid).types.iter().any(|t| t == "creature") {
+                    if self.is_creature_now(cid) {
                         self.push_list(format!("entered:{}", after), cid);   // 「このターンに出たクリーチャー」（タマシードは数えない）
                     }
                     if self.def(cid).races.iter().any(|r| r.contains("コマンド")) {
@@ -3778,7 +3820,7 @@ impl Engine {
             return vec![];
         }
         let dead: Vec<Vec<i64>> = self.bz_tops(None).into_iter()
-            .filter(|&c| self.def(c).types.iter().any(|t| t == "creature") && self.power(c) <= 0)
+            .filter(|&c| self.is_creature_now(c) && self.power(c) <= 0)
             .map(|c| vec![c, self.s.cards[c as usize].gen]).collect();
         let held: Vec<Vec<i64>> = self.s.sba_held.iter().filter(|r| dead.contains(r)).cloned().collect();
         self.s.sba_held = held;

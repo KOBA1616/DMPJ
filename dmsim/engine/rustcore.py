@@ -454,7 +454,7 @@ def _is_plain_tamaseed(d) -> bool:
         return False
     if not set(d.keywords) <= _OK_KW or _self_mods(d) is None:
         return False
-    skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source"}
+    skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source", "ace"}
     for f in dataclasses.fields(type(d)):
         if f.name in skip:
             continue
@@ -542,7 +542,7 @@ def _with_aliases(rules, cards: dict) -> dict:
 def _card_bundle(d, zt=False, mana=None) -> dict:
     plain = _is_plain(d) if mana is None else True
     out = {"name": d.name, "civs": list(d.civs), "cost": d.cost, "power": d.power,
-           "mana": d.mana if mana is None else mana, "plain": plain, "types": list(d.types), "races": list(d.races),
+           "mana": d.mana if mana is None else mana, "ace": bool(getattr(d, "ace", False)), "plain": plain, "types": list(d.types), "races": list(d.races),
            "keywords": list(d.keywords), "abil": d.abilities if plain else [],
            "spell": list(d.spell) if plain and d.types == ["spell"] else [],
            "resolve_to": d.resolve_to, "zt": zt,
