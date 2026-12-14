@@ -125,3 +125,18 @@ def test_run_through_adopts_best_finish(monkeypatch):
     out = KR.run_through(None, ["e"], {"d": ["x"]}, measure=fake, log=lambda *_: None)
     r = out["rows"][0]
     assert seen["finish"] == ("script", "direct", "hybrid") and r["finish_best"] == "hybrid" and r["kill_estimate"] == 0.3 and r["by_finish"]["script"]["kill"] == 1
+
+
+def test_reach_target_collect_returns_sorted_alternatives(rules):
+    deck = load_deck("data/decks/basebuild_saga_v3.yaml")
+    lss, goal = G.entry_goals(["saga"])
+    for sd in range(100, 106):
+        e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
+        alts: list = []
+        r = reach_target(e, {}, 0, width=40, max_turn=8, goal=goal, settled=True, collect=3, alts_out=alts)
+        if r.reached:
+            assert 1 <= len(alts) <= 3 and alts[0] is r.engine
+            ts = [a.s.turn for a in alts]
+            assert ts == sorted(ts) and all(goal.met(a) for a in alts)
+            return
+    pytest.skip("この seed 範囲では到達しなかった")
