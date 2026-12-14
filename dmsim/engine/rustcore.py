@@ -47,7 +47,7 @@ _FILTER_INTS = ("cost_le", "cost_ge", "power_le", "power_ge")
 _FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution", "cost_odd")
 
 
-def _simple_filter(f) -> bool:
+def _simple_filter(f, expr=False) -> bool:
     """Rust の filter_ok が Python の filter_match と同じ結果になるキー（値が式でないもの）だけ。"""
     if not isinstance(f, dict):
         return False
@@ -61,6 +61,8 @@ def _simple_filter(f) -> bool:
                     and (v["cost_of"] if isinstance(v["cost_of"], str) else v["cost_of"]["ref"]) not in ("crossed",) \
                     and not str(v["cost_of"] if isinstance(v["cost_of"], str) else v["cost_of"]["ref"]).startswith("event."):
                 continue   # 参照カードのコスト（解決時に数へ置き換える）
+            if expr and k in ("cost_le", "cost_ge") and isinstance(v, dict) and set(v) == {"count"} and _simple_cands(v["count"]):
+                continue   # 数えた枚数をコストの上限・下限にする（セレクタの解決時に Rust の bake_filter が数へ置き換える）
             if not isinstance(v, int) or isinstance(v, bool):
                 return False
         elif k in _FILTER_BOOLS:
@@ -109,7 +111,7 @@ def _simple_selector(sel) -> bool:
     ft = sel.get("from_top", 0)
     if not (isinstance(ft, int) and not isinstance(ft, bool)):
         return False
-    if not _simple_filter(sel.get("filter", {})):
+    if not _simple_filter(sel.get("filter", {}), expr=True):
         return False
     up = sel.get("up_to", False)
     if not isinstance(up, bool) or (up and c == "all") or (up and "count" not in sel):
@@ -163,10 +165,12 @@ def _simple_effect(ops, top=True) -> bool:
             continue
         if k == "shuffle" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
             continue
-        if k == "modify" and set(o) <= {"op", "select", "mod"} and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"power"} \
+        if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") == "end_of_turn" \
+                and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"power"} \
                 and isinstance(o["mod"]["power"], int) and not isinstance(o["mod"]["power"], bool) and isinstance(o.get("select"), dict) \
-                and set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self",):
-            continue   # このターンの間のパワー修整（変数で指した対象）
+                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self",))
+                     or (not o["select"].get("ref") and _simple_selector(o["select"]))):
+            continue   # このターンの間のパワー修整（変数で指した対象、またはセレクタで選んだ対象。対象は解決時に固定）
         if k == "modify" and o.get("dynamic") is True and set(o) <= {"op", "select", "mod", "dynamic", "duration"} \
                 and o.get("duration", "end_of_turn") == "end_of_turn" and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"deny"} \
                 and isinstance(o["mod"]["deny"], list) and all(isinstance(x, str) for x in o["mod"]["deny"]) \
@@ -178,10 +182,16 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
         if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and o["select"].get("zone") in ("hand", "graveyard"):
             continue
-        if k == "modal" and set(o) <= {"op", "modes", "count"} and isinstance(o.get("count", 1), int) \
-                and isinstance(o.get("modes"), list) and 1 <= o.get("count", 1) <= len(o["modes"]) \
+        if k == "modal" and set(o) <= {"op", "modes", "count", "repeat"} and isinstance(o.get("count", 1), int) \
+                and isinstance(o.get("repeat", False), bool) and isinstance(o.get("modes"), list) \
+                and (1 <= o.get("count", 1) <= len(o["modes"]) or (o.get("repeat") and o.get("count", 1) >= 1)) \
                 and all(isinstance(m, list) and _simple_effect(m, False) for m in o["modes"]):
             continue
+        if k == "use_cip" and set(o) <= {"op", "select", "optional"} and isinstance(o.get("optional", False), bool) \
+                and ((isinstance(o.get("select"), dict) and set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str)
+                      and not o["select"]["ref"].startswith("event.") and o["select"]["ref"] not in ("self", "self_moved", "self_entered", "crossed", "subject"))
+                     or (isinstance(o.get("select"), dict) and "ref" not in o["select"] and _simple_selector(o["select"]))):
+            continue   # 選んだカード（バトルゾーン以外）の「出た時」能力を使う
         if k == "end_turn" and set(o) == {"op"}:
             continue
         if k == "win" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
@@ -199,8 +209,8 @@ def _simple_effect(ops, top=True) -> bool:
                 and isinstance(o["mod"]["power"], int) and not isinstance(o["mod"]["power"], bool) \
                 and isinstance(o["mod"]["grant"], list) and o["mod"]["grant"] and set(o["mod"]["grant"]) <= set(_GRANT_BREAKS):
             continue   # このクリーチャーにこのターンの間パワーとブレイカーを与える（龍装者"JET"レミング）
-        if k == "move" and "order" in o and not (o["order"] == "choose" and o.get("to") == "deck" and isinstance(o.get("select"), dict)
-                                                  and set(o["select"]) == {"ref"}):
+        if k == "move" and "order" in o and not ((o["order"] == "choose" and o.get("to") == "deck" and isinstance(o.get("select"), dict)
+                                                   and set(o["select"]) == {"ref"}) or o["order"] == "shuffle"):
             return False   # 並べ替えは、選ばせない参照（変数の全部）を山札へ置く時だけ
         if k == "move" and set(o) <= {"op", "select", "to", "reason", "position", "tapped", "order", "as"} and isinstance(o.get("tapped", False), bool) and o.get("to") in ("hand", "graveyard", "mana", "deck", "shield", "bz") \
                 and isinstance(o.get("reason"), str) and o.get("position", "top") in ("top", "bottom") and _simple_selector(o.get("select")) and isinstance(o.get("as", ""), str):
@@ -219,15 +229,23 @@ _OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast"}
 _OK_ZONES = {"hand", "deck", "graveyard", "mana", "bz", "shield"}
 
 
-def _simple_when(w) -> bool:
+def _simple_when(w, replace=False) -> bool:
     """Rust の when_match が Python の _match_when と同じ結果になる誘発条件（段階3-b）。"""
-    if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject"}:
+    if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject", "unpaid"}:
+        return False
+    if "unpaid" in w and not isinstance(w["unpaid"], bool):
         return False
     subj = w.get("subject", "self")
-    if subj != "self" and not (isinstance(subj, dict) and set(subj) == {"owner"} and subj["owner"] in ("you", "opp")
-                               and w.get("event") == "move" and isinstance(w.get("from"), str)
-                               and w.get("from") in _OK_ZONES - {"bz"}):
-        return False   # subject はこのカードか、持ち主だけの指定（バトルゾーン以外から動いたカード。lki を使わない）
+    if subj != "self":
+        if not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner") in ("you", "opp")
+                and _simple_filter(subj.get("filter", {}))):
+            return False
+        ev = w.get("event")
+        fz = w.get("from")
+        # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）
+        if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - ({"bz"} if not replace else set()))
+                or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev == "attack"):
+            return False
     if w.get("event") not in _OK_EVENTS or w.get("player", "you") not in ("you", "opp"):
         return False
     for k in ("from", "to"):
@@ -248,9 +266,9 @@ def _simple_replace(ab) -> bool:
     """段階3-d: 移動の置換（「〜する時、かわりに」）。発生源はバトルゾーン（Rust の replacement が Python の _replacement と同じ候補を出す範囲）。"""
     w = ab.get("when")
     if ab["kind"] == "replace" and isinstance(w, dict) and w.get("event") == "draw":   # 引く時の置換（シャコガイル）
-        return set(ab) <= {"kind", "when", "instead", "if"} and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
+        return set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
             and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
-    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if"} and _simple_when(ab["when"]) \
+    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"], replace=True) \
         and ab["when"].get("event") in ("move", "draw") and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
 
 
@@ -375,6 +393,12 @@ def _self_allow_x(d) -> list:
             for x in ab.get("mod", {}).get("allow", []) if isinstance(x, dict)]
 
 
+def _is_shield_grant_if(ab) -> bool:
+    """シールドゾーンで、条件を満たす間だけ S・トリガーを得る自身への常在型（邪侵入）。"""
+    return ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" in ab \
+        and set(ab) <= {"kind", "zone", "affects", "if", "mod"} and _simple_cond(ab["if"]) and ab.get("mod") == {"grant": ["s_trigger"]}
+
+
 def _is_plain_spell(d) -> bool:
     """Rust が動かせる呪文（段階3-a）: 効果が単純（_simple_effect）で、S・トリガー以外のキーワード・常在型・特別な唱え方を持たない。"""
     import dataclasses
@@ -387,7 +411,7 @@ def _is_plain_spell(d) -> bool:
         return False
     for ab in d.abilities:
         if not (ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" not in ab
-                and ab.get("mod") == {"allow": ["s_trigger"]}):
+                and ab.get("mod") == {"allow": ["s_trigger"]}) and not _is_shield_grant_if(ab):
             return False
     skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source", "spell", "resolve_to"}
     for f in dataclasses.fields(type(d)):
@@ -422,7 +446,27 @@ def _is_plain_twin(d) -> bool:
 SPELLS = True   # 段階3-a の呪文を plain に含めるか（False で従来どおりクリーチャーだけ）
 
 
+def _is_plain_tamaseed(d) -> bool:
+    """純粋なタマシード（クリーチャーでない永続物）: 実行（ジェネレート）してバトルゾーンに出る。常在型・誘発・置換は他の札と同じ範囲。"""
+    import dataclasses
+    from ..cards.defs import CardDef
+    if d.types != ["tamaseed"] or d.evolve_from:
+        return False
+    if not set(d.keywords) <= _OK_KW or _self_mods(d) is None:
+        return False
+    skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source", "ace"}
+    for f in dataclasses.fields(type(d)):
+        if f.name in skip:
+            continue
+        dv = f.default if f.default is not dataclasses.MISSING else f.default_factory()
+        if getattr(d, f.name) != dv:
+            return False
+    return True
+
+
 def _is_plain(d) -> bool:
+    if d.types == ["tamaseed"] and not getattr(d, "faces", None):
+        return TAMASEEDS and _is_plain_tamaseed(d)
     if getattr(d, "faces", None):
         return TWINPACTS and _is_plain_twin(d)
     if EVOLUTION and d.types == ["creature", "evolution"]:
@@ -430,6 +474,9 @@ def _is_plain(d) -> bool:
     if SPELLS and d.types == ["spell"]:
         return _is_plain_spell(d)
     return _is_plain_creature(d)
+
+
+TAMASEEDS = True   # 段階4-g: 純粋なタマシード（ジェネレートで出る）を plain に含めるか
 
 
 EVOLUTION = True   # 段階3-e: 通常の進化（バトルゾーン）と超無限墓地進化（墓地の好きな数、1体ごとにコスト軽減）
@@ -495,11 +542,12 @@ def _with_aliases(rules, cards: dict) -> dict:
 def _card_bundle(d, zt=False, mana=None) -> dict:
     plain = _is_plain(d) if mana is None else True
     out = {"name": d.name, "civs": list(d.civs), "cost": d.cost, "power": d.power,
-           "mana": d.mana if mana is None else mana, "plain": plain, "types": list(d.types), "races": list(d.races),
+           "mana": d.mana if mana is None else mana, "ace": bool(getattr(d, "ace", False)), "plain": plain, "types": list(d.types), "races": list(d.races),
            "keywords": list(d.keywords), "abil": d.abilities if plain else [],
            "spell": list(d.spell) if plain and d.types == ["spell"] else [],
            "resolve_to": d.resolve_to, "zt": zt,
            **dict(zip(("allow", "deny", "breaks", "shield_allow"), (_self_mods(d) or ([], [], [], [])))),
+           "shield_allow_if": [ab["if"] for ab in d.abilities if plain and _is_shield_grant_if(ab)],
            "allow_x": _self_allow_x(d) if plain else [],
            "deny_x": _self_deny_x(d) if plain else [],
            "flags": _self_flags(d) if plain else [],
