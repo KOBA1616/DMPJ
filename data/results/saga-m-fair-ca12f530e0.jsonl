@@ -1,0 +1,25 @@
+{"type": "basis", "basis_hash": "ca12f530e0", "created": "2026-12-14T17:37:22+0000", "commit": "98bd6f1", "kind": "measure_kill", "deck": "854a3ff704", "entries": ["saga"], "target": "m", "info": "fair", "opp_level": 1, "max_own_turn": 4, "width": null, "n_det": 3, "ref_seeds": [1, 2, 3, 4, 5], "seeds": [6, 29, 24]}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 6, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 7, "first": false, "m_turn": 4, "m_variant": "saga", "win_turn": null, "late_win_turn": null, "cause": "opp"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 8, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 9, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 10, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 11, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 12, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 13, "first": false, "m_turn": 4, "m_variant": "saga", "win_turn": null, "late_win_turn": null, "cause": "win_step"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 14, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 15, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 16, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 17, "first": false, "m_turn": 4, "m_variant": "saga", "win_turn": null, "late_win_turn": null, "cause": "need_card"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 18, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 19, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 20, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 21, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 22, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 23, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 24, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 25, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 26, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 27, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 28, "first": true, "m_turn": 5, "m_variant": "saga", "win_turn": null, "late_win_turn": null, "cause": "opp"}
+{"type": "row", "basis_hash": "ca12f530e0", "seed": 29, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
