@@ -81,11 +81,23 @@ def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
     return None
 
 
+def _default_answer(d) -> list[int]:
+    """起点まで進める間の既定の答え。パスがあればパス、並べ替えは全部をそのままの順、それ以外は最小枚数を先頭から。"""
+    ks = [o["key"] for o in d["options"]]
+    if "pass" in ks:
+        return [ks.index("pass")]
+    if d["kind"] == "order_cards":
+        return list(range(len(ks)))
+    return list(range(max(1, d.get("min", 1))))[: max(1, d.get("max", 1))]
+
+
 def _to_origin(e, k: str):
     e0 = e.clone()
-    while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
-        ks = [o["key"] for o in d["options"]]
-        e0.answer([ks.index("pass") if "pass" in ks else 0])
+    try:
+        while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
+            e0.answer(_default_answer(d))
+    except IllegalAnswer:   # 自然な到達局面で保留中の選択（order_cards など）が既定の答えで通らない時は、起点が取れなかった扱い
+        return None
     return e0 if d is not None else None
 
 

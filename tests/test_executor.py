@@ -43,3 +43,9 @@ def test_execute_has_wait_and_over_turn_guard():
     import inspect
     assert inspect.signature(X.execute).parameters["wait"].default is True   # 引き待ちは既定有効
     assert 'cause="over_turn"' in inspect.getsource(X.execute)   # max_turn 超えの勝ちは数えない
+
+
+def test_default_answer_covers_order_cards():
+    d = {"kind": "order_cards", "options": [{"key": "a"}, {"key": "b"}, {"key": "c"}], "min": 3, "max": 3}
+    assert X._default_answer(d) == [0, 1, 2]   # 自然な到達局面で保留中の並べ替えは、全部をそのままの順で答える（以前は [0] で IllegalAnswer）
+    assert X._default_answer({"kind": "main", "options": [{"key": "play:x"}, {"key": "pass"}]}) == [1]
