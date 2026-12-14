@@ -25,7 +25,7 @@ def main(argv=None):
     ap.add_argument("--width", type=int, default=300)
     ap.add_argument("--info", default="cheat")
     ap.add_argument("--target", default="m")
-    ap.add_argument("--finish", default="script")
+    ap.add_argument("--finish", default=None)
     ap.add_argument("--origin", default="opening")
     ap.add_argument("--budget", type=int, default=1500)
     ap.add_argument("--opp", type=int, default=1)
