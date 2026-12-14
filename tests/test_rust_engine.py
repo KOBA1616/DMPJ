@@ -447,3 +447,61 @@ def test_ace_tamaseed_cards_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_modify_forms_cards_match(real_env, seed):
+    """継続的効果の modify（許可・禁止・ブレイカー付与、期限 until_next_own_turn_start / during_attack）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def pick(c):
+        s = json.dumps(c.abilities)
+        return '"op": "modify"' in s and ('"deny"' in s or '"allow"' in s or "until_next_own_turn_start" in s or "during_attack" in s)
+    cards = [i for i in pool if pick(r.cards[i])]
+    assert len(cards) >= 5
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_replace_subject_ref_cards_match(real_env, seed):
+    """破壊・バトルゾーンを離れる時の置換で、移動中のカード（ref: subject）や自身（ref: self, count: 1）を動かす札で一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if any(a["kind"] == "replace" and '"ref": "subject"' in json.dumps(a.get("instead", [])) for a in r.cards[i].abilities)]
+    assert len(cards) >= 2
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 21))
+def test_untap_deny_cards_match(real_env, seed):
+    """「ターンのはじめにアンタップしない」（deny: untap_at_start、無条件・条件つき）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if "untap_at_start" in json.dumps(r.cards[i].abilities)]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
