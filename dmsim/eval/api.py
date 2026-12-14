@@ -247,7 +247,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         if out["win"]:
             row.update(win_turn=out["win_turn"], cause="won")
         else:
-            row.update(late_win_turn=out["win_turn"], cause=out["cause"] or "opp")
+            row.update(late_win_turn=out["win_turn"], cause=out["cause"] or "opp", final=out.get("final"), miss=out.get("miss"))
         return row
 
     rows = map_ordered(one, seeds, workers)

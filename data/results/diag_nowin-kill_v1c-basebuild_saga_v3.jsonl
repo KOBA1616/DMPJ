@@ -1,0 +1,101 @@
+{"type": "diag", "source": "kill_v1c-basebuild_saga_v3-bfeaaedf31.jsonl", "script_len": 83, "note": "cause=opp の局を終局の様子(final)で分類。progress=台本をどこまで進めたか"}
+{"seed": 6, "class": "win_step", "m_turn": 3}
+{"seed": 7, "class": "script_stalled_early(<35%)", "m_turn": 3, "progress": 0.28, "opp_shields": 5, "approx": 5, "skipped": 15}
+{"seed": 8, "class": "no_reach", "m_turn": null}
+{"seed": 9, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.22, "opp_shields": 5, "approx": 2, "skipped": 13}
+{"seed": 10, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 11, "class": "win_step", "m_turn": 4}
+{"seed": 12, "class": "no_reach", "m_turn": null}
+{"seed": 13, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 3, "approx": 1, "skipped": 10}
+{"seed": 14, "class": "no_reach", "m_turn": null}
+{"seed": 15, "class": "win_step", "m_turn": 4}
+{"seed": 16, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 1, "skipped": 10}
+{"seed": 17, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.12, "opp_shields": 5, "approx": 2, "skipped": 8}
+{"seed": 18, "class": "no_reach", "m_turn": null}
+{"seed": 19, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 0, "skipped": 7}
+{"seed": 20, "class": "win_step", "m_turn": 4}
+{"seed": 21, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.01, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 22, "class": "no_reach", "m_turn": null}
+{"seed": 23, "class": "no_reach", "m_turn": null}
+{"seed": 24, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 2, "skipped": 4}
+{"seed": 25, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 4, "approx": 1, "skipped": 10}
+{"seed": 26, "class": "no_reach", "m_turn": null}
+{"seed": 27, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 28, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 29, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 4, "approx": 1, "skipped": 5}
+{"seed": 30, "class": "no_reach", "m_turn": null}
+{"seed": 31, "class": "opp_won", "m_turn": 3, "progress": 1.0, "opp_shields": 5, "approx": 30, "skipped": 46}
+{"seed": 32, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 1, "skipped": 5}
+{"seed": 33, "class": "opp_won", "m_turn": 3, "progress": 1.0, "opp_shields": 5, "approx": 23, "skipped": 38}
+{"seed": 34, "class": "no_reach", "m_turn": null}
+{"seed": 35, "class": "no_reach", "m_turn": null}
+{"seed": 36, "class": "win_step", "m_turn": 3}
+{"seed": 37, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 4, "approx": 0, "skipped": 8}
+{"seed": 38, "class": "no_reach", "m_turn": null}
+{"seed": 39, "class": "no_reach", "m_turn": null}
+{"seed": 40, "class": "win_step", "m_turn": 3}
+{"seed": 41, "class": "no_reach", "m_turn": null}
+{"seed": 42, "class": "no_reach", "m_turn": null}
+{"seed": 43, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 4, "approx": 1, "skipped": 5}
+{"seed": 44, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 45, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 1, "skipped": 5}
+{"seed": 46, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.12, "opp_shields": 5, "approx": 2, "skipped": 8}
+{"seed": 47, "class": "no_reach", "m_turn": null}
+{"seed": 48, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 2, "skipped": 5}
+{"seed": 49, "class": "no_reach", "m_turn": null}
+{"seed": 50, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 2, "skipped": 4}
+{"seed": 51, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 0, "skipped": 3}
+{"seed": 52, "class": "no_reach", "m_turn": null}
+{"seed": 53, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 2, "skipped": 8}
+{"seed": 54, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 2, "skipped": 11}
+{"seed": 55, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 2, "skipped": 10}
+{"seed": 56, "class": "script_partial(35-90%)", "m_turn": 3, "progress": 0.83, "opp_shields": 5, "approx": 22, "skipped": 43}
+{"seed": 57, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 4, "approx": 1, "skipped": 5}
+{"seed": 58, "class": "script_partial(35-90%)", "m_turn": 4, "progress": 0.59, "opp_shields": 4, "approx": 9, "skipped": 25}
+{"seed": 59, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 60, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 61, "class": "script_stalled_early(<35%)", "m_turn": 3, "progress": 0.17, "opp_shields": 5, "approx": 2, "skipped": 10}
+{"seed": 62, "class": "win_step", "m_turn": 3}
+{"seed": 63, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.12, "opp_shields": 5, "approx": 4, "skipped": 8}
+{"seed": 64, "class": "script_stalled_early(<35%)", "m_turn": 3, "progress": 0.16, "opp_shields": 5, "approx": 0, "skipped": 7}
+{"seed": 65, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 2, "skipped": 10}
+{"seed": 66, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 1, "skipped": 5}
+{"seed": 67, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 2, "skipped": 4}
+{"seed": 68, "class": "no_reach", "m_turn": null}
+{"seed": 69, "class": "no_reach", "m_turn": null}
+{"seed": 70, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 71, "class": "win_step", "m_turn": 3}
+{"seed": 72, "class": "win_step", "m_turn": 4}
+{"seed": 73, "class": "no_reach", "m_turn": null}
+{"seed": 74, "class": "win_step", "m_turn": 4}
+{"seed": 75, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.12, "opp_shields": 5, "approx": 1, "skipped": 8}
+{"seed": 76, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 77, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 1, "skipped": 10}
+{"seed": 78, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 79, "class": "no_reach", "m_turn": null}
+{"seed": 80, "class": "win_step", "m_turn": 3}
+{"seed": 81, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 82, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 1, "skipped": 10}
+{"seed": 83, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.16, "opp_shields": 5, "approx": 1, "skipped": 10}
+{"seed": 84, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.12, "opp_shields": 5, "approx": 1, "skipped": 8}
+{"seed": 85, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 2, "skipped": 10}
+{"seed": 86, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 87, "class": "no_reach", "m_turn": null}
+{"seed": 88, "class": "win_step", "m_turn": 3}
+{"seed": 89, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.17, "opp_shields": 5, "approx": 2, "skipped": 14}
+{"seed": 90, "class": "win_step", "m_turn": 4}
+{"seed": 91, "class": "no_reach", "m_turn": null}
+{"seed": 92, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.12, "opp_shields": 5, "approx": 1, "skipped": 8}
+{"seed": 93, "class": "no_reach", "m_turn": null}
+{"seed": 94, "class": "no_reach", "m_turn": null}
+{"seed": 95, "class": "win_step", "m_turn": 4}
+{"seed": 96, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.01, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 97, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 0, "skipped": 0}
+{"seed": 98, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.02, "opp_shields": 5, "approx": 1, "skipped": 0}
+{"seed": 99, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 0, "skipped": 4}
+{"seed": 100, "class": "script_stalled_early(<35%)", "m_turn": 3, "progress": 0.24, "opp_shields": 5, "approx": 3, "skipped": 20}
+{"seed": 101, "class": "script_partial(35-90%)", "m_turn": 4, "progress": 0.64, "opp_shields": 5, "approx": 12, "skipped": 30}
+{"seed": 102, "class": "no_reach", "m_turn": null}
+{"seed": 103, "class": "win_step", "m_turn": 4}
+{"seed": 104, "class": "no_reach", "m_turn": null}
+{"seed": 105, "class": "script_stalled_early(<35%)", "m_turn": 4, "progress": 0.08, "opp_shields": 5, "approx": 0, "skipped": 4}
