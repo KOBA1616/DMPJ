@@ -311,3 +311,21 @@ def test_s_trigger_aura(ar):
         e.answer(choose(d))
     aura = _cid(e, "bz", 0, "XA02")
     assert e.s.cards[aura].crossed == e.s.ref(host)
+
+
+def test_gear_ge_counts_non_aura_attachments_only(ar):
+    # gear_ge / gear_le はオーラを除く付着物（クロスギア・ドラグハート・ウエポン）の枚数。
+    # crossed_ge はオーラも数えるため、「クロスギアがクロスされているかウエポンが
+    # 装備されていれば」型の条件には gear_ge を使う（dm23ex2-cho006）。
+    e = setup(ar, {"bz": ["T001", "XA01", "XA03"]})
+    host = _cid(e, "bz", 0, "T001")
+    aura = _cid(e, "bz", 0, "XA01")
+    dh = _cid(e, "bz", 0, "XA03")
+    e.s.cards[aura].crossed = e.s.ref(host)
+    assert e.filter_match(host, {"crossed_ge": 1})
+    assert not e.filter_match(host, {"gear_ge": 1})   # オーラだけでは満たさない
+    assert e.filter_match(host, {"gear_le": 0})
+    e.s.cards[dh].crossed = e.s.ref(host)
+    assert e.filter_match(host, {"gear_ge": 1})
+    assert e.filter_match(host, {"gear_le": 1})
+    assert not e.filter_match(host, {"gear_ge": 2})

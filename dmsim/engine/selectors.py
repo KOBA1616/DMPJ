@@ -97,6 +97,10 @@ class SelectorMixin:
         """ref に付いている、バトルゾーンのオーラだけ（クロスギア・ドラグハートは除く）。"""
         return [cid for cid in self.crossed_gears(ref) if "aura" in self.fdef(cid).types]
 
+    def gear_gears(self, ref) -> list[int]:
+        """ref に付いている、オーラ以外の付着物（クロスギア・ドラグハート・ウエポン）。"""
+        return [cid for cid in self.crossed_gears(ref) if "aura" not in self.fdef(cid).types]
+
     def _attached_lki(self, ref, env) -> list[int]:
         """宿主が離れた直後の誘発解決用: イベント記録に残した付着オーラ（墓地へ移った後の姿）。
         crossed は離脱で消えるため、記録の attached_auras からだけ引ける。"""
@@ -742,7 +746,7 @@ class SelectorMixin:
             return False
         if "tapped" in f and (lki["tapped"] if lki else c.tapped) != f["tapped"]:
             return False
-        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name", "aura_ge", "aura_le")):   # クロス／付着状態（第170弾＋オーラ）
+        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name", "aura_ge", "aura_le", "gear_ge", "gear_le")):   # クロス／付着状態（第170弾＋オーラ）
             # クリーチャー: そのカードにクロス／付着されているもの。ギア・オーラ・ドラグハート自身:
             # crossed は自分が付けられているか（枚数系は0）。aura_ge/le は付いているオーラだけを数える。
             # lki（離れた後の姿）がある時は離れる前の参照で数える（破壊された時の「クロスされていたギアの数」）。
@@ -767,6 +771,12 @@ class SelectorMixin:
                 if "aura_ge" in f and na < f["aura_ge"]:
                     return False
                 if "aura_le" in f and na > f["aura_le"]:
+                    return False
+            if "gear_ge" in f or "gear_le" in f:
+                ng = len(self.gear_gears(ref)) if not (set(ch["types"]) & {"cross_gear", "aura", "dragheart"}) else 0
+                if "gear_ge" in f and ng < f["gear_ge"]:
+                    return False
+                if "gear_le" in f and ng > f["gear_le"]:
                     return False
         if "face_down" in f and c.face_down != f["face_down"]:
             return False
