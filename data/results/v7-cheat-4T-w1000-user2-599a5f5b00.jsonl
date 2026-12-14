@@ -1,0 +1,101 @@
+{"type": "basis", "basis_hash": "599a5f5b00", "created": "2026-12-14T22:34:42+0000", "commit": "98f27dfb", "kind": "measure_kill", "deck": "91743b245c", "entries": ["auto/jashin_part_a_w1"], "target": "m", "finish": "script", "origin": "opening", "budget": null, "info": "cheat", "opp_level": 1, "max_own_turn": 4, "width": 1000, "n_det": null, "ref_seeds": [1, 2, 3, 4, 5], "seeds": [6, 105, 100]}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 6, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 7, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 8, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 9, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 10, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 11, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 12, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 13, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 14, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 15, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 16, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 17, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 18, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 19, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 20, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 21, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 22, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 23, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 24, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 25, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 26, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 27, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 28, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 29, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 30, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 31, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 32, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 33, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 34, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 35, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 36, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 37, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 38, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 39, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 40, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 41, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 42, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 43, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 44, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 45, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 46, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 47, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 48, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 49, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 50, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 51, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 52, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 53, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 54, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 55, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 56, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 57, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 58, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 59, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 60, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 61, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 62, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 63, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 64, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 65, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 66, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 67, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 68, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 69, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 70, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 71, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 72, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 73, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 74, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 75, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 76, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 77, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 78, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 79, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 80, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 81, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 82, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 83, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 84, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 85, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 86, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 87, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 88, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 89, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 90, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 6, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 91, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 92, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 93, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 94, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 95, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 96, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 97, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 98, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 99, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": 4, "late_win_turn": null, "cause": "won", "m_alts_tried": 8, "alt": 0}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 100, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 101, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 102, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 103, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 104, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "599a5f5b00", "seed": 105, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
