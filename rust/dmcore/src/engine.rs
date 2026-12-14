@@ -1128,6 +1128,12 @@ impl Engine {
             }
             t["sac_done"] = json!(true);
         }
+        if !free && !has(self.s.tasks.last().unwrap(), "tap_grant_done") {
+            // 第904弾（Python と同じ）: ハイパーエナジーの付与の諮問。plain には付与が無いので、空の avail を残して済ませる
+            let t = self.s.tasks.last_mut().unwrap();
+            t["tap_grant_avail"] = json!([]);
+            t["tap_grant_done"] = json!(true);
+        }
         self.s.turn_counters.insert(format!("last_play_creature:{}", p), json!(if is_spell || perm { 0 } else { 1 }));
         if !free && !has(self.s.tasks.last().unwrap(), "cost_may_done") {
             self.s.tasks.last_mut().unwrap()["cost_may_done"] = json!(true);
@@ -1166,6 +1172,9 @@ impl Engine {
         let paid: Vec<i64> = self.s.tasks.last().unwrap().get("summon_paid")
             .and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_i64()).collect()).unwrap_or_default();
         let evo: Vec<Value> = self.s.tasks.last().unwrap().get("evo").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        let via_card: Option<Value> = self.s.tasks.last().unwrap().get("via_card").cloned();
+        // 第892弾（Python と同じ）: 実行の置換ゲート。plain の対戦に execute の置換は無いので、通過の印だけ残す
+        self.s.turn_counters.insert(format!("exec_gate:{}:{}", cid, gen), json!(1));
         self.s.tasks.pop();
         // フォートE（Python 第168弾と同じ）: 召喚時にタップしたマナを種族のスナップショットつきで刻む
         let paid_snapshot: Vec<Value> = paid.iter()
@@ -1224,6 +1233,10 @@ impl Engine {
             let mut env = json!({"you": p, "self": r, "vars": {}});
             if st {
                 env["in_st"] = json!(true);
+            }
+            if let Some(vc) = via_card.as_ref().filter(|v| !v.is_null()) {
+                env["cast_via"] = vc.clone();
+                env["cast_from"] = json!(from_zone);
             }
             let ops = json!(self.def(cid).spell.clone());
             let kc = format!("casts:{}", p);
@@ -1720,6 +1733,9 @@ impl Engine {
                 let mut ts = vec![];
                 for c in cids.clone() {
                     let mut t = json!({"t": "play", "cid": c, "player": you, "free": true, "phase": "start", "gen": self.s.cards[c as usize].gen});
+                    if let Some(sr) = env.get("self").filter(|v| !v.is_null()) {
+                        t["via_card"] = sr.clone();   // 第902弾（Python と同じ）: 能力で無料で唱えた経路の印
+                    }
                     let faces = &self.rules.cards[&self.s.cards[c as usize].defn].faces;
                     if !faces.is_empty() {
                         let mut f = 0;
@@ -2659,7 +2675,7 @@ impl Engine {
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false});
         // json! の再帰上限を避けて追加の欄を足す（Python core.py の chars と同じ既定値。第877・887・815弾ほか）
         let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
-            "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": []});
+            "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": [], "grant_tap_reduce": []});
         for (k, v) in extra.as_object().unwrap() {
             chars[k.as_str()] = v.clone();
         }
