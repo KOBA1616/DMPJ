@@ -101,15 +101,20 @@ def order_pairs(prs: list[tuple[str, str]], cost: dict[str, float], *, max_searc
     return out, dropped
 
 
+PROC_SEEDS = range(6, 18)   # 勝ち切りの測定局。手順実行器の台本を記録する基準の局（measure_procedure の ref_seeds=1〜5）と重ねない（2026-12-15 監査: 1〜12 だと台本を作った局で測っていた）
+
+
 def _proc(rules, entry, cand, seeds, max_turn, budget, cert=None):
+    """勝ち切りの測定。相手は到達の測定と同じ段階（SC.OPP_LEVEL = トリガーデッキ）。以前は渡しておらず、無抵抗(0)で測って basis に 1 と書いていた。"""
     from ..eval import executor as X
+    kw = {"max_turn": max_turn, "budget": budget, "opp_level": SC.OPP_LEVEL}
     if cert and not cand:
-        return X.measure_procedure(rules, entry, seeds, cert=cert, max_turn=max_turn, budget=budget)
+        return X.measure_procedure(rules, entry, seeds, cert=cert, **kw)
     if cand:
         from . import procedure as PR
-        r = PR.measure_candidate(rules, cand, seeds, max_turn=max_turn, budget=budget)
+        r = PR.measure_candidate(rules, cand, seeds, **kw)
         return r.get("procedure") or {"entry": entry, "error": "候補から証明書が得られない", "rate": 0.0}
-    return X.measure_procedure(rules, entry, seeds, max_turn=max_turn, budget=budget)
+    return X.measure_procedure(rules, entry, seeds, **kw)
 
 
 from .routefactory import AUTO_ROUTE_KEEP, prune_auto_routes   # noqa: E402,F401
@@ -201,7 +206,7 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
         RB.prune(book)
         RB.save(book, book_path)
     if proc is None:
-        proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else range(1, 13), max_turn, budget, cert)
+        proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else PROC_SEEDS, max_turn, budget, cert)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
     return {"entry": entry, "label": label or entry, "plan_turn": plan and plan.turn, "plan_reach_prob": plan and plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
