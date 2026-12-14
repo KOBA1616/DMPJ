@@ -592542,3 +592542,3605 @@ cards:
     review: pending
     notes: '次バッチ7: オーラ定型。無月の大罪2は opt_reduce {amount: 2, then: destroy_own}（dmrp12-088・dmsd12-012
       先例）。ブロッカーは crossed 付与。'
+- id: dm25ex2-030
+  name: 龍覇龍 デッドマン=ザ=オリジン
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - darkness
+  cost: 5
+  power: 7000
+  races:
+  - ドラグナー・ドラゴン
+  mana: 1
+  text: '超無限進化：ドラグナー・クリーチャー１体以上の上に置く。
+
+    侵略：ドラグナー（自分のドラグナーが攻撃する時、自分の手札にあるこのクリーチャーをその上に置いてもよい）
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、このクリーチャーの下にあるカード１枚につき、コスト３以下のドラグハートを１つ、自分の超次元ゾーンから出す。その中のウエポンはすべてこのクリーチャーに装備する。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          race_has: ドラグナー
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: repeat
+      times:
+        count:
+          under_of: self
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - dragheart
+            cost_le: 3
+          count: 1
+        to: bz
+        reason: put
+        as: put_dh
+      - op: cross_free
+        gear:
+          ref: put_dh
+          filter:
+            not_types: &id400
+            - creature
+            - fortress
+            - tamaseed
+        to:
+          ref: self
+  evolve_from:
+    race_has: ドラグナー
+  evolve_any: true
+  source:
+    official: dm25ex2-030
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。超無限進化は evolve_any+evolve_from race_has ドラグナー（dmex17-012先例）、侵略は
+      declare+invade（dmr18-015先例）。下のカード1枚につきは repeat times {count:{under_of:self}}
+      で各回1つ出しウエポンのみ装備。'
+    aliases:
+    - dmex12-017
+- id: dmex06-046
+  name: 龍覇 イメン=ブーゴ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 7000
+  races:
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時、自然のコスト４以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    自分のマナゾーンにあるカードを、すべての文明のカードとして扱う。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 4
+          civs:
+          - nature
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects:
+      zone: mana
+      owner: you
+    mod:
+      add_civs:
+      - light
+      - water
+      - darkness
+      - fire
+      - nature
+  source:
+    official: dmex06-046
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。マナ全文明は affects mana/you の add_civs 全5文明（dmex01-014同文先例）。'
+    aliases:
+    - dmx18-017
+    - promoy14-050
+    - promoy14-053
+- id: dmex08-081
+  name: 極・龍覇 ヘルボロフ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - デーモン・コマンド・ドラゴン
+  - ファンキー・ナイトメア
+  - ドラグナー
+  mana: 1
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、コスト３以下のドラグハートを１枚、またはコスト５以下の闇のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    このクリーチャーがバトルゾーンに出た時、自分の山札の上から２枚を墓地に置いてもよい。'
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 3
+          - civs:
+            - darkness
+            cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 2
+          count: 2
+        to: graveyard
+        reason: put
+  source:
+    official: dmex08-081
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。山札上2枚墓地は may+move from_top 2。'
+    aliases:
+    - dmex03-047
+    - dmr16g-010
+    - dmx26-039
+    - promoy13-065
+- id: dmex08-089
+  name: 龍覇 サソリス
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 4000
+  races:
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーがバトルゾーンに出た時、コスト２以下のドラグハート１枚、または、自然のコスト４以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    このクリーチャーが破壊される時、墓地に置くかわりにマナゾーンに置く。'
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: mana
+      reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 2
+          - civs:
+            - nature
+            cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmex08-089
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。破壊時マナ置きは replace（partial形）。'
+    aliases:
+    - dmr13-036
+    - dmx18-049
+    - dmx22b-066
+    - dmx26-044
+    - promoy13-039
+- id: dmex12-061
+  name: 龍覇 ニンジャリバン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 5000
+  races:
+  - ファンキー・ナイトメア
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、コスト３以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 3
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmex12-061
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+    aliases:
+    - dmex03-054
+    - dmr14-025
+- id: dmex15-b069
+  name: 龍覇 グレンモルト
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 4000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーが出た時、コスト２以下のドラグハート１枚、または、コスト４以下の火のドラグハートを１枚、自分の超次元ゾーンから出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    バトル中、このクリーチャーのパワーは+3000される。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 2
+          - civs:
+            - fire
+            cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 3000
+  source:
+    official: dmex15-b069
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。バトル中+3000は mod battle_power。'
+    aliases:
+    - dmd18-014
+    - dmr13-031
+    - dmr13-031d
+    - dmx22b-130
+    - dmx22b-131
+    - dmx22b-132
+    - dmx22b-133
+    - dmx26-041
+    - promoy13-017
+    - promoy13-038
+    - promoy13-070
+    - promoy14-038
+- id: dmex15-b088
+  name: 恐・龍覇 サソリスレイジ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 11000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  text: 'ガードマン（このクリーチャーをタップして、相手クリーチャーの攻撃先を、自分の他のクリーチャーからこのクリーチャーに変更してもよい）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、コスト３以下のドラグハートを１枚、または、自然のコスト５以下のドラグハートを１枚、自分の超次元ゾーンから出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    このクリーチャーが出た時、自分の山札の上から１枚目をマナゾーンに置いてもよい。'
+  keywords:
+  - guardman
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 3
+          - civs:
+            - nature
+            cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: mana
+        reason: put
+  source:
+    official: dmex15-b088
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。山札上1枚マナは may+move from_top 1。'
+    aliases:
+    - dmr16s-030
+- id: dmr13-018
+  name: 龍覇 メタルアベンジャー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 4000
+  races:
+  - リキッド・ピープル閃
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハート１枚、または、コスト４以下の水のドラグハート１枚を、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）呪文の効果で相手がバトルゾーンにあるクリーチャーを選ぶ時、このクリーチャーを選ぶことはできない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 2
+          - civs:
+            - water
+            cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+  source:
+    official: dmr13-018
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。呪文で選ばれないは deny be_chosen other types [spell]（dm28-010先例）。'
+- id: dmr13-106
+  name: 龍覇 ケロスケ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 2000
+  races:
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）バトルゾーンに自分の自然のドラグハートがあれば、このクリーチャーのパワーは+2000される。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 2
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - nature
+    mod:
+      power: 2000
+  source:
+    official: dmr13-106
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。自分の文明ドラグハートがあれば+2000は if exists（bz/you/dragheart+文明）の static
+      power。'
+- id: dmr14-020
+  name: 龍覇 レグルスフィア
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 5000
+  races:
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、コスト３以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 3
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmr14-020
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+- id: dmr14-028
+  name: 龍覇 スコッチ・フィディック
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、コスト３以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 3
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmr14-028
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+    aliases:
+    - promoy13-055
+- id: dmr15-006
+  name: 龍覇 セイントローズ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 6500
+  races:
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、光のコスト５以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）バトルゾーンに自分の光のドラグハートがあれば、このクリーチャーは「ブロッカー」を得る。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 5
+          civs:
+          - light
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - light
+    mod:
+      grant:
+      - blocker
+  source:
+    official: dmr15-006
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。光ドラグハートがあればブロッカーは if exists+grant blocker。'
+    aliases:
+    - dmr15-006d
+- id: dmr16g-022
+  name: ν・龍覇 メタルアベンジャーR(DMR16極 22/54)
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 6000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - リキッド・ピープル閃
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、コスト３以下のドラグハートを１枚、または、コスト５以下の水のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）このクリーチャーをバトルゾーンに出した時、カードを１枚引いてもよい。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 3
+          - civs:
+            - water
+            cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmr16g-022
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。1枚引いてもよいは may+draw。'
+- id: dmr16g-sec002d
+  name: 王・龍覇 グレンモルト「刃」(DMR16極 ㊙2d/㊙3d)
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 9
+  power: 9000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、コスト３以下のドラグハート・フォートレスを２枚まで、または、コスト５以下の火のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    W・ブレイカー'
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - dragheart
+              any_of:
+              - types:
+                - fortress
+              cost_le: 3
+            count: 2
+            up_to: true
+          to: bz
+          reason: put
+          as: put_dh
+        - op: cross_free
+          gear:
+            ref: put_dh
+            filter:
+              not_types: *id400
+          to:
+            ref: self
+      - - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - dragheart
+              civs:
+              - fire
+              cost_le: 5
+            count: 1
+          to: bz
+          reason: put
+          as: put_dh
+        - op: cross_free
+          gear:
+            ref: put_dh
+            filter:
+              not_types: *id400
+          to:
+            ref: self
+  source:
+    official: dmr16g-sec002d
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。フォートレス2枚まで／火1枚の二択は modal。フォートレスは types [dragheart]+any_of
+      types [fortress] で両型必須（dmr13-059形）。'
+    aliases:
+    - dmr16s-013
+- id: dmrp19-a11
+  name: 真・龍覇 ヘブンズロージア
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 5500
+  races:
+  - エンジェル・コマンド・ドラゴン
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーが出た時、コスト３以下のドラグハートを１枚、または光のコスト５以下のドラグハートを１枚、自分の超次元ゾーンから出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    マナ武装 ５：自分のマナゾーンに光のカードが５枚以上あれば、自分の光のクリーチャーすべてに「シールド・セイバー」を与える。（自分のシールドがブレイクされる時、かわりに「シールド・セイバー」を持つクリーチャーを１体破壊してもよい）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 3
+          - civs:
+            - light
+            cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - light
+      - '>='
+      - 5
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        civs:
+        - light
+    mod:
+      grant:
+      - shield_saver
+  source:
+    official: dmrp19-a11
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。マナ武装5シールド・セイバー付与は if count mana light>=5 の static grant shield_saver（対象は自分の光クリーチャーすべて）。'
+    aliases:
+    - dmbd14-019
+    - dmex06-054
+    - dmr16s-007
+    - dmrp19-b11
+    - dmx26-037
+- id: dmx18-008
+  name: 龍覇 エバーローズ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 4000
+  races:
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  text: 'ブロッカー
+
+    このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハート１枚、または、コスト４以下の光のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）'
+  keywords:
+  - blocker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 2
+          - civs:
+            - light
+            cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmx18-008
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+    aliases:
+    - dmr13-013
+- id: dmx18-014
+  name: 龍覇 ウルボロフ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 6
+  power: 4000
+  races:
+  - ファンキー・ナイトメア
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハート１枚、または、コスト４以下の闇のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    スレイヤー（このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）'
+  keywords:
+  - slayer
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          any_of:
+          - cost_le: 2
+          - civs:
+            - darkness
+            cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmx18-014
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+    aliases:
+    - dmd19-016
+    - dmr13-025
+    - dmr13-025d
+- id: dmx18-025
+  name: 龍覇 アリエース
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 2000
+  races:
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    バトルゾーンに自分の光のドラグハートがあれば、このクリーチャーのパワーは+2000される。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 2
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - light
+    mod:
+      power: 2000
+  source:
+    official: dmx18-025
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。自分の文明ドラグハートがあれば+2000は if exists（bz/you/dragheart+文明）の static
+      power。'
+    aliases:
+    - dmr13-073
+    - dmx17-028
+- id: dmx18-027
+  name: 龍覇 トンプウ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - リキッド・ピープル閃
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーをバトルゾーンに出した時、コスト３以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 3
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmx18-027
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+- id: dmx18-035
+  name: 龍覇 ガンバランダー
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - リキッド・ピープル閃
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    バトルゾーンに自分の水のドラグハートがあれば、このクリーチャーのパワーは+2000される。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 2
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - water
+    mod:
+      power: 2000
+  source:
+    official: dmx18-035
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。自分の文明ドラグハートがあれば+2000は if exists（bz/you/dragheart+文明）の static
+      power。'
+    aliases:
+    - dmr13-081
+- id: dmx18-044
+  name: 龍覇 ストラス・アイラ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 2000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、コスト２以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+
+    バトルゾーンに自分の火のドラグハートがあれば、このクリーチャーのパワーは+2000される。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 2
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - fire
+    mod:
+      power: 2000
+  source:
+    official: dmx18-044
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。自分の文明ドラグハートがあれば+2000は if exists（bz/you/dragheart+文明）の static
+      power。'
+    aliases:
+    - dmr13-098
+    - dmr13-098d
+- id: dmx22b-046
+  name: 龍覇 ドクロスカル
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - ファンキー・ナイトメア
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、コスト２以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）バトルゾーンに自分の闇のドラグハートがあれば、このクリーチャーのパワーを+2000する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 2
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - darkness
+    mod:
+      power: 2000
+  source:
+    official: dmx22b-046
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。自分の文明ドラグハートがあれば+2000は if exists（bz/you/dragheart+文明）の static
+      power。'
+    aliases:
+    - dmr13-090
+    - dmx18-039
+- id: dmx22b-060
+  name: 龍覇 ザ=デッドマン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 8000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - ドラグナー
+  mana: 1
+  text: W・ブレイカーこのクリーチャーがバトルゾーンに出た時、自然のコスト５以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）コストを支払ってクリーチャーを召喚する時または呪文を唱える時、そのコストを支払うかわりに自分のマナゾーンにある光のカード、水のカード、闇のカード、火のカード、自然のカードをそれぞれ１枚ずつタップしてもよい。
+  keywords:
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 5
+          civs:
+          - nature
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: static
+    affects: self
+    mod:
+      grant_alt_cost:
+        filter:
+          types:
+          - creature
+          - spell
+        cost: 5
+        civs:
+        - light
+        - water
+        - darkness
+        - fire
+        - nature
+  source:
+    official: dmx22b-060
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。5文明各1枚タップ代替支払いは grant_alt_cost cost 5 civs 5文明（dm23bd6-016先例）、対象はクリーチャー召喚／呪文のため
+      filter types [creature, spell]。'
+    aliases:
+    - dmr15-017
+- id: dmx26-011
+  name: 龍覇 グレンモルト「爆」
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 8
+  power: 8000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: スピードアタッカー（このクリーチャーは召喚酔いしない）W・ブレイカー（このクリーチャーはシールドを２つブレイクする）このクリーチャーがバトルゾーンに出た時、コスト５以下の火のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  keywords:
+  - speed_attacker
+  - double_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 5
+          civs:
+          - fire
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmx26-011
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+    aliases:
+    - dmx18-002
+- id: dmx26-024
+  name: 龍覇 マリニャン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 5000
+  races:
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、コスト３以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 3
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  source:
+    official: dmx26-024
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。'
+    aliases:
+    - dmr14-032
+    - promoy13-074
+- id: dmx26-038
+  name: 龍覇 M・A・S
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 2000
+  races:
+  - リキッド・ピープル閃
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、コスト４以下の水のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）このクリーチャーがバトルゾーンに出た時、相手のコスト６以下のクリーチャーを１体選び、持ち主の手札に戻してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 4
+          civs:
+          - water
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            cost_le: 6
+          count: 1
+        to: hand
+        reason: return
+  source:
+    official: dmx26-038
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。相手コスト6以下バウンスは may+move to hand reason return。'
+    aliases:
+    - dmr14-009
+    - dmr14-009d
+    - promoy13-050
+- id: dmx26-049
+  name: 龍覇 アイラ・フィズ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 3
+  power: 1000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: マナ武装 ３：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンに火のカードが３枚以上あれば、火のコスト２以下のドラグハートを１枚、自分の超次元ゾーンからバトルゾーンに出す。（それがウエポンであれば、このクリーチャーに装備して出す）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          cost_le: 2
+          civs:
+          - fire
+        count: 1
+      to: bz
+      reason: put
+      as: put_dh
+    - op: cross_free
+      gear:
+        ref: put_dh
+        filter:
+          not_types: *id400
+      to:
+        ref: self
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+      - '>='
+      - 3
+  source:
+    official: dmx26-049
+    review: pending
+    notes: '班A: 出た時のドラグハートは move（zone hyper、types [dragheart]）+ cross_free の2段。装備は
+      gear の not_types [creature, fortress, tamaseed] でウエポンのみ（「それがウエポンであれば」）に絞り、付け先は
+      self。代替条件は any_of。マナ武装3は出た時誘発の if count mana fire>=3。'
+    aliases:
+    - dmr15-029
+- id: dm26ex4-cho036
+  name: 炎龍覇 グレンアイラ / 「助けて！モルト!!」
+  mana: 1
+  text: 'S・トリガー / このクリーチャーが出た時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。 / 各ターン、このクリーチャーがはじめてバトルに勝った時、火のコスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備する。
+    / 「助けて！モルト!!」: ドラグナー・クリーチャーを１体、自分の手札から出す。'
+  faces:
+  - name: 炎龍覇 グレンアイラ
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 6
+    power: 5000
+    races:
+    - ガイアール・コマンド・ドラゴン
+    - ヒューマノイド爆
+    - ドラグナー
+    keywords:
+    - s_trigger
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: force_battle
+          a:
+            ref: self
+          b:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+    - kind: trigger
+      when:
+        event: battle_win
+        subject: self
+      first_time: true
+      effect:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - dragheart
+            not_types: *id400
+            civs:
+            - fire
+            cost_le: 4
+          count: 1
+        to: bz
+        reason: put
+        as: put_dh
+      - op: cross_free
+        gear:
+          ref: put_dh
+          filter:
+            not_types: *id400
+        to:
+          ref: self
+  - name: 「助けて！モルト!!」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 5
+    spell:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ドラグナー
+        count: 1
+      to: bz
+      reason: put
+  source:
+    official: dm26ex4-cho036
+    review: pending
+    notes: '班A: ツインパクト（partial形）。各ターン初めてバトルに勝った時は battle_win+first_time、火コスト4以下ドラグハート・ウエポン（types
+      [dragheart]+not_types [creature, fortress, tamaseed]）を hyper から move+cross_free
+      で self に装備。呪文面は partial どおり。'
+    aliases:
+    - dm22bd1-011
+    - dm22bd1-be1
+    - dm24ex2-052
+    - dm25bd3-016
+- id: dm25bd3-010
+  name: 超戦龍覇 モルトNEXT
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 7
+  power: 9000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    マナ武装 ５：このクリーチャーが出た時、自分のマナゾーンに火のカードが５枚以上あれば、火のコスト５以下のドラグハートを１つ、自分の超次元ゾーンから出す。それがウエポンなら、このクリーチャーに装備する。
+
+    龍マナ武装５：各ターン、このクリーチャーがはじめて攻撃する時、自分のマナゾーンに火のドラゴン・クリーチャーが５体以上あれば、その攻撃の後、このクリーチャーをアンタップする。'
+  source:
+    official: dm25bd3-010
+    review: pending
+    notes: '班B: マナ武装5はCIP誘発のif（マナの火カード5枚以上）、火・コスト5以下ドラグハートをzone:hyperからmove reason:putし、ウエポン面（types
+      dragheart＋not_types creature）の場合のみexists分岐でcross_freeして自身に装備（dmrp12-086の条件付きcross先例形）。龍マナ武装5はfirst_time攻撃誘発＋if（マナの火ドラゴン・クリーチャー5体以上）＋attack_endへのdelayed_triggerでアンタップ（dm26ex4-006同文先例）。'
+    aliases:
+    - dm22bd1-009
+    - dm22bd1-be8
+    - dm24ex2-cho001
+    - dmex01-061
+    - dmex06-dk1
+    - dmex17-w17
+    - dmr16g-vv01
+    - dmrp17-a16
+    - dmrp17-b16
+    - dmx26-vv01
+    - promoy18-015
+    - promoy18-018
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - fire
+          cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: if
+      cond:
+        exists:
+          ref: dh
+          filter:
+            types:
+            - dragheart
+            not_types:
+            - creature
+      then:
+      - op: cross_free
+        gear:
+          ref: dh
+        to:
+          ref: self
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+      - '>='
+      - 5
+  - kind: trigger
+    first_time: true
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter: &id401
+            types:
+            - creature
+            civs:
+            - fire
+            race_has: ドラゴン
+      - '>='
+      - 5
+    effect:
+    - op: delayed_trigger
+      when:
+        event: attack_end
+      effect:
+      - op: untap
+        select:
+          ref: self
+- id: dm25bd3-012
+  name: 伝説事変 ガイグレン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 12
+  power: 10000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  keywords:
+  - g_strike
+  - speed_attacker
+  - double_breaker
+  text: '{GS} G・ストライク
+
+    スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、火のコスト６以下のドラグハートを１つ、自分の超次元ゾーンから出す。それがウエポンなら、このクリーチャーに装備する。
+
+    龍マナ武装７：このクリーチャーが攻撃する時、自分のマナゾーンに火のドラゴン・クリーチャーが７体以上あれば、ドラグナー・メクレイド10する。'
+  source:
+    official: dm25bd3-012
+    review: pending
+    notes: '班B: CIPで火・コスト6以下ドラグハートをzone:hyperから出し、ウエポンなら自身に装備（条件付きcross_free）。龍マナ武装7は攻撃誘発のif（マナの火ドラゴン・クリーチャー7体以上）＋ドラグナー・メクレイド10はop
+      mekurade filter race_has:ドラグナー cost_le:10（dm25ex1-078等のメクレイド先例形）。'
+    aliases:
+    - dm25bd3-sp3
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - fire
+          cost_le: 6
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: if
+      cond:
+        exists:
+          ref: dh
+          filter:
+            types:
+            - dragheart
+            not_types:
+            - creature
+      then:
+      - op: cross_free
+        gear:
+          ref: dh
+        to:
+          ref: self
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter: *id401
+      - '>='
+      - 7
+    effect:
+    - op: mekurade
+      filter:
+        race_has: ドラグナー
+      cost_le: 10
+- id: dm25bd3-017
+  name: 響命龍覇 リンクウッド＆ヒビキ
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 6
+  power: 4000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備する。
+
+    このクリーチャーが出た時、カードを１枚引く。その後、自分の手札の枚数以下のコストを持つ相手のエレメントを１つ選び、破壊してもよい。'
+  source:
+    official: dm25bd3-017
+    review: pending
+    notes: '班B: ウエポンはtypes dragheart＋not_types creature、文明条件はfilter civs:{civs_of:{zone:mana,owner:you}}（dm22ex1-006先例＝マナにある文明のいずれかと一致）、コスト4以下をzone:hyperから出して自身に装備。2つ目のCIPは1枚引いた後、手札枚数以下（cost_leにcount式）の相手エレメント（bzのカード全般＝種別無指定）をmayで破壊。'
+    aliases:
+    - dm25bd3-sp7
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 4
+          civs: &id402
+            civs_of:
+              zone: mana
+              owner: you
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: may
+      body:
+      - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            cost_le:
+              count:
+                zone: hand
+                owner: you
+          count: 1
+- id: dm25bd3-sp1
+  name: 双龍覇王 モルトVERSUS
+  types:
+  - creature
+  - dream_creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'ジャストダイバー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時または自分のターンのはじめに、カードを２枚引き、自分の手札を１枚、超次元ゾーンに置く。その後、自分のマナゾーンにあるドラゴン・カードの枚数以下のコストを持つエレメントを１つ、自分の超次元ゾーンから出してもよい。それがウエポンなら、このクリーチャーに装備する。'
+  source:
+    official: dm25bd3-sp1
+    review: pending
+    notes: '班B: ドリーム・クリーチャーはtypes [creature, dream_creature]。ジャストダイバーはpartialのmodify
+      deny形。出た時／自分のターンのはじめ（turn_start player:you）の2誘発に同効果を複写：2枚引き手札1枚をzone:hyperへ置き（強制）、その後マナのドラゴン・カード枚数以下（cost_leにcount式）のエレメント（呪文はエレメントでないためnot_types
+      spell）をmayでhyperから出し、ウエポンなら自身に装備。'
+    aliases:
+    - dm25ex2-dm3
+    - dm25ex2-secdm3
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: hyper
+      reason: put
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            not_types:
+            - spell
+            cost_le:
+              count:
+                zone: mana
+                owner: you
+                filter:
+                  race_has: ドラゴン
+          count: 1
+        to: bz
+        reason: put
+        as: dh
+      - op: if
+        cond:
+          exists:
+            ref: dh
+            filter:
+              types:
+              - dragheart
+              not_types:
+              - creature
+        then:
+        - op: cross_free
+          gear:
+            ref: dh
+          to:
+            ref: self
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: draw
+      count: 2
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: hyper
+      reason: put
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            not_types:
+            - spell
+            cost_le:
+              count:
+                zone: mana
+                owner: you
+                filter:
+                  race_has: ドラゴン
+          count: 1
+        to: bz
+        reason: put
+        as: dh
+      - op: if
+        cond:
+          exists:
+            ref: dh
+            filter:
+              types:
+              - dragheart
+              not_types:
+              - creature
+        then:
+        - op: cross_free
+          gear:
+            ref: dh
+          to:
+            ref: self
+- id: dm25ex2-041
+  name: 最終龍覇 ロージア
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 3500
+  races:
+  - エンジェル・コマンド・ドラゴン
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  keywords:
+  - s_trigger
+  - blocker
+  text: 'S・トリガー
+
+    ブロッカー
+
+    このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備する。'
+  source:
+    official: dm25ex2-041
+    review: pending
+    notes: '班B: マナと同じ文明（civs_of mana）・コスト4以下のドラグハート・ウエポン（dragheart＋not_types creature）をzone:hyperから出して自身に装備するmove＋cross_free
+      2段。'
+    aliases:
+    - dm22ex1-cho23
+    - dmbd14-012
+    - dmex17-049
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 4
+          civs: *id402
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: self
+- id: dm25ex2-042
+  name: 次世代龍覇 Q.E.Deux
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 4000
+  races:
+  - クリスタル・コマンド・ドラゴン
+  - リキッド・ピープル閃
+  - ドラグナー
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    このクリーチャーが出た時、相手のエレメントを１つ選び、持ち主の手札に戻す。
+
+    このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備する。'
+  source:
+    official: dm25ex2-042
+    review: pending
+    notes: '班B: 相手エレメント1つを手札へ戻すCIP（bz・種別無指定・move to hand reason:return）と、マナと同じ文明・コスト4以下ウエポンをzone:hyperから出して自身に装備するCIP。'
+    aliases:
+    - promoy24-092
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        count: 1
+      to: hand
+      reason: return
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 4
+          civs: *id402
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: self
+- id: dm25ex2-048
+  name: 次世代龍覇 サソリスJr.
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 7
+  power: 5000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    このクリーチャーをタップして出してもよい。
+
+    相手のクリーチャーが攻撃する時、可能ならこのクリーチャーを攻撃する。
+
+    このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備する。'
+  source:
+    official: dm25ex2-048
+    review: pending
+    notes: '班B: タップして出してもよいはtap_entry:true（dm26rp1-005先例）。可能ならこのクリーチャーを攻撃するはstatic
+      must_be_attacked（dmrp16-016同文先例）。ウエポン装備はマナと同じ文明・コスト4以下をzone:hyperから出す2段。'
+  tap_entry: true
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      must_be_attacked: true
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 4
+          civs: *id402
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: self
+- id: dm25ex2-049
+  name: 龍覇少女隊ハラグロX
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 4000
+  races:
+  - ビーストフォーク號
+  - ドラグナー
+  mana: 1
+  keywords:
+  - summon_from_mana
+  - double_breaker
+  text: 'このクリーチャーを自分のマナゾーンから召喚してもよい。
+
+    パワーアタッカー+2000（攻撃中、このクリーチャーのパワーを+2000する）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時、自然のコスト４以下のドラグハートを１つ、自分の超次元ゾーンから出す。それがウエポンであれば、このクリーチャーに装備する。'
+  source:
+    official: dm25ex2-049
+    review: pending
+    notes: '班B: マナから召喚はkeywords summon_from_mana（dmr17-056先例）、パワーアタッカー+2000はstatic
+      power_when attacking。CIPで自然・コスト4以下ドラグハートをzone:hyperから出し、ウエポンなら自身に装備。'
+    aliases:
+    - dmex06-040
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 2000
+        when: attacking
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          civs:
+          - nature
+          cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: if
+      cond:
+        exists:
+          ref: dh
+          filter:
+            types:
+            - dragheart
+            not_types:
+            - creature
+      then:
+      - op: cross_free
+        gear:
+          ref: dh
+        to:
+          ref: self
+- id: dm25ex2-088
+  name: 龍覇 ラブエース
+  types:
+  - creature
+  civs:
+  - light
+  cost: 4
+  power: 3500
+  races:
+  - エンジェル・ドラゴン
+  - ジャスティス・ウイング
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト３以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備する。
+    / 自分のドラグハートが出た時、カードを１枚引いてもよい。
+  source:
+    official: dm25ex2-088
+    review: pending
+    notes: '班B: マナと同じ文明・コスト3以下ウエポンをzone:hyperから出して自身に装備。自分のドラグハート入場誘発はsubject {owner:you,
+      filter:{types:[dragheart]}}（dmr14-033先例）＋mayで1枚引く。'
+    aliases:
+    - dmbd14-013
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 3
+          civs: *id402
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - dragheart
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+- id: dm25ex2-097
+  name: 爆龍覇 ヒビキ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 2000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト３以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、このクリーチャーに装備してもよい。'
+  source:
+    official: dm25ex2-097
+    review: pending
+    notes: '班B: 出して装備してもよいはmayの中でmove（zone:hyper、マナと同じ文明・コスト3以下ウエポン）＋cross_freeの2段をまとめて任意化。'
+    aliases:
+    - dmbd14-016
+    - dmex17-127
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - dragheart
+            not_types:
+            - creature
+            cost_le: 3
+            civs: *id402
+          count: 1
+        to: bz
+        reason: put
+        as: dh
+      - op: cross_free
+        gear:
+          ref: dh
+        to:
+          ref: self
+- id: dm25ex2-105
+  name: 龍覇 グレンアイラ
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ヒューマノイド爆
+  - ドラグナー
+  mana: 1
+  text: このクリーチャーが出た時、自分のマナゾーンにあるカードと同じ文明を持つ、コスト３以下のドラグハート・ウエポンを１枚自分の超次元ゾーンから出し、このクリーチャーに装備する。
+  source:
+    official: dm25ex2-105
+    review: pending
+    notes: '班B: マナと同じ文明・コスト3以下ウエポンをzone:hyperから出して自身に装備するmove＋cross_free 2段。'
+    aliases:
+    - dmbd14-017
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 3
+          civs: *id402
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: self
+- id: dm25ex2-cho044
+  name: 爆龍覇 リンクウッド / 「お前の相手はオレだ、ザ=デッドマン！」
+  mana: 1
+  faces:
+  - name: 爆龍覇 リンクウッド
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 2
+    power: 2000
+    races:
+    - ヒューマノイド爆
+    - ドラグナー
+    text: このクリーチャーが出た時、自分の山札の上から１枚を表向きにする。それがドラグナー・カードまたはドラゴン・カードなら手札に加える。
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: choose
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          look: true
+          count: 1
+        as: t
+      - op: if
+        cond:
+          exists:
+            ref: t
+            filter:
+              any_of:
+              - race_has: ドラグナー
+              - race_has: ドラゴン
+        then:
+        - op: move
+          select:
+            ref: t
+            count: 1
+          to: hand
+          reason: put
+  - name: 「お前の相手はオレだ、ザ=デッドマン！」
+    types:
+    - spell
+    civs:
+    - fire
+    cost: 4
+    text: 自分のクリーチャーを１体選ぶ。自分のマナゾーンにあるカードと同じ文明を持つ、コスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、その選んだクリーチャーに装備する。
+    spell:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: host
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+          cost_le: 4
+          civs: *id402
+        count: 1
+      to: bz
+      reason: put
+      as: dh
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        ref: host
+  text: '爆龍覇 リンクウッド: このクリーチャーが出た時、自分の山札の上から１枚を表向きにする。それがドラグナー・カードまたはドラゴン・カードなら手札に加える。
+    ／ 「お前の相手はオレだ、ザ=デッドマン！」: 自分のクリーチャーを１体選ぶ。自分のマナゾーンにあるカードと同じ文明を持つ、コスト４以下のドラグハート・ウエポンを１つ、自分の超次元ゾーンから出し、その選んだクリーチャーに装備する。'
+  source:
+    official: dm25ex2-cho044
+    review: pending
+    notes: '班B: ツインパクトfaces 2面。クリーチャー面は山札上1枚をchoose（from_top:1, look）で束縛し、ドラグナー／ドラゴン（race_has
+      any_of）なら手札へ（それ以外は山札の上に残る＝原文に後続指定なし）。呪文面は自分のクリーチャーをchooseで束縛し、マナと同じ文明・コスト4以下ウエポンをzone:hyperから出してそのクリーチャーにcross_freeで装備。'
+    aliases:
+    - dmbd14-015
+    - dmex17-093
+- id: dm25ex4-t02
+  name: 蒼狼の次元院 アマテラス
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 5000
+  races:
+  - ナイト
+  - サムライ
+  - オリジン
+  mana: 1
+  text: このクリーチャーが出た時、次の中から１回選んでもよい。 / ▶コスト４以下のエレメントを１つ、自分の超次元ゾーンから出す。それがウエポンなら、このクリーチャーに装備する。
+    / ▶コスト４以下の呪文を１枚、自分の超次元ゾーンからコストを支払わずに唱える。
+  source:
+    official: dm25ex4-t02
+    review: pending
+    notes: '班B: 1回選んでもよいはmay＋op modal（modes 2つ）。エレメント側はコスト4以下・not_types spellをzone:hyperから出しウエポンなら自身に装備、呪文側はコスト4以下呪文をzone:hyperからplay_freeで唱える。'
+    aliases:
+    - dm23ex2-047
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: modal
+        modes:
+        - - op: move
+            select:
+              zone: hyper
+              owner: you
+              filter:
+                not_types:
+                - spell
+                cost_le: 4
+              count: 1
+            to: bz
+            reason: put
+            as: dh
+          - op: if
+            cond:
+              exists:
+                ref: dh
+                filter:
+                  types:
+                  - dragheart
+                  not_types:
+                  - creature
+            then:
+            - op: cross_free
+              gear:
+                ref: dh
+              to:
+                ref: self
+        - - op: play_free
+            select:
+              zone: hyper
+              owner: you
+              filter:
+                types:
+                - spell
+                cost_le: 4
+              count: 1
+- id: dm25ex4-t12
+  name: 超次元パンドラ・ホール
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  keywords:
+  - g_strike
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    コスト５以下のエレメントを１つ、自分の超次元ゾーンから出す。それがウエポンなら、自分のクリーチャーに装備する。'
+  source:
+    official: dm25ex4-t12
+    review: pending
+    notes: '班B: コスト5以下エレメント（not_types spell）をzone:hyperから出し、ウエポンなら自分のクリーチャー1体（cross_freeのtoセレクタで選択）に装備。G・ストライクはkeywords。'
+    aliases:
+    - dm22ex1-077
+  spell:
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        not_types:
+        - spell
+        cost_le: 5
+      count: 1
+    to: bz
+    reason: put
+    as: dh
+  - op: if
+    cond:
+      exists:
+        ref: dh
+        filter:
+          types:
+          - dragheart
+          not_types:
+          - creature
+    then:
+    - op: cross_free
+      gear:
+        ref: dh
+      to:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+- id: dm25ex4-tr20
+  name: 戦闘の天才 ムロク
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - スターノイド
+  - ドラグナー
+  mana: 1
+  text: 'ジャストダイバー
+
+    このクリーチャーが出た時、相手のコスト３以下のクリーチャーを１体選び、破壊する。
+
+    自分の超次元ゾーンから、カードを実行してもよい。こうしてウエポンを出したら、このクリーチャーに装備する。（コストは支払う）'
+  source:
+    official: dm25ex4-tr20
+    review: pending
+    notes: '班B: ジャストダイバーはpartialのmodify deny形。CIPで相手コスト3以下クリーチャー破壊に続き、超次元から実行してもよいはmayの中でchoose（zone:hyper
+      1枚を束縛）＋op play_paid（コスト支払って実行、第793弾・dmex18-014先例）し、ウエポンを出した場合のみexists分岐で自身にcross_free装備（支払えなければplay_paidは不発でギアはbzに無いため装備も起きない）。'
+    aliases:
+    - dm24ex2-039
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          cost_le: 3
+        count: 1
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: hyper
+          owner: you
+          count: 1
+        as: x
+      - op: play_paid
+        select:
+          ref: x
+          count: 1
+      - op: if
+        cond:
+          exists:
+            ref: x
+            filter:
+              types:
+              - dragheart
+              not_types:
+              - creature
+        then:
+        - op: cross_free
+          gear:
+            ref: x
+          to:
+            ref: self
+- id: dm23ex2-cho006
+  name: 仙界一の天才 ミロク
+  types:
+  - creature
+  civs:
+  - light
+  - fire
+  cost: 5
+  power: 5000
+  races:
+  - スターノイド
+  - マシン・イーター
+  mana: 1
+  text: このクリーチャーが出た時、または自分のターンのはじめに、自分のクリーチャーを１体選ぶ。その後、その選んだクリーチャーよりコストが小さいウエポンまたはクロスギアを１枚、自分の超次元ゾーンから、その選んだクリーチャーに装備またはクロスして出す。
+    / 自分の他のクリーチャーに、クロスギアがクロスされているかウエポンが装備されていれば、相手はこのクリーチャーを呪文で選べない。
+  source:
+    official: dm23ex2-cho006
+    review: pending
+    notes: '班B: 出た時／自分のターンのはじめの2誘発。自分のクリーチャーをchooseで束縛し、それよりコストが小さい（cost_leに{sum:[{cost_of:host},-1]}）ウエポン（dragheart＋not_types
+      creature）またはクロスギアをzone:hyperから出してそのクリーチャーに装備／クロス。後段は他の自分のクリーチャーにクロス状態（filter
+      crossed_ge:1、dm29-024先例形）のものがいる場合のstaticで、呪文で選べないはdeny be_chosen other:{types:[spell]}（dm24ex2-020同文先例）。gear_ge（オーラを除く付着物枚数、2026-12-15追加）で「クロスギア／ウエポンが付いている」を表す。'
+    aliases:
+    - dm22ex1-017
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: host
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - dragheart
+            not_types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of: host
+              - -1
+          - types:
+            - cross_gear
+            cost_le:
+              sum:
+              - cost_of: host
+              - -1
+        count: 1
+      to: bz
+      reason: put
+      as: gear
+    - op: cross_free
+      gear:
+        ref: gear
+      to:
+        ref: host
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: choose
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      as: host
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - dragheart
+            not_types:
+            - creature
+            cost_le:
+              sum:
+              - cost_of: host
+              - -1
+          - types:
+            - cross_gear
+            cost_le:
+              sum:
+              - cost_of: host
+              - -1
+        count: 1
+      to: bz
+      reason: put
+      as: gear
+    - op: cross_free
+      gear:
+        ref: gear
+      to:
+        ref: host
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+          gear_ge: 1
+    mod:
+      deny:
+      - action: be_chosen
+        other:
+          types:
+          - spell
+- id: dm25ex2-dm4
+  name: 双龍覇王 バーサス=ザ=デッドマン
+  types:
+  - creature
+  - dream_creature
+  civs:
+  - nature
+  cost: 8
+  power: 9000
+  races:
+  - ジュラシック・コマンド・ドラゴン
+  - ドラグナー
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マッハファイター　W・ブレイカー
+
+    バトル中、このクリーチャーのパワーを+5000する。
+
+    相手のクリーチャーが離れた時、コスト５以下の、クリーチャーではないエレメントを１つ、自分の超次元ゾーンから出してもよい。それがウエポンであれば、このクリーチャーに装備する。
+
+    自分のターンの終わりに、自分の、クリーチャーではないエレメントを好きな数破壊してもよい。その後、こうして破壊したエレメントのコストの合計以下のコストを持つクリーチャーを１体、自分の手札からコストを支払わずに召喚してもよい。'
+  source:
+    official: dm25ex2-dm4
+    review: pending
+    notes: '班B: ドリーム・クリーチャーはtypes [creature, dream_creature]。マッハファイターはpartialのCIP
+      modify allow attack_creature（出たターンのみ）。バトル中+5000はstatic battle_power。相手クリーチャーが離れた時（move
+      from:bz subject相手クリーチャー）にコスト5以下・クリーチャーでないエレメント（not_types creature/spell）をmayでzone:hyperから出しウエポンなら自身に装備。ターン終わりは自分の非クリーチャー・エレメントを好きな数（count:any）破壊してasで束縛し、合計コスト（total_cost式）以下クリーチャーを手札からplay_freeで召喚してもよい。'
+    aliases:
+    - dm25ex2-secdm4
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 5000
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject:
+        owner: opp
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            not_types:
+            - creature
+            - spell
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+        as: dh
+      - op: if
+        cond:
+          exists:
+            ref: dh
+            filter:
+              types:
+              - dragheart
+              not_types:
+              - creature
+        then:
+        - op: cross_free
+          gear:
+            ref: dh
+          to:
+            ref: self
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            not_types:
+            - creature
+          count: any
+        to: graveyard
+        reason: destroy
+        as: destroyed
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le:
+              total_cost:
+                ref: destroyed
+          count: 1
+- id: dm26ex4-cho003
+  name: 大卍罪 ド・ラガンザーク 卍
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 10
+  power: 0
+  races:
+  - マスター・ドルスザク
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: 罪・無月の大罪 / これをクリーチャーに付けた時またはこれを付けたクリーチャーが攻撃する時、コスト８以下のオーラを２つまで、自分の墓地からそのクリーチャーに付ける。
+    / これが破壊される時、墓地のかわりに山札の下に置く。 / 相手のターンの終わりに、これを自分の墓地から山札の上に置いてもよい。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 1
+        per: true
+        floor: 1
+        then: destroy_own
+        do:
+          select:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - aura
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: choose
+      select:
+        ref: crossed
+      as: host
+    - op: choose
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - aura
+          cost_le: 8
+        count: 2
+        up_to: true
+      as: picked
+    - op: repeat
+      over: picked
+      as: aura_i
+      body:
+      - op: move
+        select:
+          ref: aura_i
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          ref: host
+  - kind: trigger
+    when:
+      event: attack
+      subject: crossed
+    effect:
+    - op: choose
+      select:
+        ref: crossed
+      as: host
+    - op: choose
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - aura
+          cost_le: 8
+        count: 2
+        up_to: true
+      as: picked
+    - op: repeat
+      over: picked
+      as: aura_i
+      body:
+      - op: move
+        select:
+          ref: aura_i
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          ref: host
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: deck
+      reason: put
+      position: bottom
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: turn_end
+      player: opp
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: deck
+        reason: put
+        position: top
+  source:
+    official: dm26ex4-cho003
+    review: pending
+    notes: '班C: 罪・無月の大罪は dmex07-m07 登録先例形（opt_reduce amount1+per+do select graveyard/aura+floor1+then
+      destroy_own）。付けた時／宿主攻撃時は宿主を ref crossed で束縛し、墓地のコスト8以下オーラを2つまで choose して repeat
+      over で move to bz＋cross_free の2段でそのクリーチャーに付ける。破壊置換は replace move/destroy/subject
+      self→deck position bottom。相手ターン終わりは zone graveyard の turn_end player opp 誘発で
+      may move self to deck position top。canonical 最新版は本id（dmex19-m33 は旧収録版）。'
+    aliases:
+    - dmex19-m33
+    - dmrp10-m03
+- id: dmbd12-g01
+  name: 卍∞ ジ・エンデザーク ∞卍
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 7
+  power: 4000
+  races:
+  - ドラゴン・コード
+  - ドルスザク
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / 罪・無月の∞罪：自分のターンのはじめに、これが自分の墓地にあれば、自分のクリーチャーを２体破壊してもよい。そうしたら、このオーラをバトルゾーンに出す。
+    / これをクリーチャーに付けた時、コスト７以下のオーラを１枚、自分の墓地から選び、そのクリーチャーに付ける。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: turn_start
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 2
+        as: sac
+      - op: destroy
+        select:
+          ref: sac
+          count: all
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: choose
+      select:
+        ref: crossed
+      as: host
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          types:
+          - aura
+          cost_le: 7
+        count: 1
+      to: bz
+      reason: put
+      as: put_aura
+    - op: cross_free
+      gear:
+        ref: put_aura
+      to:
+        ref: host
+  source:
+    official: dmbd12-g01
+    review: pending
+    notes: '班C: パワード・ブレイカーは affects crossed grant。無月の∞罪は dm22ex2-039 先例形（zone graveyard、turn_start＋is_turn
+      you、may の中で自軍2体 choose→destroy→自身を出す）。オーラなので出すだけにせず move to bz＋cross_free で自分のクリーチャー1体に付ける2段（付け先が無ければ未付着で墓地、オーラ規則どおり）。付けた時は宿主を束縛し墓地のコスト7以下オーラを
+      move＋cross_free でそのクリーチャーに付ける。'
+- id: dmbd12-k01
+  name: 時卍龍 ミラダゲンム
+  types:
+  - aura
+  civs:
+  - water
+  cost: 6
+  power: 4000
+  races:
+  - ドラゴン・コード
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これを付けたクリーチャーはブロックされない。 / 自分の他のオーラをクリーチャーに付けた時、このオーラを、これが付いているクリーチャーからそのクリーチャーに付けてもよい。
+    / これを付けたクリーチャーがバトルゾーンを離れた時、このオーラを自分の他のGRクリーチャーに付けてもよい。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: static
+    affects: crossed
+    mod:
+      deny:
+      - be_blocked
+  - kind: trigger
+    when:
+      event: cross
+      subject:
+        owner: you
+        other: true
+        filter:
+          types:
+          - aura
+      target:
+        owner: any
+        filter:
+          types:
+          - creature
+    effect:
+    - op: may
+      body:
+      - op: cross_free
+        gear:
+          ref: self
+        to:
+          ref: event.target
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: crossed
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+          count: 1
+        as: dest
+      - op: if
+        cond:
+          exists:
+            ref: dest
+        then:
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+          as: put_aura
+        - op: cross_free
+          gear:
+            ref: put_aura
+          to:
+            ref: dest
+  source:
+    official: dmbd12-k01
+    review: pending
+    notes: '班C: パワード・ブレイカー grant＋ブロックされないは deny be_blocked（ともに affects crossed）。他のオーラ付着時は
+      cross 誘発 subject {owner you, other, types aura}／target クリーチャー（dmex17-008 形）で
+      may cross_free gear self to ref event.target。宿主離脱時は subject crossed の move 誘発。解決時このオーラは墓地にあるため、付け先GRを先に
+      choose し exists の場合のみ move to bz＋cross_free の2段で付け直す（未付着のまま出さない）。'
+- id: dmex05-s10
+  name: ΔΔΣ シグマティス
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  text: これをクリーチャーに付けた時、そのターン、そのクリーチャーはタップまたはアンタップしているクリーチャーを攻撃できる。 / これを付けたクリーチャーに「パワード・ブレイカー」を与える。
+    / これを付けたクリーチャーが破壊された時、そのクリーチャーに付いていたオーラをすべて、自分のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: crossed
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: crossed
+    effect:
+    - op: move
+      select:
+        crossed_to: crossed
+        count: all
+      to: mana
+      reason: put
+  source:
+    official: dmex05-s10
+    review: pending
+    notes: '班C: 付けた時の「タップまたはアンタップしているクリーチャーを攻撃できる」は dm02-051／マッハファイター先例形の modify allow
+      attack_creature other tapped false（タップ済みへの攻撃は通常可能）duration end_of_turn、対象は ref
+      crossed。パワード・ブレイカーは affects crossed grant。宿主破壊時は system 定型 subject crossed の
+      move 誘発＋crossed_to crossed count all をマナへ（dmex05-049 同形）。'
+- id: dmex19-029
+  name: 斬罪 シ蔑ザンド
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: 無月の大罪２ / これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これをクリーチャーに付けた時、各プレイヤーはそれぞれ自身のクリーチャーを１体選んで破壊する。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy_own
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dmex19-029
+    review: pending
+    notes: '班C: 無月の大罪2は opt_reduce amount2 then destroy_own（dmrp12-088 先例形）。パワード・ブレイカーは
+      affects crossed grant。付けた時の各プレイヤー破壊は自軍 destroy＋相手側 chooser opp の destroy（dmrp12-049
+      同形）。'
+    aliases:
+    - dmbd12-g06
