@@ -184,13 +184,15 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str = "script", origin: str = "opening", budget: int = 1500, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
     相手は resistance(opp_level)（盾にトリガー）。台本は ref_seeds の基準局で記録するので、seeds と重ねない。
     戻り: {"rows": [{seed, first, m_turn, m_variant, win_turn, late_win_turn, cause}], "basis": {...}, "summary": {...}, "path": 保存先}。
+    finish: M に着いた後の段。"script"=手順実行器（証明書と台本、探索しない）、"direct"=台本なしで勝ちを直接探す（山札可視の探索 play_cheat、budget）。
+    origin: 起点。"opening"=通常の開幕（通し）、"entry_board"=入口の手作り盤面（旧 combine / winboard.measure_direct と同じ起点。比較・診断用で、3〜4Tキル率ではない）。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
     from ..engine import Engine
@@ -209,10 +211,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     if target == "m":
         labels = [x if isinstance(x, str) else x.name for x in entries]
         lss, goal = G.entry_goals(entries)
-        for ls in lss:   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
+        for ls in (lss if finish == "script" else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
             cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
             scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
             procs.append((cert, scripts or None))
+    if finish not in ("script", "direct") or origin not in ("opening", "entry_board"):
+        raise ValueError("finish は script|direct、origin は opening|entry_board")
     opp, odeck = resistance(opp_level)
 
     def one(sd):
@@ -223,7 +227,11 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         if opp is not None:
             opp.setup(e)
         pol = opp.policy if opp is not None else None
-        if info == "cheat":
+        if origin == "entry_board":   # 手作りの入口盤面（先手、ターン1始まり）。M は成立済み扱い
+            row["first"] = True
+            eng, _d, _o = X.build_start(rules, lss[0], sd, opp_level)
+            reached = True
+        elif info == "cheat":
             r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol)
             reached, eng = r.reached, r.engine
         else:
@@ -237,8 +245,19 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             row.update(win_turn=t if t <= max_own_turn else None, cause="won")
             return row
         row["m_turn"] = t
-        i = next(k for k, g in enumerate(goal.goals) if g.met(eng))
+        i = next((k for k, g in enumerate(goal.goals) if g.met(eng)), 0)
         row["m_variant"] = labels[i]
+        if finish == "direct":
+            from ..play_api import play_cheat
+            from .lockcheck import lock_probe
+            _r, fe = play_cheat(rules, deck, [], sd, first_player=0 if row["first"] else 1, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
+            rr = fe.s.result or {}
+            wt = own_turn(fe, 0, rr.get("turn")) if rr.get("winner") == 0 else None
+            if wt is not None and wt <= max_own_turn:
+                row.update(win_turn=wt, cause="won")
+            else:
+                row.update(late_win_turn=wt, cause="no_win")
+            return row
         cert, scripts = procs[i]
         if not cert or not scripts:
             row["cause"] = "no_script"
@@ -251,7 +270,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         return row
 
     rows = map_ordered(one, seeds, workers)
-    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "info": info, "opp_level": opp_level,
+    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finish, "origin": origin, "budget": budget if finish == "direct" else None, "info": info, "opp_level": opp_level,
              "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
              "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
     basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
