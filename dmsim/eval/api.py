@@ -184,7 +184,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 1500, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 1500, m_alts: int = 8, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
@@ -193,6 +193,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     戻り: {"rows": [{seed, first, m_turn, m_variant, win_turn, late_win_turn, cause}], "basis": {...}, "summary": {...}, "path": 保存先}。
     finish: M に着いた後の段（既定 None = info が cheat なら direct、fair なら fair）。"script"=手順実行器（証明書と台本、探索しない）、"direct"=台本なしで勝ちを直接探す（山札可視の探索 play_cheat、budget）、"fair"=同じく公平探索 fair_game（山札を見ない）。
     origin: 起点。"opening"=通常の開幕（通し）、"entry_board"=入口の手作り盤面（旧 combine / winboard.measure_direct と同じ起点。比較・診断用で、3〜4Tキル率ではない）。
+    m_alts: 山札可視(info=cheat)の到達で、M を満たす局面を同じ層から早いターン順に最大この数だけ集め、方式ごとに勝てた最初の局面から続ける（既定8。サガ直接探索 13→24(4個)→29(12個)/100、勝てない到達局の大半は M が4T目で残りターン0だったため）。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
     from ..engine import Engine
@@ -272,9 +273,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             eng, _d, _o = X.build_start(rules, lss[0], sd, opp_level)
             reached = True
         elif info == "cheat":
-            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=True)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
+            alts: list = []
+            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=True, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
             reached, eng = r.reached, r.engine
+            alt_engs = alts or [eng]
         else:
+            alt_engs = None
             r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=2 * max_own_turn, seed=sd, opp_policy=pol, **(fair_opts or {}))
             reached, eng = r["reached"], r.get("engine")
         if not reached:
@@ -288,8 +292,16 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         i = next((k for k, g in enumerate(goal.goals) if g.met(eng)), 0)
         row["m_variant"] = labels[i]
         res = {}
+        engs = alt_engs if (info == "cheat" and origin == "opening" and target == "m") else [eng]   # m_alts>1: 早い順の到達局面を順に試し、勝てた最初の局面を採る（方式ごと）
         for f in finishes:
-            res[f] = run_finish(f, eng, i, row["first"], t, sd)
+            for k, ae in enumerate(engs):
+                ai = next((q for q, g in enumerate(goal.goals) if g.met(ae)), i)
+                res[f] = run_finish(f, ae, ai, row["first"], own_turn(ae, 0), sd)
+                res[f]["alt"] = k
+                if res[f]["win_turn"] is not None:
+                    break
+        if len(engs) > 1:
+            row["m_alts_tried"] = len(engs)
         row.update(res[finishes[0]])
         if len(finishes) > 1:
             row["by_finish"] = res
