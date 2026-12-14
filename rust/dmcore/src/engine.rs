@@ -190,12 +190,9 @@ impl Engine {
         v.dedup();
         if v.is_empty() { vec![1] } else { v }
     }
-    /// 継続的効果で与えられたキーワード（印刷のキーワードに無いもの、名前順）。Python の chars の granted
+    /// 継続的効果・常在型で与えられたキーワード（印刷のキーワードに無いもの、名前順）。Python の chars の granted
     fn granted_kw(&self, cid: i64) -> Vec<String> {
         let mut out: Vec<String> = vec![];
-        if self.s.continuous.is_empty() {
-            return out;
-        }
         let d = self.def(cid);
         for ce in &self.s.continuous {
             if let Some(l) = ce["mod"].get("grant").and_then(|v| v.as_array()) {
@@ -204,9 +201,84 @@ impl Engine {
                 }
             }
         }
+        for m in self.out_mods(cid) {
+            if let Some(l) = m.get("grant").and_then(|v| v.as_array()) {
+                out.extend(l.iter().filter_map(|x| x.as_str()).filter(|x| !d.keywords.iter().any(|k| k == x)).map(String::from));
+            }
+        }
         out.sort();
         out.dedup();
         out
+    }
+    /// 常在型の mod（Python の _chars_calc の mods のうち、条件つきの自分への付与と他の札に及ぶもの）。
+    /// 自分への形は自身がバトルゾーンにある時だけ、他へ及ぶ形はバトルゾーンの発生源から affects で当たる札に働く
+    fn out_mods(&self, cid: i64) -> Vec<Value> {
+        let mut out: Vec<Value> = vec![];
+        if !self.rules.has_mods_out() {
+            return out;
+        }
+        let zone = self.s.cards[cid as usize].zone.clone();
+        let eval = |m: &Value, ctrl: i64, sref: &Value| -> bool {
+            match m.get("if") {
+                None => true,
+                Some(c) => {
+                    self.static_depth.set(self.static_depth.get() + 1);
+                    let ok = self.eval_cond(c, &json!({"you": ctrl, "self": sref, "vars": {}})).unwrap_or(false);
+                    self.static_depth.set(self.static_depth.get() - 1);
+                    ok
+                }
+            }
+        };
+        if zone == "bz" {
+            let me = self.refv(cid);
+            let ctrl = self.s.cards[cid as usize].controller;
+            for m in &self.def(cid).mods_out {
+                if m["affects"] == json!("self") && eval(m, ctrl, &me) {
+                    out.push(m["mod"].clone());
+                }
+            }
+        }
+        for src in self.bz_tops(None) {
+            let sd = self.def(src);
+            if sd.mods_out.is_empty() {
+                continue;
+            }
+            let sref = self.refv(src);
+            let ctrl = self.s.cards[src as usize].controller;
+            for m in &sd.mods_out {
+                if !m["affects"].is_object() {
+                    continue;
+                }
+                let mut aff = m["affects"].clone();
+                if aff.get("owner").is_none() {
+                    aff["owner"] = json!("any");   // owner 省略は持ち主を問わない（Python の _subject_match）
+                }
+                if self.subject_match(&aff, cid, ctrl, &sref) && eval(m, ctrl, &sref) {
+                    out.push(m["mod"].clone());
+                }
+            }
+        }
+        out
+    }
+    /// 支払うコストの増減（Python の chars の pay_cost - 印刷コスト）。コストは cost_min（既定0）より小さくならない
+    fn pay_delta(&self, cid: i64, base: i64) -> i64 {
+        let mut pay = base;
+        let mut cmin = 0;
+        let mut any = false;
+        for m in self.out_mods(cid) {
+            if let Some(c) = m.get("cost").and_then(|v| v.as_i64()) {
+                pay += c;
+                any = true;
+            }
+            cmin = cmin.max(m.get("cost_min").and_then(|v| v.as_i64()).unwrap_or(0));
+        }
+        if !any && cmin == 0 {
+            return 0;
+        }
+        pay.max(cmin) - base
+    }
+    fn player_rush(&self, cid: i64) -> bool {
+        self.out_mods(cid).iter().any(|m| m.get("player_rush") == Some(&json!(true)))
     }
     /// 与えられたブレイカーのブレイク数（バトルゾーンにある間だけ働く）
     fn granted_breaks(&self, cid: i64) -> Vec<i64> {
@@ -381,6 +453,7 @@ impl Engine {
                     self.write_shared_var(&env0, &name, &refs);
                     None
                 }
+                "hyper" => self.h_hyper()?,
                 "resolve_pending" => self.h_resolve_pending()?,
                 "effect" => self.h_effect()?,
                 "slayer" => {
@@ -642,6 +715,10 @@ impl Engine {
                 Ok(self.s.active == p)
             }
             "extra_turn" => Ok(self.s.extra_turn == v.as_bool().unwrap_or(false)),   // 第263弾
+            "hyper" => {   // このカード自身がハイパーモードか
+                let me = env["self"].as_array().and_then(|a| a[0].as_i64());
+                Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].hyper == v.as_bool().unwrap_or(false), _ => false })
+            }
             "tapped" => {   // 第687弾: このカード自身がタップしているか
                 let me = env["self"].clone();
                 if !self.alive(&me) {
@@ -685,10 +762,17 @@ impl Engine {
             let me = env["self"].clone();
             lst = if self.alive(&me) { self.s.cards[me[0].as_i64().unwrap() as usize].under.clone() } else { vec![] };
         } else if let Some(name) = sel.get("ref").and_then(|v| v.as_str()) {
-            if name == "self" || name == "self_moved" || name == "self_entered" || name == "crossed" || name == "subject" || name.starts_with("event.") {
+            if name == "self" || name == "self_moved" || name == "crossed" || name == "subject" || name.starts_with("event.") {
                 return uns("selector ref");
             }
-            let refs: Vec<Value> = env["vars"].get(name).and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let refs: Vec<Value> = if name == "self_entered" {
+                // 実行されてバトルゾーンに出たこのカード自身（遅延誘発の終了時処理）。出た後の姿は世代が1つ進む
+                let me = &env["self"];
+                let c = &self.s.cards[me[0].as_i64().unwrap() as usize];
+                if c.gen == me[1].as_i64().unwrap() + 1 && c.zone == "bz" { vec![json!([c.cid, c.gen])] } else { vec![] }
+            } else {
+                env["vars"].get(name).and_then(|v| v.as_array()).cloned().unwrap_or_default()
+            };
             lst = refs.iter().filter(|r| self.alive(r)).map(|r| r[0].as_i64().unwrap()).collect();
         } else {
             // owner any: ターン・プレイヤーから順に両者（114.2a）
@@ -842,6 +926,8 @@ impl Engine {
                 "evolution" => self.def(cid).types.iter().any(|t| t == "evolution") == v.as_bool().unwrap_or(false),
                 "colorless" => (d.civs.is_empty() || (d.civs.len() == 1 && d.civs[0] == "zero")) == v.as_bool().unwrap_or(false),
                 "hyper" => c.hyper == v.as_bool().unwrap_or(false),
+                "entered_from" => c.entered_from.as_str() == v.as_str().unwrap_or("\u{0}"),
+                "entered_this_turn" => (c.entered_turn == self.s.turn) == v.as_bool().unwrap_or(false),
                 "exlife" => c.exlife_of.is_some() == v.as_bool().unwrap_or(false),
                 "sforce" => d.abil.iter().any(|ab| ab.get("sforce").and_then(|x| x.as_bool()).unwrap_or(false)
                     || ab.get("effect").and_then(|e| e.as_array()).map(|eff| eff.iter().any(|o| o.get("op").and_then(|x| x.as_str()) == Some("sforce_link"))).unwrap_or(false)) == v.as_bool().unwrap_or(false),
@@ -977,8 +1063,9 @@ impl Engine {
         self.s.prev_counters = self.s.turn_counters.clone();
         self.s.turn_counters = Map::new();
         // 継続的効果・遅延効果の期限切れ（「次の自分のターンのはじめまで」）
-        if !self.s.delayed.is_empty() {
-            return uns("delayed");
+        {
+            let key = format!("until_turn_start:{}", a);
+            self.s.delayed.retain(|d| d["duration"] != json!(key));
         }
         {
             let key = format!("until_turn_start:{}", a);
@@ -1051,7 +1138,7 @@ impl Engine {
     fn st_main(&mut self) -> R<Option<Value>> {
         let a = self.s.active;
         let mut opts = self.play_options(a);
-        // 十字ギア・ハイパー・ビビッドローの選択肢は plain では出ない
+        opts.extend(self.hyper_options(a));   // ハイパー化（十字ギア・ビビッドローの選択肢は plain では出ない）
         opts.push(json!({"key": "pass"}));
         let ans = match self.ask(a, "main", opts.clone(), 1, 1) {
             Ask::Decision(d) => return Ok(Some(d)),
@@ -1063,13 +1150,71 @@ impl Engine {
         }
         let o = &opts[ans[0]];
         let cid = o["cid"].as_i64().unwrap();
+        if o.get("hyper_act").and_then(|v| v.as_bool()).unwrap_or(false) {
+            self.push(vec![json!({"t": "hyper", "cid": cid, "player": a})]);
+            return Ok(None);
+        }
         let gen = self.s.cards[cid as usize].gen;
         let a = self.s.active;
         let mut t = json!({"t": "play", "cid": cid, "player": a, "free": false, "phase": "start", "gen": gen});
         if let Some(f) = o.get("face") {
             t["face"] = f.clone();
         }
+        if o.get("rush").and_then(|v| v.as_bool()).unwrap_or(false) {
+            t["rush"] = json!(true);
+            if o.get("abyss").and_then(|v| v.as_bool()).unwrap_or(false) {
+                t["abyss"] = json!(true);
+            }
+        }
         self.push(vec![t]);
+        Ok(None)
+    }
+
+    /// ハイパー化の選択肢（Python の _hyper_options）: ハイパーモードでなく、タップできる他の自分のクリーチャーがいるもの
+    fn hyper_options(&self, p: i64) -> Vec<Value> {
+        let mut out = vec![];
+        let tops = self.bz_tops(Some(p));
+        let allies = tops.iter().filter(|&&c| !self.s.cards[c as usize].tapped).count() as i64;
+        for &c in &tops {
+            let d = self.def(c);
+            if self.s.cards[c as usize].hyper || !(d.hyper || d.over_hyper) {
+                continue;
+            }
+            let need = if d.over_hyper { 2 } else { 1 };
+            let others = allies - if self.s.cards[c as usize].tapped { 0 } else { 1 };
+            if others >= need {
+                out.push(json!({"key": format!("hyper:{}", self.s.cards[c as usize].defn), "cid": c, "hyper_act": true}));
+            }
+        }
+        out
+    }
+
+    /// ハイパーモードの解放（Python の h_hyper）: 他の自分のクリーチャーをタップし、このクリーチャーをハイパーモードにする
+    fn h_hyper(&mut self) -> R<Option<Value>> {
+        let (cid, p) = {
+            let t = self.s.tasks.last().unwrap();
+            (t["cid"].as_i64().unwrap(), t["player"].as_i64().unwrap())
+        };
+        if self.s.cards[cid as usize].zone != "bz" || self.s.cards[cid as usize].hyper {
+            self.s.tasks.pop();
+            return Ok(None);
+        }
+        let need = if self.def(cid).over_hyper { 2 } else { 1 };
+        let cands: Vec<i64> = self.bz_tops(Some(p)).into_iter().filter(|&x| x != cid && !self.s.cards[x as usize].tapped).collect();
+        if (cands.len() as i64) < need {
+            self.s.tasks.pop();
+            return Ok(None);
+        }
+        let opts: Vec<Value> = cands.iter().map(|&x| self.card_option(x, None)).collect();
+        let ans = match self.ask(p, "choose_cards", opts, need as usize, need as usize) {
+            Ask::Decision(d) => return Ok(Some(d)),
+            Ask::Answer(x) => x,
+        };
+        let targets: Vec<i64> = ans.iter().map(|&i| cands[i]).collect();
+        self.s.cards[cid as usize].hyper = true;
+        self.s.tasks.pop();
+        let te = self.ev_task(targets.iter().map(|&x| json!({"ev": "tap", "subject": self.refv(x)})).collect());
+        self.push(vec![te]);
         Ok(None)
     }
 
@@ -1175,6 +1320,10 @@ impl Engine {
         let via_card: Option<Value> = self.s.tasks.last().unwrap().get("via_card").cloned();
         // 第892弾（Python と同じ）: 実行の置換ゲート。plain の対戦に execute の置換は無いので、通過の印だけ残す
         self.s.turn_counters.insert(format!("exec_gate:{}:{}", cid, gen), json!(1));
+        let (rush, abyss) = {
+            let t = self.s.tasks.last().unwrap();
+            (t.get("rush").and_then(|v| v.as_bool()).unwrap_or(false), t.get("abyss").and_then(|v| v.as_bool()).unwrap_or(false))
+        };
         self.s.tasks.pop();
         // フォートE（Python 第168弾と同じ）: 召喚時にタップしたマナを種族のスナップショットつきで刻む
         let paid_snapshot: Vec<Value> = paid.iter()
@@ -1253,6 +1402,17 @@ impl Engine {
             self.push(vec![cev, json!({"t": "effect", "ops": ops, "pc": 0, "env": env, "os": {}}), mv]);
             return Ok(None);
         }
+        if rush && from_zone == "graveyard" && self.fdef(cid, face).types.iter().any(|t| t == "creature")
+            && (self.def(cid).keywords.iter().any(|k| k == "abyss_rush") || abyss) {
+            // アビスラッシュの付随処理: このターン、召喚酔いでもプレイヤーを攻撃できる。ターンの終わりに山札の下へ（遅延誘発。出る前に登録する）
+            self.s.turn_counters.insert(format!("rush:{}", cid), json!(self.s.turn));
+            let reg = json!({"t": "effect", "pc": 0, "env": {"you": p, "self": r.clone(), "vars": {}}, "os": {}, "ops": [
+                {"op": "delayed_trigger", "when": {"event": "turn_end"},
+                 "effect": [{"op": "move", "select": {"ref": "self_entered"}, "to": "deck", "reason": "put", "position": "bottom"}]}]});
+            let t = self.ev_task(vec![ev]);
+            self.push(vec![reg, t]);   // 遅延誘発の登録は移動イベントより先に処理する（Python は後に積んだ子タスクが先に動く）
+            return Ok(None);
+        }
         let t = self.ev_task(vec![ev]);
         self.push(vec![t]);
         Ok(None)
@@ -1273,7 +1433,28 @@ impl Engine {
                 }
             }
         }
-        // マナ・墓地からの召喚は、許可を与える能力が無いので plain では出ない
+        // アビスラッシュ等: 墓地から召喚できるカードも選択肢に出す（Python の _grave_summon_grant。許可は常在型の付与で得る）
+        if self.rules.has_mods_out() {
+            let mut seen: Vec<String> = vec![];
+            for &cid in self.zl("graveyard", p).clone().iter() {
+                let dn = self.s.cards[cid as usize].defn.clone();
+                if seen.contains(&dn) || !self.def(cid).faces.is_empty() {
+                    continue;
+                }
+                if !self.ce_lists(cid, "allow").iter().any(|x| x == "summon_from_graveyard")
+                    && !self.granted_kw(cid).iter().any(|k| k == "abyss_rush") {
+                    continue;
+                }
+                seen.push(dn.clone());
+                if self.can_play(cid, p, None) {
+                    let mut opt = json!({"key": format!("play:{}:rush", dn), "cid": cid, "name": self.def(cid).name, "rush": true});
+                    if !self.def(cid).keywords.iter().any(|k| k == "abyss_rush") && self.granted_kw(cid).iter().any(|k| k == "abyss_rush") {
+                        opt["abyss"] = json!(true);   // 他の札から与えられたアビスラッシュ（墓地にある間だけの付与なので、出す前に記録する）
+                    }
+                    out.push(opt);
+                }
+            }
+        }
         out
     }
 
@@ -1364,7 +1545,15 @@ impl Engine {
         let mut opts: Vec<Value> = vec![];
         for c in self.bz_tops(Some(a)) {
             let k = &self.s.cards[c as usize];
-            if k.tapped || (k.entered_turn == turn && !self.permits(c, "attack_summoning_sick")) {
+            if k.tapped {
+                continue;
+            }
+            if k.entered_turn == turn && !self.permits(c, "attack_summoning_sick") {
+                // アビスラッシュ等で出たターンだけ、召喚酔いでもプレイヤーへの攻撃はできる（クリーチャーは不可）
+                let rushed = self.s.turn_counters.get(&format!("rush:{}", c)).and_then(|v| v.as_i64()) == Some(turn) || self.player_rush(c);
+                if rushed && self.is_creature_now(c) && self.permits(c, "attack_player") {
+                    opts.push(json!({"key": format!("attack:{}:player", k.defn), "cid": c, "target": "player"}));
+                }
                 continue;
             }
             if !self.is_creature_now(c) {
@@ -1588,7 +1777,7 @@ impl Engine {
             (t["win"].clone(), t["only_st"].as_bool().unwrap_or(false))
         };
         let here: Vec<Value> = self.s.pending.iter().filter(|p| p["win"] == win).cloned().collect();
-        if here.iter().any(|p| p["kind"] != json!("normal") && p["kind"] != json!("strigger")) {
+        if here.iter().any(|p| p["kind"] != json!("normal") && p["kind"] != json!("strigger") && p["kind"] != json!("delayed")) {
             return uns("pending kind");
         }
         let active = self.s.active;
@@ -1628,6 +1817,12 @@ impl Engine {
                 }
                 self.push(vec![t]);
             }
+            return Ok(None);
+        }
+        if p["kind"] == json!("delayed") {
+            // 遅延誘発（603.6）: 効果だけを持つ。条件は無い
+            let eff = p["effect"].clone();
+            self.push(vec![json!({"t": "effect", "ops": eff, "pc": 0, "env": p["env"], "os": {}})]);
             return Ok(None);
         }
         let defn = p["defn"].as_str().unwrap().to_string();
@@ -1705,6 +1900,17 @@ impl Engine {
                         deferred = true;
                     }
                 }
+            }
+            "delayed_trigger" => {
+                // 遅延誘発型能力を作る（603.6。エンジンの内部用。作られた後に起きたイベントだけを見る）
+                if op["when"].get("subject").is_some() || op.get("duration").is_some() || op.get("once").is_some() {
+                    return uns("delayed_trigger shape");
+                }
+                self.s.seq += 1;
+                let id = self.s.seq;
+                self.s.delayed.push(json!({"id": id, "controller": env["you"], "when": op["when"], "effect": op["effect"],
+                    "env": {"you": env["you"], "self": env["self"], "vars": env["vars"].clone()},
+                    "duration": "end_of_turn", "once": true}));
             }
             "flip_down" => {
                 // 裏向きにする（水晶武装）。マナは無色として払い、シールドは表向きを戻す。イベントは作らない
@@ -2181,6 +2387,17 @@ impl Engine {
                         }
                     }
                 }
+                if ab.get("first_time").and_then(|v| v.as_bool()).unwrap_or(false) {
+                    // 「各ターン、はじめて〜した時」: その出来事がこのターン最初に起きた時だけ誘発する（同名カード・同能力で共有。Python と同じ鍵）
+                    let key = format!("first:{}:{}:{}:{}", ctrl, defn, ab_face.map_or(String::new(), |f| f.to_string()), i);
+                    let eid = rec["_eid"].clone();
+                    if let Some(seen) = self.s.turn_counters.get(&key) {
+                        if seen != &eid {
+                            continue;
+                        }
+                    }
+                    self.s.turn_counters.insert(key, eid);
+                }
                 self.s.seq += 1;
                 let mut p = json!({"pid": self.s.seq, "kind": "normal", "win": win, "controller": ctrl, "src": sref, "defn": defn, "ab": i,
                     "env": env});
@@ -2205,6 +2422,21 @@ impl Engine {
                         trig["face"] = json!(f);
                     }
                     self.collect_triggers(&mut trig);
+                }
+            }
+        }
+        // 遅延誘発型能力（603.6）: 作られた後に起きたイベントだけを見る
+        let dls: Vec<Value> = self.s.delayed.clone();
+        for dl in dls {
+            let dsrc = dl["env"]["self"].get(0).and_then(|v| v.as_i64()).unwrap_or(-1);
+            if self.when_match(&dl["when"], rec, dsrc, dl["controller"].as_i64().unwrap_or(0)) {
+                self.s.seq += 1;
+                let mut env = dl["env"].clone();
+                env["event"] = rec.clone();
+                self.s.pending.push(json!({"pid": self.s.seq, "kind": "delayed", "win": win, "controller": dl["controller"],
+                    "src": Value::Null, "defn": "", "ab": -1, "env": env, "effect": dl["effect"], "delayed": dl["id"]}));
+                if dl["once"].as_bool().unwrap_or(true) {
+                    self.s.delayed.retain(|x| x["id"] != dl["id"]);
                 }
             }
         }
@@ -2657,7 +2889,23 @@ impl Engine {
         }
         let deny: Vec<Value> = (if in_bz { d.deny_x.clone() } else { vec![] }).into_iter().chain(deny.iter().map(|x| json!(x))).collect();
 
-        let gk = self.granted_kw(cid);
+        let mut gk = self.granted_kw(cid);
+        if self.s.cards[cid as usize].zone == "shield" && !d.shield_allow_if.is_empty() && !d.keywords.iter().any(|k| k == "s_trigger") {
+            // 条件つきの S・トリガー付与（邪侵入）: 条件を満たす間は特性にも現れる（Python の chars の grant）
+            let env = json!({"you": self.s.cards[cid as usize].controller, "self": self.refv(cid), "vars": {}});
+            self.static_depth.set(self.static_depth.get() + 1);
+            let ok = d.shield_allow_if.iter().any(|c| self.eval_cond(c, &env).unwrap_or(false));
+            self.static_depth.set(self.static_depth.get() - 1);
+            if ok {
+                gk.push("s_trigger".to_string());
+                if !allow.iter().any(|x| x == "s_trigger") {
+                    allow.push("s_trigger".to_string());
+                }
+            }
+        }
+        if self.s.cards[cid as usize].zone == "graveyard" && gk.iter().any(|k| k == "abyss_rush") {
+            allow.push("summon_from_graveyard".to_string());   // アビスラッシュの常在型（墓地で働く許可）
+        }
         if in_bz {
             bo.extend(self.granted_breaks(cid));
         }
@@ -2668,11 +2916,11 @@ impl Engine {
         kw.dedup();
         let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": self.eff_types(cid), "races": d.races, "keywords": kw,
             "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
-            "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
+            "breaks_add": 0, "pay_cost": d.cost + self.pay_delta(cid, d.cost), "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
             "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "ignore_cannot_attack": null, "s_back": null,
-            "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false});
+            "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": self.player_rush(cid)});
         // json! の再帰上限を避けて追加の欄を足す（Python core.py の chars と同じ既定値。第877・887・815弾ほか）
         let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
             "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": [], "grant_tap_reduce": []});
@@ -2908,9 +3156,9 @@ impl Engine {
     }
     fn mana_choices_f(&self, cid: i64, p: i64, face: Option<i64>, cost: Option<i64>, limit: usize) -> Vec<Vec<i64>> {
         let d = self.fdef(cid, face);
-        let eff = cost.unwrap_or(d.cost).max(0);
+        let eff = (cost.unwrap_or(d.cost) + self.pay_delta(cid, d.cost)).max(0);   // 継続的な増減（mod cost）
         let need: Vec<String> = d.civs.clone();
-        if eff == 0 {   // 元からコスト0の札は支払いなし（Rust はコスト軽減を扱わないので eff が元のコスト。Python 版 _mana_choices と同じ）
+        if eff == 0 && (d.cost == 0 || d.civs.is_empty()) {   // 元からコスト0の札は支払いなし（第292弾）。軽減で0になった札は文明の支払いが要る（112.2b）
             return vec![vec![]];
         }
         let untapped: Vec<i64> = self.zl("mana", p).iter().copied().filter(|&c| !self.s.cards[c as usize].tapped).collect();
@@ -3862,9 +4110,7 @@ impl Engine {
 
     /// 期限の切れた継続的効果を消す。修整が切れてパワー0以下になったら、その場で破壊する
     fn expire(&mut self, duration: &str) -> R<()> {
-        if !self.s.delayed.is_empty() {
-            return uns("expire delayed");
-        }
+        self.s.delayed.retain(|d| d["duration"] != json!(duration));
         let n = self.s.continuous.len();
         self.s.continuous.retain(|c| c["duration"] != json!(duration));
         if self.s.continuous.len() != n {
