@@ -46,14 +46,14 @@ def arranged(rules, deck, useful, sd, top, need=()):
 
 
 def _one(a):
-    entry, deckpath, sd, width, mt, top = a
+    entry, deckpath, sd, width, mt, top, need_first = a
     rules = load_rules(); ls = L.load(entry); deck = load_deck(deckpath)
     useful = {p.match["name"] for p in ls.minimal if p.match.get("name")}
     for cid in set(deck):
         if any(supply_kind(rules.cards[cid]).get(k) for k in ("mill", "draw", "ramp", "cheat")):
             useful.add(cid)
     useful = sorted(useful)
-    need = [p.match["name"] for p in ls.minimal if p.match.get("name") for _ in range(p.n)]
+    need = [p.match["name"] for p in ls.minimal if p.match.get("name") for _ in range(p.n)] if need_first else []
     e, first = arranged(rules, deck, useful, sd, top, need)
     r = reach_target(e, {}, 0, width=width, max_turn=2 * mt, goal=MinimalGoal(ls))
     return {"seed": sd, "first": first, "reached": r.reached, "own_turn": own_turn(r.turn, first) if r.reached else None, "best": round(r.best_fraction, 3)}
@@ -64,10 +64,10 @@ def main():
     ap.add_argument("--entry", required=True); ap.add_argument("--deck", required=True)
     ap.add_argument("--orders", type=int, default=60); ap.add_argument("--width", type=int, default=200)
     ap.add_argument("--max-own-turn", type=int, default=RB_DECISION); ap.add_argument("--top", type=int, default=12)
-    ap.add_argument("--workers", type=int, default=4); ap.add_argument("--tag", default="")
+    ap.add_argument("--need-first", action="store_true", help="入口Mの札を手札・山札の先頭に並べる（既定は供給札と入口Mの札から無作為。先頭に並べると場に出す手が減り届きにくい）"); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--tag", default="")
     a = ap.parse_args()
     with Pool(a.workers) as p:
-        rows = p.map(_one, [(a.entry, a.deck, sd, a.width, a.max_own_turn, a.top) for sd in range(1, a.orders + 1)], chunksize=1)
+        rows = p.map(_one, [(a.entry, a.deck, sd, a.width, a.max_own_turn, a.top, a.need_first) for sd in range(1, a.orders + 1)], chunksize=1)
     ok = [r for r in rows if r["reached"]]
     Path("logs/reach_oracle").mkdir(parents=True, exist_ok=True)
     name = f"{a.entry.replace('/', '_')}_{Path(a.deck).stem}{a.tag}"

@@ -1,7 +1,7 @@
 """イベント・パイプライン（置換→同時適用→状況起因処理→誘発）と待機・解決窓。"""
 from __future__ import annotations
 
-from ..base.types import CaptureTask, CloseWinTask, BattleRunTask, DoubleAskTask, EnqueueStTask, EventTask, GLinkTask, LoseReplaceTask, OpenWinTask, ResolvePendingTask, SbackTask, SealReleaseTask, SmaxReduceTask
+from ..base.types import CaptureTask, CloseWinTask, BattleRunTask, DenyTriggerTask, DoubleAskTask, EnqueueStTask, EventTask, GLinkTask, LoseReplaceTask, OpenWinTask, ResolvePendingTask, SbackTask, SealReleaseTask, SmaxReduceTask
 from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import task
 
@@ -42,7 +42,16 @@ class EventMixin:
         for src in srcs:
             for i, ab in self.abilities(src, "replace"):
                 if self.s.cards[src].zone != "bz" and ab.get("zone") != self.s.cards[src].zone:
-                    continue   # バトルゾーン外の発生源は、そのゾーンを宣言した置換だけ
+                    # 第897弾: continue 型の自己出場置換は、出場する瞬間のゾーンを
+                    # 問わず働く（when が出場そのものを指定しているため zone 宣言は
+                    # 不要。continue 無しの旧形（effect: のみ・instead 無し）は
+                    # 対象外で、従来どおり zone 宣言が要る）
+                    _w = ab.get("when", {})
+                    if not (ab.get("continue") and "instead" in ab
+                            and _w.get("event") == "move" and _w.get("to") == "bz"
+                            and _w.get("subject") == "self"
+                            and subj and src == subj[0]):
+                        continue   # バトルゾーン外の発生源は、そのゾーンを宣言した置換だけ
                 if self._pattern_match(ab["when"], rec, src, None):
                     if "if" in ab:   # 置換効果にも条件を書ける（《水上第九院 シャコガイル》の最後の1枚判定）
                         env = {"you": self.s.cards[src].controller, "self": self.s.ref(src),
@@ -72,8 +81,77 @@ class EventMixin:
                 if ab.get("once_per_turn"):
                     r = self.s.ref(src)
                     self.s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = 1
-                return self._child(ab["instead"], env)
+                child = self._child(ab["instead"], env)
+                if ab.get("continue"):   # 第897弾: 割り込み型は元の出来事も適用する。呼び出し側（event タスク）が skip を付けない印
+                    child["continue_replace"] = True
+                return child
         return None
+
+    def _execute_replacement(self, t, cid, p):
+        """第892弾: カード実行の置換（execute_replacement_to_mana）。
+        h_play の最終段で、実行するカードについて両プレイヤーの
+        replace 能力 {event: execute} を諮る（ターン・プレイヤー→非ターン
+        の順。_replacement と同じ諮問順）。置換されたら instead を積んで
+        True を返し、h_play は実行しない。置換が無ければ False。
+        決定待ちなら Decision を返す。
+        _replacement と違い、包む event タスクが無いため instead は
+        capture なしの子タスクとして積む（capture は applying 中の
+        event タスクを要する h_capture が前提のため、ここで使うと
+        StopIteration になる）。no_replace は _replacement と同じく付け、
+        置換後のマナ移動がさらに置換されないようにする。"""
+        rec = self._record_for({"ev": "execute", "player": p,
+                                "subject": self.s.ref(cid),
+                                "from": self.s.cards[cid].zone})
+        if rec is None:
+            return False
+        order = (self.s.active, 1 - self.s.active)
+        for ctrl in order:
+            cands = []
+            srcs = list(self.bz_tops(ctrl))
+            subj = rec.get("subject")
+            if subj and self.s.alive(subj) and self.s.cards[subj[0]].controller == ctrl \
+                    and subj[0] not in srcs:
+                srcs.append(subj[0])   # 実行するカード自身の置換（_replacement と同じ）
+            for x in self.s.zones["shield"][ctrl]:
+                if x not in srcs:
+                    srcs.append(x)
+            for src in srcs:
+                for i, ab in self.abilities(src, "replace"):
+                    if self.s.cards[src].zone != "bz" and ab.get("zone") != self.s.cards[src].zone:
+                        continue   # バトルゾーン外の発生源は、そのゾーンを宣言した置換だけ
+                    if self._pattern_match(ab["when"], rec, src, None):
+                        if "if" in ab:   # 置換効果にも条件を書ける（_replacement と同じ）
+                            env = {"you": self.s.cards[src].controller, "self": self.s.ref(src),
+                                   "event": rec, "vars": {}}
+                            if not self.eval_cond(ab["if"], env):
+                                continue
+                        if ab.get("once_per_turn"):   # 「各ターンに一度」の置換（第196弾と同形）
+                            r = self.s.ref(src)
+                            if self.s.turn_counters.get(f"once:replace:{r[0]}:{r[1]}:{i}"):
+                                continue
+                        cands.append((src, i, ab))
+            if not cands:
+                continue
+            opts = [{"key": f"replace:{self.s.cards[s_].defn}:{i}", "cid": s_, "ab": i}
+                    for s_, i, _ in cands]
+            if all(ab.get("optional") for _, _, ab in cands):
+                opts.append({"key": "decline"})
+            a, d = self.ask(t, ctrl, "choose_replacement", opts)
+            if d:
+                return d
+            o = opts[a[0]]
+            if o["key"] == "decline":
+                return False
+            src, i = o["cid"], o["ab"]
+            ab = next(ab for s_, j, ab in cands if s_ == src and j == i)
+            if ab.get("once_per_turn"):
+                r = self.s.ref(src)
+                self.s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = 1
+            env = {"you": self.s.cards[src].controller, "self": self.s.ref(src), "event": rec,
+                   "vars": {}, "no_replace": True}
+            self._push(self._child(ab["instead"], env))
+            return True
+        return False
 
     def _break_candidates(self, rec, p):
         """プレイヤー p がブレイク（rec）に対して使える置換効果（kind: replace, when.event == break）の候補。
@@ -231,6 +309,13 @@ class EventMixin:
             if ev.get("turn_draw"):
                 rec["turn_draw"] = True   # ターンのはじめのドローそのもの（第219弾）
             return rec
+        if ev["ev"] == "execute":
+            # 第892弾: カードの実行（h_play のゲートが合成するイベント）。
+            # 実際の ev_task としては流れないため、_replacement の諮問用
+            # レコードだけを作る。player は実行するプレイヤー、subject は
+            # 実行するカード、from は実行元のゾーン。
+            return {"ev": "execute", "player": ev["player"],
+                    "subject": ev["subject"], "from": ev.get("from")}
         if ev["ev"] in ("battle_start", "battle_win"):
             # バトル開始の置換（第271弾）: 置換の照合用にイベントをそのまま返す
             # （_apply_one の単純イベントと同じ扱い）。これまで _record_for は
@@ -533,6 +618,8 @@ class EventMixin:
                 c.tapped = False
             if ev["to"] == "mana" and any("opp_mana_tapped" in self.chars_ro(x)["keywords"] for x in self.bz_tops(1 - c.owner)):
                 c.tapped = True   # 「相手はカードをマナゾーンに置く時、タップして置く」（置く時点でタップ。別のイベントにしない）
+            if ev["to"] == "mana" and self.fdef(cid).enter_mana_tapped:   # 第913弾: 「マナゾーンに置く時、このカードはタップして置く」（置く時点でタップ）
+                c.tapped = True
             for u in unders:   # クリーチャーとして離れたら下のカードも同じゾーンへ（109.2b, 316.3）
                 if s.cards[u].zone == "bz" or s.cards[u].top_of == cid:   # シールドの束も同時に動く（113.2）
                     self._raw_move(u, ev["to"])
@@ -1467,7 +1554,7 @@ class EventMixin:
                tuple(tuple(s.zones[z][p]) for z in ("bz", "shield") for p in (0, 1)),
                tuple((s.cards[c].defn, s.cards[c].face) for p in (0, 1) for c in s.zones["bz"][p]),
                tuple((ce.get("id"), bool((ce.get("mod") or {}).get("gain")),
-                      bool(ce.get("add_from"))) for ce in s.continuous))
+                      bool(ce.get("add_from")), bool(ce.get("copy"))) for ce in s.continuous))
         if key in self._xcache and not self.check:
             return self._xcache[key]
         kinds = set()
@@ -1478,6 +1565,9 @@ class EventMixin:
                 kinds |= self._payload_kinds(mod["gain"])
             if ce.get("add_from"):
                 unknown = True
+            if ce.get("copy"):   # 第896弾: become で写した能力の誘発種別も付与扱いにする
+                kinds |= {ab["when"]["event"] for ab in ce["copy"].get("abilities", [])
+                          if ab.get("kind") == "trigger" and "when" in ab}
         if not unknown:
             for c in [x for p in (0, 1) for x in s.zones["bz"][p]] + \
                      [x for p in (0, 1) for x in s.zones["shield"][p]]:
@@ -1496,12 +1586,85 @@ class EventMixin:
         self._xcache[key] = r
         return r
 
+    def _make_pending(self, src, lsrc, host_only, defn, i, ab, ab_face, face, ctrl, sref, rec, win):
+        """誘発の待機エントリを作る（第907弾: 否認の保留でも使うため、収集の
+        インライン記述を抽出。挙動は従来どおり）。"""
+        s = self.s
+        s.seq += 1
+        # 待機中の効果は発生源から独立する（110.5a）。発生源の情報は env に持つ
+        p = {"pid": s.seq, "kind": "normal", "win": win, "controller": ctrl, "src": sref,
+             "defn": defn, "ab": i, "env": {"you": ctrl, "self": sref, "event": rec, "vars": {}}}
+        fe = ab.get("fort_e")
+        if isinstance(fe, dict) and fe.get("as") and lsrc is None and not host_only:
+            # フォートE（第168弾）: 条件に合ったタップ済みマナを変数に束ねる
+            # （「タップした〜のいずれかよりパワーが小さい」等の効果で power_of が最大値を読む）
+            p["env"]["vars"][fe["as"]] = self._fort_e_tapped(src, fe)
+        if ab_face is not None:
+            p["face"] = ab_face
+        elif face >= 0:
+            p["face"] = face
+        if i < 0:          # 継続的効果で得た能力は、能力そのものを持たせる
+            p["inline"] = ab
+        return p
+
+    def _trigger_record(self, sref, ctrl, defn, i, ab, ab_face, rec):
+        """第270弾の trigger レコード（第907弾: 否認の照合でも使うため抽出）。"""
+        trig = {"ev": "trigger", "subject": sref, "controller": ctrl,
+                "player": ctrl, "defn": defn, "ab": i, "ability": ab,
+                "from": rec.get("from"), "to": "bz", "reason": rec.get("reason")}
+        if ab_face is not None:
+            trig["face"] = ab_face
+        return trig
+
+    def _trigger_deny_candidates(self, trig):
+        """第907弾: トリガー否認置換の候補。trig レコードに合う replace 能力
+        （when.event == "trigger"）を、諮問順（ターン→非ターン）のプレイヤー
+        ごとに集める。発生源の走査と zone 規則は _replacement と同じ。"""
+        s = self.s
+        out = {}
+        for p in (s.active, 1 - s.active):
+            cands = []
+            srcs = list(self.bz_tops(p))
+            subj = trig.get("subject")
+            if subj and s.alive(subj) and s.cards[subj[0]].controller == p and subj[0] not in srcs:
+                srcs.append(subj[0])   # 動くカード自身の置換（_replacement と同じ）
+            for x in s.zones["shield"][p]:
+                if x not in srcs:
+                    srcs.append(x)
+            for src in srcs:
+                for i, ab in self.abilities(src, "replace"):
+                    if s.cards[src].zone != "bz" and ab.get("zone") != s.cards[src].zone:
+                        continue   # バトルゾーン外の発生源は、そのゾーンを宣言した置換だけ
+                    if self._pattern_match(ab["when"], trig, src, None):
+                        if "if" in ab:   # 置換効果にも条件を書ける（_replacement と同じ）
+                            env = {"you": s.cards[src].controller, "self": s.ref(src),
+                                   "event": trig, "vars": {}}
+                            if not self.eval_cond(ab["if"], env):
+                                continue
+                        if ab.get("once_per_turn"):   # 「各ターンに一度」の置換（第196弾と同形）
+                            r = s.ref(src)
+                            if s.turn_counters.get(f"once:replace:{r[0]}:{r[1]}:{i}"):
+                                continue
+                        cands.append((src, i, ab))
+            if cands:
+                out[p] = cands
+        return out
+
     def _collect_triggers(self, rec):
         """誘発チェック。離れた時の誘発で過去の状態を見るのは、その能力を持つカード自身だけ（603.5d）。"""
         s = self.s
         if "_eid" not in rec:      # このイベントの通し番号（first_time の「同じイベント」判定に使う）
             s.ev_seq += 1
             rec["_eid"] = s.ev_seq
+        if rec["ev"] == "battle_start":
+            # 第896弾: 「バトルする時」（when.event == "battle"）の誘発は battle_start
+            # の記録で拾う。_match_when は出来事名の完全一致しか見ず、バトルを
+            # 適用する記録は battle_start / battle_win / battle_lose / battle_end
+            # しか無いため、これまで {event: battle} の誘発は一度も発火しなかった
+            # （登録済み dmrp02-073 凶鬼64号 ジョキルで実測：攻撃後も場に残る）。
+            # 置換（battle_substitute）は _battle_substitute の別経路で諮るため、
+            # ここでは誘発だけを拾い、battle_start 自体の誘発は元の記録で拾う。
+            self._collect_triggers({**rec, "ev": "battle"})
         # 発生源は (cid, lki か None, host_only か) の3つ組。host_only は from_under の宿主専用（下記）
         sources = [(c, None, False) for c in self.bz_tops()]
         for c in list(sources):   # G・リンク: グループの全員の誘発型能力が、グループ（1体）として誘発する
@@ -1545,6 +1708,18 @@ class EventMixin:
         win = s.windows[-1] if s.windows else 0
         # 定義に誘発型能力が無く、継続的効果で能力を得る道（gain・ダイナモ）も無い発生源は、能力の列挙を省く（結果は同じ空）
         gainable = self._gainable()
+        if gainable:
+            # 第912弾: 手札への能力付与。手札のカードは定義だけでは発生源に
+            # ならない（zone_trigger_defs は印刷能力だけを見る）ため、付与で
+            # 誘発を得る道がある時は手札のカードも発生源に加える（重複は除く）。
+            # 付与の有無は abilities() が決め、種別は Phase 9 の active_kinds
+            # が絞る。
+            seen_srcs = {c for c, _, _ in sources}
+            for p in (0, 1):
+                for c in self.zlist("hand", p):
+                    if c not in seen_srcs:
+                        sources.append((c, None, False))
+                        seen_srcs.add(c)
         supp_cache: dict = {}   # _static_suppressed は (ctrl, rec) と盤面だけで決まるので、この収集の中では使い回す（Phase 8）
         K = rec["ev"]
         active_kinds = self._active_grant_kinds()
@@ -1591,6 +1766,33 @@ class EventMixin:
                     supp_cache[ctrl] = self._static_suppressed(ctrl, rec)
                 if supp_cache[ctrl]:
                     continue          # 相手の常在型 suppress_triggers に抑えられた（第213弾）
+                w = ab.get("when") or {}
+                pub = (lsrc is None and not host_only and w.get("event") == "move" and w.get("to") == "bz"
+                       and w.get("subject") in (None, "self") and rec.get("subject")
+                       and src == rec["subject"][0])
+                trig = self._trigger_record(sref, ctrl, defn, i, ab, ab_face, rec) if pub else None
+                if pub and self._trigger_deny_candidates(trig):
+                    # 第907弾: 誘発の否認。{event: trigger} の置換候補がある時は、
+                    # 誘発を保留して deny_trigger タスクへ諮問を委ねる。once /
+                    # first_time の印は断られた時に付ける（否認された誘発が印を
+                    # 消費しないよう、ここでは確認だけする）。
+                    once_key = f"once:{sref[0]}:{sref[1]}:{ab_face if ab_face is not None else ''}:{i}" \
+                        if ab.get("once_per_turn") else None
+                    first_key = f"first:{ctrl}:{defn}:{ab_face if ab_face is not None else ''}:{i}" \
+                        if ab.get("first_time") else None
+                    if once_key and s.turn_counters.get(once_key):
+                        continue
+                    if first_key:
+                        seen = s.turn_counters.get(first_key)
+                        if seen is not None and seen != rec["_eid"]:
+                            continue
+                    p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
+                                           ctrl, sref, rec, win)
+                    self._push({"t": "deny_trigger", "pending": p, "trig": trig, "rec": rec,
+                                "src": src, "win": win, "once_key": once_key,
+                                "first_key": first_key,
+                                "first_eid": rec["_eid"] if first_key is not None else None})
+                    continue
                 if ab.get("once_per_turn"):   # 「各ターンに一度」: このカード（オブジェクト）のこの能力は1ターンに1回だけ誘発する
                     key = f"once:{sref[0]}:{sref[1]}:{ab_face if ab_face is not None else ''}:{i}"
                     if s.turn_counters.get(key):
@@ -1602,36 +1804,15 @@ class EventMixin:
                     if seen is not None and seen != rec["_eid"]:
                         continue
                     s.turn_counters[key] = rec["_eid"]
-                s.seq += 1
-                # 待機中の効果は発生源から独立する（110.5a）。発生源の情報は env に持つ
-                p = {"pid": s.seq, "kind": "normal", "win": win, "controller": ctrl, "src": sref,
-                     "defn": defn, "ab": i, "env": {"you": ctrl, "self": sref, "event": rec, "vars": {}}}
-                fe = ab.get("fort_e")
-                if isinstance(fe, dict) and fe.get("as") and lsrc is None and not host_only:
-                    # フォートE（第168弾）: 条件に合ったタップ済みマナを変数に束ねる
-                    # （「タップした〜のいずれかよりパワーが小さい」等の効果で power_of が最大値を読む）
-                    p["env"]["vars"][fe["as"]] = self._fort_e_tapped(src, fe)
-                if ab_face is not None:
-                    p["face"] = ab_face
-                elif face >= 0:
-                    p["face"] = face
-                if i < 0:          # 継続的効果で得た能力は、能力そのものを持たせる
-                    p["inline"] = ab
+                p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
+                                       ctrl, sref, rec, win)
                 s.pending.append(p)
                 self._apply_trigger_doubling(p, rec, src, lsrc, win)
-                w = ab.get("when") or {}
-                if (lsrc is None and not host_only and w.get("event") == "move" and w.get("to") == "bz"
-                        and w.get("subject") in (None, "self") and rec.get("subject")
-                        and src == rec["subject"][0]):
+                if pub:
                     # 第270弾: 自身の出た時能力が誘発したことを trigger イベントとして発表する
                     # （「その能力がトリガーした時、自分もその能力を使う」用。魔誕の斬将オルゲイト）。
                     # 観測型（subject が他カード）の誘発や、trigger イベント自体を見る能力は
                     # ここを通らないので再帰しない。2度トリガーの複製分は発表しない（1能力1回）。
-                    trig = {"ev": "trigger", "subject": sref, "controller": ctrl,
-                            "player": ctrl, "defn": defn, "ab": i, "ability": ab,
-                            "from": rec.get("from"), "to": "bz", "reason": rec.get("reason")}
-                    if ab_face is not None:
-                        trig["face"] = ab_face
                     self._collect_triggers(trig)
         for dl in list(s.delayed):   # 遅延誘発型能力（603.6）
             if self._match_when(dl["when"], rec, dl["env"]):
@@ -1775,7 +1956,8 @@ def h_event(eng, t):
                 if r is not None and "options" in r:
                     return r
                 if r is not None:
-                    t["skip"].append(t["i"])
+                    if not r.get("continue_replace"):   # 第897弾: 割り込み型（continue）は元の出来事も適用するため skip しない
+                        t["skip"].append(t["i"])
                     t["instead"].append(r)
             t["i"] += 1
         t["i"] = 0
@@ -2076,6 +2258,64 @@ def h_double_ask(eng, t):
         s.pending.append(dup)
         if t.get("cost"):   # コストは決定の後に解決する（タップ等。複製した誘発の解決より先に走る）
             eng._push(eng._child(t["cost"], t["env"]))
+    return None
+
+
+@task("deny_trigger", DenyTriggerTask)
+def h_deny_trigger(eng, t):
+    """第907弾: 誘発の否認置換。保留中の誘発について、ターン・プレイヤー→
+    非ターン・プレイヤーの順に {event: trigger} の置換を諮る（_execute_replacement
+    と同じ諮問順）。置換が選ばれたら instead を解決し、誘発は無かったことに
+    なる。断られたら誘発を待機列へ戻し、2度トリガーと trigger レコードの
+    発表も行う。決定待ちなら Decision を返す（double_ask と同じ再入型）。"""
+    s = eng.s
+    p = t["pending"]
+    trig = t["trig"]
+    order = (s.active, 1 - s.active)
+    cands_by_player = eng._trigger_deny_candidates(trig)
+    pi = t.get("pi", 0)
+    while pi < 2:
+        ctrl = order[pi]
+        cands = cands_by_player.get(ctrl) or []
+        if not cands:
+            pi += 1
+            continue
+        opts = [{"key": f"replace:{s.cards[src].defn}:{i}", "cid": src, "ab": i}
+                for src, i, _ in cands]
+        if all(ab.get("optional") for _, _, ab in cands):
+            opts.append({"key": "decline"})
+        a, d = eng.ask(t, ctrl, "choose_replacement", opts)
+        if d:
+            t["pi"] = pi
+            return d
+        o = opts[a[0]]
+        if o["key"] == "decline":
+            pi += 1
+            continue
+        src, i = o["cid"], o["ab"]
+        ab = next(ab for s_, j, ab in cands if s_ == src and j == i)
+        if ab.get("once_per_turn"):
+            r = s.ref(src)
+            s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = 1
+        env = {"you": s.cards[src].controller, "self": s.ref(src), "event": trig,
+               "vars": {}, "no_replace": True}
+        eng._pop(t)
+        eng._push(eng._child(ab["instead"], env))
+        return None
+    # 全員が断った（または候補が無くなった）: 誘発を戻す
+    eng._pop(t)
+    if t.get("once_key") and s.turn_counters.get(t["once_key"]):
+        return None   # 同じ能力がこの束で二重に保留され、先に解決された
+    if t.get("first_key"):
+        seen = s.turn_counters.get(t["first_key"])
+        if seen is not None and seen != t.get("first_eid"):
+            return None
+        s.turn_counters[t["first_key"]] = t["first_eid"]
+    if t.get("once_key"):
+        s.turn_counters[t["once_key"]] = 1
+    s.pending.append(p)
+    eng._apply_trigger_doubling(p, t["rec"], t["src"], None, t["win"])
+    eng._collect_triggers(trig)
     return None
 
 

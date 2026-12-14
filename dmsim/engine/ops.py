@@ -2,6 +2,8 @@
 引数の型は defs.py の検証と schema.py の JSON Schema 生成に使われる。"""
 from __future__ import annotations
 
+import copy
+
 from ..base.types import GachaTask, JankenTask
 from ..cards.defs import FILTER_EXPR_KEYS
 from .registry import op, task
@@ -45,13 +47,13 @@ def op_cross_free(eng, t, op, env):
     if any(k in op["gear"] for k in ref_like):
         gears = eng.candidates(op["gear"], env)
     else:
-        gears, d = eng.select(t, op["gear"], env)
+        gears, d = eng.select(t, op["gear"], env, no_ignore=True)   # 第916弾: ギア自体は効果の対象ではない
         if d:
             return d
     if any(k in op["to"] for k in ref_like):
         targets = eng.candidates(op["to"], env)
     else:
-        targets, d = eng.select(t, op["to"], env)
+        targets, d = eng.select(t, op["to"], env, no_ignore=True)   # 第916弾: クロス先は効果の対象ではない
         if d:
             return d
     if not gears or not targets:
@@ -66,7 +68,7 @@ def op_cross_free(eng, t, op, env):
 
 
 @op("move", select="selector", to="zone", reason="reason", position="position?", card_only="bool?",
-    order="str?", tapped="bool?", untapped="bool?", face_up="bool?", face_down="bool?", seal="int?", stack_on="selector?",
+    order="str?", order_by="player?", tapped="bool?", untapped="bool?", face_up="bool?", face_down="bool?", seal="int?", stack_on="selector?",
     stack_evo="bool?", evo_source="selector?", strigger="str?", no_trigger="bool?", **{"as": "str?"})
 def op_move(eng, t, op, env):
     """ゾーン移動。as を付けると、移動した後のカード（新しいオブジェクト）を変数に入れる（「その〜」で使う）。
@@ -94,7 +96,7 @@ def op_move(eng, t, op, env):
             os_.pop("chosen", None)   # 2段目の選択（重ねる先）を新たに聞けるようにする（put_under と同じ型）
         cids = os_["move_cids"]
         if cids:
-            tgt, d = eng.select(t, op["stack_on"], env)
+            tgt, d = eng.select(t, op["stack_on"], env, no_ignore=True)   # 第916弾: 重ね先シールドは効果の対象ではない
             if d:
                 return d
             if tgt:
@@ -113,7 +115,7 @@ def op_move(eng, t, op, env):
             os_.pop("chosen", None)
         cids = os_["move_cids"]
         if "evo_source_ref" not in os_:
-            srcs, d = eng.select(t, op["evo_source"], env)
+            srcs, d = eng.select(t, op["evo_source"], env, no_ignore=True)   # 第916弾: 進化元は効果の対象ではない
             if d:
                 return d
             os_["evo_source_ref"] = eng.s.ref(srcs[0]) if srcs else None
@@ -145,7 +147,8 @@ def op_move(eng, t, op, env):
         eng._defer(t, [task])
         return None
     if op.get("order") == "choose" and op["to"] == "deck" and len({eng.s.cards[c].defn for c in cids}) > 1:
-        a, d = eng.ask(t, env["you"], "order_cards", [eng._card_option(c, True) for c in cids], len(cids), len(cids))
+        # 第917弾: order_by で並びを決めるプレイヤーを変える（既定 you。「相手はそれらを好きな順序で山札の下に置く」）。
+        a, d = eng.ask(t, eng._rel(op.get("order_by", "you"), env), "order_cards", [eng._card_option(c, True) for c in cids], len(cids), len(cids))
         if d:
             return d
         cids = [cids[i] for i in a]
@@ -202,6 +205,41 @@ def op_move(eng, t, op, env):
     return None
 
 
+@op("shield_deck_swap", player="player?")
+def op_shield_deck_swap(eng, t, op, env):
+    """シールドと山札を入れ替える（第901弾: オールサンライズ）:
+    自分のシールドをすべてまとめてシャッフルし、裏向きにして1つのシールドにする。
+    その後、そのシールドの束と自分の山札を入れ替える（山札は1つのシールドになる）。
+    手順: (1) シールドのトップを山札の下へ（束の下のカードは _apply_one が一緒に動かす）。
+    山札の先頭1枚をシールドへ。この順序なら山札を一度も空にしないため
+    deck_emptied（104.2b）の誤記録を避けられる。(2) 残りの山札を move + stack_on で
+    束のトップへ重ねる（bind で新しい参照を取り直す）。(3) 山札をシャッフルする
+    （シャッフルされた旧シールドが山札になる）。空のシールド／空の山札は無操作。"""
+    p = eng._rel(op.get("player", "you"), env)
+    shields = list(eng.s.zones["shield"][p])
+    deck = list(eng.s.zones["deck"][p])
+    if not shields and not deck:
+        return None
+    evs = [{"ev": "move", "subject": eng.s.ref(c), "to": "deck",
+            "reason": "put", "position": "bottom"} for c in shields]
+    if deck:
+        evs.append({"ev": "move", "subject": eng.s.ref(deck[0]), "to": "shield",
+                    "reason": "put", "position": "top"})
+    tasks = [eng.ev_task(evs, env)]
+    rest = deck[1:]
+    if deck and rest:
+        env["vars"]["swap_rest"] = [eng.s.ref(c) for c in rest]
+        tasks.append({"t": "bind", "env": env, "name": "swap_top",
+                      "cids": [deck[0]], "zone": "shield"})
+        tasks.append(eng._child([{"op": "move", "select": {"ref": "swap_rest"},
+                                  "to": "shield", "reason": "put",
+                                  "stack_on": {"ref": "swap_top"}}], env))
+    if shields:
+        tasks.append(eng._child([{"op": "shuffle", "player": "you", "zone": "deck"}], env))
+    eng._defer(t, tasks)
+    return None
+
+
 @op("together", body="ops")
 def op_together(eng, t, op, env):
     """body の move をすべて同時に行う（「Aを〜に戻し、同時に、Bを〜に置く」。400.7 同時の移動）。
@@ -214,7 +252,8 @@ def op_together(eng, t, op, env):
         sel = sub["select"]
         if "ref" not in sel and sel.get("count") != "all":
             raise ValueError("together: move targets must be count: all or ref")
-        cids = eng.candidates(sel, env)
+        cids = [c for c in eng.candidates(sel, env)
+                if not eng._ignores_effect_from(c, env.get("self"))]   # 第916弾: 無視するカードは動かさない
         evs += [{"ev": "move", "subject": eng.s.ref(c), "to": sub["to"], "reason": sub["reason"],
                  "position": "top", **({"tapped": True} if sub.get("tapped") else {}),
                  **({"face_down": True} if sub.get("face_down") else {})} for c in cids]
@@ -563,6 +602,8 @@ def op_rush(eng, t, op, env):
     combat の _attack_options が読む rush:<cid> フラグを立てる。アビスラッシュの
     付随処理と同じ印だが、ターン終了時の山札送り等の付随処理は付けない。"""
     for cid in eng.candidates(op["select"], env):
+        if eng._ignores_effect_from(cid, env.get("self")):   # 第916弾: 無視するカードにはラッシュを与えない
+            continue
         eng.s.turn_counters[f"rush:{cid}"] = eng.s.turn
     return None
 
@@ -592,6 +633,15 @@ def op_mark(eng, t, op, env):
     key = eng._mark_key(op["name"], scope, env) + \
         (f":{env['self'][0]}:{env['self'][1]}" if op.get("of_self") else "")
     store[key] = store.get(key, 0) + 1
+
+
+@op("oni_time", player="player?")
+def op_oni_time(eng, t, op, env):
+    """このターン、そのプレイヤーの鬼タイム能力を、シールド合計6つ以下であるかのように使う（第909弾）。
+    turn_counters に oni_time:<player> を立てる。eval_cond の鬼タイム形 cmp が読む。
+    turn_counters は各ターン開始時にリセットされるため「このターン」の期限と一致する。"""
+    eng.s.turn_counters[f"oni_time:{eng._rel(op.get('player', 'you'), env)}"] = 1
+    return None
 
 
 @op("shuffle", player="player?", player_from="str?", zone="zone?")
@@ -702,6 +752,84 @@ def op_play_paid(eng, t, op, env):
     return None
 
 
+@op("become", select="selector", duration="duration?")
+def op_become(eng, t, op, env):
+    """選んだクリーチャーになる（第896弾）: 解決時にモデルの印刷特性をスナップ
+    ショットし、duration の間、このクリーチャー（env の self）の特性と能力を
+    その写しに置き換える。継続的効果として s.continuous に載せ、期限切れは
+    既存の仕組みに任せる。写すのは印刷値のみ（モデルの継続的効果は写さない。
+    生成時固定は _bake_refs と同じ作法）。対象が無ければ何もしない。
+    読み取りは core._copy_of（chars の基本テンプレート＋abilities の基本列）。"""
+    if not env.get("self"):
+        return None
+    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: モデルは効果の対象ではない
+    if d:
+        return d
+    if not cids:
+        return None
+    model = eng.fdef(cids[0])
+    snapshot = {
+        "name": model.name, "power": model.power, "cost": model.cost,
+        "civs": list(model.civs), "types": list(model.types),
+        "races": list(model.races), "keywords": list(model.keywords),
+        "abilities": copy.deepcopy(model.abilities),
+        "crystal_soul": model.crystal_soul,
+    }
+    s = eng.s
+    s.seq += 1
+    # 第897弾: 置換の諮問中に become すると、対象はまだバトルゾーンにいない
+    # （召喚では保留 hold、呪文の呼出では墓地など起点ゾーン）。元の出来事
+    # が適用されると gen が1進む (400.5) ので、入場後の参照 [cid, gen+1]
+    # を affected に載せる (selectors.py:1010 と同じ作法)。bz にある通常
+    # の become では gen は変わらない。
+    ref = list(env["self"])
+    if s.cards[ref[0]].zone != "bz":
+        ref[1] += 1
+    s.continuous.append({"id": s.seq, "mod": {},
+                         "duration": eng._duration(op.get("duration", "end_of_turn"), env),
+                         "controller": env["you"], "src": env["self"][0],
+                         "affected": [ref], "copy": snapshot})
+    return None
+
+
+@op("copy_abilities", select="selector", duration="duration?")
+def op_copy_abilities(eng, t, op, env):
+    """選んだカードの能力をすべて得る（第915弾）: 解決時にモデルの印刷能力を
+    スナップショットし、duration の間、このカード（env の self）に継続的効果
+    の mod.gain で与える。特性（パワー・名前・種族・文明など）は写さない
+    （第896弾の op become との違い。become は特性ごと置き換える）。
+    choukon 印の能力は除く（超魂Xは下のカードのもので、得る側自身の能力では
+    ない。第903弾の become 側と同じ扱い）。対象が無ければ何もしない。
+    読み取りは abilities() の ce mod.gain 分岐（負の添字 -1, -2, ...）。
+    付与された誘発の種別は _active_grant_kinds が ce の gain から拾うため、
+    収集される。"""
+    if not env.get("self"):
+        return None
+    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: モデルは効果の対象ではない
+    if d:
+        return d
+    if not cids:
+        return None
+    model = eng.fdef(cids[0])
+    snapshot = [copy.deepcopy(ab) for ab in model.abilities
+                if not ab.get("choukon")]
+    if not snapshot:
+        return None
+    s = eng.s
+    s.seq += 1
+    # 第897弾と同じ作法: 置換の諮問中など、対象がまだバトルゾーンにいない
+    # 時に become すると gen が1進む。得る側も同じく、入場後の参照
+    # [cid, gen+1] を affected に載せる。bz にある通常の付与では変わらない。
+    ref = list(env["self"])
+    if s.cards[ref[0]].zone != "bz":
+        ref[1] += 1
+    s.continuous.append({"id": s.seq, "mod": {"gain": snapshot},
+                         "duration": eng._duration(op.get("duration", "end_of_turn"), env),
+                         "controller": env["you"], "src": env["self"][0],
+                         "affected": [ref]})
+    return None
+
+
 @op("no_lose", player="players?", duration="duration?", once="bool?", deck_out_only="bool?", non_attack_only="bool?")
 def op_no_lose(eng, t, op, env):
     """敗北の防止（第188弾）: player は duration の間ゲームに負けない（＝相手はゲームに勝てない）。
@@ -786,6 +914,15 @@ def op_extra_turn(eng, t, op, env):
     eng.s.extra_turns.insert(0, player)
 
 
+@op("skip_turn", player="player?")
+def op_skip_turn(eng, t, op, env):
+    """次のターンをとばす（第917弾。「次の自身のターンをとばす」）。
+    extra_turns と同形の待ち行列 skip_turns に積み、h_turn が次のターン開始時に消費する。
+    追加ターンと違い、とばすのは「次にそのプレイヤーが行うはずのターン」1つ。"""
+    player = eng._rel(op.get("player", "you"), env)
+    eng.s.skip_turns.append(player)
+
+
 @op("step_mod", player="player", step="step", mode="str", turns="int?")
 def op_step_mod(eng, t, op, env):
     """ターン構造の変更。mode: skip（そのステップを飛ばす）/ extra（もう一度行う）。
@@ -839,6 +976,9 @@ def op_play_free(eng, t, op, env):
         want = [op["face"]]
     who = eng._rel(op.get("player", "you"), env)
     tasks = [eng.play_task(c, who, True, _free_face(eng, c, want)) for c in cids]
+    if env.get("self"):   # 第902弾: 無料で唱えた経路を PlayTask に刻む（cast_via_named の照合用。能力の主＝この効果の発生源カード）
+        for x in tasks:
+            x["via_card"] = list(env["self"])
     if "resolve_to" in op:
         for x in tasks:
             x["resolve_to"] = op["resolve_to"]
@@ -1527,6 +1667,8 @@ def op_cast_face(eng, t, op, env):
              eng._child(f.spell, {"you": env["you"], "self": ref, "vars": dict(env.get("vars", {}))})]
     if f.after_resolve:
         tasks.append(eng._child(f.after_resolve, {"you": env["you"], "self": ref, "vars": dict(env.get("vars", {}))}))
+    if f.spell_after:   # 第898弾: バズレンダで繰り返されない後区画（spell の後で1回）
+        tasks.append(eng._child(f.spell_after, {"you": env["you"], "self": ref, "vars": dict(env.get("vars", {}))}))
     eng._defer(t, tasks)
 
 
@@ -1583,7 +1725,7 @@ def op_swap(eng, t, op, env):
 def op_invade(eng, t, op, env):
     """侵略: 手札にあるこのクリーチャーを、攻撃中のクリーチャーの上に重ねて出す。
     下になったクリーチャーのタップ状態と攻撃中の状態を引き継ぐ。"""
-    ontos, d = eng.select(t, op["onto"], env)
+    ontos, d = eng.select(t, op["onto"], env, no_ignore=True)   # 第916弾: 侵略先は効果の対象ではない
     if d:
         return d
     if not ontos:
@@ -1875,7 +2017,7 @@ def op_choose_player(eng, t, op, env):
 def op_choose(eng, t, op, env):
     """カードを選んで変数に入れるだけ（「〜を1体選ぶ。このターン、そのクリーチャーが〜」）。
     reveal: true の時は束縛したカードを全プレイヤーに公開する（「表向きにする」。公開集合の保持。バンドC1 U39）。"""
-    cids, d = eng.select(t, op["select"], env)
+    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: 選択の記録だけ。効果の適用は後段の op が改めて select する
     if d:
         return d
     env.setdefault("vars", {})[op["as"]] = [eng.s.ref(c) for c in cids]
@@ -1984,7 +2126,7 @@ def op_put_under(eng, t, op, env):
             return None
         os_["cards"] = list(cids)
         os_.pop("chosen", None)
-    onto, d = eng.select(t, op["onto"], env)
+    onto, d = eng.select(t, op["onto"], env, no_ignore=True)   # 第916弾: 重ね先は効果の対象ではない
     if d:
         return d
     if onto and eng.permits(onto[0], "be_stacked_on"):   # 第802弾: 「カードをこのクリーチャーの上に置くことはできない」
@@ -2005,9 +2147,11 @@ def op_force_battle(eng, t, op, env):
     """選んだクリーチャー同士をバトルさせる（「その2体をバトルさせる」）。
     a が攻撃側。b を省略すると a の先頭2体同士。対象は choose で変数に入れてから ref で指すのが基本。
     バトル相手の置換（battle_substitute）は攻撃時のフローでのみ判定しており、ここでは未判定。"""
-    aa = eng.candidates(op["a"], env)
+    aa = [c for c in eng.candidates(op["a"], env)
+          if not eng._ignores_effect_from(c, env.get("self"))]   # 第916弾: 無視するカードはバトルさせない
     if op.get("b"):
-        bb = eng.candidates(op["b"], env)
+        bb = [c for c in eng.candidates(op["b"], env)
+              if not eng._ignores_effect_from(c, env.get("self"))]   # 第916弾: 同上
         pairs = [(aa[0], bb[0])] if aa and bb else []
     else:
         pairs = [(aa[0], aa[1])] if len(aa) >= 2 else []
@@ -2037,7 +2181,7 @@ def _uses_cip(x) -> bool:
 def op_use_ability(eng, t, op, env):
     """選んだカードの能力（誘発・起動）を1つ使う（第818弾）。
     効果の self は選んだカードに移る。常在型は対象外。"""
-    cids, d = eng.select(t, op["select"], env)
+    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: 選ぶのは能力の発生源
     if d:
         return d
     you = env["you"]
@@ -2061,7 +2205,7 @@ def op_use_ability(eng, t, op, env):
 @op("use_attack_trigger", select="selector", optional="bool?")
 def op_use_attack_trigger(eng, t, op, env):
     """選んだカードの「攻撃する時」にトリガーする能力を1つ使う（第817弾、use_cip の攻撃版）。"""
-    cids, d = eng.select(t, op["select"], env)
+    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: 選ぶのは能力の発生源
     if d:
         return d
     you = env["you"]
@@ -2091,7 +2235,7 @@ def op_use_cip(eng, t, op, env):
     使うのは効果の使用者で、効果の self は選んだカードに移る。トリガー条件の if は見ない
     （能力を「使う」のでトリガーではない）。use_cip を含む能力は候補から除く（Jビッグ以外）。
     optional: true = 使わないこともできる。候補が無ければ何もしない。"""
-    cids, d = eng.select(t, op["select"], env)
+    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: 選ぶのは能力の発生源
     if d:
         return d
     you = env["you"]

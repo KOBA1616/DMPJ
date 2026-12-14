@@ -85,7 +85,7 @@ def h_put_stacked(eng, t: PutStackedTask):
             if len(chosen) < len(f.evolve_from):
                 ef = {k: v for k, v in f.evolve_from[len(chosen)].items() if k != "zone"}
                 used = {r[0] for r in chosen}
-                cands = [x for x in eng._evo_pool(cid, you) if x not in used and eng.filter_match(x, ef)]
+                cands = [x for x in eng._evo_pool(cid, you) if x not in used and eng._evo_match(x, ef, evo=cid)]
                 if not cands:
                     t["cids"] = t["cids"][1:]   # 進化元が足りない: このカードは出さない（残りは続ける）
                     t.pop("evo_v", None)
@@ -105,7 +105,7 @@ def h_put_stacked(eng, t: PutStackedTask):
                 src = t["evo_source"]
                 ef = {k: v for k, v in (f.evolve_from or {}).items() if k != "zone"} or {}
                 if (not s.alive(src) or s.cards[src[0]].zone != "bz"
-                        or not eng.filter_match(src[0], ef)):
+                        or not eng._evo_match(src[0], ef, evo=cid)):
                     t["cids"] = t["cids"][1:]   # 固定の進化元が適格でない: このカードは出さない（残りは続ける）
                     return None
                 ev["stack_on"] = src

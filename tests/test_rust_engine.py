@@ -279,3 +279,171 @@ def test_battle_mods_match(name, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+def _observer_pool(r):
+    """段階4-a: 持ち主・filter で見る観測型の誘発（他のカードが出た／攻撃した時）や unpaid 条件を持つ札"""
+    pool = _portable(r)
+    return [i for i in pool if any(a["kind"] == "trigger" and (isinstance(a["when"].get("subject"), dict) or "unpaid" in a["when"])
+                                   for a in r.cards[i].abilities)]
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_observer_trigger_cards_match(real_env, seed):
+    """観測型の誘発（subject が持ち主・filter、unpaid 条件）を持つ札を多く入れたデッキで、1局が一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    obs = _observer_pool(r)
+    assert len(obs) >= 10
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(obs) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_optional_replace_cards_match(real_env, seed):
+    """段階4-b: 任意の置換（optional: 見送れる）を持つ札を多く入れたデッキで、choose_replacement の decline まで含めて一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    rep = [i for i in pool if any(a["kind"] == "replace" and a.get("optional") for a in r.cards[i].abilities)]
+    assert len(rep) >= 5
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(rep) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_modal_modify_cards_match(real_env, seed):
+    """段階4-c: 繰り返し選べる modal（repeat）と、セレクタで選んだ対象へのパワー修整を持つ札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def has(a, pred):
+        ops = a.get("effect", []) if a["kind"] == "trigger" else []
+        stack = list(ops)
+        while stack:
+            o = stack.pop()
+            if pred(o):
+                return True
+            for k in ("body", "then", "else"):
+                stack += o.get(k, [])
+            for m in o.get("modes", []):
+                stack += m
+        return False
+    cards = [i for i in pool if any(has(a, lambda o: o["op"] == "modal" and o.get("repeat")
+                                      or (o["op"] == "modify" and "ref" not in o.get("select", {}) and "dynamic" not in o))
+                                    for a in r.cards[i].abilities)]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_use_cip_cards_match(real_env, seed):
+    """段階4-d: use_cip（選んだカードの「出た時」能力を使う）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if '"use_cip"' in json.dumps(r.cards[i].abilities)]
+    assert len(cards) >= 2
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_conditional_shield_trigger_match(real_env, seed):
+    """段階4-e: シールドゾーンで条件つきに S・トリガーを得る呪文（邪侵入など）を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if any(a["kind"] == "static" and a.get("zone") == "shield" and "if" in a for a in r.cards[i].abilities)]
+    assert len(cards) >= 1
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.5 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_leave_replace_and_expr_filter_match(real_env, seed):
+    """段階4-f: バトルゾーンから離れる時の置換（持ち主+filter の観測型）、order: shuffle、コスト上限を枚数で決める filter を持つ札で一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def pick(c):
+        s = json.dumps(c.abilities)
+        return ('"order": "shuffle"' in s) or ('"cost_le": {"count"' in s) or any(
+            a["kind"] == "replace" and isinstance(a["when"].get("subject"), dict) for a in c.abilities)
+    cards = [i for i in pool if pick(r.cards[i])]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_tamaseed_cards_match(real_env, seed):
+    """段階4-g: 純粋なタマシード（ジェネレートで出る。攻撃しない）を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if r.cards[i].types == ["tamaseed"]]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.5 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_ace_tamaseed_cards_match(real_env, seed):
+    """段階4-h: ACEタマシード（同じ文明が4つ以上でバトルゾーンでもクリーチャー）と、同じ文明のクリーチャーで組んだデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    aces = [i for i in pool if r.cards[i].types == ["tamaseed"] and getattr(r.cards[i], "ace", False)]
+    assert len(aces) >= 2
+    rnd = random.Random(seed)
+    civ = rnd.choice(sorted({c for i in aces for c in r.cards[i].civs}))
+    mates = [i for i in pool if civ in r.cards[i].civs and r.cards[i].types == ["creature"]]
+    mine = [i for i in aces if civ in r.cards[i].civs] or aces
+
+    def deck():
+        return [rnd.choice(mine) if rnd.random() < 0.45 else rnd.choice(mates) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

@@ -246,6 +246,11 @@ def _resolve_src(sel: dict, ctx: _Ctx, default: str | None = None):
     if ref == "crossed":
         # クロスギアをクロスしているクリーチャー（selectors の特殊参照）はバトルゾーン
         return "bz", False
+    if isinstance(ref, list):   # 第917弾: 複数変数の束ね。束ねた先のゾーンが1つに定まらなければ "?"。
+        zones = {ctx.bindings.get(nm) for nm in ref if ctx.bindings.get(nm)}
+        if len(zones) == 1:
+            return zones.pop(), False
+        return "?", False
     if ref:
         bound = ctx.bindings.get(ref)
         if bound:
@@ -442,6 +447,15 @@ def _handle_op(op: dict, conds: tuple, delayed: bool, ctx: _Ctx) -> None:
         in_zone = in_sel.get("zone")
         _finish(ctx, Z.Move(in_zone if isinstance(in_zone, str) else "hand",
                             "bz", True, {}, bool(conds), "you", delayed=delayed),
+                conds)
+        return
+
+    if name == "shield_deck_swap":   # 第901弾: シールドと山札を入れ替える
+        _finish(ctx, Z.Move("shield", "deck", False, {}, bool(conds),
+                            _norm_owner(op.get("player", "you"), cov, ctx), delayed=delayed),
+                conds)
+        _finish(ctx, Z.Move("deck", "shield", False, {}, bool(conds),
+                            _norm_owner(op.get("player", "you"), cov, ctx), delayed=delayed),
                 conds)
         return
 
@@ -810,6 +824,7 @@ def bundles(rules, cov: Coverage | None = None) -> list[Z.Bundle]:
                 ms = [_direct_move("hand", f.resolve_to)]
                 ms += moves_of(f.spell, card=cd, cov=cov)
                 ms += moves_of(f.after_resolve, f.resolve_to, card=cd, cov=cov)
+                ms += moves_of(f.spell_after, f.resolve_to, card=cd, cov=cov)  # 第898弾
                 b = Z.Bundle(cd.id, cd.name, _play_premise(), ms,
                              origin="spell", cost=f.cost)
                 b.ann = {"kind": "spell"}

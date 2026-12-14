@@ -86,6 +86,7 @@ pub struct GameState {
     pub sba_held: Vec<Vec<i64>>,
     pub seq: i64,
     pub skip_rest: bool,
+    pub skip_turns: Vec<i64>,
     pub step: String,
     pub step_mods: Vec<Value>,
     pub steps_this_turn: i64,
