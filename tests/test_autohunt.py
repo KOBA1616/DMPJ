@@ -103,3 +103,12 @@ def test_daily_killrate_compact():
          "rows": [{"entry": "e", "deck": "d", "kill_estimate": 0.04}, {"entry": "e", "deck": "x", "skipped": "budget"}]}}
     d = AH.daily_killrate(s)
     assert d["date"] == "2026-12-09" and d["pairs"] == {"e|d": 0.04} and d["target"] == 0.15
+
+
+def test_target_decks_first(tmp_path):
+    from dmsim.discovery import autohunt as A
+    p = tmp_path / "t.yaml"
+    p.write_text("decks:\n  - {name: b, path: data/decks/b.yaml}\n", encoding="utf-8")
+    assert A.target_first(["data/decks/a.yaml", "data/decks/b.yaml"], p) == ["data/decks/b.yaml", "data/decks/a.yaml"]
+    assert A.target_first(["data/decks/a.yaml"], tmp_path / "none.yaml") == ["data/decks/a.yaml"]
+    assert A.target_first([])[:3] == ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"]

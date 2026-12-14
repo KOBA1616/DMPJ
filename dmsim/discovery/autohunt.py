@@ -33,7 +33,20 @@ def load_config(path, **over) -> dict:
         cfg["seed"] = int(time.strftime("%Y%m%d"))
     if cfg["decks"] == "auto":  # data/decks の 40枚デッキを全部（追加すれば自動で入る）
         cfg["decks"] = discover_decks(exclude=cfg["exclude_decks"])
+    cfg["decks"] = target_first(cfg["decks"])
     return cfg
+
+
+TARGET_DECKS = REPO / "configs/target_decks.yaml"   # ユーザー指定の測定対象デッキ（koba 2026-12-15）。時間切れで飛ばされないよう先頭で測る
+
+
+def target_first(decks: list[str], path: Path = TARGET_DECKS) -> list[str]:
+    """測定対象デッキ（configs/target_decks.yaml）を先頭に並べ替える（無ければ足す）。他の並びは保つ。"""
+    try:
+        tgt = [d["path"] for d in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("decks", [])]
+    except FileNotFoundError:
+        return list(decks)
+    return tgt + [d for d in decks if d not in tgt]
 
 
 def discover_decks(root: Path = REPO, exclude=()) -> list[str]:
