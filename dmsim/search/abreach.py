@@ -141,7 +141,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
     used, k = 0, 0
     while True:
         d = ts._settle(eng)
-        if goal.met(eng):
+        if goal.met(eng) and turn_of(eng) <= max_turn:   # 上限ターンを超えた到達は届いたと数えない（reach_target と同じ。公平探索で自分の5T目に届いた局が到達に入っていた）
             return {"reached": True, "turn": turn_of(eng), "nodes": used, "engine": eng}
         if d is None or result_of(eng) is not None:
             return {"reached": False, "turn": None, "nodes": used}
