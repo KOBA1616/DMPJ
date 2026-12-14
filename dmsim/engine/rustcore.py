@@ -133,6 +133,10 @@ def _simple_cands(sel) -> bool:
 
 
 def _simple_expr(x) -> bool:
+    if isinstance(x, dict) and set(x) == {"turn_count"}:   # このターンに〜した回数（履歴カウンタ）
+        t = x["turn_count"]
+        return isinstance(t, dict) and set(t) <= {"kind", "owner"} and t.get("kind") in ("broken", "shield_put", "shield_left", "battle_win") \
+            and t.get("owner", "you") in ("you", "opp", "any")
     return (isinstance(x, int) and not isinstance(x, bool)) or (isinstance(x, dict) and set(x) == {"count"} and _simple_cands(x["count"]))
 
 
@@ -609,7 +613,7 @@ class RustSession:
         if spec.get("kind", "new_game") != "new_game":
             raise dmcore.Unsupported("scenario")
         st = new_game(rules, spec["decks"], spec.get("seed", 1), spec.get("first_player", 0))
-        return cls(_open_core(st.to_json(), json.dumps(bundle) if bundle is not None else _bundle_json(rules)))
+        return cls(_open_core(st.to_json(), _bundle_str(bundle) if bundle is not None else _bundle_json(rules)))
 
     def decision(self):
         t = self.eng.advance()
@@ -656,6 +660,18 @@ def state_from_json(js: str):
 
 
 _BUNDLES: dict = {}
+
+
+_BUNDLE_STR: dict = {}
+
+
+def _bundle_str(bundle: dict) -> str:
+    """渡された bundle の JSON 文字列（対局ごとに作り直すと1局あたり約80msかかるので、同じ辞書は使い回す）。"""
+    k = id(bundle)
+    h = _BUNDLE_STR.get(k)
+    if h is None or h[0] is not bundle:
+        h = _BUNDLE_STR[k] = (bundle, json.dumps(bundle))
+    return h[1]
 
 
 def _bundle_json(rules) -> str:
