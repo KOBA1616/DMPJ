@@ -126,7 +126,7 @@ def target_of(spec_min: dict) -> dict:
 def measure_via_target(rules, ls, cert, script, k: int, spec_min: dict, seeds, *, width: int = 100, max_turn: int = 4, opp_level: int = 1) -> dict:
     """入口 M から M'(k) の盤面を目標に探索（台本の筋に縛られない）して届いた局を、残りの台本で実行して勝ち切りを測る。
     キル率の M 以降の部分 ＝ M→M' 到達 × M'→勝ち（rate）。台本どおりの下限 reach_table と比べる用。"""
-    from ..search import reachsearch as RS
+    from ..search import api as RS
     tgt, reach, win, turns = target_of(spec_min), 0, 0, []
     seeds = list(seeds)
     for sd in seeds:
@@ -150,7 +150,7 @@ class AnyGoal:
         self.hit: dict | None = None
 
     def met(self, eng) -> bool:
-        from ..search import reachsearch as RS
+        from ..search import api as RS
         for c in self.cands:
             if RS.board_met(eng, 0, c["target"]):
                 self.hit = c
@@ -158,7 +158,7 @@ class AnyGoal:
         return False
 
     def fraction(self, eng) -> float:
-        from ..search import reachsearch as RS
+        from ..search import api as RS
         return max((RS.fraction(eng, 0, c["target"]) for c in self.cands), default=0.0)
 
 
@@ -182,7 +182,7 @@ def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seeds=(5,), order
 
 def measure_any(rules, ls, cert, script, cands, seeds, *, width: int = 100, max_turn: int = 4, opp_level: int = 1) -> dict:
     """cands のどれかに届けば、その M' の k から残りの台本で実行する（(3) 厳密な M' の複数列挙）。"""
-    from ..search import reachsearch as RS
+    from ..search import api as RS
     reach = win = 0
     hits: list = []
     seeds = list(seeds)
@@ -205,8 +205,8 @@ def measure_direct(rules, ls, target: dict, seeds, *, budget: int = 1500, width:
     開幕→目標盤面 target（M' 相当・省略は {} = 開幕のまま）へ届いた局の続きから、自分の max_own_turn ターン目までに勝つ率。
     戻り: {reach, win（勝った局数）, rate（全局に対する率）, own_turns（勝った自分のターン）}。台本の実行（手順どおり）との比較用。"""
     from ..play_api import play_cheat
-    from ..search import reachsearch as RS
-    from ..search.turn import own_turn
+    from ..search import api as RS
+    from ..search.api import own_turn
     from ..eval.lockcheck import lock_probe
     seeds = list(seeds)
     reach = win = 0

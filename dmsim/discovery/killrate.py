@@ -154,7 +154,7 @@ from .routefactory import ensure_route   # noqa: E402,F401  （経路の工場�
 
 
 def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4, budget: int = 200, proc_seeds=None,
-                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None, cert: dict | None = None, book_path: str | None = RB_DEFAULT) -> dict:
+                 mult: float = 5.0, proc: dict | None = None, label: str | None = None, cand: dict | None = None, cert: dict | None = None, book_path: str | None = RB_DEFAULT, through: dict | None = None) -> dict:
     """1組の測定。proc（手順実行の結果）を渡せば再測定しない（M からの勝ち切りはデッキに依らない）。
     入口にループの証明書が自動で見つからない組（サガ等）は、cand（候補の記述、run_candidate の自動証明書を使う）を渡すと discovery/procedure.measure_candidate で測る。"""
     from . import backplan as B
@@ -208,6 +208,12 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
     if proc is None:
         proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else PROC_SEEDS, max_turn, budget, cert)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
+    if through is not None:   # 開幕から同じ局の通しキル率（eval.api.measure_kill）が主指標。到達×勝ち切りの積は kill_estimate_product に下げる
+        from ..eval.api import measure_kill as through_kill
+        tk = through_kill(rules, deck, [entry], through.get("seeds", range(100, 124)), max_own_turn=max_turn, opp_level=SC.OPP_LEVEL,
+                          **{x: y for x, y in through.items() if x != "seeds"})
+        k = {**k, "kill_estimate_product": k["kill_estimate"], "kill_estimate": tk["summary"]["kill_rate"], "kill_ci": tk["summary"]["kill_ci"],
+             "definition": "through", "through_hash": tk["basis_hash"], "through_causes": tk["summary"]["causes"]}
     return {"entry": entry, "label": label or entry, "plan_turn": plan and plan.turn, "plan_reach_prob": plan and plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
             "proc_error": proc.get("error"),
@@ -234,7 +240,7 @@ def save_state(path, state: dict) -> None:
 
 def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cands: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
                  max_turn: int = 4, budget: int = 200, clock=time.time, log=print, measure=None,
-                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None, state_path=None) -> dict:
+                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None, state_path=None, through: dict | None = None) -> dict:
     """全(入口, デッキ)の組を予算内で測る。1組の失敗で止めない。入口ごとの手順実行は1回だけ。
     certs（入口名→登録簿の証明書）があれば再生だけで測る。安い組から順に測り、重複・重すぎる組は order_pairs で間引いて rows に skipped で残す。"""
     measure = measure or measure_kill
@@ -256,7 +262,7 @@ def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cand
             log(f"killrate {e}@{dn}: resumed {r.get('kill_estimate')}")
             continue
         try:
-            r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}", cand=(cands or {}).get(e), **({"cert": certs[e]} if certs.get(e) else {}))
+            r, procs[e] = measure(rules, e, decks[dn], range(seed, seed + games), max_turn=max_turn, budget=budget, proc=procs.get(e), label=f"{e}@{dn}", cand=(cands or {}).get(e), **({"cert": certs[e]} if certs.get(e) else {}), **({"through": through} if through is not None else {}))
             r["deck"] = dn
         except Exception as ex:
             r = {"entry": e, "deck": dn, "error": f"{type(ex).__name__}: {ex}"}

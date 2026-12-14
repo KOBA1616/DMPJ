@@ -76,3 +76,14 @@ def test_measure_kill_through_rows_are_own_turns(rules, tmp_path):
         if row["win_turn"] is not None:
             assert row["m_turn"] is not None and row["m_turn"] <= row["win_turn"] <= 4
     assert r["basis"]["max_own_turn"] == 4 and r["basis_hash"] == R.basis_hash(r["basis"])
+
+
+def test_combine_is_marked_as_entry_board_product():
+    from dmsim.eval import scorecard as SC
+    k = SC.combine(0.5, {"rows": [{"procedural": True, "win_turn": 3}], "rate": 1.0})
+    assert k["definition"] == "entry_board_product" and k["kill_estimate"] == 0.5
+
+
+def test_measure_kill_rejects_bad_finish_or_origin(rules):
+    with pytest.raises(ValueError):
+        api.measure_kill(rules, load_deck("data/decks/saga.yaml"), ["saga"], [100], finish="x")
