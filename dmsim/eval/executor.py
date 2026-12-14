@@ -166,6 +166,11 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             if exact is not None:
                 return exact
             return next((j for j in rng if sc[j][0] == d["kind"] and pick(sc[j][1], have, core, idset) is not None), None)   # 無ければ役割が同じ手
+        def skip_same(kind: str):
+            """近似で答えた手（台本に同じ手が無かった）の分だけ、台本の次が同じ種類の手なら進める。進めないと台本がその手で止まり続ける。"""
+            for t in range(len(scripts)):
+                if ptr[t] < len(scripts[t]) and scripts[t][ptr[t]][0] == kind:
+                    ptr[t] += 1
         while True:
             d = cur.advance()
             if d is None or cur.s.result:
@@ -176,10 +181,16 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             have = [o["key"] for o in d["options"]]
             # 台本の組: 今の選択肢で取れる手が最も手前にある台本の手を取り、同じ手を持つ台本は進める（引きで分岐する手順に対応）
             cands = [(j - ptr[t], t, j) for t in range(len(scripts)) if (j := match(t, d, have)) is not None]
+            if not cands and d["kind"] in ("main", "attack") and any(ptr[t] < len(scripts[t]) and scripts[t][ptr[t]][0] == "charge" for t in range(len(scripts))) and out.get("skipped_charge", 0) < 4:
+                # 台本の次がチャージなのに、もうチャージの段階を過ぎている（その局では先のターンに済んだ）: その手は落として続ける
+                out["skipped_charge"] = out.get("skipped_charge", 0) + 1
+                skip_same("charge")
+                continue
             if not cands:
                 if d["kind"] == "charge":
                     filler = next((q for q, k in enumerate(have) if k != "pass" and not _core_key([k], core)), have.index("pass") if "pass" in have else 0)
                     cur.answer([filler])
+                    skip_same("charge")
                     continue
                 if d["kind"] == "choose_cards":
                     # 札を選ぶ手: 台本の札が今は無い時、同じ枚数を「台本の札があればそれ、無ければ先頭から」選ぶ（近似。approx に数える）
@@ -188,6 +199,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     order = [x for x, k in enumerate(have) if k in want] + [x for x, k in enumerate(have) if k not in want]
                     cur.answer(order[:n])
                     out["approx"] = out.get("approx", 0) + 1
+                    pass
                     continue
                 if d["kind"] == "attack":
                     # 攻撃の手: 台本の攻撃者（穴埋め札など）が今は無い時、同じ攻撃先（プレイヤー）へ別のクリーチャーで攻撃する（近似。approx に数える）
@@ -202,6 +214,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     order = [x for x, k in enumerate(have) if _core_key([k], core)] + [x for x, k in enumerate(have) if not _core_key([k], core)]
                     cur.answer(order)
                     out["approx"] = out.get("approx", 0) + 1
+                    skip_same("order_cards")
                     continue
                 if d["kind"] == "attack" and all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) and out.get("finish_attacks", 0) < 30:
                     # 台本を使い切ったのに決着していない: 勝ち手段は攻撃の続き（シールドを割り切る）。プレイヤーへ攻撃できる限り攻撃する
@@ -228,17 +241,20 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     # 置換の選び: 台本に無い時は最初の置換を使う（decline は最後）。近似
                     cur.answer([next((x for x, k in enumerate(have) if k != "decline"), 0)])
                     out["approx"] = out.get("approx", 0) + 1
+                    skip_same("choose_replacement")
                     continue
                 if d["kind"] == "order_pending":
                     # 誘発の処理順: 台本と違う誘発の並びなら、中核の札の誘発を先にして並べる（近似）
                     cur.answer([next((x for x, k in enumerate(have) if _core_key([k], core)), 0)])
                     out["approx"] = out.get("approx", 0) + 1
+                    skip_same("order_pending")
                     continue
                 if d["kind"] == "yes_no" and "yes" in have:
                     # 任意効果の確認: 台本に無い（引き順で追加の誘発が出た）時は、台本の直近の同種の答え（無ければ yes）に合わせる。近似
                     last = next((sc[q][1][0] for sc in scripts for q in range(min(ptr[0], len(sc)) - 1, -1, -1) if sc[q][0] == "yes_no"), "yes")
                     cur.answer([have.index(last) if last in have else have.index("yes")])
                     out["approx"] = out.get("approx", 0) + 1
+                    pass
                     continue
                 if d["kind"] == "choose_shields":
                     cur.answer(list(range(d["min"])))   # 割るシールドの選び（どれでも同じ。山札を見ない先頭から）
