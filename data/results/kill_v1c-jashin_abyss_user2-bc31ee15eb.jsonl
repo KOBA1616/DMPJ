@@ -1,0 +1,101 @@
+{"type": "basis", "basis_hash": "bc31ee15eb", "created": "2026-12-14T18:25:54+0000", "commit": "0a4f6b1", "kind": "measure_kill", "deck": "91743b245c", "entries": ["auto/jashin_part_a_w1", "auto/jashin_part_a_w2"], "target": "m", "finish": "script", "origin": "opening", "budget": null, "info": "cheat", "opp_level": 1, "max_own_turn": 4, "width": 300, "n_det": null, "ref_seeds": [1, 2, 3, 4, 5], "seeds": [100, 199, 100]}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 100, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 101, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 102, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 103, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 104, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 105, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 106, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 107, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 108, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 109, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 110, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 111, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 112, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 113, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 114, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 115, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 116, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 117, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 118, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 119, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 120, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 121, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 122, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 123, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "opp", "final": {"own_turn": 5, "winner": null, "opp_shields": 2, "opp_bz": 6, "my_bz": 6, "script_left": [33], "approx": 0, "skipped": 2, "passes": 0, "finish_attacks": 0}, "miss": null}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 124, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 125, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 126, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 127, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 128, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 129, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 130, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "win_step", "final": {"own_turn": 5, "winner": null, "opp_shields": 1, "opp_bz": 6, "my_bz": 6, "script_left": [32], "approx": 2, "skipped": 4, "passes": 0, "finish_attacks": 0}, "miss": {"phase": "win", "step": 5, "why": "取れる手が無い", "have": ["main", ["hyper:dm26ex1-018", "pass"]], "want": [["main", ["play:dm01-090"]]]}}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 131, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 132, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 133, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 134, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 135, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 136, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "win_step", "final": {"own_turn": 5, "winner": null, "opp_shields": 1, "opp_bz": 4, "my_bz": 4, "script_left": [32], "approx": 2, "skipped": 4, "passes": 0, "finish_attacks": 0}, "miss": {"phase": "win", "step": 5, "why": "取れる手が無い", "have": ["main", ["play:dm25rp4-066", "hyper:dm26ex1-018", "pass"]], "want": [["main", ["play:dm01-090"]]]}}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 137, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 138, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 139, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 140, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 141, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 142, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 143, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 144, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 145, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 146, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 147, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 148, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 149, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 150, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 151, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 152, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 153, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 154, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 155, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 156, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 157, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 158, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 159, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 160, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 161, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 162, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 163, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 164, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 165, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 166, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 167, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 168, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 169, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 170, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 171, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "win_step", "final": {"own_turn": 5, "winner": null, "opp_shields": 2, "opp_bz": 5, "my_bz": 5, "script_left": [32], "approx": 3, "skipped": 4, "passes": 0, "finish_attacks": 0}, "miss": {"phase": "win", "step": 5, "why": "取れる手が無い", "have": ["main", ["hyper:dm26ex1-018", "pass"]], "want": [["main", ["play:dm01-090"]]]}}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 172, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 173, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 174, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 175, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 176, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 177, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 178, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 179, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 180, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 181, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 182, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 183, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 184, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "opp", "final": {"own_turn": 5, "winner": null, "opp_shields": 0, "opp_bz": 4, "my_bz": 4, "script_left": [22], "approx": 4, "skipped": 12, "passes": 0, "finish_attacks": 0}, "miss": null}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 185, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 186, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "need_card", "final": {"own_turn": 5, "winner": null, "opp_shields": 1, "opp_bz": 5, "my_bz": 5, "script_left": [19], "approx": 6, "skipped": 10, "passes": 0, "finish_attacks": 0}, "miss": {"phase": "win", "why": "引き待ちで max_turn を超えた", "need": ["dm20-013"]}}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 187, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 188, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 189, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "opp", "final": {"own_turn": 5, "winner": null, "opp_shields": 1, "opp_bz": 6, "my_bz": 6, "script_left": [22], "approx": 9, "skipped": 11, "passes": 0, "finish_attacks": 0}, "miss": null}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 190, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 191, "first": false, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "need_card", "final": {"own_turn": 4, "winner": null, "opp_shields": 1, "opp_bz": 5, "my_bz": 5, "script_left": [26], "approx": 4, "skipped": 5, "passes": 0, "finish_attacks": 0}, "miss": {"phase": "win", "step": 11, "why": "引きで必要な中核の札が無い: dm20-013", "have": ["choose_mode", ["mode:0", "mode:1", "mode:2"]], "want": [["order_pending", ["pending:normal:dm20-013:0"]]]}}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 192, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 193, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 194, "first": true, "m_turn": 4, "m_variant": "auto/jashin_part_a_w1", "win_turn": null, "late_win_turn": null, "cause": "need_card", "final": {"own_turn": 5, "winner": null, "opp_shields": 1, "opp_bz": 5, "my_bz": 5, "script_left": [19], "approx": 10, "skipped": 10, "passes": 0, "finish_attacks": 0}, "miss": {"phase": "win", "why": "引き待ちで max_turn を超えた", "need": ["dm20-013"]}}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 195, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 196, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 197, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 198, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "bc31ee15eb", "seed": 199, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}

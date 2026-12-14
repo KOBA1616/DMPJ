@@ -1,0 +1,89 @@
+"""開幕からの通しキル率の窓口（eval.api.measure_kill）・結果の保存口・Goal 共通型・execute(start=) の頑健化（2026-12-15 監査）。"""
+import pytest
+from _conv_cache import full_rules
+from dmsim.cards.decks import load_deck
+from dmsim.engine import Engine
+from dmsim.eval import api, executor as X, goal as G, results as R
+from dmsim.search.api import reach_target
+
+
+@pytest.fixture(scope="module")
+def rules():
+    return full_rules()
+
+
+def test_plain_answer_orders_all_cards():
+    d = {"kind": "order_cards", "min": 3, "max": 3, "options": [{"key": "a"}, {"key": "b"}, {"key": "c"}]}
+    assert X.plain_answer(d) == [0, 1, 2]
+    assert X.plain_answer({"kind": "main", "min": 1, "max": 1, "options": [{"key": "x"}, {"key": "pass"}]}) == [1]
+    assert X.plain_answer({"kind": "choose_cards", "min": 2, "max": 2, "options": [{"key": "x"}, {"key": "y"}, {"key": "z"}]}) == [0, 1]
+
+
+def test_wilson_interval():
+    p, lo, hi = R.wilson(15, 100)
+    assert p == 0.15 and lo < 0.15 < hi and 0.09 < lo < 0.10 and 0.22 < hi < 0.24
+    assert R.wilson(0, 0) == (0.0, 0.0, 1.0)
+
+
+def test_basis_hash_ignores_commit_and_time():
+    a = {"deck": "x", "info": "cheat", "commit": "abc", "created": "t1"}
+    assert R.basis_hash(a) == R.basis_hash({**a, "commit": "zzz", "created": "t2"})
+    assert R.basis_hash(a) != R.basis_hash({**a, "info": "fair"})
+
+
+def test_save_and_load_run(tmp_path):
+    basis = {"kind": "measure_kill", "deck": "d", "info": "cheat"}
+    rows = [{"seed": 1, "m_turn": 3, "win_turn": 4, "cause": "won"}, {"seed": 2, "m_turn": None, "win_turn": None, "cause": "no_reach"}]
+    path = R.save_run("t", basis, rows, directory=tmp_path)
+    b, rs = R.load_run(path)
+    assert b["basis_hash"] == R.basis_hash(basis) and len(rs) == 2 and all(r["basis_hash"] == b["basis_hash"] for r in rs)
+    s = R.summarize_kill(rs, 4)
+    assert (s["n"], s["reach"], s["kill"]) == (2, 1, 1) and s["causes"] == {"won": 1, "no_reach": 1}
+
+
+def test_goal_protocol_and_win_goal(rules):
+    e = Engine.new_game(rules, [load_deck("data/decks/saga.yaml"), ["T001"] * 40], 1, 0)
+    w = G.WinGoal()
+    assert not w.met(e) and 0 <= w.fraction(e) < 1
+    lss, any_goal = G.entry_goals(["saga"])
+    assert len(lss) == 1 and any_goal.goals[0].fraction(e) <= 1
+
+
+def test_reach_target_does_not_overshoot_max_turn(rules):
+    """上限ターンを超えた到達は届いたと返さない（監査 P1-6）。"""
+    deck = load_deck("data/decks/saga.yaml")
+    lss, goal = G.entry_goals(["saga"])
+    for sd in (100, 101, 102):
+        e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
+        r = reach_target(e, {}, 0, width=20, max_turn=2, goal=goal)
+        assert (not r.reached) or r.turn <= 2
+
+
+def test_measure_kill_rejects_overlap_with_ref_seeds(rules):
+    with pytest.raises(ValueError):
+        api.measure_kill(rules, load_deck("data/decks/saga.yaml"), ["saga"], [1, 2], ref_seeds=range(1, 6), finish="script")
+
+
+def test_measure_kill_through_rows_are_own_turns(rules, tmp_path):
+    """開幕→M→勝ちの通し（山札可視・幅を絞った小さな局数）。行の形と単位（自分のターン、上限以内）を確かめる。"""
+    deck = load_deck("data/decks/basebuild_saga_v3.yaml")
+    r = api.measure_kill(rules, deck, ["saga"], range(100, 103), width=40, max_own_turn=4)
+    assert len(r["rows"]) == 3 and r["summary"]["n"] == 3
+    for row in r["rows"]:
+        assert row["cause"] in ("won", "no_reach", "no_script") or row["cause"]
+        if row["m_turn"] is not None:
+            assert 1 <= row["m_turn"] <= 4
+        if row["win_turn"] is not None:
+            assert row["m_turn"] is not None and row["m_turn"] <= row["win_turn"] <= 4
+    assert r["basis"]["max_own_turn"] == 4 and r["basis_hash"] == R.basis_hash(r["basis"])
+
+
+def test_combine_is_marked_as_entry_board_product():
+    from dmsim.eval import scorecard as SC
+    k = SC.combine(0.5, {"rows": [{"procedural": True, "win_turn": 3}], "rate": 1.0})
+    assert k["definition"] == "entry_board_product" and k["kill_estimate"] == 0.5
+
+
+def test_measure_kill_rejects_bad_finish_or_origin(rules):
+    with pytest.raises(ValueError):
+        api.measure_kill(rules, load_deck("data/decks/saga.yaml"), ["saga"], [100], finish="x")

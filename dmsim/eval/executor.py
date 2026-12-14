@@ -81,11 +81,26 @@ def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
     return None
 
 
+def _default_answer(d) -> list[int]:
+    """起点まで進める間の既定の答え。パスがあればパス、並べ替えは全部をそのままの順、それ以外は最小枚数を先頭から。"""
+    ks = [o["key"] for o in d["options"]]
+    if "pass" in ks:
+        return [ks.index("pass")]
+    if d["kind"] == "order_cards":
+        return list(range(len(ks)))
+    return list(range(max(1, d.get("min", 1))))[: max(1, d.get("max", 1))]
+
+
+plain_answer = _default_answer   # 公開名（通しのテスト・他の呼び手用）
+
+
 def _to_origin(e, k: str):
     e0 = e.clone()
-    while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
-        ks = [o["key"] for o in d["options"]]
-        e0.answer([ks.index("pass") if "pass" in ks else 0])
+    try:
+        while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
+            e0.answer(_default_answer(d))
+    except IllegalAnswer:   # 自然な到達局面で保留中の選択（order_cards など）が既定の答えで通らない時は、起点が取れなかった扱い
+        return None
     return e0 if d is not None else None
 
 
@@ -331,6 +346,11 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             return out
         out.update(win=True, procedural=out["cause"] is None, win_turn=wt)
         return out
+    out["final"] = {   # 勝てなかった局の終局の様子（原因の分類用の診断。勝ち切りの判定には使わない）
+        "own_turn": own_turn(cur, 0), "winner": (cur.s.result or {}).get("winner"),
+        "opp_shields": len(cur.zlist("shield", 1)), "opp_bz": len(cur.zlist("bz", 1)), "my_bz": len(cur.zlist("bz", 0)),
+        "script_left": [len(scripts[t]) - ptr[t] for t in range(len(scripts))] if win_moves is not None else None,
+        "approx": out.get("approx", 0), "skipped": len(out.get("skipped", [])), "passes": out.get("passes", 0), "finish_attacks": out.get("finish_attacks", 0)}
     if out["cause"] is None:
         out["cause"] = "opp"
     # 外れた所（または手順の終わり）から公平探索で続ける。手順で勝てたかとは別に、探索で勝てたかを記録する
@@ -345,14 +365,9 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
     return out
 
 
-def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
-                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1, select_ref: bool = True, tutors: dict | None = None) -> dict:
-    """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で勝てた局から n_scripts 本）から記録する。台本を複数にする組（ライブラリ）は、今の単純な合流では改善しなかった（saga・ジャシン帝で測定、2026-12-03）ので既定は1本。
-    戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
-    ls = entry_ls or le.load(name)
-    cert = cert or find_certificate(rules, ls)
-    if cert is None:
-        return {"entry": name, "error": "ループが見つからない（証明書なし）", "rate": 0.0}
+def build_scripts(rules, ls, cert: dict, ref_seeds=range(1, 6), *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
+                  n_scripts: int = 1, select_ref: bool = True) -> tuple[list, list]:
+    """基準の局ごとに台本（勝ち手順）を記録して (台本の組, 使った基準の局) を返す。勝てなかった局は入れない。measure_procedure と measure_kill（通し）が共有する。"""
     win_moves, ref = [], []
     for s in ref_seeds:   # 基準の局ごとに台本を記録し、台本の組（ライブラリ）にする。勝てなかった局は入れない
         w = record_win_moves(rules, ls, cert, s, max_turn=max_turn, budget=budget, opp_level=opp_level)
@@ -366,6 +381,18 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
         score = [sum(execute(rules, ls, cert, [w], s, max_turn=max_turn, budget=budget, opp_level=opp_level)["procedural"] for s in ref) for w in win_moves]
         order = sorted(range(len(win_moves)), key=lambda i: (-score[i], i))[:n_scripts]
         win_moves, ref = [win_moves[i] for i in order], [ref[i] for i in order]
+    return win_moves, ref
+
+
+def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_seeds=range(1, 6), max_turn: int = 4,
+                      budget: int | None = None, opp_level: int = 0, entry_ls=None, fallback: bool = False, n_scripts: int = 1, select_ref: bool = True, tutors: dict | None = None) -> dict:
+    """入口 name の手順実行の成功率。証明書が無ければ find_certificate、勝ち手順は基準の局（ref_seeds で勝てた局から n_scripts 本）から記録する。台本を複数にする組（ライブラリ）は、今の単純な合流では改善しなかった（saga・ジャシン帝で測定、2026-12-03）ので既定は1本。
+    戻り: {rate（手順どおりに勝った）, rate_with_fallback（探索に頼った分も含む）, win_turns, causes, rows}。"""
+    ls = entry_ls or le.load(name)
+    cert = cert or find_certificate(rules, ls)
+    if cert is None:
+        return {"entry": name, "error": "ループが見つからない（証明書なし）", "rate": 0.0}
+    win_moves, ref = build_scripts(rules, ls, cert, ref_seeds, max_turn=max_turn, budget=budget, opp_level=opp_level, n_scripts=n_scripts, select_ref=select_ref)
     win_moves = win_moves or None
     seeds = list(seeds)
     rows = [execute(rules, ls, cert, win_moves, s, max_turn=max_turn, budget=budget, opp_level=opp_level, fallback=fallback, tutors=tutors) for s in seeds]
