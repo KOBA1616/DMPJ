@@ -57,6 +57,8 @@ def drop_finishers(rules, ls: LoopSpec, win_ids: set[str], seeds=range(1, 13), m
     import json as _json
     base_rows = [RC.run_one(rules, ls, s, max_turn=max_turn, budget=budget) for s in seeds]
     base = sum(r["stage1"] for r in base_rows)
+    if base * 2 < len(base_rows):   # ルーラーの段1が元の入口でも成立しない入口（証明書の再生で測る種類など）は、外して落ちたか判定できない
+        return ls, {"base_stage1": base, "dropped": [], "seeds": len(base_rows), "skipped": "元の入口の段1が半数未満で判定不能"}
     cur, dropped = ls, []
     for p in list(ls.minimal):
         nm = p.match.get("name")
