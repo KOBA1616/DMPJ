@@ -93,6 +93,10 @@ class SelectorMixin:
         return [cid for p in (0, 1) for cid in self.bz_tops(p)
                 if self.s.cards[cid].crossed is not None and list(self.s.cards[cid].crossed) == want]
 
+    def gear_gears(self, ref) -> list[int]:
+        """ref に付いている、オーラ以外の付着物（クロスギア・ドラグハート・ウエポン）。"""
+        return [cid for cid in self.crossed_gears(ref) if "aura" not in self.fdef(cid).types]
+
     def crossed_host(self, ref) -> int | None:
         """ギアの参照 ref がクロスしているクリーチャーの cid。クロスしていなければ None。"""
         if not ref:
@@ -713,7 +717,7 @@ class SelectorMixin:
             return False
         if "tapped" in f and (lki["tapped"] if lki else c.tapped) != f["tapped"]:
             return False
-        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name")):   # クロス状態（第170弾）
+        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name", "gear_ge", "gear_le")):   # クロス／付着状態（第170弾＋gear）
             # クリーチャー: そのカードにクロスされているギア。クロスギア自身: クロスされているか（crossed は自分がクロスされているか、枚数系は0）。
             # lki（離れた後の姿）がある時は離れる前の参照で数える（破壊された時の「クロスされていたギアの数」）。
             ref = lki["ref"] if lki else self.s.ref(cid)
@@ -732,6 +736,12 @@ class SelectorMixin:
                 return False
             if "crossed_name" in f and f["crossed_name"] not in {nm for g in gears for nm in self.chars_ro(g)["names"]}:
                 return False
+            if "gear_ge" in f or "gear_le" in f:
+                ng = len(self.gear_gears(ref)) if not (set(ch["types"]) & {"cross_gear", "aura", "dragheart"}) else 0
+                if "gear_ge" in f and ng < f["gear_ge"]:
+                    return False
+                if "gear_le" in f and ng > f["gear_le"]:
+                    return False
         if "face_down" in f and c.face_down != f["face_down"]:
             return False
         if "face_up" in f and bool(c.face_up) != bool(f["face_up"]):
