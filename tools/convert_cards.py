@@ -60,7 +60,7 @@ INSTRUCTIONS = """\
 - known_keywords があるときは、それらのキーワードはルールで処理済み（text から除いてある）。keywords に入れ直さず、残りの text だけを変換する。
 - 「〜できない」は static の mod.deny、「〜できる」は mod.allow。「〜してもよい」は op: may。
 - 進化は types に evolution を含め evolve_from に進化元の条件を書く。ツインパクトは faces に2面を書く。
-- カードの種類: クリーチャーは creature、呪文は spell、タマシードは tamaseed、フィールドは field、クロスギアは cross_gear（実行するとバトルゾーンに出る）。D2フィールドは ["field", "d2_field"] と併記する（D2だけを指すフィルタは {types: [d2_field]}。一意性はルール側の処理）。ドラゴニック・フィールドは ["field", "dragonic_field"] と併記する（ドラゴニック・フィールドだけを指すフィルタは {types: [dragonic_field]}）。「タマシード/クリーチャー」は両方を types に書く。サイキック・GR・超次元・ドラグハートはオリジナルフォーマットでは使わないので変換しない（取り込み側で飛ばす）。他の種類（オーラ・城 など）は未対応なので、近似せず source.unsupported に書く。
+- カードの種類: クリーチャーは creature、呪文は spell、タマシードは tamaseed、フィールドは field、クロスギアは cross_gear（実行するとバトルゾーンに出る）。D2フィールドは ["field", "d2_field"] と併記する（D2だけを指すフィルタは {types: [d2_field]}。一意性はルール側の処理）。ドラゴニック・フィールドは ["field", "dragonic_field"] と併記する（ドラゴニック・フィールドだけを指すフィルタは {types: [dragonic_field]}）。「タマシード/クリーチャー」は両方を types に書く。サイキック・クリーチャーは types に ["creature", "psychic"]、GRクリーチャーは ["creature", "gr"]、ドラグハートは ["dragheart"]（クリーチャー面は creature も併記）、オーラは ["aura"] と書く（2026-12-15 解禁）。超次元ゾーンは zone: hyper、超GRゾーンは zone: gr。「GR召喚する」は {op: move, select: {zone: gr, owner: you, from_top: 1, count: 1}, to: bz, reason: summon}（コストを支払ったものとして召喚。召喚酔いは通常どおり）。「コストN以下のサイキック・クリーチャーを超次元ゾーンから出す」は {op: move, select: {zone: hyper, owner: you, filter: {types: [psychic], cost_le: N}, count: 1}, to: bz, reason: put}。サイキック/ドラグハート/GR がバトルゾーン以外へ行く時に超次元・超GRゾーンへ戻る処理はエンジンの規則で処理済みなので abilities に書かない。他の種類（城 など）は未対応なので、近似せず source.unsupported に書く。
 - 革命チェンジ・ニンジャ・ストライク等の宣言は kind: declare（既存カードの例に倣う）。
 - 「このクリーチャーで攻撃する代わりに、タップして次の能力を使ってもよい」（タップ能力）は kind: activate、cost: {tap: self}、effect に続く効果文の ops（攻撃ができない間は使えない。召喚酔い含む）。「バトルゾーンにある自分の光のクリーチャーをタップし、攻撃する代わりに次の能力を使ってもよい」は cost: {tap: {civs: [light]}}（条件に合う自分のクリーチャー1体をタップ）。
 - クロスギアは types: [cross_gear]。「クロスギア:このカードをバトルゾーンに置く。…コストをもう一度支払う。…バトルゾーンに残る。」の定型文はエンジンの規則（303）で処理済みなので abilities に書かない（text には残す）。「これをクロスしたクリーチャー」は、常在型が `kind: static, affects: crossed, mod: {...}`（パワー修整・キーワード付与）、誘発型が `when: {…, subject: crossed}`、効果の対象が `select: {ref: crossed}`。
@@ -403,7 +403,7 @@ def classify(error: str) -> dict:
     return {"reason": "vocab_gap", "gaps": gaps} if gaps else {"reason": "other", "gaps": []}
 
 
-OUT_OF_FORMAT = ("サイキック", "GR", "ドラグハート", "超次元", "オーラ")      # オリジナルフォーマットでは使わない種類（実装しない）
+OUT_OF_FORMAT = ()      # 2026-12-15 形式外機構の解禁（ユーザー決定）: サイキック・GR・ドラグハート・超次元・オーラも変換対象。ゾーン hyper/gr と離脱時の戻りはエンジン実装済み
 
 
 def vocab_reject(card: dict, row: dict) -> dict | None:

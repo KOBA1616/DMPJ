@@ -3471,7 +3471,22 @@ impl Engine {
                     return Ok(vec![]);
                 }
                 let cid = ev["subject"][0].as_i64().unwrap();
-                let to = ev["to"].as_str().unwrap_or("");
+                // 超次元・超GRの行き先置換（Python _extra_zone_dest と同じ）:
+                // サイキック/ドラグハートは超次元へ、GRは超GRの一番下へ戻る
+                let to_owned: String = {
+                    let orig = ev["to"].as_str().unwrap_or("");
+                    let face = self.s.cards[cid as usize].face;
+                    let mut types: Vec<String> = self.def(cid).types.clone();
+                    types.extend(self.fdef(cid, if face >= 0 { Some(face) } else { None }).types.iter().cloned());
+                    if orig != "bz" && orig != "hyper" && types.iter().any(|t| t == "psychic" || t == "dragheart") {
+                        "hyper".to_string()
+                    } else if orig != "bz" && orig != "gr" && types.iter().any(|t| t == "gr") {
+                        "gr".to_string()
+                    } else {
+                        orig.to_string()
+                    }
+                };
+                let to: &str = &to_owned;
                 let czone = self.s.cards[cid as usize].zone.clone();
                 let from = if czone == "hold" { ev["from"].as_str().unwrap_or("").to_string() } else { czone.clone() };
                 let reason = ev.get("reason").and_then(|v| v.as_str()).unwrap_or("");
@@ -3492,7 +3507,11 @@ impl Engine {
                     return Ok(vec![]);   // 出せない（効果で出す場合はここで止まる）
                 }
                 let ctl = if summon_hold { Some(ev["controller"].as_i64().unwrap()) } else { None };
-                let pos = ev.get("position").and_then(|v| v.as_str()).unwrap_or("top").to_string();
+                let pos = if to == "gr" && ev["to"].as_str().unwrap_or("") != "gr" {
+                    "bottom".to_string()   // GRの戻りは超GRゾーンの一番下
+                } else {
+                    ev.get("position").and_then(|v| v.as_str()).unwrap_or("top").to_string()
+                };
                 // このカード自身が他のカードの下にあった場合の宿主（移動直前の姿。from_under 照合用）
                 let host = {
                     let c = &self.s.cards[cid as usize];
@@ -3514,7 +3533,17 @@ impl Engine {
                 self.raw_move(cid, to, &pos, ctl);
                 for &u in &unders {   // クリーチャーとして離れたら下のカードも同じゾーンへ（109.2b）
                     if self.s.cards[u as usize].zone == "bz" || self.s.cards[u as usize].top_of == cid {
-                        self.raw_move(u, to, "top", None);
+                        let uface = self.s.cards[u as usize].face;
+                        let mut utypes: Vec<String> = self.def(u).types.clone();
+                        utypes.extend(self.fdef(u, if uface >= 0 { Some(uface) } else { None }).types.iter().cloned());
+                        let (u_dest, u_pos) = if to != "bz" && to != "hyper" && utypes.iter().any(|t| t == "psychic" || t == "dragheart") {
+                            ("hyper", "top")
+                        } else if to != "bz" && to != "gr" && utypes.iter().any(|t| t == "gr") {
+                            ("gr", "bottom")
+                        } else {
+                            (to, "top")
+                        };
+                        self.raw_move(u, u_dest, u_pos, None);
                     }
                 }
                 // 進化: 進化元（超無限墓地進化は墓地から）を重ねる

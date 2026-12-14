@@ -7,6 +7,21 @@ from .registry import task
 
 
 class EventMixin:
+    def _extra_zone_dest(self, cid: int, to: str) -> tuple[str, str | None]:
+        """超次元・超GRのカードの行き先置換（2026-12-15 形式外機構の解禁）。
+
+        サイキック・ドラグハートはバトルゾーン以外のゾーンへ行く代わりに超次元ゾーンへ戻り、
+        GRクリーチャーはバトルゾーン以外のゾーンへ行く代わりに超GRゾーンの一番下へ戻る。
+        戻り値は (行き先, position)。position が None なら元の指定を保つ。
+        """
+        c = self.s.cards[cid]
+        types = set(self.cdef(cid).types) | set(self.fdef(cid, c.face if c.face >= 0 else None).types)
+        if to not in ("bz", "hyper") and types & {"psychic", "dragheart"}:
+            return "hyper", None
+        if to not in ("bz", "gr") and "gr" in types:
+            return "gr", "bottom"
+        return to, None
+
     def ev_task(self, evs, env: dict | None = None) -> dict:
         """同時に起こるイベントの束（400.7, 609.9）。"""
         if isinstance(evs, dict):
@@ -482,6 +497,12 @@ class EventMixin:
                 return []   # 想定外のゾーンへ移っていたら、それ以上処理しない（400.8）
             cid = ev["subject"][0]
             c = s.mut_card(cid)
+            orig_to = ev["to"]
+            dest, dest_pos = self._extra_zone_dest(cid, orig_to)
+            if dest != orig_to:   # サイキック/ドラグハート/GR は超次元・超GRゾーンへ戻る（行き先の置換）
+                ev = dict(ev, to=dest)
+                if dest_pos:
+                    ev["position"] = dest_pos
             if ev["to"] == "bz" and c.zone != "hold" and not self.permits(cid, "enter_bz"):
                 return []   # 出せない（実行は h_play で先に確認している。効果で出す場合はここで止める）
             if ev["to"] == "bz" and ev.get("reason") not in ("summon", "cast") and ev.get("via") != "generate" \
@@ -497,7 +518,7 @@ class EventMixin:
             if ev["to"] == "graveyard" and c.zone == "deck" and not self.permits(cid, "mill"):
                 return []   # 第782弾: 「相手は自身の山札からカードを墓地に置くことはできない」
             from_zone = ev.get("from") if c.zone == "hold" else c.zone
-            if from_zone == "bz" and ev["to"] == "graveyard" and ev.get("reason") == "destroy" \
+            if from_zone == "bz" and orig_to == "graveyard" and ev.get("reason") == "destroy" \
                     and self.chars(cid).get("indestructible"):
                 return []   # 「破壊されない」（第127弾）: 置換を経た最終的な破壊に対して判定し、破壊自体が起こらない
             if from_zone == "hand" and ev["to"] == "graveyard" and ev.get("reason") == "discard" \
@@ -622,7 +643,8 @@ class EventMixin:
                 c.tapped = True
             for u in unders:   # クリーチャーとして離れたら下のカードも同じゾーンへ（109.2b, 316.3）
                 if s.cards[u].zone == "bz" or s.cards[u].top_of == cid:   # シールドの束も同時に動く（113.2）
-                    self._raw_move(u, ev["to"])
+                    u_dest, u_pos = self._extra_zone_dest(u, ev["to"])
+                    self._raw_move(u, u_dest, u_pos or "top")
             if from_zone == "shield" and ev["to"] != "shield":
                 # Zラッシュ（常在型）: シールドが離れた際、その時点でバトルゾーンにいる Zラッシュ持ち全員の
                 # ハイパーモードを即座に解放する（S・トリガーの使用より前。後から出たクリーチャーには適用されない）
