@@ -391,6 +391,12 @@ def _self_allow_x(d) -> list:
             for x in ab.get("mod", {}).get("allow", []) if isinstance(x, dict)]
 
 
+def _is_shield_grant_if(ab) -> bool:
+    """シールドゾーンで、条件を満たす間だけ S・トリガーを得る自身への常在型（邪侵入）。"""
+    return ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" in ab \
+        and set(ab) <= {"kind", "zone", "affects", "if", "mod"} and _simple_cond(ab["if"]) and ab.get("mod") == {"grant": ["s_trigger"]}
+
+
 def _is_plain_spell(d) -> bool:
     """Rust が動かせる呪文（段階3-a）: 効果が単純（_simple_effect）で、S・トリガー以外のキーワード・常在型・特別な唱え方を持たない。"""
     import dataclasses
@@ -403,7 +409,7 @@ def _is_plain_spell(d) -> bool:
         return False
     for ab in d.abilities:
         if not (ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" not in ab
-                and ab.get("mod") == {"allow": ["s_trigger"]}):
+                and ab.get("mod") == {"allow": ["s_trigger"]}) and not _is_shield_grant_if(ab):
             return False
     skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source", "spell", "resolve_to"}
     for f in dataclasses.fields(type(d)):
@@ -516,6 +522,7 @@ def _card_bundle(d, zt=False, mana=None) -> dict:
            "spell": list(d.spell) if plain and d.types == ["spell"] else [],
            "resolve_to": d.resolve_to, "zt": zt,
            **dict(zip(("allow", "deny", "breaks", "shield_allow"), (_self_mods(d) or ([], [], [], [])))),
+           "shield_allow_if": [ab["if"] for ab in d.abilities if plain and _is_shield_grant_if(ab)],
            "allow_x": _self_allow_x(d) if plain else [],
            "deny_x": _self_deny_x(d) if plain else [],
            "flags": _self_flags(d) if plain else [],

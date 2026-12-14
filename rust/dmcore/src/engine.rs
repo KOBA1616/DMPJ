@@ -153,6 +153,17 @@ impl Engine {
             if self.fdef(cid, face).shield_allow.iter().any(|x| x == action) {
                 return true;
             }
+            let d = self.fdef(cid, face);
+            if action == "s_trigger" && !d.shield_allow_if.is_empty() {
+                // 条件つきの付与（邪侵入: 自分のバトルゾーンに闇が2体以上なら S・トリガーを得る）。常在型の条件として評価する
+                let env = json!({"you": self.s.cards[cid as usize].controller, "self": self.refv(cid), "vars": {}});
+                self.static_depth.set(self.static_depth.get() + 1);
+                let ok = d.shield_allow_if.iter().any(|c| self.eval_cond(c, &env).unwrap_or(false));
+                self.static_depth.set(self.static_depth.get() - 1);
+                if ok {
+                    return true;
+                }
+            }
         }
         if self.s.cards[cid as usize].zone == "bz" {
             let d = self.fdef(cid, face);

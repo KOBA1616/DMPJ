@@ -50,6 +50,8 @@ pub struct CardDef {
     #[serde(default)]
     pub deny_if: Vec<(serde_json::Value, Vec<String>)>,   // 条件つきの自分への禁止（条件, 禁止する行動）
     #[serde(default)]
+    pub shield_allow_if: Vec<serde_json::Value>,   // シールドゾーンで条件を満たす間だけ S・トリガーを得る条件（grant: s_trigger の if）
+    #[serde(default)]
     pub spell: Vec<serde_json::Value>,      // 呪文の効果（plain な呪文だけ。Python の CardDef.spell）
     #[serde(default)]
     pub zt: bool,                           // バトルゾーン以外で働く誘発型能力を持つ（Python の zone_trigger_defs）
