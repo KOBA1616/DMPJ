@@ -61,7 +61,7 @@ def test_reach_target_does_not_overshoot_max_turn(rules):
 
 def test_measure_kill_rejects_overlap_with_ref_seeds(rules):
     with pytest.raises(ValueError):
-        api.measure_kill(rules, load_deck("data/decks/saga.yaml"), ["saga"], [1, 2], ref_seeds=range(1, 6))
+        api.measure_kill(rules, load_deck("data/decks/saga.yaml"), ["saga"], [1, 2], ref_seeds=range(1, 6), finish="script")
 
 
 def test_measure_kill_through_rows_are_own_turns(rules, tmp_path):

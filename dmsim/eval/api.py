@@ -184,14 +184,14 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str = "script", origin: str = "opening", budget: int = 1500, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 1500, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
     相手は resistance(opp_level)（盾にトリガー）。台本は ref_seeds の基準局で記録するので、seeds と重ねない。
     戻り: {"rows": [{seed, first, m_turn, m_variant, win_turn, late_win_turn, cause}], "basis": {...}, "summary": {...}, "path": 保存先}。
-    finish: M に着いた後の段。"script"=手順実行器（証明書と台本、探索しない）、"direct"=台本なしで勝ちを直接探す（山札可視の探索 play_cheat、budget）。
+    finish: M に着いた後の段（既定 None = info が cheat なら direct、fair なら fair）。"script"=手順実行器（証明書と台本、探索しない）、"direct"=台本なしで勝ちを直接探す（山札可視の探索 play_cheat、budget）、"fair"=同じく公平探索 fair_game（山札を見ない）。
     origin: 起点。"opening"=通常の開幕（通し）、"entry_board"=入口の手作り盤面（旧 combine / winboard.measure_direct と同じ起点。比較・診断用で、3〜4Tキル率ではない）。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
@@ -200,8 +200,10 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     from . import executor as X
     from . import goal as G
     from . import results as R
+    if finish is None:   # 既定: 情報水準に合わせて直接探索（cheat=山札可視 / fair=公平）。手順実行器より同じ局で同等以上だった（2026-12-15、サガ12%対0%・user2 2%対0%・他は同値）
+        finish = "direct" if info == "cheat" else "fair"
     seeds = list(seeds)
-    if set(seeds) & set(ref_seeds) and target == "m":
+    if set(seeds) & set(ref_seeds) and target == "m" and finish == "script":
         raise ValueError("seeds が台本の基準局 ref_seeds と重なっている（台本を作った局で測ってはいけない）")
     if target == "win" and info != "cheat":
         raise ValueError("target='win' は info='cheat' のみ")
@@ -215,8 +217,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
             scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
             procs.append((cert, scripts or None))
-    if finish not in ("script", "direct") or origin not in ("opening", "entry_board"):
-        raise ValueError("finish は script|direct、origin は opening|entry_board")
+    if finish not in ("script", "direct", "fair") or origin not in ("opening", "entry_board"):
+        raise ValueError("finish は script|direct|fair、origin は opening|entry_board")
     opp, odeck = resistance(opp_level)
 
     def one(sd):
@@ -247,10 +249,15 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         row["m_turn"] = t
         i = next((k for k, g in enumerate(goal.goals) if g.met(eng)), 0)
         row["m_variant"] = labels[i]
-        if finish == "direct":
+        if finish in ("direct", "fair"):
             from ..play_api import play_cheat
+            from ..search.api import fair_game
             from .lockcheck import lock_probe
-            _r, fe = play_cheat(rules, deck, [], sd, first_player=0 if row["first"] else 1, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
+            fp_ = 0 if row["first"] else 1
+            if finish == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
+                _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
+            else:
+                _r, fe = play_cheat(rules, deck, [], sd, first_player=fp_, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
             rr = fe.s.result or {}
             wt = own_turn(fe, 0, rr.get("turn")) if rr.get("winner") == 0 else None
             if wt is not None and wt <= max_own_turn:
