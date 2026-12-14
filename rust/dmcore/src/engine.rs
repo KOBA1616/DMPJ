@@ -243,18 +243,34 @@ impl Engine {
             if !applying || m == 0 {
                 continue;
             }
-            for x in 0..m {
-                let slot = j + 1 + x;
-                if slot >= self.s.tasks.len() {
-                    break;
-                }
+            // push は先頭を最上段に積むので、instead[x] の実体は j + m - x の段（子が積んだ段を挟むので、合う段を探す）。
+            // スタックに残っていない子は解決を終えて取り除かれたもので、Python では共有オブジェクトの pc が末尾まで進んだ姿で残る
+            let mut used: Vec<usize> = vec![];
+            for x in (0..m).rev() {
                 let (ops, selfref) = {
                     let e = &self.s.tasks[j]["instead"][x];
                     (e["ops"].clone(), e["env"]["self"].clone())
                 };
-                let cand = self.s.tasks[slot].clone();
-                if cand["t"] == json!("effect") && cand["ops"] == ops && cand["env"]["self"] == selfref {
-                    self.s.tasks[j]["instead"][x] = cand;
+                let mut found = None;
+                for slot in (j + 1)..self.s.tasks.len() {
+                    let cand = &self.s.tasks[slot];
+                    if !used.contains(&slot) && cand["t"] == json!("effect") && cand["ops"] == ops && cand["env"]["self"] == selfref {
+                        found = Some(slot);
+                        break;
+                    }
+                }
+                match found {
+                    Some(slot) => {
+                        used.push(slot);
+                        self.s.tasks[j]["instead"][x] = self.s.tasks[slot].clone();
+                    }
+                    None => {
+                        let e = &mut self.s.tasks[j]["instead"][x];
+                        let n = e["ops"].as_array().map_or(0, |o| o.len()) as i64;
+                        if e["pc"].as_i64().unwrap_or(0) < n {
+                            e["pc"] = json!(n);
+                        }
+                    }
                 }
             }
         }
@@ -2662,7 +2678,11 @@ impl Engine {
                 "controller": tk["by"], "shield": self.refv(c)})).collect()));
         }
         seq.push(self.ev_task(chosen.iter().map(|&c| json!({"ev": "move", "subject": self.refv(c), "to": "hand", "reason": reason})).collect()));
-        seq.push(json!({"t": "enqueue_st", "cids": tk["declared"], "player": victim, "strigger": true}));
+        let mut est = json!({"t": "enqueue_st", "cids": tk["declared"], "player": victim, "strigger": true});
+        if !br0.is_null() {
+            est["breaker"] = br0.clone();   // Python と同じ（ブレイクしたクリーチャーの帰属。置換の選択で待つ間も digest に載る）
+        }
+        seq.push(est);
         let fire = tk.get("fire_break").and_then(|v| v.as_bool()).unwrap_or(true);
         if fire && !chosen.is_empty() {
             let mut ev = json!({"ev": "break", "player": victim, "count": chosen.len()});
@@ -3013,12 +3033,18 @@ impl Engine {
         if cands.is_empty() {
             return Ok(Ok(None));
         }
-        let opts: Vec<Value> = cands.iter()
+        let mut opts: Vec<Value> = cands.iter()
             .map(|(s_, i, _)| json!({"key": format!("replace:{}:{}", self.s.cards[*s_ as usize].defn, i), "cid": s_, "ab": i})).collect();
+        if cands.iter().all(|(_, _, ab)| ab.get("optional").and_then(|v| v.as_bool()).unwrap_or(false)) {
+            opts.push(json!({"key": "decline"}));   // 任意の置換: 見送れる（Python の _replacement と同じ）
+        }
         let ans = match self.ask(p, "choose_replacement", opts.clone(), 1, 1) {
             Ask::Decision(d) => return Ok(Err(d)),
             Ask::Answer(x) => x,
         };
+        if ans[0] >= cands.len() {
+            return Ok(Ok(None));
+        }
         let (src, _, ab) = &cands[ans[0]];
         let env = json!({"you": self.s.cards[*src as usize].controller, "self": self.refv(*src), "event": rec,
             "vars": {}, "no_replace": true, "capture": true});

@@ -256,9 +256,9 @@ def _simple_replace(ab) -> bool:
     """段階3-d: 移動の置換（「〜する時、かわりに」）。発生源はバトルゾーン（Rust の replacement が Python の _replacement と同じ候補を出す範囲）。"""
     w = ab.get("when")
     if ab["kind"] == "replace" and isinstance(w, dict) and w.get("event") == "draw":   # 引く時の置換（シャコガイル）
-        return set(ab) <= {"kind", "when", "instead", "if"} and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
+        return set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
             and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
-    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if"} and _simple_when(ab["when"]) \
+    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"]) \
         and ab["when"].get("event") in ("move", "draw") and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
 
 
