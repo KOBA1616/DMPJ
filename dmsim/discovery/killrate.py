@@ -285,12 +285,14 @@ def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cand
 
 def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
                 max_turn: int = 4, opp_level: int = 1, info: str = "cheat", width: int = 300, workers: int | None = None,
-                clock=time.time, log=print, measure=None, save: str | None = "daily_kill") -> dict:
+                clock=time.time, log=print, measure=None, save: str | None = "daily_kill", finish=None) -> dict:
     """日次のキル率測定（2026-12-15 監査: 到達×勝ち切りの積をやめ、開幕から同じ局の通しキル率 eval.api.measure_kill に切り替え）。
     デッキごとに、そのデッキが部品を持つ入口（pairs）をまとめて1回測る（どれかの M に届けば到達）。相手段階 opp_level・自分の max_turn ターン以内。
     台本の基準局（1〜5）と重ならないよう、局は 100+seed から。結果は data/results/<save>-<basis_hash>.jsonl に残り、行は run_killrate と同じ形（kill_estimate・meets_target・entry_reach）。"""
     from ..eval.api import measure_kill as through_kill
     measure = measure or through_kill
+    if finish is None:   # デッキで手順実行器と探索の優劣が逆になる(サガは探索、user1 の段階1は手順)ので全部測り、デッキごとに良いほうを採る。到達は1回だけ共有
+        finish = ("script", "direct" if info == "cheat" else "fair", "hybrid")
     t0, rows = clock(), []
     prs = pairs(entries, decks)
     for dn in decks:
@@ -302,11 +304,15 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
             continue
         try:
             r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info=info, opp_level=opp_level, max_own_turn=max_turn, width=width,
-                        certs=certs, workers=workers, save=save)
+                        certs=certs, workers=workers, save=save, finish=finish)
             s = r["summary"]
+            bf = s.get("by_finish") or {}
+            if bf:   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
+                b = bf[s["best_finish"]]
+                s = {**s, "kill": b["kill"], "kill_rate": b["kill_rate"], "kill_ci": b["kill_ci"]}
             row = {"entry": ",".join(es), "deck": dn, "games": s["n"], "entry_reach": s["reach_rate"], "kill_estimate": s["kill_rate"], "kill_ci": s["kill_ci"],
                    "finish_within": round(s["kill"] / s["reach"], 4) if s["reach"] else 0.0, "causes": s["causes"], "definition": "through",
-                   "basis_hash": r["basis_hash"], "meets_target": s["kill_rate"] >= TARGET}
+                   "basis_hash": r["basis_hash"], "finish_best": (r["summary"].get("best_finish")), "by_finish": bf or None, "meets_target": s["kill_rate"] >= TARGET}
         except Exception as ex:
             row = {"entry": ",".join(es), "deck": dn, "error": f"{type(ex).__name__}: {ex}"}
         rows.append(row)

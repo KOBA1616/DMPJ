@@ -39,7 +39,7 @@ def main(argv=None):
     reg = {k: v for k, v in auto_entries().items() if v}
     entries = [e for e in a.entries.split(",") if e] if a.target == "m" else []
     r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
-                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=a.finish, origin=a.origin, budget=a.budget,
+                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget,
                      certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}")
     print(json.dumps({"deck": a.deck, "path": r.get("path"), **r["summary"]}, ensure_ascii=False))
     return 0
