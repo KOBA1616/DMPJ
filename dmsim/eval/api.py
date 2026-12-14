@@ -202,24 +202,62 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     from . import results as R
     if finish is None:   # 既定: 情報水準に合わせて直接探索（cheat=山札可視 / fair=公平）。手順実行器より同じ局で同等以上だった（2026-12-15、サガ12%対0%・user2 2%対0%・他は同値）
         finish = "direct" if info == "cheat" else "fair"
+    finishes = [finish] if isinstance(finish, str) else list(finish)   # 複数なら、同じ到達局面から各方式で続けて比べる（到達は1回だけ。先頭の方式が行の主値）
     seeds = list(seeds)
-    if set(seeds) & set(ref_seeds) and target == "m" and finish == "script":
+    if set(seeds) & set(ref_seeds) and target == "m" and any(f in ("script", "hybrid") for f in finishes):
         raise ValueError("seeds が台本の基準局 ref_seeds と重なっている（台本を作った局で測ってはいけない）")
     if target == "win" and info != "cheat":
         raise ValueError("target='win' は info='cheat' のみ")
+    if not finishes or any(f not in ("script", "direct", "fair", "hybrid") for f in finishes) or origin not in ("opening", "entry_board"):
+        raise ValueError("finish は script|direct|fair|hybrid（または、その並び）、origin は opening|entry_board")
     deck = list(deck)
     certs = certs or {}
     lss, goal, procs, labels = [], G.WinGoal(), [], []
     if target == "m":
         labels = [x if isinstance(x, str) else x.name for x in entries]
         lss, goal = G.entry_goals(entries)
-        for ls in (lss if finish == "script" else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
+        for ls in (lss if any(f in ("script", "hybrid") for f in finishes) else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
             cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
             scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
             procs.append((cert, scripts or None))
-    if finish not in ("script", "direct", "fair") or origin not in ("opening", "entry_board"):
-        raise ValueError("finish は script|direct|fair、origin は opening|entry_board")
     opp, odeck = resistance(opp_level)
+
+    def run_finish(f, eng, i, first, t, sd):
+        """M に着いた局面 eng から方式 f で勝ち切る。戻り: {win_turn, late_win_turn, cause, ...}（win_turn は自分の max_own_turn 以内の勝ちだけ）。
+        script=手順実行器（探索しない）/ direct=山札可視の直接探索 / fair=公平探索 / hybrid=手順実行器で進め、外れたら（または手順が尽きたら）そこから公平探索。"""
+        out_ = {"win_turn": None, "late_win_turn": None, "cause": None}
+        if f in ("direct", "fair"):
+            from ..play_api import play_cheat
+            from ..search.api import fair_game
+            from .lockcheck import lock_probe
+            fp_ = 0 if first else 1
+            if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
+                _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
+            else:
+                _r, fe = play_cheat(rules, deck, [], sd, first_player=fp_, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
+            rr = fe.s.result or {}
+            wt = own_turn(fe, 0, rr.get("turn")) if rr.get("winner") == 0 else None
+            if wt is not None and wt <= max_own_turn:
+                out_.update(win_turn=wt, cause="won")
+            else:
+                out_.update(late_win_turn=wt, cause="no_win", final={   # 勝てなかった局の終局の様子（原因の分類用の診断）
+                    "own_turn": own_turn(fe, 0), "winner": rr.get("winner"), "opp_shields": len(fe.zlist("shield", 1)), "opp_bz": len(fe.zlist("bz", 1)),
+                    "my_bz": len(fe.zlist("bz", 0)), "my_mana": len(fe.zlist("mana", 0)), "my_hand": len(fe.zlist("hand", 0)), "turns_left_at_m": max_own_turn - t})
+            return out_
+        cert, scripts = procs[i]
+        if not cert or not scripts:
+            if f == "hybrid":   # 台本が無い入口は最初から公平探索
+                return run_finish("fair", eng, i, first, t, sd)
+            out_["cause"] = "no_script"
+            return out_
+        out = X.execute(rules, lss[i], cert, scripts, sd, max_turn=max_own_turn, opp_level=opp_level, start=eng, check_loop=False, fallback=(f == "hybrid"))
+        if out["win"]:
+            out_.update(win_turn=out["win_turn"], cause="won" if out["procedural"] else "won_by_fallback")
+            if f == "hybrid" and out["win_turn"] is not None and out["win_turn"] > max_own_turn:
+                out_.update(win_turn=None, late_win_turn=out["win_turn"], cause="over_turn")
+        else:
+            out_.update(late_win_turn=out["win_turn"], cause=out["cause"] or "opp", final=out.get("final"), miss=out.get("miss"))
+        return out_
 
     def one(sd):
         fp = sd % 2
@@ -249,37 +287,16 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         row["m_turn"] = t
         i = next((k for k, g in enumerate(goal.goals) if g.met(eng)), 0)
         row["m_variant"] = labels[i]
-        if finish in ("direct", "fair"):
-            from ..play_api import play_cheat
-            from ..search.api import fair_game
-            from .lockcheck import lock_probe
-            fp_ = 0 if row["first"] else 1
-            if finish == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
-                _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
-            else:
-                _r, fe = play_cheat(rules, deck, [], sd, first_player=fp_, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
-            rr = fe.s.result or {}
-            wt = own_turn(fe, 0, rr.get("turn")) if rr.get("winner") == 0 else None
-            if wt is not None and wt <= max_own_turn:
-                row.update(win_turn=wt, cause="won")
-            else:
-                row.update(late_win_turn=wt, cause="no_win", final={   # 勝てなかった局の終局の様子（原因の分類用の診断）
-                    "own_turn": own_turn(fe, 0), "winner": rr.get("winner"), "opp_shields": len(fe.zlist("shield", 1)), "opp_bz": len(fe.zlist("bz", 1)),
-                    "my_bz": len(fe.zlist("bz", 0)), "my_mana": len(fe.zlist("mana", 0)), "my_hand": len(fe.zlist("hand", 0)), "turns_left_at_m": max_own_turn - t})
-            return row
-        cert, scripts = procs[i]
-        if not cert or not scripts:
-            row["cause"] = "no_script"
-            return row
-        out = X.execute(rules, lss[i], cert, scripts, sd, max_turn=max_own_turn, opp_level=opp_level, start=eng, check_loop=False)
-        if out["win"]:
-            row.update(win_turn=out["win_turn"], cause="won")
-        else:
-            row.update(late_win_turn=out["win_turn"], cause=out["cause"] or "opp", final=out.get("final"), miss=out.get("miss"))
+        res = {}
+        for f in finishes:
+            res[f] = run_finish(f, eng, i, row["first"], t, sd)
+        row.update(res[finishes[0]])
+        if len(finishes) > 1:
+            row["by_finish"] = res
         return row
 
     rows = map_ordered(one, seeds, workers)
-    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finish, "origin": origin, "budget": budget if finish == "direct" else None, "info": info, "opp_level": opp_level,
+    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
              "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
              "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
     basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
