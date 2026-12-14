@@ -59,24 +59,34 @@ def audit(reg_path=None) -> dict:
 
 
 def reduce_entry(rid: str, write: bool = False) -> dict:
+    """証明書の種類に合わせて縮約する: 周の目録(laps>1・inner でない)は cycle=True、inner（play: 起点）は証明書の選択列を再生、他は attack 起点の find_loop。"""
     from dmsim.base.workspace import load_rules
     from dmsim.base.loopspec import LoopSpec
     from dmsim.discovery import minboard as MB
     row = R.get(rid)
     crow = R.cert_row(rid) or row
-    origin = (crow.get("certificate") or {}).get("origin")
-    if not row or not row.get("entry") or not origin or origin.startswith("play:"):
-        return {"id": rid, "skipped": "入口か起点が無い（play: 起点は inner 証明書の再生が要るので対象外）"}
+    cert = crow.get("certificate") or {}
+    origin = cert.get("origin")
+    if not row or not row.get("entry") or not origin:
+        return {"id": rid, "skipped": "入口か証明書の起点が無い"}
     rules = load_rules()
     ls = LoopSpec.from_json((ROOT / row["entry"]).read_text(encoding="utf-8"))
-    k = origin if origin.startswith("attack:") else f"attack:{origin}:player"
+    kw = {"max_nodes": 800}
+    if (cert.get("laps") or 0) > 1 and not cert.get("inner"):
+        return {"id": rid, "skipped": "周の目録から導いたサイクル: Mは選択列から求め済み（pipeline の catalog_M）で、縮約の対象外。縮約の判定は周の目録に対応していない"}
+    if cert.get("inner"):
+        kw["inner_keys"] = cert["moves"][0]
+        kw["keep"] = {c["id"] for c in row.get("core") or []}
+    elif (cert.get("laps") or 0) > 1:
+        kw["cycle"] = True
+    k = origin if origin.startswith(("attack:", "play:")) else f"attack:{origin}:player"
     try:
-        mb = MB.minimal_board(rules, MB.board_spec(ls, 1), k, name=rid, max_nodes=800)
+        mb = MB.minimal_board(rules, MB.board_spec(ls, 1), k, name=rid, **kw)
     except AssertionError:
-        return {"id": rid, "failed": "現行の入口の盤面でループが成立しない（入口が過不足 or 起点の鍵が盤面でずれる）"}
+        return {"id": rid, "failed": "現行の入口の盤面でループが成立しない" + ("（inner: 証明書の再生が縮約用の盤面で通らない既知の限界。pipeline は渡された盤面をMとして扱う）" if cert.get("inner") else ""), "mode": "inner" if cert.get("inner") else ("cycle" if kw.get("cycle") else "attack")}
     cur = sum(p.n for p in ls.minimal)
     new = sum(p.n for p in mb.loopspec.minimal)
-    out = {"id": rid, "current": cur, "reduced": new, "removed": len(mb.removed), "tests": mb.tests}
+    out = {"id": rid, "current": cur, "reduced": new, "removed": len(mb.removed), "tests": mb.tests, "mode": "inner" if cert.get("inner") else ("cycle" if kw.get("cycle") else "attack")}
     if new < cur or write:
         d = ROOT / "logs" / "audit_entries"; d.mkdir(parents=True, exist_ok=True)
         (d / f"{rid}_min.json").write_text(mb.loopspec.to_json(), encoding="utf-8")
