@@ -128,7 +128,8 @@ def _where(s, defn: str) -> str:
 
 
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
-            fallback: bool = False, start=None, wait: bool = True, tutors: dict | None = None) -> dict:
+            fallback: bool = False, start=None, wait: bool = True, tutors: dict | None = None,
+            stop_at: int | None = None, check_loop: bool = True) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.api import fair_game
     cert = {**cert, "origin": origin_key(cert["origin"])}   # 札 ID だけの起点は攻撃の起点キーにする（登録簿の証明書はこの形がある）
@@ -139,11 +140,11 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
     if opp is not None and start is None:
         opp.setup(e)
     out = {"seed": seed, "m": True, "loop_laps": 0, "win": False, "procedural": False, "fallback": False, "win_turn": None, "cause": None, "miss": None}
-    e0 = _to_origin(e.clone(), cert["origin"])
+    e0 = _to_origin(e.clone(), cert["origin"]) if check_loop else e.clone()   # check_loop=False: 縮約した勝ち用の盤面 M' はループの起点を持たなくてよい
     if e0 is None:
         out.update(m=False, cause="loop_replay", miss={"phase": "origin"})
         return out
-    _, out["loop_laps"], miss = _run_loops(e0, cert, None)   # 証明書のループがこの局面で再生できるか（段1の確認。手順の実行とは別）
+    _, out["loop_laps"], miss = _run_loops(e0, cert, None) if check_loop else (None, 0, None)   # 証明書のループがこの局面で再生できるか（段1の確認。手順の実行とは別）
     cur = e
     if miss is not None:
         out["loop_miss"] = miss
@@ -303,6 +304,9 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                     ptr[t] = jt + 1
             if own_turn(cur, 0) > max_turn:
                 break
+            if stop_at is not None and max(ptr) >= stop_at:   # 台本の stop_at 手目まで進めた局面を返す（M' の切り出し用）
+                out["engine"] = cur.clone()
+                return out
     r = cur.s.result or {}
     if r.get("winner") == 0:
         wt = own_turn(cur, 0, r.get("turn"))
