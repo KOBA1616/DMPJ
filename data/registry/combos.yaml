@@ -2308,6 +2308,2680 @@ entries:
     fingerprint: 54c64a134d3bc9bd
     commit: 525f0c4
     measured_at: '2026-11-14'
+- id: akashic_h
+  name: アカシック ナウ・オア・ネバー＋ウォカンナ（入口補強）
+  split: tuning
+  types:
+  - loop
+  core:
+  - id: dm23ex2-009
+    name: 完全水中要塞 アカシック3
+    role: エンジン（呪文の無償詠唱）
+  - id: dm23bd7-035
+    name: 魔刻の斬将オルゼキア／訪れる魔の時刻
+    role: 回収
+  - id: dmrp12-s01
+    name: 天命龍装 ホーリーエンド／ナウ・オア・ネバー
+    role: 勝ち手段
+    part: win
+  - id: dm24ex1-038
+    name: 冥土人形ウォカンナ・ピエール
+    role: 勝ち手段
+    part: win
+  win: opp_deck_out
+  entry: data/loops/entry/auto/akashic_h.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  max_turn: 2
+  budget: null
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: ''
+  digest: e3f4ac08cfbf6a2c
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/akashic_h.json（アカシック ナウ・オア・ネバー＋ウォカンナ（入口））
+  - name: ruler
+    ok: true
+    detail: '段1 24/24・段2 24/24（基準 0.8）勝ち方 {''loop'': 24}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    max_turn: 2
+    budget: 1500
+    stage1: 24/24
+    stage2: 24/24
+    stage2_rate: 1.0
+    via:
+      loop: 24
+    win_turns:
+    - 1
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: e161bbd13c84
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 2
+      start: e5d8c7811e87
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 3
+      start: 9794b4cc3975
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 4
+      start: 834be69a6556
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 5
+      start: 292634ace27a
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 6
+      start: c6d66f82659a
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 7
+      start: cd09818e1849
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 8
+      start: fcce41e78407
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 9
+      start: 254a5309fb72
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 10
+      start: 70049c1d69ae
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 11
+      start: 04502907b9ae
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 12
+      start: 512f537a51d8
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 13
+      start: 4cc5d01a081f
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 14
+      start: 4d5a7d7c3096
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 15
+      start: 5a0154a8e8bf
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 16
+      start: aa05b2db9693
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 17
+      start: 55367587e1d0
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 18
+      start: 7a2ce5438aa1
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 19
+      start: 8c317abb6cf6
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 20
+      start: 8d9c87ed1a78
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 21
+      start: 0e81fcb29192
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 22
+      start: 90aa6faa65b0
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 23
+      start: b78cad558a46
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 24
+      start: df30fad69835
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    macros:
+    - seed: 1
+      win_kind: loop_deck_out
+      n_steps: 136
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 2
+      win_kind: loop_deck_out
+      n_steps: 136
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 3
+      win_kind: loop_deck_out
+      n_steps: 121
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 4
+      win_kind: loop_deck_out
+      n_steps: 151
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 5
+      win_kind: loop_deck_out
+      n_steps: 136
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 6
+      win_kind: loop_deck_out
+      n_steps: 126
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 7
+      win_kind: loop_deck_out
+      n_steps: 141
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+    - seed: 8
+      win_kind: loop_deck_out
+      n_steps: 136
+      steps:
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp12-s01:1
+      - - pay_mana
+        - - mana:dm01-019,dm01-038,dm01-048,dm24ex1-043,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex1-038:0
+      loop_end: 2
+  version:
+    fingerprint: 7d8bfbbf8fd6cc45
+    commit: 39775a1e
+    measured_at: '2026-12-14'
 - id: akashic_hd2
   name: アカシック H.D.2. 短縮ループ
   split: discovered
@@ -5016,6 +7690,2122 @@ entries:
     fingerprint: 2b8c36a19bb9719f
     commit: 53b5ecaf
     measured_at: '2026-12-05'
+- id: akashic_hd2_h
+  name: アカシック H.D.2. 短縮ループ（入口補強）
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm23ex2-009
+    name: 完全水中要塞 アカシック3
+    role: エンジン（呪文の無償詠唱）
+  - id: dm23bd7-035
+    name: 魔刻の斬将オルゼキア／訪れる魔の時刻
+    role: 回収
+  - id: dmrp07-009
+    name: ラルド・ワースピーダ／H.D.2.
+    role: 勝ち手段
+    part: win
+  win: opp_deck_out
+  entry: data/loops/entry/auto/akashic_hd2_h.json
+  procedure:
+  - アカシック3 で H.D.2. を相手に向けて無償で唱え（相手の山札の上2枚をマナへ）、訪れる魔の時刻で墓地のラルドともう1枚の訪れる魔の時刻を回収、を繰り返す。
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  max_turn: 2
+  budget: null
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: ''
+  digest: da90af24c3266a29
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/akashic_hd2_h.json（アカシック H.D.2.（入口））
+  - name: ruler
+    ok: true
+    detail: '段1 23/24・段2 22/24（基準 0.8）勝ち方 {''loop'': 22, ''other'': 1, ''None'': 1}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    max_turn: 2
+    budget: 1500
+    stage1: 23/24
+    stage2: 22/24
+    stage2_rate: 0.917
+    via:
+      loop: 22
+      other: 1
+      None: 1
+    win_turns:
+    - 1
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: a3f2f134b918
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 2
+      start: f11ff8076404
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 3
+      start: 70492dce3c0a
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 4
+      start: 5ba4eca36ef5
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 5
+      start: 3135b4e88250
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 6
+      start: 105e946e2230
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 7
+      start: d481d52753d3
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 8
+      start: 31e1aded9c6a
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 9
+      start: 41944d78a115
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 10
+      start: 074ef04028da
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 11
+      start: ef1ef975dad2
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 12
+      start: c380fbf79162
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 13
+      start: f45260f52a1f
+      stage1: true
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 14
+      start: 3dc63bb3f963
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 15
+      start: aaadf9c44e29
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 16
+      start: 0cf36606ecb9
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 17
+      start: 5a2675fb57a4
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 18
+      start: 98a560349f01
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 19
+      start: 9a4d9635e960
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 20
+      start: 9eee56acc44a
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 21
+      start: 867d97ea45b1
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 22
+      start: 184732a1dd25
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 23
+      start: d3d6f2984cb5
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 24
+      start: 8514103c5058
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    macros:
+    - seed: 1
+      win_kind: loop_deck_out
+      n_steps: 93
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-038,dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex3-rp3tr6,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 2
+      win_kind: loop_deck_out
+      n_steps: 89
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex1-043,dmrp07-009,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 3
+      win_kind: loop_deck_out
+      n_steps: 91
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex3-rp3tr6,dmrp07-009,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 4
+      win_kind: loop_deck_out
+      n_steps: 89
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-043,dm24ex1-043,dm24ex1-043,dm24ex3-rp3tr6,dmrp07-009,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 5
+      win_kind: loop_deck_out
+      n_steps: 98
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex3-rp3tr6:0
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-038,dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex3-rp3tr6,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dmrp12-s01:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 6
+      win_kind: loop_deck_out
+      n_steps: 102
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex3-rp3tr6:0
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex1-043,dmrp07-009,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dmrp12-s01:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 7
+      win_kind: loop_deck_out
+      n_steps: 164
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex3-rp3tr6:0
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm24ex3-rp3tr6
+      - - pay_mana
+        - - mana:dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex3-rp3tr6,dmrp07-009,dmrp07-009,dmrp07-009
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+          - graveyard:dmrp12-s01:0
+          - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm24ex3-rp3tr6:0
+      - - yes_no
+        - - 'yes'
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:0
+      - - pay_mana
+        - - mana:dm03-019,dm03-046,dm04-007
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - yes_no
+        - - 'yes'
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp12-s01:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp07-009:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dmrp12-s01:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp12-s01:1:free
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+    - seed: 8
+      win_kind: loop_deck_out
+      n_steps: 90
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm24ex3-rp3tr6:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23ex2-009
+      - - pay_mana
+        - - mana:dm05-022,dm24ex1-038,dm24ex1-038,dm24ex1-038,dm24ex1-043,dm24ex1-043,dm24ex1-043,dmrp07-009,dmrp07-009,dmrp07-009
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 2
+  version:
+    fingerprint: 7d8bfbbf8fd6cc45
+    commit: 39775a1e
+    measured_at: '2026-12-14'
 - id: jashin_ore_deckout
   name: ジャシン帝＋オア:ナテハ 回復と消費の閉路で相手の山札切れ
   split: discovered
@@ -14097,7 +18887,7 @@ rejected:
     role: 部品
     part: loop
   win: effect
-  entry: null   # 2026-12-14: 入口ファイルが main に無く作り直せないため参照を外した（証明書 M は残す）
+  entry: null
   procedure: []
   lock_mode: passive
   seeds:
@@ -15540,6 +20330,111 @@ rejected:
     commit: 37be7e17
     measured_at: '2026-12-09'
   failed_at: stage1_cert
+- id: lw-51202d238320
+  name: 対戦ログ 51202d238320
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm01-083
+    name: アクア・ビークル
+    role: 部品
+    part: loop
+  - id: dm01-090
+    name: うごめく者ボーン・グール
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-51202d238320.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-51202d238320_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=9 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm01-083'', ''dm01-083'', ''dm01-090''], ''graveyard'':
+    [], ''hand'': [''dm01-108'']}、起点 attack:dm01-083:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm01-083:player
+    seed: 1
+    M:
+      bz:
+      - dm01-083
+      - dm01-083
+      - dm01-090
+      graveyard: []
+      hand:
+      - dm01-108
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 22
+    - 22
+    - 22
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 3522161d296a8b3b
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-51202d238320.json（対戦ログ 51202d238320（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm01-083:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
+  failed_at: stage1_cert
 - id: lw-5d9223189612
   name: 対戦ログ 5d9223189612
   split: discovered
@@ -15821,6 +20716,111 @@ rejected:
     fingerprint: f83b98fa51d06a34
     commit: ea4fd648
     measured_at: '2026-12-03'
+  failed_at: stage1_cert
+- id: lw-693a7be7cf6e
+  name: 対戦ログ 693a7be7cf6e
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm01-083
+    name: アクア・ビークル
+    role: 部品
+    part: loop
+  - id: dm01-090
+    name: うごめく者ボーン・グール
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-693a7be7cf6e.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-693a7be7cf6e_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=11 資源変化=loop_deck_out,resource_mana,resource_board,loop_break,loop_discard 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm01-083'', ''dm01-083'', ''dm01-090''],
+    ''graveyard'': [], ''hand'': [''dm10-076'']}、起点 attack:dm01-083:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm01-083:player
+    seed: 1
+    M:
+      bz:
+      - dm01-083
+      - dm01-083
+      - dm01-090
+      graveyard: []
+      hand:
+      - dm10-076
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 21
+    - 21
+    - 21
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 0c05e201a9a9f006
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-693a7be7cf6e.json（対戦ログ 693a7be7cf6e（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm01-083:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
   failed_at: stage1_cert
 - id: lw-6d9453febaea
   name: 対戦ログ 6d9453febaea
@@ -18324,6 +23324,111 @@ rejected:
     commit: 84365b64
     measured_at: '2026-12-07'
   failed_at: stage1_cert
+- id: lw-e7b1038bba15
+  name: 対戦ログ e7b1038bba15
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm01-083
+    name: アクア・ビークル
+    role: 部品
+    part: loop
+  - id: dm01-108
+    name: 炎のたてがみ
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-e7b1038bba15.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-e7b1038bba15_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=9 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm01-083'', ''dm01-083'', ''dm01-108'', ''dm01-108''],
+    ''graveyard'': [], ''hand'': []}、起点 attack:dm01-083:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm01-083:player
+    seed: 1
+    M:
+      bz:
+      - dm01-083
+      - dm01-083
+      - dm01-108
+      - dm01-108
+      graveyard: []
+      hand: []
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 21
+    - 21
+    - 21
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 2f15d6bd42ba25c0
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-e7b1038bba15.json（対戦ログ e7b1038bba15（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm01-083:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
+  failed_at: stage1_cert
 - id: lw-e80f947d180a
   name: 対戦ログ e80f947d180a
   split: discovered
@@ -18425,9 +23530,9 @@ rejected:
       origin: attack:dm01-083:player
       detail: 証明書を再生できない（1 周で止まる）
   version:
-    fingerprint: 9b40ed78f002de1f
-    commit: 37be7e17
-    measured_at: '2026-12-09'
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
   failed_at: stage1_cert
 - id: lw-e89fda5df917
   name: 対戦ログ e89fda5df917
