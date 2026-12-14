@@ -80,13 +80,26 @@ def reduce_entry(rid: str, write: bool = False) -> dict:
     elif (cert.get("laps") or 0) > 1:
         kw["cycle"] = True
     k = origin if origin.startswith(("attack:", "play:")) else f"attack:{origin}:player"
+    spec = MB.board_spec(ls, 1)
+    if cert.get("inner"):   # inner の証明書は山札から引く札（選択キーに札IDが入る）に依る。山札が filler だと再生が通らないので、入口の山札・盾を残して縮約する
+        from dmsim.eval import loop_entry as LE
+        full = LE.entry_spec(ls, 1)
+        for z in ("deck", "shield"):
+            if full["p0"].get(z):
+                spec["p0"][z] = list(full["p0"][z])
+        for z in ("deck_exact", "deck_left"):
+            if z in full: spec[z] = full[z]
     try:
-        mb = MB.minimal_board(rules, MB.board_spec(ls, 1), k, name=rid, **kw)
+        mb = MB.minimal_board(rules, spec, k, name=rid, **kw)
     except AssertionError:
         return {"id": rid, "failed": "現行の入口の盤面でループが成立しない" + ("（inner: 証明書の再生が縮約用の盤面で通らない既知の限界。pipeline は渡された盤面をMとして扱う）" if cert.get("inner") else ""), "mode": "inner" if cert.get("inner") else ("cycle" if kw.get("cycle") else "attack")}
+    if cert.get("inner"):   # 縮約のために残した山札・盾は M の条件ではない
+        from dataclasses import replace as _rep
+        mb.loopspec = _rep(mb.loopspec, minimal=[p for p in mb.loopspec.minimal if p.zone not in ("deck", "shield")])
     cur = sum(p.n for p in ls.minimal)
     new = sum(p.n for p in mb.loopspec.minimal)
-    out = {"id": rid, "current": cur, "reduced": new, "removed": len(mb.removed), "tests": mb.tests, "mode": "inner" if cert.get("inner") else ("cycle" if kw.get("cycle") else "attack")}
+    out = {"id": rid, "current": cur, "reduced": new, "removed": len(mb.removed), "tests": mb.tests, "mode": "inner" if cert.get("inner") else ("cycle" if kw.get("cycle") else "attack"),
+           "minimal": [(p.match.get("name"), p.n, p.zone) for p in mb.loopspec.minimal]}
     if new < cur or write:
         d = ROOT / "logs" / "audit_entries"; d.mkdir(parents=True, exist_ok=True)
         (d / f"{rid}_min.json").write_text(mb.loopspec.to_json(), encoding="utf-8")
