@@ -180,3 +180,82 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
                     "win_turn": v.win_turn, "kind": r["res"].kind, "error": r["res"].error,
                     "my_keys": r.get("my_keys"), "end_mana": r.get("end_mana")})
     return map_ordered(one, seeds, workers)   # workers（既定 DMSIM_WORKERS=1）> 1 なら局ごとにプロセス並列（結果は逐次と同じ並び）
+
+
+# ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
+def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
+                 target: str = "m", certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 workers: int | None = None, save: str | None = None) -> dict:
+    """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
+    entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
+    info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
+    相手は resistance(opp_level)（盾にトリガー）。台本は ref_seeds の基準局で記録するので、seeds と重ねない。
+    戻り: {"rows": [{seed, first, m_turn, m_variant, win_turn, late_win_turn, cause}], "basis": {...}, "summary": {...}, "path": 保存先}。
+    cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
+    from ..base.parallel import map_ordered
+    from ..engine import Engine
+    from ..search.api import fair_reach, own_turn, reach_target, resistance
+    from . import executor as X
+    from . import goal as G
+    from . import results as R
+    seeds = list(seeds)
+    if set(seeds) & set(ref_seeds) and target == "m":
+        raise ValueError("seeds が台本の基準局 ref_seeds と重なっている（台本を作った局で測ってはいけない）")
+    if target == "win" and info != "cheat":
+        raise ValueError("target='win' は info='cheat' のみ")
+    deck = list(deck)
+    certs = certs or {}
+    lss, goal, procs, labels = [], G.WinGoal(), [], []
+    if target == "m":
+        labels = [x if isinstance(x, str) else x.name for x in entries]
+        lss, goal = G.entry_goals(entries)
+        for ls in lss:   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
+            cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
+            scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
+            procs.append((cert, scripts or None))
+    opp, odeck = resistance(opp_level)
+
+    def one(sd):
+        fp = sd % 2
+        first = fp == 0
+        row = {"seed": sd, "first": first, "m_turn": None, "m_variant": None, "win_turn": None, "late_win_turn": None, "cause": None}
+        e = Engine.new_game(rules, [deck, list(odeck)], sd, fp)
+        if opp is not None:
+            opp.setup(e)
+        pol = opp.policy if opp is not None else None
+        if info == "cheat":
+            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol)
+            reached, eng = r.reached, r.engine
+        else:
+            r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=2 * max_own_turn, seed=sd, opp_policy=pol, **(fair_opts or {}))
+            reached, eng = r["reached"], r.get("engine")
+        if not reached:
+            row["cause"] = "no_reach"
+            return row
+        t = own_turn(eng, 0)
+        if target == "win":
+            row.update(win_turn=t if t <= max_own_turn else None, cause="won")
+            return row
+        row["m_turn"] = t
+        i = next(k for k, g in enumerate(goal.goals) if g.met(eng))
+        row["m_variant"] = labels[i]
+        cert, scripts = procs[i]
+        if not cert or not scripts:
+            row["cause"] = "no_script"
+            return row
+        out = X.execute(rules, lss[i], cert, scripts, sd, max_turn=max_own_turn, opp_level=opp_level, start=eng, check_loop=False)
+        if out["win"]:
+            row.update(win_turn=out["win_turn"], cause="won")
+        else:
+            row.update(late_win_turn=out["win_turn"], cause=out["cause"] or "opp")
+        return row
+
+    rows = map_ordered(one, seeds, workers)
+    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "info": info, "opp_level": opp_level,
+             "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
+             "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
+    basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
+    res = {"rows": rows, "basis": basis, "basis_hash": R.basis_hash(basis), "summary": R.summarize_kill(rows, max_own_turn)}
+    if save:
+        res["path"] = str(R.save_run(save, basis, rows))
+    return res

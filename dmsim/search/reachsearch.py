@@ -74,7 +74,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
         nxt = []
         for cur in layer:
             d = ts._settle(cur)
-            if board_met_(cur, me, target) and _quiet(d, settled):
+            if board_met_(cur, me, target) and _quiet(d, settled) and turn_of(cur) <= max_turn:   # 上限を超えたターンでの到達は届いたと数えない（2026-12-15 監査 P1-6）
                 return ReachResult(True, nodes, cur, turn_of(cur), 1.0)
             if result_of(cur) is not None or d is None:
                 continue
@@ -91,7 +91,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
                 child = cur.clone()
                 child.answer(ch)
                 cd = ts._settle(child)
-                if board_met_(child, me, target) and _quiet(cd, settled):
+                if board_met_(child, me, target) and _quiet(cd, settled) and turn_of(child) <= max_turn:
                     return ReachResult(True, nodes, child, turn_of(child), 1.0)
                 if result_of(child) is not None:
                     continue
