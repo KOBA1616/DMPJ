@@ -102,3 +102,41 @@ def test_run_through_rows_have_daily_shape(monkeypatch):
     assert calls == [(["e1", "e2"], 101, 1, 4)]           # 入口はデッキごとにまとめて1回・台本の基準局(1〜5)と重ならない・相手段階1・自分の4T
     r = out["rows"][0]
     assert r["kill_estimate"] == 0.2083 and r["meets_target"] and r["finish_within"] == 0.5 and out["definition"] == "through"
+
+
+def test_summarize_kill_by_finish_picks_best():
+    rows = [{"m_turn": 3, "win_turn": None, "cause": "x", "by_finish": {"script": {"win_turn": 4}, "fair": {"win_turn": None}, "hybrid": {"win_turn": 4}}},
+            {"m_turn": 3, "win_turn": None, "cause": "x", "by_finish": {"script": {"win_turn": None}, "fair": {"win_turn": 4}, "hybrid": {"win_turn": 4}}}]
+    s = R.summarize_kill(rows, 4)
+    assert s["by_finish"]["script"]["kill"] == 1 and s["by_finish"]["hybrid"]["kill"] == 2 and s["best_finish"] == "hybrid"
+
+
+def test_run_through_adopts_best_finish(monkeypatch):
+    from dmsim.discovery import killrate as KR
+    monkeypatch.setattr(KR, "pairs", lambda entries, decks: [(e, d) for e in entries for d in decks])
+    seen = {}
+
+    def fake(rules, deck, es, seeds, **kw):
+        seen["finish"] = kw["finish"]
+        return {"summary": {"n": 10, "reach": 5, "reach_rate": 0.5, "kill": 1, "kill_rate": 0.1, "kill_ci": [0, 0.3], "causes": {},
+                            "by_finish": {"script": {"kill": 1, "kill_rate": 0.1, "kill_ci": [0, 0.3]}, "hybrid": {"kill": 3, "kill_rate": 0.3, "kill_ci": [0.1, 0.6]}},
+                            "best_finish": "hybrid"}, "basis_hash": "h"}
+
+    out = KR.run_through(None, ["e"], {"d": ["x"]}, measure=fake, log=lambda *_: None)
+    r = out["rows"][0]
+    assert seen["finish"] == ("script", "direct", "hybrid") and r["finish_best"] == "hybrid" and r["kill_estimate"] == 0.3 and r["by_finish"]["script"]["kill"] == 1
+
+
+def test_reach_target_collect_returns_sorted_alternatives(rules):
+    deck = load_deck("data/decks/basebuild_saga_v3.yaml")
+    lss, goal = G.entry_goals(["saga"])
+    for sd in range(100, 106):
+        e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
+        alts: list = []
+        r = reach_target(e, {}, 0, width=40, max_turn=8, goal=goal, settled=True, collect=3, alts_out=alts)
+        if r.reached:
+            assert 1 <= len(alts) <= 3 and alts[0] is r.engine
+            ts = [a.s.turn for a in alts]
+            assert ts == sorted(ts) and all(goal.met(a) for a in alts)
+            return
+    pytest.skip("この seed 範囲では到達しなかった")

@@ -69,6 +69,16 @@ def summarize_kill(rows: list[dict], max_own_turn: int = 4) -> dict:
     win = sum(r.get("win_turn") is not None and r["win_turn"] <= max_own_turn for r in rows)
     p, lo, hi = wilson(win, n)
     rp, rlo, rhi = wilson(reach, n)
-    return {"n": n, "reach": reach, "reach_rate": round(rp, 4), "reach_ci": [round(rlo, 4), round(rhi, 4)],
-            "kill": win, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)],
-            "causes": dict(Counter(r.get("cause") for r in rows))}
+    out = {"n": n, "reach": reach, "reach_rate": round(rp, 4), "reach_ci": [round(rlo, 4), round(rhi, 4)],
+           "kill": win, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)],
+           "causes": dict(Counter(r.get("cause") for r in rows))}
+    names = list(next((r["by_finish"] for r in rows if r.get("by_finish")), {}))   # 到達後の方式を複数比べた時: 方式ごとの率と、良いほう（同点は先に挙げた方式）
+    if names:
+        by = {}
+        for f in names:
+            k = sum(((r.get("by_finish") or {}).get(f) or {}).get("win_turn") is not None for r in rows)
+            fp, flo, fhi = wilson(k, n)
+            by[f] = {"kill": k, "kill_rate": round(fp, 4), "kill_ci": [round(flo, 4), round(fhi, 4)]}
+        out["by_finish"] = by
+        out["best_finish"] = max(names, key=lambda f: (by[f]["kill"], -names.index(f)))
+    return out

@@ -27,6 +27,7 @@ def main(argv=None):
     ap.add_argument("--target", default="m")
     ap.add_argument("--finish", default=None)
     ap.add_argument("--origin", default="opening")
+    ap.add_argument("--m-alts", type=int, default=8)
     ap.add_argument("--budget", type=int, default=1500)
     ap.add_argument("--opp", type=int, default=1)
     ap.add_argument("--max-own-turn", type=int, default=4)
@@ -39,7 +40,7 @@ def main(argv=None):
     reg = {k: v for k, v in auto_entries().items() if v}
     entries = [e for e in a.entries.split(",") if e] if a.target == "m" else []
     r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
-                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=a.finish, origin=a.origin, budget=a.budget,
+                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget, m_alts=a.m_alts,
                      certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}")
     print(json.dumps({"deck": a.deck, "path": r.get("path"), **r["summary"]}, ensure_ascii=False))
     return 0
