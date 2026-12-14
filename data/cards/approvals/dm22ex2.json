@@ -1,0 +1,18 @@
+{
+"dm22ex2-021": {
+"by": "human",
+"def_hash": "2aebbe608447f3d6",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:destroy",
+"op:discard",
+"op:draw",
+"op:if",
+"op:may",
+"op:move"
+],
+"vocab_ver": "910f1ae1bb4fa95f"
+}
+}

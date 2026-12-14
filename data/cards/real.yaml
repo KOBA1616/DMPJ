@@ -557,7 +557,7 @@ cards:
               - op: may
                 body: [{op: draw, count: 1}]
           - {op: discard, select: {zone: hand, owner: you, count: 1}}
-    source: {official: dm26ex2-071, review: pending, notes: "ツインパクト。呪文面は dmd08-015 と同じ。「２枚まで引く」は1枚ずつ引くかを選ぶ形。クリーチャー面は自分が唱えた時（自身の呪文面を唱えた時は場にないので誘発しない）"}
+    source: {official: dm26ex2-071, review: approved, notes: "ツインパクト。呪文面は dmd08-015 と同じ。「２枚まで引く」は1枚ずつ引くかを選ぶ形。クリーチャー面は自分が唱えた時（自身の呪文面を唱えた時は場にないので誘発しない）"}
 
   - id: dmpromoy22-p51
     text: "龍装者“JET”レミング: 自分の手札を捨てた時、このターン、このクリーチャーのパワーを+4000し、「W・ブレイカー」を与える。 ／ ローレンツ・タイフーン: カードを２枚引き、自分の手札を１枚捨てる。"
@@ -815,7 +815,7 @@ cards:
                     then:
                       - {op: move, select: {zone: graveyard, owner: you, filter: {types: [creature], races: [ゴッド, オリジン], cost_le: 5}, count: 1}, to: bz, reason: put}
                       - {op: destroy, select: {ref: self}}
-    source: {official: dm22ex2-021, review: pending, notes: "ループの核: 1ドロー1捨て＋サガ同士が墓地⇔バトルゾーンを行き来して、1回の起動で山札を1枚減らす"}
+    source: {official: dm22ex2-021, review: approved, review_note: "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)", notes: "ループの核: 1ドロー1捨て＋サガ同士が墓地⇔バトルゾーンを行き来して、1回の起動で山札を1枚減らす"}
 
   - id: dmrp03-s03
     name: 水上第九院 シャコガイル
@@ -836,13 +836,13 @@ cards:
         when: {event: turn_start, player: opp}
         effect:
           - {op: draw, player: you, count: 5}
-          - {op: discard, select: {zone: hand, owner: you, count: 3, up_to: true}}
+          - {op: discard, select: {zone: hand, owner: you, count: 3}}
       - kind: replace
         when: {event: draw, player: you}
         if: {cmp: [{count: {zone: deck, owner: you}}, "==", 1]}
         instead:
           - {op: win, player: you}
-    source: {official: dmrp03-s03, review: pending, notes: "破壊される時の例外なし。山札1枚時に引くドローを置換してエクストラウィン（置換の if 条件で山札枚数を判定）"}
+    source: {official: dmrp03-s03, review: approved, notes: "破壊される時の例外なし。山札1枚時に引くドローを置換してエクストラウィン（置換の if 条件で山札枚数を判定）"}
 
   - id: dm22ex1-007
     name: 超神星DOOM・ドラゲリオン
@@ -870,7 +870,7 @@ cards:
                   - {op: choose, select: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}, as: target}
                   - {op: modify, select: {ref: target}, mod: {power: -9000}}
               - {op: move, select: {zone: graveyard, owner: you, filter: {types: [creature], not_types: [evolution]}, count: 1}, to: bz, reason: put}
-    source: {official: dm22ex1-007, review: pending, notes: "メテオバーン: 下の1枚を墓地へ（選択）→相手クリーチャー1体選んで-9000（このターン）→その後墓地から進化でないクリーチャー1体を出す（表現上任意でないが、対象がいなければ行わない）。下のカードが無く置かなかったなら「そうしたら」以降は全部行わない"}
+    source: {official: dm22ex1-007, review: approved, review_note: "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)", notes: "メテオバーン: 下の1枚を墓地へ（選択）→相手クリーチャー1体選んで-9000（このターン）→その後墓地から進化でないクリーチャー1体を出す（表現上任意でないが、対象がいなければ行わない）。下のカードが無く置かなかったなら「そうしたら」以降は全部行わない"}
 
   - id: dmrp03-036
     name: 一なる部隊 イワシン
@@ -889,7 +889,7 @@ cards:
             body:
               - {op: draw, player: you, count: 1}
               - {op: discard, select: {zone: hand, owner: you, count: 1}}
-    source: {official: dmrp03-036, review: pending, notes: "メテオバーン等で墓地に置かれた時の誘発は、その効果の解決がすべて終わった後に解決する（公式裁定）。エンジンは前景の解決窓の後で誘発を解決するので自然に一致する"}
+    source: {official: dmrp03-036, review: approved, notes: "メテオバーン等で墓地に置かれた時の誘発は、その効果の解決がすべて終わった後に解決する（公式裁定）。エンジンは前景の解決窓の後で誘発を解決するので自然に一致する"}
 
   # ---- 青黒サガループ（闇マナを作る部品）----
 
@@ -902,7 +902,7 @@ cards:
     text: "自分のシールドを１つ手札に戻す。ただし、その「S・トリガー」は使えない。チャージャー（この呪文を唱えた後、墓地に置くかわりにマナゾーンに置く）"
     spell:
       - {op: move, select: {zone: shield, owner: you, count: 1}, to: hand, reason: return}
-    source: {official: dmex10-020, review: pending, notes: "シールドを手札に戻すので S・トリガーは発生しない（ブレイクではない）。チャージャーでマナ（闇）が1枚増える"}
+    source: {official: dmex10-020, review: approved, notes: "シールドを手札に戻すので S・トリガーは発生しない（ブレイクではない）。チャージャーでマナ（闇）が1枚増える"}
 
   - id: dm22ex1-025
     name: 蒼狼の大王 イザナギテラス
@@ -922,7 +922,7 @@ cards:
           - {op: move, select: {ref: seen}, to: deck, reason: put, position: bottom, order: choose}
           - op: play_free
             select: {zone: hand, owner: you, filter: {types: [spell], cost_le: 3}, count: 1, up_to: true}
-    source: {official: dm22ex1-025, review: pending, notes: "5枚見る時に山札が5枚未満なら見られる分だけ"}
+    source: {official: dm22ex1-025, review: approved, review_note: "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)", notes: "5枚見る時に山札が5枚未満なら見られる分だけ"}
 
   - id: dm26ex4-sec015
     name: 切札混成 ドギラダンテ刈

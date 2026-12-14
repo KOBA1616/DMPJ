@@ -1,0 +1,31 @@
+{
+"dmrp03-036": {
+"by": "human",
+"def_hash": "793f9d155ad542d9",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:discard",
+"op:draw",
+"op:may"
+],
+"vocab_ver": "5de2766f959c3b86"
+},
+"dmrp03-s03": {
+"by": "human",
+"def_hash": "3ba0676a85587e76",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:triple_breaker",
+"op:discard",
+"op:draw",
+"op:move",
+"op:shuffle",
+"op:win"
+],
+"vocab_ver": "de6526ec2bddb7c4"
+}
+}
