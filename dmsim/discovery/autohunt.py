@@ -217,6 +217,24 @@ def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate
     return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0), finish=finish_rates(killrate))
 
 
+def run_rebuild_through_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None) -> dict:
+    """通しキル率が目標未満のデッキ(日次の killrate の行)を、通しキル率で組み直す(rebuild_through)。入口は行の入口、証明書は登録簿から。結果は {デッキ: 報告の辞書}。
+    cfg の rebuild_through_decks が空でなければ、その数だけ(既定1)を、キル率の低い順に回す。"""
+    from . import killrate as KR
+    from .rebuild_through import RebuildSpec, rebuild_through
+    certs = KR.auto_entries(path)
+    rows = [r for r in (killrate or {}).get("rows", []) if "kill_estimate" in r and not r.get("meets_target")]
+    rows.sort(key=lambda r: r["kill_estimate"])
+    out = {}
+    spec = RebuildSpec(tag="daily", confirm_n=cfg.get("rebuild_through_n", 60), screen_n=cfg.get("rebuild_through_screen_n", 24), workers=cfg.get("killrate_workers"))
+    for r in rows[: cfg.get("rebuild_through_decks", 1)]:
+        try:
+            out[r["deck"]] = rebuild_through(rules, load_deck(r["deck"]), r["entry"].split(","), certs=certs, spec=spec, log=log).as_dict()
+        except Exception as ex:   # 1件の失敗で止めない
+            out[r["deck"]] = {"error": f"{type(ex).__name__}: {ex}"}
+    return out
+
+
 ROTATE_LINES = 1000   # 追記ログ(killrate_runs / hunt_runs)の行数上限
 
 
@@ -286,6 +304,8 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         summary["certgap"] = {k: v.get("status") for k, v in CG.fill(seconds=min(cfg["certgap_seconds"], left()), item_seconds=cfg["certgap_item_seconds"], retry=True).items()}
     if cfg.get("rebuild") and left() > 0:   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
         summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
+    if cfg.get("rebuild_through") and left() > 0:   # 目標未満の組を通しキル率で組み直す(既定は切。重い)
+        summary["rebuild_through"] = run_rebuild_through_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     from ..base import retention
