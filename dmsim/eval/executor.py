@@ -81,23 +81,26 @@ def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
     return None
 
 
-def plain_answer(d: dict) -> list[int]:
-    """目的の無い決定に答える既定の手: pass があれば pass、並べ替え・全部選ぶ決定は全部を並べた順列（[0] だと IllegalAnswer になる、2026-12-15 監査 P0-3）、他は先頭 min 枚。"""
+def _default_answer(d) -> list[int]:
+    """起点まで進める間の既定の答え。パスがあればパス、並べ替えは全部をそのままの順、それ以外は最小枚数を先頭から。"""
     ks = [o["key"] for o in d["options"]]
-    if d["kind"] == "order_cards" or d["min"] == d["max"] == len(ks) > 1:
-        return list(range(len(ks)))
     if "pass" in ks:
         return [ks.index("pass")]
-    return list(range(d["min"])) or [0]
+    if d["kind"] == "order_cards":
+        return list(range(len(ks)))
+    return list(range(max(1, d.get("min", 1))))[: max(1, d.get("max", 1))]
+
+
+plain_answer = _default_answer   # 公開名（通しのテスト・他の呼び手用）
 
 
 def _to_origin(e, k: str):
     e0 = e.clone()
-    while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
-        try:
-            e0.answer(plain_answer(d))
-        except IllegalAnswer:
-            return None
+    try:
+        while (d := e0.advance()) is not None and not (d["player"] == 0 and k in [o["key"] for o in d["options"]]):
+            e0.answer(_default_answer(d))
+    except IllegalAnswer:   # 自然な到達局面で保留中の選択（order_cards など）が既定の答えで通らない時は、起点が取れなかった扱い
+        return None
     return e0 if d is not None else None
 
 
