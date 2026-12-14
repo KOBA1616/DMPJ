@@ -14097,7 +14097,7 @@ rejected:
     role: 部品
     part: loop
   win: effect
-  entry: data/loops/entry/auto/lw-05232228fad2.json
+  entry: null   # 2026-12-14: 入口ファイルが main に無く作り直せないため参照を外した（証明書 M は残す）
   procedure: []
   lock_mode: passive
   seeds:
