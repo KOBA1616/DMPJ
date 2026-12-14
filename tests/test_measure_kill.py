@@ -140,3 +140,31 @@ def test_reach_target_collect_returns_sorted_alternatives(rules):
             assert ts == sorted(ts) and all(goal.met(a) for a in alts)
             return
     pytest.skip("この seed 範囲では到達しなかった")
+
+
+def test_kill_summary_picks_best_finish():
+    rows = [{"seed": 1, "m_turn": 3, "win_turn": 4, "cause": "won", "by_finish": {"a": {"win_turn": None}, "b": {"win_turn": 4}}},
+            {"seed": 2, "m_turn": None, "win_turn": None, "cause": "no_reach", "by_finish": {}}]
+    res = {"summary": R.summarize_kill(rows, 4), "basis_hash": "h"}
+    k = api.kill_summary(res)
+    assert k.n == 2 and k.reach == 1 and k.best_finish == "b" and k.kill == 1 and k.finish_within == 1.0 and k.basis_hash == "h"
+
+
+def test_kill_settings_fair_and_kwargs():
+    s = api.KillSettings(finish=("script", "direct"), workers=2)
+    f = s.fair()
+    assert f.info == "fair" and f.finish == ("script", "fair") and s.info == "cheat"
+    kw = s.kwargs()
+    assert kw["finish"] == ["script", "direct"] and kw["max_own_turn"] == 4 and kw["width"] == 300
+
+
+def test_rebuild_through_selects_with_stub(monkeypatch):
+    from dmsim.discovery import rebuild_through as RT
+    monkeypatch.setattr(RT, "variants_of", lambda rules, deck, entry, spec: {"base": deck, "mill4": deck + ["x"]})
+    monkeypatch.setattr(RT.RB, "reach_bound", lambda *a, **k: [])
+    monkeypatch.setattr(RT.RB, "summarize", lambda rows: {"within4": 0.0})
+    def stub(rules, d, entries, seeds, st, certs=None):
+        k = 10 if "x" in d else 2
+        return api.KillSummary(n=100, reach=20, reach_rate=.2, kill=k, kill_rate=k / 100, kill_ci=(k / 100 - .01, k / 100 + .01), best_finish=None, causes={}, basis_hash="h"), {}
+    rep = RT.rebuild_through(None, ["a"], ["e"], spec=RT.RebuildSpec(), log=lambda m: None, measure=stub)
+    assert rep.best == "mill4" and "fair" in rep.confirm["base"] and rep.as_dict()["best"] == "mill4"
