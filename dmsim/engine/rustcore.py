@@ -163,10 +163,12 @@ def _simple_effect(ops, top=True) -> bool:
             continue
         if k == "shuffle" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
             continue
-        if k == "modify" and set(o) <= {"op", "select", "mod"} and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"power"} \
+        if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") == "end_of_turn" \
+                and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"power"} \
                 and isinstance(o["mod"]["power"], int) and not isinstance(o["mod"]["power"], bool) and isinstance(o.get("select"), dict) \
-                and set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self",):
-            continue   # このターンの間のパワー修整（変数で指した対象）
+                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self",))
+                     or (not o["select"].get("ref") and _simple_selector(o["select"]))):
+            continue   # このターンの間のパワー修整（変数で指した対象、またはセレクタで選んだ対象。対象は解決時に固定）
         if k == "modify" and o.get("dynamic") is True and set(o) <= {"op", "select", "mod", "dynamic", "duration"} \
                 and o.get("duration", "end_of_turn") == "end_of_turn" and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"deny"} \
                 and isinstance(o["mod"]["deny"], list) and all(isinstance(x, str) for x in o["mod"]["deny"]) \
@@ -178,8 +180,9 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
         if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and o["select"].get("zone") in ("hand", "graveyard"):
             continue
-        if k == "modal" and set(o) <= {"op", "modes", "count"} and isinstance(o.get("count", 1), int) \
-                and isinstance(o.get("modes"), list) and 1 <= o.get("count", 1) <= len(o["modes"]) \
+        if k == "modal" and set(o) <= {"op", "modes", "count", "repeat"} and isinstance(o.get("count", 1), int) \
+                and isinstance(o.get("repeat", False), bool) and isinstance(o.get("modes"), list) \
+                and (1 <= o.get("count", 1) <= len(o["modes"]) or (o.get("repeat") and o.get("count", 1) >= 1)) \
                 and all(isinstance(m, list) and _simple_effect(m, False) for m in o["modes"]):
             continue
         if k == "end_turn" and set(o) == {"op"}:

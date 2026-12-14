@@ -320,3 +320,35 @@ def test_optional_replace_cards_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_modal_modify_cards_match(real_env, seed):
+    """段階4-c: 繰り返し選べる modal（repeat）と、セレクタで選んだ対象へのパワー修整を持つ札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def has(a, pred):
+        ops = a.get("effect", []) if a["kind"] == "trigger" else []
+        stack = list(ops)
+        while stack:
+            o = stack.pop()
+            if pred(o):
+                return True
+            for k in ("body", "then", "else"):
+                stack += o.get(k, [])
+            for m in o.get("modes", []):
+                stack += m
+        return False
+    cards = [i for i in pool if any(has(a, lambda o: o["op"] == "modal" and o.get("repeat")
+                                      or (o["op"] == "modify" and "ref" not in o.get("select", {}) and "dynamic" not in o))
+                                    for a in r.cards[i].abilities)]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

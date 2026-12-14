@@ -1744,9 +1744,10 @@ impl Engine {
             }
             "modal" => {
                 // 「次のうちいずれか count 個を選ぶ」（repeat なし）: 異なるモードを選び、書かれた順に解決する
-                if op.get("repeat").and_then(|v| v.as_bool()).unwrap_or(false) {
-                    return uns("modal repeat");
+                if op.get("unchosen_only").is_some() || op.get("player").is_some() {
+                    return uns("modal options");
                 }
+                let repeat = op.get("repeat").and_then(|v| v.as_bool()).unwrap_or(false);
                 let n = op.get("count").and_then(|v| v.as_i64()).unwrap_or(1);
                 let modes = op["modes"].as_array().cloned().unwrap_or_default();
                 {
@@ -1757,11 +1758,29 @@ impl Engine {
                 }
                 let you = env["you"].as_i64().unwrap();
                 let opts: Vec<Value> = (0..modes.len()).map(|i| json!({"key": format!("mode:{}", i)})).collect();
-                let mut ans = match self.ask(you, "choose_mode", opts, n as usize, n as usize) {
-                    Ask::Decision(d) => return Ok(Some(d)),
-                    Ask::Answer(x) => x,
+                let ans: Vec<usize> = if repeat {
+                    // 1つずつ n 回選び（同じものも可）、選んだ順に解決する（Python の op_modal と同じ。選んだ分は os.picked に残す）
+                    loop {
+                        let have = self.s.tasks.last().unwrap()["os"]["picked"].as_array().unwrap().len() as i64;
+                        if have >= n {
+                            break;
+                        }
+                        match self.ask(you, "choose_mode", opts.clone(), 1, 1) {
+                            Ask::Decision(d) => return Ok(Some(d)),
+                            Ask::Answer(x) => {
+                                self.s.tasks.last_mut().unwrap()["os"]["picked"].as_array_mut().unwrap().push(json!(x[0]));
+                            }
+                        }
+                    }
+                    self.s.tasks.last().unwrap()["os"]["picked"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as usize).collect()
+                } else {
+                    let mut a = match self.ask(you, "choose_mode", opts, n as usize, n as usize) {
+                        Ask::Decision(d) => return Ok(Some(d)),
+                        Ask::Answer(x) => x,
+                    };
+                    a.sort();
+                    a
                 };
-                ans.sort();
                 let kids: Vec<Value> = ans.iter().map(|&i| json!({"t": "effect", "ops": modes[i], "pc": 0, "env": env, "os": {}})).collect();
                 if !kids.is_empty() {
                     self.defer(kids);
