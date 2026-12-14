@@ -21,7 +21,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def parts_of(name: str) -> dict[str, int]:
     """入口 M の自分の場・墓地の部品 {札ID: 必要枚数}（山札から引く札の下限）。"""
-    ls = L.load(name)
+    try:
+        ls = L.load(name)
+    except FileNotFoundError:
+        import warnings
+        warnings.warn(f"入口ファイルが無いのでスキップ: {name}")   # 欠けた入口で測定全体を落とさない（2026-12-14）
+        return {}
     out: dict[str, int] = {}
     for p in ls.minimal:
         nm = (p.match or {}).get("name")
