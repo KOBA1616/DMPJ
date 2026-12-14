@@ -51,6 +51,19 @@ def main(argv=None):
             latest.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:
         pass
+    try:   # 登録簿の入口の点検と4T到達（新しく登録された入口にも当たる。残り予算の範囲）
+        sys.path.insert(0, str(ROOT / "tools"))
+        import audit_entries
+        left = cfg.get("total_seconds", 1500) - (time.time() - t_start)
+        au = audit_entries.run_daily(seconds=max(min(left, 300), 0))
+        d = json.loads(latest.read_text(encoding="utf-8")); d["entry_audit"] = au
+        # 登録簿に載った入口・経路のファイルがコミットから漏れないよう、未追跡のファイルを一覧に残す（日次のコミットはこの一覧も add する）
+        st = subprocess.run(["git", "status", "--porcelain", "data/loops", "data/registry"], cwd=ROOT, capture_output=True, text=True).stdout
+        d["files_to_commit"] = [l[3:] for l in st.splitlines() if l.strip()]
+        latest.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("entry_audit:", len(au["audit_problems"]), "problems,", len(au["reach"]), "reach measured")
+    except Exception as ex:   # noqa: BLE001  点検の失敗で日次を止めない
+        print("entry_audit failed:", type(ex).__name__, ex)
     print("rust_sync:", rs["status"])
     print(json.dumps({k: s[k] for k in ("games", "errors", "stages", "registered", "certified", "regression_failed", "seconds")}, ensure_ascii=False))
     if s.get("killrate"):

@@ -144,8 +144,10 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
     base = run
     run = lambda r, c, **k: _run_in_deck(base, r, c, deck, **k)   # 盤面の札は対局のデッキから配る（中核4枚ずつのデッキでは足りない）
     out = LW.watch_game(rules, w, res, run=run, tail=cfg["tail"], path=path, seen=seen)
+    reg = registry.load(path)
+    in_registry = {row["id"] for k in ("entries", "rejected") for row in reg[k]}   # 登録簿に行がある候補のファイルは消さない（再発見で段が none の時に、入口が欠落する原因だった）
     for r in out["reports"]:   # 回帰が無かった候補の入口・デッキは残さない（候補ごとに書かれるため溜まる）
-        if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-"):
+        if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-") and r["id"] not in in_registry:
             for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
                 f.unlink(missing_ok=True)
     return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
