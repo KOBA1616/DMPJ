@@ -587707,3 +587707,958 @@ cards:
     review: pending
     notes: '班J: シンパシーは dmrp12-015 同形、GR召喚定型、GRすべてにブロッカーは static affects types:[gr]
       grant blocker。'
+- id: dmrp12-059
+  name: とことこガム太郎
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 5
+  power: 12000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  keywords:
+  - guardman
+  - cannot_attack_player
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - gr
+        - '>='
+        - 3
+      then:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+  text: 'ガードマン（このクリーチャーをタップして、相手クリーチャーの攻撃先を、自分の他のクリーチャーからこのクリーチャーに変更してもよい）
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    このクリーチャーがバトルゾーンに出た時、GR召喚する。その後、バトルゾーンに自分のGRクリーチャーが３体以上あれば、そのターン、このクリーチャーに「マッハファイター」を与える。
+
+    （GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）
+
+    （「マッハファイター」を持つクリーチャーは、バトルゾーンに出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）'
+  source:
+    official: dmrp12-059
+    review: pending
+    notes: 'GR召喚は system.txt 定型（zone: gr から reason: summon）。GR3体以上の判定は召喚後。マッハファイター付与は同形先例（出た時
+      modify allow attack_creature other tapped:false、duration end_of_turn）に倣う。'
+- id: dmsd10-006
+  faces:
+  - name: 音奏 トラークル
+    types:
+    - creature
+    civs:
+    - light
+    cost: 3
+    power: 1000
+    races:
+    - メタリカ
+    - ワンダフォース
+    keywords:
+    - blocker
+    - cannot_attack_player
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: move
+        select:
+          zone: gr
+          owner: you
+          from_top: 1
+          count: 1
+        to: bz
+        reason: summon
+  - name: 音奏曲第5番「音竜巻」
+    types:
+    - spell
+    civs:
+    - water
+    cost: 1
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 5000
+        count: 1
+  mana: 1
+  text: '音奏 トラークル: ブロッカー / このクリーチャーは、相手プレイヤーを攻撃できない。 / このクリーチャーがバトルゾーンに出た時、GR召喚する。
+    / 音奏曲第5番「音竜巻」: 相手のパワー5000以下のクリーチャーを１体選び、持ち主の手札に戻す。'
+  source:
+    official: dmsd10-006
+    review: pending
+    notes: '班B: ツインパクト。クリーチャー面はブロッカー＋cannot_attack_player キーワード＋出た時GR召喚定型（zone: gr
+      上から1枚を reason: summon）。呪文面はパワー5000以下1体バウンス（op: bounce）。'
+- id: dm26ex4-cho002
+  name: ジョリー・ザ・ジョルネード
+  types:
+  - creature
+  civs:
+  - water
+  cost: 7
+  power: 10000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マスターJトルネード：相手のターンの終わりに、このクリーチャーが自分の手札にあり、このターンに他の「マスターJトルネード」を使っていなければ、自分のジョーカーズ・クリーチャーをコストの合計が10以上になるように好きな数選び、手札に戻してもよい。そうしたら、このクリーチャーを出す。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、GR召喚を３回する。
+
+    自分のジョーカーズはブロックされない。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+      player: opp
+    if:
+      not:
+        marked: master_j_tornado
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - total_cost:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: ジョーカーズ
+        - '>='
+        - 10
+      then:
+      - op: may
+        body:
+        - op: mark
+          name: master_j_tornado
+        - op: move
+          select:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: ジョーカーズ
+            total_cost_ge: 10
+          to: hand
+          reason: return
+        - op: move
+          select:
+            ref: self
+          to: bz
+          reason: put
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        race_has: ジョーカーズ
+    mod:
+      deny:
+      - be_blocked
+  source:
+    official: dm26ex4-cho002
+    review: pending
+    notes: '班B: マスターJトルネードは dm26rp3-s003 型（zone: hand の turn_end 誘発＋total_cost 事前判定＋total_cost_ge
+      選択、手札戻し reason: return、「出す」は move reason: put）に、ファイナル革命先例の mark 判定（if not marked＋op:
+      mark、同じ印名 master_j_tornado）を組み合わせた。印は may の body 内に置き、戻さない選択では「使った」ことにならない形。出た時GR召喚定型を3回。自分のジョーカーズ（自身含む）ブロックされないは
+      static deny be_blocked。'
+    aliases:
+    - dmex19-m28
+    - dmrp11-m01
+- id: dm23ex2-039
+  faces:
+  - name: 審絆の彩り 喜望
+    types:
+    - creature
+    civs:
+    - light
+    cost: 10
+    power: 5500
+    races:
+    - メタリカ
+    - ワンダフォース
+    keywords:
+    - blocker
+    abilities:
+    - kind: static
+      zone: hand
+      affects: self
+      mod:
+        cost:
+          amount: -1
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        cost_min: 1
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            tapped: false
+          count: any
+        as: t
+      - op: tap
+        select:
+          ref: t
+          count: all
+      - op: repeat
+        times:
+          count:
+            ref: t
+        body:
+        - op: move
+          select:
+            zone: gr
+            owner: you
+            from_top: 1
+            count: 1
+          to: bz
+          reason: summon
+  - name: キーボード・アクセス
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 4
+    keywords:
+    - s_trigger
+    spell:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+      to: mana
+      reason: put
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          count: 1
+        to: hand
+        reason: return
+  mana: 1
+  text: '審絆の彩り 喜望: シンパシー：クリーチャー / ブロッカー / このクリーチャーが出た時、自分のアンタップしているクリーチャーを好きな数、タップしてもよい。こうしてタップしたクリーチャー１体につき１回、GR召喚する。
+    ／ キーボード・アクセス: S・トリガー / 自分の山札の上から１枚目をマナゾーンに置く。その後、カードを１枚、自分のマナゾーンから手札に戻してもよい。'
+  source:
+    official: dm23ex2-039
+    review: pending
+    notes: 'シンパシーは static（zone: hand）の cost count 式（下限1）。GR召喚は超GR上から reason: summon'
+    aliases:
+    - dmrp11-001
+- id: dmex05-033
+  faces:
+  - name: GARIGARI・ナッパム
+    types:
+    - creature
+    civs:
+    - fire
+    cost: 6
+    power: 6000
+    races:
+    - ビートジョッキー
+    - ワンダフォース
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: all
+        mod:
+          battle_power:
+            amount: 6000
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: move
+        from: bz
+        to: graveyard
+        reason: destroy
+        subject:
+          owner: you
+          other: true
+          filter:
+            types:
+            - creature
+            not_types:
+            - gr
+      effect:
+      - op: move
+        select:
+          zone: gr
+          owner: you
+          from_top: 1
+          count: 1
+        to: bz
+        reason: summon
+  - name: 一触即死
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    spell:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        grant:
+        - slayer
+      duration: end_of_turn
+  mana: 1
+  text: 'GARIGARI・ナッパム: W・ブレイカー / このクリーチャーがバトルゾーンに出た時、そのターン、自分のクリーチャーすべての、バトル中のパワーを+6000する。
+    / 自分の他のGRではないクリーチャーが破壊された時、GR召喚する。 ／ 一触即死: このターン、自分のクリーチャーすべてに「スレイヤー」を与える。'
+  source:
+    official: dmex05-033
+    review: pending
+    notes: 'GR召喚は超GR上から reason: summon。バトル中パワーは battle_power + duration: end_of_turn'
+    aliases:
+    - dmrp09-049
+- id: dm25ex4-s10
+  name: 芸魔龍虎 ディメイジン
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 7
+  power: 11000
+  races:
+  - マジック・ドラゴン
+  - ゲーム・コマンド
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '革命チェンジ：コスト５以上のマジック（自分のコスト５以上のマジックが攻撃する時、そのクリーチャーと自分の手札にあるこのクリーチャーを入れ替えてもよい）
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、コスト５以下の呪文を１つ、自分の手札または墓地からコストを支払わずに唱えてもよい。そうしたら、それを唱えた後、墓地のかわりに山札の下に置く。
+
+    各ターンに１度、自分が呪文を唱えた時、跳次元召喚６してもよい。（コスト６以下で、その文明がすべて自分のマナゾーンにあるクリーチャーを１体、自分の超次元ゾーンからコストを支払ったものとして召喚してもよい）'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          cost_ge: 5
+          race_has: マジック
+    effect:
+    - op: swap
+      out:
+        ref: event.subject
+      in:
+        ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            cost_le: 5
+          count: 1
+        resolve_to: deck
+        resolve_position: bottom
+  - kind: trigger
+    once_per_turn: true
+    when:
+      event: cast
+      subject:
+        owner: you
+        filter:
+          types:
+          - spell
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 6
+            civs_subset_of_mana: true
+          count: 1
+        to: bz
+        reason: summon
+  source:
+    official: dm25ex4-s10
+    review: pending
+    notes: 革命チェンジは dm23rp4x-043 同形の declare＋swap。W・ブレイカー。出た時にコスト5以下呪文を手札または墓地から play_free（解決後は山札の下、dm24ex3-010
+      同形）。各ターン1度、自分が呪文を唱えた時の跳次元召喚6は括弧定義どおりコスト6以下・文明がすべて自分のマナゾーンにある（civs_subset_of_mana）クリーチャーを
+      hyper から支払い済み召喚してもよい（dm25ex4-059 同形）。
+- id: promoy13-012
+  name: 熱血デュエ魂 切札勝太
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - ヒューマノイド爆
+  - レッド・コマンド・ドラゴン
+  mana: 1
+  evolve_from:
+    civs:
+    - fire
+  text: '進化-自分の火のクリーチャー１体の上に置く。
+
+    自分のドラゴンが攻撃する時、「ガイギンガ、龍解せよ！」と叫び、バトルゾーンにある相手のクリーチャーを１体選んでもよい。その２体をバトルさせる。
+
+    W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          race_has: ドラゴン
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: subject
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  source:
+    official: promoy13-012
+    review: pending
+    notes: 'W・ブレイカーは split の known_keywords として submit が統合する。「〜と叫び、…選んでもよい」は dm26sd1-n008
+      先例どおり宣言の任意性として op: may で表し、攻撃した自分のドラゴン（ref: subject）と選んだ相手クリーチャーを force_battle
+      させる。進化元は火のクリーチャー（evolve_from civs: [fire]、dmd21-003 同形）。'
+  keywords:
+  - double_breaker
+- id: dm25ex4-048
+  faces:
+  - name: 跳次元の豪力
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 5
+    power: 6000
+    races:
+    - ジャイアント
+    - ビーストフォーク
+    - ハンター
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: may
+        body:
+        - op: cast_face
+          face: 1
+  - name: グリーン・テレポートホール
+    types:
+    - spell
+    civs:
+    - nature
+    cost: 3
+    spell:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 4
+            civs_subset_of_mana: true
+          count: 1
+        to: bz
+        reason: summon
+  mana: 1
+  text: '跳次元の豪力: マッハファイター / W・ブレイカー / スマッシュ・バースト（このクリーチャーが攻撃する時、このカードの呪文側を、バトルゾーンに置いたままコストを支払わずに唱えてもよい）／
+    グリーン・テレポートホール: 跳次元召喚４（コスト４以下で、その文明がすべて自分のマナゾーンにあるクリーチャーを１体、自分の超次元ゾーンからコストを支払ったものとして召喚してもよい）'
+  source:
+    official: dm25ex4-048
+    review: pending
+    notes: 'ツインパクト。マッハファイターは dm22rp1-071 の展開形（出た時、自身に attack_creature の allow other
+      tapped: false を end_of_turn まで）。スマッシュ・バーストは攻撃時誘発＋may＋cast_face {face: 1}（dm22ex2-059
+      同形）。跳次元召喚４は dm25ex4-039（ブルー・テレポートホール）同形で、cost_le: 4＋civs_subset_of_mana のクリーチャーを
+      hyper から reason: summon で召喚してもよい。'
+- id: promoy12-001
+  name: 頼むぜ！カツドン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 1000
+  races:
+  - アウトレイジ
+  mana: 1
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    このクリーチャーが攻撃する時、そのターン、このクリーチャーのパワーは自分の墓地にあるクリーチャー１体につき+1000される。
+
+    このクリーチャーは、パワーが6000以上の時、「Ｗ・ブレイカー」を得る。
+
+    このクリーチャーが破壊された時、「もう一杯!!」と言ってもよい。そうした場合、このクリーチャーを自分の山札の一番上に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power:
+          amount: 1000
+          count:
+            zone: graveyard
+            owner: you
+            filter:
+              types:
+              - creature
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    if:
+      exists:
+        ref: self
+        filter:
+          power_ge: 6000
+    mod:
+      grant:
+      - double_breaker
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: deck
+        reason: put
+        position: top
+  source:
+    official: promoy12-001
+    review: pending
+    notes: 'スピードアタッカーは split の known_keywords として submit が統合する。攻撃時のパワー修整は modify の
+      power amount/count（dm04-020 同形）で end_of_turn まで。パワー6000以上でW・ブレイカーは dmx14-003
+      同形（exists ref: self＋power_ge の static grant）。「『もう一杯!!』と言ってもよい。そうした場合」は dm26sd1-n008
+      先例どおり op: may、破壊後の自身の移動は promoy11-045 同形（zone: graveyard の誘発＋ref: self）で山札の一番上へ。'
+    aliases:
+    - promoy12-037
+    - promoy12-067
+  keywords:
+  - speed_attacker
+- id: dm25ex4-s13
+  name: 鬼修羅と跳次元の決断
+  types:
+  - spell
+  civs:
+  - light
+  - water
+  - fire
+  cost: 7
+  mana: 1
+  text: この呪文を唱える時、自分の手札を１枚、超次元ゾーンに置いてもよい。そうしたら、この呪文を唱えるコストを２少なくする。 / 次の中から２回選ぶ。同じものを選んでもよい。▶相手のエレメントを１つ選び、持ち主の超次元ゾーンに置く。▶跳次元召喚６（コスト６以下で、その文明がすべて自分のマナゾーンにあるクリーチャーを１体、自分の超次元ゾーンからコストを支払ったものとして召喚してもよい）▶このターン、自分のクリーチャー１体に「スピードアタッカー」を与え、そのクリーチャーはブロックされない。このターンの終わりに、そのクリーチャーをアンタップする。
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      opt_reduce:
+        amount: 2
+        do:
+          select:
+            zone: hand
+            owner: you
+            other: true
+          min: 1
+          max: 1
+          move_to: hyper
+  spell:
+  - op: modal
+    count: 2
+    repeat: true
+    modes:
+    - - op: move
+        select:
+          zone: bz
+          owner: opp
+          count: 1
+        to: hyper
+        reason: put
+    - - op: may
+        body:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_le: 6
+              civs_subset_of_mana: true
+            count: 1
+          to: bz
+          reason: summon
+    - - op: choose
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+        as: target
+      - op: modify
+        select:
+          ref: target
+        mod:
+          grant:
+          - speed_attacker
+          - unblockable
+        duration: end_of_turn
+      - op: delayed_trigger
+        when:
+          event: turn_end
+        effect:
+        - op: untap
+          select:
+            ref: target
+  source:
+    official: dm25ex4-s13
+    review: pending
+    notes: '手札1枚を超次元ゾーンに置いてコスト-2は opt_reduce amount: 2＋do {select: hand, min/max:
+      1, move_to: hyper}（dm22sd1-003・dm25ex2-052 の do 形。唱える呪文自身は other: true で除く）。「２回選ぶ。同じものを選んでもよい」は
+      modal count: 2＋repeat: true（dm23rp1-008 同形）。相手のエレメントを超次元へは dm25ex2-054 同形（bz
+      の相手のカード1つを to: hyper）。跳次元召喚６は cost_le: 6＋civs_subset_of_mana を hyper から reason:
+      summon（dm25ex4-029 notes の同形）。スピードアタッカー＋ブロックされない付与は grant、ターンの終わりのアンタップは delayed_trigger
+      turn_end＋ref: target（dmex14-066 同形）。'
+- id: dm25ex4-036
+  name: 光器ガガ・マドンナ / ホワイト・テレポートホール
+  mana: 1
+  faces:
+  - name: 光器ガガ・マドンナ
+    types:
+    - creature
+    civs:
+    - light
+    cost: 2
+    power: 2500
+    races:
+    - メカ・デル・ステラ
+    - エイリアン
+    keywords:
+    - s_trigger
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: if
+        cond:
+          exists:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: メカ
+              tapped: false
+            exclude:
+              ref: self
+        then:
+        - op: may
+          body:
+          - op: tap
+            select:
+              zone: bz
+              owner: you
+              filter:
+                types:
+                - creature
+                race_has: メカ
+                tapped: false
+              exclude:
+                ref: self
+              count: 1
+          - op: cast_face
+  - name: ホワイト・テレポートホール
+    types:
+    - spell
+    civs:
+    - light
+    cost: 3
+    spell:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - creature
+            cost_le: 4
+            civs_subset_of_mana: true
+          count: 1
+        to: bz
+        reason: summon
+  text: '光器ガガ・マドンナ: S・トリガー / メカ・フレンド・バースト ／ ホワイト・テレポートホール: 跳次元召喚４'
+  source:
+    official: dm25ex4-036
+    review: pending
+    notes: '班F: ツインパクト。クリーチャー面は s_trigger＋メカ・フレンド・バースト（dm23rp2x-009 同形: 出た時、他のアンタップのメカ・クリーチャーがいれば
+      may で1体タップして cast_face）。呪文面の跳次元召喚4は括弧定義どおり cost_le: 4＋civs_subset_of_mana: true
+      のクリーチャーを zone: hyper から支払い済み召喚（reason: summon）してもよい形（dm25ex4-039 先例）。原文どおり厳密。'
+- id: dmbd11-a08
+  name: ポットパイハット小僧/シチュ―引き回し
+  mana: 1
+  faces:
+  - name: ポットパイハット小僧
+    types:
+    - creature
+    civs:
+    - nature
+    cost: 6
+    power: 7000
+    races:
+    - ジョーカーズ
+    - ワンダフォース
+    keywords:
+    - double_breaker
+    abilities:
+    - kind: trigger
+      when:
+        event: move
+        to: bz
+        subject: self
+      effect:
+      - op: modify
+        select:
+          ref: self
+        mod:
+          allow:
+          - action: attack_creature
+            other:
+              tapped: false
+        duration: end_of_turn
+    - kind: trigger
+      when:
+        event: attack
+        subject: self
+      effect:
+      - op: move
+        select:
+          zone: gr
+          owner: you
+          from_top: 1
+          count: 1
+        to: bz
+        reason: summon
+  - name: シチュ―引き回し
+    types:
+    - spell
+    civs:
+    - water
+    cost: 7
+    spell:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+    - op: repeat
+      times:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      body:
+      - op: bounce
+        select:
+          zone: bz
+          owner: opp
+          count: 1
+  text: 'ポットパイハット小僧: マッハファイター / W・ブレイカー / このクリーチャーが攻撃する時、GR召喚する。 ／ シチュ―引き回し: GR召喚を２回する。
+    / バトルゾーンにある自分のGRクリーチャー１体につき、バトルゾーンにある相手のカードを１枚選び、持ち主の手札に戻す。'
+  source:
+    official: dmbd11-a08
+    review: pending
+    notes: '班F: ツインパクト（両面同名表記は / で分割）。マッハファイターは出た時誘発の modify allow attack_creature（other
+      tapped: false）duration: end_of_turn の先例形、W・ブレイカーは double_breaker。攻撃時GR召喚・呪文面GR召喚2回は解禁定型（zone:
+      gr 上から1枚 reason: summon）。GRクリーチャー1体につき相手カード1枚バウンスは repeat times: count（types:
+      [gr]）＋bounce（タイプ無指定＝カード）。原文どおり厳密。'
