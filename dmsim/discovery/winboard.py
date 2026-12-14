@@ -78,3 +78,28 @@ def generalize(rules, ls, cert, script, k: int, spec_min: dict, *, name: str, ma
     minimal = [Pred(0, {"name": m[1]} if m[0] == "n" else {"types": list(m[1])}, cnt, ">=", zone=z)
                for (z, m), cnt in sorted(preds.items(), key=lambda kv: repr(kv[0]))]
     return LoopSpec(name=name, kind="deterministic", minimal=minimal, delta={}, source={})
+
+
+def reach_table(rules, ls, cert, script, ks, seeds, *, max_turn: int = 4) -> list[dict]:
+    """M（入口）から始めて、台本を k 手目まで進められた割合（M→M' の到達の下限: 台本の筋だけをたどる）と、そこから残りの台本で勝てた割合。
+    ループ中に M' を目指す探索（台本以外の筋）はこの下限より高くなりうる。キル率 ＝ 開幕→M の到達 × M→M' × M'→勝ち。"""
+    out = []
+    for k in ks:
+        reach = win = 0
+        for sd in seeds:
+            r = X.execute(rules, ls, cert, script, sd, max_turn=max_turn, stop_at=k)
+            eng = r.get("engine")
+            if eng is None:
+                continue
+            reach += 1
+            w = X.execute(rules, ls, cert, script[k:], sd, max_turn=max_turn, start=eng, check_loop=False, wait=False)
+            win += bool(w["procedural"])
+        n = len(list(seeds)) or 1
+        out.append({"k": k, "reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3)})
+    return out
+
+
+def select_k(table: list[dict]) -> int | None:
+    """到達×勝ち切り（rate）が最大の k。同率なら後ろの k（M' が小さい）。"""
+    best = max(table, key=lambda t: (t["rate"], t["k"]), default=None)
+    return best["k"] if best else None
