@@ -144,7 +144,7 @@ def h_swap_in(eng, t):
 def h_swap_fix(eng, t):
     s = eng.s
     eng._pop(t)
-    c = s.cards[t["cid"]]
+    c = s.mut_card(t["cid"])
     if c.zone != "bz":
         return None
     c.tapped = t["tapped"]
@@ -173,7 +173,7 @@ def h_summon_on_fix(eng, t):
     通常の召喚として直す（召喚酔いする。タップ状態は op の指定どおり）。"""
     s = eng.s
     eng._pop(t)
-    c = s.cards[t["cid"]]
+    c = s.mut_card(t["cid"])
     if c.zone != "bz":
         return None
     c.tapped = t["tapped"]
@@ -185,7 +185,7 @@ def h_summon_on_fix(eng, t):
 def h_put_under(eng, t):
     s = eng.s
     eng._pop(t)
-    c = s.cards[t["cid"]]
+    c = s.mut_card(t["cid"])
     if c.gen != t["gen"] or not s.alive(t["onto"]):
         return None
     top = t["onto"][0]
@@ -197,7 +197,7 @@ def h_put_under(eng, t):
         c.entered_turn = -1
     c.top_of = top
     c.face_up = False if s.cards[top].zone == "shield" else c.face_up
-    s.cards[top].under.append(t["cid"])
+    s.mut_card(top).under.append(t["cid"])
     eng._collect_triggers({"ev": "under_placed", "subject": s.ref(t["cid"]), "host": s.ref(top),
                            "count": len(s.cards[top].under), "controller": s.cards[top].controller})   # 第811弾
     eng._sba()   # 山札の最後の1枚を重ねたら敗北（104.2b）

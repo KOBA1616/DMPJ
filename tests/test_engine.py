@@ -164,7 +164,7 @@ def test_state_clone_matches_deepcopy_and_is_independent(rules):
         e.answer([0])
     c = e.s.clone()
     assert c.to_json() == e.s.to_json() == copy.deepcopy(e.s).to_json()
-    c.cards[0].under.append(99)
-    c.zones["deck"][0].reverse()
+    c.mut_card(0).under.append(99)   # COW: 書き込みは mut_card / mut_zone 経由（clone 直後のカード・ゾーンは親と共有）
+    c.mut_zone("deck", 0).reverse()
     c.tasks.append({"t": "x"})
     assert e.s.cards[0].under == [] and e.s.digest() != c.digest()

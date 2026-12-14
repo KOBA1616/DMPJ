@@ -130,10 +130,11 @@ class MeasureSettings:
     opp_level: int = 1
     route_opts: dict | None = None
     workers: int | None = None
+    entry_search: dict | None = None   # 入口到達を公平な多ターン探索(fair_reach)で測る設定(例 {} は既定: 幅60・決定化3)。None は従来のターン内探索
 
     def as_dict(self) -> dict:
         return {"max_turn": self.max_turn, "budget": self.budget, "n_det": self.n_det, "opp_level": self.opp_level,
-                "route_opts": dict(self.route_opts) if self.route_opts else None}
+                "route_opts": dict(self.route_opts) if self.route_opts else None, "entry_search": self.entry_search}
 
     def kwargs(self) -> dict:
         """measure_assembly へ渡す引数。"""
@@ -142,12 +143,14 @@ class MeasureSettings:
             kw["route_opts"] = dict(self.route_opts)
         if self.workers is not None:
             kw["workers"] = self.workers
+        if self.entry_search is not None:
+            kw["entry_search"] = dict(self.entry_search)
         return kw
 
 
 def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budget: int = 200, n_det: int = 8,
                      route: str | None = None, route_log: str | None = None, route_opts: dict | None = None,
-                     workers: int | None = None, opp_level: int = 0, route_factory=None, settings: MeasureSettings | None = None) -> list[dict]:
+                     workers: int | None = None, opp_level: int = 0, route_factory=None, settings: MeasureSettings | None = None, entry_search: dict | None = None) -> list[dict]:
     """「揃う」と入口到達の測定の窓口（eval.assemble.run_one の薄い包み、通常開幕・FAIR）。デッキ構築（S5）がここを通す。
     戻り値は局ごとの {seed, cards_turn（使えるゾーンだけで数える）, cards_turn_any（旧い数え方）, entry_turn, stage_turn,
     stage2, via, kill, beat, win_turn, kind}（未到達は None）。route / route_log / route_opts は assemble.run_one と同じ。"""
@@ -156,6 +159,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
         max_turn, budget, n_det, opp_level = k["max_turn"], k["budget"], k["n_det"], k["opp_level"]
         route_opts = k.get("route_opts", route_opts)
         workers = k.get("workers", workers)
+        entry_search = k.get("entry_search", entry_search)
     from . import assemble
     from . import loop_entry as L
     ls = L.load(entry) if isinstance(entry, str) else entry    # LoopSpec をそのまま渡してもよい（ファイルに無い入口、2026-11-14）
@@ -169,7 +173,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
     def one(s):
         r = assemble.run_one(rules, ls, s, deck=list(deck), max_turn=max_turn, budget=budget, n_det=n_det,
-                             route=route, route_log=route_log, route_opts=route_opts, opp_level=opp_level)
+                             route=route, route_log=route_log, route_opts=route_opts, opp_level=opp_level, entry_search=entry_search)
         v = r["verdict"].stage2
         return ({"seed": s, "cards_turn": r["cards_turn"], "cards_turn_any": r["cards_turn_any"], "entry_turn": r["entry_turn"],
                     "stage_turn": r["stage_turn"], "stage2": v.ok, "via": v.via, "kill": v.kill, "beat": v.beat_win,
