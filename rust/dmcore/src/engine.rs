@@ -661,6 +661,18 @@ impl Engine {
                 else { env["vars"].get(name).and_then(|a| a.as_array()).cloned().unwrap_or_default() };
             return Ok(refs.iter().filter_map(|r| r[0].as_i64()).map(|c| self.def(c).cost).max().unwrap_or(0));
         }
+        if let Some(tc) = x.get("turn_count") {
+            // このターンに〜した回数（履歴カウンタ hist:<kind>:<player> の合計。Python の _turn_count の一般形）
+            let kind = tc.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+            if !["broken", "shield_put", "shield_left", "battle_win"].contains(&kind) {
+                return uns("turn_count kind");
+            }
+            let you = env["you"].as_i64().unwrap();
+            let ps: Vec<i64> = match tc.get("owner").and_then(|v| v.as_str()).unwrap_or("you") {
+                "you" => vec![you], "opp" => vec![1 - you], "any" => vec![0, 1], _ => return uns("turn_count owner"),
+            };
+            return Ok(ps.iter().map(|p| self.s.turn_counters.get(&format!("hist:{}:{}", kind, p)).and_then(|v| v.as_i64()).unwrap_or(0)).sum());
+        }
         if x.is_object() && x.as_object().unwrap().len() == 1 {
             if let Some(sel) = x.get("count") {
                 return Ok(self.candidates_ro(sel, env)?.len() as i64);
