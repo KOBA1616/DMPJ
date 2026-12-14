@@ -601176,3 +601176,2033 @@ cards:
         then:
         - op: draw
           count: 2
+- id: dmex07-040
+  name: チューチョロ
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 1
+  power: 1000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  text: このカードは、２枚より多く超GRに入れることができる。
+  source:
+    official: dmex07-040
+    review: pending
+    notes: '班D: GR定型（types [creature, gr]、超GR配置と離脱時の超GR戻りはエンジン規則のため書かない）。「2枚より多く超GRに入れることができる」は構築ルールの文で能力としては書かない（デッキ構築文を書かない
+      dmex13-057 先例の超GR版）。他に能力なし。'
+- id: dmsd10-017
+  name: 越境の意志 ドナート
+  types:
+  - creature
+  - gr
+  civs:
+  - light
+  cost: 2
+  power: 2500
+  races:
+  - メタリカ
+  - ワンダフォース
+  text: このカードは、２枚より多く超GRに入れることができる。
+  source:
+    official: dmsd10-017
+    review: pending
+    notes: '班D: GR定型（types [creature, gr]、超GR配置と離脱時の超GR戻りはエンジン規則のため書かない）。「2枚より多く超GRに入れることができる」は構築ルールの文で能力としては書かない（デッキ構築文を書かない
+      dmex13-057 先例の超GR版）。他に能力なし。'
+    aliases:
+    - dmex05-063
+    - dmrp09-063
+- id: dmsd09-002
+  name: 重圧 CS-40
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - トリックス
+  - デリートロン
+  text: オーラが付いていなければ、このクリーチャーは攻撃できない。
+  source:
+    official: dmsd09-002
+    review: pending
+    notes: '班D: GR定型。「オーラが付いていなければ攻撃できない」は static affects self＋if（aura_count self
+      == 0）＋mod deny [attack_player, attack_creature]。オーラ枚数は aura_count 式（2026-12-15解禁のオーラ機構）。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - aura_count: self
+      - ==
+      - 0
+    mod:
+      deny:
+      - attack_player
+      - attack_creature
+- id: dmsd10-013
+  name: 発起の意志 ラパエロ
+  types:
+  - creature
+  - gr
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - メタリカ
+  - ワンダフォース
+  text: '自分のターンの終わりに、このクリーチャーをアンタップする。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  source:
+    official: dmsd10-013
+    review: pending
+    notes: '班D: GR定型。能力文なし（バニラ）。known_keywords も空。'
+    aliases:
+    - dmex05-041
+    - dmrp09-031
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        ref: self
+- id: dmbd11-e03
+  name: ロケパン万次郎
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 3
+  power: 5000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: このクリーチャーは可能なら毎ターン、クリーチャーを攻撃する。
+  source:
+    official: dmbd11-e03
+    review: pending
+    notes: '班D: GR定型。「可能なら毎ターン、クリーチャーを攻撃する」は must_attack キーワード＋deny [attack_player]（dmrp02-084
+      先例形）。'
+    aliases:
+    - dmrp10-033
+  keywords:
+  - must_attack
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - attack_player
+- id: dmex05-045
+  name: 補充 CL-20
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  text: このクリーチャーがバトルゾーンを離れた時、カードを１枚引く。
+  source:
+    official: dmex05-045
+    review: pending
+    notes: '班D: GR定型。「バトルゾーンを離れた時、1枚引く」は trigger when {event: move, from: bz, subject:
+      self}＋draw 1（dmr21-063 先例形。離脱先が超GRへ戻る処理はエンジン規則）。'
+    aliases:
+    - dmrp09-037
+    - dmsd09-010
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+- id: dmrp12-097
+  name: ポテトⅠ
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 1
+  power: 1000
+  races:
+  - グランセクト
+  - デリートロン
+  text: オーラが付いている間、このクリーチャーのパワーを+3000する。
+  source:
+    official: dmrp12-097
+    review: pending
+    notes: '班D: GR定型。「オーラが付いている間+3000」は static affects self＋if（aura_count self >=
+      1）＋mod power 3000（枚数連動ではなく有無のみ）。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - aura_count: self
+      - '>='
+      - 1
+    mod:
+      power: 3000
+- id: dmrp10-064
+  name: チョコっとファクトリー
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 2
+  power: 3000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: このクリーチャーが攻撃する時、自分の手札を１枚、マナゾーンに置く。
+  source:
+    official: dmrp10-064
+    review: pending
+    notes: '班D: GR定型。「攻撃する時、手札を1枚マナゾーンに置く」は任意でないため may を付けず move hand→mana count 1（手札が無ければ何も起きない）。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        count: 1
+      to: mana
+      reason: put
+- id: dmbd12-h04
+  name: アネモⅢ
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 3
+  power: 3000
+  races:
+  - グランセクト
+  - デリートロン
+  text: このクリーチャーは、これよりパワーが小さいクリーチャーにブロックされない。
+  source:
+    official: dmbd12-h04
+    review: pending
+    notes: '班D: GR定型。「これよりパワーが小さいクリーチャーにブロックされない」は deny be_blocked（other: power_le
+      = power_of self - 1）（dmr06-052 先例形）。'
+    aliases:
+    - dmex05-057
+    - dmrp09-054
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - action: be_blocked
+        other:
+          power_le:
+            sum:
+            - power_of:
+                ref: self
+            - -1
+- id: dmrp10-001
+  name: 白皇鎧の意志 ベアスケス
+  types:
+  - creature
+  - gr
+  civs:
+  - light
+  cost: 4
+  power: 1500
+  races:
+  - メタリカ
+  - ワンダフォース
+  text: マナドライブ４ （光）：このクリーチャーがバトルゾーンを離れた時、自分のマナゾーンのカードが４枚以上で光文明があれば、自分の山札の上から１枚目を裏向きのまま、新しいシールドとして自分のシールドゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 4
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - light
+    effect:
+    - op: move
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      to: shield
+      reason: put
+  source:
+    official: dmrp10-001
+    review: pending
+    notes: '班E: GR本体（types creature+gr、mana欄なし）。マナドライブ4（光）は誘発の if（マナ4枚以上＋光文明の存在）で表し、離れた時は
+      move from:bz subject:self、山札上1枚のシールド化は move to:shield reason:put。超GRへの戻りはエンジン規則。'
+- id: dmsd08-001
+  name: 鋼特Q ダンガスティックB
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 4
+  power: 2000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: バトルゾーンまたはマナゾーンに自分のジョーカーズが合計８枚以上あれば、このクリーチャーのパワーを+6000し、「W・ブレイカー」を与える。（「W・ブレイカー」を持つクリーチャーはシールドを２つブレイクする）
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - sum:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              race_has: ジョーカーズ
+      - '>='
+      - 8
+    mod:
+      power: 6000
+      grant:
+      - double_breaker
+  source:
+    official: dmsd08-001
+    review: pending
+    notes: '班E: GR本体。バトルゾーン＋マナゾーンの自分のジョーカーズ合計8枚以上は cmp sum count（bz/mana、race_has
+      ジョーカーズ）>=8 の条件付き static で +6000 と W・ブレイカー付与（dmex03-037 同形）。'
+- id: dm23ex2-069
+  name: サザン・エー
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - トリックス
+  - ワンダフォース
+  text: 'マナドライブ４（水）：このクリーチャーが出た時、自分のマナゾーンのカードが４枚以上で水文明があれば、このクリーチャーを破壊してもよい。そうしたら、このクリーチャーの[d]能力を使う。
+
+    [d]カードを２枚引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 4
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - water
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+          count: 1
+        as: paid
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: paid
+          - '>='
+          - 1
+        then:
+        - op: draw
+          count: 2
+  source:
+    official: dm23ex2-069
+    review: pending
+    notes: '班E: GR本体。マナドライブ4（水）は誘発の if（マナ4枚以上＋水文明）。自身破壊は may＋destroy ref:self を as:paid
+      で受け、実際に破壊できた場合だけ [d]能力（2枚引く）を解決する。[d]は自身のマナドライブでのみ使う能力のため効果を内包した（partner 化するとキズナで誤って使えるため）。'
+    aliases:
+    - dmrp12-039
+- id: dmex05-016
+  name: チュップⅡ
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - グランセクト
+  - デリートロン
+  text: 'パワーアタッカー+3000（攻撃中、このクリーチャーのパワーを+3000する）
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  source:
+    official: dmex05-016
+    review: pending
+    notes: '班E: GR本体。group側の残り原文は空で、パワーアタッカー+3000は rule_convert.split の extra（static
+      power_when attacking）として submit 時の merge_split で戻る。答案は土台のみ。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 3000
+        when: attacking
+- id: dmsd12-007
+  name: シニガミ 丁-四式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 4
+  power: 4000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: 'このクリーチャーがバトルゾーンを離れた時、自分の山札の上から２枚を墓地に置く。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: mill
+      owner: you
+      count: 2
+  source:
+    official: dmsd12-007
+    review: pending
+    notes: '班E: GR本体。離れた時誘発（move from:bz subject:self）で自分の山札上2枚を墓地へ（op mill owner:you
+      count:2）。'
+    aliases:
+    - dmex05-009
+    - promoy18-041
+- id: dmsd10-007
+  name: 制圧の意志 エルグレ
+  types:
+  - creature
+  - gr
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - メタリカ
+  - ワンダフォース
+  text: 'このクリーチャーがバトルゾーンを離れた時、相手のクリーチャーを１体選び、タップする。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dmsd10-007
+    review: pending
+    notes: '班E: GR本体。離れた時誘発で相手クリーチャー1体をタップ（dmr17-033 同形）。'
+    aliases:
+    - dmex05-003
+- id: dmsd13-015
+  name: ヤッタレロボ
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: '自分のジョーカーズを召喚するコストを１少なくする。ただし、コストは０以下にならない。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+        race_has: ジョーカーズ
+    mod:
+      cost: -1
+      cost_min: 1
+  source:
+    official: dmsd13-015
+    review: pending
+    notes: '班E: GR本体。自分のジョーカーズ召喚コスト-1・最低1は affects hand/you/creature+race_has ジョーカーズ
+      の static mod cost:-1 cost_min:1（dmex16-018 同形）。'
+    aliases:
+    - dmex05-061
+    - dmrp09-061
+    - dmsd08-017
+    - promoy18-038
+- id: dmex05-050
+  name: バクシュ 丙-二式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: 'このクリーチャーがバトルゾーンを離れた時、各プレイヤーは自身の手札を１枚選んで捨てる。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: opp
+  source:
+    official: dmex05-050
+    review: pending
+    notes: '班E: GR本体。離れた時、各プレイヤーが自身の手札1枚を選んで捨てるは discard（you）＋discard（opp、chooser:opp）の2段（dm26rp3-063
+      同形）。'
+    aliases:
+    - dmrp09-043
+- id: dmex05-006
+  name: パス・オクタン
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 2
+  power: 1000
+  races:
+  - トリックス
+  - ワンダフォース
+  text: '相手のターン中、相手が自分の他のクリーチャーを選ぶ時、可能ならこのクリーチャーを選ぶ。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      is_turn: opp
+    mod:
+      must_be_chosen: true
+  source:
+    official: dmex05-006
+    review: pending
+    notes: '班E: GR本体。相手ターン中のみ「相手が自分の他のクリーチャーを選ぶ時、可能ならこのクリーチャーを選ぶ」は static if is_turn:opp＋mod
+      must_be_chosen（選択強制は chooser と別コントローラーの候補にだけ働くエンジン実装、dm24rp2-033 の無条件形にターン条件を付けた）。'
+- id: dmex19-058
+  name: マジカルイッサ
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: '各ターン、自分が唱える１枚目の呪文のコストを１少なくする。ただし、コストは０以下にはならない。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの下に戻す）'
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      cost_may:
+        amount: 1
+        once: true
+        min: 1
+        must: true
+  source:
+    official: dmex19-058
+    review: pending
+    notes: '班E: GR本体。各ターン1枚目の呪文コスト-1・最低1は affects hand/you/spell の static mod cost_may
+      {amount:1, once:true, min:1, must:true}（同文の dm24ex3-tf22／dmbd07-b-014 同形）。'
+    aliases:
+    - dmbd11-a03
+- id: dmbd11-a02
+  name: The ジョラゴンGS
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 4
+  power: 2000
+  races:
+  - マスター・ドラゴン
+  - ジョーカーズ
+  - ワンダフォース
+  text: 'バトルゾーンに自分のジョーカーズが３体以上あれば、このクリーチャーのパワーを+3000する。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            race_has: ジョーカーズ
+      - '>='
+      - 3
+    mod:
+      power: 3000
+  source:
+    official: dmbd11-a02
+    review: pending
+    notes: '班E: GR本体。バトルゾーンに自分のジョーカーズ3体以上（自身を含む）は cmp count bz/you/race_has ジョーカーズ
+      >=3 の条件付き static で +3000。'
+    aliases:
+    - promoy18-sp6d01
+- id: dmbd22-012
+  name: 甲殻 TS-10
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - トリックス
+  - デリートロン
+  text: マナドライブ３（水）：自分のマナゾーンのカードが３枚以上で水文明があれば、このクリーチャーに「ブロッカー」を与える。（「ブロッカー」を持つクリーチャーをタップして、相手クリーチャーの攻撃先をそのクリーチャーに変更してもよい）
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 3
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - water
+    mod:
+      grant:
+      - blocker
+  source:
+    official: dmbd22-012
+    review: pending
+    notes: '班E: GR本体。マナドライブ3（水）は条件付き static（マナ3枚以上＋水文明）でブロッカー付与。'
+    aliases:
+    - dmbd12-g14
+    - dmrp10-072
+- id: dmex05-046
+  name: 感応 TT-20
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  text: '相手の呪文の効果またはカードの能力によって、相手がこのクリーチャーを選ぶ時、カードを１枚引く。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  source:
+    official: dmex05-046
+    review: pending
+    notes: '班E: GR本体。相手の呪文・能力で相手がこのクリーチャーを選ぶ時は when event:choose subject:self（choose
+      誘発は chooser と別コントローラーのバトルゾーンのカードにだけ発生するエンジン実装、dmx12a-015 同形）で1枚引く。'
+    aliases:
+    - dmrp09-038
+    - dmsd09-011
+- id: dmex05-054
+  name: スパイキースパイク
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  text: 'このクリーチャーが攻撃する時、このターン、自分の他のクリーチャー１体のパワーを+3000する。
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: 3000
+      duration: end_of_turn
+  source:
+    official: dmex05-054
+    review: pending
+    notes: '班E: GR本体。攻撃時、このターン自分の他のクリーチャー1体に +3000 は modify（other:true）duration:end_of_turn（dmr18-071
+      同形）。'
+    aliases:
+    - dmrp09-048
+- id: dmsp04-012
+  name: ジェイ-SHOCKER
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 3
+  power: 1000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: このクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、次の自分のターンのはじめまで、そのJトルネードされたクリーチャーとコストが同じカードを相手は出せない。（Jトルネード：自分の他のジョーカーズを１体、手札に戻す）
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - ジョーカーズ
+          exclude:
+            ref: self
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: you
+            filter:
+              races:
+              - ジョーカーズ
+            exclude:
+              ref: self
+            count: 1
+          to: hand
+          reason: put
+          as: jt
+        - op: if
+          cond:
+            exists:
+              ref: jt
+          then:
+          - op: modify
+            select:
+              zone:
+              - hand
+              - deck
+              - graveyard
+              - mana
+              - shield
+              - hyper
+              - gr
+              - abyss
+              owner: opp
+              filter:
+                cost_le:
+                  cost_of: jt
+                cost_ge:
+                  cost_of: jt
+              count: all
+            mod:
+              deny:
+              - summon
+              - enter_bz
+              - generate
+            duration: until_next_own_turn_start
+            dynamic: true
+  source:
+    official: dmsp04-012
+    review: pending
+    notes: '班E: GR本体。Jトルネードは他のジョーカーズ1体を手札へ戻す may（dmsd13-013 同形、as:jt）。同コストのカードを出せない制限は
+      dmex18-016 の modify dynamic＋deny＋until_next_own_turn_start 形で、対象は種類を問わないカード（旧版表記「バトルゾーンに出せない」に合わせ
+      deny は summon/enter_bz/generate、呪文の cast は含めない）、コスト条件は cost_le/cost_ge:{cost_of:jt}、ゾーンは出せる全ゾーン列挙。戻せなかった場合は
+      if exists で制限を付けない。'
+    aliases:
+    - dmbd11-a14
+    - dmrp11-039
+- id: dmbd12-j02
+  name: シャギーⅡ
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - グランセクト
+  - デリートロン
+  text: このクリーチャーがバトルゾーンを離れた時、カードを１枚、自分のマナゾーンから手札に戻してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          count: 1
+        to: hand
+        reason: return
+  source:
+    official: dmbd12-j02
+    review: pending
+    notes: '班F: GR本体（types [creature, gr]）。離脱誘発は move from: bz（dmr23-055 同形）、マナから手札へは
+      may＋move reason: return（dm22-009 同形）。超GRへの戻りはエンジン規則。原文どおり。'
+    aliases:
+    - dmex05-017
+- id: dmex05-013
+  name: ナギー・ナグナグ
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  text: このクリーチャーがバトルゾーンを離れた時、相手のパワー2000以下のクリーチャーを１体破壊する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          power_le: 2000
+        count: 1
+  source:
+    official: dmex05-013
+    review: pending
+    notes: '班F: GR本体。離脱時パワー2000以下破壊は dmr23-055 と同形。超GRへの戻りはエンジン規則。原文どおり。'
+- id: dmex19-047
+  name: カット 丙-二式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: マナドライブ５（闇）：このクリーチャーが出た時、自分のマナゾーンのカードが５枚以上で闇文明があれば、このクリーチャーを破壊してもよい。そうしたら、このクリーチャーの[d]能力を使う。
+    / [d]相手の手札を見て１枚選び、捨てさせる。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 5
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - darkness
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+          count: 1
+        as: k
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: k
+          - '>='
+          - 1
+        then:
+        - op: discard
+          select:
+            zone: hand
+            owner: opp
+            count: 1
+  source:
+    official: dmex19-047
+    review: pending
+    notes: '班F: GR本体。マナドライブ５（闇）は出た時誘発の if（マナ5枚以上＋闇文明の存在）で表した。自壊してそうしたらは may 内 destroy
+      as: k＋if count>=1（dm26sd1-f010 同形）、[d]の手札を見て捨てさせるは discard（chooser 指定なし＝自分が選ぶ、dm26sd1-f012
+      同形）。原文どおり。'
+    aliases:
+    - dmrp12-045
+- id: dmrp12-065
+  name: 超衛の意志 エイキャ
+  types:
+  - creature
+  - gr
+  civs:
+  - light
+  cost: 2
+  power: 2000
+  races:
+  - メタリカ
+  - ワンダフォース
+  text: 'シールド・セイバー（自分のシールドがブレイクされる時、かわりにこのクリーチャーを破壊してもよい）
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの一番下に戻す）'
+  source:
+    official: dmrp12-065
+    review: pending
+    notes: '班F: GR本体。known_keywords の shield_saver はルール処理済みのため入れ直さず、残りの text は空。submit
+      時の merge_split でキーワードが戻る前提。原文どおり。'
+  keywords:
+  - shield_saver
+- id: dmex08-190
+  name: プラチナポンの助
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 4
+  power: 3000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: マナドライブ３（はずれポンの助）：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンのカードが３枚以上で《はずれポンの助》があれば、GR召喚する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 3
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            name: はずれポンの助
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  source:
+    official: dmex08-190
+    review: pending
+    notes: '班F: GR本体。マナドライブ３（はずれポンの助）は出た時誘発の if（マナ3枚以上＋マナに《はずれポンの助》の存在）、GR召喚は system
+      定型（zone: gr, from_top: 1, reason: summon）。原文どおり。'
+- id: dmex08-240
+  name: 炎舞闘士サピエント・アーク GR
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 3
+  power: 2000
+  races:
+  - ドラゴノイド
+  text: 'ウェーブストライカー（バトルゾーンに「ウェーブストライカー」を持つクリーチャーが他に２体以上あれば、このクリーチャーに次のw能力を与える）
+
+    wこのクリーチャーは、パワーを+3000され、アンタップしているクリーチャーを攻撃できる。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: any
+          other: true
+          filter:
+            keyword: wave_striker
+      - '>='
+      - 2
+    mod:
+      power: 3000
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+  source:
+    official: dmex08-240
+    review: pending
+    notes: '班F: GR本体。known_keywords の wave_striker は入れ直さず、残りの能力に system 指定のウェーブストライカー条件（他に2体以上、owner:
+      any）を付けた。アンタップしているクリーチャーを攻撃できるは allow attack_creature other {tapped: false}（dm01-007
+      同形）。原文どおり。'
+  keywords:
+  - wave_striker
+- id: dmbd22-013
+  name: トムライ 丙-三式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: このクリーチャーが出た時、相手の墓地からカードを３枚まで選ぶ。相手はそれを、好きな順序で山札の下に置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: opp
+        count:
+          upto: 3
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+      order_by: opp
+  source:
+    official: dmbd22-013
+    review: pending
+    notes: '班F: GR本体。相手の墓地から3枚まで（count upto: 3、自分が選ぶ）を山札の下へ、順序は相手が決める move order:
+      choose＋order_by: opp（dmrp16-008 の第917弾形）。原文どおり。'
+    aliases:
+    - dmrp12-081
+- id: dmsd08-003
+  name: K2マッチョ
+  types:
+  - creature
+  - gr
+  civs:
+  - zero
+  cost: 2
+  power: 2000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: 自分の他のクリーチャーがバトルゾーンに出た時、そのターン、このクリーチャーのパワーを+2000する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        power: 2000
+      duration: end_of_turn
+  source:
+    official: dmsd08-003
+    review: pending
+    notes: '班F: GR本体。他の自分のクリーチャーの入場誘発＋そのターン中パワー+2000は dmex14-041 同形（自分のターン中の限定は原文に無いので付けていない）。原文どおり。'
+- id: dmex17-126
+  name: バルバルバルチュー
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  text: このクリーチャーが出た時、自分のシールドを１つ、手札に加える。ただし、その「S・トリガー」は使えない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: shield
+        owner: you
+        count: 1
+      to: hand
+      reason: return
+      strigger: 'off'
+  source:
+    official: dmex17-126
+    review: pending
+    notes: '班F: GR本体。出た時にシールド1つを手札へ（任意ではない）、S・トリガー不可は strigger: off。原文どおり。'
+    aliases:
+    - dmrp12-089
+- id: dmbd12-i04
+  name: ダラク 丙-二式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: このクリーチャーがバトルゾーンに出た時、自分の山札の上から１枚目を見る。それを自分の墓地に置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        look: true
+        count: all
+      as: a
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: a
+          count: all
+        to: graveyard
+        reason: put
+  source:
+    official: dmbd12-i04
+    review: pending
+    notes: '班F: GR本体。山札上1枚を見て墓地に置いてもよいは dm24rp3-043 と同形（置かない場合は山札の上に残る）。原文どおり。'
+    aliases:
+    - dmrp10-046
+    - dmsd12-010
+    - promoy18-080
+- id: dmsd12-002
+  name: ノロイ 丙-三式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 3
+  power: 3000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: 相手の呪文またはカードの効果によって、相手がこのクリーチャーを選んだ時、相手は自身の手札を１枚選んで捨てる。
+  abilities:
+  - kind: trigger
+    when:
+      event: choose
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: opp
+  source:
+    official: dmsd12-002
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。「相手が選んだ時」は
+      when {event: choose, subject: self}（choose誘発は相手コントローラーのバトルゾーンのカードが効果・呪文の選択対象になった時にだけ発生、dm23bd7-001先例形）。相手自身に選ばせる捨てるは
+      discard chooser: opp。'
+- id: dmex17-095
+  name: ゴルドンゴルドー
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 2
+  power: 2000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  text: 'マナドライブ４（火）：このクリーチャーが出た時、自分のマナゾーンのカードが４枚以上で火文明があれば、このクリーチャーを破壊してもよい。そうしたら、このクリーチャーの[d]能力を使う。
+
+    [d]相手のパワー6000以下のクリーチャーを１体破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 4
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+          count: 1
+        as: paid
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: paid
+          - '>='
+          - 1
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+              power_le: 6000
+            count: 1
+  source:
+    official: dmex17-095
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。マナドライブ4（火）は出た時誘発の
+      if（マナ4枚以上＋火文明）。自身破壊は may＋destroy ref:self を as:paid で受け、実際に破壊できた場合だけ[d]能力（相手のパワー6000以下1体破壊）を解決（dm23ex2-069先例形、[d]は内包しpartner化しない）。'
+    aliases:
+    - dmrp12-051
+- id: dmsp04-006
+  name: せんすいカンちゃん
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: 'このクリーチャーは攻撃されない。
+
+    このクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、そのJトルネードされたクリーチャーの「このクリーチャーが出た時」で始まる能力を１つ使う。（Jトルネード：自分の他のジョーカーズを１体、手札に戻す）'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          other: true
+          filter:
+            types:
+            - creature
+            race_has: ジョーカーズ
+          count: 1
+        to: hand
+        reason: return
+        as: jt
+      - op: use_cip
+        select:
+          ref: jt
+  source:
+    official: dmsp04-006
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。known_keywords（cannot_be_attacked）は入れ直さず
+      merge_split で付与。Jトルネード＋戻したクリーチャーの出た時能力使用は同一文の dm26ex4-021 先例形（other＋ジョーカーズ・クリーチャーを手札へ
+      as:jt、use_cip ref:jt）。'
+    aliases:
+    - dmrp11-s03
+  keywords:
+  - cannot_be_attacked
+- id: dmsd09-004
+  name: 予知 TE-20
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  text: このクリーチャーをバトルゾーンに出した時、自分の山札または超GRの上から１枚目を見る。それをその一番下に置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: choose
+          select:
+            zone: deck
+            owner: you
+            from_top: 1
+            look: true
+            count: 1
+          as: top
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: top
+            to: deck
+            reason: put
+            position: bottom
+      - - op: choose
+          select:
+            zone: gr
+            owner: you
+            from_top: 1
+            look: true
+            count: 1
+          as: top
+        - op: may
+          body:
+          - op: move
+            select:
+              ref: top
+            to: gr
+            reason: put
+            position: bottom
+  source:
+    official: dmsd09-004
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。「山札または超GRの上1枚を見る。それをその一番下に置いてもよい」は
+      modal で束を選び、各モード choose look→may でその束の一番下へ（dmrp10-043先例形）。'
+- id: dmrp12-073
+  name: シャンデレラ・ボーイ
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  text: このクリーチャーが攻撃する時、自分のシールド・カードを１枚見る。そのカードを、自分の山札の上から１枚目と入れ替えてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: shield
+        owner: you
+        look: true
+        count: 1
+      as: s
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 1
+        count: 1
+      as: d
+    - op: may
+      body:
+      - op: if
+        cond:
+          all:
+          - exists:
+              ref: s
+          - exists:
+              ref: d
+        then:
+        - op: together
+          body:
+          - op: move
+            select:
+              ref: s
+            to: deck
+            reason: put
+          - op: move
+            select:
+              ref: d
+            to: shield
+            reason: put
+  source:
+    official: dmrp12-073
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。シールド1枚は
+      choose look で見て束縛（as:s）。山札上1枚は look無し choose で中身を開示せず束縛（as:d）。入れ替えは may の中で両方ある場合だけ
+      op:together の同時移動（シールド→山札＝既定で一番上、山札上→シールド）で表し、片方欠ける場合は動かさない。'
+- id: dmrp22-t9
+  name: 天啓 CX-20
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  text: マナドライブ６（水）：このクリーチャーが出た時、自分のマナゾーンのカードが６枚以上で水文明があれば、カードを３枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 6
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - water
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 3
+  source:
+    official: dmrp22-t9
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。マナドライブ6（水）は出た時誘発の
+      if（マナ6枚以上＋水文明）、任意3ドローは may＋draw。'
+    aliases:
+    - dmbd12-g10
+    - dmrp11-016
+    - dmrp21-t8
+    - dmrp21-tf8
+    - dmrp22-tf9
+- id: dmrp12-029
+  name: ウォルナⅣ
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 3
+  power: 4000
+  races:
+  - グランセクト
+  - デリートロン
+  text: 'マナドライブ６（自然）：このクリーチャーがバトルゾーンに出た時、自分のマナゾーンのカードが６枚以上で自然文明があれば、このクリーチャーを破壊してもよい。そうしたら、このクリーチャーの◇能力を使う。
+
+    ◇相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 6
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - nature
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+          count: 1
+        as: paid
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: paid
+          - '>='
+          - 1
+        then:
+        - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+          to: mana
+          reason: put
+  source:
+    official: dmrp12-029
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。マナドライブ6（自然）は出た時誘発の
+      if（マナ6枚以上＋自然文明）。自身破壊は may＋as:paid で受け、破壊できた場合だけ◇能力（相手クリーチャー1体を持ち主のマナへ move to:mana
+      reason:put、dm23bd6-014先例形）を解決。'
+- id: dm26ex4-066
+  name: スフィンティラノスβ GR
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 4
+  power: 3000
+  races:
+  - ロック・ビースト
+  - サバイバー
+  text: '{S} スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    サバイバー（自分の他のサバイバーすべてに、上の{S}能力を与える）
+
+    （ゲーム開始時、GRクリーチャーは山札には含めず、自分の超GRに置き、バトルゾーン以外のゾーンに行った場合、超GRの下に戻す）'
+  abilities:
+  - kind: static
+    affects: &id403
+      owner: you
+      filter:
+        types:
+        - creature
+        races:
+        - サバイバー
+      other: true
+    mod:
+      grant:
+      - speed_attacker
+  source:
+    official: dm26ex4-066
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。known_keywords（speed_attacker）は入れ直さず
+      merge_split で付与。サバイバー（自分の他のサバイバーすべてに上の{S}能力を与える）は他のサバイバーへの static grant speed_attacker（dm23ex2-100先例形）。'
+  keywords:
+  - speed_attacker
+- id: dm26ex4-061
+  name: ツインヘッド・タートルβ GR
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 5
+  power: 2000
+  races:
+  - ゲル・フィッシュ
+  - サバイバー
+  text: '{S} このクリーチャーが攻撃する時、カードを１枚引いてもよい。
+
+    サバイバー（自分の他のサバイバーすべてに、上の{S}能力を与える）'
+  abilities:
+  - &id404
+    kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: static
+    affects: *id403
+    mod:
+      gain:
+      - *id404
+  source:
+    official: dm26ex4-061
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。{S}能力（攻撃時1ドローしてもよい）は自身の誘発として書き、サバイバーは同じ誘発を他のサバイバーへ
+      static mod gain で与える（dm23ex2-103のgain先例形）。'
+- id: dmrp10-029
+  name: ラフシアⅢ
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 4
+  power: 3000
+  races:
+  - グランセクト
+  - デリートロン
+  text: マナドライブ４（自然）：自分のマナゾーンのカードが４枚以上で自然文明があれば、このクリーチャーのバトル中のパワーを+3000する。
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 4
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - nature
+    mod:
+      battle_power:
+        amount: 3000
+  source:
+    official: dmrp10-029
+    review: pending
+    notes: '班A: GR本体（types: [creature, gr]、manaは印刷「-」のため省略、超GR配置・戻りはエンジン規則のため書かない）。マナドライブ4（自然）は条件付き
+      static（マナ4枚以上＋自然文明、affects:self）、バトル中+3000は mod battle_power（dmrp03-021先例形）。'
+- id: dm26ex4-062
+  name: ダーク・ティアラγ GR
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 4
+  power: 1000
+  races:
+  - ブレインジャッカー
+  - サバイバー
+  text: このクリーチャーが攻撃する時、相手は自身の手札を１枚選び、捨てる。 / サバイバー
+  abilities:
+  - &id405
+    kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: opp
+      to: graveyard
+      reason: discard
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+        race_has: サバイバー
+    mod:
+      gain:
+      - *id405
+  source:
+    official: dm26ex4-062
+    review: pending
+    notes: '班B: GR本体（types [creature, gr]、mana原文「-」のため省略、超GR配置・戻りはエンジン規則）。{S}能力は攻撃時誘発（相手が自身の手札1枚を選んで捨てる=chooser:
+      opp、dmex18-061同形）。サバイバーは「自分の他のサバイバーすべて」に同能力を与えるため、other:trueのstatic mod.gainで付与（自身は本体誘発で持つ）。'
+- id: dm23ex2-013
+  name: アカカゲ・レッドシャドウ
+  types:
+  - creature
+  - gr
+  civs:
+  - fire
+  cost: 3
+  power: 3000
+  races:
+  - ビートジョッキー
+  - ワンダフォース
+  text: マナドライブ５（火）：このクリーチャーが出た時、自分のマナゾーンのカードが５枚以上で火文明があれば、このクリーチャーを破壊してもよい。そうしたら、このクリーチャーの[d]能力を使う。
+    / [d]シールドを１つブレイクする。 / バトル中、このクリーチャーのパワーを+2000する。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 5
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+    effect:
+    - op: may
+      body:
+      - op: destroy
+        select:
+          ref: self
+          count: 1
+        as: paid
+      - op: if
+        cond:
+          cmp:
+          - count:
+              ref: paid
+          - '>='
+          - 1
+        then:
+        - op: break
+          player: opp
+          count: 1
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 2000
+  source:
+    official: dm23ex2-013
+    review: pending
+    notes: '班B: GR本体（types [creature, gr]、mana原文「-」のため省略、超GR配置・戻りはエンジン規則）。マナドライブ5（火）は出た時誘発のif（マナ5枚以上＋火文明）。自壊はmay＋destroy
+      as:paid、実際に破壊できた場合のみ[d]（シールドを1つブレイク=相手のシールド、dm24ex3-032 notes先例）を解決し、[d]は内包（partner化しない）。バトル中+2000はstatic
+      battle_power。'
+    aliases:
+    - dmrp12-s09
+- id: dmex08-047
+  name: 自然の三男 チョロ松
+  types:
+  - creature
+  - gr
+  civs:
+  - nature
+  cost: 3
+  power: 4545
+  races:
+  - ニート
+  text: '自分のマナゾーンにツインパクトカードがある間、このクリーチャーに「ガードマン」を与える。（「ガードマン」を持つクリーチャーをタップして、相手クリーチャーの攻撃先を、自分の他のクリーチャーからそのクリーチャーに変更してもよい）
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。'
+  abilities:
+  - kind: static
+    affects: self
+    if:
+      exists:
+        zone: mana
+        owner: you
+        filter:
+          twinpact: true
+    mod:
+      grant:
+      - guardman
+  source:
+    official: dmex08-047
+    review: pending
+    notes: '班B: GR本体（types [creature, gr]、mana原文「-」のため省略、超GR配置・戻りはエンジン規則）。cannot_attack_playerはknown_keywordsで処理済みのため入れ直さない。マナにツインパクトがある間はexists（filter
+      twinpact:true）条件付きstaticでguardman付与。'
+    aliases:
+    - dmex08-048
+  keywords:
+  - cannot_attack_player
+- id: dmrp10-021
+  name: ゴウモン 丙-二式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: マナドライブ３（闇）：このクリーチャーが攻撃する時、自分のマナゾーンのカードが３枚以上で闇文明があれば、相手の手札を１枚見ないで選び、捨てさせる。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 3
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - darkness
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+  source:
+    official: dmrp10-021
+    review: pending
+    notes: '班B: GR本体（types [creature, gr]、mana原文「-」のため省略、超GR配置・戻りはエンジン規則）。マナドライブ3（闇）は攻撃時誘発のif（マナ3枚以上＋闇文明）。見ないで選び捨てさせるはdiscard
+      chooser: random（dm12-046同形）。'
+- id: dmsd09-003
+  name: 硬直 TL-20
+  types:
+  - creature
+  - gr
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  text: このクリーチャーがバトルゾーンを離れた時、相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  source:
+    official: dmsd09-003
+    review: pending
+    notes: '班B: GR本体（types [creature, gr]、mana原文「-」のため省略、超GR配置・戻りはエンジン規則）。離れた時はmove
+      from:bz subject:self。攻撃もブロックもできないはmodify deny [attack_player, attack_creature,
+      block]＋duration until_next_own_turn_start（dm22ex1-106同形）。'
+- id: dmrp11-045
+  name: ヨモツ 丁-三式
+  types:
+  - creature
+  - gr
+  civs:
+  - darkness
+  cost: 4
+  power: 3000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  text: マナドライブ５（闇）：このクリーチャーが攻撃する時、自分のマナゾーンのカードが５枚以上で闇文明があれば、闇のカードを１枚、自分の墓地から手札に戻す。
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      all:
+      - cmp:
+        - count:
+            zone: mana
+            owner: you
+        - '>='
+        - 5
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - darkness
+    effect:
+    - op: move
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          civs:
+          - darkness
+        count: 1
+      to: hand
+      reason: return
+  source:
+    official: dmrp11-045
+    review: pending
+    notes: '班B: GR本体（types [creature, gr]、mana原文「-」のため省略、超GR配置・戻りはエンジン規則）。マナドライブ5（闇）は攻撃時誘発のif（マナ5枚以上＋闇文明）。闇のカード1枚を墓地から手札へmove
+      reason:return（任意指定なしのためmayにしない）。'
