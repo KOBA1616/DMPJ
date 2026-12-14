@@ -380,6 +380,32 @@
    ],
    "additionalProperties": false
   },
+  "pandora_shift": {
+   "type": "object",
+   "properties": {
+    "cost": {
+     "type": "integer"
+    },
+    "civs": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "darkness",
+       "fire",
+       "light",
+       "nature",
+       "water",
+       "zero"
+      ]
+     }
+    }
+   },
+   "required": [
+    "cost",
+    "civs"
+   ],
+   "additionalProperties": false
+  },
   "neo": {
    "type": "boolean"
   },
@@ -879,6 +905,32 @@
      "additionalProperties": false
     },
     "galaxy_shield": {
+     "type": "object",
+     "properties": {
+      "cost": {
+       "type": "integer"
+      },
+      "civs": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "darkness",
+         "fire",
+         "light",
+         "nature",
+         "water",
+         "zero"
+        ]
+       }
+      }
+     },
+     "required": [
+      "cost",
+      "civs"
+     ],
+     "additionalProperties": false
+    },
+    "pandora_shift": {
      "type": "object",
      "properties": {
       "cost": {
@@ -4288,6 +4340,7 @@
          "cast_free",
          "cast_from_deck_top",
          "cast_from_graveyard",
+         "cast_from_hyper",
          "cast_from_mana",
          "cross_free",
          "d_switch",
@@ -4304,6 +4357,7 @@
          "generate",
          "generate_from_deck_top",
          "generate_from_graveyard",
+         "generate_from_hyper",
          "generate_from_mana",
          "guardman",
          "look_at_deck",
@@ -4317,6 +4371,7 @@
          "summon",
          "summon_from_deck_top",
          "summon_from_graveyard",
+         "summon_from_hyper",
          "summon_from_mana",
          "untap_at_start",
          "use_ability"
@@ -4342,6 +4397,7 @@
            "cast_free",
            "cast_from_deck_top",
            "cast_from_graveyard",
+           "cast_from_hyper",
            "cast_from_mana",
            "cross_free",
            "d_switch",
@@ -4358,6 +4414,7 @@
            "generate",
            "generate_from_deck_top",
            "generate_from_graveyard",
+           "generate_from_hyper",
            "generate_from_mana",
            "guardman",
            "look_at_deck",
@@ -4371,6 +4428,7 @@
            "summon",
            "summon_from_deck_top",
            "summon_from_graveyard",
+           "summon_from_hyper",
            "summon_from_mana",
            "untap_at_start",
            "use_ability"
@@ -4480,6 +4538,7 @@
          "cast_free",
          "cast_from_deck_top",
          "cast_from_graveyard",
+         "cast_from_hyper",
          "cast_from_mana",
          "cross_free",
          "d_switch",
@@ -4496,6 +4555,7 @@
          "generate",
          "generate_from_deck_top",
          "generate_from_graveyard",
+         "generate_from_hyper",
          "generate_from_mana",
          "guardman",
          "look_at_deck",
@@ -4509,6 +4569,7 @@
          "summon",
          "summon_from_deck_top",
          "summon_from_graveyard",
+         "summon_from_hyper",
          "summon_from_mana",
          "untap_at_start",
          "use_ability"
@@ -4534,6 +4595,7 @@
            "cast_free",
            "cast_from_deck_top",
            "cast_from_graveyard",
+           "cast_from_hyper",
            "cast_from_mana",
            "cross_free",
            "d_switch",
@@ -4550,6 +4612,7 @@
            "generate",
            "generate_from_deck_top",
            "generate_from_graveyard",
+           "generate_from_hyper",
            "generate_from_mana",
            "guardman",
            "look_at_deck",
@@ -4563,6 +4626,7 @@
            "summon",
            "summon_from_deck_top",
            "summon_from_graveyard",
+           "summon_from_hyper",
            "summon_from_mana",
            "untap_at_start",
            "use_ability"

@@ -3504,7 +3504,7 @@ impl Engine {
                     let face = self.s.cards[cid as usize].face;
                     let mut types: Vec<String> = self.def(cid).types.clone();
                     types.extend(self.fdef(cid, if face >= 0 { Some(face) } else { None }).types.iter().cloned());
-                    if orig != "bz" && orig != "hyper" && types.iter().any(|t| t == "psychic" || t == "dragheart") {
+                    if orig != "bz" && orig != "hyper" && types.iter().any(|t| t == "psychic" || t == "dragheart" || t == "duelmate") {
                         "hyper".to_string()
                     } else if orig != "bz" && orig != "gr" && types.iter().any(|t| t == "gr") {
                         "gr".to_string()
@@ -3588,7 +3588,7 @@ impl Engine {
                         let uface = self.s.cards[u as usize].face;
                         let mut utypes: Vec<String> = self.def(u).types.clone();
                         utypes.extend(self.fdef(u, if uface >= 0 { Some(uface) } else { None }).types.iter().cloned());
-                        let (u_dest, u_pos) = if to != "bz" && to != "hyper" && utypes.iter().any(|t| t == "psychic" || t == "dragheart") {
+                        let (u_dest, u_pos) = if to != "bz" && to != "hyper" && utypes.iter().any(|t| t == "psychic" || t == "dragheart" || t == "duelmate") {
                             ("hyper", "top")
                         } else if to != "bz" && to != "gr" && utypes.iter().any(|t| t == "gr") {
                             ("gr", "bottom")

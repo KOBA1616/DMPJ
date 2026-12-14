@@ -119,6 +119,7 @@ class Face:
     pay_mana_filter: dict | None = None                   # 支払いマナ限定フィルタ（第863弾）
     kicker: dict | None = None                            # キッカー {cost, civs, then}（第868弾）
     galaxy_shield: dict | None = None                     # ギャラクシールド: {cost, civs} 代替コストで表向きにシールド化する
+    pandora_shift: dict | None = None                     # パンドラ・シフト: {cost, civs} 代替コストで超次元ゾーンに置く（2026-12-15 解禁）
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs} 支払い時に追加でこのコストを好きな回数払える
     tap_entry: bool = False                               # タップして出してもよい（第259弾）: 召喚時にタップ状態で出すか選べる
     enter_mana_tapped: bool = False                       # 第913弾: 「マナゾーンに置く時、このカードはタップして置く」（置く時点でタップ）
@@ -210,6 +211,7 @@ class CardDef:
     pay_mana_filter: dict | None = None
     kicker: dict | None = None
     galaxy_shield: dict | None = None
+    pandora_shift: dict | None = None
     bazurenda: dict | None = None                         # バズレンダ: {cost, civs}
     tap_entry: bool = False                               # タップして出してもよい（第259弾）
     enter_mana_tapped: bool = False                       # 第913弾: 「マナゾーンに置く時、このカードはタップして置く」（置く時点でタップ）
@@ -1530,6 +1532,10 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
         gs = raw["galaxy_shield"]
         if not isinstance(gs, dict) or not isinstance(gs.get("cost"), int) or set(gs.get("civs", [])) - CIVS:
             raise DefError(f"{where}: galaxy_shield needs {{cost: int, civs: [...]}}")
+    if "pandora_shift" in raw:
+        ps = raw["pandora_shift"]
+        if not isinstance(ps, dict) or not isinstance(ps.get("cost"), int) or set(ps.get("civs", [])) - CIVS:
+            raise DefError(f"{where}: pandora_shift needs {{cost: int, civs: [...]}}")
     if "bazurenda" in raw:
         bz = raw["bazurenda"]
         if not isinstance(bz, dict) or not isinstance(bz.get("cost"), int) or set(bz.get("civs", [])) - CIVS:
@@ -1671,7 +1677,7 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
                 evolve_civs=tuple(raw.get("evolve_civs") or ()), evolve_zones=tuple(raw.get("evolve_zones") or ()),
                 soul_shift=raw.get("soul_shift"),
                 cost_reduce_per_evo=int(raw.get("cost_reduce_per_evo", 0)),
-                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), additional_cost=raw.get("additional_cost"), pay_mana_filter=raw.get("pay_mana_filter"), kicker=raw.get("kicker"), galaxy_shield=raw.get("galaxy_shield"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), enter_mana_tapped=bool(raw.get("enter_mana_tapped", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), over_hyper=bool(raw.get("over_hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), souls=tuple(raw.get("souls") or ()), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
+                free_if=raw.get("free_if"), cast_if=raw.get("cast_if"), additional_cost=raw.get("additional_cost"), pay_mana_filter=raw.get("pay_mana_filter"), kicker=raw.get("kicker"), galaxy_shield=raw.get("galaxy_shield"), pandora_shift=raw.get("pandora_shift"), bazurenda=raw.get("bazurenda"), tap_entry=bool(raw.get("tap_entry", False)), enter_mana_tapped=bool(raw.get("enter_mana_tapped", False)), neo=bool(raw.get("neo", False)), grave_evo=bool(raw.get("grave_evo", False)), star=bool(raw.get("star", False)), s_max=bool(raw.get("s_max", False)), ace=bool(raw.get("ace", False)), hyper=bool(raw.get("hyper", False)), over_hyper=bool(raw.get("over_hyper", False)), crystal_soul=int(raw.get("crystal_soul", 0)), souls=tuple(raw.get("souls") or ()), mana_boost=raw.get("mana_boost"), launcher=raw.get("launcher"), evo_base_reduce=raw.get("evo_base_reduce"), evolve_total_cost_ge=raw.get("evolve_total_cost_ge"), **{"tap_reduce": 0, "s_back": None, **props})
 
 
 def load_rule_table(name: str) -> dict:

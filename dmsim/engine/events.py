@@ -10,13 +10,13 @@ class EventMixin:
     def _extra_zone_dest(self, cid: int, to: str) -> tuple[str, str | None]:
         """超次元・超GRのカードの行き先置換（2026-12-15 形式外機構の解禁）。
 
-        サイキック・ドラグハートはバトルゾーン以外のゾーンへ行く代わりに超次元ゾーンへ戻り、
+        サイキック・ドラグハート・デュエルメイトはバトルゾーン以外のゾーンへ行く代わりに超次元ゾーンへ戻り、
         GRクリーチャーはバトルゾーン以外のゾーンへ行く代わりに超GRゾーンの一番下へ戻る。
         戻り値は (行き先, position)。position が None なら元の指定を保つ。
         """
         c = self.s.cards[cid]
         types = set(self.cdef(cid).types) | set(self.fdef(cid, c.face if c.face >= 0 else None).types)
-        if to not in ("bz", "hyper") and types & {"psychic", "dragheart"}:
+        if to not in ("bz", "hyper") and types & {"psychic", "dragheart", "duelmate"}:
             return "hyper", None
         if to not in ("bz", "gr") and "gr" in types:
             return "gr", "bottom"

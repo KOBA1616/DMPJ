@@ -44,6 +44,35 @@ cards:
     civs: [nature]
     cost: 2
     text: オーラ（試験用）
+  - id: XZ05
+    name: 試験デュエルメイト
+    types: [creature, duelmate]
+    civs: [light]
+    cost: 2
+    power: 2500
+    races: [シュタイン]
+    text: デュエルメイト・クリーチャー（試験用）
+  - id: XZ06
+    name: 試験超次元許可
+    types: [creature]
+    civs: [water]
+    cost: 2
+    power: 2000
+    races: [サイバーロード]
+    text: 自分の超次元ゾーンからクリーチャーを召喚してもよい。（試験用）
+    abilities:
+      - kind: static
+        affects: {zone: hyper, owner: you, filter: {types: [creature]}}
+        mod: {allow: [summon_from_hyper]}
+  - id: XZ07
+    name: 試験パンドラ
+    types: [creature]
+    civs: [light]
+    cost: 4
+    power: 4000
+    races: [エイリアン]
+    text: パンドラ・シフト（試験用）
+    pandora_shift: {cost: 2, civs: [light]}
 """
 
 
@@ -114,3 +143,24 @@ def test_extra_zone_cards_can_enter_bz(xr):
 def test_type_marks_parse(xr):
     assert xr.cards["XZ03"].types == ["dragheart"]
     assert xr.cards["XZ04"].types == ["aura"]
+
+
+def test_duelmate_destroyed_returns_to_hyper(xr):
+    e = setup(xr, {"bz": ["XZ05"]})
+    cid = _cid(e, "bz", 0, "XZ05")
+    _move(e, cid, "graveyard")
+    assert e.s.cards[cid].zone == "hyper"
+
+
+def test_summon_from_hyper_option(xr):
+    # 超次元ゾーンのクリーチャーは許可が無ければ実行選択肢に出ず、
+    # summon_from_hyper 許可（常在）がある時だけ通常コストで出せる
+    e = setup(xr, {"hyper": ["XZ01"], "mana": ["XZ01"] * 5})
+    assert "play:XZ01:hyper" not in [o["key"] for o in e._play_options(0)]
+    e = setup(xr, {"bz": ["XZ06"], "hyper": ["XZ01"], "mana": ["XZ01"] * 5})
+    assert "play:XZ01:hyper" in [o["key"] for o in e._play_options(0)]
+
+
+def test_pandora_shift_option(xr):
+    e = setup(xr, {"hand": ["XZ07"], "mana": ["XZ05", "XZ05"]})
+    assert "play:XZ07:pandora" in [o["key"] for o in e._play_options(0)]

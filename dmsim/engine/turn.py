@@ -190,6 +190,13 @@ class TurnMixin:
                         opt["face"] = fi
                     out.append(opt)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                ps = f.pandora_shift   # パンドラ・シフト: 代替コストで超次元ゾーンに置く選択肢（2026-12-15 解禁）
+                if ps and self._mana_choices(cid, p, fi, cost=ps["cost"], limit=1, civs=ps["civs"]):
+                    opt = {"key": f"{o['key']}:pandora" if fi is None else f"{o['key']}:{fi}:pandora", "cid": cid,
+                           "name": f.name, "pandora": True}
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
                 mc = f.mugen_climb or self.chars_ro(cid).get("mugen_climb")   # 第914弾: 付与形も見る（第822弾の galaxy_shield と同形）。ムゲンクライム: 自分のクリーチャーをタップし代替コストを払って手札/墓地から実行
                 if mc and self._climb_ready(cid, p, fi, mc):
                     opt = {"key": f"{o['key']}:climb" if fi is None else f"{o['key']}:{fi}:climb", "cid": cid,
@@ -197,15 +204,15 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-        seen_alt = set()   # 第864弾: alt_cost from_zone: graveyard
-        for cid in self.zlist("graveyard", p):
+        seen_alt = set()   # 第864弾: alt_cost from_zone: graveyard（2026-12-15: hyper も）
+        for cid in self.zlist("graveyard", p) + self.zlist("hyper", p):
             dn = self.s.cards[cid].defn
             if dn in seen_alt:
                 continue
             d = self.cdef(cid)
             for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
                 ac = f.alt_cost
-                if not ac or ac.get("from_zone") != "graveyard":
+                if not ac or ac.get("from_zone") not in ("graveyard", "hyper") or ac.get("from_zone") != self.s.cards[cid].zone:
                     continue
                 if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
                     continue
@@ -438,6 +445,28 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
+        seen_h = set()   # 超次元ゾーンから実行する（2026-12-15 解禁: summon/cast/generate_from_hyper 許可。通常コスト）
+        for cid in self.zlist("hyper", p):
+            dn = self.s.cards[cid].defn
+            if dn in seen_h:
+                continue
+            d = self.cdef(cid)
+            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+                action = self._play_action(f, cid)
+                grant = self._hyper_play_grant(cid, f"{action}_from_hyper")
+                if grant is None:
+                    continue
+                if self._can_play_face(cid, p, fi):
+                    seen_h.add(dn)
+                    opt = {"key": f"play:{dn}:hyper" if fi is None else f"play:{dn}:{fi}:hyper",
+                           "cid": cid, "name": f.name}
+                    if grant.get("once_src") is not None:
+                        opt["once_src"] = grant["once_src"]
+                    if grant.get("free"):
+                        opt["free"] = True
+                    if fi is not None:
+                        opt["face"] = fi
+                    out.append(opt)
         lim = self._cast_limit(p)   # 第261弾: 呪文を唱える回数の制限に達していたら呪文の選択肢を出さない
         if lim is not None and self.s.turn_counters.get(f"casts:{p}", 0) >= lim:
             out = [o for o in out if "spell" not in self.cdef(o["cid"]).face(o.get("face")).types]
@@ -496,6 +525,30 @@ class TurnMixin:
                 if not self.s.turn_counters.get(f"{kind}_once:{e.get('src')}"):
                     limited = e.get("src")
         return {"once_src": limited} if limited is not None else None
+
+    def _hyper_play_grant(self, cid, action) -> dict | None:
+        """超次元ゾーンから実行する許可の状態（2026-12-15 解禁。第334弾の山札上版と同方式）。
+        無制限なら {}、回数制限つき（ターン1回・未使用）なら {"once_src": 発生源}、
+        許可が無い／使い切っていれば None。free 指定があれば "free": True も付く。"""
+        kind = action.split("_")[0]   # summon / cast / generate
+        limited = None
+        free = False
+        for e in self.chars_ro(cid)["allow"]:
+            if isinstance(e, str):
+                if e == action:
+                    return {}
+            elif e.get("action") == action:
+                if not e.get("once"):
+                    return {"free": True} if self._allow_free(e, cid) else {}
+                if not self.s.turn_counters.get(f"{kind}_once:{e.get('src')}"):
+                    limited = e.get("src")
+                    free = free or self._allow_free(e, cid)
+        if limited is None:
+            return None
+        g = {"once_src": limited}
+        if free:
+            g["free"] = True
+        return g
 
     def _action_limit(self, p, kind) -> int | None:
         """プレイヤー p に今かかっている攻撃/ブロック回数の制限（第254弾。無ければ None）。
@@ -1456,6 +1509,11 @@ def st_main(eng, t):                                    # 504
             task["to_shield"] = True
             task["cost_override"] = fd.galaxy_shield["cost"]
             task["cost_civs"] = fd.galaxy_shield["civs"]
+        if o.get("pandora"):
+            fd = eng.cdef(o["cid"]).face(o.get("face"))
+            task["to_hyper"] = True
+            task["cost_override"] = fd.pandora_shift["cost"]
+            task["cost_civs"] = fd.pandora_shift["civs"]
         if o.get("climb"):
             fd = eng.cdef(o["cid"]).face(o.get("face"))
             mc = fd.mugen_climb or eng.chars_ro(o["cid"]).get("mugen_climb")   # 第914弾: 付与形
@@ -2328,6 +2386,10 @@ def h_play(eng, t):
     if face is not None and not t.get("rinne"):   # 輪廻∞（第267弾）: クリーチャー側のまま残る
         s.mut_card(cid).face = face
     ref = s.ref(cid)
+    if t.get("to_hyper"):   # パンドラ・シフト: 代替コストを払って超次元ゾーンに置く（召喚ではない）
+        eng._push(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": "hyper", "reason": "put",
+                               "controller": p}))
+        return None
     if t.get("to_shield") or d.is_castle():   # ギャラクシールド / G城: 代替コストを払って、または通常の実行で表向きにシールド化する（召喚ではない）
         eng._push(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": "shield", "reason": "put",
                                "controller": p, "face_up": True}))
@@ -2485,7 +2547,7 @@ def h_play(eng, t):
                    {"op": "draw", "count": 1}]
             eng._push(eng._child([{"op": "delayed_trigger", "when": {"event": "turn_end"}, "effect": end}],
                                  {"you": p, "self": ref, "vars": {}}))
-    if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck", "hand"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する。第510弾: 手札からの無料召喚も消費する）
+    if t.get("once_src") is not None and from_zone in ("graveyard", "mana", "deck", "hand", "hyper"):   # 回数制限つき許可（ターン1回）を使った（第334弾: 山札の上からも消費する。第510弾: 手札からの無料召喚も消費する）
         s.turn_counters[f"summon_once:{t['once_src']}"] = True
     if t.get("rush") and from_zone == "graveyard" and d.is_creature() and ("abyss_rush" in d.keywords or t.get("abyss")):   # アビスラッシュの付随処理（素の墓地召喚には付けない）
         s.turn_counters[f"rush:{cid}"] = s.turn      # このターン、召喚酔いでもプレイヤーを攻撃できる
