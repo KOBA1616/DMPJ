@@ -32,7 +32,7 @@ def _one(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entry", required=True); ap.add_argument("--deck"); ap.add_argument("--seeds", type=int, default=8)
-    ap.add_argument("--width", type=int, default=100); --max-own-turn", type=int, default=4
+    ap.add_argument("--width", type=int, default=100); ap.add_argument("--max-own-turn", type=int, default=4)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--fill-any", action="store_true")
     ap.add_argument("--sec-mult", type=float, default=1.0); ap.add_argument("--ab-seed", type=int, default=0); ap.add_argument("--sigma", type=float, default=0.25)
     ap.add_argument("--tag", default="")

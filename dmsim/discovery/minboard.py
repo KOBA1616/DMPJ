@@ -128,3 +128,31 @@ def minimal_board(rules, spec: dict, origin_key: str, *, name: str = "loop", me:
             minimal.append(Pred(me, {"types": types}, sum(rq.values()) + an, ">=", zone=zone))
     ls = LoopSpec(name=name, kind="deterministic", minimal=minimal, source={"origin": origin_key, "filler": filler})
     return MinBoard(gspec, ls, sh.removed, req, any_n, hand_required=hreq, hand_any=hany, tests=len(test.cache))
+
+
+def _min_sig(mb: "MinBoard") -> tuple:
+    return tuple(sorted((p.zone, json.dumps(p.match, sort_keys=True, ensure_ascii=False), p.n) for p in mb.loopspec.minimal))
+
+
+def alt_minimal_boards(rules, spec: dict, origin_key: str, *, name: str = "loop", n_max: int = 6, max_orders: int = 24, **kw) -> list[MinBoard]:
+    """同じループが成立する別の最小盤面 M を自動で複数列挙する（汎用。デッキ・コンボを問わない）。
+    縮約は「どのゾーンの札から先に外すか」(order)で残る部品が変わるので、ゾーンの並びを変えて縮約し直し、
+    部品の集合が違うものだけ残す。ループ成立の判定キャッシュは全部で共有するので2つ目以降は速い。
+    到達判定は「どれかの M に届けば到達」(eval.reach_bound.AnyGoal)。先頭は既定の order の M。"""
+    import itertools
+    test = loop_on_board(rules, origin_key, **kw)
+    zones = ("hand", "bz", "mana", "shield", "graveyard")
+    orders = [S.ORDER]
+    for perm in itertools.permutations(zones):
+        if perm not in orders:
+            orders.append(perm)
+    out, seen = [], set()
+    for k, order in enumerate(orders[:max_orders]):
+        mb = minimal_board(rules, spec, origin_key, name=f"{name}_alt{len(out)}", test=test, order=order, **kw)
+        sig = _min_sig(mb)
+        if sig not in seen:
+            seen.add(sig)
+            out.append(mb)
+            if len(out) >= n_max:
+                break
+    return out

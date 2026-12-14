@@ -35,6 +35,19 @@ class MinimalGoal:
         return have / need
 
 
+class AnyGoal:
+    """複数の最小盤面 M（同じループが成立する別の縮約）のうち、どれかに届けば到達。fraction は最大。"""
+
+    def __init__(self, goals):
+        self.goals = list(goals)
+
+    def met(self, eng) -> bool:
+        return any(g.met(eng) for g in self.goals)
+
+    def fraction(self, eng) -> float:
+        return max(g.fraction(eng) for g in self.goals)
+
+
 DECISION_OWN_TURN = 4   # 3〜4Tを判定する時の打ち切り。6Tまで探すとビームが後のターンに薄まり、4T到達を取りこぼす(user1: 0.3% → 4.3%、2026-12-13)
 
 
