@@ -581872,3 +581872,2533 @@ cards:
     review: pending
     notes: '班H: S・トリガーは keywords。GR召喚定型の後、GR3体以上（召喚したGRを含む）なら相手クリーチャーすべてをタップし次の相手ターンのはじめにアンタップしない、は
       if cmp count types: [gr]＋tap count: all＋no_untap_next: true（単体形は dmd30-002 先例）。原文どおり。'
+- id: dm25ex4-t13
+  name: 熱血龍 バトリベンジ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 5000
+  races:
+  - ガイアール・コマンド・ドラゴン
+  mana: 1
+  text: 'リベンジ・チャンス：各ターンの終わりに、そのターン、相手のクリーチャーが超次元ゾーンから出ていれば、このクリーチャーをコストを支払わずに召喚してもよい。
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選んでもよい。その選んだクリーチャーとこのクリーチャーをバトルさせる。
+
+    バトル中、このクリーチャーのパワーを+2000する。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: turn_end
+    if:
+      cmp:
+      - entered:
+          owner: opp
+          filter:
+            types:
+            - creature
+            entered_from: hyper
+      - '>='
+      - 1
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          ref: self
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: force_battle
+        a:
+          ref: self
+        b:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+  - kind: static
+    affects: self
+    mod:
+      battle_power:
+        amount: 2000
+  source:
+    official: dm25ex4-t13
+    review: pending
+    notes: '班B: リベンジ・チャンスは zone: hand の turn_end 誘発＋may play_free {ref: self} のイディオム（dmx12b-092
+      等）。条件「そのターン相手のクリーチャーが超次元ゾーンから出た」は entered 式 {owner: opp, filter: {types: [creature],
+      entered_from: hyper}} >= 1（turn_count kind: enter は filter 修飾不可で validate エラーになったため
+      entered 式＋entered_from フィルタで表した）。CIP の任意バトルは may＋force_battle {a: ref self,
+      b: 相手クリーチャー1体}。「バトル中+2000」は only なしの battle_power（攻撃・ブロック両方）。'
+    aliases:
+    - dmr15-028
+    - dmx26-030
+- id: dmr01-007
+  name: 超竜アバレ・ムゲン
+  types:
+  - creature
+  - evolution
+  civs:
+  - fire
+  cost: 7
+  power: 8000
+  races:
+  - アーマード・ドラゴン
+  - ハンター
+  mana: 1
+  evolve_from:
+    races:
+    - ハンター
+  text: '進化ー自分のハンター・クリーチャー１体の上に置く。
+
+    このクリーチャーは、タップされていないサイキック・クリーチャーを攻撃できる。
+
+    このクリーチャーが攻撃してバトルに勝った時、このクリーチャーをアンタップし、相手のシールドを１枚選ぶ。相手はそのシールドを自身の手札に加える。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+          types:
+          - creature
+          - psychic
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+      attacking: true
+    effect:
+    - op: untap
+      select:
+        ref: self
+    - op: move
+      select:
+        zone: shield
+        owner: opp
+        count: 1
+      to: hand
+      reason: return
+  keywords:
+  - double_breaker
+  source:
+    official: dmr01-007
+    review: pending
+    notes: '班B: 進化元は evolve_from races [ハンター]。「タップされていない〜を攻撃できる」は dm01-007 の allow
+      attack_creature other {tapped: false} にサイキック限定 types [creature, psychic] を追加。「攻撃してバトルに勝った時」は
+      dmx06-s01 の battle_win attacking: true（subject: self）、アンタップ＋相手シールド1枚を手札へ（move
+      shield→hand reason: return）も同カードと同形。'
+- id: dmex08-140
+  name: Eのスポーツ JKスタジアム
+  types:
+  - field
+  - d2_field
+  civs:
+  - water
+  cost: 5
+  mana: 1
+  text: '自分のターンの終わりに、相手プレイヤーとジャンケンで勝敗を決める。自分が勝った場合、テキストに「ジャンケン」とあるクリーチャーを１体、自分の手札からバトルゾーンに出してもよい。このようにしてクリーチャーをバトルゾーンに出さなかった場合、カードを１枚引く。
+
+    （他のD２フィールドがバトルゾーンに出た時、このD２フィールドを自分の墓地に置く）'
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: janken
+      win:
+      - op: choose
+        select:
+          zone: hand
+          owner: you
+          filter:
+            types:
+            - creature
+            text_has: ジャンケン
+          count: 1
+          up_to: true
+        as: t
+      - op: move
+        select:
+          ref: t
+          count: all
+        to: bz
+        reason: put
+      - op: if
+        cond:
+          not:
+            exists:
+              ref: t
+        then:
+        - op: draw
+          count: 1
+      lose:
+      - op: draw
+        count: 1
+  source:
+    official: dmex08-140
+    review: pending
+    notes: '班B: D2フィールドは types [field, d2_field]（一意性はルール側処理、括弧書きは書かない）。ジャンケンは op janken（win/lose
+      分岐の先例あり）。「テキストにジャンケンとある」は filter text_has: ジャンケン（dmex08-164 先例）。勝ち時の「出してもよい／出さなかった場合1枚引く」は
+      choose up_to（0体選択可）→move→exists ref t が無ければ draw で表した。負け時も「このようにして出さなかった場合」に該当するため
+      lose でも1枚引く解釈。'
+- id: dmex01-048
+  name: 超絶の名 シャーロック
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 10
+  power: 23000
+  races:
+  - アンノウン
+  mana: 1
+  enter_mana_tapped: true
+  text: マナゾーンに置く時、このカードはタップして置く。Q・ブレイカーこのクリーチャーがバトルゾーンに出た時、サイキック・クリーチャーとドラグハートをすべて、持ち主の超次元ゾーンに戻す。誰も超次元ゾーンからバトルゾーンにカードを出せない。相手がクリーチャーを選ぶ時、これを選ぶことはできない。（ただし、このクリーチャーを攻撃またはブロックしてもよい）
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: any
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - dragheart
+        count: all
+      to: hyper
+      reason: return
+  - kind: static
+    affects:
+      zone: hyper
+      owner: any
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen
+  keywords:
+  - quad_breaker
+  source:
+    official: dmex01-048
+    review: pending
+    notes: '班B: マナタップ置きは enter_mana_tapped: true、Q・ブレイカーは quad_breaker。CIP はサイキック／ドラグハートすべて（filter
+      any_of types psychic/dragheart、owner: any、count: all）を hyper へ move reason:
+      return。「誰も超次元ゾーンから出せない」は affects {zone: hyper, owner: any} の deny enter_bz（dmrp19-s01
+      の zone: hyper deny 先例を owner: any に）。「相手が選ぶ時これを選べない」は dm11-007 と同文で deny be_chosen
+      の規約。'
+- id: dmrp10-038
+  name: ♪審らかな絆をすませば
+  types:
+  - spell
+  civs:
+  - light
+  cost: 7
+  mana: 1
+  text: 'シンパシー：クリーチャー（この呪文を唱える時支払うコストは、バトルゾーンにある自分のクリーチャー１体につき１少なくなる。ただしコストは０以下にならない）
+
+    GR召喚する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）
+
+    バトルゾーンにある自分のGRクリーチャー１体につき、相手のクリーチャーを１体選び、タップする。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+      cost_min: 1
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+  - op: tap
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count:
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+  source:
+    official: dmrp10-038
+    review: pending
+    notes: '班B: シンパシーは static（zone: hand）cost amount -1＋自分のクリーチャー数 count、「０以下にならない」は同文先例
+      dmex15-a022 どおり cost_min: 1。GR召喚は system.txt 定型（move zone: gr from_top: 1 to:
+      bz reason: summon）。「GRクリーチャー1体につき相手クリーチャー1体タップ」は tap の select count に式 {count:
+      自分のGR（types: [gr]）} を入れた（GR召喚後の数で数える原文順）。'
+- id: dmrp11-030
+  name: 元気健康バラカルビ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時、GR召喚する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）
+
+    このクリーチャーがバトルゾーンに出た時、バトルゾーンに自分のGRクリーチャーが３体以上あれば、自分のマナゾーンのカードを６枚までアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      - '>='
+      - 3
+    effect:
+    - op: untap
+      select:
+        zone: mana
+        owner: you
+        count: 6
+        up_to: true
+  keywords:
+  - double_breaker
+  source:
+    official: dmrp11-030
+    review: pending
+    notes: '班B: GR召喚は system.txt 定型。GR3体以上条件は dmrp12-072 の cmp count（types: [gr]）>=
+      3、「マナ6枚までアンタップ」は dm22rp1-070 の untap select zone: mana count up_to: true。2つのCIPは原文どおり別誘発（同時誘発の解決順はコントローラーが選ぶ）。'
+- id: dm25ex4-t04
+  name: Dの終断 ドルマゲドン・エリア
+  types:
+  - field
+  - d2_field
+  civs:
+  - darkness
+  cost: 4
+  mana: 1
+  text: 自分のコマンドすべてに「スレイヤー」を与える。 / Dスイッチ：自分のターンの終わりに、このD２フィールドをゲーム中で１度上下逆さまにしてもよい。そうしたら、闇または火の、コスト６以下のコマンド・クリーチャーを１体、自分の墓地または超次元ゾーンからコストを支払わずに召喚する。
+  abilities:
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        race_has: コマンド
+    mod:
+      grant:
+      - slayer
+  - kind: trigger
+    dswitch: true
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: dswitch
+      - op: play_free
+        select:
+          zone:
+          - graveyard
+          - hyper
+          owner: you
+          filter:
+            types:
+            - creature
+            race_has: コマンド
+            civs:
+            - darkness
+            - fire
+            cost_le: 6
+          count: 1
+  source:
+    official: dm25ex4-t04
+    review: pending
+    notes: '班C: 自分のコマンドすべてへのスレイヤー付与は static affects {zone: bz, owner: you, filter:
+      {race_has: コマンド}}＋grant slayer。Dスイッチはターン終了 dswitch 誘発（dmex06-059 同形）で may 内
+      dswitch→play_free、墓地または超次元は zone: [graveyard, hyper]、闇または火・コスト6以下・コマンド・クリーチャーは
+      filter civs/cost_le/race_has。原文どおり。'
+    aliases:
+    - dmbd21-017
+- id: dmrp11-s11
+  name: ジャガライガーV7
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 8000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'マッハファイター（このクリーチャーは、バトルゾーンに出たターンの間、タップまたはアンタップしているクリーチャーを攻撃できる）
+
+    W・ブレイカー
+
+    このクリーチャーがバトルに勝った時、GR召喚する。
+
+    自分のマナゾーンでカードをタップする時、バトルゾーンに自分のGRクリーチャーが３体以上あれば、タップする好きな枚数のカードのマナの数字を２にしてもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: static
+    mana_boost:
+      value: 2
+      if:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - gr
+        - '>='
+        - 3
+  source:
+    official: dmrp11-s11
+    review: pending
+    notes: '班C: マッハファイターは出た時 modify allow attack_creature other {tapped: false} end_of_turn
+      の展開形。バトル勝利時GR召喚は battle_win 誘発＋解禁定型。マナ数字2は常在型 mana_boost {value: 2}（dmx06-002
+      同形）に GR3体以上の if（dm23rp1-014 の mana_boost 内 if 形）。原文どおり。'
+- id: dm38-049
+  name: 次元院の研究員ピーカプ・ヤヌス
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 4
+  power: 2000
+  races:
+  - マシン・イーター
+  mana: 1
+  text: 'パワーアタッカー+2000(攻撃中、このクリーチャーのパワーは+2000される)
+
+    このクリーチャーが破壊された時、コスト５以下の水または火のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。(ゲーム開始時、サイキック・クリーチャーは山札には含めず、自身の超次元ゾーンに置き、バトルゾーン以外のゾーンに行った場合、そこに戻す)'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      power_when:
+        amount: 2000
+        when: attacking
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - psychic
+          civs:
+          - water
+          - fire
+          cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+  source:
+    official: dm38-049
+    review: pending
+    notes: '班C: パワーアタッカー+2000は power_when attacking。破壊された時の水/火・コスト5以下サイキック召喚は dm38-041
+      と同文・同形（zone: graveyard の破壊誘発＋hyper から reason: put）。原文どおり。'
+- id: dmr05-018
+  name: 蒼神龍アイロニー・スパイラル
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 6000
+  races:
+  - ポセイディア・ドラゴン
+  - エイリアン
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'このクリーチャーをバトルゾーンに出した時、またはこのクリーチャーが攻撃する時、次のうちいずれかひとつを選ぶ。 ▼バトルゾーンにあるパワー3000以下のクリーチャーを１体選び、持ち主の手札に戻す。
+    ▼バトルゾーンにある相手のサイキック・クリーチャーを１体選び、持ち主の超次元ゾーンに戻す。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: move
+          select:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_le: 3000
+            count: 1
+          to: hand
+          reason: return
+      - - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - psychic
+            count: 1
+          to: hyper
+          reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: modal
+      count: 1
+      modes:
+      - - op: move
+          select:
+            zone: bz
+            owner: any
+            filter:
+              types:
+              - creature
+              power_le: 3000
+            count: 1
+          to: hand
+          reason: return
+      - - op: move
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - psychic
+            count: 1
+          to: hyper
+          reason: return
+  source:
+    official: dmr05-018
+    review: pending
+    notes: '班C: 出た時または攻撃する時は2つの誘発に同じ modal count: 1 を置く形。パワー3000以下1体の手札戻しは owner:
+      any（持ち主指定なし）、相手サイキックの超次元戻しは dmr04-026 同形（move to: hyper, reason: return）。原文どおり。'
+- id: dm38-046
+  name: 次元院のシュバル・フルート
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 1000
+  races:
+  - ガーゴイル
+  mana: 1
+  keywords:
+  - slayer
+  text: 'スレイヤー(このクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する)
+
+    このクリーチャーが破壊された時、コスト５以下の光または闇のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。(ゲーム開始時、サイキック・クリーチャーは山札には含めず、自分の超次元ゾーンに置き、バトルゾーン以外のゾーンに行った場合、そこに戻す)'
+  abilities:
+  - kind: trigger
+    zone: graveyard
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - psychic
+          civs:
+          - light
+          - darkness
+          cost_le: 5
+        count: 1
+      to: bz
+      reason: put
+  source:
+    official: dm38-046
+    review: pending
+    notes: '班C: スレイヤーはキーワード。破壊された時の光/闇・コスト5以下サイキックは dm38-041 型（zone: graveyard 破壊誘発＋hyper
+      から reason: put）。原文どおり。'
+- id: dmr03-050
+  name: 超次元の手ホワイト・レッドホール
+  types:
+  - spell
+  civs:
+  - light
+  - fire
+  cost: 4
+  mana: 1
+  enter_mana_tapped: true
+  text: マナゾーンに置く時、このカードはタップして置く。 / バトルゾーンにある相手の、パワー2000以下のクリーチャーをすべてタップする。 / コスト５以下のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。
+  spell:
+  - op: tap
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+        power_le: 2000
+      count: all
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - psychic
+        cost_le: 5
+      count: 1
+    to: bz
+    reason: put
+  source:
+    official: dmr03-050
+    review: pending
+    notes: '班C: マナにタップして置くは enter_mana_tapped: true（dmr04-026 同形）。相手のパワー2000以下すべてタップ＋コスト5以下サイキックを超次元から出す解禁定型。原文どおり。'
+- id: dmrp11-027
+  name: 烈王‟轟怒”飛流投
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 5
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  text: 自分の超GRの上から３枚を表向きにする。その中から、コストの合計が７以下になるように好きな枚数選んで召喚してもよい。残りを好きな順序で自分の超GRの一番下に置く。
+    / バトルゾーンに自分のGRクリーチャーが３体以上あれば、このターン、自分のGRクリーチャーすべてに「スピードアタッカー」を与える。
+  spell:
+  - op: choose
+    select:
+      zone: gr
+      owner: you
+      from_top: 3
+      look: true
+      count: all
+    as: pile
+  - op: may
+    body:
+    - op: play_free
+      select:
+        ref: pile
+        total_cost_le: 7
+        count: any
+  - op: move
+    select:
+      ref: pile
+      count: all
+    to: gr
+    position: bottom
+    order_by: you
+    reason: put
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      - '>='
+      - 3
+    then:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - gr
+        count: all
+      mod:
+        grant:
+        - speed_attacker
+      duration: end_of_turn
+  source:
+    official: dmrp11-027
+    review: pending
+    notes: '班C: 超GR上3枚表向きは choose {zone: gr, from_top: 3, look: true, count: all}
+      as: pile（山札上表向き先例の zone 置換）、合計コスト7以下・好きな枚数の召喚は may＋play_free {ref: pile, total_cost_le:
+      7, count: any}、残りは move ref: pile to: gr position: bottom order_by: you。GR3体以上ならこのターンGRすべてにスピードアタッカーは
+      if cmp＋modify grant end_of_turn。原文どおり。'
+- id: dm26sd1-w005
+  name: 再興王女プリン
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 4
+  power: 4000
+  races:
+  - キング・コマンド
+  - ハンター
+  - エイリアン
+  mana: 1
+  keywords:
+  - speed_attacker
+  text: 'スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    自分のターンのはじめに、このクリーチャーを自分の超次元ゾーンに置いてもよい。そうしたら、《再興王女プリン》ではないエイリアン・クリーチャーを１体、自分の超次元ゾーンから出す。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: turn_start
+    if:
+      is_turn: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: hyper
+        reason: put
+        as: moved
+      - op: if
+        cond:
+          exists:
+            ref: moved
+        then:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - creature
+              race_has: エイリアン
+              not_name: 再興王女プリン
+            count: 1
+          to: bz
+          reason: put
+  source:
+    official: dm26sd1-w005
+    review: pending
+    notes: '班C: ジャストダイバーは出た時 modify deny [be_chosen, be_attacked] until_next_own_turn_start
+      の先例形。ターン開始時に自身を hyper へ置いてもよい（may＋move ref: self to: hyper as: moved）、そうしたら《再興王女プリン》ではないエイリアン・クリーチャー1体を
+      hyper から出す（not_name＋race_has エイリアン、if exists: moved で「そうしたら」を担保）。原文どおり。'
+    aliases:
+    - dm24ex2-036
+    - dm25ex4-tr19
+- id: dmrp12-011
+  name: バンオク・ロック
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  keywords:
+  - summon_from_mana
+  text: このクリーチャーをマナゾーンから召喚してもよい。 / このクリーチャーがバトルゾーンに出た時、GR召喚する。 / バトルゾーンに自分のGRクリーチャーが３体以上あれば、このクリーチャーのパワーを+10000し、「T・ブレイカー」を与える。
+    / 自分のターンの終わりに、バトルゾーンにある自分のGRクリーチャーが２体以下なら、このクリーチャーを自分のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: static
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      - '>='
+      - 3
+    mod:
+      power: 10000
+      grant:
+      - triple_breaker
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      - <=
+      - 2
+    effect:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: mana
+      reason: put
+  source:
+    official: dmrp12-011
+    review: pending
+    notes: '班C: マナゾーンから召喚は keywords summon_from_mana。出た時GR召喚は解禁定型。GR3体以上でパワー+10000・T・ブレイカーは
+      static affects: self＋if cmp＋mod power/grant。ターン終了時にGR2体以下なら自身をマナへは turn_end
+      誘発＋if cmp "<=" 2＋move to: mana。原文どおり。'
+- id: dmsd13-002
+  name: ポセイドン・ザ・ゴールド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、GR召喚する。 / このクリーチャーが攻撃する時、Jトルネードしてもよい。そうしたら、このターン、このクリーチャーのパワーは+2000され、「W・ブレイカー」を得、ブロックされない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        exists:
+          zone: bz
+          owner: you
+          filter:
+            races:
+            - ジョーカーズ
+          exclude:
+            ref: self
+      then:
+      - op: may
+        body:
+        - op: move
+          select:
+            zone: bz
+            owner: you
+            filter:
+              races:
+              - ジョーカーズ
+            exclude:
+              ref: self
+            count: 1
+          to: hand
+          reason: put
+          as: jtornado
+        - op: modify
+          select:
+            ref: self
+          mod:
+            power: 2000
+            grant:
+            - double_breaker
+            - unblockable
+          duration: end_of_turn
+  source:
+    official: dmsd13-002
+    review: pending
+    notes: '班C: 出た時GR召喚は解禁定型。攻撃時Jトルネードは dmsd13-013 同形（他のジョーカーズ存在確認の if＋may 内で手札戻し
+      as: jtornado）、そうしたらこのターン自身パワー+2000・W・ブレイカー・ブロックされないは modify power/grant [double_breaker,
+      unblockable] end_of_turn。原文どおり。'
+- id: promoy13-003
+  name: クリスタル・スーパーパラディン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  cost: 5
+  power: 6000
+  races:
+  - リキッド・ピープル
+  mana: 1
+  keywords:
+  - double_breaker
+  evolve_from:
+    races:
+    - リキッド・ピープル
+  text: '進化-自分のリキッド・ピープル１体の上に置く。
+
+    このクリーチャーをバトルゾーンに出した時、バトルゾーンにある相手のサイキック・クリーチャーを１体選び、持ち主の超次元ゾーンに戻す。
+
+    このクリーチャーが攻撃する時、バトルゾーンにある「ブロッカー」を持つクリーチャーをすべて、持ち主の手札に戻す。
+
+    W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - psychic
+        count: 1
+      to: hyper
+      reason: return
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: bz
+        owner: any
+        filter:
+          types:
+          - creature
+          keyword: blocker
+        count: all
+      to: hand
+      reason: return
+  source:
+    official: promoy13-003
+    review: pending
+    notes: '班C: 進化元は evolve_from races [リキッド・ピープル]（dm02-s02 同形）。出た時の相手サイキック超次元戻しは
+      dmr04-026 同形、攻撃時のブロッカーすべて手札戻しは dm02-s02 同形（owner: any、keyword: blocker、count:
+      all）。原文どおり。'
+    aliases:
+    - promoy9-093
+- id: dmd04-008
+  name: 死海秘宝ザビ・デモナ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - パンドラボックス
+  - エイリアン
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー
+
+    このクリーチャーをバトルゾーンに出した時、自分の闇または火のクリーチャーを１体破壊してもよい。そうした場合、コスト４以下の闇または火のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。(ゲーム開始時、サイキック・クリーチャーは山札には含めず、自身の超次元ゾーンに置き、バトルゾーン以外のゾーンに行った場合、そこに戻す)'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - darkness
+            - fire
+          count: 1
+        to: graveyard
+        reason: destroy
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - psychic
+              civs:
+              - darkness
+              - fire
+              cost_le: 4
+            count: 1
+          to: bz
+          reason: put
+  source:
+    official: dmd04-008
+    review: pending
+    notes: '班C: 出た時に自分の闇/火クリーチャー1体を破壊してもよい（may＋move to: graveyard reason: destroy
+      as: paid、自身も対象に含む原文どおり）、そうした場合のみコスト4以下・闇/火サイキックを hyper から出す（if exists: paid）。原文どおり。'
+    aliases:
+    - dmr01-026
+- id: dm25ex2-039
+  name: 星宿の巫女 アセビ=アンドロメダ=クシナダ
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  - nature
+  cost: 5
+  power: 5500
+  races:
+  - スノーフェアリー
+  - オリジン
+  mana: 1
+  keywords:
+  - blocker
+  text: 'ブロッカー
+
+    マッハファイター
+
+    ジャストダイバー
+
+    このクリーチャーが出た時、自分の山札の上から５枚を表向きにし、その中から名前が異なるフィールドを好きな数手札に加える。その後、残りの中から１枚を自分の超次元ゾーンに、それ以外を好きな順序で山札の下に置く。
+
+    このクリーチャーがタップした時、コスト９以下のフィールドを１つ、自分の手札またはマナゾーンから出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 5
+      as: shown
+    - op: move
+      select:
+        ref: shown
+        filter:
+          types:
+          - field
+        count: any
+        distinct_names: true
+      to: hand
+      reason: put
+    - op: move
+      select:
+        ref: shown
+        count: 1
+      to: hyper
+      reason: put
+    - op: move
+      select:
+        ref: shown
+        count: all
+      to: deck
+      reason: put
+      position: bottom
+  - kind: trigger
+    when:
+      event: tap
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - mana
+          owner: you
+          filter:
+            types:
+            - field
+            cost_le: 9
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm25ex2-039
+    review: pending
+    notes: '班D: ブロッカーは keywords、マッハファイター／ジャストダイバーは split の展開形に任せる。山札上5枚は choose from_top:
+      5 で shown に束ね、名前が異なるフィールド好きな数は filter types:[field]＋count:any＋distinct_names:true
+      で手札へ、残り1枚を超次元ゾーン（hyper）へ、残り全部を山札の下（position: bottom）へ。タップ誘発は event: tap、手札またはマナのコスト9以下フィールドを出すは
+      zone 配列＋move reason: put（dmr23-034 同形）。原文どおり。'
+- id: dm25ex4-023
+  name: ガーディアン・リンク・ホール
+  types:
+  - spell
+  civs:
+  - light
+  cost: 7
+  mana: 1
+  text: シンパシー：自分のクリーチャー / 次の中から１回選ぶ。 / ▶跳次元召喚６ / ▶自分のクリーチャー１体につき、カードを１枚引く。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+      cost_min: 1
+  spell:
+  - op: modal
+    count: 1
+    modes:
+    - - op: may
+        body:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_le: 6
+              civs_subset_of_mana: true
+            count: 1
+          to: bz
+          reason: summon
+    - - op: draw
+        count:
+          count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+  source:
+    official: dm25ex4-023
+    review: pending
+    notes: '班D: シンパシー（自分のクリーチャー1体につき-1、0以下にならない＝cost_min:1）は static zone:hand の cost
+      count 形。「次の中から1回選ぶ」は modal count:1。跳次元召喚6は括弧定義どおりコスト6以下・文明がすべて自分のマナゾーンにある（civs_subset_of_mana）クリーチャーを超次元ゾーンからコスト支払い済みとして召喚してもよい（may＋move
+      reason:summon、dm25ex4-059 同形）。ドローは自分のクリーチャー数の count 式。原文どおり。'
+- id: dmr05-066
+  name: 反時空の化身
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - ミステリー・トーテム
+  mana: 1
+  keywords:
+  - double_breaker
+  text: '相手の呪文またはクリーチャーの能力によって、このクリーチャーが自分の手札から捨てられる時、墓地に置くかわりにバトルゾーンに出してもよい。
+
+    バトルゾーンにある相手のサイキック・クリーチャー１体につき、バトルゾーンにある自分のクリーチャーすべてのパワーは+5000され、シールドをさらに１枚ブレイクする。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: replace
+    zone: hand
+    optional: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject: self
+      by: opp
+    instead:
+    - op: move
+      select:
+        ref: self
+        count: 1
+      to: bz
+      reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    mod:
+      power:
+        amount: 5000
+        count: &id397
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - psychic
+      breaks:
+        amount: 1
+        count: *id397
+  source:
+    official: dmr05-066
+    review: pending
+    notes: '班D: 捨てられる時の置換は変換指示の確立形（replace zone:hand optional、by:opp、instead でバトルゾーンへ
+      put）。相手サイキック1体につき自分のクリーチャーすべてパワー+5000＋さらに1枚ブレイクは static の mod power/breaks に
+      amount＋count（相手の types:[psychic] 数）を付けた形（dmr11-002 同形を自分のクリーチャー全体・相手サイキック数に適用）。W・ブレイカーは
+      keywords。原文どおり。'
+- id: dm25ex1-002
+  name: 閃光龍覇 デコローズ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 7
+  power: 11500
+  races:
+  - エンジェル・コマンド・ドラゴン
+  - ドラグナー
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、相手のクリーチャーを１体選び、持ち主の超次元ゾーンに置いてもよい。
+
+    相手は自身の超次元ゾーンからクリーチャーを出せず、自身の超次元ゾーンにあるクリーチャーと同じ名前のクリーチャーを出せない。
+
+    このクリーチャーが離れた時、相手の超次元ゾーンにある、コストが一番小さいクリーチャーを１体選ぶ。相手はそれを出してもよい。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        to: hyper
+        reason: put
+  - kind: static
+    affects:
+      zone: hyper
+      owner: opp
+      filter:
+        types:
+        - creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: hand
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: &id398
+          names_of:
+            zone: hyper
+            owner: opp
+            filter:
+              types:
+              - creature
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: deck
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: graveyard
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: mana
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: shield
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: hyper
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: gr
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: static
+    affects:
+      zone: abyss
+      owner: opp
+      filter:
+        types:
+        - creature
+        name: *id398
+    mod:
+      deny:
+      - enter_bz
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: hyper
+        owner: opp
+        filter:
+          types:
+          - creature
+        extremal: min_cost
+        count: 1
+      as: t
+    - op: opp_may
+      body:
+      - op: move
+        select:
+          ref: t
+        to: bz
+        reason: put
+  source:
+    official: dm25ex1-002
+    review: pending
+    notes: '班D: 出た時は相手クリーチャー1体を持ち主の超次元ゾーンへ may＋move to:hyper。「超次元ゾーンから出せない」は affects
+      zone:hyper owner:opp の static deny enter_bz。「超次元ゾーンにあるクリーチャーと同じ名前を出せない」は filter
+      name:{names_of:{zone:hyper,owner:opp,types:[creature]}}＋deny enter_bz を出場元ゾーン（hand/deck/graveyard/mana/shield/hyper/gr/abyss）ごとに列挙（dmrp07-002
+      の names_of 形、ゾーン列挙は dmex18-016 の出せる全ゾーン）。離れた時は相手超次元のコスト最小（extremal:min_cost）を
+      choose し、相手はそれを出してもよいは opp_may＋move to:bz。原文どおり。'
+- id: dm39-040
+  name: ケロディSP
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - ゲル・フィッシュ
+  mana: 1
+  text: 'このクリーチャーが破壊される時、墓地に置くかわりに手札に戻す。
+
+    このクリーチャーで攻撃するかわりに、このクリーチャーと自分のマナゾーンのタップされていないカードを５枚タップして次の能力を使ってもよい。
+
+    バトルゾーンに自分の、名前に《G・ホーガン》とあるサイキック・クリーチャーがなければ、《時空のスター・G・ホーガン》を１体、自分の超次元ゾーンからバトルゾーンに出す。'
+  abilities:
+  - kind: replace
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: self
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: hand
+      reason: return
+  - kind: activate
+    cost:
+      tap: self
+      tap_mana: 5
+    effect:
+    - op: if
+      cond:
+        not:
+          exists:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - psychic
+              name_has: G・ホーガン
+      then:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            name: 時空のスター・G・ホーガン
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm39-040
+    review: pending
+    notes: '班D: 破壊置換は split の展開形に任せる。起動能力は cost {tap:self, tap_mana:5}（マナ8枚形の先例と同形）。名前に《G・ホーガン》とある自分のサイキックがなければ、は
+      if not exists（types:[psychic]＋name_has）、《時空のスター・G・ホーガン》を超次元ゾーンから出すは filter name
+      完全一致＋move zone:hyper to:bz reason:put。原文どおり。'
+- id: dmrp12-071
+  name: ♪シンプルな真古
+  types:
+  - spell
+  civs:
+  - light
+  cost: 3
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    GR召喚する。次の自分のターンのはじめまで、そのクリーチャーに「ブロッカー」を与える。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）（「ブロッカー」を持つクリーチャーをタップして、相手クリーチャーの攻撃先をそのクリーチャーに変更してもよい）'
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+    as: summoned
+  - op: modify
+    select:
+      ref: summoned
+    mod:
+      grant:
+      - blocker
+    duration: until_next_own_turn_start
+  source:
+    official: dmrp12-071
+    review: pending
+    notes: '班D: S・トリガーは keywords。GR召喚は解禁定型を as:summoned で束ね、次の自分のターンのはじめまでブロッカー付与は
+      modify grant:[blocker]＋duration:until_next_own_turn_start。原文どおり。'
+- id: dm26ex1-n015
+  name: 禁断の超轟速 バイオレットゾーン
+  types:
+  - creature
+  - evolution
+  civs:
+  - water
+  - darkness
+  - fire
+  cost: 7
+  power: 12000
+  races:
+  - ソニック・コマンド
+  - S級侵略者
+  mana: 1
+  keywords:
+  - triple_breaker
+  evolve_from:
+    civs:
+    - water
+    - darkness
+    - fire
+  text: '進化：水、闇または火のクリーチャー１体の上に置く。
+
+    S級侵略 [超轟速]：水、闇または火のコマンド（自分の指定のクリーチャーが攻撃する時、自分の手札、墓地、または超次元ゾーンにあるこのクリーチャーをその上に重ねてもよい）
+
+    T・ブレイカー
+
+    このクリーチャーが出た時、相手の手札を１枚見ないで選び、捨てさせる。それが呪文なら、自分が墓地からコストを支払わずに唱えてもよい。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - fire
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: graveyard
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - fire
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: declare
+    zone: hyper
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          civs:
+          - water
+          - darkness
+          - fire
+          race_has: コマンド
+    effect:
+    - op: may
+      body:
+      - op: invade
+        onto:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: random
+        count: 1
+      as: d
+    - op: if
+      cond:
+        exists:
+          ref: d
+          filter:
+            types:
+            - spell
+      then:
+      - op: may
+        body:
+        - op: play_free
+          select:
+            ref: d
+  source:
+    official: dm26ex1-n015
+    review: pending
+    notes: '班D: 進化は types に evolution＋evolve_from civs。S級侵略は declare＋invade 形（dm26ex2-mc006
+      同形）を原文の3ゾーン（手札・墓地・超次元ゾーン）分列挙し、指定は水/闇/火のコマンド（civs＋race_has:コマンド）。出た時は相手手札1枚を見ないで捨てさせる（discard
+      chooser:random、as:d）、それが呪文なら墓地からコストを支払わずに唱えてもよいは if exists ref:d types:[spell]＋may
+      play_free ref:d。T・ブレイカーは keywords。原文どおり。'
+    aliases:
+    - dm26ex1-secn015
+- id: dm25ex4-032
+  name: マエストロ・リンク・ホール
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 7
+  mana: 1
+  text: シンパシー：相手のクリーチャー / 次の中から１回選ぶ。 / ▶跳次元召喚６ / ▶相手のパワー5000以下のクリーチャーをすべて破壊する。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+      cost_min: 1
+  spell:
+  - op: modal
+    count: 1
+    modes:
+    - - op: may
+        body:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_le: 6
+              civs_subset_of_mana: true
+            count: 1
+          to: bz
+          reason: summon
+    - - op: destroy
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            power_le: 5000
+          count: all
+  source:
+    official: dm25ex4-032
+    review: pending
+    notes: '班D: シンパシー（相手のクリーチャー1体につき-1、0以下にならない＝cost_min:1）は static zone:hand の cost
+      count 形（数える対象が相手）。「次の中から1回選ぶ」は modal count:1。跳次元召喚6は dm25ex4-059 同形（civs_subset_of_mana＋may
+      move reason:summon）。相手パワー5000以下すべて破壊は destroy count:all＋power_le:5000。原文どおり。'
+    aliases:
+    - promoy25-010
+- id: dm25ex4-012
+  name: 芸魔紅虎 カラクレナイゴ
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 6000
+  races:
+  - マジック・モンスター
+  - ゲーム・コマンド
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    自分の、サイキック・クリーチャーまたはデュエルメイト・クリーチャーがあれば、このクリーチャーの召喚コストを１少なくする。
+
+    このクリーチャーが攻撃する時、プレイヤーを１人選び、そのプレイヤーの墓地を持ち主の超次元ゾーンに置いてもよい。
+
+    このクリーチャーが離れた時、火のコスト７以下のクリーチャーを１体、自分の超次元ゾーンから出してもよい。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      exists:
+        zone: bz
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - psychic
+          - types:
+            - duelmate
+    mod:
+      cost: -1
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: choose_player
+      as: tp
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner:
+            var: tp
+          count: all
+        to: hyper
+        reason: put
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - creature
+            civs:
+            - fire
+            cost_le: 7
+          count: 1
+        to: bz
+        reason: put
+  source:
+    official: dm25ex4-012
+    review: pending
+    notes: '班D: サイキックまたはデュエルメイトがあれば召喚コスト-1は static zone:hand affects:self＋if exists
+      any_of types:[psychic]/[duelmate]（dm25ex4-041 の存在条件形）＋mod cost:-1。攻撃時は choose_player＋そのプレイヤーの墓地すべて（owner:{var:tp}
+      count:all）を持ち主の超次元ゾーンへ may＋move to:hyper。離れた時は火コスト7以下クリーチャーを超次元ゾーンから may＋move
+      reason:put。原文どおり。'
+- id: dmd19-009
+  name: 超次元ミカド・ホール
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 5
+  mana: 1
+  text: バトルゾーンにある相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーは-2000される。 / コスト９以下の闇のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    mod:
+      power: -2000
+    duration: end_of_turn
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - psychic
+        civs:
+        - darkness
+        cost_le: 9
+      count: 1
+    to: bz
+    reason: put
+  source:
+    official: dmd19-009
+    review: pending
+    notes: '班E: 相手クリーチャー1体にこのターン中パワー-2000（modify＋duration: end_of_turn）。闇・コスト9以下サイキックを
+      zone: hyper から reason: put で出す解禁定型（dm25ex4-t15 同形）。括弧内のサイキック配置・戻り注釈はエンジン規則処理。'
+    aliases:
+    - dmc63-004
+    - dmc68-013
+    - dmd04-013
+- id: dmr03-053
+  name: 超次元の手ブルー・グリーンホール
+  types:
+  - spell
+  civs:
+  - water
+  - nature
+  cost: 4
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。 / このターン、バトルゾーンにある自分のクリーチャー１体のパワーは、自分の手札１枚につき+1000される。
+    / コスト５以下のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+    mod:
+      power:
+        amount: 1000
+        count:
+          zone: hand
+          owner: you
+    duration: end_of_turn
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - psychic
+        cost_le: 5
+      count: 1
+    to: bz
+    reason: put
+  source:
+    official: dmr03-053
+    review: pending
+    notes: '班E: 多色カードのタップ配置は一般ルール処理で能力化しない。手札比例パワーは modify power {amount: 1000, count:
+      hand}（dm23-011 同形、count は動的評価）＋duration: end_of_turn。コスト5以下サイキックを hyper から出す解禁定型。'
+- id: dm25ex4-026
+  name: アーティスト・リンク・ホール
+  types:
+  - spell
+  civs:
+  - water
+  cost: 8
+  mana: 1
+  text: シンパシー：自分の墓地にある呪文 / 次の中から１回選ぶ。▶跳次元召喚６ ▶相手のコスト４以下のクリーチャーをすべて、持ち主の手札に戻す。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+      cost_min: 1
+  spell:
+  - op: modal
+    count: 1
+    modes:
+    - - op: may
+        body:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_le: 6
+              civs_subset_of_mana: true
+            count: 1
+          to: bz
+          reason: summon
+    - - op: move
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+            cost_le: 4
+          count: all
+        to: hand
+        reason: return
+  source:
+    official: dm25ex4-026
+    review: pending
+    notes: '班E: シンパシーは手札常在 static の cost {amount: -1, count: 墓地の呪文}＋cost_min: 1（「0以下にならない」、dm25ex4-008
+      同形）。1回選択は modal count: 1。跳次元召喚6は括弧定義どおりコスト6以下・文明がすべて自分のマナゾーンにある（civs_subset_of_mana）クリーチャーを
+      hyper から支払い済み召喚してもよい（dm25ex4-059 同形）。相手コスト4以下すべてを手札へ戻すは move count: all to:
+      hand reason: return。'
+- id: dmex08-282
+  name: 超次元キラーメガネ・ホール
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  text: 数字を１つ選ぶ。その後、相手の手札を見る。その中にある、選んだ数字と同じコストを持つカード１枚につき、カードを１枚引いてもよい。 / コストの合計が７以下になるよう、水のサイキック・クリーチャーを２体まで選び、自分の超次元ゾーンからバトルゾーンに出す。
+  spell:
+  - op: choose_number
+    as: n
+  - op: choose
+    select:
+      zone: hand
+      owner: opp
+      count: all
+    as: seen
+  - op: may
+    body:
+    - op: draw
+      count:
+        count:
+          zone: hand
+          owner: opp
+          filter:
+            cost_le:
+              declared: n
+            cost_ge:
+              declared: n
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - psychic
+        civs:
+        - water
+      count: 2
+      up_to: true
+      total_cost_le: 7
+    to: bz
+    reason: put
+  source:
+    official: dmex08-282
+    review: pending
+    notes: '班E: 数字宣言は choose_number as: n、参照は cost_le/cost_ge {declared: n}（dm26ex4-cho023
+      同形）。相手手札を見るは choose count: all（dm36-083 同形）。一致枚数ぶん引いてもよいは may＋draw count の count
+      式。合計コスト7以下・2体までの水サイキックは hyper セレクタに count: 2、up_to: true、total_cost_le: 7。'
+    aliases:
+    - dmx07-013
+- id: dmr03-052
+  name: 超次元の手ブルー・レッドホール
+  types:
+  - spell
+  civs:
+  - water
+  - fire
+  cost: 4
+  mana: 1
+  text: マナゾーンに置く時、このカードはタップして置く。 / このターン、バトルゾーンにある自分のクリーチャーはすべて「パワーアタッカー+2000」を得、ブロックされない。
+    / コスト５以下のサイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。
+  spell:
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: all
+    mod:
+      battle_power:
+        amount: 2000
+        only: attacking
+      grant:
+      - unblockable
+    duration: end_of_turn
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - psychic
+        cost_le: 5
+      count: 1
+    to: bz
+    reason: put
+  source:
+    official: dmr03-052
+    review: pending
+    notes: '班E: 多色タップ配置は一般ルール処理。パワーアタッカー+2000付与は battle_power {amount: 2000, only:
+      attacking}（dm20-051 同形）、ブロックされないは grant: [unblockable]、対象は解決時の自分のクリーチャーすべて（count:
+      all）、duration: end_of_turn。コスト5以下サイキックを hyper から出す解禁定型。'
+- id: dmrp11-014
+  name: 音奏 ドーラ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 6
+  power: 6500
+  races:
+  - メタリカ
+  - ワンダフォース
+  mana: 1
+  text: 'W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーがバトルゾーンに出た時または攻撃する時、バトルゾーンにある自分のクリーチャーの数が自分のシールドの数より多ければ、自分の山札の上から１枚目を裏向きのまま、新しいシールドとしてシールドゾーンに置く。そうでなければ、GR召喚する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - count:
+            zone: shield
+            owner: you
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: shield
+        reason: charge
+      else:
+      - op: move
+        select:
+          zone: gr
+          owner: you
+          from_top: 1
+          count: 1
+        to: bz
+        reason: summon
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: if
+      cond:
+        cmp:
+        - count:
+            zone: bz
+            owner: you
+            filter:
+              types:
+              - creature
+        - '>'
+        - count:
+            zone: shield
+            owner: you
+      then:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: shield
+        reason: charge
+      else:
+      - op: move
+        select:
+          zone: gr
+          owner: you
+          from_top: 1
+          count: 1
+        to: bz
+        reason: summon
+  source:
+    official: dmrp11-014
+    review: pending
+    notes: '班E: W・ブレイカーは rule_convert 処理。「出た時または攻撃する時」は入場誘発と attack 誘発の2能力。自分のクリーチャー数＞自分のシールド数は
+      cmp の count 式同士の比較、真なら山札上1枚をシールド化（move to: shield reason: charge）、偽ならGR召喚定型。'
+  keywords:
+  - double_breaker
+- id: dmrp12-036
+  name: 音奏 アコルデ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 3000
+  races:
+  - メタリカ
+  - ワンダフォース
+  mana: 1
+  text: 'ブロッカー（このクリーチャーをタップして、相手クリーチャーの攻撃先をこのクリーチャーに変更してもよい）
+
+    このクリーチャーは、相手プレイヤーを攻撃できない。
+
+    相手のターン中に、このクリーチャーまたは自分の他のクリーチャーが破壊された時、それがこのターンはじめて破壊された自分のクリーチャーなら、GR召喚する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）'
+  abilities:
+  - kind: trigger
+    first_time: true
+    if:
+      is_turn: opp
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  source:
+    official: dmrp12-036
+    review: pending
+    notes: '班E: ブロッカー・攻撃不可は rule_convert 処理。対象は自身を含む自分のクリーチャー（subject owner: you、other
+      なし）の破壊移動、相手ターン中は if is_turn: opp（if 不成立時は first_time の印も付かない）、「このターンはじめて」は first_time:
+      true。効果はGR召喚定型。'
+  keywords:
+  - blocker
+  - cannot_attack_player
+- id: dm25ex4-tr11
+  name: 偽りの月 インターステラ
+  types:
+  - creature
+  civs:
+  - water
+  - darkness
+  cost: 7
+  power: 9000
+  races:
+  - サイバー・ムーン・コマンド
+  - アンノウン
+  mana: 1
+  text: 'ブロッカー
+
+    ジャストダイバー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、水または闇の、コスト７以下の呪文を１枚、自分の手札または墓地からコストを支払わずに唱えてもよい。そうしたら、それを唱えた後、墓地のかわりに超次元ゾーンに置く。
+
+    このクリーチャーが攻撃する時、呪文を１枚、自分の超次元ゾーンからコストを支払わずに唱えてもよい。そうしたら、それを唱えた後、墓地のかわりに山札の下に置く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone:
+          - hand
+          - graveyard
+          owner: you
+          filter:
+            types:
+            - spell
+            civs:
+            - water
+            - darkness
+            cost_le: 7
+          count: 1
+        resolve_to: hyper
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: hyper
+          owner: you
+          filter:
+            types:
+            - spell
+          count: 1
+        resolve_to: deck
+        resolve_position: bottom
+  source:
+    official: dm25ex4-tr11
+    review: pending
+    notes: '班E: ブロッカー・W・ブレイカー・ジャストダイバーは rule_convert 処理。出た時は手札または墓地（zone リスト、dm26sd1-i001
+      同形）の水/闇・コスト7以下呪文を play_free し resolve_to: hyper で唱えた後に超次元ゾーンへ。攻撃時は hyper の呪文を
+      play_free し resolve_to: deck＋resolve_position: bottom（dmsp02-005 同形）。どちらも may。'
+    aliases:
+    - dm24ex4-017
+    - dm24ex4-chosec005
+    - dm24ex4-sec005
+  keywords:
+  - blocker
+  - double_breaker
+- id: dm25ex4-035
+  name: グレートマザー・リンク・ホール
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 10
+  mana: 1
+  text: シンパシー：自分のマナゾーンにあるカード / 次の中から１回選ぶ。▶跳次元召喚６ ▶相手のエレメントを１つ選び、持ち主のマナゾーンに置く。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      cost:
+        amount: -1
+        count:
+          zone: mana
+          owner: you
+      cost_min: 1
+  spell:
+  - op: modal
+    count: 1
+    modes:
+    - - op: may
+        body:
+        - op: move
+          select:
+            zone: hyper
+            owner: you
+            filter:
+              types:
+              - creature
+              cost_le: 6
+              civs_subset_of_mana: true
+            count: 1
+          to: bz
+          reason: summon
+    - - op: mana_put
+        select:
+          zone: bz
+          owner: opp
+          count: 1
+  source:
+    official: dm25ex4-035
+    review: pending
+    notes: '班E: シンパシーは手札常在 static の cost {amount: -1, count: 自分のマナ}＋cost_min: 1。1回選択は
+      modal count: 1。跳次元召喚6は dm25ex4-059 同形。相手のエレメント1つをマナへはタイプ無指定セレクタの mana_put（dm25ex2-101
+      同形）。'
+- id: dmrp10-016
+  name: ♪奏でよグローリー
+  types:
+  - spell
+  civs:
+  - light
+  cost: 7
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    GR召喚を２回する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）
+
+    次の自分のターンのはじめまで、自分のGRクリーチャーすべてに「ブロッカー」を与える。（「ブロッカー」を持つクリーチャーをタップして、相手クリーチャーの攻撃先をそのクリーチャーに変更してもよい）'
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+  - op: modify
+    select:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - gr
+      count: all
+    mod:
+      grant:
+      - blocker
+    duration: until_next_own_turn_start
+  source:
+    official: dmrp10-016
+    review: pending
+    notes: '班E: S・トリガーは rule_convert 処理。GR召喚定型を2回（召喚した2体を含む）の後、自分のGRすべて（types: [gr]、count:
+      all）にブロッカー付与、duration: until_next_own_turn_start（dmex19-018 の全体付与形）。'
+  keywords:
+  - s_trigger
+- id: dmex08-122
+  name: 勝利の道標レティーシャ
+  types:
+  - creature
+  civs:
+  - light
+  - darkness
+  cost: 6
+  power: 1000
+  races:
+  - エイリアン
+  - ハンター
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、コスト６以下の多色サイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。 / セイバー：サイキック・クリーチャー
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          types:
+          - psychic
+          multicolor: true
+          cost_le: 6
+        count: 1
+      to: bz
+      reason: put
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      to: graveyard
+      reason: destroy
+      subject:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - psychic
+    instead:
+    - op: destroy
+      select:
+        ref: self
+        count: 1
+  source:
+    official: dmex08-122
+    review: pending
+    notes: '班F: 出た時に多色（multicolor: true）・コスト6以下サイキックを hyper から reason: put で出す解禁定型。セイバー：サイキックは
+      subject セレクタ付き replace（dm20-038 同形、reason: destroy）で自身をかわりに破壊。括弧内のサイキック配置・戻り注釈はエンジン規則処理。'
+    aliases:
+    - dmr04-028
