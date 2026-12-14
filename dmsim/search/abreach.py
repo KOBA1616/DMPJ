@@ -126,7 +126,7 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
 
 
 def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: int = 300, width: int = 8, horizon: int = 2,
-               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=()) -> dict:
+               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count") -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
@@ -141,7 +141,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
     used, k = 0, 0
     while True:
         d = ts._settle(eng)
-        if goal.met(eng):
+        if goal.met(eng) and turn_of(eng) <= max_turn:   # 上限ターンを超えた到達は届いたと数えない（reach_target と同じ。公平探索で自分の5T目に届いた局が到達に入っていた）
             return {"reached": True, "turn": turn_of(eng), "nodes": used, "engine": eng}
         if d is None or result_of(eng) is not None:
             return {"reached": False, "turn": None, "nodes": used}
@@ -161,9 +161,15 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
             fin = r.engine if r.reached else (out[0][1] if out else None)
             if fin is None:
                 continue
+            # 票の重み（見えない山札への備え）: count=全決定化が1票 / reached=届いた決定化があればそれだけが投票 / speed=届いた決定化を早いターンほど重く（届かなかった票は軽く）
+            wgt = 1.0
+            if vote == "reached":
+                wgt = 1.0 if r.reached else 1e-3
+            elif vote == "speed":
+                wgt = (1.0 + 2.0 * (1 + max(0, hz - turn_of(fin))) / max(1, hz - turn_of(e) + 1)) if r.reached else 0.3
             for ent in fin.log[base:]:
                 if ent["p"] == me:
-                    votes[tuple(ent["keys"])] += 1
+                    votes[tuple(ent["keys"])] += wgt
                     break
         for keys, _ in votes.most_common():
             if all(x in avail for x in keys):
