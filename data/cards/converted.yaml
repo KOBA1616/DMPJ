@@ -581295,3 +581295,580 @@ cards:
     review: pending
     notes: '班G: 出た時のGR召喚は解禁定型。Jトルネードは登録先例 dmrp12-074・dmrp12-042 同形（他のジョーカーズがいる場合のみ
       may を提示し、may 内で1体を手札に戻してから後続の3枚ドロー）。'
+- id: dmr14-033
+  name: 歌姫の面 エリカッチュ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - ビーストフォーク號
+  mana: 1
+  text: 自分のドラグハートをバトルゾーンに出した時、自分の山札の上から１枚目をマナゾーンに置いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - dragheart
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: deck
+          owner: you
+          from_top: 1
+          count: 1
+        to: mana
+        reason: put
+  source:
+    official: dmr14-033
+    review: pending
+    notes: '班B: 自分のドラグハートの入場誘発は subject {owner: you, filter: {types: [dragheart]}}（GR入場誘発
+      dmrp12-063 同形、型印 dragheart は2026-12-15解禁）。山札上1枚のマナ置きは may＋move from_top: 1 to:
+      mana reason: put。'
+    aliases:
+    - dmr14-033d
+- id: dmr14-022
+  name: 静謐の翼 ラーブラショク
+  types:
+  - creature
+  civs:
+  - light
+  cost: 3
+  power: 2500
+  races:
+  - ジャスティス・ウイング
+  mana: 1
+  text: 自分のドラグハートをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選び、タップしてもよい。そのクリーチャーは、次の相手のターンのはじめにアンタップされない。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - dragheart
+    effect:
+    - op: may
+      body:
+      - op: choose
+        select:
+          zone: bz
+          owner: opp
+          filter:
+            types:
+            - creature
+          count: 1
+        as: t
+      - op: tap
+        select:
+          ref: t
+        no_untap_next: true
+  source:
+    official: dmr14-022
+    review: pending
+    notes: '班B: 自分のドラグハートの入場誘発は subject {owner: you, filter: {types: [dragheart]}}（GR入場誘発
+      dmrp12-063 同形）。「選び、タップしてもよい。そのクリーチャーは次の相手のターンのはじめにアンタップされない」は同文先例 dmd30-002
+      と同一形（may 内で choose→tap no_untap_next: true）。'
+    aliases:
+    - dmr14-022d
+- id: dmr14-039
+  name: アクア戦士 ブルーマイティ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 4
+  power: 3000
+  races:
+  - リキッド・ピープル閃
+  mana: 1
+  text: 自分のドラグハートをバトルゾーンに出した時、カードを１枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - dragheart
+    effect:
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  source:
+    official: dmr14-039
+    review: pending
+    notes: '班C: 自分のドラグハート（types: [dragheart]、owner: you）がバトルゾーンに出た時の誘発＋may で1枚引く。原文どおり。'
+- id: dmrp09-078
+  name: パラダイム・パラダイスLab.
+  types:
+  - spell
+  civs:
+  - water
+  cost: 3
+  mana: 1
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    クリーチャー１体またはオーラを１枚選び、持ち主の手札に戻す。'
+  keywords:
+  - s_trigger
+  spell:
+  - op: move
+    select:
+      zone: bz
+      owner: any
+      filter:
+        any_of:
+        - types:
+          - creature
+        - types:
+          - aura
+      count: 1
+    to: hand
+    reason: return
+  source:
+    official: dmrp09-078
+    review: pending
+    notes: '班C: クリーチャーまたはオーラは filter any_of（types: [creature] / [aura]）、持ち主指定が無いので
+      owner: any、手札へ戻すは move to hand reason: return。S・トリガーは keywords。'
+- id: dmr14-026
+  name: ニンジシ・チクボーン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 4
+  power: 3000
+  races:
+  - ファンキー・ナイトメア
+  mana: 1
+  text: 自分のドラグハートをバトルゾーンに出した時、バトルゾーンにある相手のクリーチャーを１体選ぶ。そのターン、そのクリーチャーのパワーは-3000される。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - dragheart
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        power: -3000
+      duration: end_of_turn
+  source:
+    official: dmr14-026
+    review: pending
+    notes: '班C: 自分のドラグハートが出た時の誘発で相手クリーチャー1体にそのターン中パワー-3000（modify＋duration: end_of_turn
+      の登録先例と同形）。'
+- id: dmbd11-b06
+  name: 「かっ飛び～!!」SENKKO
+  types:
+  - spell
+  civs:
+  - nature
+  cost: 3
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  text: GR召喚する。このターン、そのGRクリーチャーに「マッハファイター」を与える。
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+    as: summoned
+  - op: modify
+    select:
+      ref: summoned
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+    duration: end_of_turn
+  source:
+    official: dmbd11-b06
+    review: pending
+    notes: '班H: GR召喚は解禁定型（zone: gr 上から1枚を reason: summon、as: summoned で束ねる）。「このターン、そのGRクリーチャーにマッハファイターを与える」はマッハファイターの展開形
+      modify allow attack_creature other {tapped: false}（dmex05-036 等の先例形）を duration:
+      end_of_turn でそのGRクリーチャーに付ける。原文どおり。'
+    aliases:
+    - dmrp10-102
+- id: dmex19-064
+  name: KAMASE-BURN!
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 3
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    GR召喚する。その後、相手のクリーチャーを１体選んでもよい。そのGRクリーチャーと、選んだ相手のクリーチャーをバトルさせる。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）'
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+    as: summoned
+  - op: may
+    body:
+    - op: force_battle
+      a:
+        ref: summoned
+      b:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dmex19-064
+    review: pending
+    notes: '班H: S・トリガーは keywords。GR召喚は解禁定型を as: summoned で束ね、「相手のクリーチャーを１体選んでもよい。そのGRクリーチャーとバトルさせる」は
+      may＋force_battle（a: ref summoned、b: 相手クリーチャー1体。dmex16-035 同型）。原文どおり。'
+    aliases:
+    - dmex05-083
+    - dmex08-100
+    - dmrp09-095
+    - promoy18-056
+    - promoy18-081
+    - promoy18-sp6d14
+- id: dmrp10-s09
+  name: エモG
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 6
+  power: 8000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  - スペシャルズ
+  mana: 1
+  keywords:
+  - double_breaker
+  text: 'W・ブレイカー
+
+    このクリーチャーがバトルゾーンに出た時、または自分のターンのはじめに、GR召喚する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）
+
+    自分のGRクリーチャーすべてに「スピードアタッカー」を与える。
+
+    自分のGRではないクリーチャーすべてに「ガードマン」を与える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - gr
+    mod:
+      grant:
+      - speed_attacker
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+        not_types:
+        - gr
+    mod:
+      grant:
+      - guardman
+  source:
+    official: dmrp10-s09
+    review: pending
+    notes: '班H: 「出た時、または自分のターンのはじめに」は出た時誘発と turn_start/player: you 誘発の2能力で表した（各イベントで1回ずつGR召喚）。GRすべてにスピードアタッカーは
+      static grant（types: [gr]）、GRではないクリーチャーすべてにガードマンは types: [creature]＋not_types:
+      [gr] の static grant（自身も対象）。原文どおり。'
+- id: dmd12-008
+  name: 真実の名 リアーナ・グローリー
+  types:
+  - creature
+  civs: []
+  cost: 7
+  power: 6000
+  races:
+  - メカ・デル・ソル
+  - アンノウン
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: ブロッカーバトルゾーンにある自分のクリーチャーを相手が選ぶ時、このクリーチャーを選ぶことはできない。（ただし、このクリーチャーを攻撃またはブロックしてもよい）バトルゾーンに相手のサイキック・クリーチャーがある時、自分のクリーチャーはすべてバトルに勝つ。W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      deny:
+      - be_chosen
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+    if:
+      exists:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - psychic
+    mod:
+      win_all_battles: true
+  source:
+    official: dmd12-008
+    review: pending
+    notes: '班H: ゼロ文明は civs: []。「相手が選ぶ時、このクリーチャーを選ぶことはできない」は同文先例 dmr07-008 と同一形（static
+      affects: self、deny: [be_chosen]）。「相手のサイキック・クリーチャーがある時、自分のクリーチャーはすべてバトルに勝つ」は
+      if exists（owner: opp、types: [psychic]）＋mod.win_all_battles（dmrp11-034 先例形を自分のクリーチャー全体に適用）。原文どおり。'
+    aliases:
+    - dmx13-007
+- id: dmbd11-e01
+  name: 無限砲 アリゲドドンガ
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 8
+  power: 12000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  keywords:
+  - triple_breaker
+  text: 'マッハファイター
+
+    T・ブレイカー
+
+    相手のターンのはじめに、GR召喚する。
+
+    バトルゾーンに自分のGRクリーチャーが３体以上あれば、自分のジョーカーズすべてのパワーを+3000し、「パワード・ブレイカー」を与える。（「パワード・ブレイカー」を持つクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: turn_start
+      player: opp
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        race_has: ジョーカーズ
+    if:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      - '>='
+      - 3
+    mod:
+      power: 3000
+      grant:
+      - powered_breaker
+  source:
+    official: dmbd11-e01
+    review: pending
+    notes: '班H: マッハファイターは出た時 modify allow attack_creature other {tapped: false}（end_of_turn）の展開形（dmex05-036
+      等の先例形）。「相手のターンのはじめに」は turn_start/player: opp 誘発でGR召喚定型。GR3体以上条件は if cmp count
+      types: [gr]（dmrp11-034 先例形）、ジョーカーズすべてにパワー+3000＋パワード・ブレイカー付与は static mod power＋grant（自身も対象）。原文どおり。'
+- id: dmex05-037
+  name: ガチャダマン
+  types:
+  - creature
+  civs:
+  - nature
+  cost: 4
+  power: 3000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  mana: 1
+  text: このクリーチャーがバトルゾーンに出た時、GR召喚する。 / 自分のGRクリーチャーすべてに「マッハファイター」を与える。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+        count: 1
+      to: bz
+      reason: summon
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - gr
+        entered_this_turn: true
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+  source:
+    official: dmex05-037
+    review: pending
+    notes: '班H: 出た時GR召喚定型。「自分のGRクリーチャーすべてにマッハファイターを与える」は、マッハファイターが「出たターンの間」だけ働く能力のため、対象を
+      entered_this_turn: true のGRに限った static allow attack_creature other {tapped:
+      false} で表した（出たターン以外にアンタップ・クリーチャーを攻撃できるようにはならない）。要確認: この常在形がマッハファイター付与の正規形か（先例は出た時
+      modify の展開形のみ確認）。'
+    aliases:
+    - dmrp09-027
+    - dmsd08-011
+    - promoy18-002
+    - promoy18-069
+- id: dmrp11-015
+  name: ♪お眠りララバイ
+  types:
+  - spell
+  civs:
+  - light
+  cost: 4
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    GR召喚する。（GR召喚：自分の超GRの上から１枚目を、コストを支払ったものとして召喚する）
+
+    バトルゾーンに自分のGRクリーチャーが３体以上あれば、相手のクリーチャーをすべてタップする。次の相手のターンのはじめに、それらはアンタップしない。'
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+      count: 1
+    to: bz
+    reason: summon
+  - op: if
+    cond:
+      cmp:
+      - count:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - gr
+      - '>='
+      - 3
+    then:
+    - op: tap
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      no_untap_next: true
+  source:
+    official: dmrp11-015
+    review: pending
+    notes: '班H: S・トリガーは keywords。GR召喚定型の後、GR3体以上（召喚したGRを含む）なら相手クリーチャーすべてをタップし次の相手ターンのはじめにアンタップしない、は
+      if cmp count types: [gr]＋tap count: all＋no_untap_next: true（単体形は dmd30-002 先例）。原文どおり。'
