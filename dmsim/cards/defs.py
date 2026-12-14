@@ -36,7 +36,7 @@ DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_
 MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_mul", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_set", "cost_min", "cost_may", "grant_tap_reduce", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_be_chosen_max_bundle", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "set_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "mugen_climb", "remove_types", "declared_cost_reduce", "negate_cost_reduction", "reveal_hand", "mana_producer", "enters_untapped", "grant_alt_cost", "ignore_effects_from", "attack_target_choice"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
-PERMANENT_TYPES = {"tamaseed", "field", "cross_gear", "artifact"}   # 第886弾: artifact永久化   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
+PERMANENT_TYPES = {"tamaseed", "field", "cross_gear", "artifact", "aura"}   # aura: 実行してバトルゾーンに出し、自分のクリーチャー1体に付ける（付け外しはエンジン規則）   # 第886弾: artifact永久化   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
 CARD_TYPES = {"creature", "spell", "evolution", "d2_field", "t2_field", "dream_creature", "g_castle", "exile_creature", "dragonic_field", "artifact", "wd_field", "mugon_field", "forbidden_field", "king_cell", "land", "psychic", "forbidden", "gr", "fortress", "duelmate", "dragheart", "aura"} | PERMANENT_TYPES   # dragheart/aura: 2026-12-15 形式外機構の解禁で追加（型印。dragheart は超次元ゾーン、aura はクリーチャーの下に付ける）   # 第819弾: artifact/wd_field/mugon_field/forbidden_field/king_cell/land 型印   # d2_field: D2フィールドの型印（特殊タイプ D2。types には field と併記する。第151弾）。dream_creature: ドリーム・クリーチャーの型印（第174弾）。g_castle: G城の型印（第176弾）。exile_creature: エグザイル・クリーチャーの型印（第266弾。types には creature と併記する）。dragonic_field: ドラゴニック・フィールドの型印（第303弾。types には field と併記する）
 CIVS = {"light", "water", "darkness", "fire", "nature", "zero"}
 RARITIES = {"C", "U", "R", "VR", "SR", "WVC", "VIC", "KGM", "DSR", "OR", "MHZ", "LEG", "MAS", "MDG", "DMR", "SPR", "MSS", "MDS", "MSZ", "KGR", "DG"}   # 第893弾: 印刷レアリティ（by_product の公式データにある符号。'' と '-' は無し）
@@ -50,9 +50,10 @@ FILTER_KEYS = {"any_of", "types", "not_types", "civs", "civs_all", "not_civs", "
                "spell_cost_le", "spell_cost_ge",   # 呪文面（ツインパクトの呪文側）のコスト（第184弾）
                "rarity",   # 第893弾: 印刷レアリティ（C/U/R/VR/SR 他。文字列かそのリスト）
                "illustrator",   # 第895弾: イラストレーター名（文字列かその非空リスト。完全一致）
-               "crossed", "crossed_ge", "crossed_le", "crossed_name", "evo_source_of", "evolves_from", "evolve_from_filter", "fortifying", "fortified", "exlife", "sforce", "pattern", "castle", "can_attack", "attacking", "souls_share_ref"}   # souls_share_ref（第913弾）: 参照カードとソウルを1つ以上共有する（{ref: self} 等）   # attacking（第780弾）: 現在攻撃中のクリーチャー   # castle（第773弾）: 城であるカード（定義に castle_link 能力か g_castle 型）。can_attack（第774弾）: 今攻撃できるクリーチャー（タップ・召喚酔い・攻撃禁止を見たエンジン判定）   # クロス状態（第170弾）: crossed はギアがクロスされているか、crossed_ge/le はその枚数、crossed_name はその名前のギアがクロスされているか。evo_source_of（第177弾）: そのクリーチャーの進化元になれるカード（値は "self" / 変数名）。evolves_from（第337弾）: その参照カードから進化できるカード（evo_source_of の鏡像。値は "self" / 変数名）。fortifying（第178弾）: シールドを要塞化している城。fortified（第178弾）: 要塞化されたシールド。exlife（第237弾）: EXライフで紐付いたシールドか。sforce（第509弾）: 「シールド・フォース」能力を持つカードか（定義で判定）。pattern（第528弾）: keyword_patterns の展開形の能力を持つカードか（定義で判定。値は PATTERN_FILTERS の名前）
+               "crossed", "crossed_ge", "crossed_le", "crossed_name", "aura_ge", "aura_le",   # aura_ge/le: そのクリーチャーに付いているオーラの枚数（クロスギア・ドラグハートは数えない）
+                "evo_source_of", "evolves_from", "evolve_from_filter", "fortifying", "fortified", "exlife", "sforce", "pattern", "castle", "can_attack", "attacking", "souls_share_ref"}   # souls_share_ref（第913弾）: 参照カードとソウルを1つ以上共有する（{ref: self} 等）   # attacking（第780弾）: 現在攻撃中のクリーチャー   # castle（第773弾）: 城であるカード（定義に castle_link 能力か g_castle 型）。can_attack（第774弾）: 今攻撃できるクリーチャー（タップ・召喚酔い・攻撃禁止を見たエンジン判定）   # クロス状態（第170弾）: crossed はギアがクロスされているか、crossed_ge/le はその枚数、crossed_name はその名前のギアがクロスされているか。evo_source_of（第177弾）: そのクリーチャーの進化元になれるカード（値は "self" / 変数名）。evolves_from（第337弾）: その参照カードから進化できるカード（evo_source_of の鏡像。値は "self" / 変数名）。fortifying（第178弾）: シールドを要塞化している城。fortified（第178弾）: 要塞化されたシールド。exlife（第237弾）: EXライフで紐付いたシールドか。sforce（第509弾）: 「シールド・フォース」能力を持つカードか（定義で判定）。pattern（第528弾）: keyword_patterns の展開形の能力を持つカードか（定義で判定。値は PATTERN_FILTERS の名前）
 PATTERN_FILTERS = {"mach_fighter", "joe", "bad", "knight_magic"}   # pattern フィルタで判定できる定型能力（第528弾）。mach_fighter: 出たターンの間アンタップしているクリーチャーを攻撃できる誘発形。joe: J・O・E（手札の opt_reduce で then: deck_bottom_draw）。bad: B・A・D（手札の opt_reduce で then: destroy。第666弾）。knight_magic: ナイト・マジック（呪文本体に if＋may 再実行イディオム。第740弾）
-FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs", "not_civs", "name", "crossed_ge", "crossed_le", "spell_cost_le", "spell_cost_ge"}   # 値に式を書ける（解決時に計算）。civs / not_civs / name は宣言プリミティブ（{declared:}）の受け口（バンドB U3／バンドC2 U97）
+FILTER_EXPR_KEYS = {"cost_le", "cost_ge", "power_le", "power_ge", "races", "civs", "not_civs", "name", "crossed_ge", "crossed_le", "aura_ge", "aura_le", "spell_cost_le", "spell_cost_ge"}   # 値に式を書ける（解決時に計算）。civs / not_civs / name は宣言プリミティブ（{declared:}）の受け口（バンドB U3／バンドC2 U97）
 # 履歴カウンタ（式 {turn_count: ...}）の kind 列挙（バンドC1 U19＋統一で追加した分）。
 # owner に any を許すのは destroyed と attack だけ（他は you/opp）
 TURN_COUNT_KINDS = {"shield_put", "shield_left", "mana_put", "cast", "summon", "attack", "destroyed",
@@ -667,12 +668,12 @@ class Checker:
                 if v != "self":
                     raise DefError(f"{where}: bazurenda_uses needs \"self\"")
                 return
-            if k == "crossed_count":   # そのカードにクロスされているギアの数（第170弾）。値は "self" / 変数名 / {ref: 名前} / "crossed"（このギアをクロスしているクリーチャー）
+            if k in ("crossed_count", "aura_count"):   # そのカードにクロスされているギア／付いているオーラの数（第170弾／オーラ付け外し）。値は "self" / 変数名 / {ref: 名前} / "crossed"（このギア／オーラを付けているクリーチャー）
                 if isinstance(v, str):
                     return
                 if isinstance(v, dict) and set(v) == {"ref"} and isinstance(v["ref"], str):
                     return
-                raise DefError(f"{where}: crossed_count needs \"self\", a var name, or {{ref: name}}")
+                raise DefError(f"{where}: {k} needs \"self\", a var name, or {{ref: name}}")
             if k in ("sum", "mul"):   # 加算・乗算（mul は「2 - X」を sum:[2, mul:[-1, X]] と書くため）
                 for e in v:
                     self.expr(e, where)

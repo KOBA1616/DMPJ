@@ -362,6 +362,7 @@ class PlayTask(TypedDict):
     bakutan: NotRequired[bool]           # マナ爆誕として実行する（第191弾: マナゾーンから固定コストで召喚）
     resolve_to: NotRequired[str]         # 解決後の置き場所（play_free の resolve_to）
     resolve_position: NotRequired[str]   # resolve_to が山札のときの top / bottom
+    aura_host: NotRequired[list]         # オーラ実行で付け先に選んだ自分のクリーチャーの参照
     answer: NotRequired[list[int]]
 
 

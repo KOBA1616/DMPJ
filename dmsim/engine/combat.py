@@ -731,7 +731,9 @@ def h_break(eng, t):
                     ok = False   # S・トリガーの印（使用不可）: この移動で手札に加わるカード／印つきのカードは宣言できない（バンドC2 U68）
                 elif t.get("strigger") == "on" or card.strigger_on:
                     fd = d.face(fi)
-                    ok = ok or fd.is_creature() or "spell" in fd.types   # S・トリガーの印（付与）: 実行可能な種別の面なら宣言できる
+                    ok = ok or fd.is_creature() or "spell" in fd.types or fd.is_permanent()   # S・トリガーの印（付与）: 実行可能な種別の面なら宣言できる
+                if ok and "aura" in d.face(fi).types and not eng._aura_hosts(victim):
+                    ok = False   # オーラは付け先の自分のクリーチャーがいなければ S・トリガーでも使えない
                 if ok:
                     o = {"key": f"strigger:{s.cards[c].defn}" + ("" if fi is None else f":{fi}"), "cid": c}
                     if fi is not None:

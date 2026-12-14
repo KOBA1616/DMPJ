@@ -643,6 +643,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             return False
         return bool(self._fort_e_tapped(cid, spec))
 
+    def _aura_power(self, cid: int) -> int:
+        """付いているオーラの印刷パワーの合計（オーラの規則: 付けたクリーチャーのパワーは
+        オーラのパワーぶん上がる。パワー0のオーラは加算なし）。状態と定義だけを見る。"""
+        if self.s.cards[cid].zone != "bz":
+            return 0
+        return sum(self.fdef(g).power or 0 for g in self.aura_gears(self.s.ref(cid)))
+
     def _accel_active(self, cid: int) -> bool:
         """アクセル: このクリーチャーにクロスギアが1枚でもクロスされているか（第175弾）。
         状態だけを見るので chars() の評価中でも再帰しない。"""
@@ -831,7 +838,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             d = self.fdef(cid)
             if c.zone == "bz" and c.seals:
                 return d.power   # 封印されているクリーチャーはパワーも印刷どおり（chars と同じ扱い）
-            p = d.power
+            p = d.power + self._aura_power(cid)
             ref = self.s.ref(cid)
             env_self = {"you": c.controller, "self": ref}
             own = self.abilities(cid, "static")
@@ -947,8 +954,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         """特性が定義とゾーンだけで決まる時の使い回しの鍵（状態をまたいで使える）。決まらない時は None。
         条件: 継続的効果が無い・他に及ぶ常在型の発生源が無い・この面に mod つきの常在型が無い・ACE／G・リンクでない。
         この時 mod は空で、特性は (定義, 面, ゾーン, 下にカードがあるか) で決まる。DMSIM_CHECK=1 では毎回計算と比べる。"""
-        if self.s.continuous or c.link:
-            return None
+        if self.s.continuous or c.link or (c.zone == "bz" and self.aura_gears(self.s.ref(cid))):
+            return None   # 付いているオーラのパワー加算は定義とゾーンだけでは決まらない
         fd = self.fdef(cid, face)
         sk = ("static_mod", c.defn, c.face, face)
         has = self._xcache.get(sk)
@@ -1001,6 +1008,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["name"] = cp["name"]
                 ch["names"] = [cp["name"]]
                 ch["crystal_soul"] = cp["crystal_soul"]
+        if face is None:
+            ch["power"] += self._aura_power(cid)   # オーラの印刷パワー加算（mod の加算と同列。power_set が最後に上書きする）
         own = self.abilities(cid, "static") if face is None else list(enumerate(d.abilities))
         ref = self.s.ref(cid)
         env_self = {"you": c.controller, "self": ref}
@@ -1521,6 +1530,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if cid in t.under:
                 t.under.remove(cid)
         c.under, c.top_of = [], -1
+        if "aura" in self.fdef(cid).types:
+            c.crossed = None                        # オーラ自身が離れたら付着は消える（ギアは LKI 参照用に残す既存作法）
         c.exlife_of = None                          # 一度離れたシールドは紐付けが外れる
         c.sforce_of = None                          # シールド・フォースの紐付けも同様
         c.fortifies = None                          # 城の要塞化先も同様（第178弾）

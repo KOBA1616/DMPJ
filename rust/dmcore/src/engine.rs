@@ -2525,8 +2525,27 @@ impl Engine {
     }
 
     /// パワー（印刷パワー＋継続的効果の修整）
+    /// 付いているオーラの印刷パワーの合計（Python _aura_power と同じ。オーラは plain 外だが
+    /// 状態に居る場合の鏡像として持つ）
+    fn aura_power(&self, cid: i64) -> i64 {
+        if self.s.cards[cid as usize].zone != "bz" {
+            return 0;
+        }
+        let r = self.refv(cid);
+        // power() の熱経路: 割り当てなしで走査し、crossed が一致するものだけ型を見る
+        let mut total = 0;
+        for &g in &self.s.zones["bz"][0] {
+            let gc = &self.s.cards[g as usize];
+            if gc.top_of < 0 && gc.link == 0 && gc.crossed.as_ref() == Some(&r)
+                && self.def(g).types.iter().any(|t| t == "aura") {
+                total += self.def(g).power;
+            }
+        }
+        total
+    }
+
     fn power(&self, cid: i64) -> i64 {
-        let mut p = self.def(cid).power;
+        let mut p = self.def(cid).power + self.aura_power(cid);
         if !self.def(cid).power_if.is_empty() && self.s.cards[cid as usize].zone == "bz" {
             let env = json!({"you": self.s.cards[cid as usize].controller, "self": self.refv(cid), "vars": {}});
             for (c, n) in &self.def(cid).power_if {
@@ -3247,7 +3266,14 @@ impl Engine {
             }
         }
         self.record_history(&mut records);
-        self.sba()?;
+        // この束で出た未付着オーラは直後の cross_free 定型のため今回だけ免除（Python と同じ）
+        let exempt: Vec<i64> = records.iter()
+            .filter(|r| r["ev"] == json!("move") && r["to"] == json!("bz"))
+            .map(|r| r["subject"][0].as_i64().unwrap_or(-1))
+            .filter(|&c| c >= 0 && self.def(c).types.iter().any(|t| t == "aura")
+                && self.s.cards[c as usize].crossed.is_none())
+            .collect();
+        self.sba_exempt(&exempt)?;
         for r in records.iter_mut() {
             self.collect_triggers(r);
         }
@@ -3497,6 +3523,7 @@ impl Engine {
                 };
                 let chars_before = self.chars_json(cid);
                 let defn_before = self.s.cards[cid as usize].defn.clone();
+                let crossed_before = self.s.cards[cid as usize].crossed.clone();
                 let generate_hold = to == "bz" && czone == "hold" && reason == "put" && ev.get("via").and_then(|v| v.as_str()) == Some("generate");   // タマシードのジェネレート
                 let summon_hold = to == "bz" && czone == "hold" && (reason == "summon" || generate_hold);
                 let resolve_hold = czone == "hold" && ((to == "graveyard" || to == "mana" || to == "shield") && reason == "resolve" || to == "shield" && reason == "put");   // 唱え終えた呪文（スローリー・チェーンは自身をシールドへ）
@@ -3530,7 +3557,32 @@ impl Engine {
                             "chars": self.chars_json(u), "ref": self.refv(u), "face_up": uc.face_up}))
                     }).collect()
                 } else { vec![] };
+                // 付着物（クロスギア／オーラ／ドラグハート）の捕捉（Python と同じ）
+                let attached: Vec<(i64, Value)> = if from == "bz" && to != "bz" {
+                    let r = self.refv(cid);
+                    self.bz_tops(None).into_iter()
+                        .filter(|&g| self.s.cards[g as usize].crossed.as_ref() == Some(&r))
+                        .map(|g| {
+                            let gc = &self.s.cards[g as usize];
+                            (g, json!({"defn": gc.defn, "face": gc.face, "controller": gc.controller, "zone": "bz",
+                                "tapped": gc.tapped, "chars": self.chars_json(g), "ref": self.refv(g),
+                                "crossed": gc.crossed}))
+                        }).collect()
+                } else { vec![] };
+                // オーラ実行（cross_host）: 付け先が無効なら墓地へ（Python と同じ）
+                let cross_host: Option<Value> = ev.get("cross_host").filter(|v| !v.is_null()).cloned()
+                    .filter(|h| to == "bz" && self.alive(h)
+                        && self.s.cards[h[0].as_i64().unwrap() as usize].zone == "bz"
+                        && self.is_creature_now(h[0].as_i64().unwrap()));
+                let to_owned2: String = if ev.get("cross_host").map_or(false, |v| !v.is_null())
+                    && to == "bz" && cross_host.is_none() {
+                    "graveyard".to_string()
+                } else { to.to_string() };
+                let to: &str = &to_owned2;
                 self.raw_move(cid, to, &pos, ctl);
+                if let Some(h) = &cross_host {
+                    self.s.cards[cid as usize].crossed = Some(h.clone());
+                }
                 for &u in &unders {   // クリーチャーとして離れたら下のカードも同じゾーンへ（109.2b）
                     if self.s.cards[u as usize].zone == "bz" || self.s.cards[u as usize].top_of == cid {
                         let uface = self.s.cards[u as usize].face;
@@ -3592,7 +3644,7 @@ impl Engine {
                 }
                 let after = self.s.cards[cid as usize].controller;
                 let mut out = vec![json!({"ev": "move", "subject": self.refv(cid), "lki": {"defn": defn_before, "face": face_before, "controller": ctl_before, "zone": from, "tapped": tapped_before,
-                        "chars": chars_before, "ref": [cid, gen_before], "exlife_of": null}, "from": from, "to": to,
+                        "chars": chars_before, "ref": [cid, gen_before], "crossed": crossed_before.clone().unwrap_or(Value::Null), "exlife_of": null}, "from": from, "to": to,
                     "reason": reason, "controller": after})];
                 if ev.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["unpaid"] = json!(true);
@@ -3689,6 +3741,32 @@ impl Engine {
                     }
                     out.push(r);
                 }
+                if !attached.is_empty() {
+                    // 宿主が離れた: オーラは墓地へ、クロスギア／ドラグハートは場に残る（Python と同じ。
+                    // Rust には再構築（スター進化のトップ離脱）が無いため引き継ぎ分岐は持たない）
+                    let mut aura_recs: Vec<Value> = vec![];
+                    for (g, glki) in &attached {
+                        if !self.def(*g).types.iter().any(|t| t == "aura")
+                            || self.s.cards[*g as usize].zone != "bz" {
+                            continue;
+                        }
+                        self.raw_move(*g, "graveyard", "top", None);
+                        aura_recs.push(json!({"ev": "move", "subject": self.refv(*g), "lki": glki,
+                            "from": "bz", "to": "graveyard", "reason": "put",
+                            "controller": glki["controller"]}));
+                    }
+                    if !aura_recs.is_empty() {
+                        out[0]["attached_auras"] = Value::Array(
+                            aura_recs.iter().map(|r| r["subject"].clone()).collect());
+                        out[0]["attached_lki"] = Value::Array(
+                            aura_recs.iter().map(|r| r["lki"].clone()).collect());
+                        out.extend(aura_recs);
+                    }
+                }
+                if let Some(h) = &cross_host {
+                    out.push(json!({"ev": "cross", "subject": self.refv(cid), "target": h,
+                        "controller": self.s.cards[cid as usize].controller}));
+                }
                 Ok(out)
             }
             "cast" | "turn_start" | "turn_end" | "attack" | "block" | "battle_start" | "battle_win" | "battle_lose" | "battle_end" | "attack_end" | "break" | "attack_unblocked" | "break_before" => {
@@ -3719,6 +3797,12 @@ impl Engine {
                 if self.s.cards[sh as usize].exlife_of.as_ref() == Some(&old) {
                     self.s.cards[sh as usize].exlife_of = Some(new0.clone());
                 }
+            }
+        }
+        // 進化しても同じクリーチャー: 付着物は新しいトップへ引き継ぐ（Python と同じ）
+        for g in self.bz_tops(None) {
+            if g != top && self.s.cards[g as usize].crossed.as_ref() == Some(&old) {
+                self.s.cards[g as usize].crossed = Some(new0.clone());
             }
         }
         // 第304弾（Python と同じ）: 進化クロスギア: クロス先は束のトップだけが持つ
@@ -3789,6 +3873,7 @@ impl Engine {
         if from != "hold" && !(to == "deck" && from == "deck") {
             self.note_deck(cid);
         }
+        let is_aura = self.def(cid).types.iter().any(|t| t == "aura");
         let multi = self.rules.cards[&self.s.cards[cid as usize].defn].civs.len() > 1;
         let twin = !self.rules.cards[&self.s.cards[cid as usize].defn].faces.is_empty();
         let public = self.rules.zone(to).public;
@@ -3815,6 +3900,9 @@ impl Engine {
             c.face = if to == "bz" && twin { 0 } else { -1 };   // ツインパクトはクリーチャー側としてバトルゾーンにある（810.4）
             c.under.clear();
             c.top_of = -1;
+            if is_aura {
+                c.crossed = None;   // オーラ自身が離れたら付着は消える（Python と同じ）
+            }
             c.exlife_of = None;
             c.sforce_of = None;
             c.fortifies = None;
@@ -3846,6 +3934,10 @@ impl Engine {
 
     /// 状況起因処理（plain では デッキ切れだけ）
     fn sba(&mut self) -> R<()> {
+        self.sba_exempt(&[])
+    }
+
+    fn sba_exempt(&mut self, exempt: &[i64]) -> R<()> {
         if self.s.result.is_some() {
             return Ok(());
         }
@@ -3863,7 +3955,22 @@ impl Engine {
             return Ok(());
         }
         let ts = self.sba_power_tasks();
-        self.push(ts);
+        if !ts.is_empty() {
+            self.push(ts);
+            return Ok(());
+        }
+        // 未付着のオーラは墓地へ（Python と同じ。ドラグハート／クロスギアは場に残る）
+        let stray: Vec<Value> = self.bz_tops(None).into_iter()
+            .filter(|&c| !exempt.contains(&c) && self.def(c).types.iter().any(|t| t == "aura")
+                && !self.s.cards[c as usize].crossed.as_ref().map_or(false, |h| self.alive(h)
+                    && self.s.cards[h[0].as_i64().unwrap_or(-1) as usize].zone == "bz"))
+            .map(|c| self.refv(c)).collect();
+        if !stray.is_empty() {
+            let ts = vec![self.ev_task(stray.into_iter()
+                .map(|r| json!({"ev": "move", "subject": r, "to": "graveyard", "reason": "put", "sba": true}))
+                .collect())];
+            self.push(ts);
+        }
         Ok(())
     }
 

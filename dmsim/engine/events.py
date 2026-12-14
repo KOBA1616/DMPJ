@@ -355,7 +355,12 @@ class EventMixin:
                 k = f"broken:{r['player']}"
                 self.s.turn_counters[k] = self.s.turn_counters.get(k, 0) + r.get("count", 0)
         self._record_history(records)
-        self._sba()
+        # この束でバトルゾーンに出た未付着オーラは、直後の cross_free で付ける定型のため
+        # この束の状況起因処理では墓地に置かない（次の束以降も未付着なら置く）
+        entered_auras = {r["subject"][0] for r in records if r.get("ev") == "move" and r.get("to") == "bz"
+                         and "aura" in self.fdef(r["subject"][0]).types
+                         and self.s.cards[r["subject"][0]].crossed is None}
+        self._sba(exempt=entered_auras)
         for r in records:
             self._collect_triggers(r)
 
@@ -545,7 +550,17 @@ class EventMixin:
                     return []
             lki = {"defn": c.defn, "face": c.face, "controller": c.controller, "zone": from_zone,
                    "tapped": c.tapped, "chars": self.chars(cid), "ref": list(ev["subject"]),
+                   "crossed": list(c.crossed) if c.crossed is not None else None,
                    "exlife_of": list(c.exlife_of) if c.exlife_of is not None else None}   # 過去の状態を見る（603.5c）
+            # このカードに付いているもの（クロスギア／オーラ／ドラグハート）。宿主が離れる時の
+            # 付け外しと、付着側の「付けたクリーチャーが離れた時」誘発の発生源に使う
+            attached = []
+            if from_zone == "bz" and ev["to"] != "bz":
+                for g in self.crossed_gears(ev["subject"]):
+                    gc = s.cards[g]
+                    attached.append((g, {"defn": gc.defn, "face": gc.face, "controller": gc.controller,
+                                         "zone": "bz", "tapped": gc.tapped, "chars": self.chars(g),
+                                         "ref": s.ref(g), "crossed": list(gc.crossed)}))
             was_face_up = c.face_up   # 移動前の表向き状態（手札に加わると face_up は消える。裁きの紋章の判定用。第169弾）
             sealed_from = None
             if c.seal_of >= 0:   # 封印そのものが動く: 対象から外し、記録に「どのカードの封印だったか」を残す
@@ -564,13 +579,14 @@ class EventMixin:
             if my_seals:
                 c.seals = []
             unders = list(c.under)
+            rebuild_tops = None   # カードとして離れて下が残る場合の新しいトップ（付着物の引き継ぎ先）
             under_snap = None   # 離れる時に下にあったクリーチャー（leave_under_untap）: 再構築で場に残る最初のクリーチャー1体
             if unders and ev["to"] != "bz" and (ev.get("card_only") or self.fdef(cid, c.face if c.face >= 0 else None).star):
                 # カードとして離れる（801.4）/ スター進化（離れる時は一番上のカードだけ）: 下のカードを再構築して残す
                 uc = next((u for u in unders if "creature" in self.cdef(u).types), None)
                 if uc is not None:
                     under_snap = s.ref(uc)
-                self._rebuild(cid)
+                rebuild_tops = self._rebuild(cid)
                 unders = []
             stack_unders = []
             if unders and ev["to"] == "shield" and ev.get("shield_stack"):
@@ -588,7 +604,15 @@ class EventMixin:
                     under_lkis.append((u, {"defn": uc.defn, "face": uc.face, "controller": uc.controller,
                                            "zone": from_zone, "tapped": uc.tapped, "chars": self.chars(u),
                                            "ref": s.ref(u), "face_up": uc.face_up}))
+            cross_host = ev.get("cross_host")   # オーラ実行: 出た上でこのクリーチャーに付ける
+            if cross_host is not None and ev["to"] == "bz" and not (
+                    s.alive(cross_host) and s.cards[cross_host[0]].zone == "bz"
+                    and "creature" in self.chars_ro(cross_host[0])["types"]):
+                ev = dict(ev, to="graveyard")   # 付け先が無くなっていたら墓地へ（未付着で場に残さない）
+                cross_host = None
             self._raw_move(cid, ev["to"], ev.get("position", "top"), ev.get("controller"))
+            if cross_host is not None and ev["to"] == "bz":
+                c.crossed = list(cross_host)
             if ev.get("sst"):
                 c.sst = True         # スーパー・S・トリガーの印は移動した先で付ける（移動で消えるため）
             if ev.get("stp"):
@@ -694,6 +718,33 @@ class EventMixin:
                 self._raw_move(sc, "graveyard")
                 out.append({"ev": "move", "subject": s.ref(sc), "lki": None, "from": "bz", "to": "graveyard",
                             "reason": "seal", "controller": so.controller, "sealed_from": new})
+            if attached:
+                new_host = next((t_ for t_ in (rebuild_tops or [])
+                                 if "creature" in self.chars_ro(t_)["types"]), None)
+                if new_host is not None:
+                    # トップだけ離れて下のクリーチャーが残る（スター進化・card_only）: 同じクリーチャー
+                    # として残るので、付着物は新しいトップに付いたまま引き継ぐ
+                    for g, _glki in attached:
+                        if s.cards[g].zone == "bz":
+                            s.mut_card(g).crossed = s.ref(new_host)
+                else:
+                    # 宿主がバトルゾーンを離れた: オーラは墓地へ。クロスギア／ドラグハートは
+                    # 外れてバトルゾーンに残る（crossed は LKI 照合用に古い参照のまま）
+                    aura_recs = []
+                    for g, glki in attached:
+                        if "aura" not in self.fdef(g).types or s.cards[g].zone != "bz":
+                            continue
+                        self._raw_move(g, "graveyard")   # crossed は _raw_move で消える
+                        aura_recs.append({"ev": "move", "subject": s.ref(g), "lki": glki,
+                                          "from": "bz", "to": "graveyard", "reason": "put",
+                                          "controller": glki["controller"]})
+                    if aura_recs:
+                        out[0]["attached_auras"] = [r["subject"] for r in aura_recs]
+                        out[0]["attached_lki"] = [r["lki"] for r in aura_recs]
+                        out += aura_recs
+            if cross_host is not None and ev["to"] == "bz":
+                out.append({"ev": "cross", "subject": new, "target": list(cross_host),
+                            "controller": c.controller})   # 付けた時（when: {event: cross, subject: self}）
             if ev.get("via"):
                 out[0]["via"] = ev["via"]
             if ev.get("alt"):        # 代替コストで実行された（誘発の if: {alt_paid} の照合用）
@@ -872,6 +923,9 @@ class EventMixin:
             for sh in s.zones["shield"][p]:
                 if s.cards[sh].exlife_of is not None and list(s.cards[sh].exlife_of) == old:
                     s.mut_card(sh).exlife_of = s.ref(top)
+        for g in self.crossed_gears(old):   # 進化しても同じクリーチャー: 付着物は新しいトップへ引き継ぐ
+            if g != top:
+                s.mut_card(g).crossed = s.ref(top)
         if "cross_gear" in self.cdef(top).types and "cross_gear" in self.cdef(base).types:
             # 第304弾: 進化クロスギア: クロス先は束のトップだけが持つ。進化元が
             # クロスしていたら、進化後のギアがそのままクロスした状態になる
@@ -901,9 +955,10 @@ class EventMixin:
             if t_["t"] == "attack" and t_["target"] == old:
                 t_["target"] = new
 
-    def _rebuild(self, top: int):
+    def _rebuild(self, top: int) -> list[int]:
         """再構築（801.4）。下のカードのうち、一番上の単独で存在できるカード
-        （クリーチャー。第304弾以降はクロスギアも）を残す。"""
+        （クリーチャー。第304弾以降はクロスギアも）を残す。新しいトップの cid 列を返す
+        （付着物の引き継ぎ先。複数セグメントでは先頭が引き継ぐ）。"""
         s = self.s
         c = s.mut_card(top)
         under = list(c.under)
@@ -937,13 +992,13 @@ class EventMixin:
                     if ce["affected"] is not None and old in ce["affected"]:
                         ce["affected"].append(new)
             c.stack_bases = []
-            return
+            return [s.cards[u].cid for u in under if s.cards[u].top_of < 0 and s.cards[u].zone == "bz"]
         while under and "creature" not in self.cdef(under[0]).types \
                 and "cross_gear" not in self.cdef(under[0]).types:
             # 第304弾: クロスギアも単独で存在できる（進化クロスギアの束の再構築）
             self._raw_move(under.pop(0), "graveyard")
         if not under:
-            return
+            return []
         nt = s.mut_card(under[0])
         nt.top_of = -1
         nt.under = under[1:]
@@ -958,6 +1013,7 @@ class EventMixin:
         for ce in s.continuous:
             if ce["affected"] is not None and old in ce["affected"]:
                 ce["affected"].append(new)
+        return [nt.cid]
 
     def _lose_immune(self, loser: int, reason: str) -> bool:
         """第188弾: 敗北の防止。loser が reason による敗北を防がれているか。
@@ -1066,12 +1122,13 @@ class EventMixin:
             return []
         return [{"t": "lose_replace", "loser": loser, "reason": reason, "phase": 0}]
 
-    def _sba(self):
+    def _sba(self, exempt=frozenset()):
         """状況起因処理（703.3: 条件を満たすものすべてを単一のイベントとして同時に処理）。
-        イベントの後のほか、イベントを通さずに状態が変わった時（継続的効果の生成・終了など）にも呼ぶ（111.2d）。"""
-        self._push(*self._sba_tasks())
+        イベントの後のほか、イベントを通さずに状態が変わった時（継続的効果の生成・終了など）にも呼ぶ（111.2d）。
+        exempt はこの束で出た未付着オーラ（直後の cross_free で付ける定型のため今回だけ免除）。"""
+        self._push(*self._sba_tasks(exempt))
 
-    def _sba_tasks(self) -> list[dict]:
+    def _sba_tasks(self, exempt=frozenset()) -> list[dict]:
         s = self.s
         if s.result is not None:
             return []
@@ -1131,6 +1188,15 @@ class EventMixin:
         if castles:
             return [self.ev_task([{"ev": "move", "subject": r, "to": "graveyard", "reason": "put", "sba": True}
                                   for r in castles])]
+        # 未付着のオーラはバトルゾーンに残らない（付け先が無い・外れたオーラは墓地へ。
+        # ドラグハート／クロスギアは外れても場に残るので対象外）
+        stray = [s.ref(c) for c in self.bz_tops()
+                 if c not in exempt and "aura" in self.fdef(c).types
+                 and not (s.cards[c].crossed is not None and s.alive(s.cards[c].crossed)
+                          and s.cards[s.cards[c].crossed[0]].zone == "bz")]
+        if stray:
+            return [self.ev_task([{"ev": "move", "subject": r, "to": "graveyard", "reason": "put", "sba": True}
+                                  for r in stray])]
         return []
 
     def _mod_nonneg(self, m: dict) -> bool:
@@ -1190,8 +1256,8 @@ class EventMixin:
     def _subject_match(self, pat, cid, env, lki, base=False) -> bool:
         if pat == "self":
             return env.get("self") is not None and cid == env["self"][0]
-        if pat == "crossed":   # 「これをクロスしたクリーチャー」（303.3a）。離れた後の誘発は離れる前の姿（lki）で見る
-            g = self.s.cards[env["self"][0]].crossed if env.get("self") else None
+        if pat == "crossed":   # 「これをクロスした／付けたクリーチャー」（303.3a）。離れた後の誘発は離れる前の姿（lki）で見る
+            g = env.get("self_crossed") or (self.s.cards[env["self"][0]].crossed if env.get("self") else None)
             return g is not None and list(g) == (list(lki["ref"]) if lki else self.s.ref(cid))
         if not isinstance(pat, dict):
             return False
@@ -1237,7 +1303,8 @@ class EventMixin:
         if lki_src is None and self.s.cards[src].link:   # G・リンク: 「このクリーチャー」はグループ（代表）を指す
             self_ref = self.s.ref(self.link_rep(src))
         env = {"you": lki_src["controller"] if lki_src else self.s.cards[src].controller,
-               "self": self_ref}
+               "self": self_ref,
+               "self_crossed": (lki_src.get("crossed") if lki_src else self.s.cards[src].crossed)}
         return self._match_when(when, rec, env)
 
     def _ref_match(self, pat, ref, env) -> bool:
@@ -1709,6 +1776,8 @@ class EventMixin:
             # （下の発生源フィルタ）。shield→hand の自己誘発（G・ストライク等。能力は zone: hand）は
             # lki の zone（shield）と一致しないので二重発火しない
             sources.append((rec["subject"][0], lki, False))
+        for glki in rec.get("attached_lki", []):   # 宿主と一緒に墓地へ行ったオーラも、宿主の移動の発生源
+            sources.append((glki["ref"][0], glki, False))
         host_lki = rec.get("host_lki")
         if host_lki and host_lki["zone"] == "bz" and rec.get("host") \
                 and not any(src == rec["host"][0] and not ho

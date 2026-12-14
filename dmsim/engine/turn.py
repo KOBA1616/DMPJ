@@ -444,6 +444,8 @@ class TurnMixin:
         elim = self._enter_limit(p)   # 第452弾: クリーチャーを出せる体数の制限に達していたらクリーチャーの選択肢を出さない
         if elim is not None and len(self.s.turn_counters.get(f"entered:{p}", [])) >= elim:
             out = [o for o in out if "creature" not in self.cdef(o["cid"]).face(o.get("face")).types]
+        if not self._aura_hosts(p):   # オーラは付け先の自分のクリーチャーがいなければ実行できない
+            out = [o for o in out if "aura" not in self.cdef(o["cid"]).face(o.get("face")).types]
         return out
 
     def _grave_summon_grant(self, cid) -> dict | None:
@@ -705,6 +707,10 @@ class TurnMixin:
                     if self.permits(g, "cross_free", c) or self.permits(c, "cross_free", g):
                         out.append({"key": f"cross:{self.s.cards[g].defn}:{self.s.cards[c].defn}:free", "cid": g, "target": self.s.ref(c), "free": True})
         return out
+
+    def _aura_hosts(self, p) -> list[int]:
+        """オーラの付け先候補: 自分のバトルゾーンのクリーチャー（トップだけ）。"""
+        return [c for c in self.bz_tops(p) if "creature" in self.chars_ro(c)["types"]]
 
     def _reveal_options(self, p: int) -> list[dict]:
         """ビビッドロー: このターンにドローして、まだ攻撃していないなら表向きにできる。"""
@@ -1721,6 +1727,17 @@ def h_play(eng, t):
     if denied:
         eng._pop(t)
         return None
+    if "aura" in d.types and "aura_host" not in t:
+        # オーラの実行: 付け先の自分のクリーチャー1体を選ぶ。付け先が無ければ実行できない
+        # （S・トリガー・効果での無料実行でも同じ。カードは元のゾーンに残る）
+        hosts = eng._aura_hosts(p)
+        if not hosts:
+            eng._pop(t)
+            return None
+        ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in hosts], 1, 1)
+        if dd:
+            return dd
+        t["aura_host"] = s.ref(hosts[ans[0]])
     # スーパー・S・トリガー: シールドが1つもない時に使ったら追加能力を得る（印は移動後に付ける）
     sst_bonus = bool(t.get("st") and "super_s_trigger" in eng.chars_ro(cid, face)["keywords"]
                      and not eng.zlist("shield", p))
@@ -2273,6 +2290,19 @@ def h_play(eng, t):
         if r:
             s.turn_counters[f"exec_replaced:{cid}:{t['gen']}"] = 1
             return None
+    if "aura" in d.types:
+        host = t.get("aura_host")
+        if not (host and s.alive(host) and s.cards[host[0]].zone == "bz"
+                and "creature" in eng.chars_ro(host[0])["types"]):
+            # 支払いの間に付け先が離れた: 選び直す。付け先が無ければ実行は不成立
+            hosts = eng._aura_hosts(p)
+            if not hosts:
+                eng._pop(t)
+                return None
+            ans, dd = eng.ask(t, p, "choose_cards", [eng._card_option(c) for c in hosts], 1, 1)
+            if dd:
+                return dd
+            t["aura_host"] = s.ref(hosts[ans[0]])
     eng._pop(t)
     from_zone = s.cards[cid].zone
     if not t.get("rinne"):   # 輪廻∞（第267弾）: カードはバトルゾーンに残るので保留へ移さない
@@ -2335,6 +2365,8 @@ def h_play(eng, t):
     elif d.is_permanent() or d.is_tamaseed_creature():      # タマシード（タマシード/クリーチャーを含む）・フィールド・クロスギア: 実行（展開・ジェネレート）したらバトルゾーンに出る（315.2, 308.2, 303.2）
         ev = {"ev": "move", "subject": ref, "from": from_zone, "to": "bz", "reason": "put",
               "controller": p, "via": t.get("via") or "generate", "unpaid": bool(t["free"])}
+        if "aura" in d.types and t.get("aura_host"):
+            ev["cross_host"] = list(t["aura_host"])   # 出た上で付け先に付け、cross イベントを発表する
         # 出し方の印（第149弾）: play_self の via があればそちらを優先し、無ければ従来どおり generate
         if sst_bonus:
             ev["sst"] = True

@@ -28,12 +28,20 @@ def op_unlink(eng, t, op, env):
 @op("uncross", select="selector")
 def op_uncross(eng, t, op, env):
     """クロスを外す（第170弾）: 選んだクロスギアの crossed を外す。ギアはバトルゾーンに残る（303.5）。
-    「クリーチャーにクロスしてあるクロスギアをすべて、クリーチャーから外す」（dm17-012 型）。"""
+    「クリーチャーにクロスしてあるクロスギアをすべて、クリーチャーから外す」（dm17-012 型）。
+    オーラを外した場合は墓地に置く（未付着のオーラは場に残らない）。ドラグハートは場に残る。"""
     cids, d = eng.select(t, op["select"], env)
     if d:
         return d
+    auras = []
     for cid in cids:
-        eng.s.mut_card(cid).crossed = None
+        if "aura" in eng.fdef(cid).types and eng.s.cards[cid].zone == "bz":
+            auras.append(cid)
+        else:
+            eng.s.mut_card(cid).crossed = None
+    if auras:
+        eng._defer(t, [eng.ev_task([{"ev": "move", "subject": eng.s.ref(c), "to": "graveyard",
+                                     "reason": "put"} for c in auras], env)])
     return None
 
 @op("cross_free", gear="selector", to="selector")
@@ -59,9 +67,15 @@ def op_cross_free(eng, t, op, env):
     if not gears or not targets:
         return None
     tg = eng.s.ref(targets[0])
+    # 付ける側・付け先ともバトルゾーンにあるものだけ付ける（オーラは move to bz の直後に
+    # cross_free で付ける定型。場に無いものへ crossed を付けても付着にはならない）
+    gears = [cid for cid in gears if eng.s.cards[cid].zone == "bz"
+             and eng.s.cards[targets[0]].zone == "bz"]
+    if not gears:
+        return None
     for cid in gears:
         eng.s.mut_card(cid).crossed = list(tg)
-    # 第770弾: クロスしたことをイベントとして発表する（when: {event: cross, subject: ギア, target: クリーチャー}）
+    # 第770弾: クロスしたことをイベントとして発表する（when: {event: cross, subject: ギア／オーラ, target: クリーチャー}）
     eng._defer(t, [eng.ev_task([{"ev": "cross", "subject": eng.s.ref(cid), "target": list(tg),
                                  "controller": eng.s.cards[cid].controller} for cid in gears], env)])
     return None

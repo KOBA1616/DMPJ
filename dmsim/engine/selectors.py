@@ -93,6 +93,34 @@ class SelectorMixin:
         return [cid for p in (0, 1) for cid in self.bz_tops(p)
                 if self.s.cards[cid].crossed is not None and list(self.s.cards[cid].crossed) == want]
 
+    def aura_gears(self, ref) -> list[int]:
+        """ref に付いている、バトルゾーンのオーラだけ（クロスギア・ドラグハートは除く）。"""
+        return [cid for cid in self.crossed_gears(ref) if "aura" in self.fdef(cid).types]
+
+    def _attached_lki(self, ref, env) -> list[int]:
+        """宿主が離れた直後の誘発解決用: イベント記録に残した付着オーラ（墓地へ移った後の姿）。
+        crossed は離脱で消えるため、記録の attached_auras からだけ引ける。"""
+        rec = (env or {}).get("event") or {}
+        lki = rec.get("lki") or {}
+        if not ref or list(ref) != list(lki.get("ref") or []):
+            return []
+        return [r[0] for r in rec.get("attached_auras", []) if self.s.alive(r)]
+
+    def _crossed_ref(self, env):
+        """env の self（ギア／オーラ）が付けているクリーチャーの参照。宿主と一緒に離れた
+        オーラは crossed が消えているので、イベント記録の付着情報から宿主の LKI 参照を返す。"""
+        if not env or not env.get("self"):
+            return None
+        g = self.s.cards[env["self"][0]].crossed
+        if g:
+            return g
+        rec = env.get("event") or {}
+        if any(glki["ref"][0] == env["self"][0] for glki in rec.get("attached_lki", [])):
+            return (rec.get("lki") or {}).get("ref")
+        if (rec.get("subject") or [None])[0] == env["self"][0]:
+            return (rec.get("lki") or {}).get("crossed")   # オーラ自身が離れた誘発での宿主参照
+        return None
+
     def crossed_host(self, ref) -> int | None:
         """ギアの参照 ref がクロスしているクリーチャーの cid。クロスしていなければ None。"""
         if not ref:
@@ -119,10 +147,8 @@ class SelectorMixin:
         if name == "self":
             return [env["self"]] if env.get("self") else []
         if name == "crossed":
-            if env.get("self"):
-                g = self.s.cards[env["self"][0]].crossed
-                return [g] if g else []
-            return []
+            g = self._crossed_ref(env)
+            return [g] if g else []
         if isinstance(name, str) and name.startswith("event.") and env.get("event"):
             r = env["event"].get(name.split(".", 1)[1])
             return [r] if isinstance(r, list) else []
@@ -259,6 +285,9 @@ class SelectorMixin:
                 return 1 + self.s.cards[env["self"][0]].bazurenda if env.get("self") else 0
             if "crossed_count" in x:   # そのカードにクロスされているギアの数（第170弾）。破壊された時の LKI 参照（古い gen）にも当たる
                 return sum(len(self.crossed_gears(r)) for r in self._expr_refs(x["crossed_count"], env))
+            if "aura_count" in x:   # そのカードに付いているオーラの数。宿主が離れた直後は記録の付着オーラも数える
+                return sum(len(self.aura_gears(r)) or len(self._attached_lki(r, env))
+                           for r in self._expr_refs(x["aura_count"], env))
             if "bundles" in x:   # シールドの束の数（束の中身のカードは数えない。113.2）。face_up: true は「表向きのカードを含む束」だけ、false は「表向きのカードを含まない束」だけを数える
                 spec = x["bundles"]
                 tops = self.zlist("shield", self._rel(spec.get("owner", "you"), env))
@@ -346,7 +375,7 @@ class SelectorMixin:
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
-                  "crossed_count",
+                  "crossed_count", "aura_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "mod", "bundles", "declared",
                   "total_cost", "total_power", "max_power", "max_printed_power"}
@@ -713,12 +742,13 @@ class SelectorMixin:
             return False
         if "tapped" in f and (lki["tapped"] if lki else c.tapped) != f["tapped"]:
             return False
-        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name")):   # クロス状態（第170弾）
-            # クリーチャー: そのカードにクロスされているギア。クロスギア自身: クロスされているか（crossed は自分がクロスされているか、枚数系は0）。
+        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name", "aura_ge", "aura_le")):   # クロス／付着状態（第170弾＋オーラ）
+            # クリーチャー: そのカードにクロス／付着されているもの。ギア・オーラ・ドラグハート自身:
+            # crossed は自分が付けられているか（枚数系は0）。aura_ge/le は付いているオーラだけを数える。
             # lki（離れた後の姿）がある時は離れる前の参照で数える（破壊された時の「クロスされていたギアの数」）。
             ref = lki["ref"] if lki else self.s.ref(cid)
             gears = self.crossed_gears(ref)
-            if "cross_gear" in ch["types"]:
+            if set(ch["types"]) & {"cross_gear", "aura", "dragheart"}:
                 is_crossed = c.crossed is not None and self.s.alive(c.crossed)
                 n = 0
             else:
@@ -732,6 +762,12 @@ class SelectorMixin:
                 return False
             if "crossed_name" in f and f["crossed_name"] not in {nm for g in gears for nm in self.chars_ro(g)["names"]}:
                 return False
+            if "aura_ge" in f or "aura_le" in f:
+                na = len(self.aura_gears(ref)) if not (set(ch["types"]) & {"cross_gear", "aura", "dragheart"}) else 0
+                if "aura_ge" in f and na < f["aura_ge"]:
+                    return False
+                if "aura_le" in f and na > f["aura_le"]:
+                    return False
         if "face_down" in f and c.face_down != f["face_down"]:
             return False
         if "face_up" in f and bool(c.face_up) != bool(f["face_up"]):
@@ -1049,7 +1085,7 @@ class SelectorMixin:
         if "crossed_to" in sel:   # 「そのクリーチャーにクロスされているクロスギア」（第170弾）。値は "self" / 変数名 / セレクタ
             out = []
             for r in self._refs_of(sel["crossed_to"], env):
-                for g in self.crossed_gears(r):
+                for g in self.crossed_gears(r) + self._attached_lki(r, env):
                     if g not in out:
                         out.append(g)
             f = sel.get("filter", {})
@@ -1078,8 +1114,8 @@ class SelectorMixin:
                 return [c.cid] if c.gen == env["self"][1] + 1 and c.zone == "bz" else []
             elif r == "fuel":   # 第189弾: 召喚時の支払い行動（opt_reduce.do）で選んだカード
                 refs = [list(x) for x in s.cards[env["self"][0]].summon_fuel]
-            elif r == "crossed":   # このクロスギアをクロスしているクリーチャー（303.3a）
-                g = s.cards[env["self"][0]].crossed
+            elif r == "crossed":   # このクロスギア／オーラを付けているクリーチャー（303.3a）
+                g = self._crossed_ref(env)
                 refs = [g] if g else []
             elif r == "event.was_under":   # 離れる時に下にあったカードすべて（第294弾）: レコードの was_under（参照の列）そのものが対象。以後の filter / zone 併記で「墓地から」等に絞れる
                 v = (env.get("event") or {}).get("was_under")

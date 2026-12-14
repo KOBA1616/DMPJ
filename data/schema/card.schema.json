@@ -176,6 +176,8 @@
       "any_of": {},
       "attacked_this_turn": {},
       "attacking": {},
+      "aura_ge": {},
+      "aura_le": {},
       "bundle_size_ge": {},
       "bundle_size_le": {},
       "can_attack": {},
@@ -696,6 +698,8 @@
         "any_of": {},
         "attacked_this_turn": {},
         "attacking": {},
+        "aura_ge": {},
+        "aura_le": {},
         "bundle_size_ge": {},
         "bundle_size_le": {},
         "can_attack": {},
@@ -3432,6 +3436,8 @@
     "any_of": {},
     "attacked_this_turn": {},
     "attacking": {},
+    "aura_ge": {},
+    "aura_le": {},
     "bundle_size_ge": {},
     "bundle_size_le": {},
     "can_attack": {},
@@ -3980,6 +3986,22 @@
        "type": "string"
       },
       "crossed_count": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "ref": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       ]
+      },
+      "aura_count": {
        "anyOf": [
         {
          "type": "string"
