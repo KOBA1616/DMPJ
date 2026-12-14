@@ -234,7 +234,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             eng, _d, _o = X.build_start(rules, lss[0], sd, opp_level)
             reached = True
         elif info == "cheat":
-            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol)
+            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=True)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
             reached, eng = r.reached, r.engine
         else:
             r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=2 * max_own_turn, seed=sd, opp_policy=pol, **(fair_opts or {}))
