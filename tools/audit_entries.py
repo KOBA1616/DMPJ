@@ -152,6 +152,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reduce", nargs="*", help="最小Mを求め直す登録簿のid")
     ap.add_argument("--harden", nargs="*", help="入口Mを補強する登録簿のid（手札の自由枠を戻して段1・段2が増える札を M に入れる。提案を logs/audit_entries/ に書く）")
+    ap.add_argument("--drop-finishers", nargs="*", help="入口Mからフィニッシュ（core の win 札・場の札で、外しても段1が落ちないもの）を外す提案を logs/audit_entries/ に書く")
     ap.add_argument("--reach", action="store_true"); ap.add_argument("--deck")
     ap.add_argument("--orders", type=int, default=30); ap.add_argument("--width", type=int, default=200)
     a = ap.parse_args()
@@ -171,6 +172,15 @@ def main():
         new, rep = harden_entry(load_rules(), ls)
         d = ROOT / "logs" / "audit_entries"; d.mkdir(parents=True, exist_ok=True)
         (d / f"{rid}_hard.json").write_text(new.to_json(), encoding="utf-8")
+        print(rid, json.dumps(rep, ensure_ascii=False))
+    for rid in a.drop_finishers or []:
+        from dmsim.base.workspace import load_rules
+        from dmsim.base.loopspec import LoopSpec
+        from dmsim.discovery.harden import drop_finishers
+        row = R.get(rid); ls = LoopSpec.from_json((ROOT / row["entry"]).read_text(encoding="utf-8"))
+        new, rep = drop_finishers(load_rules(), ls, {c["id"] for c in row.get("core") or [] if c.get("part") == "win"})
+        d = ROOT / "logs" / "audit_entries"; d.mkdir(parents=True, exist_ok=True)
+        (d / f"{rid}_nofin.json").write_text(new.to_json(), encoding="utf-8")
         print(rid, json.dumps(rep, ensure_ascii=False))
     if a.reach:
         if not a.deck: ap.error("--reach には --deck が要る")
