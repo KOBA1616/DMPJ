@@ -2183,6 +2183,11 @@ impl Engine {
             && w.get("from").is_some() && w.get("to").is_none() {
             return false;
         }
+        if let Some(u) = w.get("unpaid").and_then(|v| v.as_bool()) {
+            if rec.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) != u {
+                return false;
+            }
+        }
         if let Some(pl) = w.get("player").and_then(|v| v.as_str()) {
             let want = if pl == "you" { ctrl } else { 1 - ctrl };
             if rec.get("player").and_then(|v| v.as_i64()) != Some(want) {
@@ -2196,6 +2201,13 @@ impl Engine {
                 match rec.get("subject").and_then(|s| s[0].as_i64()) {
                     Some(c) if self.s.cards[c as usize].controller == want => {}
                     _ => return false,
+                }
+                // 観測型: 出た／攻撃した札が filter に合うか（Python の _subject_match と同じ。現在の特性で見る。式を含まない filter だけが来る）
+                if let Some(f) = sw.get("filter") {
+                    let c = rec["subject"][0].as_i64().unwrap();
+                    if !self.filter_ok(c, f).unwrap_or(false) {
+                        return false;
+                    }
                 }
             } else if rec.get("subject").map_or(true, |s| s[0].as_i64() != Some(src)) {
                 // subject: self

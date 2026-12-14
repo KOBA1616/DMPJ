@@ -279,3 +279,27 @@ def test_battle_mods_match(name, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+def _observer_pool(r):
+    """段階4-a: 持ち主・filter で見る観測型の誘発（他のカードが出た／攻撃した時）や unpaid 条件を持つ札"""
+    pool = _portable(r)
+    return [i for i in pool if any(a["kind"] == "trigger" and (isinstance(a["when"].get("subject"), dict) or "unpaid" in a["when"])
+                                   for a in r.cards[i].abilities)]
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_observer_trigger_cards_match(real_env, seed):
+    """観測型の誘発（subject が持ち主・filter、unpaid 条件）を持つ札を多く入れたデッキで、1局が一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    obs = _observer_pool(r)
+    assert len(obs) >= 10
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(obs) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

@@ -221,13 +221,21 @@ _OK_ZONES = {"hand", "deck", "graveyard", "mana", "bz", "shield"}
 
 def _simple_when(w) -> bool:
     """Rust の when_match が Python の _match_when と同じ結果になる誘発条件（段階3-b）。"""
-    if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject"}:
+    if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject", "unpaid"}:
+        return False
+    if "unpaid" in w and not isinstance(w["unpaid"], bool):
         return False
     subj = w.get("subject", "self")
-    if subj != "self" and not (isinstance(subj, dict) and set(subj) == {"owner"} and subj["owner"] in ("you", "opp")
-                               and w.get("event") == "move" and isinstance(w.get("from"), str)
-                               and w.get("from") in _OK_ZONES - {"bz"}):
-        return False   # subject はこのカードか、持ち主だけの指定（バトルゾーン以外から動いたカード。lki を使わない）
+    if subj != "self":
+        if not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner") in ("you", "opp")
+                and _simple_filter(subj.get("filter", {}))):
+            return False
+        ev = w.get("event")
+        fz = w.get("from")
+        # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）
+        if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - {"bz"})
+                or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev == "attack"):
+            return False
     if w.get("event") not in _OK_EVENTS or w.get("player", "you") not in ("you", "opp"):
         return False
     for k in ("from", "to"):
