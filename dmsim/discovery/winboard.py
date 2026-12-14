@@ -25,10 +25,17 @@ def _size(spec: dict) -> int:
     return sum(len(v) for v in spec["p0"].values())
 
 
-def wins_from(rules, ls, cert, script, k, spec, *, max_turn: int = 4, seed: int = 1, at_turn: int | None = None) -> bool:
+def wins_from(rules, ls, cert, script, k, spec, *, max_turn: int = 4, seed: int = 1, at_turn: int | None = None, opp_level: int = 1) -> bool:
     """spec の盤面から script[k:] を手順どおりに実行して勝てるか。"""
     try:
-        e = sc.build(rules, {**spec, "seed": seed})
+        spec = {**spec, "seed": seed}
+        if opp_level:   # 相手の盾にトリガーを置く（build_start と同じ。以前は相手段階0で縮約していて、実戦の相手に通らない M' になった）
+            import random
+
+            from ..search.api import resistance
+            opp, odeck = resistance(opp_level)
+            spec["p1"] = dict(spec.get("p1") or {}, shield=random.Random(seed * 104729 + opp_level).sample(odeck, opp.shields))
+        e = sc.build(rules, spec)
     except (KeyError, StopIteration):
         return False
     if at_turn is not None:
@@ -36,13 +43,13 @@ def wins_from(rules, ls, cert, script, k, spec, *, max_turn: int = 4, seed: int 
         e.s.turn = at_turn
         for c in e.s.zones["bz"][0]:
             e.s.mut_card(c).entered_turn = at_turn
-    r = X.execute(rules, ls, cert, script[k:], seed, max_turn=max_turn, start=e, check_loop=False, wait=False)
+    r = X.execute(rules, ls, cert, script[k:], seed, max_turn=max_turn, start=e, check_loop=False, wait=False, opp_level=opp_level)
     return bool(r["procedural"])
 
 
-def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4, at_turn: int | None = None, order: tuple | None = None) -> dict | None:
+def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4, at_turn: int | None = None, order: tuple | None = None, opp_level: int = 1) -> dict | None:
     """seed の局で台本を k 手目まで実行した局面から M' を縮約で求める。k 手目まで届かなければ None。"""
-    r = X.execute(rules, ls, cert, script, seed, max_turn=max_turn, stop_at=k)
+    r = X.execute(rules, ls, cert, script, seed, max_turn=max_turn, stop_at=k, opp_level=opp_level)
     eng = r.get("engine")
     if eng is None:
         return None
@@ -52,7 +59,7 @@ def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4,
     def test(sp):
         key = repr(sp)
         if key not in cache:
-            cache[key] = wins_from(rules, ls, cert, script, k, sp, max_turn=max_turn, at_turn=at_turn)
+            cache[key] = wins_from(rules, ls, cert, script, k, sp, max_turn=max_turn, at_turn=at_turn, opp_level=opp_level)
         return cache[key]
     test.cache = cache
     ok = test(spec)
@@ -63,7 +70,7 @@ def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4,
     return {"k": k, "spec": spec, "spec_min": smin, "wins": True, "size": _size(spec), "size_min": _size(smin)}
 
 
-def generalize(rules, ls, cert, script, k: int, spec_min: dict, *, name: str, max_turn: int = 4):
+def generalize(rules, ls, cert, script, k: int, spec_min: dict, *, name: str, max_turn: int = 4, opp_level: int = 1):
     """M' の各札を filler に入れ替えても勝てるなら「名前が要らない枠」（元の札の種別の札なら何でもよい）にして、述語の LoopSpec にする。
     名前が必要な札だけ名前で指す。名前固定のままだと別の札で同じ役を果たす局を取りこぼし、到達率が不当に低くなる。"""
     from ..base.loopspec import LoopSpec, Pred
@@ -72,7 +79,7 @@ def generalize(rules, ls, cert, script, k: int, spec_min: dict, *, name: str, ma
     for z in list(cur["p0"]):
         for i, n in enumerate(list(cur["p0"][z])):
             cand = S.replaced(cur, "p0", z, i, cur["filler"])
-            free = wins_from(rules, ls, cert, script, k, cand, max_turn=max_turn)
+            free = wins_from(rules, ls, cert, script, k, cand, max_turn=max_turn, opp_level=opp_level)
             if free:
                 cur = cand
             keep.append((z, n, not free))
@@ -116,20 +123,20 @@ def target_of(spec_min: dict) -> dict:
     return {z: dict(Counter(v)) for z, v in spec_min["p0"].items()}
 
 
-def measure_via_target(rules, ls, cert, script, k: int, spec_min: dict, seeds, *, width: int = 100, max_turn: int = 4) -> dict:
+def measure_via_target(rules, ls, cert, script, k: int, spec_min: dict, seeds, *, width: int = 100, max_turn: int = 4, opp_level: int = 1) -> dict:
     """入口 M から M'(k) の盤面を目標に探索（台本の筋に縛られない）して届いた局を、残りの台本で実行して勝ち切りを測る。
     キル率の M 以降の部分 ＝ M→M' 到達 × M'→勝ち（rate）。台本どおりの下限 reach_table と比べる用。"""
     from ..search import reachsearch as RS
     tgt, reach, win, turns = target_of(spec_min), 0, 0, []
     seeds = list(seeds)
     for sd in seeds:
-        e, _deck, _opp = X.build_start(rules, ls, sd, 0)
+        e, _deck, _opp = X.build_start(rules, ls, sd, opp_level)
         r = RS.reach_target(e, tgt, 0, width=width, max_depth=60, max_turn=max_turn)
         if not r.reached:
             continue
         reach += 1
         turns.append(r.turn)
-        w = X.execute(rules, ls, cert, script[k:], sd, max_turn=max_turn, start=r.engine, check_loop=False, wait=False)
+        w = X.execute(rules, ls, cert, script[k:], sd, max_turn=max_turn, start=r.engine, check_loop=False, wait=False, opp_level=opp_level)
         win += bool(w["procedural"])
     n = len(seeds) or 1
     return {"k": k, "reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3), "reach_turns": turns}
@@ -155,14 +162,14 @@ class AnyGoal:
         return max((RS.fraction(eng, 0, c["target"]) for c in self.cands), default=0.0)
 
 
-def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seeds=(5,), orders=(None,), max_turn: int = 4) -> list[dict]:
+def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seeds=(5,), orders=(None,), max_turn: int = 4, opp_level: int = 1) -> list[dict]:
     """厳密な M'（着手ターン・召喚酔い込みで手順どおり勝てる）を k と at_turn の組ごとに求めて並べる。作れない組は除く。"""
     out, seen = [], set()
     for k in ks:
         for at in at_turns:
             for sd in seeds:
                 for od in orders:
-                    m = derive(rules, ls, cert, script, k, seed=sd, max_turn=max_turn, at_turn=at, order=od)
+                    m = derive(rules, ls, cert, script, k, seed=sd, max_turn=max_turn, at_turn=at, order=od, opp_level=opp_level)
                     if not (m and m.get("wins")):
                         continue
                     tg = target_of(m["spec_min"])
@@ -173,21 +180,21 @@ def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seeds=(5,), order
     return out
 
 
-def measure_any(rules, ls, cert, script, cands, seeds, *, width: int = 100, max_turn: int = 4) -> dict:
+def measure_any(rules, ls, cert, script, cands, seeds, *, width: int = 100, max_turn: int = 4, opp_level: int = 1) -> dict:
     """cands のどれかに届けば、その M' の k から残りの台本で実行する（(3) 厳密な M' の複数列挙）。"""
     from ..search import reachsearch as RS
     reach = win = 0
     hits: list = []
     seeds = list(seeds)
     for sd in seeds:
-        e, _deck, _opp = X.build_start(rules, ls, sd, 0)
+        e, _deck, _opp = X.build_start(rules, ls, sd, opp_level)
         g = AnyGoal(cands)
         r = RS.reach_target(e, {}, 0, width=width, max_depth=60, max_turn=max_turn, goal=g)
         if not r.reached or g.hit is None:
             continue
         reach += 1
         hits.append((g.hit["k"], g.hit["at_turn"]))
-        w = X.execute(rules, ls, cert, script[g.hit["k"]:], sd, max_turn=max_turn, start=r.engine, check_loop=False, wait=False)
+        w = X.execute(rules, ls, cert, script[g.hit["k"]:], sd, max_turn=max_turn, start=r.engine, check_loop=False, wait=False, opp_level=opp_level)
         win += bool(w["procedural"])
     n = len(seeds) or 1
     return {"reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3), "hits": hits}
