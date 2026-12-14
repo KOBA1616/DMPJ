@@ -27,3 +27,24 @@ def test_decision_turn_default_is_4():
         assert "default=6" not in "".join(re.findall(r"max-own-turn[^\n]*", src)), f
     from dmsim.eval.api import MeasureSettings
     assert MeasureSettings().max_turn == 4
+
+
+def test_entry_search_is_opt_in():
+    """入口到達を公平な多ターン探索(fair_reach)で測る口。既定は None(従来のターン内探索のまま)"""
+    import inspect
+    from dmsim.eval import assemble
+    from dmsim.eval.api import measure_assembly
+    for f in (assemble.run_one, measure_assembly):
+        assert inspect.signature(f).parameters["entry_search"].default is None
+
+
+def test_any_goal_is_or_of_goals():
+    from dmsim.eval.reach_bound import AnyGoal
+
+    class G:
+        def __init__(self, m, f): self.m, self.f = m, f
+        def met(self, e): return self.m
+        def fraction(self, e): return self.f
+    assert AnyGoal([G(False, 0.2), G(True, 0.5)]).met(None)
+    assert not AnyGoal([G(False, 0.2), G(False, 0.5)]).met(None)
+    assert AnyGoal([G(False, 0.2), G(False, 0.5)]).fraction(None) == 0.5

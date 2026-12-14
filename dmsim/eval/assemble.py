@@ -107,7 +107,7 @@ def raw_table(ls, turns=(3, 4, 6), deck=None) -> dict:
 
 def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6, budget: int = 200, n_det: int = 8,
             opp_level: int = 0, route: str | None = None, route_log: str | None = None,
-            route_opts: dict | None = None, trace=None, fill_any: bool = False):
+            route_opts: dict | None = None, trace=None, fill_any: bool = False, entry_search: dict | None = None):
     """1局。trace(eng, turn): 自分の各ターン終了時（と開始時 0）に呼ぶ観測用の口（既定 None、解剖ツール用）。
     戻り値 dict: seed, first, opp, cards_turn, entry_turn（0=開始時、未到達 None）, verdict（ruler.judge）, res。
     opp_level: 相手の抵抗の段階（search.opponent.resistance）。0 は従来の無抵抗。opp_deck を渡すとデッキだけ差し替える。
@@ -175,6 +175,14 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
         win_ok = win_in_deck(eng, me, ls)
         rec["win_in_deck"] = win_ok
         record(eng, 0)
+        if entry_search is not None and rec["entry_turn"] is None:   # 入口への到達だけを、公平な多ターン到達探索(search.abreach.fair_reach: 山札を見ない決定化＋多数決)で測る。ターン内探索は複数ターンの連鎖を狙わない
+            from .reach_bound import MinimalGoal, own_turn
+            from ..search.api import fair_reach
+            kw = {"strategy": "beam", "n_det": 3, "width": 60, "horizon": 2 * max_turn, "max_turn": 2 * max_turn, **entry_search}
+            fr = fair_reach(eng, MinimalGoal(ls, fill_any), me=me, seed=seed, opp_policy=opp_model.policy if opp_model else None, **kw)
+            if fr["reached"]:
+                rec["entry_turn"] = own_turn(fr["turn"], first == 0)
+            res.nodes += fr["nodes"]
         eng = play_turns(eng, cfg, InfoLevel.FAIR, on_turn=on_turn, holder=holder, record=res,
                          opp_policy=opp_model.policy if opp_model else None)
         finish_result(res, eng, me)

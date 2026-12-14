@@ -1488,13 +1488,13 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
     def _raw_move(self, cid: int, to: str, position: str = "top", controller: int | None = None):
         """イベントを通さない移動（ゲーム準備用と、イベント適用の内部処理）。"""
         s = self.s
-        c = s.cards[cid]
+        c = s.mut_card(cid)
         frm = c.zone
         held_from = c.entered_from if frm == "hold" else ""
         if c.zone == "hold":
             s.hold.remove(cid)
         else:
-            lst = self.zlist(c.zone, c.controller if self.zshared(c.zone) else c.owner)
+            lst = self.mut_zlist(c.zone, c.controller if self.zshared(c.zone) else c.owner)
             if cid in lst:      # シールドの束の下のカードはゾーンの並びに入っていない（113.2）
                 lst.remove(cid)
             if not (to == "deck" and c.zone == "deck"):   # 山札の中での並べ替え（見たカードを下に置く等）は山札から離れない
@@ -1517,7 +1517,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if self.cdef(cid).faces:
                 c.face = 0          # ツインパクトはクリーチャー側としてバトルゾーンにある（810.4）
         if c.top_of >= 0:   # 下のカードだけが動く時は、上のカードの under から外す（メテオバーン等で下だけが離れる場合）
-            t = s.cards[c.top_of]
+            t = s.mut_card(c.top_of)
             if cid in t.under:
                 t.under.remove(cid)
         c.under, c.top_of = [], -1
@@ -1539,7 +1539,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         c.bazurenda = 0                             # バズレンダの追加支払い回数も消える
         c.vivid = False                             # ビビッドローの表向きも消える（引いたターンの記録 drawn_turn は残す）
         c.dswitched = False                         # Dスイッチの使用済みも消える（新しいオブジェクトとして出直したら再び使える。第151弾）
-        dest = self.zlist(to, c.controller if self.zshared(to) else c.owner)
+        dest = self.mut_zlist(to, c.controller if self.zshared(to) else c.owner)
         if isinstance(position, dict) and "from_top" in position:   # 第772弾: 山札の上からN枚目に挿入
             dest.insert(min(position["from_top"] - 1, len(dest)), cid)
         elif position == "top" and self.rules.zones[to]["ordered"]:
@@ -1549,8 +1549,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
 
     def _to_hold(self, cid: int):
         """保留状態にする（409, 601.1b）。gen は変えない（まだ移動していない）。"""
-        c = self.s.cards[cid]
-        self.zlist(c.zone, c.owner).remove(cid)
+        c = self.s.mut_card(cid)
+        self.mut_zlist(c.zone, c.owner).remove(cid)
         self._note_deck(c)
         c.entered_from = c.zone   # 保留の前のゾーン（「墓地から出た」の照合用。バトルゾーンに出る時に使う）
         c.zone = "hold"

@@ -62,6 +62,8 @@ def measure_deck(rules, entry: str, deck, seeds, *, label: str | None = None, ro
         max_turn, budget, opp_level = settings.max_turn, settings.budget, settings.opp_level
         if settings.route_opts is not None:
             kw.setdefault("route_opts", dict(settings.route_opts))
+        if settings.entry_search is not None:
+            kw.setdefault("entry_search", dict(settings.entry_search))
     seeds = list(seeds)
     if len(seeds) < MIN_GAMES and not allow_small:
         raise ValueError(f"局数 {len(seeds)} < {MIN_GAMES}（比べるには足りない。確認用なら allow_small=True）")

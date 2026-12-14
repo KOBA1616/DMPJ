@@ -17,7 +17,7 @@ MASK64 = (1 << 64) - 1
 # 書き込みは mut_card / mut_zone 経由で初回だけ実体コピーを作る。
 # 共有の管理情報は dataclass のフィールド外（インスタンス __dict__ の
 # _cow_cards / _cow_zones）に置くので、digest には影響しない。
-COW = os.environ.get("DMSIM_COW") == "1"
+COW = os.environ.get("DMSIM_COW", "1") != "0"   # 既定で有効(clone でカード・ゾーンを共有し書き込み時に複製)。DMSIM_COW=0 で従来の全複製
 
 
 def rng_next(state: "GameState") -> int:
