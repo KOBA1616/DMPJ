@@ -588662,3 +588662,1557 @@ cards:
       tapped: false）duration: end_of_turn の先例形、W・ブレイカーは double_breaker。攻撃時GR召喚・呪文面GR召喚2回は解禁定型（zone:
       gr 上から1枚 reason: summon）。GRクリーチャー1体につき相手カード1枚バウンスは repeat times: count（types:
       [gr]）＋bounce（タイプ無指定＝カード）。原文どおり厳密。'
+- id: dmbd12-g07
+  name: 幽影アイザック・フック
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: 相手の呪文を唱えるコストは１多くなる。
+  abilities:
+  - kind: static
+    affects:
+      owner: opp
+      zone: hand
+      filter:
+        types:
+        - spell
+    mod:
+      cost: 1
+  source:
+    official: dmbd12-g07
+    review: pending
+    notes: '班A: オーラ定型（types aura、パワー加算はエンジン規則）。相手呪文コスト+1は dmex07-033 先例形（affects opp/hand/spell、mod
+      cost）。'
+- id: dmex19-061
+  name: '*/零幻チュパカル/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 2
+  power: 0
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: 自分のオーラを使うコストを１少なくする。ただし、コストは０以下にはならない。
+  abilities:
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - aura
+    mod:
+      cost: -1
+      cost_min: 1
+  source:
+    official: dmex19-061
+    review: pending
+    notes: '班A: 自分のオーラ実行コスト-1は affects you/hand/filter aura の mod cost: -1、「０以下にならない」は
+      cost_min: 1（dm24bd2-016 先例換算）。'
+    aliases:
+    - dmbd12-k05
+    - dmex05-073
+    - dmrp09-077
+    - dmsd09-017
+- id: dmex08-145
+  name: 幽武者 ソウル・ブリンガー
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 2
+  power: 0
+  races:
+  - サムライ
+  mana: 1
+  text: これを付けたクリーチャーが破壊される時、かわりに自分の他のクリーチャーを１体、破壊してもよい。
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: crossed
+    instead:
+    - op: move
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        exclude:
+          ref: crossed
+        count: 1
+      to: graveyard
+      reason: destroy
+  source:
+    official: dmex08-145
+    review: pending
+    notes: '班A: クロスギア版 dm30-014 と同文の置換先例形（subject crossed、exclude ref crossed）。印刷パワー0のため常在パワー加算なし（エンジン規則）。'
+- id: dmrp12-061
+  name: τξ タウテムン
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 5
+  power: 2000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  text: これをクリーチャーに付けた時、自分のマナゾーンにあるコスト５以下のオーラを１枚選び、そのクリーチャーに付けてもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: mana
+          owner: you
+          filter:
+            types:
+            - aura
+            cost_le: 5
+          count: 1
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          ref: event.target
+  source:
+    official: dmrp12-061
+    review: pending
+    notes: '班A: 付けた時は when cross/subject self。効果で付けるのは move to bz（as put_aura）+ cross_free
+      の2段、付け先はそのクリーチャー=event.target（dm30-034 先例）。'
+- id: dmrp12-020
+  name: '*/弐幻キューギョドリ/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 6
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+
+    これをクリーチャーに付けた時、カードを１枚引く。'
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+  source:
+    official: dmrp12-020
+    review: pending
+    notes: '班A: ギガ・オレガ・オーラも types [aura]。S・トリガーは keywords、付けた時1ドロー。'
+    aliases:
+    - promoy18-076
+- id: dmrp10-099
+  name: γζ ガッドゥーラ
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 4
+  power: 4000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  source:
+    official: dmrp10-099
+    review: pending
+    notes: '班A: affects crossed へ powered_breaker 付与。パワー+4000はエンジン規則。'
+- id: dmbd12-i05
+  name: 幽鬼バールギーノ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 7
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+
+    これをクリーチャーに付けた時、相手は自身のアンタップしているクリーチャーを１体選び、破壊する。'
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+          tapped: false
+        count: 1
+  source:
+    official: dmbd12-i05
+    review: pending
+    notes: '班A: 相手が自身のアンタップクリーチャーを選んで破壊は chooser opp + tapped false（dmrp03-040 先例形）。'
+    aliases:
+    - dmrp11-047
+- id: dmbd12-k04
+  name: '*/陸幻スルニャン/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 5
+  power: 6000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これを付けたクリーチャーはブロックされない。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+      deny:
+      - be_blocked
+  source:
+    official: dmbd12-k04
+    review: pending
+    notes: '班A: affects crossed へ powered_breaker 付与と「ブロックされない」deny be_blocked。'
+    aliases:
+    - dmex05-048
+    - dmrp09-041
+- id: dm26ex4-090
+  name: 死罪 デ墓スマーチ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 2
+  power: 0
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: 無月の大罪１ / これをクリーチャーに付けた時またはこのオーラが離れた時、自分の山札の上から１枚を墓地に置いてもよい。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 1
+        then: destroy_own
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: mill
+        owner: you
+        count: 1
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: mill
+        owner: you
+        count: 1
+  source:
+    official: dm26ex4-090
+    review: pending
+    notes: '班A: 無月の大罪1は opt_reduce amount 1 + then destroy_own（dmrp12-088 先例）。付けた時と離れた時（move
+      from bz subject self、dm24bd5-043 先例形）の2誘発に分け、各 may で1枚ミル。'
+- id: dmbd12-j06
+  name: φχ スピルバグス
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  text: オーラが２枚以上付いた自分のGRクリーチャーが攻撃する時、これを自分の手札からそのクリーチャーに付けてもよい。 / これを付けたクリーチャーに「パワード・ブレイカー」を与える。
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - gr
+          aura_ge: 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          ref: event.subject
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  source:
+    official: dmbd12-j06
+    review: pending
+    notes: '班A: 手札誘発（zone hand）、GRは filter types [gr]（dmrp10-054 先例）、オーラ2枚以上は aura_ge
+      2。手札から出す+cross_free 2段で攻撃クリーチャー event.subject へ。'
+    aliases:
+    - dmrp11-059
+- id: dmbd12-g08
+  name: 幽鬼ブチャカティ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 3
+  power: 0
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「ブロッカー」を与える。 / これをクリーチャーに付けた時、相手は自身の手札を１枚選び、捨てる。 / これを付けたクリーチャーが攻撃またはブロックした時、このオーラを自分の墓地に置く。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - blocker
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        chooser: opp
+        count: 1
+  - kind: trigger
+    when:
+      event: attack
+      subject: crossed
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+  - kind: trigger
+    when:
+      event: block
+      subject: crossed
+    effect:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+  source:
+    official: dmbd12-g08
+    review: pending
+    notes: '班A: ブロッカー付与は affects crossed grant blocker。相手が選んで捨てるは chooser opp（dm24ex1-075
+      先例）。攻撃/ブロックした時は attack・block の2誘発（dm22-009 先例形、block subject はブロッカー）に分け自身を墓地へ。'
+- id: dm26ex4-023
+  name: 大偽我罪 ド・ラグオンザーク
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 8
+  power: 6000
+  races:
+  - マスター・ドルスザク
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: 無月の大罪４ / これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これを付けたクリーチャーの攻撃の終わりに、そのクリーチャーに付いているオーラ１つにつき、相手は、自身のエレメント１つか自身の手札を１枚選び、墓地に置く。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 4
+        then: destroy_own
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: attack_end
+      subject: crossed
+    effect:
+    - op: repeat
+      times:
+        aura_count: crossed
+      body:
+      - op: move
+        select:
+          zone:
+          - bz
+          - hand
+          owner: opp
+          chooser: opp
+          count: 1
+        to: graveyard
+        reason: put
+  source:
+    official: dm26ex4-023
+    review: pending
+    notes: '班A: 無月の大罪4は opt_reduce amount 4 + then destroy_own。攻撃終わりは attack_end subject
+      crossed、オーラ枚数ぶん repeat times aura_count crossed、エレメント=bz として zone [bz, hand]
+      を相手が選び墓地へ。'
+- id: dmrp12-060
+  name: ζχ ビュープレ
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 6
+  power: 2000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  text: 'S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+
+    オーラが２枚以上付いた自分のGRクリーチャーが攻撃する時、これを自分の手札からそのクリーチャーに付けてもよい。
+
+    これをクリーチャーに付けた時、自分の山札の上から２枚を表向きにする。その中のオーラをすべて自分の手札に加え、残りを好きな順序で自分の山札の一番下に置く。'
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - gr
+          aura_ge: 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        count: 2
+      as: t
+    - op: move
+      select:
+        ref: t
+        filter:
+          types:
+          - aura
+        count: all
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: t
+        count: all
+      to: deck
+      position: bottom
+      reason: put
+      order: choose
+  source:
+    official: dmrp12-060
+    review: pending
+    notes: '班A: S・トリガー keywords。手札誘発は dmbd12-j06 と同形（GR+aura_ge 2、move+cross_free）。上2枚は
+      choose pile→オーラすべて手札→残り底へ order choose（dmx19-s15 等の提督型先例）。'
+- id: dmex08-139
+  name: インビジブル・オーラ
+  types:
+  - aura
+  civs:
+  - water
+  cost: 2
+  power: 0
+  mana: 1
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - unblockable
+  text: これを付けたクリーチャーはブロックされない。
+  source:
+    official: dmex08-139
+    review: pending
+    notes: '班B: オーラ定型（types: [aura]、付け先・パワー加算・宿主離脱時の墓地はエンジン規則）。「ブロックされない」は affects:
+      crossed への grant: [unblockable]。原文どおり厳密。'
+- id: dmbd12-g03
+  name: '*/弐幻ムクチューン/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: draw
+      count: 3
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 2
+  text: これをクリーチャーに付けた時、カードを３枚引き、その後、自分の手札を２枚捨てる。
+  source:
+    official: dmbd12-g03
+    review: pending
+    notes: '班B: 「付けた時」は when: {event: cross, subject: self}（オーラ定型）。3枚引いて2枚捨てるは draw/discard
+      先例形。原文どおり厳密。'
+- id: dmbd12-h03
+  name: 幽影エダマ・フーマ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: replace
+    optional: true
+    when:
+      event: move
+      from: bz
+      subject: crossed
+    instead:
+    - op: move
+      select:
+        ref: self
+      to: graveyard
+      reason: put
+  text: これを付けたクリーチャーがバトルゾーンを離れる時、かわりにこのオーラを自分の墓地に置いてもよい。
+  source:
+    official: dmbd12-h03
+    review: pending
+    notes: '班B: 宿主離脱の置換は dm26rp1-008（クロスギア版「離れる時、かわりに外してもよい」）と同形の kind: replace optional
+      when: {event: move, from: bz, subject: crossed}。instead はこのオーラ自身を墓地へ move reason:
+      put（離脱自体が置き換わり宿主は残る）。原文どおり厳密。'
+    aliases:
+    - dmex05-052
+    - dmrp09-046
+- id: dmrp11-087
+  name: 失罪 モグニ否フ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 3
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy_own
+  text: 無月の大罪２
+  source:
+    official: dmrp11-087
+    review: pending
+    notes: '班B: 無月の大罪2は dmrp12-088 先例形 static zone: hand affects: self mod opt_reduce
+      {amount: 2, then: destroy_own}（ターン終わりに自軍1体破壊）。他能力なし。原文どおり厳密。'
+- id: dmrp12-062
+  name: οθ チェスナッツ
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 3
+  power: 2000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: modal
+      modes:
+      - - op: move
+          select:
+            zone: hand
+            owner: you
+            count: 1
+          to: mana
+          reason: put
+      - - op: move
+          select:
+            zone: mana
+            owner: you
+            count: 1
+          to: hand
+          reason: return
+  text: これをクリーチャーに付けた時、次のうちいずれか１つを選ぶ。 / ▶︎自分の手札を１枚、マナゾーンに置く。 / ▶︎カードを１枚、自分のマナゾーンから手札に戻す。
+  source:
+    official: dmrp12-062
+    review: pending
+    notes: '班B: 付けた時誘発（cross/self）＋「いずれか1つ」は op: modal（dm22ex2-028 先例形）。手札→マナは move
+      reason: put、マナ→手札は move reason: return。原文どおり厳密。'
+- id: dmbd12-h01
+  name: 幽鬼ドレッシャ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 4
+  power: 0
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+  text: 'S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+
+    これをクリーチャーに付けた時、相手の手札を１枚見ないで選び、捨てさせる。'
+  source:
+    official: dmbd12-h01
+    review: pending
+    notes: '班B: S・トリガーは keywords。付けた時誘発＋見ないで捨てさせるは discard select {zone: hand, owner:
+      opp, chooser: random} 先例形。原文どおり厳密。'
+    aliases:
+    - dmex05-011
+- id: dmrp11-023
+  name: 解罪 ジェ霊ニー
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 5
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 1
+        then: destroy_own
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        look: true
+        count: 1
+  text: 無月の大罪１ / これをクリーチャーに付けた時、相手の手札を見て１枚選び、捨てさせる。
+  source:
+    official: dmrp11-023
+    review: pending
+    notes: '班B: 無月の大罪1は opt_reduce {amount: 1, then: destroy_own}（dmrp12-088 先例形）。付けた時誘発＋見て捨てさせるは
+      discard look: true 先例形。原文どおり厳密。'
+- id: dmrp10-061
+  name: ωΔ ポルンデル
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: static
+    zone: mana
+    affects: self
+    mod:
+      allow:
+      - generate_from_mana
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / このオーラを自分のマナゾーンから使ってもよい。
+  source:
+    official: dmrp10-061
+    review: pending
+    notes: '班B: パワード・ブレイカー付与は affects: crossed への grant: [powered_breaker]。マナゾーンから使うは、クリーチャー/呪文以外を実行する
+      generate_from_mana 許可（タマシード版先例・エンジンは spell/creature 以外の面を対象にする）を static zone:
+      mana affects: self で自己付与。原文どおり厳密。'
+- id: dmbd12-g02
+  name: '*/弐幻ピンドメタル/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 5
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+      mod:
+        deny:
+        - attack_player
+        - attack_creature
+        - block
+      duration: until_next_own_turn_start
+  text: 'S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+
+    これをクリーチャーに付けた時、相手のクリーチャーを１体選ぶ。次の自分のターンのはじめまで、そのクリーチャーは攻撃もブロックもできない。'
+  source:
+    official: dmbd12-g02
+    review: pending
+    notes: '班B: S・トリガーは keywords。付けた時誘発＋攻撃/ブロック不可は dm22ex1-106 と同文同形の modify deny
+      [attack_player, attack_creature, block] duration: until_next_own_turn_start。原文どおり厳密。'
+- id: dmrp11-049
+  name: 剛罪 ダ蛮ワラー
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy_own
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+      mod:
+        power: -1000
+      duration: end_of_turn
+  text: 無月の大罪２ / これをクリーチャーに付けた時、このターン、相手のクリーチャーすべてのパワーを－1000する。
+  source:
+    official: dmrp11-049
+    review: pending
+    notes: '班B: 無月の大罪2は opt_reduce {amount: 2, then: destroy_own}。付けた時誘発＋全体-1000は
+      modify count: all mod power: -1000 duration: end_of_turn 先例形。原文どおり厳密。'
+- id: dmrp10-025
+  name: 罪・獄・殺
+  types:
+  - spell
+  civs:
+  - darkness
+  cost: 7
+  mana: 1
+  keywords:
+  - s_trigger
+  spell:
+  - op: choose
+    select:
+      zone: bz
+      owner: opp
+      filter:
+        types:
+        - creature
+      count: 1
+    as: t
+  - op: destroy
+    select:
+      ref: t
+  - op: choose
+    select:
+      zone: graveyard
+      owner: you
+      filter:
+        types:
+        - aura
+      count: 1
+    as: a
+  - op: if
+    cond:
+      exists:
+        ref: a
+    then:
+    - op: if
+      cond:
+        cmp:
+        - cost_of: a
+        - <
+        - cost_of: t
+      then:
+      - op: move
+        select:
+          ref: a
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+      else:
+      - op: move
+        select:
+          ref: a
+        to: hand
+        reason: return
+  text: 'S・トリガー（この呪文をシールドゾーンから手札に加える時、コストを支払わずにすぐ唱えてもよい）
+
+    相手のクリーチャーを１体破壊し、オーラを１枚、自分の墓地から選ぶ。そのオーラのコストが、破壊されたクリーチャーより小さければ、バトルゾーンに出す。そうでなければ、自分の手札に加える。'
+  source:
+    official: dmrp10-025
+    review: pending
+    notes: '班B: 破壊対象と墓地のオーラを choose で束縛し、コスト比較は cmp [{cost_of: a}, <, {cost_of: t}]。出す場合はオーラ定型の
+      move to bz as: put_aura＋cross_free で自分のクリーチャーに付ける（未付着のまま出さない）。そうでなければ手札へ return。オーラが墓地に無ければ後段なし。原文どおり厳密。'
+    aliases:
+    - promoy18-029
+    - promoy18-030
+- id: dmrp12-047
+  name: 逆罪 ク窮ローラス
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 7
+  power: 4000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: 2
+        then: destroy_own
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  text: 無月の大罪２ / これを付けたクリーチャーに「パワード・ブレイカー」を与える。
+  source:
+    official: dmrp12-047
+    review: pending
+    notes: '班B: 無月の大罪2は opt_reduce {amount: 2, then: destroy_own}。パワード・ブレイカー付与は affects:
+      crossed への grant。原文どおり厳密。'
+- id: dmrp12-086
+  name: 零星シェダス
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 4
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  - ゼロリスト
+  mana: 1
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - blocker
+      - cannot_attack_player
+  - kind: trigger
+    when:
+      event: block
+      subject: crossed
+    effect:
+    - op: choose
+      select:
+        ref: crossed
+      as: host
+    - op: delayed_trigger
+      when:
+        event: attack_end
+      duration: during_attack
+      effect:
+      - op: destroy
+        select:
+          ref: host
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: crossed
+    effect:
+    - op: choose
+      select:
+        zone: graveyard
+        owner: you
+        filter:
+          any_of:
+          - types:
+            - creature
+            not_types:
+            - evolution
+            cost_le: 3
+          - types:
+            - aura
+            cost_le: 3
+        count: 1
+      as: picked
+    - op: move
+      select:
+        ref: picked
+      to: bz
+      reason: put
+      as: put_card
+    - op: if
+      cond:
+        exists:
+          ref: put_card
+          filter:
+            types:
+            - aura
+      then:
+      - op: cross_free
+        gear:
+          ref: put_card
+        to:
+          zone: bz
+          owner: you
+          filter:
+            types:
+            - creature
+          count: 1
+  text: これを付けたクリーチャーは「ブロッカー」を得、相手プレイヤーを攻撃できない。 / これを付けたクリーチャーがブロックした時、そのブロックの後で、そのクリーチャーを破壊する。
+    / これを付けたクリーチャーが破壊された時、コスト３以下の進化ではないクリーチャー１体またはコスト３以下のオーラを１枚、自分の墓地からバトルゾーンに出す。
+  source:
+    official: dmrp12-086
+    review: pending
+    notes: '班B: ブロッカー＋プレイヤー攻撃不可は affects: crossed への grant [blocker, cannot_attack_player]。「ブロックした時、そのブロックの後で破壊」は
+      block 誘発→delayed_trigger when: {event: attack_end} duration: during_attack（dmrp03-043
+      先例形、対象の攻撃は外側のブロック誘発が束縛）で、宿主は choose {ref: crossed} as: host で束縛して遅延側で破壊（バトル中にオーラが外れても宿主を指せる）。宿主破壊時は
+      dm14-028 形の move/destroy/subject: crossed 誘発で、墓地から any_of（進化でないクリーチャー cost<=3
+      / オーラ cost<=3）を1枚選び move to bz、オーラの場合のみ exists {ref, filter: aura} 分岐で cross_free
+      して付ける（クリーチャーには付けない）。原文どおり厳密。'
+- id: dmrp10-012
+  name: ΚΔΖ ガッパゼオ
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 6
+  power: 6000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: crossed
+    effect:
+    - op: repeat
+      times:
+        aura_count: crossed
+      body:
+      - op: move
+        select:
+          zone: gr
+          owner: you
+          from_top: 1
+          count: 1
+        to: bz
+        reason: summon
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これを付けたクリーチャーがバトルに勝った時、それに付いているオーラ１枚につき１回、GR召喚する。
+  source:
+    official: dmrp10-012
+    review: pending
+    notes: '班B: パワード・ブレイカー付与は affects: crossed への grant。バトル勝利は when: {event: battle_win,
+      subject: crossed}、「オーラ1枚につき1回」は op: repeat times: {aura_count: crossed}（オーラ定型の式）で
+      GR召喚定型を繰り返す。原文どおり厳密。'
+- id: dmbd12-l05
+  name: 幽影モンス・ピエール
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 5
+  power: 2000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - blocker
+      - slayer
+  text: 'S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+
+    これを付けたクリーチャーに「ブロッカー」と「スレイヤー」を与える。
+
+    （「ブロッカー」を持つクリーチャーをタップして、相手クリーチャーの攻撃先をそのクリーチャーに変更してもよい）
+
+    （「スレイヤー」を持つクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）'
+  source:
+    official: dmbd12-l05
+    review: pending
+    notes: '班B: S・トリガーは keywords。ブロッカー/スレイヤー付与は affects: crossed への grant [blocker,
+      slayer]。原文どおり厳密。'
+    aliases:
+    - dmex05-051
+    - dmrp09-045
+- id: dmbd12-l06
+  name: '*/弐幻コビトロ/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 4
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーがタップした時、カードを１枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: tap
+      subject: crossed
+    effect:
+    - op: draw
+      count: 1
+  source:
+    official: dmbd12-l06
+    review: pending
+    notes: '班C: オーラ定型（types: [aura]、パワー加算・宿主離脱時の墓地行きはエンジン規則）。付けたクリーチャーのタップ誘発は when
+      event: tap subject: crossed。'
+    aliases:
+    - dmrp10-076
+- id: dmbd12-h05
+  name: '*/零幻ルタチノ/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 2
+  power: 0
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: これをクリーチャーに付けた時、カードを１枚引き、その後、自分の手札を１枚捨てる。
+  abilities:
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: draw
+      count: 1
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+  source:
+    official: dmbd12-h05
+    review: pending
+    notes: '班C: オーラ定型。付けた時は when event: cross subject: self、引いてから捨てる順序どおり。'
+    aliases:
+    - dmex05-072
+    - dmrp09-076
+- id: dmex05-008
+  name: '*/零幻トリムナー/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 2
+  power: 0
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  keywords:
+  - s_trigger
+  text: S・トリガー（このオーラをシールドゾーンから手札に加える時、コストを支払わずにすぐ使ってもよい）
+  source:
+    official: dmex05-008
+    review: pending
+    notes: '班C: オーラ定型＋S・トリガーのみ。他の能力なし。'
+    aliases:
+    - dmsd09-007
+- id: dmex07-036
+  name: '*/弐幻ヤマガエシ/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 3
+  power: 2000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: 自分のターンのはじめに、このオーラを自分の手札に戻してもよい。
+  abilities:
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: hand
+        reason: return
+  source:
+    official: dmex07-036
+    review: pending
+    notes: '班C: オーラ定型。ターン開始時に自身を手札へ戻す may（宿主が場にとどまるのはエンジン規則）。'
+- id: dmex07-m03
+  name: 最終命令：3150-1059
+  types:
+  - spell
+  civs:
+  - water
+  cost: 6
+  mana: 1
+  text: 各プレイヤーは自身の墓地と手札を山札に加えてシャッフルする。その後、それぞれカードを５枚引く。 / コスト６以下のオーラを１枚、自分の手札からコストを支払わずに使ってもよい。
+  spell:
+  - op: move
+    select:
+      zone:
+      - graveyard
+      - hand
+      owner: you
+      count: all
+    to: deck
+    reason: put
+  - op: move
+    select:
+      zone:
+      - graveyard
+      - hand
+      owner: opp
+      count: all
+    to: deck
+    reason: put
+  - op: shuffle
+    player: you
+  - op: shuffle
+    player: opp
+  - op: draw
+    player: you
+    count: 5
+  - op: draw
+    player: opp
+    count: 5
+  - op: may
+    body:
+    - op: play_free
+      select:
+        zone: hand
+        owner: you
+        filter:
+          types:
+          - aura
+          cost_le: 6
+        count: 1
+  source:
+    official: dmex07-m03
+    review: pending
+    notes: '班C: 各プレイヤーの墓地＋手札を山札へ（zone 配列、count: all）→両者シャッフル→両者5枚ドロー。その後コスト6以下のオーラを手札から
+      play_free（付ける先の選択はオーラ実行のエンジン規則）。'
+- id: dmbd12-j04
+  name: ωχ ニランギドラ
+  types:
+  - aura
+  civs:
+  - nature
+  cost: 6
+  power: 2000
+  races:
+  - グランセクト
+  - デリートロン
+  mana: 1
+  text: オーラが２枚以上付いた自分のGRクリーチャーが攻撃する時、これを自分の手札からそのクリーチャーに付けてもよい。 / これをクリーチャーに付けた時、相手のクリーチャーを１体選び、持ち主のマナゾーンに置く。
+  abilities:
+  - kind: trigger
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - gr
+          aura_ge: 2
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+          count: 1
+        to: bz
+        reason: put
+        as: put_aura
+      - op: cross_free
+        gear:
+          ref: put_aura
+        to:
+          ref: event.subject
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: mana_put
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dmbd12-j04
+    review: pending
+    notes: '班C: 手札誘発（zone: hand）、攻撃主体は filter types [gr]＋aura_ge: 2。付けるのは system.txt
+      定型の move to bz（as: put_aura）＋cross_free（to は攻撃したそのクリーチャー ref: event.subject）。付けた時は相手クリーチャー1体をマナへ。'
+    aliases:
+    - dmrp11-031
+- id: dmbd12-l01
+  name: '*/肆幻ヨナビクニ/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 5
+  power: 4000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これをクリーチャーに付けた時、カードを２枚引く。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+  source:
+    official: dmbd12-l01
+    review: pending
+    notes: '班C: オーラ定型。パワード・ブレイカー付与は static affects: crossed grant、付けた時2枚ドロー。'
+    aliases:
+    - dmsd09-005
+- id: dmex05-053
+  name: 幽具ポイズ
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 2
+  power: 8000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これをクリーチャーに付けた時、自分のクリーチャーを１体破壊する。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dmex05-053
+    review: pending
+    notes: '班C: オーラ定型。付けた時、自分のクリーチャー1体を破壊（強制、宿主も対象に含む原文どおり）。'
+    aliases:
+    - dmrp09-047
+- id: dmex05-049
+  name: '*/肆幻モドピトテ/*'
+  types:
+  - aura
+  civs:
+  - water
+  cost: 4
+  power: 4000
+  races:
+  - トリックス
+  - デリートロン
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これを付けたクリーチャーが破壊された時、そのクリーチャーに付いていたオーラをすべて自分の手札に戻す。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: move
+      from: bz
+      to: graveyard
+      reason: destroy
+      subject: crossed
+    effect:
+    - op: move
+      select:
+        crossed_to: crossed
+        count: all
+      to: hand
+      reason: return
+  source:
+    official: dmex05-049
+    review: pending
+    notes: '班C: オーラ定型。宿主破壊時は system.txt 定型どおり subject: crossed の move 誘発＋解決時に crossed_to:
+      crossed で付いていたオーラすべてを手札へ。'
+    aliases:
+    - dmrp09-042
+    - dmsd09-014
+- id: dmrp12-049
+  name: 零星アンバラン
+  types:
+  - aura
+  civs:
+  - darkness
+  cost: 3
+  power: 8000
+  races:
+  - マフィ・ギャング
+  - デリートロン
+  - ゼロリスト
+  mana: 1
+  text: これを付けたクリーチャーに「パワード・ブレイカー」を与える。 / これをクリーチャーに付けた時、自分のクリーチャーを２体破壊する。その後、相手は自身のクリーチャーを１体選び、破壊する。
+  abilities:
+  - kind: static
+    affects: crossed
+    mod:
+      grant:
+      - powered_breaker
+  - kind: trigger
+    when:
+      event: cross
+      subject: self
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 2
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        chooser: opp
+        filter:
+          types:
+          - creature
+        count: 1
+  source:
+    official: dmrp12-049
+    review: pending
+    notes: '班C: オーラ定型。付けた時、自分のクリーチャー2体破壊→相手が自身のクリーチャー1体を選んで破壊（chooser: opp、dm23ex2-095
+      同文先例）。'
+    aliases:
+    - promoy18-072
