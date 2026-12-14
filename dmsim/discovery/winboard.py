@@ -25,17 +25,22 @@ def _size(spec: dict) -> int:
     return sum(len(v) for v in spec["p0"].values())
 
 
-def wins_from(rules, ls, cert, script, k, spec, *, max_turn: int = 4, seed: int = 1) -> bool:
+def wins_from(rules, ls, cert, script, k, spec, *, max_turn: int = 4, seed: int = 1, at_turn: int | None = None) -> bool:
     """spec の盤面から script[k:] を手順どおりに実行して勝てるか。"""
     try:
         e = sc.build(rules, {**spec, "seed": seed})
     except (KeyError, StopIteration):
         return False
+    if at_turn is not None:
+        # 探索で届いた局面と同じ条件にする: M' に着いた通しターン at_turn（残りのターン数が減る）、場の札はそのターンに出たばかり（召喚酔い）
+        e.s.turn = at_turn
+        for c in e.s.zones["bz"][0]:
+            e.s.mut_card(c).entered_turn = at_turn
     r = X.execute(rules, ls, cert, script[k:], seed, max_turn=max_turn, start=e, check_loop=False, wait=False)
     return bool(r["procedural"])
 
 
-def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4) -> dict | None:
+def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4, at_turn: int | None = None) -> dict | None:
     """seed の局で台本を k 手目まで実行した局面から M' を縮約で求める。k 手目まで届かなければ None。"""
     r = X.execute(rules, ls, cert, script, seed, max_turn=max_turn, stop_at=k)
     eng = r.get("engine")
@@ -47,7 +52,7 @@ def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4)
     def test(sp):
         key = repr(sp)
         if key not in cache:
-            cache[key] = wins_from(rules, ls, cert, script, k, sp, max_turn=max_turn)
+            cache[key] = wins_from(rules, ls, cert, script, k, sp, max_turn=max_turn, at_turn=at_turn)
         return cache[key]
     test.cache = cache
     ok = test(spec)
