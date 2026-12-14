@@ -87,3 +87,18 @@ def test_combine_is_marked_as_entry_board_product():
 def test_measure_kill_rejects_bad_finish_or_origin(rules):
     with pytest.raises(ValueError):
         api.measure_kill(rules, load_deck("data/decks/saga.yaml"), ["saga"], [100], finish="x")
+
+
+def test_run_through_rows_have_daily_shape(monkeypatch):
+    from dmsim.discovery import killrate as KR
+    monkeypatch.setattr(KR, "pairs", lambda entries, decks: [(e, d) for e in entries for d in decks])
+    calls = []
+
+    def fake(rules, deck, es, seeds, **kw):
+        calls.append((es, list(seeds)[0], kw["opp_level"], kw["max_own_turn"]))
+        return {"summary": {"n": 24, "reach": 10, "reach_rate": 0.4167, "kill": 5, "kill_rate": 0.2083, "kill_ci": [0.09, 0.41], "causes": {}}, "basis_hash": "h"}
+
+    out = KR.run_through(None, ["e1", "e2"], {"d": ["x"]}, measure=fake, log=lambda *_: None, seed=1)
+    assert calls == [(["e1", "e2"], 101, 1, 4)]           # 入口はデッキごとにまとめて1回・台本の基準局(1〜5)と重ならない・相手段階1・自分の4T
+    r = out["rows"][0]
+    assert r["kill_estimate"] == 0.2083 and r["meets_target"] and r["finish_within"] == 0.5 and out["definition"] == "through"

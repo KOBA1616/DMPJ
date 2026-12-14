@@ -173,6 +173,10 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
             decks[ref] = load_deck(ref)
         except Exception:
             continue
+    if cfg.get("killrate_through", True):   # 既定: 開幕から同じ局の通しキル率（相手段階1・自分の4T）。False で従来の到達×勝ち切り
+        return KR.run_through(rules, entries, decks, certs=auto, games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
+                              max_turn=4, opp_level=1, info=cfg.get("killrate_info", "cheat"), width=cfg.get("killrate_width", 300), workers=cfg.get("killrate_workers"),
+                              log=log, clock=clock, measure=measure)
     return KR.run_killrate(rules, entries, decks, cands=cands, certs=auto, max_search=cfg.get("killrate_max_search", 2), max_pairs=cfg.get("killrate_max_pairs"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
                            max_turn=4, log=log, clock=clock, measure=measure, state_path=cfg.get("killrate_state"))
 
