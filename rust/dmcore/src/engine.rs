@@ -1172,6 +1172,7 @@ impl Engine {
         let paid: Vec<i64> = self.s.tasks.last().unwrap().get("summon_paid")
             .and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_i64()).collect()).unwrap_or_default();
         let evo: Vec<Value> = self.s.tasks.last().unwrap().get("evo").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        let via_card: Option<Value> = self.s.tasks.last().unwrap().get("via_card").cloned();
         // 第892弾（Python と同じ）: 実行の置換ゲート。plain の対戦に execute の置換は無いので、通過の印だけ残す
         self.s.turn_counters.insert(format!("exec_gate:{}:{}", cid, gen), json!(1));
         self.s.tasks.pop();
@@ -1232,6 +1233,10 @@ impl Engine {
             let mut env = json!({"you": p, "self": r, "vars": {}});
             if st {
                 env["in_st"] = json!(true);
+            }
+            if let Some(vc) = via_card.as_ref().filter(|v| !v.is_null()) {
+                env["cast_via"] = vc.clone();
+                env["cast_from"] = json!(from_zone);
             }
             let ops = json!(self.def(cid).spell.clone());
             let kc = format!("casts:{}", p);
@@ -1728,6 +1733,9 @@ impl Engine {
                 let mut ts = vec![];
                 for c in cids.clone() {
                     let mut t = json!({"t": "play", "cid": c, "player": you, "free": true, "phase": "start", "gen": self.s.cards[c as usize].gen});
+                    if let Some(sr) = env.get("self").filter(|v| !v.is_null()) {
+                        t["via_card"] = sr.clone();   // 第902弾（Python と同じ）: 能力で無料で唱えた経路の印
+                    }
                     let faces = &self.rules.cards[&self.s.cards[c as usize].defn].faces;
                     if !faces.is_empty() {
                         let mut f = 0;
@@ -2667,7 +2675,7 @@ impl Engine {
             "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false});
         // json! の再帰上限を避けて追加の欄を足す（Python core.py の chars と同じ既定値。第877・887・815弾ほか）
         let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
-            "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": []});
+            "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": [], "grant_tap_reduce": []});
         for (k, v) in extra.as_object().unwrap() {
             chars[k.as_str()] = v.clone();
         }
