@@ -57,7 +57,7 @@ def _quiet(d, settled: bool) -> bool:
 
 def reach_target(eng: Engine, target: dict, me: int = 0, width: int = 300, max_depth: int = 80, max_turn: int = 6,
                  w: Weights | None = None, opp_policy=None, prio=None, settled: bool = False,
-                 reserve: int = 0, reserve_target: dict | None = None, goal=None, best_out: list | None = None, max_cands: int = 6) -> ReachResult:
+                 reserve: int = 0, reserve_target: dict | None = None, goal=None, best_out: list | None = None, max_cands: int = 6, collect: int = 0, alts_out: list | None = None) -> ReachResult:
     """goal: 札の定義IDの枚数では書けない目標（型・文明での数え方）用の口。goal.met(eng)->bool と goal.fraction(eng)->float を持つ物を渡すと target の代わりに使う（target は {} でよい）。
 reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の段 reserve_target の充足率が高い局面」に予約する（点数に足さず、枝刈りで残す）。"""
     w = w or Weights()
@@ -66,6 +66,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
     layer = [eng.clone()]
     seen: set = set()
     nodes, best = 0, 0.0
+    found: list = []   # collect>0 の時: 目標を満たした局面を同じ層の分だけ集める（先頭が結果、全部が alts_out へ。到達後の勝ち切りを複数の到達局面で試すため）
     if goal is not None:
         board_met_, fraction_ = (lambda e, m, t: goal.met(e)), (lambda e, m, t: goal.fraction(e))
     else:
@@ -75,7 +76,10 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
         for cur in layer:
             d = ts._settle(cur)
             if board_met_(cur, me, target) and _quiet(d, settled) and turn_of(cur) <= max_turn:   # 上限を超えたターンでの到達は届いたと数えない（2026-12-15 監査 P1-6）
-                return ReachResult(True, nodes, cur, turn_of(cur), 1.0)
+                if not collect:
+                    return ReachResult(True, nodes, cur, turn_of(cur), 1.0)
+                found.append(cur)
+                continue
             if result_of(cur) is not None or d is None:
                 continue
             h, ctr = abstract(cur, "in_turn")
@@ -92,7 +96,10 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
                 child.answer(ch)
                 cd = ts._settle(child)
                 if board_met_(child, me, target) and _quiet(cd, settled) and turn_of(child) <= max_turn:
-                    return ReachResult(True, nodes, child, turn_of(child), 1.0)
+                    if not collect:
+                        return ReachResult(True, nodes, child, turn_of(child), 1.0)
+                    found.append(child)
+                    continue
                 if result_of(child) is not None:
                     continue
                 fr = fraction_(child, me, target)
@@ -100,6 +107,11 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
                 nxt.append((prio(child, me, w) + GOAL_W * fr, nodes, child))
                 if best_out is not None and (not best_out or nxt[-1][0] > best_out[0][0]):
                     best_out[:] = [(nxt[-1][0], child)]      # 届かなかった時の「最良の局面」（公平探索の投票用）
+        if found:
+            found.sort(key=lambda e: turn_of(e))   # 早いターンの到達を先に
+            if alts_out is not None:
+                alts_out[:] = found[:collect]
+            return ReachResult(True, nodes, found[0], turn_of(found[0]), 1.0)
         if not nxt:
             break
         nxt.sort(key=lambda x: (-x[0], x[1]))

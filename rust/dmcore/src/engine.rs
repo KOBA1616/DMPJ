@@ -706,6 +706,15 @@ impl Engine {
                 })
             }
             "not" => Ok(!self.eval_cond(v, env)?),
+            "marked" => {
+                // mark した印（scope: game はゲーム中ずっと〔名前＋プレイヤー番号〕、turn はそのターンだけ）
+                let name = v.get("name").and_then(|x| x.as_str()).unwrap_or("");
+                if v.get("scope").and_then(|x| x.as_str()) == Some("game") {
+                    Ok(self.s.game_counters.get(&format!("{}:{}", name, env["you"].as_i64().unwrap_or(0))).map_or(false, |x| x.as_i64().unwrap_or(0) != 0))
+                } else {
+                    Ok(self.s.turn_counters.get(name).map_or(false, |x| x.as_i64().unwrap_or(0) != 0))
+                }
+            }
             "all" | "any" => {
                 let l = match v.as_array() {
                     Some(l) => l,
@@ -774,10 +783,13 @@ impl Engine {
             let me = env["self"].clone();
             lst = if self.alive(&me) { self.s.cards[me[0].as_i64().unwrap() as usize].under.clone() } else { vec![] };
         } else if let Some(name) = sel.get("ref").and_then(|v| v.as_str()) {
-            if name == "self" || name == "self_moved" || name == "crossed" || name == "subject" || name.starts_with("event.") {
+            if name == "self" || name == "self_moved" || name == "crossed" || name.starts_with("event.") {
                 return uns("selector ref");
             }
-            let refs: Vec<Value> = if name == "self_entered" {
+            let refs: Vec<Value> = if name == "subject" {
+                // 起きた出来事の主体（event.subject の別名）
+                match env.get("event").and_then(|e| e.get("subject")).filter(|v| v.is_array()) { Some(v) => vec![v.clone()], None => vec![] }
+            } else if name == "self_entered" {
                 // 実行されてバトルゾーンに出たこのカード自身（遅延誘発の終了時処理）。出た後の姿は世代が1つ進む
                 let me = &env["self"];
                 let c = &self.s.cards[me[0].as_i64().unwrap() as usize];
@@ -1489,7 +1501,7 @@ impl Engine {
     /// クリーチャーでない永続物（タマシード）。実行（ジェネレート）してバトルゾーンに出る（Python の is_permanent）
     fn is_perm(&self, cid: i64, face: Option<i64>) -> bool {
         let t = &self.fdef(cid, face).types;
-        t.iter().any(|x| x == "tamaseed") && !t.iter().any(|x| x == "creature")
+        t.iter().any(|x| x == "tamaseed" || x == "field") && !t.iter().any(|x| x == "creature")
     }
 
     /// ACEタマシード: 自分の、同じ文明のクリーチャーまたはタマシードがバトルゾーンに合計4つ以上ある（Python の _ace_active。定義の特性だけで数える）
@@ -1911,6 +1923,21 @@ impl Engine {
                         self.defer(sba);   // パワー0以下になったら、この効果の続きより先に破壊する（703.4c）
                         deferred = true;
                     }
+                }
+            }
+            "mark" => {
+                // 印を付ける（cond の marked で読む）。of_self・attack スコープは未対応
+                if op.get("of_self").is_some() || !["game", "turn"].contains(&op.get("scope").and_then(|v| v.as_str()).unwrap_or("turn")) {
+                    return uns("mark shape");
+                }
+                let name = op["name"].as_str().unwrap_or("").to_string();
+                if op.get("scope").and_then(|v| v.as_str()) == Some("game") {
+                    let k = format!("{}:{}", name, env["you"].as_i64().unwrap());
+                    let n = self.s.game_counters.get(&k).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
+                    self.s.game_counters.insert(k, json!(n));
+                } else {
+                    let n = self.s.turn_counters.get(&name).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
+                    self.s.turn_counters.insert(name, json!(n));
                 }
             }
             "delayed_trigger" => {
@@ -2645,6 +2672,18 @@ impl Engine {
                     if !self.filter_ok(c, f).unwrap_or(false) {
                         return false;
                     }
+                }
+            } else if sw.is_object() {
+                // 持ち主を問わない観測型（ブレイクしたクリーチャーが filter に合うか）
+                match rec.get("subject").and_then(|s| s[0].as_i64()) {
+                    Some(c) => {
+                        if let Some(f) = sw.get("filter") {
+                            if !self.filter_ok(c, f).unwrap_or(false) {
+                                return false;
+                            }
+                        }
+                    }
+                    None => return false,
                 }
             } else if rec.get("subject").map_or(true, |s| s[0].as_i64() != Some(src)) {
                 // subject: self
@@ -3746,7 +3785,7 @@ impl Engine {
                 let summon_hold = to == "bz" && czone == "hold" && (reason == "summon" || generate_hold);
                 let resolve_hold = czone == "hold" && ((to == "graveyard" || to == "mana" || to == "shield") && reason == "resolve" || to == "shield" && reason == "put");   // 唱え終えた呪文（スローリー・チェーンは自身をシールドへ）
                 if czone == "hold" && !summon_hold && !resolve_hold {
-                    return uns(format!("move {}→{}", from, to));
+                    return uns(format!("move {}→{} {} {}", from, to, reason, self.s.cards[cid as usize].defn));
                 }
                 if to == "bz" && czone != "hold" && !self.permits(cid, "enter_bz") {
                     return Ok(vec![]);   // 出せない（効果で出す場合はここで止まる）
