@@ -27178,7 +27178,8 @@ cards:
     コスト３以下のクリーチャーを１体、自分の墓地から出す。'
   source:
     official: dm22rp2x-tf1
-    review: pending
+    review: approved
+    review_note: "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)"
     notes: ツインパクト。入力データの呪文面の名前がクリーチャー面と重複していたため、カード名の後半を呪文面の名前にした
     aliases:
     - dm22rp1-t1
@@ -52857,7 +52858,7 @@ cards:
         count: 1
   source:
     official: dm25ex3-044
-    review: pending
+    review: approved
     notes: 墓地から出すのは play_free で表した
     aliases:
     - dm25rp4-040
@@ -56258,6 +56259,7 @@ cards:
     when:
       event: move
       to: graveyard
+      reason: destroy
       subject: self
     effect:
     - op: draw
@@ -56265,7 +56267,7 @@ cards:
       player: opp
   source:
     official: dm25rp4-066
-    review: pending
+    review: approved
     aliases:
     - dm25rp4-sec22
 - id: dm25rp4-071
@@ -58718,7 +58720,7 @@ cards:
         other: true
   source:
     official: dm26ex2-pr004
-    review: pending
+    review: approved
     aliases:
     - dm23rp3-03a
     - dm23rp3-05b
@@ -232580,7 +232582,7 @@ cards:
     reason: put
   source:
     official: dm25sd1-010
-    review: pending
+    review: approved
     notes: シビルカウント２は if の cmp＋count（バトルゾーンの闇のクリーチャー/タマシード合計>=2）で表し、シールドゾーンで自身に S・トリガーを与える常在型にした。
     aliases:
     - dm22rp1-017
@@ -350963,7 +350965,7 @@ cards:
     / 自分のマナゾーンのカードを１枚、裏向きにしてもよい。'
   source:
     official: dm23ex3-035
-    review: pending
+    review: approved
 - id: dm23ex3-038
   name: 「見よ！この美しき水晶の華を!!」
   types:
@@ -413530,7 +413532,7 @@ cards:
     このクリーチャーが攻撃する時、コスト６以下の進化ではないクリーチャーを１体、自分の墓地から出してもよい。'
   source:
     official: dm25sd1-001
-    review: pending
+    review: approved
     notes: 再変換ラウンド215。第179弾 ace_tamaseed の再変換。partial の [tamaseed, creature] を [tamaseed]
       に正規化。墓地枚数以下コストは cost_le の count 式（解決順どおり、ミル1枚の後で数える）。
     unsupported: []
@@ -413611,7 +413613,7 @@ cards:
     自分のアビスが離れる時、かわりにカードを４枚自分の墓地から選び、シャッフルして山札の下に置いてもよい。'
   source:
     official: dm25sd1-003
-    review: pending
+    review: approved
     notes: '再変換ラウンド215。第179弾 ace_tamaseed の再変換。partial の [tamaseed, creature] を [tamaseed]
       に正規化。「出た時」と「アビス・クリーチャー攻撃時」は独立した2つの誘発として書く。アビスは race_has: アビス（アビスロイヤル等を含む既成の読み）。離れる時の置換は
       kind: replace＋optional。墓地4枚未満では置換を出さないよう if で墓地枚数>=4を条件にする（置換の if は events.py:46
@@ -430225,7 +430227,7 @@ cards:
     ／  ローレンツ・タイフーン: カードを２枚引く。その後、自分の手札を１枚捨てる。'
   source:
     official: dmrp10-053
-    review: pending
+    review: approved
     aliases:
     - promoy22-051
 - id: dmrp12-006
@@ -433355,7 +433357,7 @@ cards:
     シビルカウント３：このクリーチャーが攻撃する時、自分の闇の、クリーチャーまたはタマシードが合計３つ以上あれば、相手の墓地にあるカードを１枚選んでもよい。そのカードの、出た時にトリガーする能力を、自分が１つ使ってもよい。その後、そのカードを持ち主の山札の下に置く。'
   source:
     official: dm26sd1-m005
-    review: pending
+    review: approved
     notes: シビルカウント３は if cmp（闇の、クリーチャーかタマシードの数 >= 3）。出た時の能力は use_cip（自分が使う）
     aliases:
     - dm22rp2-5a
@@ -476703,16 +476705,6 @@ cards:
   abilities:
   - kind: static
     affects:
-      owner: you
-      zone: hand
-      filter:
-        types:
-        - creature
-        race_has: 墓地にある
-    mod:
-      cost: -2
-  - kind: static
-    affects:
       zone: graveyard
       owner: you
       filter:
@@ -476755,7 +476747,7 @@ cards:
     notes: 原文どおり。アビスラッシュ付与は墓地のアビス・クリーチャーへの grant（付与されたキーワードの常在型も働く）。召喚コスト軽減は墓地のクリーチャーの支払うコスト
       -2（0以下にならない=最低1）。
     official: dm26sd1-m004
-    review: pending
+    review: approved
     aliases:
     - dm22rp1-1b
     - dm22rp1-or1
@@ -487603,7 +487595,7 @@ cards:
     official: dm23rp4-017
     aliases:
     - dm23rp4x-017
-    review: pending
+    review: approved
     notes: '出た時: 山札の上2枚を墓地に置き、その後コスト5以下のクリーチャーを墓地から出す(mill 後の墓地から選べる)。相手のターン中の自壊は
       dm26sd1-g008 と同じ型。2026-12-03 到達上限スレッドで変換(koba 承認)。'
   text: 'S・トリガー

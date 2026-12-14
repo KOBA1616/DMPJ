@@ -1,6 +1,6 @@
 """既知ループに足す1枚を探す（dmsim/discovery/addon_hunt.py の CLI）。
 
-  python tools/addon_hunt.py --entry saga --deck data/decks/basebuild_saga_v3.yaml --seeds 40 --workers 4
+  python tools/addon_hunt.py --entry saga --deck data/decks/saga_user_v1.yaml --seeds 40 --workers 4
 """
 import argparse
 import os
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--entry", default="saga")
-    ap.add_argument("--deck", default="data/decks/basebuild_saga_v3.yaml")
+    ap.add_argument("--deck", default="data/decks/saga_user_v1.yaml")
     ap.add_argument("--seeds", type=int, default=40)
     ap.add_argument("--turn", type=int, default=4)
     ap.add_argument("--opp", type=int, default=1)

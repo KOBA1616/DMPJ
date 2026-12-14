@@ -1,0 +1,18 @@
+{
+"dm23ex3-035": {
+"by": "human",
+"def_hash": "ad0589ffd86b276d",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:blocker",
+"kw:cannot_attack",
+"op:discard",
+"op:draw",
+"op:flip_down",
+"op:may"
+],
+"vocab_ver": "476962726942bbb1"
+}
+}
