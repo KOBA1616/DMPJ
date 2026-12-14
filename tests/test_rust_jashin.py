@@ -1,5 +1,5 @@
 """ジャシン帝（アビス）の指定2デッキ（user1 / user2）で、Rust が Python と1手ずつ一致するか（実デッキでの一致基準）。
-user1 は全札が Rust で動く（動かなくなったら失敗）。user2 は動かない札がある間は skip する。"""
+user1・user2 とも全札が Rust で動く（動かなくなったら失敗）。"""
 import pytest
 
 from dmsim.base.workspace import load_rules
@@ -30,10 +30,8 @@ def test_jashin_deck_matches(env, name, seed):
     r, b = env
     deck = load_deck(f"data/decks/{name}.yaml")
     bad = sorted({i for i in deck if not rustcore._is_plain(r.cards[i])})
-    if bad and name == "jashin_abyss_user1":
-        pytest.fail(f"user1 の全札が Rust で動く前提: {[r.cards[i].name for i in bad]}")
     if bad:
-        pytest.skip(f"Rust 未対応の札: {[r.cards[i].name for i in bad]}")
+        pytest.fail(f"{name} の全札が Rust で動く前提: {[r.cards[i].name for i in bad]}")
     spec = {"kind": "new_game", "decks": [deck, deck], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True, res

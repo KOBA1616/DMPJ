@@ -94,7 +94,7 @@ def _simple_selector(sel) -> bool:
         return False
     if "ref" in sel:   # 変数（choose の as）を指す形。特殊な参照名は未対応
         r = sel["ref"]
-        if not isinstance(r, str) or r in ("self", "self_moved", "self_entered", "crossed", "subject") or r.startswith("event.") \
+        if not isinstance(r, str) or r in ("self", "self_moved", "self_entered", "crossed") or (r == "subject" and not _SUBJECT_REF_OK) or r.startswith("event.") \
                 or {"zone", "owner", "from_top"} & set(sel):
             return False
     elif sel.get("zone") not in ("hand", "deck", "graveyard", "mana", "bz", "shield") or sel.get("owner", "you") not in ("you", "opp", "any"):
@@ -156,6 +156,8 @@ def _simple_cond(c) -> bool:
         return v in ("you", "opp")
     if k == "hyper":
         return isinstance(v, bool)
+    if k == "marked":
+        return isinstance(v, dict) and set(v) <= {"name", "scope"} and isinstance(v.get("name"), str) and v.get("scope", "turn") in ("turn", "game")
     if k == "tapped":
         return isinstance(v, bool)
     return False
@@ -199,6 +201,8 @@ def _simple_effect(ops, top=True) -> bool:
                       and not o["select"]["ref"].startswith("event.") and o["select"]["ref"] not in ("self", "self_moved", "self_entered", "crossed", "subject"))
                      or (isinstance(o.get("select"), dict) and "ref" not in o["select"] and _simple_selector(o["select"]))):
             continue   # 選んだカード（バトルゾーン以外）の「出た時」能力を使う
+        if k == "mark" and set(o) <= {"op", "name", "scope"} and isinstance(o.get("name"), str) and o.get("scope", "turn") in ("turn", "game"):
+            continue
         if k == "end_turn" and set(o) == {"op"}:
             continue
         if k == "win" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
@@ -232,7 +236,7 @@ _GRANT_BREAKS = {"double_breaker": 2, "triple_breaker": 3}   # 継続的効果�
 _OK_WHEN = ({"event": "move", "to": "bz", "subject": "self"}, {"event": "attack", "subject": "self"})
 
 
-_OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast"}
+_OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast", "break"}
 _OK_ZONES = {"hand", "deck", "graveyard", "mana", "bz", "shield"}
 
 
@@ -244,14 +248,19 @@ def _simple_when(w, replace=False) -> bool:
         return False
     subj = w.get("subject", "self")
     if subj != "self":
-        if not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner") in ("you", "opp")
-                and _simple_filter(subj.get("filter", {}))):
-            return False
         ev = w.get("event")
         fz = w.get("from")
+        if ev == "break":   # ブレイクしたクリーチャーが filter に合う（持ち主は問わない）
+            if not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner", "any") in ("you", "opp", "any")
+                    and _simple_filter(subj.get("filter", {}))) or subj.get("owner") in ("you", "opp"):
+                return False
+        elif not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner") in ("you", "opp")
+                  and _simple_filter(subj.get("filter", {}))):
+            return False
         # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）
         if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - ({"bz"} if not replace else set()))
-                or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev == "attack"):
+                or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev in ("attack", "break")
+                or (replace and ev == "move" and "from" not in w and w.get("to") == "graveyard")):
             return False
     if w.get("event") not in _OK_EVENTS or w.get("player", "you") not in ("you", "opp"):
         return False
@@ -262,7 +271,21 @@ def _simple_when(w, replace=False) -> bool:
     return "reason" not in w or isinstance(w["reason"], (str, list))
 
 
+_SUBJECT_REF_OK = False   # 効果の中で ref: subject（出来事の主体）を使ってよいか。ブレイクの誘発だけ（置換の instead では移動中のカードを指すので Rust は扱わない）
+
+
 def _simple_trigger(ab) -> bool:
+    global _SUBJECT_REF_OK
+    if ab.get("kind") == "trigger" and isinstance(ab.get("when"), dict) and ab["when"].get("event") == "break":
+        _SUBJECT_REF_OK = True
+        try:
+            return _simple_trigger_body(ab)
+        finally:
+            _SUBJECT_REF_OK = False
+    return _simple_trigger_body(ab)
+
+
+def _simple_trigger_body(ab) -> bool:
     """段階3-b: 単純な誘発条件（_simple_when）で、条件 if も単純、効果が単純（_simple_effect）なもの。バトルゾーンか墓地で働く。"""
     return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone", "first_time"} and isinstance(ab.get("first_time", False), bool) and _simple_when(ab["when"]) \
         and ab.get("zone", "bz") in ("bz", "graveyard") and ("if" not in ab or _simple_cond(ab["if"])) \
@@ -486,7 +509,7 @@ def _is_plain_tamaseed(d) -> bool:
     """純粋なタマシード（クリーチャーでない永続物）: 実行（ジェネレート）してバトルゾーンに出る。常在型・誘発・置換は他の札と同じ範囲。"""
     import dataclasses
     from ..cards.defs import CardDef
-    if d.types != ["tamaseed"] or d.evolve_from:
+    if d.types not in (["tamaseed"], ["field"]) or d.evolve_from:
         return False
     if not set(d.keywords) <= _OK_KW or _self_mods(d) is None:
         return False
@@ -501,7 +524,7 @@ def _is_plain_tamaseed(d) -> bool:
 
 
 def _is_plain(d) -> bool:
-    if d.types == ["tamaseed"] and not getattr(d, "faces", None):
+    if d.types in (["tamaseed"], ["field"]) and not getattr(d, "faces", None):
         return TAMASEEDS and _is_plain_tamaseed(d)
     if getattr(d, "faces", None):
         return TWINPACTS and _is_plain_twin(d)
