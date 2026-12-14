@@ -1678,6 +1678,63 @@ impl Engine {
                     deferred = true;
                 }
             }
+            "use_cip" => {
+                // 選んだカードの「出た時」の能力を1つ使う（Python の op_use_cip。効果の self は選んだカードに移る。条件 if は見ない）
+                let cids = match self.select(&op["select"], &env)? {
+                    Ok(c) => c,
+                    Err(d) => return Ok(Some(d)),
+                };
+                let is_cip = |ab: &Value| ab["kind"] == json!("trigger") && ab["when"]["event"] == json!("move")
+                    && ab["when"]["to"] == json!("bz") && ab["when"]["subject"] == json!("self");
+                fn uses_cip(x: &Value) -> bool {
+                    match x {
+                        Value::Object(m) => m.get("op") == Some(&json!("use_cip")) || m.values().any(uses_cip),
+                        Value::Array(a) => a.iter().any(uses_cip),
+                        _ => false,
+                    }
+                }
+                let mut cands: Vec<(i64, usize, Value)> = vec![];
+                for &c in &cids {
+                    if self.s.cards[c as usize].zone == "bz" {
+                        if !self.s.cards[c as usize].seals.is_empty() {
+                            continue;   // 封印されたクリーチャーの能力は機能しない（Python の abilities と同じ）
+                        }
+                        let ctrl = self.s.cards[c as usize].controller;
+                        if !self.granted_triggers(c, ctrl, &self.refv(c)).is_empty() {
+                            return uns("use_cip: granted trigger");   // 付与された誘発は添字の扱いが違うので Python に任せる
+                        }
+                    }
+                    for (i, ab) in self.def(c).abil.iter().enumerate() {
+                        if ["sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive"].iter().any(|g| ab.get(*g).map_or(false, |v| !v.is_null() && v != &json!(false))) {
+                            return uns("gated ability");
+                        }
+                        if is_cip(ab) && !uses_cip(&ab["effect"]) {
+                            cands.push((c, i, ab.clone()));
+                        }
+                    }
+                }
+                if !cands.is_empty() {
+                    let mut opts: Vec<Value> = cands.iter()
+                        .map(|(c, i, _)| json!({"key": format!("cip:{}:{}", self.s.cards[*c as usize].defn, i), "cid": c, "ab": i})).collect();
+                    if op.get("optional").and_then(|v| v.as_bool()).unwrap_or(false) {
+                        opts.push(json!({"key": "none"}));
+                    }
+                    let you = env["you"].as_i64().unwrap();
+                    let a = match self.ask(you, "use_cip", opts, 1, 1) {
+                        Ask::Decision(d) => return Ok(Some(d)),
+                        Ask::Answer(x) => x,
+                    };
+                    if a[0] < cands.len() {
+                        let (c, _, ab) = &cands[a[0]];
+                        let mut e2 = env.clone();
+                        e2["self"] = self.refv(*c);
+                        e2["event"] = Value::Null;
+                        e2["vars"] = json!({});
+                        self.defer(vec![json!({"t": "effect", "ops": ab["effect"], "pc": 0, "env": e2, "os": {}})]);
+                        deferred = true;
+                    }
+                }
+            }
             "end_turn" => {
                 // ターンの残りをとばす（今の効果の解決は最後まで行う）
                 self.s.skip_rest = true;

@@ -185,6 +185,11 @@ def _simple_effect(ops, top=True) -> bool:
                 and (1 <= o.get("count", 1) <= len(o["modes"]) or (o.get("repeat") and o.get("count", 1) >= 1)) \
                 and all(isinstance(m, list) and _simple_effect(m, False) for m in o["modes"]):
             continue
+        if k == "use_cip" and set(o) <= {"op", "select", "optional"} and isinstance(o.get("optional", False), bool) \
+                and ((isinstance(o.get("select"), dict) and set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str)
+                      and not o["select"]["ref"].startswith("event.") and o["select"]["ref"] not in ("self", "self_moved", "self_entered", "crossed", "subject"))
+                     or (isinstance(o.get("select"), dict) and "ref" not in o["select"] and _simple_selector(o["select"]))):
+            continue   # 選んだカード（バトルゾーン以外）の「出た時」能力を使う
         if k == "end_turn" and set(o) == {"op"}:
             continue
         if k == "win" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
