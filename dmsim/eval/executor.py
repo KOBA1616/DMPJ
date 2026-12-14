@@ -223,7 +223,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                         out["finish_attacks"] = out.get("finish_attacks", 0) + 1
                         cur.answer([alt])
                         continue
-                if d["kind"] == "main" and "pass" in have and out.get("passes", 0) < 6 and any(scripts[t][ptr[t]][0] == "attack" for t in range(len(scripts)) if ptr[t] < len(scripts[t])):
+                if d["kind"] == "main" and "pass" in have and out.get("passes", 0) < 6 and (all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) or any(scripts[t][ptr[t]][0] == "attack" for t in range(len(scripts)) if ptr[t] < len(scripts[t]))):
                     # 台本の次が攻撃なのにメインの局面: 手を打ち終えている（出す札が違う・無い）。パスして攻撃へ進む
                     out["passes"] = out.get("passes", 0) + 1
                     cur.answer([have.index("pass")])

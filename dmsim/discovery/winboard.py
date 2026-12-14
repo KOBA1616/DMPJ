@@ -103,3 +103,28 @@ def select_k(table: list[dict]) -> int | None:
     """到達×勝ち切り（rate）が最大の k。同率なら後ろの k（M' が小さい）。"""
     best = max(table, key=lambda t: (t["rate"], t["k"]), default=None)
     return best["k"] if best else None
+
+
+def target_of(spec_min: dict) -> dict:
+    """M' の盤面 spec（名前で書いた札）を reachsearch の目標 {ゾーン: {札ID: 枚数}} にする。"""
+    from collections import Counter
+    return {z: dict(Counter(v)) for z, v in spec_min["p0"].items()}
+
+
+def measure_via_target(rules, ls, cert, script, k: int, spec_min: dict, seeds, *, width: int = 100, max_turn: int = 4) -> dict:
+    """入口 M から M'(k) の盤面を目標に探索（台本の筋に縛られない）して届いた局を、残りの台本で実行して勝ち切りを測る。
+    キル率の M 以降の部分 ＝ M→M' 到達 × M'→勝ち（rate）。台本どおりの下限 reach_table と比べる用。"""
+    from ..search import reachsearch as RS
+    tgt, reach, win, turns = target_of(spec_min), 0, 0, []
+    seeds = list(seeds)
+    for sd in seeds:
+        e, _deck, _opp = X.build_start(rules, ls, sd, 0)
+        r = RS.reach_target(e, tgt, 0, width=width, max_depth=60, max_turn=max_turn)
+        if not r.reached:
+            continue
+        reach += 1
+        turns.append(r.turn)
+        w = X.execute(rules, ls, cert, script[k:], sd, max_turn=max_turn, start=r.engine, check_loop=False, wait=False)
+        win += bool(w["procedural"])
+    n = len(seeds) or 1
+    return {"k": k, "reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3), "reach_turns": turns}
