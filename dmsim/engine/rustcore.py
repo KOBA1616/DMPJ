@@ -44,7 +44,7 @@ _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", 
 
 _FILTER_LISTS = ("types", "not_types", "civs", "not_civs", "races")
 _FILTER_INTS = ("cost_le", "cost_ge", "power_le", "power_ge")
-_FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution", "cost_odd")
+_FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution", "cost_odd", "hyper", "entered_this_turn")
 
 
 def _simple_filter(f, expr=False) -> bool:
@@ -68,7 +68,7 @@ def _simple_filter(f, expr=False) -> bool:
         elif k in _FILTER_BOOLS:
             if not isinstance(v, bool):
                 return False
-        elif k in ("race_has", "keyword"):
+        elif k in ("race_has", "keyword", "entered_from"):
             if not isinstance(v, str):
                 return False
         elif k == "any_of":
@@ -150,6 +150,8 @@ def _simple_cond(c) -> bool:
         return isinstance(v, list) and all(_simple_cond(x) for x in v)
     if k == "is_turn":
         return v in ("you", "opp")
+    if k == "hyper":
+        return isinstance(v, bool)
     if k == "tapped":
         return isinstance(v, bool)
     return False
@@ -168,7 +170,8 @@ def _simple_effect(ops, top=True) -> bool:
         if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") == "end_of_turn" \
                 and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"power"} \
                 and isinstance(o["mod"]["power"], int) and not isinstance(o["mod"]["power"], bool) and isinstance(o.get("select"), dict) \
-                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self",))
+                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self", "self_moved", "self_entered", "crossed", "subject")
+                      and not o["select"]["ref"].startswith("event."))
                      or (not o["select"].get("ref") and _simple_selector(o["select"]))):
             continue   # このターンの間のパワー修整（変数で指した対象、またはセレクタで選んだ対象。対象は解決時に固定）
         if k == "modify" and o.get("dynamic") is True and set(o) <= {"op", "select", "mod", "dynamic", "duration"} \
@@ -257,7 +260,7 @@ def _simple_when(w, replace=False) -> bool:
 
 def _simple_trigger(ab) -> bool:
     """段階3-b: 単純な誘発条件（_simple_when）で、条件 if も単純、効果が単純（_simple_effect）なもの。バトルゾーンか墓地で働く。"""
-    return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone"} and _simple_when(ab["when"]) \
+    return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone", "first_time"} and isinstance(ab.get("first_time", False), bool) and _simple_when(ab["when"]) \
         and ab.get("zone", "bz") in ("bz", "graveyard") and ("if" not in ab or _simple_cond(ab["if"])) \
         and _simple_effect(ab["effect"])
 
@@ -272,6 +275,33 @@ def _simple_replace(ab) -> bool:
         and ab["when"].get("event") in ("move", "draw") and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
 
 
+_OUT_GRANT = {"double_breaker", "triple_breaker", "abyss_rush"}
+
+
+def _out_mod(ab) -> bool:
+    """常在型の mod のうち Rust の out_mods が扱う形: 条件つきの自分への付与、他の札（手札・墓地・バトルゾーン）に及ぶ
+    player_rush（出たターンにプレイヤーを攻撃できる）・付与（ブレイカー・アビスラッシュ）・コスト増減（cost / cost_min）。"""
+    if ab.get("kind") != "static" or not set(ab) <= {"kind", "affects", "mod", "if"} or not isinstance(ab.get("mod"), dict):
+        return False
+    if "if" in ab and not _simple_cond(ab["if"]):
+        return False
+    m, aff = ab["mod"], ab.get("affects")
+    if aff == "self":
+        shape = "if" in ab and set(m) == {"grant"}
+    elif isinstance(aff, dict) and set(aff) <= {"owner", "zone", "filter"} and aff.get("owner", "any") in ("you", "opp", "any") \
+            and aff.get("zone", "bz") in ("hand", "graveyard", "bz") and _simple_filter(aff.get("filter", {})):
+        shape = set(m) == {"player_rush"} or set(m) == {"grant"} or (set(m) <= {"cost", "cost_min"} and "cost" in m)
+    else:
+        return False
+    if not shape:
+        return False
+    if "player_rush" in m:
+        return m["player_rush"] is True
+    if "grant" in m:
+        return isinstance(m["grant"], list) and bool(m["grant"]) and set(m["grant"]) <= _OUT_GRANT
+    return all(isinstance(v, int) and not isinstance(v, bool) for v in m.values())
+
+
 def _self_mods(d):
     """段階2-c: 自分自身にだけ及ぶ単純な常在型（許可・禁止・ブレイク数）だけの札の (allow, deny, breaks)。他は None。
     段階2-d: 単純な誘発（_simple_trigger）は許す（誘発の中身は Rust 側の effect インタプリタが動かす）。"""
@@ -279,8 +309,10 @@ def _self_mods(d):
     allow_x = []
     deny_x = []
     cond_seen = False
+    if any(ab.get("choukon") for ab in d.abilities):
+        return None   # 超魂X: 能力は下にある時に一番上のクリーチャーが得るもので、その札自身の能力ではない（Rust は扱わない）
     for ab in d.abilities:
-        if _simple_trigger(ab) or _simple_replace(ab):
+        if _simple_trigger(ab) or _simple_replace(ab) or _out_mod(ab):
             continue
         if ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" not in ab \
                 and ab.get("mod") == {"allow": ["s_trigger"]}:
@@ -512,7 +544,7 @@ def _is_plain_creature(d) -> bool:
         return False
     if not set(d.keywords) <= _OK_KW or _self_mods(d) is None:
         return False
-    skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source"}
+    skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source", "hyper", "over_hyper"}
     for f in dataclasses.fields(type(d)):
         if f.name in skip:
             continue
@@ -542,11 +574,12 @@ def _with_aliases(rules, cards: dict) -> dict:
 def _card_bundle(d, zt=False, mana=None) -> dict:
     plain = _is_plain(d) if mana is None else True
     out = {"name": d.name, "civs": list(d.civs), "cost": d.cost, "power": d.power,
-           "mana": d.mana if mana is None else mana, "ace": bool(getattr(d, "ace", False)), "plain": plain, "types": list(d.types), "races": list(d.races),
+           "mana": d.mana if mana is None else mana, "ace": bool(getattr(d, "ace", False)), "hyper": bool(getattr(d, "hyper", False)), "over_hyper": bool(getattr(d, "over_hyper", False)), "plain": plain, "types": list(d.types), "races": list(d.races),
            "keywords": list(d.keywords), "abil": d.abilities if plain else [],
            "spell": list(d.spell) if plain and d.types == ["spell"] else [],
            "resolve_to": d.resolve_to, "zt": zt,
            **dict(zip(("allow", "deny", "breaks", "shield_allow"), (_self_mods(d) or ([], [], [], [])))),
+           "mods_out": [{k: ab[k] for k in ("affects", "if", "mod") if k in ab} for ab in d.abilities if plain and _out_mod(ab)],
            "shield_allow_if": [ab["if"] for ab in d.abilities if plain and _is_shield_grant_if(ab)],
            "allow_x": _self_allow_x(d) if plain else [],
            "deny_x": _self_deny_x(d) if plain else [],

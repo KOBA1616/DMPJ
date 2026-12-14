@@ -20,6 +20,12 @@ pub struct CardDef {
     #[serde(default)]
     pub ace: bool,                          // ACEタマシード（4つ以上でバトルゾーンでもクリーチャー）
     #[serde(default)]
+    pub hyper: bool,                        // ハイパー化（メインステップに他のクリーチャーを1体タップしてハイパーモードにできる）
+    #[serde(default)]
+    pub over_hyper: bool,                   // OVERハイパー化（2体タップ）
+    #[serde(default)]
+    pub mods_out: Vec<serde_json::Value>,   // 常在型の mod 一覧 {affects, if?, mod}（自分への条件つき付与と、他の札に及ぶ player_rush・付与・コスト増減）
+    #[serde(default)]
     pub keywords: Vec<String>,
     #[serde(default)]
     pub abil: Vec<serde_json::Value>,
@@ -88,9 +94,14 @@ pub struct Rules {
     pub cards: HashMap<String, CardDef>,
     #[serde(default)]
     pub zt_zones: Vec<String>,              // zone_trigger_defs の全ゾーン（並びは Python と同じ sorted）
+    #[serde(skip)]
+    pub any_out: std::sync::OnceLock<bool>, // mods_out を持つ札が1枚でもあるか（最初に使う時に数える）
 }
 
 impl Rules {
+    pub fn has_mods_out(&self) -> bool {
+        *self.any_out.get_or_init(|| self.cards.values().any(|d| !d.mods_out.is_empty()))
+    }
     pub fn zone(&self, name: &str) -> &ZoneDef {
         &self.zones.iter().find(|(n, _)| n == name).expect("zone").1
     }
