@@ -198,3 +198,34 @@ def measure_any(rules, ls, cert, script, cands, seeds, *, width: int = 100, max_
         win += bool(w["procedural"])
     n = len(seeds) or 1
     return {"reach": round(reach / n, 3), "win_given_reach": round(win / reach, 3) if reach else None, "rate": round(win / n, 3), "hits": hits}
+
+
+def measure_direct(rules, ls, target: dict, seeds, *, budget: int = 1500, width: int = 100, max_own_turn: int = 4, opp_level: int = 1) -> dict:
+    """台本に頼らず、勝ちを直接探す版（山札可視の探索 CHEAT: 上限の測定。公平探索の数字ではない）。
+    開幕→目標盤面 target（M' 相当・省略は {} = 開幕のまま）へ届いた局の続きから、自分の max_own_turn ターン目までに勝つ率。
+    戻り: {reach, win（勝った局数）, rate（全局に対する率）, own_turns（勝った自分のターン）}。台本の実行（手順どおり）との比較用。"""
+    from ..play_api import play_cheat
+    from ..search import reachsearch as RS
+    from ..search.turn import own_turn
+    from ..eval.lockcheck import lock_probe
+    seeds = list(seeds)
+    reach = win = 0
+    turns: list[int] = []
+    for sd in seeds:
+        e, deck, opp = X.build_start(rules, ls, sd, opp_level)
+        start = e
+        if target:
+            r = RS.reach_target(e, target, 0, width=width, max_depth=60, max_turn=2 * max_own_turn)   # reach_target の max_turn は通しターン
+            if not r.reached:
+                continue
+            start = r.engine
+        reach += 1
+        _res, eng = play_cheat(rules, deck, [], sd, first_player=0, max_turn=max_own_turn, budget=budget, start=start.clone(), lock_judge=lock_probe, opp=opp)
+        rr = eng.s.result or {}
+        if rr.get("winner") == 0:
+            wt = own_turn(eng, 0, rr.get("turn"))
+            if wt <= max_own_turn:
+                win += 1
+                turns.append(wt)
+    n = len(seeds) or 1
+    return {"reach": round(reach / n, 3), "win": win, "rate": round(win / n, 3), "own_turns": turns}
