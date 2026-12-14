@@ -263,7 +263,9 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             if wt is not None and wt <= max_own_turn:
                 row.update(win_turn=wt, cause="won")
             else:
-                row.update(late_win_turn=wt, cause="no_win")
+                row.update(late_win_turn=wt, cause="no_win", final={   # 勝てなかった局の終局の様子（原因の分類用の診断）
+                    "own_turn": own_turn(fe, 0), "winner": rr.get("winner"), "opp_shields": len(fe.zlist("shield", 1)), "opp_bz": len(fe.zlist("bz", 1)),
+                    "my_bz": len(fe.zlist("bz", 0)), "my_mana": len(fe.zlist("mana", 0)), "my_hand": len(fe.zlist("hand", 0)), "turns_left_at_m": max_own_turn - t})
             return row
         cert, scripts = procs[i]
         if not cert or not scripts:
