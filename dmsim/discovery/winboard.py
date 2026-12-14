@@ -40,7 +40,7 @@ def wins_from(rules, ls, cert, script, k, spec, *, max_turn: int = 4, seed: int 
     return bool(r["procedural"])
 
 
-def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4, at_turn: int | None = None) -> dict | None:
+def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4, at_turn: int | None = None, order: tuple | None = None) -> dict | None:
     """seed の局で台本を k 手目まで実行した局面から M' を縮約で求める。k 手目まで届かなければ None。"""
     r = X.execute(rules, ls, cert, script, seed, max_turn=max_turn, stop_at=k)
     eng = r.get("engine")
@@ -58,7 +58,7 @@ def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4,
     ok = test(spec)
     if not ok:
         return {"k": k, "spec": spec, "wins": False, "size": _size(spec)}
-    res = S.shrink(spec, test)
+    res = S.shrink(spec, test, order=order) if order else S.shrink(spec, test)
     smin = getattr(res, "spec", spec)
     return {"k": k, "spec": spec, "spec_min": smin, "wins": True, "size": _size(spec), "size_min": _size(smin)}
 
@@ -155,14 +155,21 @@ class AnyGoal:
         return max((RS.fraction(eng, 0, c["target"]) for c in self.cands), default=0.0)
 
 
-def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seed: int = 5, max_turn: int = 4) -> list[dict]:
+def enumerate_strict(rules, ls, cert, script, ks, at_turns, *, seeds=(5,), orders=(None,), max_turn: int = 4) -> list[dict]:
     """厳密な M'（着手ターン・召喚酔い込みで手順どおり勝てる）を k と at_turn の組ごとに求めて並べる。作れない組は除く。"""
-    out = []
+    out, seen = [], set()
     for k in ks:
         for at in at_turns:
-            m = derive(rules, ls, cert, script, k, seed=seed, max_turn=max_turn, at_turn=at)
-            if m and m.get("wins"):
-                out.append({"k": k, "at_turn": at, "target": target_of(m["spec_min"]), "size": m["size_min"]})
+            for sd in seeds:
+                for od in orders:
+                    m = derive(rules, ls, cert, script, k, seed=sd, max_turn=max_turn, at_turn=at, order=od)
+                    if not (m and m.get("wins")):
+                        continue
+                    tg = target_of(m["spec_min"])
+                    key = (k, repr(sorted((z, sorted(v.items())) for z, v in tg.items())))
+                    if key not in seen:   # 同じ k・同じ盤面は1つにまとめる
+                        seen.add(key)
+                        out.append({"k": k, "at_turn": at, "target": tg, "size": m["size_min"]})
     return out
 
 
