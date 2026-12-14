@@ -61,6 +61,8 @@ def auto_entries(path=None) -> dict[str, dict | None]:
             cert = row.get("certificate") or None
             if not n or n.endswith("_v1") or n in out or (kind == "rejected" and not (cert and cert.get("moves"))):
                 continue
+            if path is None and not (ROOT / "data" / "loops" / "entry" / f"{n}.json").exists():   # 入口ファイルが無い行は測れない（欠落は tools/audit_entries.py が報告）
+                continue
             out[n] = cert if cert and cert.get("moves") else None
     # 証明書の無い入口は、certgap が作った <id>_cert の行（証明書つき）の入口で測る（id が入口名と違うため id 一致では引けなかった）
     for kind in ("entries", "rejected"):

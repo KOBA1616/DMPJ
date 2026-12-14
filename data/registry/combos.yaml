@@ -15540,6 +15540,111 @@ rejected:
     commit: 37be7e17
     measured_at: '2026-12-09'
   failed_at: stage1_cert
+- id: lw-51202d238320
+  name: 対戦ログ 51202d238320
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm01-083
+    name: アクア・ビークル
+    role: 部品
+    part: loop
+  - id: dm01-090
+    name: うごめく者ボーン・グール
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-51202d238320.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-51202d238320_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=9 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm01-083'', ''dm01-083'', ''dm01-090''], ''graveyard'':
+    [], ''hand'': [''dm01-108'']}、起点 attack:dm01-083:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm01-083:player
+    seed: 1
+    M:
+      bz:
+      - dm01-083
+      - dm01-083
+      - dm01-090
+      graveyard: []
+      hand:
+      - dm01-108
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 22
+    - 22
+    - 22
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 3522161d296a8b3b
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-51202d238320.json（対戦ログ 51202d238320（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm01-083:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
+  failed_at: stage1_cert
 - id: lw-5d9223189612
   name: 対戦ログ 5d9223189612
   split: discovered
@@ -15821,6 +15926,111 @@ rejected:
     fingerprint: f83b98fa51d06a34
     commit: ea4fd648
     measured_at: '2026-12-03'
+  failed_at: stage1_cert
+- id: lw-693a7be7cf6e
+  name: 対戦ログ 693a7be7cf6e
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm01-083
+    name: アクア・ビークル
+    role: 部品
+    part: loop
+  - id: dm01-090
+    name: うごめく者ボーン・グール
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-693a7be7cf6e.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-693a7be7cf6e_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=11 資源変化=loop_deck_out,resource_mana,resource_board,loop_break,loop_discard 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm01-083'', ''dm01-083'', ''dm01-090''],
+    ''graveyard'': [], ''hand'': [''dm10-076'']}、起点 attack:dm01-083:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm01-083:player
+    seed: 1
+    M:
+      bz:
+      - dm01-083
+      - dm01-083
+      - dm01-090
+      graveyard: []
+      hand:
+      - dm10-076
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 21
+    - 21
+    - 21
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 0c05e201a9a9f006
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-693a7be7cf6e.json（対戦ログ 693a7be7cf6e（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm01-083:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
   failed_at: stage1_cert
 - id: lw-6d9453febaea
   name: 対戦ログ 6d9453febaea
@@ -18324,6 +18534,111 @@ rejected:
     commit: 84365b64
     measured_at: '2026-12-07'
   failed_at: stage1_cert
+- id: lw-e7b1038bba15
+  name: 対戦ログ e7b1038bba15
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm01-083
+    name: アクア・ビークル
+    role: 部品
+    part: loop
+  - id: dm01-108
+    name: 炎のたてがみ
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-e7b1038bba15.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-e7b1038bba15_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=9 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm01-083'', ''dm01-083'', ''dm01-108'', ''dm01-108''],
+    ''graveyard'': [], ''hand'': []}、起点 attack:dm01-083:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm01-083:player
+    seed: 1
+    M:
+      bz:
+      - dm01-083
+      - dm01-083
+      - dm01-108
+      - dm01-108
+      graveyard: []
+      hand: []
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 21
+    - 21
+    - 21
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 2f15d6bd42ba25c0
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-e7b1038bba15.json（対戦ログ e7b1038bba15（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm01-083:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
+  failed_at: stage1_cert
 - id: lw-e80f947d180a
   name: 対戦ログ e80f947d180a
   split: discovered
@@ -18425,9 +18740,9 @@ rejected:
       origin: attack:dm01-083:player
       detail: 証明書を再生できない（1 周で止まる）
   version:
-    fingerprint: 9b40ed78f002de1f
-    commit: 37be7e17
-    measured_at: '2026-12-09'
+    fingerprint: 08b7a685303e722d
+    commit: 8c966c32
+    measured_at: '2026-12-13'
   failed_at: stage1_cert
 - id: lw-e89fda5df917
   name: 対戦ログ e89fda5df917

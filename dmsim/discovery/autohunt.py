@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 600, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
-            "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -33,7 +33,20 @@ def load_config(path, **over) -> dict:
         cfg["seed"] = int(time.strftime("%Y%m%d"))
     if cfg["decks"] == "auto":  # data/decks の 40枚デッキを全部（追加すれば自動で入る）
         cfg["decks"] = discover_decks(exclude=cfg["exclude_decks"])
+    cfg["decks"] = target_first(cfg["decks"])
     return cfg
+
+
+TARGET_DECKS = REPO / "configs/target_decks.yaml"   # ユーザー指定の測定対象デッキ（koba 2026-12-15）。時間切れで飛ばされないよう先頭で測る
+
+
+def target_first(decks: list[str], path: Path = TARGET_DECKS) -> list[str]:
+    """測定対象デッキ（configs/target_decks.yaml）を先頭に並べ替える（無ければ足す）。他の並びは保つ。"""
+    try:
+        tgt = [d["path"] for d in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("decks", [])]
+    except FileNotFoundError:
+        return list(decks)
+    return tgt + [d for d in decks if d not in tgt]
 
 
 def discover_decks(root: Path = REPO, exclude=()) -> list[str]:
@@ -131,8 +144,10 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
     base = run
     run = lambda r, c, **k: _run_in_deck(base, r, c, deck, **k)   # 盤面の札は対局のデッキから配る（中核4枚ずつのデッキでは足りない）
     out = LW.watch_game(rules, w, res, run=run, tail=cfg["tail"], path=path, seen=seen)
+    reg = registry.load(path)
+    in_registry = {row["id"] for k in ("entries", "rejected") for row in reg[k]}   # 登録簿に行がある候補のファイルは消さない（再発見で段が none の時に、入口が欠落する原因だった）
     for r in out["reports"]:   # 回帰が無かった候補の入口・デッキは残さない（候補ごとに書かれるため溜まる）
-        if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-"):
+        if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-") and r["id"] not in in_registry:
             for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
                 f.unlink(missing_ok=True)
     return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
@@ -168,7 +183,7 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
     cands = cfg.get("killrate_candidates") or {}
     entries = sorted(set(auto) | set(cands))
     decks = {}
-    for ref in cfg["decks"]:
+    for ref in (cfg.get("killrate_decks") or cfg["decks"]):   # 日次のキル率の対象はユーザー指定の3デッキに固定(2026-12-15 koba: saga_user_v1 / jashin_abyss_user1 / jashin_abyss_user2)
         try:
             decks[ref] = load_deck(ref)
         except Exception:

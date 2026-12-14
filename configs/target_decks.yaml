@@ -1,0 +1,14 @@
+# 測定対象デッキ（2026-12-15 07:31 JST koba 指示「3デッキで測ることを明示的に記録」）
+# 通しの4Tキル率（開幕から同じ局で自分の4ターン目までに勝つ率）と校正は、この3デッキで測る。
+# 自動選択のデッキ（basebuild_* など）や穴埋めデッキ（jashin_abyss_fill_a/b）をこの代わりに使わない。
+# サガは basebuild_saga_v3 ではない（タイフーン0枚で、ユーザーの勝ち手順が取れない。2026-12-15 監査で取り違えを確認）。
+decks:
+  - name: saga_user_v1
+    path: data/decks/saga_user_v1.yaml
+    note: ユーザー指定のサガ。勝ち手順は 2Tにエマージェンシー・タイフーン → サガ2枚で M → 引いて捨てるループで M' → 同ターンにドラゲリオン・イワシン・シャコガイル
+  - name: jashin_abyss_user1
+    path: data/decks/jashin_abyss_user1.yaml
+    note: ユーザー指定のジャシン帝（元リスト）
+  - name: jashin_abyss_user2
+    path: data/decks/jashin_abyss_user2.yaml
+    note: ユーザー指定のジャシン帝（2つ目のリスト）

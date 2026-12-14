@@ -159,7 +159,7 @@ def record(result: dict, path: Path = OUT, note: str = "") -> int:
     return sum(1 for c in result["candidates"] if c["diff"]["lo"] > 0)
 
 
-def hunt_hook(rules, entry: str = "saga", deck_file: str = "data/decks/basebuild_saga_v3.yaml", **kw) -> dict:
+def hunt_hook(rules, entry: str = "saga", deck_file: str = "data/decks/saga_user_v1.yaml", **kw) -> dict:
     """hunt から呼ぶ口: 測って記録し、結果を返す。"""
     r = run(rules, entry, str(ROOT / deck_file) if not Path(deck_file).is_absolute() else deck_file, **kw)
     record(r)

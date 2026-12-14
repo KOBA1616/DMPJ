@@ -36,7 +36,7 @@ def new_game(rules, decks: list[list[str]], seed: int, first_player: int = 0):
 
 # ---- 段階1: エンジン本体（Rust）----
 _OK_ALLOW = {"block", "attack_summoning_sick", "slayer", "guardman"}
-_OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked"}
+_OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start"}
 _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
           "triple_breaker", "cannot_be_attacked", "guardman", "world_breaker", "quad_breaker", "null_breaker",
           "s_trigger", "s_trigger_plus", "super_s_trigger"}
@@ -83,7 +83,7 @@ def _simple_selector(sel) -> bool:
     """段階2-d: Rust の select が扱えるセレクタ（自身／ゾーン・持ち主・枚数・上から・選ぶ人・types 絞り込み）。"""
     if not isinstance(sel, dict):
         return False
-    if sel == {"ref": "self"}:
+    if sel == {"ref": "self"} or sel == {"ref": "self", "count": 1}:
         return True
     if "under_of" in sel:   # メテオバーン: 自分の下のカード
         return sel["under_of"] == "self" and set(sel) <= {"under_of", "count"} and isinstance(sel.get("count", 1), int) \
@@ -163,6 +163,21 @@ def _simple_cond(c) -> bool:
     return False
 
 
+_MOD_DURATIONS = ("end_of_turn", "during_attack", "until_next_own_turn_start")
+
+
+def _ok_modify_mod(m) -> bool:
+    """modify の mod で Rust の継続的効果が扱う形: パワー（整数）・ブレイカー付与・許可・禁止（名前の一覧）。"""
+    if not isinstance(m, dict) or not m or not set(m) <= {"power", "grant", "deny", "allow"}:
+        return False
+    if "power" in m and not (isinstance(m["power"], int) and not isinstance(m["power"], bool)):
+        return False
+    for key, ok in (("grant", set(_GRANT_BREAKS)), ("deny", _OK_DENY), ("allow", _OK_ALLOW)):
+        if key in m and not (isinstance(m[key], list) and m[key] and all(isinstance(x, str) and x in ok for x in m[key])):
+            return False
+    return True
+
+
 def _simple_effect(ops, top=True) -> bool:
     for o in ops:
         k = o["op"]
@@ -173,15 +188,14 @@ def _simple_effect(ops, top=True) -> bool:
             continue
         if k == "shuffle" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
             continue
-        if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") == "end_of_turn" \
-                and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"power"} \
-                and isinstance(o["mod"]["power"], int) and not isinstance(o["mod"]["power"], bool) and isinstance(o.get("select"), dict) \
-                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self", "self_moved", "self_entered", "crossed", "subject")
+        if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") in _MOD_DURATIONS \
+                and _ok_modify_mod(o.get("mod")) and isinstance(o.get("select"), dict) \
+                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self_moved", "self_entered", "crossed", "subject")
                       and not o["select"]["ref"].startswith("event."))
                      or (not o["select"].get("ref") and _simple_selector(o["select"]))):
-            continue   # このターンの間のパワー修整（変数で指した対象、またはセレクタで選んだ対象。対象は解決時に固定）
+            continue   # 継続的効果（パワー・ブレイカー付与・許可・禁止）。変数や自身、またはセレクタで選んだ対象。対象は解決時に固定
         if k == "modify" and o.get("dynamic") is True and set(o) <= {"op", "select", "mod", "dynamic", "duration"} \
-                and o.get("duration", "end_of_turn") == "end_of_turn" and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"deny"} \
+                and o.get("duration", "end_of_turn") in _MOD_DURATIONS and isinstance(o.get("mod"), dict) and set(o["mod"]) == {"deny"} \
                 and isinstance(o["mod"]["deny"], list) and all(isinstance(x, str) for x in o["mod"]["deny"]) \
                 and isinstance(o.get("select"), dict) and set(o["select"]) <= {"zone", "owner", "filter", "count"} \
                 and o["select"].get("zone", "bz") == "bz" and o["select"].get("owner", "you") in ("you", "opp", "any") \
@@ -293,6 +307,20 @@ def _simple_trigger_body(ab) -> bool:
 
 
 def _simple_replace(ab) -> bool:
+    """段階3-d: 移動の置換。「破壊される時」「バトルゾーンを離れる時」は移動中のカードがまだバトルゾーンにあるので、
+    instead の中で ref: subject（移動中のカード）を動かしてよい（出る時の置換は移動中のカードが保留中なので不可）。"""
+    global _SUBJECT_REF_OK
+    w = ab.get("when")
+    if ab.get("kind") == "replace" and isinstance(w, dict) and w.get("event") == "move" and (w.get("from") == "bz" or w.get("reason") == "destroy"):
+        _SUBJECT_REF_OK = True
+        try:
+            return _simple_replace_body(ab)
+        finally:
+            _SUBJECT_REF_OK = False
+    return _simple_replace_body(ab)
+
+
+def _simple_replace_body(ab) -> bool:
     """段階3-d: 移動の置換（「〜する時、かわりに」）。発生源はバトルゾーン（Rust の replacement が Python の _replacement と同じ候補を出す範囲）。"""
     w = ab.get("when")
     if ab["kind"] == "replace" and isinstance(w, dict) and w.get("event") == "draw":   # 引く時の置換（シャコガイル）
