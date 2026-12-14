@@ -346,6 +346,11 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
             return out
         out.update(win=True, procedural=out["cause"] is None, win_turn=wt)
         return out
+    out["final"] = {   # 勝てなかった局の終局の様子（原因の分類用の診断。勝ち切りの判定には使わない）
+        "own_turn": own_turn(cur, 0), "winner": (cur.s.result or {}).get("winner"),
+        "opp_shields": len(cur.zlist("shield", 1)), "opp_bz": len(cur.zlist("bz", 1)), "my_bz": len(cur.zlist("bz", 0)),
+        "script_left": [len(scripts[t]) - ptr[t] for t in range(len(scripts))] if win_moves is not None else None,
+        "approx": out.get("approx", 0), "skipped": len(out.get("skipped", [])), "passes": out.get("passes", 0), "finish_attacks": out.get("finish_attacks", 0)}
     if out["cause"] is None:
         out["cause"] = "opp"
     # 外れた所（または手順の終わり）から公平探索で続ける。手順で勝てたかとは別に、探索で勝てたかを記録する
