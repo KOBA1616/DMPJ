@@ -56,3 +56,25 @@ def derive(rules, ls, cert, script, k: int, seed: int = 1, *, max_turn: int = 4)
     res = S.shrink(spec, test)
     smin = getattr(res, "spec", spec)
     return {"k": k, "spec": spec, "spec_min": smin, "wins": True, "size": _size(spec), "size_min": _size(smin)}
+
+
+def generalize(rules, ls, cert, script, k: int, spec_min: dict, *, name: str, max_turn: int = 4):
+    """M' の各札を filler に入れ替えても勝てるなら「名前が要らない枠」（元の札の種別の札なら何でもよい）にして、述語の LoopSpec にする。
+    名前が必要な札だけ名前で指す。名前固定のままだと別の札で同じ役を果たす局を取りこぼし、到達率が不当に低くなる。"""
+    from ..base.loopspec import LoopSpec, Pred
+    cur = {"p0": {z: list(v) for z, v in spec_min["p0"].items()}, "filler": spec_min.get("filler", "T001")}
+    keep: list[tuple[str, str, bool]] = []   # (zone, 札, 名前が要るか)
+    for z in list(cur["p0"]):
+        for i, n in enumerate(list(cur["p0"][z])):
+            cand = S.replaced(cur, "p0", z, i, cur["filler"])
+            free = wins_from(rules, ls, cert, script, k, cand, max_turn=max_turn)
+            if free:
+                cur = cand
+            keep.append((z, n, not free))
+    preds: dict[tuple, int] = {}
+    for z, n, named in keep:
+        match = ("n", n) if named else ("t", tuple(sorted(rules.cards[n].types)))
+        preds[(z, match)] = preds.get((z, match), 0) + 1
+    minimal = [Pred(0, {"name": m[1]} if m[0] == "n" else {"types": list(m[1])}, cnt, ">=", zone=z)
+               for (z, m), cnt in sorted(preds.items(), key=lambda kv: repr(kv[0]))]
+    return LoopSpec(name=name, kind="deterministic", minimal=minimal, delta={}, source={})
