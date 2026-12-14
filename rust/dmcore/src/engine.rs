@@ -1895,6 +1895,13 @@ impl Engine {
                     Err(d) => return Ok(Some(d)),
                 };
                 let pos = op.get("position").and_then(|v| v.as_str()).unwrap_or("top");
+                if op.get("order").and_then(|v| v.as_str()) == Some("shuffle") && cids.len() > 1 {
+                    // 動かす集合だけをシャッフルしてから置く（Python の op_move と同じ Fisher-Yates）
+                    for i in (1..cids.len()).rev() {
+                        let j = self.s.rng_below((i + 1) as u64) as usize;
+                        cids.swap(i, j);
+                    }
+                }
                 if op.get("order").and_then(|v| v.as_str()) == Some("choose") && to == "deck" {
                     let names: std::collections::BTreeSet<String> = cids.iter().map(|&c| self.s.cards[c as usize].defn.clone()).collect();
                     if names.len() > 1 {

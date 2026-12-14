@@ -387,3 +387,26 @@ def test_conditional_shield_trigger_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_leave_replace_and_expr_filter_match(real_env, seed):
+    """段階4-f: バトルゾーンから離れる時の置換（持ち主+filter の観測型）、order: shuffle、コスト上限を枚数で決める filter を持つ札で一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def pick(c):
+        s = json.dumps(c.abilities)
+        return ('"order": "shuffle"' in s) or ('"cost_le": {"count"' in s) or any(
+            a["kind"] == "replace" and isinstance(a["when"].get("subject"), dict) for a in c.abilities)
+    cards = [i for i in pool if pick(r.cards[i])]
+    assert len(cards) >= 3
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True

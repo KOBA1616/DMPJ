@@ -47,7 +47,7 @@ _FILTER_INTS = ("cost_le", "cost_ge", "power_le", "power_ge")
 _FILTER_BOOLS = ("tapped", "multicolor", "colorless", "evolution", "cost_odd")
 
 
-def _simple_filter(f) -> bool:
+def _simple_filter(f, expr=False) -> bool:
     """Rust の filter_ok が Python の filter_match と同じ結果になるキー（値が式でないもの）だけ。"""
     if not isinstance(f, dict):
         return False
@@ -61,6 +61,8 @@ def _simple_filter(f) -> bool:
                     and (v["cost_of"] if isinstance(v["cost_of"], str) else v["cost_of"]["ref"]) not in ("crossed",) \
                     and not str(v["cost_of"] if isinstance(v["cost_of"], str) else v["cost_of"]["ref"]).startswith("event."):
                 continue   # 参照カードのコスト（解決時に数へ置き換える）
+            if expr and k in ("cost_le", "cost_ge") and isinstance(v, dict) and set(v) == {"count"} and _simple_cands(v["count"]):
+                continue   # 数えた枚数をコストの上限・下限にする（セレクタの解決時に Rust の bake_filter が数へ置き換える）
             if not isinstance(v, int) or isinstance(v, bool):
                 return False
         elif k in _FILTER_BOOLS:
@@ -109,7 +111,7 @@ def _simple_selector(sel) -> bool:
     ft = sel.get("from_top", 0)
     if not (isinstance(ft, int) and not isinstance(ft, bool)):
         return False
-    if not _simple_filter(sel.get("filter", {})):
+    if not _simple_filter(sel.get("filter", {}), expr=True):
         return False
     up = sel.get("up_to", False)
     if not isinstance(up, bool) or (up and c == "all") or (up and "count" not in sel):
@@ -207,8 +209,8 @@ def _simple_effect(ops, top=True) -> bool:
                 and isinstance(o["mod"]["power"], int) and not isinstance(o["mod"]["power"], bool) \
                 and isinstance(o["mod"]["grant"], list) and o["mod"]["grant"] and set(o["mod"]["grant"]) <= set(_GRANT_BREAKS):
             continue   # このクリーチャーにこのターンの間パワーとブレイカーを与える（龍装者"JET"レミング）
-        if k == "move" and "order" in o and not (o["order"] == "choose" and o.get("to") == "deck" and isinstance(o.get("select"), dict)
-                                                  and set(o["select"]) == {"ref"}):
+        if k == "move" and "order" in o and not ((o["order"] == "choose" and o.get("to") == "deck" and isinstance(o.get("select"), dict)
+                                                   and set(o["select"]) == {"ref"}) or o["order"] == "shuffle"):
             return False   # 並べ替えは、選ばせない参照（変数の全部）を山札へ置く時だけ
         if k == "move" and set(o) <= {"op", "select", "to", "reason", "position", "tapped", "order", "as"} and isinstance(o.get("tapped", False), bool) and o.get("to") in ("hand", "graveyard", "mana", "deck", "shield", "bz") \
                 and isinstance(o.get("reason"), str) and o.get("position", "top") in ("top", "bottom") and _simple_selector(o.get("select")) and isinstance(o.get("as", ""), str):
@@ -227,7 +229,7 @@ _OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast"}
 _OK_ZONES = {"hand", "deck", "graveyard", "mana", "bz", "shield"}
 
 
-def _simple_when(w) -> bool:
+def _simple_when(w, replace=False) -> bool:
     """Rust の when_match が Python の _match_when と同じ結果になる誘発条件（段階3-b）。"""
     if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject", "unpaid"}:
         return False
@@ -241,7 +243,7 @@ def _simple_when(w) -> bool:
         ev = w.get("event")
         fz = w.get("from")
         # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）
-        if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - {"bz"})
+        if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - ({"bz"} if not replace else set()))
                 or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev == "attack"):
             return False
     if w.get("event") not in _OK_EVENTS or w.get("player", "you") not in ("you", "opp"):
@@ -266,7 +268,7 @@ def _simple_replace(ab) -> bool:
     if ab["kind"] == "replace" and isinstance(w, dict) and w.get("event") == "draw":   # 引く時の置換（シャコガイル）
         return set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
             and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
-    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"]) \
+    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"], replace=True) \
         and ab["when"].get("event") in ("move", "draw") and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
 
 
