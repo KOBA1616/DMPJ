@@ -88,7 +88,7 @@ def test_verify_stops_at_first_failure(full_rules):
     ev = verify(rules, _cand(core=[{"id": None, "name": "無い札"}]))
     assert not ev.passed and ev.failed_at() == "cards" and len(ev.checks) == 1
     ev = verify(rules, _cand(types=["attack"], core=[{"id": "dm25ex3-028"}]))
-    assert ev.failed_at() == "type"
+    assert ev.failed_at() == "entry"          # 攻撃型は通しキル率で測る（2026-12-15）。setup（デッキ）が無ければ entry で落ちる
     ev = verify(rules, _cand(types=["resource"], core=[{"id": "dm25ex3-028"}]))
     assert ev.failed_at() == "entry"
     ev = verify(rules, _cand(types=["lock"], lock_mode="active", core=[{"id": "dm25ex3-028"}]))
