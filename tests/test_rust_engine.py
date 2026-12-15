@@ -505,3 +505,73 @@ def test_untap_deny_cards_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_exlife_cards_match(real_env, seed):
+    """EXライフ（出る時に山札の上をシールド化して紐付け、離れる時はそのシールドを墓地へ置換）を持つ札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i, d in r.cards.items() if i.startswith("dm") and "ex_life" in d.keywords and rustcore._is_plain(d) and d.cost <= 8]
+    assert len(cards) >= 5
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.5 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_g_strike_cards_match(real_env, seed):
+    """G・ストライク（シールドから手札に加わった時、手札で働く誘発）を持つ札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i, d in r.cards.items() if i.startswith("dm") and "g_strike" in d.keywords and rustcore._is_plain(d) and d.cost <= 8]
+    assert len(cards) >= 5
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.5 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_declare_cards_match(real_env, seed):
+    """使用宣言できる能力（declare: 手札から攻撃・ブロックの時に宣言）を持つ札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i, d in r.cards.items() if i.startswith("dm") and any(a["kind"] == "declare" for a in d.abilities) and rustcore._is_plain(d) and d.cost <= 8]
+    assert len(cards) >= 5
+    rnd = random.Random(seed)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.5 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_declare_swap_invade_match(real_env, seed):
+    """革命チェンジ（swap）・侵略（invade）の宣言を持つ札だけを厚く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i, d in r.cards.items() if i.startswith("dm") and rustcore._is_plain(d) and d.cost <= 8
+             and any(a["kind"] == "declare" and ('"swap"' in json.dumps(a) or '"invade"' in json.dumps(a)) for a in d.abilities)]
+    assert len(cards) >= 20
+    rnd = random.Random(seed + 1000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.7 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res

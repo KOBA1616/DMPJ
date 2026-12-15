@@ -5,6 +5,7 @@
   summarize(rows) -> {n, reached, within4, within3, fastest, median, by_first}
 自分のターン番号: 先手(first=True)の k ターン目 = 通しターン 2k-1、後手 = 2k。"""
 from __future__ import annotations
+from ..play_api import global_turns
 
 from statistics import median
 
@@ -64,7 +65,7 @@ def reach_bound(rules, entry: str, seeds, *, deck=None, width: int = 300, max_ow
         fp = sd % 2                       # first_player=0 なら自分が先手
         first = fp == 0
         e = Engine.new_game(rules, [deck, list(opp_deck or ["T001"] * 40)], sd, fp)
-        r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, max_cands=max_cands, settled=settled)
+        r = reach_target(e, {}, 0, width=width, max_turn=global_turns(max_own_turn), goal=goal, max_cands=max_cands, settled=settled)
         row = {"seed": sd, "first": first, "reached": r.reached, "own_turn": own_turn(r.turn, first) if r.reached else None,
                "best": round(r.best_fraction, 3), "nodes": r.nodes}
         if r.reached and with_record:   # 開幕から M までの手の列（再生で同じ局面に戻せる）。make_record と同じ形

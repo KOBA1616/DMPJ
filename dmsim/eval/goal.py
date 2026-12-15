@@ -15,8 +15,9 @@ class Goal(Protocol):
 class WinGoal:
     """自分(me)の勝ち。M を経由せず「4T以内の勝ち」を直接の目標にする探索（V2）用。fraction は相手の盾を割った割合（導きだけ。届く判定は met）。"""
 
-    def __init__(self, me: int = 0):
+    def __init__(self, me: int = 0, deck_progress: bool = False):
         self.me = me
+        self.deck_progress = deck_progress   # True: 山札が減った割合(自分・相手のどちらか大きい方)も導きに足す。山札を引き切って勝つ筋(山札切れ・シャコガイル)へ導く
 
     def met(self, eng) -> bool:
         return (eng.s.result or {}).get("winner") == self.me
@@ -25,7 +26,10 @@ class WinGoal:
         if self.met(eng):
             return 1.0
         sh = len(eng.zlist("shield", 1 - self.me))
-        return max(0.0, (5 - sh) / 5) * 0.5   # 盾5枚前提の目安（勝ちそのものより必ず低くなる）
+        v = max(0.0, (5 - sh) / 5) * 0.5   # 盾5枚前提の目安（勝ちそのものより必ず低くなる）
+        if self.deck_progress:
+            v = max(v, 0.5 * max(1 - len(eng.zlist("deck", 0)) / 40, 1 - len(eng.zlist("deck", 1)) / 40))
+        return v
 
 
 def entry_goals(items: Sequence) -> tuple[list, AnyGoal]:

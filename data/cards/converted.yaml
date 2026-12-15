@@ -27178,7 +27178,8 @@ cards:
     コスト３以下のクリーチャーを１体、自分の墓地から出す。'
   source:
     official: dm22rp2x-tf1
-    review: pending
+    review: approved
+    review_note: "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)"
     notes: ツインパクト。入力データの呪文面の名前がクリーチャー面と重複していたため、カード名の後半を呪文面の名前にした
     aliases:
     - dm22rp1-t1
@@ -52857,7 +52858,7 @@ cards:
         count: 1
   source:
     official: dm25ex3-044
-    review: pending
+    review: approved
     notes: 墓地から出すのは play_free で表した
     aliases:
     - dm25rp4-040
@@ -56258,6 +56259,7 @@ cards:
     when:
       event: move
       to: graveyard
+      reason: destroy
       subject: self
     effect:
     - op: draw
@@ -56265,7 +56267,7 @@ cards:
       player: opp
   source:
     official: dm25rp4-066
-    review: pending
+    review: approved
     aliases:
     - dm25rp4-sec22
 - id: dm25rp4-071
@@ -58718,7 +58720,7 @@ cards:
         other: true
   source:
     official: dm26ex2-pr004
-    review: pending
+    review: approved
     aliases:
     - dm23rp3-03a
     - dm23rp3-05b
@@ -232580,7 +232582,7 @@ cards:
     reason: put
   source:
     official: dm25sd1-010
-    review: pending
+    review: approved
     notes: シビルカウント２は if の cmp＋count（バトルゾーンの闇のクリーチャー/タマシード合計>=2）で表し、シールドゾーンで自身に S・トリガーを与える常在型にした。
     aliases:
     - dm22rp1-017
@@ -351007,7 +351009,7 @@ cards:
     / 自分のマナゾーンのカードを１枚、裏向きにしてもよい。'
   source:
     official: dm23ex3-035
-    review: pending
+    review: approved
 - id: dm23ex3-038
   name: 「見よ！この美しき水晶の華を!!」
   types:
@@ -413568,7 +413570,7 @@ cards:
     このクリーチャーが攻撃する時、コスト６以下の進化ではないクリーチャーを１体、自分の墓地から出してもよい。'
   source:
     official: dm25sd1-001
-    review: pending
+    review: approved
     notes: 再変換ラウンド215。第179弾 ace_tamaseed の再変換。partial の [tamaseed, creature] を [tamaseed]
       に正規化。墓地枚数以下コストは cost_le の count 式（解決順どおり、ミル1枚の後で数える）。
     unsupported: []
@@ -413649,7 +413651,7 @@ cards:
     自分のアビスが離れる時、かわりにカードを４枚自分の墓地から選び、シャッフルして山札の下に置いてもよい。'
   source:
     official: dm25sd1-003
-    review: pending
+    review: approved
     notes: '再変換ラウンド215。第179弾 ace_tamaseed の再変換。partial の [tamaseed, creature] を [tamaseed]
       に正規化。「出た時」と「アビス・クリーチャー攻撃時」は独立した2つの誘発として書く。アビスは race_has: アビス（アビスロイヤル等を含む既成の読み）。離れる時の置換は
       kind: replace＋optional。墓地4枚未満では置換を出さないよう if で墓地枚数>=4を条件にする（置換の if は events.py:46
@@ -430263,7 +430265,7 @@ cards:
     ／  ローレンツ・タイフーン: カードを２枚引く。その後、自分の手札を１枚捨てる。'
   source:
     official: dmrp10-053
-    review: pending
+    review: approved
     aliases:
     - promoy22-051
 - id: dmrp12-006
@@ -433393,7 +433395,7 @@ cards:
     シビルカウント３：このクリーチャーが攻撃する時、自分の闇の、クリーチャーまたはタマシードが合計３つ以上あれば、相手の墓地にあるカードを１枚選んでもよい。そのカードの、出た時にトリガーする能力を、自分が１つ使ってもよい。その後、そのカードを持ち主の山札の下に置く。'
   source:
     official: dm26sd1-m005
-    review: pending
+    review: approved
     notes: シビルカウント３は if cmp（闇の、クリーチャーかタマシードの数 >= 3）。出た時の能力は use_cip（自分が使う）
     aliases:
     - dm22rp2-5a
@@ -476742,16 +476744,6 @@ cards:
   abilities:
   - kind: static
     affects:
-      owner: you
-      zone: hand
-      filter:
-        types:
-        - creature
-        race_has: 墓地にある
-    mod:
-      cost: -2
-  - kind: static
-    affects:
       zone: graveyard
       owner: you
       filter:
@@ -476794,7 +476786,7 @@ cards:
     notes: 原文どおり。アビスラッシュ付与は墓地のアビス・クリーチャーへの grant（付与されたキーワードの常在型も働く）。召喚コスト軽減は墓地のクリーチャーの支払うコスト
       -2（0以下にならない=最低1）。
     official: dm26sd1-m004
-    review: pending
+    review: approved
     aliases:
     - dm22rp1-1b
     - dm22rp1-or1
@@ -487645,7 +487637,7 @@ cards:
     official: dm23rp4-017
     aliases:
     - dm23rp4x-017
-    review: pending
+    review: approved
     notes: '出た時: 山札の上2枚を墓地に置き、その後コスト5以下のクリーチャーを墓地から出す(mill 後の墓地から選べる)。相手のターン中の自壊は
       dm26sd1-g008 と同じ型。2026-12-03 到達上限スレッドで変換(koba 承認)。'
   text: 'S・トリガー
@@ -487673,9 +487665,7 @@ cards:
           - creature
     if:
       not:
-        marked:
-          name: niga_flipped
-          scope: game
+        flipped: true
     effect:
     - op: destroy
       select:
@@ -487693,23 +487683,89 @@ cards:
       to: graveyard
     if:
       not:
-        marked:
-          name: niga_flipped
-          scope: game
+        flipped: true
     instead:
+    - op: flip
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    if:
+      flipped: true
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            zone: shield
+            owner: you
+        then:
+        - op: move
+          select:
+            zone: shield
+            owner: you
+            count: 1
+          to: graveyard
+          reason: put
+        - op: draw
+          count: 1
+        - op: mark
+          name: gokuki_discount
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+    mod:
+      cost: -2
+      cost_min: 1
+    if:
+      all:
+      - flipped: true
+      - marked:
+          name: gokuki_discount
+      - not:
+          marked:
+            name: gokuki_used
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      flipped: true
+    effect:
     - op: mark
-      name: niga_flipped
-      scope: game
+      name: gokuki_used
+  - kind: trigger
+    when:
+      event: move
+      from: shield
+      subject:
+        owner: you
+        filter: {}
+    if:
+      flipped: true
+    effect:
+    - op: may
+      body:
+      - op: flip
+        to: false
   source:
     official: dm25ex2-045
     aliases:
     - dm26ex4-cho035
-    review: pending
-    notes: ニガ側のみ。『獄鬼夜城側にする』は game スコープの印 niga_flipped で表し(1人1枚のフィールドとして近似)、獄鬼夜城側の能力(ターン開始時のシールド墓地置き→ドロー+コスト軽減、シールドが離れた時にニガ側へ戻す)は未実装(到達の上限測定に影響しない)。2026-12-03
-      koba 承認で変換。
-  text: 'クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。
-
-    自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。'
+    review: approved
+    notes: 両面フィールド。『裏側にする』は per-object の旗 flipped（op flip / cond flipped。ゾーンを移ると表に戻る）で表し、表の能力は if not flipped、裏の能力は if flipped で切り替える。獄鬼夜城側の「次に召喚する自分のクリーチャーのコストを2少なくする（0以下にならない）」は、そのターンの印 gokuki_discount（シールド墓地置き＋ドロー時に付く）が立ち、かつ gokuki_used（召喚で付く）が無い間だけ手札のクリーチャーに効く常在型（ターン単位の印なので同ターンに両者の裏側が同時に効く場合は区別しない近似）。2026-12-03 koba 承認で変換、2026-12-15 裏側を追加。
+  text: '欲望の邪道 ニガ=アブシューム: クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。 / 自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。 ／ 支配の邪道 獄鬼夜城: 自分のターンのはじめに、自分のシールドを１つ墓地に置いてもよい。そうしたら、カードを１枚引き、このターン、次に召喚する自分のクリーチャーのコストを２少なくする。ただし、コストは０以下にはならない。 / 自分のシールドが離れた時、このフィールドを《欲望の邪道 ニガ=アブシューム》側にしてもよい。'
 - id: dm29-010
   name: 氷牙バブル・ヘルマー公
   types:

@@ -1571,6 +1571,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         c.fortifies = None                          # 城の要塞化先も同様（第178弾）
         c.no_untap_next = False                     # ゾーン移動で新しいオブジェクトになるので凍結の印も消える
         c.hyper = False                             # ハイパーモードも新しいオブジェクトでは解ける
+        c.flipped = False                           # 裏返しも新しいオブジェクトでは表に戻る
         if to != "hand" and frm in ("hand", "hold"):
             c.strigger_off = False                  # S・トリガーの印は手札にある間だけ有効（手札を離れたら消える。バンドC2 U68）
             c.strigger_on = False

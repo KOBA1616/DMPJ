@@ -88,7 +88,7 @@ def test_verify_stops_at_first_failure(full_rules):
     ev = verify(rules, _cand(core=[{"id": None, "name": "無い札"}]))
     assert not ev.passed and ev.failed_at() == "cards" and len(ev.checks) == 1
     ev = verify(rules, _cand(types=["attack"], core=[{"id": "dm25ex3-028"}]))
-    assert ev.failed_at() == "type"
+    assert ev.failed_at() == "entry"          # 攻撃型は通しキル率で測る（2026-12-15）。setup（デッキ）が無ければ entry で落ちる
     ev = verify(rules, _cand(types=["resource"], core=[{"id": "dm25ex3-028"}]))
     assert ev.failed_at() == "entry"
     ev = verify(rules, _cand(types=["lock"], lock_mode="active", core=[{"id": "dm25ex3-028"}]))
@@ -195,7 +195,7 @@ def test_known_loop_names_from_registry():
     cur, raw = R.known_loop_names(), R.known_loop_names(current=False)
     assert {"saga", "akashic", "akashic_hd2"} <= set(cur)
     assert all(n.endswith("_v1") for n in raw) and not any(n.startswith("auto/") for n in raw)
-    assert all(r["id"].startswith("jashin") or r["id"].endswith("_cert") for r in R.combo_rows(types=("loop",), hand_made=False))   # certgap の自動証明書行(<id>_cert)も自動生成
+    assert all(r["id"].startswith("jashin") or r["id"].endswith(("_cert", "_h")) for r in R.combo_rows(types=("loop",), hand_made=False))   # certgap の自動証明書行(<id>_cert)と入口補強の行(<id>_h)も自動生成
 
 
 def test_entries_and_get_window(tmp_path):

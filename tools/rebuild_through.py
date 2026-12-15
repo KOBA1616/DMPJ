@@ -12,21 +12,7 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tests"))
 from _conv_cache import full_rules
 from dmsim.cards.decks import load_deck
 from dmsim.discovery.killrate import auto_entries
-from dmsim.discovery.rebuild_supply import rebuild
-from dmsim.eval import loop_entry as L
-from dmsim.eval import reach_bound as RB
-from dmsim.eval.api import measure_kill
-from dmsim.eval.results import wilson
-
-
-def through(rules, deck, entries, seeds, *, width, info, certs, workers, finish, save, fair_opts=None):
-    r = measure_kill(rules, deck, entries, seeds, info=info, opp_level=1, max_own_turn=4, width=width, finish=finish, certs=certs, workers=workers, save=save,
-                     fair_opts=fair_opts)
-    s = r["summary"]
-    bf = s.get("by_finish") or {}
-    k = bf[s["best_finish"]]["kill"] if bf else s["kill"]
-    p, lo, hi = wilson(k, s["n"])
-    return {"n": s["n"], "reach": s["reach"], "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)], "best_finish": s.get("best_finish")}
+from dmsim.discovery.rebuild_through import RebuildSpec, rebuild_through
 
 
 def main():
@@ -37,46 +23,23 @@ def main():
     ap.add_argument("--confirm-n", type=int, default=100); ap.add_argument("--confirm-width", type=int, default=300)
     ap.add_argument("--top", type=int, default=2); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--no-fair", action="store_true")
+    ap.add_argument("--kinds", default="mill,draw,ramp,cheat"); ap.add_argument("--swaps", default="4,8")
     a = ap.parse_args()
+    spec = RebuildSpec(finish=tuple(a.finish.split(",")), screen_n=a.screen_n, screen_width=a.screen_width, confirm_n=a.confirm_n,
+                       confirm_width=a.confirm_width, top=a.top, with_fair=not a.no_fair, workers=a.workers, tag=a.tag,
+                       kinds=tuple(a.kinds.split(",")), swaps=tuple(int(x) for x in a.swaps.split(",")))
     rules = full_rules()
-    entries = a.entries.split(",")
-    finish = a.finish.split(",")
     certs = {k: v for k, v in auto_entries().items() if v}
-    ls = L.load(entries[0])
     base = load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml"))
-    variants = {"base": base}
-    for kind in ("mill", "draw", "ramp", "cheat"):
-        for ns in (4, 8):
-            variants[f"{kind}{ns}"] = rebuild(rules, base, ls, kind, n_swap=ns)
-    variants = {k: v for k, v in variants.items() if k == "base" or v != base}
-    scored = []
-    for name, deck in variants.items():   # 絞り込みの局は確認の局(100〜)と重ならない 300〜
-        s = through(rules, deck, entries, range(300, 300 + a.screen_n), width=a.screen_width, info="cheat", certs=certs, workers=a.workers, finish=finish, save=f"rt-{a.tag}-screen-{name}")
-        scored.append((s["kill"], s["reach"], name))
-        print("screen", name, s, flush=True)
-    scored.sort(reverse=True)
-    names = ["base"] + [n for _, _, n in scored if n != "base"][:a.top]
-    out = {"screen": scored, "confirm": {}}
-    for name in names:
-        deck = variants[name]
-        row = {"cheat": through(rules, deck, entries, range(100, 100 + a.confirm_n), width=a.confirm_width, info="cheat", certs=certs, workers=a.workers, finish=finish, save=f"rt-{a.tag}-cheat-{name}")}
-        if not a.no_fair:
-            row["fair"] = through(rules, deck, entries, range(100, 100 + a.confirm_n), width=300, info="fair", certs=certs, workers=a.workers,
-                                  finish=["script", "fair"], save=f"rt-{a.tag}-fair-{name}")
-        rows = RB.reach_bound(rules, entries[0], range(1, 61), width=60, deck=deck)   # 既存の指標: 縮約 M への4T以内到達率(reach_bound)
-        row["reach_bound_within4"] = round(RB.summarize(rows)["within4"], 4)
-        out["confirm"][name] = row
-        print("confirm", name, row, flush=True)
-    b = out["confirm"]["base"]["cheat"]
-    for name in names[1:]:
-        c = out["confirm"][name]["cheat"]
-        if c["kill_rate"] > b["kill_rate"] and c["kill_ci"][0] >= b["kill_rate"]:
-            Path(ROOT / "data/decks/auto").mkdir(parents=True, exist_ok=True)
-            path = ROOT / f"data/decks/auto/{a.tag}_{name}.yaml"
-            path.write_text(yaml.safe_dump({"name": f"{a.tag}_{name}", "note": f"rebuild_through の案。元 {a.deck}。通し4Tキル(山札可視) {b['kill_rate']} → {c['kill_rate']}", "deck": variants[name]}, allow_unicode=True, sort_keys=False), encoding="utf-8")
-            print("saved", path, flush=True)
+    rep = rebuild_through(rules, base, a.entries.split(","), certs=certs, spec=spec, log=lambda m: print(m, flush=True))
+    if rep.best:
+        b = rep.confirm["base"]["cheat"]; c = rep.confirm[rep.best]["cheat"]
+        (ROOT / "data/decks/auto").mkdir(parents=True, exist_ok=True)
+        path = ROOT / f"data/decks/auto/{a.tag}_{rep.best}.yaml"
+        path.write_text(yaml.safe_dump({"name": f"{a.tag}_{rep.best}", "note": f"rebuild_through の案。元 {a.deck}。通し4Tキル(山札可視) {b.kill_rate} → {c.kill_rate}", "deck": rep.decks[rep.best]}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        print("saved", path, flush=True)
     (ROOT / "logs").mkdir(exist_ok=True)
-    (ROOT / "logs" / f"rebuild_through_{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    (ROOT / "logs" / f"rebuild_through_{a.tag}.json").write_text(json.dumps(rep.as_dict(), ensure_ascii=False, indent=1))
 
 
 main()

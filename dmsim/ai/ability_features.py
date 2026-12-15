@@ -78,7 +78,7 @@ SPELL_LIST_KEYS = [("spell", "spell"), ("sst_spell", "sst_spell"),
 # defs.Checker.cond / .expr が受理するキー。defs 側に定数が無いため
 # 写しを持つ（増えた場合は coverage の other として検出される）。
 COND_KINDS = ["exists", "cmp", "not", "all", "any", "marked",
-              "self_marked", "is_turn", "face_up", "hyper", "alt_paid",
+              "self_marked", "is_turn", "face_up", "hyper", "flipped", "alt_paid",
               "vivid_paid", "ddd_paid", "subject_tapped", "power_ge",
               "extra_turn"]
 EXPR_KINDS = ["count", "civ_count", "distinct_cost_count",
@@ -413,6 +413,7 @@ BASE_VOCABULARIES = {
   "dswitch",
   "end_turn",
   "extra_turn",
+  "flip",
   "flip_down",
   "flip_up",
   "force_battle",

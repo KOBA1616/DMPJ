@@ -14,6 +14,7 @@ from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn, DECISION_OWN_TURN as RB_DECISION
 from dmsim.search.api import reach_target
 from dmsim.discovery.rebuild_supply import supply_kind
+from dmsim.play_api import global_turns  # noqa: E402
 
 
 def arranged(rules, deck, useful, sd, top, need=()):
@@ -55,7 +56,7 @@ def _one(a):
     useful = sorted(useful)
     need = [p.match["name"] for p in ls.minimal if p.match.get("name") for _ in range(p.n)] if need_first else []
     e, first = arranged(rules, deck, useful, sd, top, need)
-    r = reach_target(e, {}, 0, width=width, max_turn=2 * mt, goal=MinimalGoal(ls))
+    r = reach_target(e, {}, 0, width=width, max_turn=global_turns(mt), goal=MinimalGoal(ls))
     return {"seed": sd, "first": first, "reached": r.reached, "own_turn": own_turn(r.turn, first) if r.reached else None, "best": round(r.best_fraction, 3)}
 
 

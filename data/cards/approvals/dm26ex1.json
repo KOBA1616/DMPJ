@@ -1,0 +1,15 @@
+{
+"dm26ex1-018": {
+"by": "human",
+"def_hash": "4b1b849e30dae3ff",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:blocker",
+"op:may",
+"op:move"
+],
+"vocab_ver": "83eb9d6816e3d06f"
+}
+}

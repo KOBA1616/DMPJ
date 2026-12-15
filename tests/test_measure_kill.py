@@ -140,3 +140,51 @@ def test_reach_target_collect_returns_sorted_alternatives(rules):
             assert ts == sorted(ts) and all(goal.met(a) for a in alts)
             return
     pytest.skip("この seed 範囲では到達しなかった")
+
+
+def test_kill_summary_picks_best_finish():
+    rows = [{"seed": 1, "m_turn": 3, "win_turn": 4, "cause": "won", "by_finish": {"a": {"win_turn": None}, "b": {"win_turn": 4}}},
+            {"seed": 2, "m_turn": None, "win_turn": None, "cause": "no_reach", "by_finish": {}}]
+    res = {"summary": R.summarize_kill(rows, 4), "basis_hash": "h"}
+    k = api.kill_summary(res)
+    assert k.n == 2 and k.reach == 1 and k.best_finish == "b" and k.kill == 1 and k.finish_within == 1.0 and k.basis_hash == "h"
+
+
+def test_kill_settings_fair_and_kwargs():
+    s = api.KillSettings(finish=("script", "direct"), workers=2)
+    f = s.fair()
+    assert f.info == "fair" and f.finish == ("script", "fair") and s.info == "cheat"
+    kw = s.kwargs()
+    assert kw["finish"] == ["script", "direct"] and kw["max_own_turn"] == 4 and kw["width"] == 300
+
+
+def test_rebuild_through_selects_with_stub(monkeypatch):
+    from dmsim.discovery import rebuild_through as RT
+    monkeypatch.setattr(RT, "variants_of", lambda rules, deck, entry, spec: {"base": deck, "mill4": deck + ["x"]})
+    monkeypatch.setattr(RT.RB, "reach_bound", lambda *a, **k: [])
+    monkeypatch.setattr(RT.RB, "summarize", lambda rows: {"within4": 0.0})
+    def stub(rules, d, entries, seeds, st, certs=None):
+        k = 10 if "x" in d else 2
+        return api.KillSummary(n=100, reach=20, reach_rate=.2, kill=k, kill_rate=k / 100, kill_ci=(k / 100 - .01, k / 100 + .01), best_finish=None, causes={}, basis_hash="h"), {}
+    rep = RT.rebuild_through(None, ["a"], ["e"], spec=RT.RebuildSpec(), log=lambda m: None, measure=stub)
+    assert rep.best == "mill4" and "fair" in rep.confirm["base"] and rep.as_dict()["best"] == "mill4"
+
+
+def test_kill_summary_brief_uses_best_finish():
+    from dmsim.eval.api import kill_summary
+    res = {"basis_hash": "h", "summary": {"n": 10, "reach": 5, "reach_rate": 0.5, "kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3), "causes": {}, "best_finish": "direct",
+                                           "by_finish": {"script": {"kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3)}, "direct": {"kill": 3, "kill_rate": 0.3, "kill_ci": (0.1, 0.6)}}}}
+    b = kill_summary(res).brief()
+    assert b["kill"] == 3 and b["kill_rate"] == 0.3 and b["best_finish"] == "direct" and b["kill_ci"] == [0.1, 0.6]
+
+
+def test_run_through_measures_decks_without_entries_directly():
+    from dmsim.discovery import killrate as KR
+    seen = []
+
+    def fake(rules, deck, es, seeds, **kw):
+        seen.append((list(es), kw.get("target"), kw.get("info")))
+        return {"basis_hash": "h", "summary": {"n": 2, "reach": 2, "reach_rate": 1.0, "kill": 1, "kill_rate": 0.5, "kill_ci": (0.1, 0.9), "causes": {}}}
+    out = KR.run_through(None, [], {"d": ["x"]}, games=2, measure=fake)
+    assert seen == [([], "win", "cheat")]
+    assert out["rows"][0]["kill_estimate"] == 0.5 and out["rows"][0]["deck"] == "d"
