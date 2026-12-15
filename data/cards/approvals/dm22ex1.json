@@ -1,0 +1,32 @@
+{
+"dm22ex1-007": {
+"by": "human",
+"def_hash": "1f6dd7a643401d3d",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:triple_breaker",
+"op:choose",
+"op:if",
+"op:may",
+"op:modify",
+"op:move"
+],
+"vocab_ver": "b5248bbc1167b310"
+},
+"dm22ex1-025": {
+"by": "human",
+"def_hash": "a68e3bfc0d639a54",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:blocker",
+"op:choose",
+"op:move",
+"op:play_free"
+],
+"vocab_ver": "56595db2ded71d0f"
+}
+}

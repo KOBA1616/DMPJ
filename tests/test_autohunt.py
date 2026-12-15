@@ -112,3 +112,73 @@ def test_target_decks_first(tmp_path):
     assert A.target_first(["data/decks/a.yaml", "data/decks/b.yaml"], p) == ["data/decks/b.yaml", "data/decks/a.yaml"]
     assert A.target_first(["data/decks/a.yaml"], tmp_path / "none.yaml") == ["data/decks/a.yaml"]
     assert A.target_first([])[:3] == ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"]
+
+
+def test_adopt_by_kill_uses_through_kill(tmp_path):
+    from dmsim.eval.api import KillSummary
+    (tmp_path / "data/loops/entry/auto").mkdir(parents=True)
+    (tmp_path / "data/loops/entry/auto/c1.json").write_text("{}")
+    calls = []
+    def stub(rules, deck, entries, seeds, st, certs=None):
+        calls.append((list(entries), st.target))
+        k = 2 if entries else 0
+        return KillSummary(n=8, reach=4, reach_rate=.5, kill=k, kill_rate=k / 8, kill_ci=(0, 1), best_finish="direct", causes={}, basis_hash="h"), {}
+    rep = {"id": "c1", "stage": "certified"}
+    a = AH.adopt_by_kill(None, ["x"] * 40, rep, {"adopt_games": 8}, root=tmp_path, measure=stub)
+    assert a["adopted"] and a["via"] == "m" and calls == [(["auto/c1"], "m"), ([], "win")]
+    b = AH.adopt_by_kill(None, ["x"] * 40, {"id": "c2", "stage": "none"}, {"adopt_games": 8}, root=tmp_path, measure=stub)
+    assert not b["adopted"] and b["m"] is None and b["win"]["kill"] == 0
+
+
+def test_adopt_by_kill_attack_candidate_needs_margin_over_baseline(tmp_path):
+    from dmsim.eval.api import KillSummary
+    def stub(rules, deck, entries, seeds, st, certs=None):
+        k = 6 if "new" in deck else 2
+        return KillSummary(n=16, reach=0, reach_rate=0, kill=k, kill_rate=k / 16, kill_ci=(0, 1), best_finish=None, causes={}, basis_hash="h"), {}
+    base = ["x"] * 40
+    a = AH.adopt_by_kill(None, base, {"id": "n", "stage": "none", "deck": ["new"] + base[1:]}, {"adopt_games": 16}, root=tmp_path, measure=stub)
+    assert a["adopted"] and a["via"] == "win" and a["win_cand"]["kill"] == 6
+    b = AH.adopt_by_kill(None, base, {"id": "n", "stage": "none", "deck": ["y"] + base[1:]}, {"adopt_games": 16}, root=tmp_path, measure=stub)
+    assert not b["adopted"]
+
+
+def test_boost_core_swaps_least_common_noncore():
+    deck = ["a"] * 2 + ["b"] * 3 + ["c"] * 1 + ["d"] * 4
+    out = AH.boost_core(deck, ["a"])
+    assert len(out) == len(deck) and out.count("a") == 4 and out.count("c") == 0 and out.count("d") == 4 and AH.boost_core(deck, ["d"]) == deck
+
+
+def test_autodeck_through_pending_groups_and_save(tmp_path):
+    from dmsim.discovery import autodeck_through as AT
+    (tmp_path / "through_auto_x_draw.yaml").write_text("deck: []\n")
+    g = AT.pending_groups(["auto/x", "auto/y", "z_v1", "auto/adopted"], tmp_path, [], first=["auto/adopted"], limit=2)
+    assert g == [["auto/adopted"], ["auto/y"]]
+    row = {"entries": ["auto/y"], "design": "draw", "trail": ["draw"], "deck": ["a"] * 40, "cheat": {"kill_rate": 0.1}}
+    assert AT.save_row(row, tmp_path).name == "through_auto_y_draw.yaml"
+    assert AT.pending_groups(["auto/y"], tmp_path, []) == []
+
+
+def test_adopt_by_kill_records_both_bases(tmp_path):
+    from dmsim.eval.api import KillSummary
+    (tmp_path / "data/loops/entry/auto").mkdir(parents=True)
+    (tmp_path / "data/loops/entry/auto/c1.json").write_text("{}")
+    def stub(rules, deck, entries, seeds, st, certs=None):
+        k = (0 if st.info == "fair" else 3) if entries else 0
+        return KillSummary(n=8, reach=4, reach_rate=.5, kill=k, kill_rate=k / 8, kill_ci=(0, 1), best_finish="direct", causes={}, basis_hash="h"), {}
+    rep = {"id": "c1", "stage": "certified"}
+    cfg = {"adopt_games": 8, "adopt_fair": True}
+    a = AH.adopt_by_kill(None, ["x"] * 40, rep, cfg, root=tmp_path, measure=stub)
+    assert a["adopted_cheat"] and not a["adopted_fair"] and a["adopted"] and a["fair"]["kill"] == 0
+    f = AH.adopt_by_kill(None, ["x"] * 40, rep, {**cfg, "adopt_basis": "fair"}, root=tmp_path, measure=stub)
+    assert not f["adopted"] and f["adopted_cheat"]
+    assert AH.adopt_by_kill(None, ["x"] * 40, rep, {**cfg, "adopt_basis": "both"}, root=tmp_path, measure=stub)["adopted"] is False
+
+
+def test_compare_objectives_and_pending_per_objective(tmp_path):
+    from dmsim.discovery import autodeck_through as AT
+    c = {"kill": 3, "n": 10}
+    rows = [{"entries": ["e"], "objective": "cheat", "design": "draw", "trail": ["draw"], "deck": ["a"] * 40, "cheat": c, "fair": {"kill": 0, "n": 10}},
+            {"entries": ["e"], "objective": "fair", "design": "base", "trail": ["base"], "deck": ["b"] * 40, "cheat": {"kill": 1, "n": 10}, "fair": {"kill": 1, "n": 10}}]
+    cmp = AT.compare_objectives(rows)
+    assert cmp[0]["same_deck"] is False and cmp[0]["fair"]["fair"] == "1/10" and cmp[0]["cheat"]["fair"] == "0/10"
+    assert AT.pending_groups(["e"], tmp_path, rows, objective="cheat") == [] and AT.pending_groups(["e"], tmp_path, rows[:1], objective="fair") == [["e"]]

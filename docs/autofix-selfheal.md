@@ -9,3 +9,4 @@
 5. `data/autofix/health.yaml` は日次の PR でコミットする（次回の実行が連続失敗を引き継ぐため）。
 6. **Rust の追従確認**: 発見の日次実行（`tools/auto_hunt.py`）が先頭で `tools/rust_sync.py` を呼ぶ（スタンプが古い時だけ dmcore を作り直し・Rust テスト・記録）。失敗しても止めず Python で続け、結果は `data/discovery/hunt_latest.json` の `rust_sync`（ok / build_failed / tests_failed）に残る。tests_failed が続く時は FAILED の diff を見て rust/dmcore/src/engine.rs に Python と同じ変更を入れる。
 7. **入口・経路ファイルの欠落点検**: `tools/audit_entries.py`（日次の末尾で自動実行、結果は hunt_latest.json の `entry_audit.missing_files` と `files_to_commit`）。登録簿に載った入口・経路のファイルがコミットから漏れると測定が FileNotFoundError になるため、日次のコミットは `files_to_commit` も add する。測定側（killrate.auto_entries）は欠落行を飛ばす。
+- 入口Mのフィニッシュ除外: 入口の作り方(pipeline の given_board 退避など縮約が効かない経路)では、渡した盤面の勝ち手段(part=win、無タグなら場の札)がそのまま入る。tools/audit_entries.py が「入口の場にフィニッシュ札」を日次で検出し、--drop-finishers で外せるか(段1が落ちないか)を確かめる。ルーラー段1が成立しない種類(jashin 系)は判定不能として飛ばす。

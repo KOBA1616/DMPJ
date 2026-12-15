@@ -61,6 +61,7 @@ fn raw_move(s: &mut GameState, spec: &NewGameSpec, cid: i64, to: &str) {
         c.fortifies = None;
         c.no_untap_next = false;
         c.hyper = false;
+        c.flipped = false;
         c.sst = false;
         c.stp = false;
         c.odrive = false;

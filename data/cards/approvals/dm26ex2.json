@@ -1,0 +1,34 @@
+{
+"dm26ex2-071": {
+"by": "human",
+"def_hash": "603a3af796d14432",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:s_trigger",
+"op:discard",
+"op:draw",
+"op:may",
+"op:repeat"
+],
+"vocab_ver": "38debd8acc31f6cf"
+},
+"dm26ex2-pr004": {
+"by": "human",
+"def_hash": "fef120bd08043fdb",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:blocker",
+"kw:double_breaker",
+"op:destroy",
+"op:mill",
+"op:modal",
+"op:modify",
+"op:play_free"
+],
+"vocab_ver": "1ae691ff017c63e5"
+}
+}

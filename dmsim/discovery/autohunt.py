@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 600, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
-            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "autodeck_through": True, "autodeck_seconds": 600, "autodeck_groups": 1, "adopt_by_kill": True, "adopt_fair": True, "adopt_basis": "cheat", "adopt_min_kill_fair": 1, "autodeck_objectives": ["cheat", "fair"], "adopt_games": 16, "adopt_width": 100, "adopt_min_kill": 2, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -132,7 +132,69 @@ def _run_in_deck(base, rules, cand: dict, deck: list[str], **kw) -> dict:
     fitted = fit_board(cand, deck)
     if fitted is None:   # デッキに収まらない盤面（山札切れ・生成物だけの盤面）は候補にしない
         return {"id": cand.get("id"), "stage": "none", "note": "盤面がデッキに収まらない"}
-    return base(rules, {**fitted, "deck": list(deck)}, **kw)
+    r = base(rules, {**fitted, "deck": list(deck)}, **kw)
+    if isinstance(r, dict):
+        r.setdefault("core_ids", sorted({c["id"] for c in fitted.get("core", [])}))   # 候補の中核札(採否で中核を増やした案を作る材料)
+    return r
+
+
+def boost_core(deck: list[str], core_ids, limit: int = 4) -> list[str]:
+    """中核札を最大 limit 枚まで増やした案(同名の中核以外で最も枚数の少ない札の1枚と入れ替え)。attack 型など M を経由しない候補を、元デッキの基準線と比べる材料。
+    増やせない(既に limit 枚・入れ替える札が無い)なら元のまま。"""
+    from collections import Counter
+    out, cnt = list(deck), Counter(deck)
+    core = set(core_ids)
+    for c in sorted(core):
+        while cnt[c] < limit:
+            pool = [x for x in cnt if x not in core and cnt[x] > 0]
+            if not pool:
+                break
+            d = min(pool, key=lambda x: (cnt[x], x))
+            out.remove(d)
+            out.append(c)
+            cnt[d] -= 1
+            cnt[c] += 1
+            if cnt[d] == 0:
+                del cnt[d]
+    return out
+
+
+def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = REPO, measure=None) -> dict:
+    """候補の採否を、ループ証明書ではなく通しキル率(開幕から同じ局で自分の4T以内に勝つ率)で決める(2026-12-15)。
+    証明書が通った候補(certified/registered)は、その入口の M を経由した通しキル率を、デッキ単位の「M を経由しない勝ち」(attack 型を含む)と並べて測る。
+    採用(adopted)は、M 経由が adopt_min_kill 局以上で勝った時(既定 16局中2局＝約12%。M を経由しない勝ちはデッキ単位の基準線 win として並記するだけ)。証明書は採否ではなく手順の再生(finish=script)の材料。戻り: {adopted, via, m: 要約, win: 要約}。"""
+    from ..eval.api import KillSettings, measure_kill_with
+    measure = measure or measure_kill_with
+    n, seeds = cfg.get("adopt_games", 8), range(100, 100 + cfg.get("adopt_games", 8))
+    out: dict = {"adopted": False, "via": None, "m": None, "win": None}
+    ent = root / "data/loops/entry/auto" / f"{rep.get('id')}.json"
+    st = dict(max_own_turn=4, width=cfg.get("adopt_width", 100), workers=cfg.get("killrate_workers"))
+    if ent.exists() and rep.get("stage") in ("certified", "registered"):
+        k, _ = measure(rules, deck, [f"auto/{rep['id']}"], seeds, KillSettings(finish=("script", "direct"), **st))
+        out["m"] = k.brief()
+    key = ("win", tuple(sorted(deck)), n, st["width"])   # M を経由しない勝ち(殴り型を含む)はデッキ単位の基準線で候補に依らない。採否には使わず、デッキごとに1回だけ測って並記する(実測 2026-12-15: 候補ごとの採否に使うと同じデッキの候補が全部採用になった)
+    cache = cfg.setdefault("_win_cache", {})
+    if key not in cache:
+        k, _ = measure(rules, deck, [], seeds, KillSettings(target="win", **st))
+        cache[key] = k.brief()
+    out["win"] = cache[key]
+    if out["m"] and out["m"]["kill"] >= cfg.get("adopt_min_kill", 2):
+        out.update(adopted=True, via="m")
+    cdeck = rep.get("deck")   # M を経由しない(attack 型)候補: 候補を入れたデッキの勝ちが、元デッキの基準線より adopt_win_margin 局以上多ければ採用(元と同じデッキでは差が出ないので、候補のデッキが別の時だけ)
+    if not out["adopted"] and cdeck and sorted(cdeck) != sorted(deck):
+        k, _ = measure(rules, list(cdeck), [], seeds, KillSettings(target="win", **st))
+        out["win_cand"] = k.brief()
+        if k.kill - out["win"]["kill"] >= cfg.get("adopt_win_margin", 3):
+            out.update(adopted=True, via="win")
+    out["adopted_cheat"] = out["adopted"]
+    if cfg.get("adopt_fair") and ent.exists() and rep.get("stage") in ("certified", "registered"):   # 山札を見ない(公平)水準の採否も同じ入口で測り、2基準の違いを残す(M を経由しない勝ちは公平では測れない)
+        k, _ = measure(rules, deck, [f"auto/{rep['id']}"], seeds, KillSettings(**st).fair())
+        out["fair"] = {"n": k.n, "reach": k.reach, "kill": k.kill, "kill_rate": k.kill_rate}
+    out["adopted_fair"] = bool(out.get("fair") and out["fair"]["kill"] >= cfg.get("adopt_min_kill_fair", 1))
+    basis = cfg.get("adopt_basis", "cheat")   # 最終の採否に使う基準: cheat(山札可視) / fair(公平) / both(両方満たす) / either(どちらか)
+    out["adopt_basis"] = basis
+    out["adopted"] = {"cheat": out["adopted_cheat"], "fair": out["adopted_fair"], "both": out["adopted_cheat"] and out["adopted_fair"], "either": out["adopted_cheat"] or out["adopted_fair"]}[basis]
+    return out
 
 
 def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry.PATH, run=None) -> dict:
@@ -150,9 +212,16 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
         if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-") and r["id"] not in in_registry:
             for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
                 f.unlink(missing_ok=True)
+    reports = [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]
+    if cfg.get("adopt_by_kill") and reports:   # 採否は通しキル率で(証明書は材料)。失敗しても発見は止めない
+        for rp, r in zip(reports, out["reports"]):
+            try:
+                r = {**r, "deck": boost_core(deck, r.get("core_ids") or [])}   # 中核を増やした案を attack 型の比較用に持たせる
+                rp["adoption"] = adopt_by_kill(rules, deck, r, cfg)
+            except Exception as ex:
+                rp["adoption"] = {"adopted": False, "error": f"{type(ex).__name__}: {ex}"}
     return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
-            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
-            "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
+            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]], "reports": reports}
 
 
 def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
@@ -188,6 +257,26 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
             decks[ref] = load_deck(ref)
         except Exception:
             continue
+    res = _run_killrate(rules, cfg, entries, decks, auto, cands, log=log, clock=clock, measure=measure)
+    if isinstance(res, dict):
+        res["attack"] = attack_rows(path)   # 攻撃型（Mを経由しない直接探索）の登録時の通しの4Tキル率。入口型と同じ目標15%で並べる
+    return res
+
+
+def attack_rows(path=registry.PATH) -> list[dict]:
+    """登録簿の攻撃型(types に attack)の行ごとの通しキル率（登録時の測定値）。登録簿に行が増えれば自動で対象になる。"""
+    out = []
+    for kind in ("entries", "rejected"):
+        for r in registry.load(path)[kind]:
+            a = (r.get("measured") or {}).get("attack")
+            if "attack" in (r.get("types") or []) and a:
+                out.append({"id": r["id"], "deck": r.get("setup"), "kill": a["kill"], "n": a["n"], "kill_rate": a["kill_rate"], "kill_ci": a["kill_ci"],
+                            "meets_target": a["kill_rate"] >= 0.15, "registered": kind == "entries"})
+    return sorted(out, key=lambda x: -x["kill_rate"])
+
+
+def _run_killrate(rules, cfg: dict, entries, decks, auto, cands, *, log=print, clock=time.time, measure=None):
+    from . import killrate as KR
     if cfg.get("killrate_through", True):   # 既定: 開幕から同じ局の通しキル率（相手段階1・自分の4T）。False で従来の到達×勝ち切り
         return KR.run_through(rules, entries, decks, certs=auto, games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
                               max_turn=4, opp_level=1, info=cfg.get("killrate_info", "cheat"), width=cfg.get("killrate_width", 300), workers=cfg.get("killrate_workers"),
@@ -215,6 +304,59 @@ def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate
         except Exception:
             continue
     return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0), finish=finish_rates(killrate))
+
+
+def run_rebuild_through_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None) -> dict:
+    """通しキル率が目標未満のデッキ(日次の killrate の行)を、通しキル率で組み直す(rebuild_through)。入口は行の入口、証明書は登録簿から。結果は {デッキ: 報告の辞書}。
+    cfg の rebuild_through_decks が空でなければ、その数だけ(既定1)を、キル率の低い順に回す。"""
+    from . import killrate as KR
+    from .rebuild_through import RebuildSpec, rebuild_through
+    certs = KR.auto_entries(path)
+    rows = [r for r in (killrate or {}).get("rows", []) if "kill_estimate" in r and not r.get("meets_target")]
+    rows.sort(key=lambda r: r["kill_estimate"])
+    out = {}
+    spec = RebuildSpec(tag="daily", confirm_n=cfg.get("rebuild_through_n", 60), screen_n=cfg.get("rebuild_through_screen_n", 24), workers=cfg.get("killrate_workers"))
+    for r in rows[: cfg.get("rebuild_through_decks", 1)]:
+        try:
+            out[r["deck"]] = rebuild_through(rules, load_deck(r["deck"]), [e for e in r["entry"].split(",") if e], certs=certs, spec=spec, log=log).as_dict()
+        except Exception as ex:   # 1件の失敗で止めない
+            out[r["deck"]] = {"error": f"{type(ex).__name__}: {ex}"}
+    return out
+
+
+def run_autodeck_through_for(rules, cfg: dict, adopted: list[str], *, path=registry.PATH, out_dir: Path = OUT, deck_dir: Path | None = None, log=print, clock=time.time) -> dict:
+    """発見→デッキ生成: 今日採用された入口（adopt_by_kill）と、まだ案の無い登録済み入口から、候補デッキを通しキル率で組み、data/decks/auto/through_* に残す。
+    1日 autodeck_groups 組・autodeck_seconds 秒まで。時間切れは状態(キャッシュ)に残り、翌日の実行が続きから回す。"""
+    import json as _json
+    from . import autodeck_through as AT
+    from . import killrate as KR
+    deck_dir = deck_dir or REPO / "data/decks/auto"
+    certs = {k: v for k, v in KR.auto_entries(path).items() if v}
+    rows_p = out_dir / "autodeck_rows.json"
+    rows = _json.loads(rows_p.read_text(encoding="utf-8")) if rows_p.exists() else []
+    cache = AT.Cache(out_dir / "autodeck_cache.json", time.time() + cfg.get("autodeck_seconds", 600))
+    res: dict = {"groups": [], "partial": False, "compare": []}
+    for obj in cfg.get("autodeck_objectives", ["cheat", "fair"]):   # 山登りの採否基準ごと(山札可視 / 公平)に同じ入口で案を作り、最終の公平の通しキル率を比べる
+        spec = AT.DeckSpec(workers=cfg.get("killrate_workers"), confirm_n=cfg.get("autodeck_confirm_n", 60), objective=obj)
+        for g in AT.pending_groups(list(certs) or list(KR.auto_entries(path)), deck_dir, rows, first=adopted, limit=cfg.get("autodeck_groups", 1), objective=obj):
+            try:
+                row = AT.run_group(rules, g, spec, cache, certs=certs, log=log)
+            except AT.TimeUp:
+                res["partial"] = True
+                break
+            except Exception as ex:   # 1組の失敗で止めない
+                res["groups"].append({"entries": g, "objective": obj, "error": f"{type(ex).__name__}: {ex}"})
+                continue
+            if row:
+                AT.save_row(row, deck_dir)
+                rows.append(row)
+                out_dir.mkdir(parents=True, exist_ok=True)
+                rows_p.write_text(_json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+                res["groups"].append({"entries": g, "objective": obj, "design": row["design"], "kill": row["cheat"]["kill"], "n": row["cheat"]["n"]})
+        if res["partial"]:
+            break
+    res["compare"] = AT.compare_objectives(rows)
+    return res
 
 
 ROTATE_LINES = 1000   # 追記ログ(killrate_runs / hunt_runs)の行数上限
@@ -256,6 +398,8 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
     summary = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "head": _head(), "games": games, "errors": sum("error" in r for r in rows),
                "regression": regression, "regression_failed": [k for k, v in regression.items() if v.get("ok") is False],
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
+               "adopted": [x["id"] for r in rows for x in r.get("reports", []) if (x.get("adoption") or {}).get("adopted")],
+               "adopted_by_basis": {b: [x["id"] for r in rows for x in r.get("reports", []) if (x.get("adoption") or {}).get(f"adopted_{b}")] for b in ("cheat", "fair")},
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
     def left() -> float:   # 全体の上限(total_seconds)までの残り。各段はこれと自分の予算の小さい方で動く
@@ -286,6 +430,17 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         summary["certgap"] = {k: v.get("status") for k, v in CG.fill(seconds=min(cfg["certgap_seconds"], left()), item_seconds=cfg["certgap_item_seconds"], retry=True).items()}
     if cfg.get("rebuild") and left() > 0:   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
         summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
+    if cfg.get("rebuild_through") and left() > 0:   # 目標未満の組を通しキル率で組み直す(既定は切。重い)
+        summary["rebuild_through"] = run_rebuild_through_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
+    if cfg.get("autodeck_through") and left() > 0:   # 発見(採用された入口)から新規デッキを自動生成し、通しキル率で入れ替え探索する(1日少しずつ)
+        adopted = [f"auto/{rp['id']}" for r in rows for rp in r.get("reports", []) if (rp.get("adoption") or {}).get("adopted")]
+        cfg["autodeck_seconds"] = min(cfg.get("autodeck_seconds", 600), max(left(), 1))
+        try:
+            summary["autodeck_through"] = run_autodeck_through_for(rules, cfg, adopted, path=path, out_dir=out_dir, log=log, clock=clock)
+            append_jsonl(out_dir / "autodeck_daily.jsonl", [{"date": summary["time"][:10], "head": summary["head"], "compare": summary["autodeck_through"].get("compare"),
+                                                           "adopted_by_basis": summary.get("adopted_by_basis")}])   # 山札可視/公平の採否の違いを毎日1行
+        except Exception as ex:
+            summary["autodeck_through"] = {"error": f"{type(ex).__name__}: {ex}"}
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     from ..base import retention

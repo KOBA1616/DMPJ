@@ -48,3 +48,37 @@ def _with_hand(ls: LoopSpec, extra: list[str]) -> LoopSpec:
         else:
             minimal.append(Pred(0, {"name": c}, n, ">=", zone="hand"))
     return replace(ls, minimal=minimal)
+
+
+def drop_finishers(rules, ls: LoopSpec, win_ids: set[str], seeds=range(1, 13), max_turn: int = 2, budget: int | None = None, tol: int = 2):
+    """入口 M からフィニッシュ（core の part=win の札）を外す。入口は「ループが始動する盤面」で、勝ち手段は段2（デッキにあればよい）。
+    win_ids の札と場（bz）の述語を候補にし（外して段1が落ちる札は残る＝エンジン）、外しても段1が基準（元の入口）から tol 局以内しか落ちないものを外す。
+    外した札は山札・手札の自由枠に戻る（source の盤面では手札へ回す）。返り値 (新しい LoopSpec, 報告)。"""
+    import json as _json
+    base_rows = [RC.run_one(rules, ls, s, max_turn=max_turn, budget=budget) for s in seeds]
+    base = sum(r["stage1"] for r in base_rows)
+    if base * 2 < len(base_rows):   # ルーラーの段1が元の入口でも成立しない入口（証明書の再生で測る種類など）は、外して落ちたか判定できない
+        return ls, {"base_stage1": base, "dropped": [], "seeds": len(base_rows), "skipped": "元の入口の段1が半数未満で判定不能"}
+    cur, dropped = ls, []
+    for p in list(ls.minimal):
+        nm = p.match.get("name")
+        if p.owner != 0 or not (nm in win_ids or p.zone == "bz"):   # core の win 札、または場の札（段1が落ちなければ場に要らない＝フィニッシュ）を試す
+            continue
+        trial = _without(cur, p)
+        rows = [RC.run_one(rules, trial, s, max_turn=max_turn, budget=budget) for s in seeds]
+        st1 = sum(r["stage1"] for r in rows)
+        if st1 >= base - tol:
+            cur = trial; dropped.append((nm, p.zone, st1))
+    return cur, {"base_stage1": base, "dropped": dropped, "seeds": len(list(seeds))}
+
+
+def _without(ls: LoopSpec, pred: Pred) -> LoopSpec:
+    """pred（述語）を M から外し、source の盤面でその札を場・墓地・マナから手札へ回す（山札の自由枠にするのと同じく vary が動かせる）。"""
+    import json as _json
+    b = _json.loads(_json.dumps(ls.source["board"]))
+    p0 = b["p0"]; nm = pred.match["name"]
+    z = {"bz": "bz", "graveyard": "graveyard", "mana": "mana", "hand": "hand"}.get(pred.zone)
+    for _ in range(pred.n):
+        if z and nm in p0.get(z, []) and z != "hand":
+            p0[z].remove(nm); p0.setdefault("hand", []).append(nm)
+    return replace(ls, minimal=[x for x in ls.minimal if x is not pred], source=dict(ls.source, board=b))

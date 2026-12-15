@@ -379,11 +379,7 @@ impl Engine {
                 "turn" => self.h_turn()?,
                 "event" => self.h_event()?,
                 "play" => self.h_play()?,
-                "declare" => {
-                    // 使用宣言できる能力（declare）は能力を持つカードだけ。plain では候補なし
-                    self.s.tasks.pop();
-                    None
-                }
+                "declare" => self.h_declare()?,
                 "attack" => self.h_attack()?,
                 "break" => self.h_break()?,
                 "enqueue_st" => {
@@ -437,6 +433,46 @@ impl Engine {
                     for p in self.s.pending.iter_mut() {
                         if p["win"] == json!(w) {
                             p["win"] = json!(outer);
+                        }
+                    }
+                    None
+                }
+                "swap_in" => {
+                    // 入れ替えの入る側（701.26。出る側が正常に離れなかったら入れ替えない）
+                    let t = self.s.tasks.pop().unwrap();
+                    let (o, i) = (t["out"].clone(), t["in"].clone());
+                    let oc = &self.s.cards[o[0].as_i64().unwrap() as usize];
+                    if oc.zone == "bz" || oc.gen != t["out_gen_next"].as_i64().unwrap() || !self.alive(&i) {
+                        None
+                    } else {
+                        let cid = i[0].as_i64().unwrap();
+                        let env = t["env"].clone();
+                        let e = self.ev_task_env(vec![json!({"ev": "move", "subject": i, "to": "bz", "reason": "put", "via": "revolution_change"})], &env);
+                        let fix = json!({"t": "swap_fix", "cid": cid, "out": o, "tapped": t["tapped"]});
+                        self.push(vec![e, fix]);
+                        None
+                    }
+                }
+                "invade_fix" => {
+                    // 侵略: 出たクリーチャーを攻撃中のクリーチャーの上に重ねる（進化と同じ重ね処理）
+                    let t = self.s.tasks.pop().unwrap();
+                    let cid = t["cid"].as_i64().unwrap();
+                    let onto = t["onto"].clone();
+                    if self.s.cards[cid as usize].zone == "bz" && self.alive(&onto) && self.s.cards[onto[0].as_i64().unwrap() as usize].zone == "bz" {
+                        self.stack(cid, onto[0].as_i64().unwrap(), false);
+                    }
+                    None
+                }
+                "swap_fix" => {
+                    let t = self.s.tasks.pop().unwrap();
+                    let cid = t["cid"].as_i64().unwrap();
+                    if self.s.cards[cid as usize].zone == "bz" {
+                        self.s.cards[cid as usize].tapped = t["tapped"].as_bool().unwrap_or(false);
+                        let new = self.refv(cid);
+                        for t_ in self.s.tasks.iter_mut() {
+                            if t_["t"] == json!("attack") && t_["attacker"] == t["out"] {
+                                t_["attacker"] = new.clone();   // 攻撃中なら攻撃クリーチャーを入れ替える（701.26a）
+                            }
                         }
                     }
                     None
@@ -572,11 +608,37 @@ impl Engine {
     }
 
     /// 数えるだけのセレクタ（Python の candidates）。選ばせない。ref 変数／ゾーン(owner you,opp・from_top 整数・filter・other)だけ。
+    /// 「EXライフ」シールド: 指したクリーチャーに紐付いた、今もシールドゾーンにあるカード（Python selectors と同じ）
+    fn exlife_cands(&self, name: &str, env: &Value) -> Vec<i64> {
+        let refs: Vec<Value> = if name == "self" {
+            vec![env["self"].clone()]
+        } else {
+            env["vars"].get(name).and_then(|v| v.as_array()).cloned().unwrap_or_default()
+        };
+        let refs: Vec<Value> = refs.into_iter().filter(|r| r.is_array() && self.alive(r)).collect();
+        let mut out = vec![];
+        for p in 0..2 {
+            for &c in self.zl("shield", p) {
+                if let Some(x) = &self.s.cards[c as usize].exlife_of {
+                    if refs.iter().any(|r| r == x) {
+                        out.push(c);
+                    }
+                }
+            }
+        }
+        out
+    }
+
     fn candidates_ro(&self, sel: &Value, env: &Value) -> R<Vec<i64>> {
         let obj = match sel.as_object() {
             Some(o) => o,
             None => return uns("cands sel"),
         };
+        if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
+            if obj.keys().all(|k| k == "exlife_of" || k == "count") {
+                return Ok(self.exlife_cands(n, env));
+            }
+        }
         for k in obj.keys() {
             if !["zone", "owner", "from_top", "filter", "ref", "other"].contains(&k.as_str()) {
                 return uns(format!("cands key {}", k));
@@ -736,6 +798,10 @@ impl Engine {
                 Ok(self.s.active == p)
             }
             "extra_turn" => Ok(self.s.extra_turn == v.as_bool().unwrap_or(false)),   // 第263弾
+            "flipped" => {   // このカード自身が裏返しか（両面フィールドの裏側）
+                let me = env["self"].as_array().and_then(|a| a[0].as_i64());
+                Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].flipped == v.as_bool().unwrap_or(false), _ => false })
+            }
             "hyper" => {   // このカード自身がハイパーモードか
                 let me = env["self"].as_array().and_then(|a| a[0].as_i64());
                 Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].hyper == v.as_bool().unwrap_or(false), _ => false })
@@ -759,6 +825,15 @@ impl Engine {
         }
         let obj = sel.as_object().unwrap();
         let you = env["you"].as_i64().unwrap();
+        if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
+            if obj.keys().all(|k| k == "exlife_of" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
+                let l = self.exlife_cands(n, env);
+                if l.len() > 1 {
+                    return uns("exlife_of choose");
+                }
+                return Ok(Ok(l));
+            }
+        }
         if sel.get("ref") == Some(&json!("self")) && obj.keys().all(|k| k == "ref" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
             let me = env["self"].clone();
             return Ok(Ok(if self.alive(&me) { vec![me[0].as_i64().unwrap()] } else { vec![] }));
@@ -783,10 +858,10 @@ impl Engine {
             let me = env["self"].clone();
             lst = if self.alive(&me) { self.s.cards[me[0].as_i64().unwrap() as usize].under.clone() } else { vec![] };
         } else if let Some(name) = sel.get("ref").and_then(|v| v.as_str()) {
-            if name == "self" || name == "self_moved" || name == "crossed" || name.starts_with("event.") {
+            if name == "self" || name == "self_moved" || name == "crossed" || (name.starts_with("event.") && name != "event.subject") {
                 return uns("selector ref");
             }
-            let refs: Vec<Value> = if name == "subject" {
+            let refs: Vec<Value> = if name == "subject" || name == "event.subject" {
                 // 起きた出来事の主体（event.subject の別名）
                 match env.get("event").and_then(|e| e.get("subject")).filter(|v| v.is_array()) { Some(v) => vec![v.clone()], None => vec![] }
             } else if name == "self_entered" {
@@ -1489,7 +1564,7 @@ impl Engine {
         let d = self.fdef(cid, face);
         let ef = d.evolve_from.clone().unwrap_or(json!({}));
         let pool = if d.evolve_zone == "bz" || d.evolve_zone.is_empty() { self.bz_tops(Some(p)) } else { self.zl(&d.evolve_zone, p).clone() };
-        pool.into_iter().filter(|&c| self.def(c).types.iter().any(|t| t == "creature") && self.filter_ok(c, &ef).unwrap_or(false)).collect()
+        pool.into_iter().filter(|&c| self.eff_types(c).iter().any(|t| t == "creature") && self.filter_ok(c, &ef).unwrap_or(false)).collect()
     }
     /// 進化元の数による軽減後のコスト（「コストは0以下にはならない」= 最低1）
     fn evo_cost(&self, cid: i64, face: Option<i64>, n: i64) -> Option<i64> {
@@ -1623,6 +1698,62 @@ impl Engine {
 
     fn decl(player: i64, window: &str, rec: &Value) -> Value {
         json!({"t": "declare", "player": player, "window": window, "ctx": rec})
+    }
+
+    /// 使用宣言（603.2f）。手札で宣言する能力（zone: hand、group なし）だけ（Python の _declarable / h_declare と同じ）
+    fn h_declare(&mut self) -> R<Option<Value>> {
+        let (player, window, ctx) = {
+            let t = self.s.tasks.last().unwrap();
+            (t["player"].as_i64().unwrap(), t["window"].as_str().unwrap().to_string(), t["ctx"].clone())
+        };
+        let mut opts: Vec<Value> = vec![];
+        let mut keys: Vec<String> = vec![];
+        let hand: Vec<i64> = self.zl("hand", player).clone();
+        for cid in hand {
+            let defn = self.s.cards[cid as usize].defn.clone();
+            let abil = self.rules.cards[&defn].abil.clone();
+            let env = json!({"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}});
+            for (i, ab) in abil.iter().enumerate() {
+                if ab["kind"] != json!("declare") || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("hand") != "hand" {
+                    continue;
+                }
+                if !self.when_match(&ab["when"], &ctx, cid, player) {
+                    continue;
+                }
+                if let Some(c) = ab.get("if") {
+                    if !self.eval_cond(c, &env)? {
+                        continue;
+                    }
+                }
+                let key = format!("declare:{}:{}", defn, i);
+                if keys.contains(&key) {
+                    continue;
+                }
+                keys.push(key.clone());
+                opts.push(json!({"key": key, "cid": cid, "ab": i}));
+            }
+        }
+        if opts.is_empty() {
+            self.s.tasks.pop();
+            return Ok(None);
+        }
+        let n = opts.len();
+        let ans = match self.ask(player, &format!("declare_{}", window), opts.clone(), 0, n) {
+            Ask::Decision(d) => return Ok(Some(d)),
+            Ask::Answer(x) => x,
+        };
+        self.s.tasks.pop();
+        let win = self.s.windows.last().copied().unwrap_or(0);
+        for i in ans {
+            let o = &opts[i];
+            let cid = o["cid"].as_i64().unwrap();
+            self.s.seq += 1;
+            let p = json!({"pid": self.s.seq, "kind": "normal", "win": win, "controller": player, "src": self.refv(cid),
+                "defn": self.s.cards[cid as usize].defn.clone(), "ab": o["ab"],
+                "env": {"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}}});
+            self.s.pending.push(p);
+        }
+        Ok(None)
     }
 
     fn tset(&mut self, k: &str, v: Value) {
@@ -1864,6 +1995,12 @@ impl Engine {
                 return Ok(None);
             }
         }
+        if ab.get("keyword").and_then(|v| v.as_str()) == Some("g_strike") && p.get("src").map_or(false, |v| !v.is_null()) {
+            // 第807弾（Python と同じ）: 「G・ストライクを使った時」合成レコード（通し番号を進める）
+            let ctrl = p["controller"].clone();
+            let mut rec = json!({"ev": "g_strike_used", "subject": p["src"], "player": ctrl, "controller": ctrl});
+            self.collect_triggers(&mut rec);
+        }
         let eff = ab["effect"].clone();
         self.push(vec![json!({"t": "effect", "ops": eff, "pc": 0, "env": p["env"], "os": {}})]);
         Ok(None)
@@ -1945,6 +2082,47 @@ impl Engine {
                     self.s.turn_counters.insert(name, json!(n));
                 }
             }
+            "invade" => {
+                // 侵略: 手札にあるこのクリーチャーを、攻撃中のクリーチャーの上に重ねて出す（侵略先は効果の対象ではない）
+                if op["onto"] != json!({"ref": "event.subject"}) {
+                    return uns("invade shape");
+                }
+                let ontos = match self.select(&op["onto"], &env)? {
+                    Ok(c) => c,
+                    Err(d) => return Ok(Some(d)),
+                };
+                if let Some(&a) = ontos.first() {
+                    let me = env["self"][0].as_i64().unwrap();
+                    if self.permits(me, "enter_bz") && a != me {
+                        let e = self.ev_task_env(vec![json!({"ev": "move", "subject": self.refv(me), "to": "bz", "reason": "put", "via": "invasion"})], &env);
+                        let fix = json!({"t": "invade_fix", "cid": me, "onto": self.refv(a), "tapped": self.s.cards[a as usize].tapped});
+                        self.defer(vec![e, fix]);
+                        deferred = true;
+                    }
+                }
+            }
+            "swap" => {
+                // 入れ替える（701.26）。out をバトルゾーンから手札へ、in（ref 指定）をバトルゾーンへ。入ったものは出たもののタップ状態を引き継ぐ
+                if op.get("out_to").is_some() || op["in"].get("ref").is_none() {
+                    return uns("swap shape");
+                }
+                let outs = match self.select(&op["out"], &env)? {
+                    Ok(c) => c,
+                    Err(d) => return Ok(Some(d)),
+                };
+                let ins = self.candidates_ro(&op["in"], &env)?;
+                if !outs.is_empty() && !ins.is_empty() {
+                    let (o, i) = (outs[0], ins[0]);
+                    if self.permits(i, "enter_bz") {
+                        let oref = self.refv(o);
+                        let e = self.ev_task_env(vec![json!({"ev": "move", "subject": oref, "to": "hand", "reason": "return"})], &env);
+                        let swap_in = json!({"t": "swap_in", "out": oref, "out_gen_next": self.s.cards[o as usize].gen + 1,
+                            "in": self.refv(i), "tapped": self.s.cards[o as usize].tapped, "env": env});
+                        self.defer(vec![e, swap_in]);
+                        deferred = true;
+                    }
+                }
+            }
             "delayed_trigger" => {
                 // 遅延誘発型能力を作る（603.6。エンジンの内部用。作られた後に起きたイベントだけを見る）
                 if op["when"].get("subject").is_some() || op.get("duration").is_some() || op.get("once").is_some() {
@@ -1955,6 +2133,18 @@ impl Engine {
                 self.s.delayed.push(json!({"id": id, "controller": env["you"], "when": op["when"], "effect": op["effect"],
                     "env": {"you": env["you"], "self": env["self"], "vars": env["vars"].clone()},
                     "duration": "end_of_turn", "once": true}));
+            }
+            "flip" => {
+                // 裏返す／表に戻す（select 無し＝このカード自身。バトルゾーンにある時だけ。イベントは作らない）
+                if op.get("select").is_some() {
+                    return uns("flip select");
+                }
+                if self.alive(&env["self"]) {
+                    let c = env["self"][0].as_i64().unwrap() as usize;
+                    if self.s.cards[c].zone == "bz" {
+                        self.s.cards[c].flipped = op.get("to").and_then(|v| v.as_bool()).unwrap_or(true);
+                    }
+                }
             }
             "flip_down" => {
                 // 裏向きにする（水晶武装）。マナは無色として払い、シールドは表向きを戻す。イベントは作らない
@@ -2273,6 +2463,8 @@ impl Engine {
                             t["env"]["vars"] = json!({});
                         }
                         t["env"]["vars"][name] = json!([]);
+                        let env0 = env.clone();
+                        self.write_shared_var(&env0, name, &vec![]);   // Python は env を親子の効果で共有する
                     }
                 } else {
                     let mut tasks: Vec<Value> = if to == "bz" {
@@ -2659,6 +2851,12 @@ impl Engine {
         if rec["ev"] == json!("move") && rec.get("from") == Some(&json!("bz")) && rec.get("to") == Some(&json!("bz"))
             && w.get("from").is_some() && w.get("to").is_none() {
             return false;
+        }
+        if let Some(tw) = w.get("target").and_then(|v| v.as_str()) {
+            // 攻撃先: player（シールドも含む）か creature（Python の _match_when と同じ）
+            if (rec.get("target") == Some(&json!("player"))) != (tw == "player") {
+                return false;
+            }
         }
         if let Some(u) = w.get("unpaid").and_then(|v| v.as_bool()) {
             if rec.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) != u {
@@ -3794,6 +3992,7 @@ impl Engine {
                 };
                 let chars_before = self.chars_json(cid);
                 let defn_before = self.s.cards[cid as usize].defn.clone();
+                let exlife_before = self.s.cards[cid as usize].exlife_of.clone();
                 let generate_hold = to == "bz" && czone == "hold" && reason == "put" && ev.get("via").and_then(|v| v.as_str()) == Some("generate");   // タマシードのジェネレート
                 let summon_hold = to == "bz" && czone == "hold" && (reason == "summon" || generate_hold);
                 let resolve_hold = czone == "hold" && ((to == "graveyard" || to == "mana" || to == "shield") && reason == "resolve" || to == "shield" && reason == "put");   // 唱え終えた呪文（スローリー・チェーンは自身をシールドへ）
@@ -3875,7 +4074,7 @@ impl Engine {
                 }
                 let after = self.s.cards[cid as usize].controller;
                 let mut out = vec![json!({"ev": "move", "subject": self.refv(cid), "lki": {"defn": defn_before, "face": face_before, "controller": ctl_before, "zone": from, "tapped": tapped_before,
-                        "chars": chars_before, "ref": [cid, gen_before], "exlife_of": null}, "from": from, "to": to,
+                        "chars": chars_before, "ref": [cid, gen_before], "exlife_of": exlife_before}, "from": from, "to": to,
                     "reason": reason, "controller": after})];
                 if ev.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["unpaid"] = json!(true);
@@ -3937,6 +4136,17 @@ impl Engine {
                             let civs = self.def(cid).civs.clone();
                             self.s.tasks.push(json!({"t": "seal_release", "player": after, "civs": civs}));
                         }
+                    }
+                }
+                if to == "bz" && self.def(cid).keywords.iter().any(|k| k == "ex_life") {
+                    // EXライフ: 山札の上から1枚をシールド化してこのクリーチャーに紐付ける（Python _exlife_shield と同じ）
+                    let top = self.zl("deck", after).first().copied();
+                    if let Some(top) = top {
+                        self.raw_move(top, "shield", "top", None);
+                        let r = self.refv(cid);
+                        self.s.cards[top as usize].exlife_of = Some(r);
+                        out.push(json!({"ev": "move", "subject": self.refv(top), "lki": null, "from": "deck", "to": "shield",
+                            "reason": "put", "controller": after}));
                     }
                 }
                 if reason == "summon" {
@@ -4103,6 +4313,7 @@ impl Engine {
             c.fortifies = None;
             c.no_untap_next = false;
             c.hyper = false;
+            c.flipped = false;   // 裏返しもゾーンを移ると表に戻る（Python と同じ）
             if to != "hand" && (from == "hand" || from == "hold") {
                 c.strigger_off = false;   // S・トリガーの印は手札にある間だけ有効（Python と同じ）
                 c.strigger_on = false;
