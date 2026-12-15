@@ -176,10 +176,13 @@ def net(bundles, owner="you", skip=frozenset()) -> dict:
             if id(m) in skip:
                 continue
             src, dst = _zone(m.src), _zone(m.dst)
-            if m.ref and m.ref in placed:
-                src = placed[m.ref]
+            refs = m.ref if isinstance(m.ref, (list, tuple)) else [m.ref]   # ref は名前の並び（どれかを置いたゾーンから動かす）のことがある
+            hit = next((r for r in refs if r and r in placed), None)
+            if hit is not None:
+                src = placed[hit]
             if m.alias:
-                placed[m.alias] = dst
+                for al in (m.alias if isinstance(m.alias, (list, tuple)) else [m.alias]):
+                    placed[al] = dst
             if (m.owner == "opp") != (owner == "opp"):
                 continue
             d[src] = d.get(src, 0) - 1
