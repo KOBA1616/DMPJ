@@ -1418,6 +1418,17 @@ class EventMixin:
                 names = [] if d is None else [d.name] + [f.name for f in (d.faces or [])]
                 if not any(cw["name_has"] in nm for nm in names):
                     return False
+            if "types" in cw:   # 発生源の印刷タイプ（dmr03-008: 呪文／クリーチャーの能力に厳密化。タマシード・フィールド等の能力は除く）。rec の cause_types が無ければ cause_defn の定義から引く
+                ct = rec.get("cause_types")
+                if ct is None:
+                    dn = rec.get("cause_defn")
+                    d = self.rules.cards.get(dn) if dn else None
+                    ct = list(d.types or []) if d is not None else []
+                    if d is not None:
+                        for f in (d.faces or []):
+                            ct += [t for t in (f.types or []) if t not in ct]
+                if not set(cw["types"]) & set(ct):
+                    return False
         if "sealed_from" in when:   # 封印が離れた時: どのカードに付いていた封印か（「このカードの封印がすべてなくなった時」用）
             if rec.get("sealed_from") is None or not self._ref_match(when["sealed_from"], rec["sealed_from"], env):
                 return False
@@ -1572,10 +1583,10 @@ class EventMixin:
         if hit is not None and not self.check:
             return hit
         gainable = any(ce["mod"].get("gain") or ce.get("add_from") for ce in s.continuous)
-        if not gainable:   # 常在型の mod.gain で誘発を得る道があるか（定義レベルの走査）
+        if not gainable:   # 常在型の mod.gain / copy_q で誘発を得る道があるか（定義レベルの走査。copy_q は dmr03-008 の q コピー）
             for c in list(s.zones["bz"][0]) + [x for p in (0, 1) for x in s.zones["shield"][p]]:
                 d = self.rules.cards[s.cards[c].defn]
-                if any(ab.get("kind") == "static" and "gain" in (ab.get("mod") or {})
+                if any(ab.get("kind") == "static" and ("gain" in (ab.get("mod") or {}) or "copy_q" in ab)
                        for dd in [d] + list(d.faces or []) for ab in dd.abilities):
                     gainable = True
                     break
@@ -1652,6 +1663,8 @@ class EventMixin:
                             mod = ab.get("mod") or {}
                             if mod.get("gain"):
                                 kinds |= self._payload_kinds(mod["gain"])
+                            if "copy_q" in ab:   # copy_q（dmr03-008）: コピーする q 能力はスペース・チャージ型（マナへの move 誘発）なので move を付与種別に登録する（索引の読み飛ばし防止）
+                                kinds.add("move")
                             if mod.get("add_from"):
                                 unknown = True
         r = None if unknown else frozenset(kinds)

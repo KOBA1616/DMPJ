@@ -523,6 +523,45 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     if ab.get("choukon") and (kind is None or ab["kind"] == kind):
                         k += 1
                         out.append((-k, ab))
+        if self.s.cards[cid].zone == "bz" and kind in (None, "trigger"):
+            # copy_q（dmr03-008）: 自定義に copy_q の常在型がある時だけ、バトルゾーンの
+            # 供給源（owner・filter 一致、自身除く。判定は印刷特性 base）の印刷 q 能力を
+            # 得る。abilities(donor) は呼ばない（gain で得た q はコピーせず、再帰もしない）。
+            # 添字は安定負添字 -20000 - donor_cid*64 - j（gain -1-／become -1000-／
+            # choukon -5000- と重ならず、供給源・能力ごとに別枠。once_per_turn も別枠になる）
+            cq_cache = self.rules.__dict__.get("_copy_q_specs")
+            if cq_cache is None:
+                cq_cache = {}
+                try:
+                    self.rules._copy_q_specs = cq_cache
+                except AttributeError:
+                    pass
+            fdq = self.fdef(cid)
+            specs = cq_cache.get(id(fdq))
+            if specs is None:
+                specs = cq_cache[id(fdq)] = ([ab for ab in fdq.abilities
+                                              if ab.get("kind") == "static" and "copy_q" in ab], fdq)
+            if specs[0]:
+                ctrl = self.s.cards[cid].controller
+                env_self = {"you": ctrl, "self": self.s.ref(cid)}
+                for ab in specs[0]:
+                    if "if" in ab and not self._static_cond(ab["if"], env_self):
+                        continue
+                    cq = ab["copy_q"]
+                    owner = cq.get("owner", "you")
+                    for donor in self.bz_tops():
+                        if donor == cid:
+                            continue
+                        dctrl = self.s.cards[donor].controller
+                        if owner == "you" and dctrl != ctrl:
+                            continue
+                        if owner == "opp" and dctrl == ctrl:
+                            continue
+                        if not self.filter_match(donor, cq["filter"], base=True):
+                            continue
+                        for j, dab in enumerate(self.fdef(donor).abilities):
+                            if dab.get("q") and dab.get("kind") == "trigger":
+                                out.append((-20000 - donor * 64 - j, dab))
         if out and self.s.cards[cid].zone == "bz":
             # 第620弾: deny: [use_ability] の間、そのクリーチャーの「使う」能力（誘発・起動・宣言・
             # サイレント・[P]）は出ない。常在型・置換効果・state は「使う」ものではないので残す。

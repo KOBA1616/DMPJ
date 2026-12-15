@@ -266093,6 +266093,7 @@ cards:
     q コスト５以下の、進化ではないクリーチャーを１体、自分の墓地からバトルゾーンに出す。このターン、そのクリーチャーは「スピードアタッカー」を得る。このターンの終わりに、それを山札の一番下に置く。'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266182,6 +266183,7 @@ cards:
       reason: charge
       tapped: true
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266201,6 +266203,7 @@ cards:
         to: shield
         reason: put
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266221,6 +266224,7 @@ cards:
             - creature
           count: 1
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266239,6 +266243,7 @@ cards:
           chooser: opp
           count: 1
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266297,6 +266302,7 @@ cards:
         count: 1
       no_untap_next: true
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266350,6 +266356,7 @@ cards:
         amount: 8000
         when: blocking
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266399,6 +266406,7 @@ cards:
     q 自然：自分のシールドを１つマナゾーンに置いてもよい。この能力は、各ターン１度しか使えない。'
   abilities:
   - kind: trigger
+    q: true
     once_per_turn: true
     when:
       event: move
@@ -266446,6 +266454,7 @@ cards:
       battle_power:
         amount: 3000
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266500,6 +266509,7 @@ cards:
         to: mana
         reason: charge
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266538,6 +266548,7 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266586,6 +266597,7 @@ cards:
     q 相手は自身の手札を１枚選び、捨てる。'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266628,6 +266640,7 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266675,6 +266688,7 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266738,6 +266752,7 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266781,6 +266796,7 @@ cards:
     q このターン、このクリーチャーは「パワーアタッカー+5000」を得、シールドをさらにもう１枚ブレイクする。'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266827,6 +266843,7 @@ cards:
     スペース・チャージ：水（自分のマナゾーンに水のカードが置かれた時、このクリーチャーの q 能力を使ってもよい） q カードを１枚引く。'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266862,6 +266879,7 @@ cards:
   text: スペース・チャージ：闇（自分のマナゾーンに闇のカードが置かれた時、このクリーチャーの q 能力を使ってもよい） q このターン、バトルゾーンにある自分のクリーチャー１体は「スレイヤー」を得る。（「スレイヤー」を得たクリーチャーがバトルする時、バトルの後、相手クリーチャーを破壊する）
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266904,6 +266922,7 @@ cards:
   text: スペース・チャージ：水（自分のマナゾーンに水のカードが置かれた時、このクリーチャーの q 能力を使ってもよい） q このターン、バトルゾーンにある自分のクリーチャー１体はブロックされない。
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266946,6 +266965,7 @@ cards:
   text: スペース・チャージ：火（自分のマナゾーンに火のカードが置かれた時、このクリーチャーの q 能力を使ってもよい） q パワー4000以下の、「ブロッカー」を持つ相手のクリーチャーを１体破壊する。
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -266986,6 +267006,7 @@ cards:
   text: スペース・チャージ：闇（自分のマナゾーンに闇のカードが置かれた時、このクリーチャーの q 能力を使ってもよい） q 相手は自身の手札を１枚選び、捨てる。
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -267024,6 +267045,7 @@ cards:
     q このターン、このクリーチャーのパワーは+4000される。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267065,6 +267087,7 @@ cards:
     q バトルゾーンにある相手のクリーチャーを１体選び、タップする。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267107,6 +267130,7 @@ cards:
     q パワー1000以下の相手のクリーチャーを１体破壊する。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267152,6 +267176,7 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267202,6 +267227,7 @@ cards:
     W・ブレイカー（このクリーチャーはシールドを２枚ブレイクする）'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267274,6 +267300,7 @@ cards:
     q 自然：このターン、バトルゾーンにある自分のクリーチャー１体のパワーは+2000される。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267293,6 +267320,7 @@ cards:
           filter: *id137
           count: 1
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267341,6 +267369,7 @@ cards:
     q 闇：相手は自身の手札を１枚選んで捨てる。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267356,6 +267385,7 @@ cards:
       - op: draw
         count: 1
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267401,6 +267431,7 @@ cards:
     q 火：相手のパワー2000以下のクリーチャーを１体破壊する。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267423,6 +267454,7 @@ cards:
           power: -1000
         duration: end_of_turn
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267471,6 +267503,7 @@ cards:
     q 自然：このターン、バトルゾーンにある自分のクリーチャー１体はシールドをさらに１枚ブレイクする。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267495,6 +267528,7 @@ cards:
             when: attacking
         duration: end_of_turn
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267543,6 +267577,7 @@ cards:
     q 相手はバトルゾーンにある自身のクリーチャーを１体選び、持ち主のマナゾーンに置く。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267600,6 +267635,7 @@ cards:
     W・ブレイカー'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267623,6 +267659,7 @@ cards:
         to: hand
         reason: return
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267679,6 +267716,7 @@ cards:
     q 闇：相手はバトルゾーンにある自身のタップされているクリーチャーを１体選び、破壊する。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267700,6 +267738,7 @@ cards:
             - creature
           count: 1
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267749,6 +267788,7 @@ cards:
     q 火：このターン、自分のクリーチャーをバトルゾーンに出した時、そのクリーチャーは「スピードアタッカー」と「パワーアタッカー+2000」を得る。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267774,6 +267814,7 @@ cards:
               - creature
             count: 1
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267839,6 +267880,7 @@ cards:
     q 火：このターン、バトルゾーンにある自分のクリーチャー１体は「パワーアタッカー+4000」を得、シールドをさらに１枚ブレイクする。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267864,6 +267906,7 @@ cards:
           - unblockable
         duration: end_of_turn
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267915,6 +267958,7 @@ cards:
     q 自然：自分の山札の上から２枚を見る。その中からクリーチャーを１体見せ、手札に加えてもよい。その後、残りを好きな順序で山札の一番下に置く。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267930,6 +267974,7 @@ cards:
       - op: draw
         count: 1
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -267995,6 +268040,7 @@ cards:
     q バトルゾーンにある、進化ではないクリーチャーを１体選ぶ。それを破壊するか、持ち主の手札に戻すか、新しいシールドとして持ち主のシールドゾーンに裏向きにして加える。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -268062,6 +268108,7 @@ cards:
     W・ブレイカー'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -308135,6 +308182,7 @@ cards:
           zone: hand
       op: may
     kind: trigger
+    q: true
     when:
       event: move
       subject:
@@ -308176,6 +308224,7 @@ cards:
         to: hand
       op: may
     kind: trigger
+    q: true
     when:
       event: move
       subject:
@@ -308202,6 +308251,7 @@ cards:
           zone: hand
       op: may
     kind: trigger
+    q: true
     when:
       event: move
       subject:
@@ -321529,14 +321579,7 @@ cards:
         up_to: true
         zone: bz
     if:
-      cmp:
-      - count:
-          owner: you
-          zone: shield
-      - '>='
-      - count:
-          owner: opp
-          zone: shield
+      holy_field: true
     kind: trigger
     when:
       event: move
@@ -321560,14 +321603,7 @@ cards:
 - abilities:
   - affects: self
     if:
-      cmp:
-      - count:
-          owner: you
-          zone: shield
-      - '>='
-      - count:
-          owner: opp
-          zone: shield
+      holy_field: true
     kind: static
     mod:
       grant:
@@ -321591,14 +321627,7 @@ cards:
 - abilities:
   - affects: self
     if:
-      cmp:
-      - count:
-          owner: you
-          zone: shield
-      - '>='
-      - count:
-          owner: opp
-          zone: shield
+      holy_field: true
     kind: static
     mod:
       grant:
@@ -321625,14 +321654,7 @@ cards:
         op: draw
       op: may
     if:
-      cmp:
-      - count:
-          owner: you
-          zone: shield
-      - '>='
-      - count:
-          owner: opp
-          zone: shield
+      holy_field: true
     kind: trigger
     when:
       event: move
@@ -388700,15 +388722,8 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: &id182
-      cmp:
-      - count:
-          zone: shield
-          owner: you
-      - '>='
-      - count:
-          zone: shield
-          owner: opp
+    if:
+      holy_field: true
     mod:
       grant:
       - blocker
@@ -388740,7 +388755,8 @@ cards:
       to: graveyard
       subject: self
       reason: destroy
-    if: *id182
+    if:
+      holy_field: true
     instead:
     - op: move
       select:
@@ -462659,6 +462675,7 @@ cards:
         amount: 3000
         when: attacking
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -478183,6 +478200,7 @@ cards:
     q このターン、次に自分が呪文を唱える時、その呪文を唱えるコストを最大２少なくしてもよい。ただし、コストは１より少なくならない。'
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -501120,6 +501138,7 @@ cards:
   mana: 1
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -557917,6 +557936,7 @@ cards:
       t が無く後続は行わない。原文どおり厳密。'
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -586492,6 +586512,7 @@ cards:
   text: スペース・チャージ：多色（自分のマナゾーンに多色カードが置かれた時、このクリーチャーの q 能力を使ってもよい） / q 自分のマナゾーンにあるカードの枚数以下のコストを持つ、多色エイリアン・サイキック・クリーチャーを１体、自分の超次元ゾーンからバトルゾーンに出す。
   abilities:
   - kind: trigger
+    q: true
     when:
       event: move
       to: mana
@@ -594848,3 +594869,110 @@ cards:
     review: pending
     notes: '??? は種族名（公式データで種族 ??? のカード17件を確認）。連続ターン禁止は static no_consecutive_turn（no_extra_turn
       とは別、ターン遷移で判定）。ウルトラ・セイバーの「離れる時」は既存先例どおり墓地へ行く場合で代表させた。裁定未確認: 連続になる追加ターンは行われず相手のターンになる扱い。'
+- id: dm36-013
+  name: 光源の使徒ラーサ
+  types:
+  - creature
+  civs:
+  - light
+  cost: 5
+  power: 4000
+  races:
+  - イニシエート
+  mana: 1
+  text: 'このクリーチャーをバトルゾーンに出した時、次の自分のターンの終わりまで、バトルゾーンにある自分の「ホーリー・フィールド」を持つクリーチャーはすべて能力を持つ。
+
+    自分のターンの終わりに、バトルゾーンにある自分の(H・ソウル)クリーチャーをすべてアンタップする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      subject: self
+      to: bz
+    effect:
+    - op: modify
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+          holy_field: true
+      mod:
+        holy_field: true
+      duration: until_next_own_turn_end
+  - kind: trigger
+    when:
+      event: turn_end
+      player: you
+    effect:
+    - op: untap
+      select:
+        zone: bz
+        owner: you
+        count: all
+        filter:
+          types:
+          - creature
+          race_has: H・ソウル
+  source:
+    official: dm36-013
+    review: pending
+    notes: '裁定未確認: 「すべて能力を持つ」は、ホーリー・フィールド条件付き能力（if: {holy_field: true}）がシールド数によらず無条件に働く解釈で表した。付与の範囲は解決時固定（modify
+      の affected）で、後からバトルゾーンに出たホーリー・フィールド持ちには及ばない。(H・ソウル)は race_has で書き、種族欄・souls
+      欄のどちらに書かれたソウルにも当たる。'
+- id: dmr03-008
+  name: スペース・セブ・ポセイドン
+  types:
+  - creature
+  civs:
+  - water
+  cost: 5
+  power: 5000
+  races:
+  - マーフォーク
+  - エイリアン
+  mana: 1
+  text: スペース・チャージ：このクリーチャーは、バトルゾーンにある自分の、名前が《スペース・セブ・ポセイドン》ではないエイリアンの q 能力をすべて得る。
+    / 相手の呪文の効果または相手のクリーチャーの能力によって、バトルゾーンにある自分の他のエイリアン１体を相手が選ぶ時、カードを１枚引いてもよい。
+  abilities:
+  - kind: static
+    copy_q:
+      owner: you
+      filter:
+        races:
+        - エイリアン
+        not_name: スペース・セブ・ポセイドン
+  - kind: trigger
+    when:
+      event: choose
+      player: opp
+      subject:
+        owner: you
+        other: true
+        filter:
+          races:
+          - エイリアン
+          types:
+          - creature
+      cause:
+        by: opp
+        kind:
+        - spell
+        - ability
+        types:
+        - spell
+        - creature
+    effect:
+    - op: may
+      body:
+      - op: draw
+        player: you
+        count: 1
+  source:
+    official: dmr03-008
+    review: pending
+    notes: 'スペース・チャージ誘発自体は書かず、copy_q でコピーした q 能力が内蔵する。割り切り: コピーは印刷 q 能力のみ（gain 等で得た
+      q はコピーせず、種族追加でエイリアン化した供給源は対象外。供給源判定は印刷特性、封印・能力無視中の供給源の印刷 q もコピーする）。第3能力の cause
+      は発生源の印刷タイプで呪文／クリーチャーに厳密化した（タマシード等の能力は除く。ACE 等でクリーチャー化したタマシードの能力は印刷タイプ判定のため対象外）。'
