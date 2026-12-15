@@ -28,7 +28,7 @@ from .turn import TurnMixin
 
 CHECK = os.environ.get("DMSIM_CHECK") == "1"
 _ENGINE_SEQ = itertools.count()   # 対戦（Engine 系統）ごとの通し番号。_gtoken の採番用
-_MUTABLE_CHARS = ("civs", "types", "races", "keywords", "allow", "deny", "require", "break_opts", "cost_may",
+_MUTABLE_CHARS = ("civs", "types", "races", "keywords", "names", "allow", "deny", "require", "break_opts", "cost_may",
                   "no_leave", "cross_reduce", "declared_cost_reduce", "battle_indestructible_filters", "evo_gated", "s_back", "grant_tap_reduce")   # chars() の結果のうち、呼び出し側が書き換えうる可変の値
 
 
@@ -221,6 +221,43 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             if len(rest) <= 1:
                 for m in rest:
                     self.s.cards[m].link = 0
+
+    def card_names(self, cid: int) -> set[str]:
+        """リンク照合用の名前集合（そのカード個別の名前。リンク統合の和集合は含めない）。
+
+        印刷名（コピー中はモデルの名）＋ add_names ＋ G・リンク360の追加名（extra_name）。
+        特性計算の再入中（常在型の範囲判定など）は再帰を避け、印刷名＋追加名で見る
+        （add_names はその文脈では効かない。duplicate_name / names_of の現行範囲と同じ割り切り）。
+        """
+        if self._chars_busy or self._in_static_cond:
+            names = {self.fdef(cid).name}
+            if self.s.cards[cid].extra_name:
+                names.add(self.s.cards[cid].extra_name)
+            return names
+        was = self._link_merging
+        self._link_merging = True   # グループ全体の和集合ではなく個別の名前を見る
+        try:
+            return set(self._chars_calc(cid)["names"])
+        finally:
+            self._link_merging = was
+
+    def is_linkable(self, cid: int) -> bool:
+        """G・リンクを持ち、リンク可能なカードか（位置型・名前指定型・360のいずれか）。"""
+        return (self.link_side(cid) is not None or bool(self.link_spec(cid))
+                or "g_link_360" in self.fdef(cid).keywords)
+
+    def link_name_match(self, cid: int, other: int) -> bool:
+        """名前指定リンクの照合: cid の link_to が other のグループ内の名前を指すか、
+        グループ内の誰かの link_to が cid の名前を指すか。どちらも名前集合
+        （card_names。G・リンク360の追加名・add_names 含む）で見る。"""
+        my_names = self.card_names(cid)
+        my_spec = {x["name"] for x in self.link_spec(cid) if "name" in x}
+        for m in self.link_members(other):
+            if my_spec & self.card_names(m):
+                return True
+            if {x["name"] for x in self.link_spec(m) if "name" in x} & my_names:
+                return True
+        return False
 
     # ---- 特性・許可 ----
     def _ignored(self) -> dict[int, set[str]]:
@@ -958,7 +995,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
             # 封印されているクリーチャーは無視される: 種族・タイプ・キーワードを持たず、能力も機能しない
             # （パワーは印刷どおり返し、パワー0の状況起因処理で破壊されないようにする）
             return {"power": d.power, "cost": d.cost, "civs": list(d.civs), "types": [], "races": [],
-                    "keywords": set(), "name": d.name, "names": [d.name], "allow": [], "deny": [], "require": [],
+                    "keywords": set(), "name": d.name,
+                    "names": [d.name] + ([c.extra_name] if c.extra_name and c.extra_name != d.name else []),
+                    "allow": [], "deny": [], "require": [],
                     "breaks": 0, "break_opts": [], "breaks_add": 0, "pay_cost": d.cost, "sac_reduce": 0, "sac_gated": [],
                     "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [],
                     "opt_reduce": None, "cost_may": [], "grant_tap_reduce": [], "no_leave": [], "cross_reduce": [], "must_be_attacked": False,
@@ -1007,8 +1046,10 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
     def _chars_template_key(self, cid, face, c, d):
         """特性が定義とゾーンだけで決まる時の使い回しの鍵（状態をまたいで使える）。決まらない時は None。
         条件: 継続的効果が無い・他に及ぶ常在型の発生源が無い・この面に mod つきの常在型が無い・ACE／G・リンクでない。
-        この時 mod は空で、特性は (定義, 面, ゾーン, 下にカードがあるか) で決まる。DMSIM_CHECK=1 では毎回計算と比べる。"""
-        if self.s.continuous or c.link:
+        この時 mod は空で、特性は (定義, 面, ゾーン, 下にカードがあるか) で決まる。DMSIM_CHECK=1 では毎回計算と比べる。
+        G・リンク360の追加名（extra_name）がある間も特性は状態で決まるので使わない
+        （names リストを共有テンプレートへ汚染させないためでもある）。"""
+        if self.s.continuous or c.link or c.extra_name:
             return None
         fd = self.fdef(cid, face)
         sk = ("static_mod", c.defn, c.face, face)
@@ -1379,6 +1420,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         if breaks_cap is not None:   # ブレイク数の上限（第336弾）: max 合成と breaks_add の後に、使う能力の値すべてを上限で切り取る
             ch["break_opts"] = [min(v, breaks_cap) for v in ch["break_opts"]]
             ch["breaks"] = min(ch["breaks"], breaks_cap)
+        if face is None and c.extra_name and c.extra_name not in ch["names"]:
+            # G・リンク360の追加名: コピー・mod（add_names 含む）の適用後に、印刷名に加えて持つ
+            ch["names"].append(c.extra_name)
         if c.link and c.zone == "bz" and not self._link_merging:   # G・リンク: グループ全員の特性を統合する
             members = [m for m in self.link_members(cid) if m != cid]
             if members:
@@ -1394,6 +1438,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                     ch["civs"] += [x for x in p["civs"] if x not in ch["civs"]]
                     ch["types"] += [x for x in p["types"] if x not in ch["types"]]
                     ch["races"] += [x for x in p["races"] if x not in ch["races"]]
+                    ch["names"] += [x for x in p["names"] if x not in ch["names"]]   # 名前も和集合（代表が別中央でも追加名が見える。通常リンクにも効く）
                     ch["keywords"].update(p["keywords"])
                     ch["allow"] += p["allow"]
                     ch["deny"] += p["deny"]
@@ -1604,6 +1649,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         c.bazurenda = 0                             # バズレンダの追加支払い回数も消える
         c.vivid = False                             # ビビッドローの表向きも消える（引いたターンの記録 drawn_turn は残す）
         c.dswitched = False                         # Dスイッチの使用済みも消える（新しいオブジェクトとして出直したら再び使える。第151弾）
+        c.extra_name = ""                           # G・リンク360の追加名も消える（離れて再出場したら選び直し）
         dest = self.mut_zlist(to, c.controller if self.zshared(to) else c.owner)
         if isinstance(position, dict) and "from_top" in position:   # 第772弾: 山札の上からN枚目に挿入
             dest.insert(min(position["from_top"] - 1, len(dest)), cid)

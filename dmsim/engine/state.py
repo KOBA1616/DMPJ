@@ -74,6 +74,7 @@ class Card:
     drawn_turn: int = -1                                    # このターンにドローしたか（ビビッドロー）
     vivid: bool = False                                     # ビビッドロー: 表向きにした
     dswitched: bool = False                                 # Dスイッチ: ゲーム中で一度上下逆さまにした（使用済み。第151弾）
+    extra_name: str = ""                                    # G・リンク360で選んだ追加名（印刷名に加えて持つ。選び直しで上書き、ゾーン移動で消える）
 
 
 def _jcopy(v):

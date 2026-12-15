@@ -54,6 +54,13 @@ keywords:
   right_g_link:
     ja: 右G・リンク
     abilities: []
+  # 中央G・リンク360（dmx15-002 名も無き神人類）: center_g_link と併記する印。
+  # 自分または自分の他のゴッドが出るたび、名前を選び直し（追加名を上書き）、
+  # 自分のゴッド1体からカード1枚のリンクを強制で外し、好きな数のリンク可能な
+  # カードとリンクできる。手順はエンジン側（h_g_link の 360 分岐）
+  g_link_360:
+    ja: 中央G・リンク360
+    abilities: []
   speed_attacker:
     ja: スピードアタッカー
     abilities:

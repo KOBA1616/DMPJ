@@ -678,8 +678,21 @@ class EventMixin:
                         if "z_rush" in self.fdef(x).keywords:
                             s.mut_card(x).hyper = True
             new = s.ref(cid)
-            if ev["to"] == "bz" and (self.link_side(cid) is not None or self.link_spec(cid)):   # ゴッドが出たらリンク手順を行う
-                self._push({"t": "g_link", "cid": cid, "player": c.controller, "step": "start"})
+            if ev["to"] == "bz":
+                # G・リンク360: 自分または自分の他のゴッド（種族に「ゴッド」を含む）が出る時、
+                # 同コントローラーの360全員（代表でないメンバーも含め bz 全走査）の手順を、
+                # 出場ゴッド自身の通常リンク手順より先に行う。複数360・同時出場の順序は
+                # bz の並び／タスクスタックの固定順で割り切る（カード notes に明記）
+                tasks = []
+                if any("ゴッド" in r for r in self.fdef(cid).races):
+                    tasks += [{"t": "g_link", "cid": x, "player": c.controller, "step": "360_name"}
+                              for x in s.zones["bz"][0]
+                              if s.cards[x].top_of < 0 and s.cards[x].controller == c.controller
+                              and "g_link_360" in self.fdef(x).keywords]
+                if self.link_side(cid) is not None or self.link_spec(cid):   # ゴッドが出たらリンク手順を行う
+                    tasks.append({"t": "g_link", "cid": cid, "player": c.controller, "step": "start"})
+                if tasks:
+                    self._push(*tasks)
             if ev["to"] == "bz" and ("d2_field" in self.fdef(cid).types or "t2_field" in self.fdef(cid).types):   # 第771弾: T2フィールドも一意（D2とは別グループ）
                 # 703.4l: 他のD2フィールドが出たら、先にあったD2フィールドは持ち主の墓地に置かれる（両プレイヤー合わせて1つ。
                 # 行き先は破壊＝701.6＋109.1＋公式 QA 47896）。D2でないフィールド（DG・ドラゴニック・通常など）には
@@ -2087,10 +2100,78 @@ def h_event(eng, t):
 @task("g_link", GLinkTask)
 def h_g_link(eng, t):
     """G・リンクの手順: ゴッドが出た時に行う。（中央）まず自分のゴッドから好きな数だけ
-    リンクを外し、その後リンクできるゴッドにリンクする。（左/右）リンク先を選ぶだけ。"""
+    リンクを外し、その後リンクできるゴッドにリンクする。（左/右）リンク先を選ぶだけ。
+
+    中央G・リンク360（step が "360_" で始まる分岐）: 自分または自分の他のゴッドが
+    出るたびに、(1) クリーチャーの名前をひとつ選び、以前選んだ追加名のかわりに
+    新たな名前を印刷名に加えて持つ、(2) 自分のゴッド1体からカード1枚のリンクを
+    強制で外す（候補が無ければ飛ばす）、(3) 好きな数のリンク可能なカードと
+    リンクしてもよい。「リンク可能なカード」は G・リンク持ち（位置型・名前指定型・
+    360）なら条件不問で全部、と裁定を固定する（カード notes に明記）。
+    名前の候補は両デッキのクリーチャー名に限る（choose_name の既存慣行。原文は
+    任意の名前である逸脱を notes に明記）。合流時は、いずれかタップしていれば
+    全員タップに寄せる（360合流時のみ）。"""
     s = eng.s
     cid, p = t["cid"], t["player"]
     if s.cards[cid].zone != "bz":
+        eng._pop(t)
+        return None
+    if t["step"].startswith("360_"):
+        if t["step"] == "360_name":
+            names = sorted({eng.rules.cards[c.defn].name for c in s.cards
+                            if "creature" in eng.rules.cards[c.defn].types
+                            or any("creature" in fc.types
+                                   for fc in eng.rules.cards[c.defn].faces)})
+            opts = [{"key": f"name:{n}", "name": n} for n in names]
+            a, d = eng.ask(t, p, "choose_name", opts, 1, 1)
+            if d:
+                return d
+            s.mut_card(cid).extra_name = names[a[0]]   # 以前の名前のかわりに上書き
+            t["step"] = "360_unlink"
+        if t["step"] == "360_unlink":
+            # 強制で1枚だけ外す（中央手順の候補生成を流用。done は無い）
+            members = [m for c in eng.bz_tops(p) if s.cards[c].link
+                       for m in eng.link_members(c)]
+            members = sorted(set(members))
+            if members:
+                opts = [eng._card_option(m, True) for m in members]
+                a, d = eng.ask(t, p, "choose_unlink", opts)
+                if d:
+                    return d
+                eng.unlink(members[a[0]])
+            t["step"] = "360_link"
+        # 好きな数のリンク可能なカードとリンクしてもよい（代表列から任意部分集合）
+        mine = set(eng.link_members(cid))
+        targets = [c for c in eng.bz_tops(p)
+                   if c not in mine
+                   and any(eng.is_linkable(m) for m in eng.link_members(c))]
+        if not targets:
+            eng._pop(t)
+            return None
+        opts = [eng._card_option(c, True) for c in targets]
+        a, d = eng.ask(t, p, "choose_link_target", opts, 0, len(targets))
+        if d:
+            return d
+        eng._pop(t)
+        if a:
+            gid = s.cards[cid].link
+            if not gid:
+                s.seq += 1
+                gid = s.seq
+                s.mut_card(cid).link = gid
+            for i in a:
+                for m in eng.link_members(targets[i]):
+                    s.mut_card(m).link = gid   # 選んだ各グループ全員を合流させる
+            members = eng.link_members(cid)
+            if any(s.cards[m].tapped for m in members):
+                for m in members:
+                    s.mut_card(m).tapped = True   # タップ同期（360合流時のみ）
+            eng._push(eng.ev_task([{"ev": "link_established", "subject": s.ref(m),
+                                    "controller": s.cards[m].controller} for m in members]))
+        return None
+    if s.cards[cid].link:
+        # 既にリンク済みなら通常手順を終える（出場ゴッドが360手順で先にリンク済みの
+        # 場合の分裂防止。通常経路では無害）
         eng._pop(t)
         return None
     side = eng.link_side(cid)
@@ -2098,13 +2179,13 @@ def h_g_link(eng, t):
     if side is None and spec:
         # 名前指定リンク（第197弾）: 指定名のゴッドがいるグループにリンクする。
         # 同じ名前のカードは1グループに1枚まで（星座が一意に決まる）。
-        names = {e["name"] for e in spec}
-        my_name = eng.fdef(cid).name
+        names = {e["name"] for e in spec if "name" in e}
+        my_names = eng.card_names(cid)
         targets = []
         for c in eng.bz_tops(p):
-            if c == cid or eng.fdef(c).name not in names:
-                continue
-            if any(eng.fdef(m).name == my_name for m in eng.link_members(c)):
+            if c == cid or not any(eng.card_names(m) & names for m in eng.link_members(c)):
+                continue   # 指定名はグループ内の誰の名前集合にあってもよい（追加名含む）
+            if any(eng.card_names(m) & my_names for m in eng.link_members(c)):
                 continue
             targets.append(c)
         if not targets:
@@ -2166,7 +2247,7 @@ def h_g_link(eng, t):
 
         def _spec_ok(c):
             ms = eng.link_members(c)
-            return (any(eng.fdef(m).name in names for m in ms)
+            return (any(eng.card_names(m) & names for m in ms)
                     or any(eng.link_side(m) in want_sides for m in ms))
 
         targets = [c for c in targets if _spec_ok(c)]
@@ -2175,10 +2256,10 @@ def h_g_link(eng, t):
             if c == cid or c in have:
                 continue
             ms = eng.link_members(c)
-            if not any(eng.fdef(m).name in names for m in ms):
+            if not any(eng.card_names(m) & names for m in ms):
                 continue
-            if any(eng.fdef(m).name == eng.fdef(cid).name for m in ms):
-                continue   # 同名は1グループに1枚まで（第197弾と同型）
+            if any(eng.card_names(m) & eng.card_names(cid) for m in ms):
+                continue   # 同名は1グループに1枚まで（第197弾と同型。名前集合で照合）
             if side in {eng.link_side(m) for m in ms}:
                 continue   # 自分の位置は埋まっている
             targets.append(c)

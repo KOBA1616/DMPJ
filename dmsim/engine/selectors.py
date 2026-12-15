@@ -640,7 +640,10 @@ class SelectorMixin:
         if base or self._in_static_cond > 1 or cid in self._distinct_costing or cid in self._chars_busy:   # 常在型能力の範囲・入れ子の条件の判定中は特性計算を再帰させない（_distinct_costing は第145弾の数え中。_chars_busy は第170弾: 自身の常在型の if が自身をフィルタで見る時）
             d = self.fdef(cid)
             ch = {"power": d.power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races,
-                  "keywords": set(d.keywords), "name": d.name, "names": [d.name]}
+                  "keywords": set(d.keywords), "name": d.name,
+                  "names": [d.name] + ([self.s.cards[cid].extra_name]
+                                        if self.s.cards[cid].extra_name
+                                        and self.s.cards[cid].extra_name != d.name else [])}   # G・リンク360の追加名は印刷特性で見る時も名前集合に入る
             if getattr(d, "ace", False) and "creature" not in d.types and (self.s.cards[cid].zone != "bz" or self._ace_active(cid)):
                 ch["types"] = list(d.types) + ["creature"]   # 印刷特性で見る時も、ACEタマシードはクリーチャーでもある（常在型の範囲の判定で自分自身を見落とさない）
         else:
@@ -843,9 +846,10 @@ class SelectorMixin:
             if linked != bool(f["linked_god"]):
                 return False   # 「リンクしているゴッド」: リンク位置を持ち、実際に2体以上でリンクしている
         if "linked_with_names" in f:
-            names = {self.fdef(m).name for m in self.link_members(cid) if m != cid}
+            names = set().union(*(self.card_names(m) for m in self.link_members(cid) if m != cid)) \
+                if len(self.link_members(cid)) > 1 else set()
             if not set(f["linked_with_names"]) <= names:
-                return False   # 第859弾: 特定名とリンクしている
+                return False   # 第859弾: 特定名とリンクしている（名前集合で照合。G・リンク360の追加名・add_names も当たる）
         if "linkable_with_bz_god" in f:
             # 第874弾: バトルゾーンにある自分のゴッドとリンクできるゴッドか
             owner = env.get("you", c.controller) if env else c.controller
@@ -853,8 +857,8 @@ class SelectorMixin:
             for m in self.bz_tops(owner):
                 if m == cid:
                     continue
-                # 名前指定リンク（どちらかの link_to が相手名を指す）
-                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                # 名前指定リンク（どちらかの link_to が相手の名前集合を指す。グループ内も見る）
+                if self.link_name_match(cid, m):
                     ok = True; break
                 # 位置リンク（左/中央/右が異なるゴッド同士）
                 sa, sb = self.link_side(cid), self.link_side(m)
@@ -874,7 +878,7 @@ class SelectorMixin:
                 m = r[0]
                 if self.s.cards[m].zone != "bz":
                     continue
-                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                if self.link_name_match(cid, m):
                     ok = True; break
                 sa, sb = self.link_side(cid), self.link_side(m)
                 if sa is not None and sb is not None and sa != sb and sa not in [self.link_side(x) for x in self.link_members(m)]:
