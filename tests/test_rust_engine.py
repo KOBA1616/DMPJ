@@ -575,3 +575,45 @@ def test_declare_swap_invade_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_modify_keyword_deny_cards_match(real_env, seed):
+    """modify の付与（speed_attacker / blocker / slayer / unblockable）・禁止（be_chosen / block / cast / summon）・
+    タップしていないクリーチャーを攻撃できる許可（マッハファイター）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    keys = ('"speed_attacker"', '"blocker"', '"slayer"', '"unblockable"', '"be_chosen"', '"block"', '"cast"', '"summon"', '"tapped": false')
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell], ensure_ascii=False)
+        return '"op": "modify"' in s and any(k in s for k in keys)
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 10
+    rnd = random.Random(seed + 2000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 21))
+def test_order_choose_cards_match(real_env, seed):
+    """変数の全部を好きな順で山札の下へ置く（move order: choose, count: all）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if '"order": "choose"' in json.dumps([r.cards[i].abilities, r.cards[i].spell], ensure_ascii=False)]
+    assert len(cards) >= 5
+    rnd = random.Random(seed + 3000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
