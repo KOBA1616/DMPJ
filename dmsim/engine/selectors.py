@@ -263,6 +263,14 @@ class SelectorMixin:
                 return 1 + self.s.cards[env["self"][0]].bazurenda if env.get("self") else 0
             if "crossed_count" in x:   # そのカードにクロスされているギアの数（第170弾）。破壊された時の LKI 参照（古い gen）にも当たる
                 return sum(len(self.crossed_gears(r)) for r in self._expr_refs(x["crossed_count"], env))
+            if "distinct_soul_count" in x:   # そのカードと下のカードが持つ異なるソウルの数（dm25ex3-rp4006「3つの異なるソウル」）
+                from dmsim.cards.defs import SOULS
+                souls = set()
+                for r in self._expr_refs(x["distinct_soul_count"], env):
+                    for c in [r[0]] + list(self.s.cards[r[0]].under):
+                        fd = self.fdef(c)
+                        souls |= set(fd.souls or ()) | (set(fd.races or ()) & SOULS)
+                return len(souls)
             if "bundles" in x:   # シールドの束の数（束の中身のカードは数えない。113.2）。face_up: true は「表向きのカードを含む束」だけ、false は「表向きのカードを含まない束」だけを数える
                 spec = x["bundles"]
                 tops = self.zlist("shield", self._rel(spec.get("owner", "you"), env))
@@ -350,7 +358,7 @@ class SelectorMixin:
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
-                  "crossed_count",
+                  "crossed_count", "distinct_soul_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "mod", "bundles", "declared",
                   "total_cost", "total_power", "max_power", "max_printed_power"}

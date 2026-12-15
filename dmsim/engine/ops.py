@@ -1681,13 +1681,14 @@ def op_summon_self(eng, t, op, env):
     eng._defer(t, [task])
 
 
-@op("play_self", cost="int", civs="any?", via="any?")
+@op("play_self", cost="expr", civs="any?", via="any?")
 def op_play_self(eng, t, op, env):
     """このカード自身を代替コストで実行する（キリフダッシュ: 攻撃の終わりに [コスト] を支払って召喚する）。
     civs は代替コストで必要な文明（省略時はカード自身の文明）。
     via は出し方の印（第149弾。D・D・D の declare だけが via: d_d_d を付ける。キリフダッシュには付けない）。"""
     task = eng.play_task(env["self"][0], env["you"], False)
-    task["cost_override"] = eng._declared_cost(env["you"], "ddd", op["cost"]) if op.get("via") == "d_d_d" else op["cost"]
+    cost = eng.eval_expr(op["cost"], env)   # 式コスト（dm25ex3-rp4dm1: 8−攻撃中クリーチャーのコスト、下限は式側の max で表す）
+    task["cost_override"] = eng._declared_cost(env["you"], "ddd", cost) if op.get("via") == "d_d_d" else cost
     if "civs" in op:
         task["cost_civs"] = op["civs"]
     if "via" in op:

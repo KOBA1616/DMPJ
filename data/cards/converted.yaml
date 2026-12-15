@@ -348435,6 +348435,8 @@ cards:
           cost_of: self
 - id: dm25ex3-rp4003
   name: 邪心タル悪魔神ノ禍魂
+  souls:
+  - 魂・ソウル
   types:
   - tamaseed
   civs:
@@ -556954,6 +556956,8 @@ cards:
       dynamic: true
 - id: dm25ex3-rp4008
   name: 凶乱タル月光ノ夜鏡
+  souls:
+  - 鏡・ソウル
   types:
   - tamaseed
   civs:
@@ -593917,3 +593921,312 @@ cards:
       は stale）。山札上2枚を墓地へは move from_top: 2。「このターン、オーラを自分の墓地から使ってもよい（コストは支払う）」は、墓地の自分のオーラへの
       allow: [generate_from_graveyard]（dmbd12-i06 の自己許可形）を duration: end_of_turn +
       dynamic: true の modify で付与する形（dm24rp3-076 の summon_from_mana 動的許可と同型。後から墓地に入ったオーラにも及ぶ。コストは通常どおり支払う実行経路）。'
+- id: dm36-005
+  name: 殲滅の英雄ハンニバルZ
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 7
+  power: 7000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  text: '地獄返霊４(このクリーチャーが攻撃する時、またはその能力を使った時、自分の墓地からカードを４枚、好きな順序で山札の一番下に置いてもよい。そうした場合、このクリーチャーの能力を使う)
+
+    相手のクリーチャーを１体破壊する。
+
+    W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+      - '>='
+      - 4
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          count: 4
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
+  source:
+    official: dm36-005
+    review: pending
+    notes: 地獄返霊４は攻撃誘発＋任意で墓地4枚を山札下へ。そうした場合のみ破壊。
+  keywords:
+  - double_breaker
+- id: dm25ex3-rp4006
+  name: 暗雲タル漆黒ノ魔剣
+  types:
+  - tamaseed
+  civs:
+  - fire
+  cost: 3
+  races:
+  - デーモン・コマンド
+  - マスターズ・レガシー
+  - フュージョナー
+  mana: 1
+  souls:
+  - 剣・ソウル
+  text: '{GS} G・ストライク
+
+    シンカライズ（このタマシードがクリーチャーであるかのように、この上に進化クリーチャーを置いてもよい）
+
+    このタマシードが出た時、自分の手札を２枚まで捨て、その枚数より１枚多くカードを引く。その後、このタマシードを自分のNEOクリーチャーまたは進化クリーチャー１体の下に置いてもよい。
+
+    超魂X（これがクリーチャーの下にあれば、そのクリーチャーにも以下の能力を与える）
+
+    【剣・ソウル】
+
+    このクリーチャーが攻撃する時、このクリーチャーの名前が《究極の虚 ジャシン＝ヴリドガルド》で、これが３つの異なるソウルを持っていれば、各相手のクリーチャーをすべて破壊し、このクリーチャーはシールドを好きな数ブレイクする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 2
+        up_to: true
+      as: d
+    - op: draw
+      count:
+        sum:
+        - count:
+            ref: d
+        - 1
+    - op: may
+      body:
+      - op: put_under
+        select:
+          ref: self
+        onto:
+          zone: bz
+          owner: you
+          filter:
+            any_of:
+            - types:
+              - evolution
+            - neo: true
+          count: 1
+  - kind: trigger
+    choukon: true
+    when:
+      event: attack
+      subject: self
+    if:
+      all:
+      - exists:
+          ref: self
+          filter:
+            name: 究極の虚 ジャシン＝ヴリドガルド
+      - cmp:
+        - distinct_soul_count:
+            ref: self
+        - '>='
+        - 3
+    effect:
+    - op: destroy
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: all
+    - op: modify
+      select:
+        ref: self
+      mod:
+        grant:
+        - infinite_breaker
+      duration: during_attack
+  source:
+    official: dm25ex3-rp4006
+    review: pending
+    notes: 異なるソウル数は distinct_soul_count 式（自身＋下のカードの souls）。シールドを好きな数ブレイクは infinite_breaker
+      付与（during_attack）。
+    aliases:
+    - dm25rp4-006
+    - dm25rp4-chosec09
+  keywords:
+  - g_strike
+  - shinka_rise
+- id: dm25ex3-rp4dm1
+  name: 剣轟の団長 ドギラゴン王道
+  types:
+  - creature
+  - dream_creature
+  civs:
+  - light
+  - fire
+  - nature
+  cost: 8
+  power: 13000
+  races:
+  - メガ・コマンド・ドラゴン
+  - 革命軍
+  - ハムカツ団
+  mana: 1
+  neo: true
+  evolve_from:
+    civs:
+    - light
+    - fire
+    - nature
+  keywords:
+  - triple_breaker
+  - g_neo
+  text: '自分のマナゾーンに光、火、自然の各文明があれば、このカードに「D・D・D[cc08]」を与え、そのコストを攻撃中のクリーチャーのコストの数少なくする。ただし、コストは０以下にはならない。
+
+    G-NEO進化：光、火、または自然のクリーチャー１体の上に置いてもよい。
+
+    T・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、コスト７以下の多色クリーチャーを１体、自分の、手札またはマナゾーンから出してもよい。
+
+    自分の他の多色クリーチャーすべてに「スピードアタッカー」と「マッハファイター」と「エスケープ」を与える。'
+  abilities:
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      all:
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - light
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - fire
+      - exists:
+          zone: mana
+          owner: you
+          filter:
+            civs:
+            - nature
+    effect:
+    - op: may
+      body:
+      - op: play_self
+        cost:
+          max:
+          - 1
+          - sum:
+            - 8
+            - mul:
+              - -1
+              - cost_of: event.subject
+        civs: []
+        via: d_d_d
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - mana
+          owner: you
+          filter:
+            types:
+            - creature
+            multicolor: true
+            cost_le: 7
+          count: 1
+        to: bz
+        reason: put
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone:
+          - hand
+          - mana
+          owner: you
+          filter:
+            types:
+            - creature
+            multicolor: true
+            cost_le: 7
+          count: 1
+        to: bz
+        reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      other: true
+      filter:
+        types:
+        - creature
+        multicolor: true
+    mod:
+      grant:
+      - speed_attacker
+      - escape
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+  source:
+    official: dm25ex3-rp4dm1
+    review: pending
+    notes: D・D・D条件付与は declare の if（マナ各文明）＋play_self 式コスト（8−攻撃中クリーチャーのコスト、下限1、無色）。マッハファイター付与は先例どおり
+      allow attack_creature。
+    aliases:
+    - dm25ex3-rp4secdm1
+    - dm25rp4-dm1
+    - dm25rp4-secdm1

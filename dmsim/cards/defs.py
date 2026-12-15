@@ -668,12 +668,12 @@ class Checker:
                 if v != "self":
                     raise DefError(f"{where}: bazurenda_uses needs \"self\"")
                 return
-            if k == "crossed_count":   # そのカードにクロスされているギアの数（第170弾）。値は "self" / 変数名 / {ref: 名前} / "crossed"（このギアをクロスしているクリーチャー）
+            if k in ("crossed_count", "distinct_soul_count"):   # そのカードにクロスされているギアの数（第170弾）。値は "self" / 変数名 / {ref: 名前} / "crossed"（このギアをクロスしているクリーチャー）
                 if isinstance(v, str):
                     return
                 if isinstance(v, dict) and set(v) == {"ref"} and isinstance(v["ref"], str):
                     return
-                raise DefError(f"{where}: crossed_count needs \"self\", a var name, or {{ref: name}}")
+                raise DefError(f"{where}: {k} needs \"self\", a var name, or {{ref: name}}")
             if k in ("sum", "mul"):   # 加算・乗算（mul は「2 - X」を sum:[2, mul:[-1, X]] と書くため）
                 for e in v:
                     self.expr(e, where)
@@ -782,7 +782,7 @@ class Checker:
         """mod の count: セレクタ（体数）か、civ_count / distinct_cost_count / distinct_race_count / sum / bundles / 履歴式を含む式（文明・コスト・種族の種類数、束の数、このターン〜した数など）。"""
         if isinstance(v, dict) and any(k in v for k in ("civ_count", "distinct_cost_count", "distinct_race_count", "sum", "mul", "min", "max", "bundles",
                                                          "turn_count", "used_count", "prev_shield_added", "declared",
-                                                         "crossed_count", "total_cost", "total_power", "max_power", "max_printed_power")):
+                                                         "crossed_count", "distinct_soul_count", "total_cost", "total_power", "max_power", "max_printed_power")):
             return self.expr(v, where)
         return self.selector(v, where)
 

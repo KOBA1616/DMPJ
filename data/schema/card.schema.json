@@ -2601,7 +2601,7 @@
         "const": "play_self"
        },
        "cost": {
-        "type": "integer"
+        "$ref": "#/$defs/expr"
        },
        "civs": {},
        "via": {}
@@ -3986,6 +3986,22 @@
        "type": "string"
       },
       "crossed_count": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "ref": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       ]
+      },
+      "distinct_soul_count": {
        "anyOf": [
         {
          "type": "string"

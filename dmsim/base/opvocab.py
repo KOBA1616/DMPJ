@@ -70,7 +70,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'gachinko': {'times': 'expr?', 'until_lose': 'bool?', 'stoppable': 'bool?', 'by': 'str?', 'mine_as': 'str?', 'as': 'str?'},
     'cast_face': {'face': 'expr?', 'select': 'selector?'},
     'summon_self': {},
-    'play_self': {'cost': 'int', 'civs': 'any?', 'via': 'any?'},
+    'play_self': {'cost': 'expr', 'civs': 'any?', 'via': 'any?'},
     'swap': {'out': 'selector', 'out_to': 'zone?', 'in': 'selector'},
     'invade': {'onto': 'selector'},
     'summon_on': {'parts': 'any', 'tapped': 'bool?'},
