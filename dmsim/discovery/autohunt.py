@@ -188,6 +188,26 @@ def run_killrate_for(rules, cfg: dict, *, path=registry.PATH, log=print, clock=t
             decks[ref] = load_deck(ref)
         except Exception:
             continue
+    res = _run_killrate(rules, cfg, entries, decks, auto, cands, log=log, clock=clock, measure=measure)
+    if isinstance(res, dict):
+        res["attack"] = attack_rows(path)   # 攻撃型（Mを経由しない直接探索）の登録時の通しの4Tキル率。入口型と同じ目標15%で並べる
+    return res
+
+
+def attack_rows(path=registry.PATH) -> list[dict]:
+    """登録簿の攻撃型(types に attack)の行ごとの通しキル率（登録時の測定値）。登録簿に行が増えれば自動で対象になる。"""
+    out = []
+    for kind in ("entries", "rejected"):
+        for r in registry.load(path)[kind]:
+            a = (r.get("measured") or {}).get("attack")
+            if "attack" in (r.get("types") or []) and a:
+                out.append({"id": r["id"], "deck": r.get("setup"), "kill": a["kill"], "n": a["n"], "kill_rate": a["kill_rate"], "kill_ci": a["kill_ci"],
+                            "meets_target": a["kill_rate"] >= 0.15, "registered": kind == "entries"})
+    return sorted(out, key=lambda x: -x["kill_rate"])
+
+
+def _run_killrate(rules, cfg: dict, entries, decks, auto, cands, *, log=print, clock=time.time, measure=None):
+    from . import killrate as KR
     if cfg.get("killrate_through", True):   # 既定: 開幕から同じ局の通しキル率（相手段階1・自分の4T）。False で従来の到達×勝ち切り
         return KR.run_through(rules, entries, decks, certs=auto, games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
                               max_turn=4, opp_level=1, info=cfg.get("killrate_info", "cheat"), width=cfg.get("killrate_width", 300), workers=cfg.get("killrate_workers"),
