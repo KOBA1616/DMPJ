@@ -107,6 +107,25 @@ def _to_origin(e, k: str):
     return e0 if d is not None else None
 
 
+def cert_laps(e, cert: dict, max_laps: int = 60):
+    """M の局面から、証明書の1周を起点が打てる限り繰り返し再生する（資源が尽きる・周が再生できない・勝ちが決まるまで）。戻り (局面, 回した周)。"""
+    cur, n, k = e.clone(), 0, cert["origin"]
+    lap = [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]]
+    while n < max_laps:
+        d = cur.advance()
+        if os.environ.get("DMSIM_DBG_EXEC"):
+            print("LAP?", n, d and d["kind"], d and [o["key"] for o in d["options"]][:10], k, file=sys.stderr)
+        if d is None or cur.s.result or d["player"] != 0 or k not in [o["key"] for o in d["options"]]:
+            break
+        r = C.replay(cur, k, lap)
+        if r is None:
+            break
+        cur, n = r[0], n + 1
+        if r[1] == "result":
+            break
+    return cur, n
+
+
 def _run_loops(e, cert: dict, laps: int | None):
     """証明書の周を順に再生。戻り (局面, 回した周, 外れた周 or None)。"""
     cur, n = e, 0

@@ -184,7 +184,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
@@ -217,7 +217,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     if target == "m":
         labels = [x if isinstance(x, str) else x.name for x in entries]
         lss, goal = G.entry_goals(entries)
-        for ls in (lss if any(f in ("script", "hybrid") for f in finishes) else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
+        for ls in (lss if (lap_hint or any(f in ("script", "hybrid") for f in finishes)) else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
             cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
             scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
             procs.append((cert, scripts or None))
@@ -235,6 +235,10 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
                 from ..search import turn as _TS
                 _old = _TS.ROUTE_WANT
+                if lap_hint and procs[i][0] and procs[i][0].get("moves"):   # 証明書の周を先に回してから公平探索に渡す
+                    _st, _n = X.cert_laps(eng, {**procs[i][0], "origin": X.origin_key(procs[i][0]["origin"])})
+                    out_["laps"] = _n
+                    eng = _st
                 if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
                     _TS.ROUTE_WANT = lambda e, p_, core=core: core
