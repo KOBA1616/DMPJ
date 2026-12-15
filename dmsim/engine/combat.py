@@ -421,7 +421,7 @@ class CombatMixin:
                     if subj_cid is not None and cid == subj_cid:
                         continue
                 d = self.cdef(cid)
-                faces = [(None, d)] if not d.faces else list(enumerate(d.faces))
+                faces = d.playable_faces()
                 for fi, f in faces:
                     for i, ab in enumerate(f.abilities):
                         if ab["kind"] != "declare" or ab.get("zone", "hand") != z:

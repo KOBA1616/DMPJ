@@ -330,6 +330,26 @@ def op_flip_down(eng, t, op, env):
     return None
 
 
+@op("flip_face", select="selector")
+def op_flip_face(eng, t, op, env):
+    """面裏返し（WDフィールド等）: バトルゾーンの flip カードの面を切り替える。
+    同じオブジェクトのまま（gen・タップ状態・継続的効果・付着は維持）。flip でない対象・
+    バトルゾーン外は空振り。flip イベントを発行する。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    evs = []
+    for c in cids:
+        card = eng.s.cards[c]
+        if card.zone != "bz" or not eng.cdef(c).flip:
+            continue
+        eng.s.mut_card(c).face = 1 - max(card.face, 0)
+        evs.append({"ev": "flip", "subject": eng.s.ref(c), "controller": card.controller})
+    if evs:
+        eng._defer(t, [eng.ev_task(evs, env)])
+    return None
+
+
 @op("freeze", select="selector")
 def op_freeze(eng, t, op, env):
     """タップさせずに「次の持ち主のターンのはじめにアンタップしない」印を付ける（第539弾）。
@@ -743,7 +763,7 @@ def op_play_paid(eng, t, op, env):
     for c in cids:
         d_ = eng.cdef(c)
         faces = d_.faces or [d_]
-        for fi, f in enumerate(faces):
+        for fi, f in (enumerate(faces) if not d_.flip else [(0, faces[0])]):
             if eng._mana_choices(c, who, fi if d_.faces else None, limit=1):
                 tasks.append(eng.play_task(c, who, False, fi if d_.faces else None))
                 break

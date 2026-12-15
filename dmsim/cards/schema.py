@@ -66,7 +66,7 @@ def _build() -> dict:
         "type": "object",
         "properties": {"id": {"type": "string"}, "mana": {"type": "integer"}, "text": {"type": "string"},
                        "source": {"type": "object"},
-                       "faces": {"type": "array", "items": ref("face"), "minItems": 2, "maxItems": 2},
+                       "faces": {"type": "array", "items": ref("face"), "minItems": 2, "maxItems": 2}, "flip": {"type": "boolean"},
                        **face_props},
         "required": ["id"],
         "$defs": {

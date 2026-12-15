@@ -22,6 +22,7 @@ OP_ARGS: dict[str, dict[str, str]] = {
     'untap': {'select': 'selector'},
     'hyper_release': {'select': 'selector'},
     'flip_down': {'select': 'selector'},
+    'flip_face': {'select': 'selector'},
     'flip_up': {'select': 'selector'},
     'flip_face_down': {'select': 'selector'},
     'make_sideways': {'select': 'selector'},

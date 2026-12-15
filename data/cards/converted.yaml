@@ -594230,3 +594230,82 @@ cards:
     - dm25ex3-rp4secdm1
     - dm25rp4-dm1
     - dm25rp4-secdm1
+- id: dm25ex2-047
+  flip: true
+  faces:
+  - name: 自由の王道 桃天守閣
+    types:
+    - field
+    - wd_field
+    civs:
+    - fire
+    cost: 3
+    text: '自分のドラゴン・カードの実行コストを２少なくする。ただし、コストは０以下にはならない。
+
+      自分のドラゴンが破壊された時、このフィールドを《心の王道 龍王武陣》側にする。'
+    abilities:
+    - kind: static
+      affects:
+        owner: you
+        zone: hand
+        filter:
+          race_has: ドラゴン
+      mod:
+        cost:
+          amount: -2
+        cost_min: 1
+    - kind: trigger
+      when:
+        event: move
+        to: graveyard
+        reason: destroy
+        subject:
+          owner: you
+          filter:
+            race_has: ドラゴン
+      effect:
+      - op: flip_face
+        select:
+          ref: self
+  - name: 心の王道 龍王武陣
+    types:
+    - field
+    - wd_field
+    civs:
+    - fire
+    cost: 5
+    text: '各ターン、はじめて自分のクリーチャーがタップした時、アンタップする。
+
+      相手のシールドが離れた時、このフィールドを《自由の王道 桃天守閣》側にする。'
+    abilities:
+    - kind: trigger
+      when:
+        event: tap
+        subject:
+          owner: you
+          filter:
+            types:
+            - creature
+      first_time: true
+      effect:
+      - op: untap
+        select:
+          ref: event.subject
+    - kind: trigger
+      when:
+        event: move
+        from: shield
+        subject:
+          owner: opp
+      effect:
+      - op: flip_face
+        select:
+          ref: self
+  mana: 1
+  text: '自分のドラゴン・カードの実行コストを２少なくする。ただし、コストは０以下にはならない。
+
+    自分のドラゴンが破壊された時、このフィールドを《心の王道 龍王武陣》側にする。'
+  source:
+    official: dm25ex2-047
+    review: pending
+    notes: 'WDフィールドは flip: true＋faces（表面が通常のカード、裏面はバトルゾーンで flip_face して現れる）。裏面コスト5は直接実行できない前提（裁定未確認）。'

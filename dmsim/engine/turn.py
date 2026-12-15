@@ -95,7 +95,7 @@ class TurnMixin:
         for o in self._distinct_hand_options(p, "play"):
             cid = o["cid"]
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if not self._can_play_face(cid, p, fi):
                     continue
                 key = o["key"] if fi is None else f"{o['key']}:{fi}"
@@ -103,7 +103,7 @@ class TurnMixin:
                 if fi is not None:
                     opt["face"] = fi
                 out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 # G・ゼロ: コストを支払わずに召喚／唱える。従来はクリーチャーだけだったが、
                 # 呪文も free_if で登録されている（dm23rp1-t10 等15枚）のに選択肢が出ず、
                 # 無料で唱えられなかったため、呪文も同じ条件で :free を出す（第167弾）。
@@ -117,7 +117,7 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if "spell" in f.types and self.permits(cid, "cast") and self.permits(cid, "cast_free"):
                     fk = f"{o['key']}:free" if fi is None else f"{o['key']}:{fi}:free"
                     if all(x["key"] != fk for x in out):   # 無償詠唱（アカシック3など）: コストを支払わずに唱える選択肢
@@ -125,7 +125,7 @@ class TurnMixin:
                         if fi is not None:
                             opt["face"] = fi
                         out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 # 第510弾: 常在の許可による手札からの無料召喚（allow {action: summon, free}）。
                 # G・ゼロ（free_if）と同じ :free キーを使うので、重複はキーで弾く
                 if f.is_creature() and self.permits(cid, "summon"):
@@ -138,21 +138,21 @@ class TurnMixin:
                         if fi is not None:
                             opt["face"] = fi
                         out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if f.neo and f.evolve_from and self._evo_sources(cid, p, fi):   # NEO進化: 重ねて出す選択肢
                     opt = {"key": f"{o['key']}:neo" if fi is None else f"{o['key']}:{fi}:neo", "cid": cid,
                            "name": f.name, "neo": True}
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if f.grave_evo and f.evolve_from and self._evo_sources(cid, p, fi):   # 墓地進化: 自分の墓地のクリーチャーの上に重ねて出す選択肢
                     opt = {"key": f"{o['key']}:gevo" if fi is None else f"{o['key']}:{fi}:gevo", "cid": cid,
                            "name": f.name, "grave_evo": True}
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 ac = f.alt_cost   # 代替コスト: 別額を払う / 行動で払う（if があれば条件成立時のみ提示）
                 if ac and ac.get("from_zone", "hand") != "hand":
                     continue   # 第864弾: 起点ゾーン限定（墓地等は別ループ）
@@ -189,7 +189,7 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 mc = f.mugen_climb or self.chars_ro(cid).get("mugen_climb")   # 第914弾: 付与形も見る（第822弾の galaxy_shield と同形）。ムゲンクライム: 自分のクリーチャーをタップし代替コストを払って手札/墓地から実行
                 if mc and self._climb_ready(cid, p, fi, mc):
                     opt = {"key": f"{o['key']}:climb" if fi is None else f"{o['key']}:{fi}:climb", "cid": cid,
@@ -203,7 +203,7 @@ class TurnMixin:
             if dn in seen_alt:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 ac = f.alt_cost
                 if not ac or ac.get("from_zone") != "graveyard":
                     continue
@@ -229,7 +229,7 @@ class TurnMixin:
             if dn in seen_mc:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 mc = f.mugen_climb or self.chars_ro(cid).get("mugen_climb")   # 第914弾: 付与形も見る
                 if mc and self._climb_ready(cid, p, fi, mc):
                     seen_mc.add(dn)
@@ -248,7 +248,7 @@ class TurnMixin:
                 continue
             seen.add(dn)
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if self._can_play_face(cid, p, fi):
                     opt = {"key": f"play:{dn}:rush" if fi is None else f"play:{dn}:{fi}:rush",
                            "cid": cid, "name": f.name, "rush": True}
@@ -265,7 +265,7 @@ class TurnMixin:
             if dn in seen_f:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 fg = f.fushigi
                 if not fg:
                     continue
@@ -286,7 +286,7 @@ class TurnMixin:
             if dn in seen_r:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 rc = f.recycle
                 if not rc or "spell" not in f.types or not self.permits(cid, "cast"):
                     continue
@@ -303,7 +303,7 @@ class TurnMixin:
             if dn in seen_g or dn in seen_r:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if "spell" not in f.types or not self.permits(cid, "cast"):
                     continue
                 grant = {} if f.grave_cast else self._grave_cast_grant(cid)
@@ -322,7 +322,7 @@ class TurnMixin:
             if dn in seen_gg or not self.permits(cid, "generate_from_graveyard"):
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if "spell" in f.types or "creature" in f.types:
                     continue
                 if self._can_play_face(cid, p, fi):
@@ -338,7 +338,7 @@ class TurnMixin:
             if dn in seen_gm or not self.permits(cid, "generate_from_mana"):
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if "spell" in f.types or "creature" in f.types:
                     continue
                 if self._can_play_face(cid, p, fi):
@@ -354,7 +354,7 @@ class TurnMixin:
             if dn in seen_cm:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if "spell" not in f.types or not (f.mana_cast or self.permits(cid, "cast_from_mana")) or not self.permits(cid, "cast"):
                     continue
                 if self._mana_choices(cid, p, fi, limit=1):
@@ -389,7 +389,7 @@ class TurnMixin:
                 continue
             seen_m.add(dn)
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 if self._can_play_face(cid, p, fi):
                     opt = {"key": f"play:{dn}:msum" if fi is None else f"play:{dn}:{fi}:msum",
                            "cid": cid, "name": f.name, "rush": True}
@@ -406,7 +406,7 @@ class TurnMixin:
             if dn in seen_b or not self.permits(cid, "summon"):
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 mb = f.mana_bakutan
                 if mb is None or "creature" not in f.types or "evolution" in f.types:
                     continue
@@ -424,7 +424,7 @@ class TurnMixin:
             if dn in seen_d:
                 continue
             d = self.cdef(cid)
-            for fi, f in ([(None, d)] if not d.faces else list(enumerate(d.faces))):
+            for fi, f in d.playable_faces():
                 action = self._play_action(f, cid)
                 grant = self._deck_top_grant(cid, f"{action}_from_deck_top")
                 if grant is None:

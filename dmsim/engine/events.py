@@ -818,7 +818,7 @@ class EventMixin:
                 if ev.get(k) is not None:
                     rec[k] = ev[k]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used", "sac_reduce_used"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used", "sac_reduce_used", "flip"):
             return [dict(ev)]
         raise ValueError(kind)
 
@@ -1403,7 +1403,7 @@ class EventMixin:
                         if ab.get("zone", "bz") == zone]
             # 面未定のツインパクト: 各面の能力を面つきで列挙（ゲート類は働かない）
             out = []
-            for fi, f in enumerate(d.faces):
+            for fi, f in (enumerate(d.faces) if not d.flip else [(0, d.faces[0])]):
                 for i, ab in enumerate(f.abilities):
                     if ab["kind"] == "trigger" and ab.get("zone", "bz") == zone:
                         out.append((i, ab, fi))
@@ -1413,7 +1413,7 @@ class EventMixin:
             return [(i, ab, face) for i, ab in enumerate(d.face(face).abilities)
                     if ab["kind"] == "trigger" and ab.get("zone", "bz") == zone]
         out = []
-        for fi, f in enumerate(d.faces):
+        for fi, f in (enumerate(d.faces) if not d.flip else [(0, d.faces[0])]):
             for i, ab in enumerate(f.abilities):
                 if ab["kind"] == "trigger" and ab.get("zone", "bz") == zone:
                     out.append((i, ab, fi))

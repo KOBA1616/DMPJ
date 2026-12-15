@@ -24,7 +24,7 @@ def core_ops() -> dict[str, dict[str, str]]:
 
 EVENTS = {"move", "draw", "cast", "execute", "summon", "attack", "block", "break", "tap", "untap", "cross", "gachinko", "g_strike_used", "ol_used", "ninja_strike_used", "under_placed", "shield_plus_used", "sac_reduce_used",
           "turn_start", "turn_end", "battle_win", "battle_lose", "choose", "battle", "battle_start", "attack_end", "attack_unblocked", "break_before", "lose", "mugon_used", "evolve_base", "link_established",
-          "use_s_trigger", "battle_end", "trigger", "janken"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
+          "use_s_trigger", "battle_end", "trigger", "janken", "flip"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
 ABILITY_KEYS = {"kind", "when", "if", "effect", "instead", "optional", "affects", "mod", "zone", "keyword", "cost", "id",
                 "once_per_turn", "first_time", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "no_extra_turn", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "enter_limit", "group"}
@@ -232,6 +232,7 @@ class CardDef:
     after_resolve: list[dict] = field(default_factory=list)
     spell_after: list[dict] = field(default_factory=list)  # 第898弾: 呪文の解決中に spell の後で1回だけ実行する区画（面の宣言）
     faces: list[Face] = field(default_factory=list)      # ツインパクト: [0]=クリーチャー側, [1]=呪文側
+    flip: bool = False                                   # 面裏返し（WDフィールド等）: [0]=表面（通常のカード）, [1]=裏面（バトルゾーンでのみ現れる）
     source: dict = field(default_factory=dict)           # 出典（公式ID・取得日・確認者など）
 
     def is_creature(self) -> bool:
@@ -255,6 +256,14 @@ class CardDef:
 
     def face(self, i: int | None) -> "CardDef | Face":
         return self if i is None or not self.faces else self.faces[i]
+
+    def playable_faces(self) -> list:
+        """手札等から実行できる面の (添字, 面) 列。面裏返しカードは表面だけ（裏面はバトルゾーンで裏返って現れる）。"""
+        if not self.faces:
+            return [(None, self)]
+        if self.flip:
+            return [(0, self.faces[0])]
+        return list(enumerate(self.faces))
 
 
 @dataclass
@@ -1705,6 +1714,14 @@ def parse_card(raw: dict, tables, where: str | None = None) -> CardDef:
         faces = [Face(**_load_face(f, keywords, macros, chk, f"{where}/face{i}")) for i, f in enumerate(raw["faces"])]
         if len(faces) != 2:
             raise DefError(f"{where}: twinpact needs exactly 2 faces")
+        if raw.get("flip"):   # 面裏返し: カード全体の特性は表面だけ（裏面はバトルゾーンで裏返った時だけ現れる）
+            f0 = faces[0]
+            return CardDef(id=raw["id"], name=f0.name, types=list(f0.types), civs=list(f0.civs),
+                           cost=f0.cost, power=f0.power, mana=_mana, races=list(f0.races),
+                           text=raw.get("text", ""), rarity=raw.get("rarity"),
+                           illustrator=raw.get("illustrator"), keywords=list(f0.keywords),
+                           s_back=f0.s_back, abilities=list(f0.abilities), spell=list(f0.spell),
+                           faces=faces, flip=True, source=raw.get("source", {}))
         civs = sorted({c for f in faces for c in f.civs}, key=["light", "water", "darkness", "fire", "nature", "zero"].index)
         return CardDef(id=raw["id"], name="／".join(f.name for f in faces),
                        types=sorted({t for f in faces for t in f.types}), civs=civs,

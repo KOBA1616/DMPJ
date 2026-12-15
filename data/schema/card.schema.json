@@ -19,6 +19,9 @@
    "minItems": 2,
    "maxItems": 2
   },
+  "flip": {
+   "type": "boolean"
+  },
   "name": {
    "type": "string"
   },
@@ -1734,6 +1737,22 @@
       "properties": {
        "op": {
         "const": "flip_down"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
+        "const": "flip_face"
        },
        "select": {
         "$ref": "#/$defs/selector"
