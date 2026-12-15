@@ -22782,8 +22782,8 @@ rejected:
       origin: attack:dm22ex1-025:player
       detail: 証明書を再生できない（1 周で止まる）
   version:
-    fingerprint: 872169a7a4b2f483
-    commit: abe4fa65
+    fingerprint: 48cce715ee70f685
+    commit: 7359d0c7
     measured_at: '2026-12-15'
   failed_at: stage1_cert
 - id: lw-b5376d8c4d64
@@ -24774,8 +24774,8 @@ rejected:
       origin: attack:dm22ex1-025:player
       detail: 証明書を再生できない（1 周で止まる）
   version:
-    fingerprint: 872169a7a4b2f483
-    commit: abe4fa65
+    fingerprint: 48cce715ee70f685
+    commit: 7359d0c7
     measured_at: '2026-12-15'
   failed_at: stage1_cert
 - id: lw-f4b3219c4e14
