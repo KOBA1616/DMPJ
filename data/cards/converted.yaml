@@ -487623,9 +487623,7 @@ cards:
           - creature
     if:
       not:
-        marked:
-          name: niga_flipped
-          scope: game
+        flipped: true
     effect:
     - op: destroy
       select:
@@ -487643,23 +487641,89 @@ cards:
       to: graveyard
     if:
       not:
-        marked:
-          name: niga_flipped
-          scope: game
+        flipped: true
     instead:
+    - op: flip
+  - kind: trigger
+    when:
+      event: turn_start
+      player: you
+    if:
+      flipped: true
+    effect:
+    - op: may
+      body:
+      - op: if
+        cond:
+          exists:
+            zone: shield
+            owner: you
+        then:
+        - op: move
+          select:
+            zone: shield
+            owner: you
+            count: 1
+          to: graveyard
+          reason: put
+        - op: draw
+          count: 1
+        - op: mark
+          name: gokuki_discount
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - creature
+    mod:
+      cost: -2
+      cost_min: 1
+    if:
+      all:
+      - flipped: true
+      - marked:
+          name: gokuki_discount
+      - not:
+          marked:
+            name: gokuki_used
+  - kind: trigger
+    when:
+      event: move
+      from: hand
+      to: bz
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    if:
+      flipped: true
+    effect:
     - op: mark
-      name: niga_flipped
-      scope: game
+      name: gokuki_used
+  - kind: trigger
+    when:
+      event: move
+      from: shield
+      subject:
+        owner: you
+        filter: {}
+    if:
+      flipped: true
+    effect:
+    - op: may
+      body:
+      - op: flip
+        to: false
   source:
     official: dm25ex2-045
     aliases:
     - dm26ex4-cho035
-    review: pending
-    notes: ニガ側のみ。『獄鬼夜城側にする』は game スコープの印 niga_flipped で表し(1人1枚のフィールドとして近似)、獄鬼夜城側の能力(ターン開始時のシールド墓地置き→ドロー+コスト軽減、シールドが離れた時にニガ側へ戻す)は未実装(到達の上限測定に影響しない)。2026-12-03
-      koba 承認で変換。
-  text: 'クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。
-
-    自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。'
+    review: approved
+    notes: 両面フィールド。『裏側にする』は per-object の旗 flipped（op flip / cond flipped。ゾーンを移ると表に戻る）で表し、表の能力は if not flipped、裏の能力は if flipped で切り替える。獄鬼夜城側の「次に召喚する自分のクリーチャーのコストを2少なくする（0以下にならない）」は、そのターンの印 gokuki_discount（シールド墓地置き＋ドロー時に付く）が立ち、かつ gokuki_used（召喚で付く）が無い間だけ手札のクリーチャーに効く常在型（ターン単位の印なので同ターンに両者の裏側が同時に効く場合は区別しない近似）。2026-12-03 koba 承認で変換、2026-12-15 裏側を追加。
+  text: '欲望の邪道 ニガ=アブシューム: クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。 / 自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。 ／ 支配の邪道 獄鬼夜城: 自分のターンのはじめに、自分のシールドを１つ墓地に置いてもよい。そうしたら、カードを１枚引き、このターン、次に召喚する自分のクリーチャーのコストを２少なくする。ただし、コストは０以下にはならない。 / 自分のシールドが離れた時、このフィールドを《欲望の邪道 ニガ=アブシューム》側にしてもよい。'
 - id: dm29-010
   name: 氷牙バブル・ヘルマー公
   types:

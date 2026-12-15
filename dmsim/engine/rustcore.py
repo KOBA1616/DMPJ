@@ -158,7 +158,7 @@ def _simple_cond(c) -> bool:
         return isinstance(v, list) and all(_simple_cond(x) for x in v)
     if k == "is_turn":
         return v in ("you", "opp")
-    if k == "hyper":
+    if k in ("hyper", "flipped"):
         return isinstance(v, bool)
     if k == "marked":
         return isinstance(v, dict) and set(v) <= {"name", "scope"} and isinstance(v.get("name"), str) and v.get("scope", "turn") in ("turn", "game")
@@ -223,6 +223,8 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 選んだカード（バトルゾーン以外）の「出た時」能力を使う
         if k == "mark" and set(o) <= {"op", "name", "scope"} and isinstance(o.get("name"), str) and o.get("scope", "turn") in ("turn", "game"):
             continue
+        if k == "flip" and set(o) <= {"op", "to"} and isinstance(o.get("to", True), bool):
+            continue   # このカード自身の裏返し／表に戻す（select 無しだけ。旗を立てるだけでイベントは作らない）
         if k == "end_turn" and set(o) == {"op"}:
             continue
         if k == "win" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):

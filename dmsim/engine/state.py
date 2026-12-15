@@ -61,6 +61,7 @@ class Card:
     fortifies: list | None = None                     # 城（第178弾）: この城が要塞化しているシールドの参照 [cid, gen]。城がゾーンを離れたら外れる
     no_untap_next: bool = False                       # フリーズ等: 次の持ち主のターン開始時にアンタップしない（1回だけ。開始時に消費）
     link: int = 0
+    flipped: bool = False                                   # 裏返し（両面フィールドの裏側など。ゾーンを移ると表に戻る。op flip と cond flipped）
     hyper: bool = False                                     # G・リンクのグループID（0=リンクしていない）。同じIDのカード同士がリンクしている
     strigger_off: bool = False                              # S・トリガーの印: 手札にある間、S・トリガーを宣言できない（エメラル／エスケープ等。バンドC2 U68）
     strigger_on: bool = False                               # S・トリガーの印: 手札にある間、本来の定義になくても S・トリガーを宣言できる（バンドC2 U68）
