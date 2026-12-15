@@ -144,7 +144,7 @@ def _where(s, defn: str) -> str:
 
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
             fallback: bool = False, start=None, wait: bool = True, tutors: dict | None = None,
-            stop_at: int | None = None, check_loop: bool = True) -> dict:
+            stop_at: int | None = None, check_loop: bool = True, loop_more: bool = False) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.api import fair_game
     cert = {**cert, "origin": origin_key(cert["origin"])}   # 札 ID だけの起点は攻撃の起点キーにする（登録簿の証明書はこの形がある）
@@ -277,6 +277,16 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
+                if loop_more and cert.get("moves") and out.get("extra_laps", 0) < 60 and d["kind"] == "main" and cert["origin"] in have \
+                        and all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))):
+                    # 手順が尽きたが勝っていない: 資源（自分の山札）が減り続ける限り、証明書の周を足して回す（勝ち条件が成立するか、周が再生できなくなるまで）
+                    deck0 = len(cur.zlist("deck", 0))
+                    r_ = C.replay(cur, cert["origin"], [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]])
+                    if r_ is not None:
+                        cur = r_[0]
+                        out["extra_laps"] = out.get("extra_laps", 0) + 1
+                        if r_[1] == "result" or len(cur.zlist("deck", 0)) < deck0 or out["extra_laps"] < 3:
+                            continue
                 why = "手順の終わり" if all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) else "取れる手が無い"
                 nxt = [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])]
                 need = {tok for st in nxt for w in st[1] for tok in w.replace(",", ":").split(":") if tok in core}
