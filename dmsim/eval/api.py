@@ -184,7 +184,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
@@ -233,7 +233,15 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             from .lockcheck import lock_probe
             fp_ = 0 if first else 1
             if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
-                _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
+                from ..search import turn as _TS
+                _old = _TS.ROUTE_WANT
+                if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
+                    core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
+                    _TS.ROUTE_WANT = lambda e, p_, core=core: core
+                try:
+                    _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
+                finally:
+                    _TS.ROUTE_WANT = _old
             else:
                 _r, fe = play_cheat(rules, deck, [], sd, first_player=fp_, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
             rr = fe.s.result or {}
