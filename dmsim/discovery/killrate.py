@@ -59,7 +59,7 @@ def auto_entries(path=None) -> dict[str, dict | None]:
         for row in reg[kind]:
             n = registry.entry_name(row)
             cert = row.get("certificate") or None
-            if not n or n.endswith("_v1") or n in out or (kind == "rejected" and not (cert and cert.get("moves"))):
+            if not n or registry.is_legacy_entry(n) or n in out or (kind == "rejected" and not (cert and cert.get("moves"))):
                 continue
             if path is None and not (ROOT / "data" / "loops" / "entry" / f"{n}.json").exists():   # 入口ファイルが無い行は測れない（欠落は tools/audit_entries.py が報告）
                 continue

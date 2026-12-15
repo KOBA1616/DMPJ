@@ -296,7 +296,7 @@ def finish_rates(killrate: dict | None) -> dict:
 
 def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None) -> dict:
     from . import rebuild as RB
-    entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not n.endswith("_v1")})
+    entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not registry.is_legacy_entry(n)})
     decks = {}
     for ref in cfg["decks"]:
         try:
