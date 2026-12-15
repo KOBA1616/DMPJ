@@ -1,0 +1,11 @@
+{"type": "basis", "basis_hash": "a8000eafe7", "created": "2026-12-15T02:41:42+0000", "commit": "2ec4dd6", "kind": "measure_kill", "deck": "3d55683e8e", "entries": ["auto/saga_user_v1_m", "saga"], "target": "m", "finish": "fair", "origin": "opening", "settled": true, "budget": 1500, "info": "fair", "opp_level": 1, "max_own_turn": 4, "width": null, "n_det": 3, "ref_seeds": [1, 2, 3, 4, 5], "seeds": [120, 129, 10]}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 120, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 121, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 122, "first": true, "m_turn": 4, "m_variant": "saga", "win_turn": null, "late_win_turn": null, "cause": "no_win", "final": {"own_turn": 5, "winner": null, "opp_shields": 4, "opp_bz": 4, "my_bz": 4, "my_mana": 5, "my_hand": 3, "turns_left_at_m": 0}, "alt": 0}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 123, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 124, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 125, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 126, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 127, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 128, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "a8000eafe7", "seed": 129, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
