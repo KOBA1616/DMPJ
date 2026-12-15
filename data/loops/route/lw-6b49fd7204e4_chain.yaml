@@ -1,0 +1,56 @@
+# discovery/submit.auto_route で自動生成（entryroute.route_from_chains）
+name: lw-6b49fd7204e4_chain
+via: 冥界の不死帝 ブルース／「迷いはない。俺の成すことは決まった」 を手から出す
+generated: entryroute.route_from_chains
+stages:
+- name: M の場の札がすべて場
+  weight: 250
+  all:
+  - zone: bz
+    match:
+      name: dm22rp2x-tf1
+    n: 2
+  - zone: bz
+    match:
+      name: dmrp03-s03
+    n: 1
+- name: 加えて墓地を肥やす札が場、墓地が部品の数以上
+  weight: 265
+  all:
+  - zone: bz
+    match:
+      name: dm22rp2x-tf1
+    n: 2
+  - zone: bz
+    match:
+      name: dmrp03-s03
+    n: 1
+  - zone: bz
+    match:
+      name: dm22rp2x-tf1
+    n: 1
+  - zone: graveyard
+    match:
+      types:
+      - creature
+      - tamaseed
+      - spell
+    n: 1
+- name: 加えて M の墓地の部品
+  weight: 280
+  all:
+  - zone: bz
+    match:
+      name: dm22rp2x-tf1
+    n: 2
+  - zone: bz
+    match:
+      name: dmrp03-s03
+    n: 1
+  - zone: graveyard
+    match:
+      name: dm22ex1-025
+    n: 1
+- name: 入口
+  weight: 300
+  entry: auto/lw-6b49fd7204e4
