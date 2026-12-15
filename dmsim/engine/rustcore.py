@@ -39,7 +39,7 @@ _OK_ALLOW = {"block", "attack_summoning_sick", "slayer", "guardman"}
 _OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start"}
 _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
           "triple_breaker", "cannot_be_attacked", "guardman", "world_breaker", "quad_breaker", "null_breaker",
-          "s_trigger", "s_trigger_plus", "super_s_trigger"}
+          "s_trigger", "s_trigger_plus", "super_s_trigger", "ex_life", "g_strike"}
 
 
 _FILTER_LISTS = ("types", "not_types", "civs", "not_civs", "races")
@@ -85,6 +85,8 @@ def _simple_selector(sel) -> bool:
         return False
     if sel == {"ref": "self"} or sel == {"ref": "self", "count": 1}:
         return True
+    if "exlife_of" in sel:   # EXライフ: 紐付いたシールド1枚（複数なら Rust が Unsupported にして Python へ戻る）
+        return sel["exlife_of"] == "self" and set(sel) <= {"exlife_of", "count"} and sel.get("count", 1) == 1
     if "under_of" in sel:   # メテオバーン: 自分の下のカード
         return sel["under_of"] == "self" and set(sel) <= {"under_of", "count"} and isinstance(sel.get("count", 1), int) \
             and not isinstance(sel.get("count", 1), bool)
@@ -123,6 +125,8 @@ def _simple_selector(sel) -> bool:
 
 def _simple_cands(sel) -> bool:
     """数えるだけのセレクタ（Rust の candidates_ro）。"""
+    if isinstance(sel, dict) and "exlife_of" in sel:   # 「EXライフ」シールド（紐付け先は自分自身のみ）
+        return sel["exlife_of"] == "self" and set(sel) <= {"exlife_of", "count"}
     if not isinstance(sel, dict) or not set(sel) <= {"zone", "owner", "from_top", "filter", "ref", "other"}:
         return False
     if "ref" in sel:
@@ -303,8 +307,8 @@ def _simple_trigger(ab) -> bool:
 
 def _simple_trigger_body(ab) -> bool:
     """段階3-b: 単純な誘発条件（_simple_when）で、条件 if も単純、効果が単純（_simple_effect）なもの。バトルゾーンか墓地で働く。"""
-    return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone", "first_time"} and isinstance(ab.get("first_time", False), bool) and _simple_when(ab["when"]) \
-        and ab.get("zone", "bz") in ("bz", "graveyard") and ("if" not in ab or _simple_cond(ab["if"])) \
+    return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone", "first_time", "keyword"} and isinstance(ab.get("first_time", False), bool) and _simple_when(ab["when"]) \
+        and ab.get("zone", "bz") in ("bz", "graveyard", "hand") and ("if" not in ab or _simple_cond(ab["if"])) \
         and _simple_effect(ab["effect"])
 
 
@@ -328,7 +332,7 @@ def _simple_replace_body(ab) -> bool:
     if ab["kind"] == "replace" and isinstance(w, dict) and w.get("event") == "draw":   # 引く時の置換（シャコガイル）
         return set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
             and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
-    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"], replace=True) \
+    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional", "keyword"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"], replace=True) \
         and ab["when"].get("event") in ("move", "draw") and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
 
 

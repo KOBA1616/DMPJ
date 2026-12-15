@@ -66,6 +66,11 @@ class PlayConfig:
             raise ValueError(f"mode は {MODES} のどれか: {self.mode}")
 
 
+def global_turns(own_turns: int) -> int:
+    """自分の own_turns ターン以内 → 通しターン数の上限（chain・beam・reach 系の max_turn は通しターン、game 系は自分のターン）。両者の換算はここだけを使う。"""
+    return 2 * own_turns
+
+
 @dataclass
 class PlayResult:
     """プレイの結果。actions は採った手順（エンジンの決定ログ）。"""

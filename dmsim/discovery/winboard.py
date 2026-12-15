@@ -7,6 +7,7 @@
   m = derive(rules, ls, cert, script, k)   # {"k", "spec", "spec_min", "size", "size_min", "wins"}
 """
 from __future__ import annotations
+from ..play_api import global_turns
 
 from ..engine import scenario as sc
 from ..eval import executor as X
@@ -215,7 +216,7 @@ def measure_direct(rules, ls, target: dict, seeds, *, budget: int = 1500, width:
         e, deck, opp = X.build_start(rules, ls, sd, opp_level)
         start = e
         if target:
-            r = RS.reach_target(e, target, 0, width=width, max_depth=60, max_turn=2 * max_own_turn)   # reach_target の max_turn は通しターン
+            r = RS.reach_target(e, target, 0, width=width, max_depth=60, max_turn=global_turns(max_own_turn))   # reach_target の max_turn は通しターン
             if not r.reached:
                 continue
             start = r.engine
