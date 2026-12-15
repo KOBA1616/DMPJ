@@ -50,6 +50,9 @@ def load_run(path) -> tuple[dict, list[dict]]:
     return basis, [r for r in recs if r.get("type") == "row"]
 
 
+KILL_TARGET = 0.15   # 通し4Tキル率の目標（2026-11-13 koba）。判定・報告はこの値を参照する
+
+
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float, float]:
     """率と95%信頼区間（Wilson）。15% 判定には100局以上が要る。"""
     if n <= 0:
