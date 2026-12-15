@@ -306,10 +306,15 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
             continue
         try:
             r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info="cheat" if direct else info, opp_level=opp_level, max_own_turn=max_turn, width=width,
-                        certs=certs, workers=workers, save=save, finish=finish, **({"target": "win"} if direct else {}))
+                        certs=certs, workers=workers, save=save, finish=finish, deadline=t0 + seconds, **({"target": "win"} if direct else {}))
             from ..eval.api import kill_summary
             ks = kill_summary(r)   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
-            row = {"entry": ",".join(es), "deck": dn, "games": ks.n, "entry_reach": ks.reach_rate, "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),
+            pend = (r.get("partial") or {}).get("pending") or []
+            if ks.n == 0:   # 1局も測り終えていない（予算切れ。次回、同じ条件なら続きから測る）
+                rows.append({"entry": ",".join(es), "deck": dn, "skipped": "budget", "pending": len(pend)})
+                log(f"killrate(through) {dn}: skipped budget (pending {len(pend)})")
+                continue
+            row = {"entry": ",".join(es), "deck": dn, "pending": len(pend), "games": ks.n, "entry_reach": ks.reach_rate, "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),
                    "finish_within": ks.finish_within, "causes": ks.causes, "definition": "through",
                    "basis_hash": ks.basis_hash, "finish_best": ks.best_finish, "by_finish": ks.by_finish, "meets_target": ks.kill_rate >= TARGET}
         except Exception as ex:
