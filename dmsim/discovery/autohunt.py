@@ -18,6 +18,7 @@ from pathlib import Path
 import yaml
 
 from ..base import registry
+from ..eval.results import KILL_TARGET
 from . import logwatch as LW
 
 REPO = Path(__file__).resolve().parents[2]
@@ -271,7 +272,7 @@ def attack_rows(path=registry.PATH) -> list[dict]:
             a = (r.get("measured") or {}).get("attack")
             if "attack" in (r.get("types") or []) and a:
                 out.append({"id": r["id"], "deck": r.get("setup"), "kill": a["kill"], "n": a["n"], "kill_rate": a["kill_rate"], "kill_ci": a["kill_ci"],
-                            "meets_target": a["kill_rate"] >= 0.15, "registered": kind == "entries"})
+                            "meets_target": a["kill_rate"] >= KILL_TARGET, "registered": kind == "entries"})
     return sorted(out, key=lambda x: -x["kill_rate"])
 
 
