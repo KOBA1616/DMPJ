@@ -2,7 +2,7 @@
 2) 確認: 上位だけを多い局で測り直し、4T以内到達率を出す。元のデッキは書き換えない（案は data/decks/auto/ に別ファイルで書く）。
   python tools/rebuild_search.py --entry auto/jashin_part_a_w1 --deck data/decks/jashin_abyss_user1.yaml --tag user1"""
 import argparse, json, sys
-from multiprocessing import Pool
+from dmsim.base.parallel import map_ordered
 from pathlib import Path
 import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -21,8 +21,7 @@ def _one(a):
 
 
 def measure(entry, deck, seeds, width, mt, workers):
-    with Pool(workers) as p:
-        rows = p.map(_one, [(entry, deck, sd, width, mt) for sd in seeds], chunksize=1)
+    rows = map_ordered(_one, [(entry, deck, sd, width, mt) for sd in seeds], workers, chunksize=1)
     s = RB.summarize(rows)
     n = len(rows)
     s["mean_best"] = sum(r["best"] for r in rows) / n
@@ -40,8 +39,7 @@ def main():
     base = load_deck(a.deck)
     variants = {"base": base}
     # 中核のうち「引けるかどうかが到達の早さに効かない」札（gap が小さい）を1枚ずつ外して枠にする案も足す
-    with Pool(a.workers) as p:
-        rows0 = p.map(_one, [(a.entry, base, sd, a.screen_width, DECISION_OWN_TURN) for sd in range(1, 41)], chunksize=1)
+    rows0 = map_ordered(_one, [(a.entry, base, sd, a.screen_width, DECISION_OWN_TURN) for sd in range(1, 41)], a.workers, chunksize=1)
     bn = [b for b in find_bottlenecks(rules, ls, base, rows0, fast_turn=DECISION_OWN_TURN) if b["gap"] is not None]
     weak = tuple(b["name"] for b in sorted(bn, key=lambda b: abs(b["gap"]))[:2])
     print("trim candidates (gap small):", weak, flush=True)

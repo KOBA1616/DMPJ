@@ -144,9 +144,67 @@ impl Engine {
         }
         out
     }
+    /// 与えられたキーワード（継続的効果・常在型）が足す許可・禁止。重複する付与は1つにまとめる（Python の granted は集合）
+    fn kw_lists(&self, cid: i64, key: &str) -> Vec<String> {
+        if self.s.continuous.is_empty() && !self.rules.has_mods_out() {
+            return vec![];
+        }
+        Self::kw_entries(&self.granted_kw(cid), key)
+    }
+    /// 付与されたキーワードが足す許可・禁止（speed_attacker / blocker / slayer / unblockable）
+    fn kw_entries(kws: &[String], key: &str) -> Vec<String> {
+        let mut out = vec![];
+        for kw in kws {
+            let (k, v) = match kw.as_str() {
+                "speed_attacker" => ("allow", "attack_summoning_sick"),
+                "blocker" => ("allow", "block"),
+                "slayer" => ("allow", "slayer"),
+                "unblockable" => ("deny", "be_blocked"),
+                _ => continue,
+            };
+            if k == key {
+                out.push(v.to_string());
+            }
+        }
+        out
+    }
+    /// 常在型（他の札に及ぶもの）で与えられた許可・禁止の名前（バトルゾーンの発生源の mods_out）
+    fn out_lists(&self, cid: i64, key: &str) -> Vec<String> {
+        let mut out = vec![];
+        for m in self.out_mods(cid) {
+            if let Some(l) = m.get(key).and_then(|v| v.as_array()) {
+                out.extend(l.iter().filter_map(|x| x.as_str().map(String::from)));
+            }
+        }
+        out
+    }
+    /// 継続的効果で与えられた辞書形の許可（「タップしているクリーチャーを攻撃できる」の拡張。マッハファイター）
+    fn ce_allow_dicts(&self, cid: i64) -> Vec<Value> {
+        let mut out = vec![];
+        for ce in &self.s.continuous {
+            if let Some(l) = ce["mod"].get("allow").and_then(|v| v.as_array()) {
+                if self.ce_applies(ce, cid) {
+                    out.extend(l.iter().filter(|x| x.is_object()).cloned());
+                }
+            }
+        }
+        out
+    }
+    /// 辞書形の attack_creature 許可（印刷・継続的効果）
+    fn attack_creature_allows(&self, cid: i64) -> Vec<Value> {
+        let mut v: Vec<Value> = if self.s.cards[cid as usize].zone == "bz" { self.def(cid).allow_x.clone() } else { vec![] };
+        v.extend(self.ce_allow_dicts(cid));
+        v.into_iter().filter(|e| e["action"] == json!("attack_creature")).collect()
+    }
     fn permits_face(&self, cid: i64, action: &str, face: Option<i64>) -> bool {
         if face.is_none() && !self.s.continuous.is_empty() && self.ce_lists(cid, "deny").iter().any(|x| x == action) {
             return false;   // 101.2:「できない」は「できる」に勝つ
+        }
+        if face.is_none() && self.rules.has_mods_out() && self.out_lists(cid, "deny").iter().any(|x| x == action) {
+            return false;   // 他の札に及ぶ常在型の禁止
+        }
+        if face.is_none() && self.kw_lists(cid, "deny").iter().any(|x| x == action) {
+            return false;
         }
         if self.s.cards[cid as usize].zone == "shield" {
             // シールドゾーンで働く自身への許可（S・トリガー）
@@ -178,6 +236,12 @@ impl Engine {
             }
         }
         if face.is_none() && !self.s.continuous.is_empty() && self.ce_lists(cid, "allow").iter().any(|x| x == action) {
+            return true;
+        }
+        if face.is_none() && self.rules.has_mods_out() && self.out_lists(cid, "allow").iter().any(|x| x == action) {
+            return true;
+        }
+        if face.is_none() && self.kw_lists(cid, "allow").iter().any(|x| x == action) {
             return true;
         }
         *self.rules.actions.get(action).unwrap_or(&false)
@@ -253,7 +317,10 @@ impl Engine {
                 if aff.get("owner").is_none() {
                     aff["owner"] = json!("any");   // owner 省略は持ち主を問わない（Python の _subject_match）
                 }
-                if self.subject_match(&aff, cid, ctrl, &sref) && eval(m, ctrl, &sref) {
+                self.static_depth.set(self.static_depth.get() + 2);   // Python は base=True（印刷の特性）で照合する
+                let hit = self.subject_match(&aff, cid, ctrl, &sref);
+                self.static_depth.set(self.static_depth.get() - 2);
+                if hit && eval(m, ctrl, &sref) {
                     out.push(m["mod"].clone());
                 }
             }
@@ -1009,7 +1076,8 @@ impl Engine {
                 "not_civs" => !sl(v).iter().any(|t| d.civs.contains(t)),
                 "races" => sl(v).iter().any(|t| d.races.contains(t)),
                 "race_has" => d.races.iter().any(|r| r.contains(v.as_str().unwrap_or("\u{0}"))),
-                "keyword" => d.keywords.iter().any(|x| Some(x.as_str()) == v.as_str()),
+                "keyword" => d.keywords.iter().any(|x| Some(x.as_str()) == v.as_str())
+                    || (self.static_depth.get() <= 1 && self.granted_kw(cid).iter().any(|x| Some(x.as_str()) == v.as_str())),   // 与えられたキーワードも特性として数える
                 "cost_le" => d.cost <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_ge" => d.cost >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_odd" => (d.cost % 2 == 1) == v.as_bool().unwrap_or(false),   // 第692弾: コストが奇数か
@@ -1650,6 +1718,17 @@ impl Engine {
                 continue;
             }
             if k.entered_turn == turn && !self.permits(c, "attack_summoning_sick") {
+                // 出たターンの召喚酔いだけが理由で、attack_creature の許可（辞書形）を持つなら、クリーチャーへの攻撃はできる（マッハファイター）
+                if self.is_creature_now(c) && !self.attack_creature_allows(c).is_empty() {
+                    let allows = self.attack_creature_allows(c);
+                    let dfn = k.defn.clone();
+                    for tc in self.bz_tops(Some(1 - a)) {
+                        let ok = self.s.cards[tc as usize].tapped || allows.iter().any(|e| e["other"].get("tapped") == Some(&json!(false)) && self.filter_ok(tc, &e["other"]).unwrap_or(false));
+                        if ok && self.permits(c, "attack_creature") && self.permits_vs(tc, "be_attacked", c) {
+                            opts.push(json!({"key": format!("attack:{}:{}", dfn, self.s.cards[tc as usize].defn), "cid": c, "target": self.refv(tc)}));
+                        }
+                    }
+                }
                 // アビスラッシュ等で出たターンだけ、召喚酔いでもプレイヤーへの攻撃はできる（クリーチャーは不可）
                 let rushed = self.s.turn_counters.get(&format!("rush:{}", c)).and_then(|v| v.as_i64()) == Some(turn) || self.player_rush(c);
                 if rushed && self.is_creature_now(c) && self.permits(c, "attack_player") {
@@ -1664,8 +1743,10 @@ impl Engine {
             if self.permits(c, "attack_player") {
                 opts.push(json!({"key": format!("attack:{}:player", dfn), "cid": c, "target": "player"}));
             }
+            let allows = self.attack_creature_allows(c);
             for tc in self.bz_tops(Some(1 - a)) {
-                if self.s.cards[tc as usize].tapped && self.permits(c, "attack_creature") && self.permits_vs(tc, "be_attacked", c) {
+                let ok = self.s.cards[tc as usize].tapped || allows.iter().any(|e| e["other"].get("tapped") == Some(&json!(false)) && self.filter_ok(tc, &e["other"]).unwrap_or(false));
+                if ok && self.permits(c, "attack_creature") && self.permits_vs(tc, "be_attacked", c) {
                     opts.push(json!({"key": format!("attack:{}:{}", dfn, self.s.cards[tc as usize].defn), "cid": c, "target": self.refv(tc)}));
                 }
             }
@@ -3141,6 +3222,12 @@ impl Engine {
             allow.extend(self.ce_lists(cid, "allow"));
             deny.extend(self.ce_lists(cid, "deny"));
         }
+        if self.rules.has_mods_out() {
+            allow.extend(self.out_lists(cid, "allow"));
+            deny.extend(self.out_lists(cid, "deny"));
+        }
+        allow.extend(self.kw_lists(cid, "allow"));
+        deny.extend(self.kw_lists(cid, "deny"));
         let deny: Vec<Value> = (if in_bz { d.deny_x.clone() } else { vec![] }).into_iter().chain(deny.iter().map(|x| json!(x))).collect();
 
         let mut gk = self.granted_kw(cid);
@@ -3169,7 +3256,7 @@ impl Engine {
         kw.sort();
         kw.dedup();
         let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": self.eff_types(cid), "races": d.races, "keywords": kw,
-            "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
+            "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).chain(self.ce_allow_dicts(cid)).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost + self.pay_delta(cid, d.cost), "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },

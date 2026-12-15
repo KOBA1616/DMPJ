@@ -561,8 +561,9 @@ def split(row: dict) -> tuple[list[str], str, list[dict]] | None:
         # 「〜しなければ、このクリーチャーは攻撃できない」は攻撃コスト（第779弾 attack_cost）であって
         # 無条件の攻撃禁止ではない。本文は rest に残るのでキーワードとして付けない
         kws.remove("cannot_attack")
-    if "meteor_burn" in kws and re.search(r"メテオバーン\s*[-―ー－]?\s*(?:このクリーチャー|自分のクリーチャー)が攻撃", row.get("text") or ""):
-        # 攻撃時型メテオバーン（「攻撃する時／攻撃できる時」に下のカードを墓地に置く誘発能力）は
-        # 離脱置換キーワードではない。本文は rest に残るので、キーワードとして付けずモデルに誘発として変換させる
+    if "meteor_burn" in kws and not re.search(r"メテオバーン[^\n]*離れる時", row.get("text") or ""):
+        # 離脱置換型（「バトルゾーンを離れる時、かわりに下のカードを墓地に置く」）以外のメテオバーン
+        # （攻撃時・リンクして攻撃する時・呪文の効果が実行される時など）は置換キーワードではない。
+        # 本文は rest に残るので、キーワードとして付けず、誘発・置換の abilities として変換させる
         kws.remove("meteor_burn")
     return (kws, " / ".join(rest), extra) if kws or extra else None

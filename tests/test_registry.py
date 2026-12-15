@@ -194,8 +194,8 @@ def test_known_loop_names_from_registry():
     from dmsim.base import registry as R
     cur, raw = R.known_loop_names(), R.known_loop_names(current=False)
     assert {"saga", "akashic", "akashic_hd2"} <= set(cur)
-    assert all(n.endswith("_v1") for n in raw) and not any(n.startswith("auto/") for n in raw)
-    assert all(r["id"].startswith("jashin") or r["id"].endswith(("_cert", "_h")) for r in R.combo_rows(types=("loop",), hand_made=False))   # certgap の自動証明書行(<id>_cert)と入口補強の行(<id>_h)も自動生成
+    assert not any(n.startswith("auto/") for n in raw)
+    assert all(r["id"].startswith(("jashin", "lw-")) or r["id"].endswith(("_cert", "_h")) for r in R.combo_rows(types=("loop",), hand_made=False))   # certgap の自動証明書行(<id>_cert)と入口補強の行(<id>_h)も自動生成
 
 
 def test_entries_and_get_window(tmp_path):
@@ -214,3 +214,8 @@ def test_no_raw_entries_access_outside_registry():
     bad = [str(p.relative_to(root)) for p in root.rglob("*.py")
            if p.name != "registry.py" and re.search(r"registry\.load\([^)]*\)\s*(\[\"entries\"\]|\.get\(\"entries\")", p.read_text(encoding="utf-8"))]
     assert not bad, bad
+
+
+def test_is_legacy_entry():
+    from dmsim.base import registry
+    assert registry.is_legacy_entry("saga_v1") and not registry.is_legacy_entry("saga") and not registry.is_legacy_entry(None)

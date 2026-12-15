@@ -14,3 +14,16 @@ def test_run_killrate_resumes_from_state(tmp_path, monkeypatch):
     assert len(calls) == 2
     r2 = KR.run_killrate(None, ["akashic", "akashic_hd2"], decks, measure=m, state_path=st, games=1)
     assert len(calls) == 2 and all(r.get("resumed") for r in r2["rows"] if "kill_estimate" in r)
+
+
+def test_run_through_splits_budget_across_decks(monkeypatch):
+    """予算は残りのデッキで等分して配る（先頭のデッキが使い切って後ろが毎回未測定にならない）。"""
+    from dmsim.discovery import killrate as KR
+    monkeypatch.setattr(KR, "pairs", lambda es, ds: [(e, d) for e in es for d in ds])
+    got = []
+    def m(rules, deck, es, seeds, **kw):
+        got.append(kw["seconds"])
+        raise RuntimeError("stop")
+    KR.run_through(None, ["e"], {"a": ["x"], "b": ["x"], "c": ["x"]}, measure=m, seconds=300, log=lambda *_: None)
+    import time
+    assert len(got) == 3 and 80 < got[0] <= 100

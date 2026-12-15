@@ -4,7 +4,7 @@
 届く並べ方が1つでもあれば「届く手順が存在する」（探索の不具合の証拠にもなる）。無ければ、この並べ方の集合で届かない（完全な不在証明ではない）。"""
 import argparse, json, random, sys
 from collections import Counter
-from multiprocessing import Pool
+from dmsim.base.parallel import map_ordered
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dmsim.base.workspace import load_rules
@@ -14,6 +14,7 @@ from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn, DECISION_OWN_TURN as RB_DECISION
 from dmsim.search.api import reach_target
 from dmsim.discovery.rebuild_supply import supply_kind
+from dmsim.play_api import global_turns  # noqa: E402
 
 
 def arranged(rules, deck, useful, sd, top, need=()):
@@ -55,7 +56,7 @@ def _one(a):
     useful = sorted(useful)
     need = [p.match["name"] for p in ls.minimal if p.match.get("name") for _ in range(p.n)] if need_first else []
     e, first = arranged(rules, deck, useful, sd, top, need)
-    r = reach_target(e, {}, 0, width=width, max_turn=2 * mt, goal=MinimalGoal(ls))
+    r = reach_target(e, {}, 0, width=width, max_turn=global_turns(mt), goal=MinimalGoal(ls))
     return {"seed": sd, "first": first, "reached": r.reached, "own_turn": own_turn(r.turn, first) if r.reached else None, "best": round(r.best_fraction, 3)}
 
 
@@ -66,8 +67,7 @@ def main():
     ap.add_argument("--max-own-turn", type=int, default=RB_DECISION); ap.add_argument("--top", type=int, default=12)
     ap.add_argument("--need-first", action="store_true", help="入口Mの札を手札・山札の先頭に並べる（既定は供給札と入口Mの札から無作為。先頭に並べると場に出す手が減り届きにくい）"); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--tag", default="")
     a = ap.parse_args()
-    with Pool(a.workers) as p:
-        rows = p.map(_one, [(a.entry, a.deck, sd, a.width, a.max_own_turn, a.top, a.need_first) for sd in range(1, a.orders + 1)], chunksize=1)
+    rows = map_ordered(_one, [(a.entry, a.deck, sd, a.width, a.max_own_turn, a.top, a.need_first) for sd in range(1, a.orders + 1)], a.workers, chunksize=1)
     ok = [r for r in rows if r["reached"]]
     Path("logs/reach_oracle").mkdir(parents=True, exist_ok=True)
     name = f"{a.entry.replace('/', '_')}_{Path(a.deck).stem}{a.tag}"

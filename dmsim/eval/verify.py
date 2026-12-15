@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import os
 import datetime as _dt
 import subprocess
 
@@ -333,8 +334,10 @@ def _resource(rules, cand: Candidate, step, measured: dict) -> bool:
 
 
 def _attack(rules, cand: Candidate, step, measured: dict) -> bool:
-    """攻撃型: ループの段1は免除し、通常の開幕から自分の max_turn 以内に勝つ率（通しの4Tキル率）を直接探索で測る（2026-12-15 主指標の決定）。
-    cand.setup はデッキの yaml（deck: [...]）。足切りは「1局でも勝てる」だけで、率は measured["values"]["attack"] に残して順位づける。"""
+    """攻撃型: ループの段1は免除し、通常の開幕から自分の max_turn 以内に勝つ率（通しの4Tキル率）を測る（2026-12-15 主指標の決定）。
+    cand.setup はデッキの yaml。方式は2つで、良いほうを採る: (a) M を経由せず勝ちを直接探す（target=win）、(b) cand.entry（入口M）があれば、
+    M に着いてから直接探索で勝ち切る（target=m）。サガは (a) 4% に対し (b) 21%（幅300）で、(a) だけでは過小評価になる（2026-12-16）。
+    足切りは「1局以上勝つ」だけで、率は measured["values"]["attack"] に残して順位づける。"""
     from ..cards.decks import load_deck
     from .api import KillSettings, measure_kill_with
     if not cand.setup:
@@ -342,12 +345,24 @@ def _attack(rules, cand: Candidate, step, measured: dict) -> bool:
     deck = load_deck(cand.setup)
     step("entry", True, cand.setup)
     width = max(min(int(cand.budget or 300), 3000), 50)   # 探索幅は budget 欄で指定（上限3000）。user1 は 100→2/24・300→2/24・1000→6/24・3000→10/24 で3000でも頭打ちにならない（2026-12-15）
-    st = KillSettings(info="cheat", target="win", max_own_turn=max(int(cand.max_turn), 1) if cand.max_turn > 2 else 4, width=width, workers=1)
-    summ, res = measure_kill_with(rules, deck, [], list(cand.seeds), st)
-    measured.update({"seeds": list(cand.seeds), "max_turn": st.max_own_turn, "attack": {"n": summ.n, "kill": summ.kill, "kill_rate": summ.kill_rate,
-                     "kill_ci": list(summ.kill_ci), "causes": summ.causes, "basis_hash": summ.basis_hash}})
-    measured.setdefault("values", {})["attack"] = {"kill_rate": summ.kill_rate, "kill_ci": list(summ.kill_ci)}
-    return step("attack", summ.n > 0 and summ.kill > 0, f"通しの{st.max_own_turn}Tキル率 {summ.kill}/{summ.n}（{summ.kill_rate}、足切りは1局以上、率で順位づけ）")
+    mt = max(int(cand.max_turn), 1) if cand.max_turn > 2 else 4
+    workers = min(os.cpu_count() or 1, 4)
+    seeds = list(cand.seeds)
+    routes = {}
+    summ, _ = measure_kill_with(rules, deck, [], seeds, KillSettings(info="cheat", target="win", max_own_turn=mt, width=width, workers=workers))
+    routes["win"] = summ
+    if cand.entry:
+        from pathlib import Path as _P
+        name = _P(cand.entry).relative_to("data/loops/entry").with_suffix("").as_posix() if cand.entry.startswith("data/loops/entry/") else cand.entry
+        sm, _ = measure_kill_with(rules, deck, [name], seeds, KillSettings(info="cheat", target="m", finish=("direct",), max_own_turn=mt, width=min(width, 1000), workers=workers))
+        routes["m"] = sm
+    best_k = max(routes, key=lambda k: routes[k].kill_rate)
+    b = routes[best_k]
+    measured.update({"seeds": seeds, "max_turn": mt, "attack": {"n": b.n, "kill": b.kill, "kill_rate": b.kill_rate, "kill_ci": list(b.kill_ci),
+                     "causes": b.causes, "basis_hash": b.basis_hash, "route": best_k,
+                     "routes": {k: {"kill": v.kill, "n": v.n, "kill_rate": v.kill_rate} for k, v in routes.items()}}})
+    measured.setdefault("values", {})["attack"] = {"kill_rate": b.kill_rate, "kill_ci": list(b.kill_ci), "route": best_k}
+    return step("attack", b.n > 0 and b.kill > 0, f"通しの{mt}Tキル率 {b.kill}/{b.n}（{b.kill_rate}、方式 {best_k}、全方式 " + "・".join(f"{k} {v.kill}/{v.n}" for k, v in routes.items()) + "、足切りは1局以上、率で順位づけ）")
 
 
 def register(rules, cand: Candidate, *, path=registry.PATH, purpose: str = "eval") -> tuple[Evidence, dict]:

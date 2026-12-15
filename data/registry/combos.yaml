@@ -21,7 +21,7 @@ entries:
     role: 勝ち手段
     part: win
   win: opp_deck_out
-  entry: data/loops/entry/akashic_v1.json
+  entry: data/loops/entry/akashic.json
   procedure: []
   lock_mode: passive
   seeds:
@@ -4999,7 +4999,7 @@ entries:
     role: 勝ち手段
     part: win
   win: opp_deck_out
-  entry: data/loops/entry/akashic_hd2_v1.json
+  entry: data/loops/entry/akashic_hd2.json
   procedure:
   - アカシック3 で H.D.2. を相手に向けて無償で唱え（相手の山札の上2枚をマナへ）、訪れる魔の時刻で墓地のラルドともう1枚の訪れる魔の時刻を回収、を繰り返す。
   lock_mode: passive
@@ -9806,6 +9806,967 @@ entries:
     fingerprint: 7d8bfbbf8fd6cc45
     commit: 39775a1e
     measured_at: '2026-12-14'
+- id: akashic_hd2_h_cert
+  name: アカシック H.D.2. 短縮ループ（入口補強）（自動証明書）
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm23ex2-009
+    name: 完全水中要塞 アカシック3
+    role: エンジン（呪文の無償詠唱）
+    part: loop
+  - id: dm23bd7-035
+    name: 魔刻の斬将オルゼキア／訪れる魔の時刻
+    role: 回収
+    part: loop
+  - id: dmrp07-009
+    name: ラルド・ワースピーダ／H.D.2.
+    role: 勝ち手段
+    part: win
+  win: effect
+  entry: data/loops/entry/auto/akashic_hd2_h_cert.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: akashic_hd2_h_cert_chain
+  note: 'akashic_hd2_h の入口から certgap が自動で証明書を作った 合成手の証明書: infinite、6周（見積り None）、山札の差分Δ [0, 0, 0, 0, 0, 0]、最小盤面M {''bz'': [''dm23ex2-009''], ''graveyard'': [], ''hand'': [''dm23bd7-035'', ''dm23bd7-035'']}、起点
+    play:dm23bd7-035:1:free、seed 1'
+  certificate:
+    kind: infinite
+    origin: play:dm23bd7-035:1:free
+    seed: 1
+    M:
+      bz:
+      - dm23ex2-009
+      graveyard: []
+      hand:
+      - dm23bd7-035
+      - dm23bd7-035
+    laps: 6
+    est_laps: null
+    deltas:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    decks:
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    moves:
+    - []
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    inner: false
+  cert_of: akashic_hd2_h
+  digest: b4ec7e0046e9bb54
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/akashic_hd2_h_cert.json（アカシック H.D.2. 短縮ループ（入口補強）（自動証明書）（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の周の後から勝てない（[(None, None)]）
+  - name: ruler
+    ok: true
+    detail: '段1 8/8・段2 7/8（基準 0.8）勝ち方 {''loop'': 7, ''None'': 1}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 6
+      deltas:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      origin: play:dm23bd7-035:1:free
+      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+    stage2_cert:
+      ok: false
+      rows:
+      - error: 'TypeError: ''NoneType'' object is not subscriptable'
+        win: false
+      beat_laps: []
+      base_win: false
+      entry_turn: 10
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(None, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 8/8
+    stage2: 7/8
+    stage2_rate: 0.875
+    via:
+      loop: 7
+      None: 1
+    win_turns:
+    - 1
+    - 2
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 95de1867a29d
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 2
+      start: d7e13273661c
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 3
+      start: c87240485bda
+      stage1: true
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 4
+      start: cb94e6633de4
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 5
+      start: 202318e87134
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 6
+      start: e61e938c325d
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 7
+      start: ad18cb4811da
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 8
+      start: 2dd0db4340ea
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    macros:
+    - seed: 2
+      win_kind: deck_out
+      n_steps: 111
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-108,dm01-108,dm01-108,dm23bd7-035,dm23ex2-009,dm23ex2-009
+      - - choose_cards
+        - []
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-090,dm01-090,dm01-090,dm01-108,dm01-108,dm01-108
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dmrp07-009:0
+          - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - []
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 3
+    - seed: 4
+      win_kind: deck_out
+      n_steps: 110
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-108,dm23bd7-035,dm23ex2-009,dm23ex2-009,dm23ex2-009,dmrp07-009
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-090,dm01-090,dm01-090,dm01-108,dm01-108,dm01-108
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm01-083
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 1
+    - seed: 5
+      win_kind: deck_out
+      n_steps: 110
+      steps:
+      - - main
+        - - play:dm23bd7-035:1
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-108,dm23bd7-035,dm23ex2-009,dm23ex2-009,dm23ex2-009,dmrp07-009
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - pay_mana
+        - - mana:dm01-090,dm01-090,dm01-090,dm01-108,dm01-108,dm01-108
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm01-083
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:0
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      - - main
+        - - play:dm23bd7-035:1:free
+      - - choose_cards
+        - - graveyard:dm23bd7-035:0
+          - graveyard:dmrp07-009:0
+      - - main
+        - - play:dmrp07-009:1:free
+      - - choose_mode
+        - - mode:1
+      loop_end: 1
+  version:
+    fingerprint: 471cd32eb2c70f58
+    commit: abe4fa65
+    measured_at: '2026-12-15'
 - id: jashin_abyss_user1_attack
   name: ジャシン帝user1(直接)
   split: discovered
@@ -13210,6 +14171,442 @@ entries:
     commit: 77004ff
     measured_at: '2026-11-14'
   values: *id004
+- id: lw-1790fc2067e6
+  name: 対戦ログ 1790fc2067e6
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22rp2x-tf1
+    name: 冥界の不死帝 ブルース／「迷いはない。俺の成すことは決まった」
+    role: 部品
+    part: loop
+  - id: dmrp03-s03
+    name: 水上第九院 シャコガイル
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-1790fc2067e6.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-1790fc2067e6_chain
+  note: '対戦ログ監視: 勝ち=deck_out turn=27 資源変化=loop_deck_out,loop_discard,resource_hand,resource_mana,resource_board,loop_break,loop_removal,resource_deck 合成手の証明書: finite、3周（見積り 3）、山札の差分Δ [-3, -3, -3]、最小盤面M
+    {''bz'': [''dm22rp2x-tf1'', ''dm22rp2x-tf1'', ''dmrp03-s03''], ''graveyard'': [''dm22ex1-025'', ''dm26ex2-071'', ''dmrp03-036'', ''dmrp10-053'', ''dmrp10-053''], ''hand'': [''dm22ex1-025'', ''dm22ex2-021'',
+    ''dm22rp2x-tf1'', ''dm23ex3-035'', ''dm23ex3-035'', ''dm26ex2-071'', ''dmrp10-053'']}、起点 attack:dmrp03-s03:player、seed 1'
+  certificate:
+    kind: finite
+    origin: attack:dmrp03-s03:player
+    seed: 1
+    M:
+      bz:
+      - dm22rp2x-tf1
+      - dm22rp2x-tf1
+      - dmrp03-s03
+      graveyard:
+      - dm22ex1-025
+      - dm26ex2-071
+      - dmrp03-036
+      - dmrp10-053
+      - dmrp10-053
+      hand:
+      - dm22ex1-025
+      - dm22ex2-021
+      - dm22rp2x-tf1
+      - dm23ex3-035
+      - dm23ex3-035
+      - dm26ex2-071
+      - dmrp10-053
+    laps: 3
+    est_laps: 3
+    deltas:
+    - -3
+    - -3
+    - -3
+    decks:
+    - 12
+    - 1
+    moves:
+    - - - choose_shields
+        - - shield
+          - shield
+          - shield
+      - - order_pending
+        - - pending:normal:dm22rp2x-tf1:1
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+      - - choose_cards
+        - - hand:dmex10-020:0
+          - hand:dmex10-020:0
+          - hand:dm22ex1-007:0
+    inner: true
+  digest: 86af1b600186589e
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-1790fc2067e6.json（対戦ログ 1790fc2067e6（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 3/1 周が回帰（山札の差分 [-3, -3, -3]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の 0 周の後から effect で勝ち（入口後のターン 2、入口 9、総ターンの目安 10。0周は勝てる＝探索が自力でループを回す）
+  - name: ruler
+    ok: true
+    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''other'': 8}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 3
+      deltas:
+      - -3
+      - -3
+      - -3
+      origin: attack:dmrp03-s03:player
+      detail: 証明書を再生して 3/1 周が回帰（山札の差分 [-3, -3, -3]）
+    stage2_cert:
+      ok: true
+      rows:
+      - laps: 0
+        kind: effect
+        turn: 2
+        win: true
+        lost: null
+        error: null
+        loops: 0
+      beat_laps: []
+      base_win: true
+      entry_turn: 9
+      est_turn: 10
+      detail: 証明書の 0 周の後から effect で勝ち（入口後のターン 2、入口 9、総ターンの目安 10。0周は勝てる＝探索が自力でループを回す）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 0/8
+    stage2: 0/8
+    stage2_rate: 0.0
+    via:
+      other: 8
+    win_turns: []
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: d0c0ffa7aba5
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 2
+      start: c3310bb050b4
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 3
+      start: ea375251263e
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 4
+      start: d4fc60a42523
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 5
+      start: 724d529a3fc2
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 6
+      start: 45e1ba55e8d4
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 7
+      start: 44f2e5b84697
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 8
+      start: 326f790ffcad
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    macros: []
+  version:
+    fingerprint: 872169a7a4b2f483
+    commit: abe4fa65
+    measured_at: '2026-12-15'
+- id: lw-6b49fd7204e4
+  name: 対戦ログ 6b49fd7204e4
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22rp2x-tf1
+    name: 冥界の不死帝 ブルース／「迷いはない。俺の成すことは決まった」
+    role: 部品
+    part: loop
+  - id: dmrp03-s03
+    name: 水上第九院 シャコガイル
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-6b49fd7204e4.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-6b49fd7204e4_chain
+  note: '対戦ログ監視: 勝ち=deck_out turn=26 資源変化=loop_deck_out,loop_discard,resource_hand,resource_mana,resource_board,loop_break,loop_removal,resource_deck 合成手の証明書: finite、4周（見積り 4）、山札の差分Δ [-3, -3, -3, -3]、最小盤面M
+    {''bz'': [''dm22rp2x-tf1'', ''dm22rp2x-tf1'', ''dmrp03-s03''], ''graveyard'': [''dm22ex1-025''], ''hand'': [''dm22ex1-025'', ''dmrp10-053'', ''dmrp10-053'']}、起点 attack:dmrp03-s03:player、seed 1'
+  certificate:
+    kind: finite
+    origin: attack:dmrp03-s03:player
+    seed: 1
+    M:
+      bz:
+      - dm22rp2x-tf1
+      - dm22rp2x-tf1
+      - dmrp03-s03
+      graveyard:
+      - dm22ex1-025
+      hand:
+      - dm22ex1-025
+      - dmrp10-053
+      - dmrp10-053
+    laps: 4
+    est_laps: 4
+    deltas:
+    - -3
+    - -3
+    - -3
+    - -3
+    decks:
+    - 16
+    - 4
+    moves:
+    - - - choose_shields
+        - - shield
+          - shield
+          - shield
+      - - order_pending
+        - - pending:normal:dm22rp2x-tf1:1
+      - - yes_no
+        - - 'yes'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+          - hand:dmrp03-036:0
+          - hand:dmrp03-036:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp10-053:0
+    inner: true
+  digest: 42e15da519821bde
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-6b49fd7204e4.json（対戦ログ 6b49fd7204e4（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 4/1 周が回帰（山札の差分 [-3, -3, -3, -3]）
+  - name: stage2_cert
+    ok: true
+    detail: 証明書の 0 周の後から effect で勝ち（入口後のターン 2、入口 9、総ターンの目安 10。0周は勝てる＝探索が自力でループを回す）
+  - name: ruler
+    ok: true
+    detail: '段1 0/8・段2 0/8（基準 0.8）勝ち方 {''other'': 5, ''beat'': 3}'
+  - name: replay
+    ok: true
+    detail: seed [1, 2] を回し直して一致
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 4
+      deltas:
+      - -3
+      - -3
+      - -3
+      - -3
+      origin: attack:dmrp03-s03:player
+      detail: 証明書を再生して 4/1 周が回帰（山札の差分 [-3, -3, -3, -3]）
+    stage2_cert:
+      ok: true
+      rows:
+      - laps: 0
+        kind: effect
+        turn: 2
+        win: true
+        lost: null
+        error: null
+        loops: 0
+      beat_laps: []
+      base_win: true
+      entry_turn: 9
+      est_turn: 10
+      detail: 証明書の 0 周の後から effect で勝ち（入口後のターン 2、入口 9、総ターンの目安 10。0周は勝てる＝探索が自力でループを回す）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 0/8
+    stage2: 0/8
+    stage2_rate: 0.0
+    via:
+      other: 5
+      beat: 3
+    win_turns: []
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 23b7b295d4a3
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 2
+      start: 30b0a2ad4ca8
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 3
+      start: 7b8b84674d68
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 4
+      start: e62a4feaa947
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 5
+      start: 931e9ff5bd74
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 6
+      start: 7dfb1c47f939
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 7
+      start: '185542283644'
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    - seed: 8
+      start: ccd30e634025
+      stage1: false
+      stage2: false
+      via: other
+      win_turn: 1
+    macros: []
+  version:
+    fingerprint: 872169a7a4b2f483
+    commit: abe4fa65
+    measured_at: '2026-12-15'
 - id: saga
   name: 絶望神サガの蘇生ループ
   split: tuning
@@ -13229,7 +14626,7 @@ entries:
     role: 変換（墓地進化でシャコガイルを出す）
     part: win
   win: effect
-  entry: data/loops/entry/saga_v1.json
+  entry: data/loops/entry/saga.json
   procedure:
   - ループ：手札のサガを3マナで出し、墓地のサガとの蘇生で1周1枚引いて1枚捨てる。勝ちへの変換：山札のシャコガイルを場に出し（ドラゲリオンの墓地進化・メテオバーン）、山札の最後の1枚を引いてシャコガイルの効果で勝つ。
   lock_mode: passive
@@ -15800,6 +17197,129 @@ entries:
     fingerprint: ed521860ab077516
     commit: eafeff4a
     measured_at: '2026-12-05'
+- id: saga_user_v1_attack
+  name: saga_direct
+  split: discovered
+  types:
+  - attack
+  core:
+  - id: dm01-001
+    name: '-'
+    role: 部品
+    part: loop
+  win: beat
+  entry: data/loops/entry/auto/saga_user_v1_m.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 101
+  - 102
+  - 103
+  - 104
+  - 105
+  - 106
+  - 107
+  - 108
+  - 109
+  - 110
+  - 111
+  - 112
+  - 113
+  - 114
+  - 115
+  - 116
+  - 117
+  - 118
+  - 119
+  - 120
+  - 121
+  - 122
+  - 123
+  - 124
+  max_turn: 4
+  budget: 1000
+  setup: data/decks/saga_user_v1.yaml
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: 攻撃型(通しの4Tキル率。直接探索とM経由の良いほう、幅1000)
+  digest: ee1bdf8b3b023eb0
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: attack として通しの4Tキル率（Mを経由せず勝ちを直接探す）で測る
+  - name: entry
+    ok: true
+    detail: data/decks/saga_user_v1.yaml
+  - name: attack
+    ok: true
+    detail: 通しの4Tキル率 9/24（0.375、方式 m、全方式 win 0/24・m 9/24、足切りは1局以上、率で順位づけ）
+  measured:
+    seeds:
+    - 101
+    - 102
+    - 103
+    - 104
+    - 105
+    - 106
+    - 107
+    - 108
+    - 109
+    - 110
+    - 111
+    - 112
+    - 113
+    - 114
+    - 115
+    - 116
+    - 117
+    - 118
+    - 119
+    - 120
+    - 121
+    - 122
+    - 123
+    - 124
+    max_turn: 4
+    attack:
+      n: 24
+      kill: 9
+      kill_rate: 0.375
+      kill_ci:
+      - 0.2116
+      - 0.5729
+      causes:
+        won: 9
+        no_reach: 7
+        no_win: 8
+      basis_hash: d6d53be5ae
+      route: m
+      routes:
+        win:
+          kill: 0
+          n: 24
+          kill_rate: 0.0
+        m:
+          kill: 9
+          n: 24
+          kill_rate: 0.375
+    values: &id005
+      attack:
+        kill_rate: 0.375
+        kill_ci:
+        - 0.2116
+        - 0.5729
+        route: m
+  version:
+    fingerprint: ec1b410887b920e1
+    commit: 7359d0c7
+    measured_at: '2026-12-15'
+  values: *id005
 - id: saga_user_v1_cert
   name: サガ（saga_user_v1）自動証明書
   split: discovered
@@ -17359,6 +18879,214 @@ rejected:
     fingerprint: c9e77768b7fcdb10
     commit: 245656de
     measured_at: '2026-12-05'
+  failed_at: stage2_cert
+- id: akashic_h_cert
+  name: アカシック ナウ・オア・ネバー＋ウォカンナ（入口補強）（自動証明書）
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm23ex2-009
+    name: 完全水中要塞 アカシック3
+    role: エンジン（呪文の無償詠唱）
+    part: loop
+  - id: dm23bd7-035
+    name: 魔刻の斬将オルゼキア／訪れる魔の時刻
+    role: 回収
+    part: loop
+  - id: dmrp12-s01
+    name: 天命龍装 ホーリーエンド／ナウ・オア・ネバー
+    role: 勝ち手段
+    part: win
+  - id: dm24ex1-038
+    name: 冥土人形ウォカンナ・ピエール
+    role: 勝ち手段
+    part: win
+  - id: dm01-010
+    name: トゲ刺しマンドラ
+    role: 盤面の札
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/akashic_h_cert.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: akashic_h_cert_chain
+  note: 'akashic_h の入口から certgap が自動で証明書を作った 合成手の証明書: infinite、6周（見積り None）、山札の差分Δ [0, 0, 0, 0, 0, 0]、最小盤面M {''bz'': [''dm23ex2-009''], ''graveyard'': [], ''hand'': [''dm23bd7-035'', ''dm23bd7-035'']}、起点
+    play:dm23bd7-035:1:free、seed 1'
+  certificate:
+    kind: infinite
+    origin: play:dm23bd7-035:1:free
+    seed: 1
+    M:
+      bz:
+      - dm23ex2-009
+      graveyard: []
+      hand:
+      - dm23bd7-035
+      - dm23bd7-035
+    laps: 6
+    est_laps: null
+    deltas:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    decks:
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    - 24
+    moves:
+    - []
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    - - - choose_cards
+        - - graveyard:dm23bd7-035:0
+    inner: false
+  cert_of: akashic_h
+  digest: 67e090b04a705d21
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/akashic_h_cert.json（アカシック ナウ・オア・ネバー＋ウォカンナ（入口補強）（自動証明書）（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(None, None)]）
+  - name: ruler
+    ok: false
+    detail: '段1 3/8・段2 3/8（基準 0.8）勝ち方 {''None'': 5, ''loop'': 3}'
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 6
+      deltas:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      origin: play:dm23bd7-035:1:free
+      detail: 証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, 0]）
+    stage2_cert:
+      ok: false
+      rows:
+      - error: 'TypeError: ''NoneType'' object is not subscriptable'
+        win: false
+      beat_laps: []
+      base_win: false
+      entry_turn: 10
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(None, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 3/8
+    stage2: 3/8
+    stage2_rate: 0.375
+    via:
+      None: 5
+      loop: 3
+    win_turns:
+    - 2
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 2e28187c7a35
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 2
+      start: 8f4c86489acd
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 3
+      start: 6447c575b649
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 4
+      start: a720d65bf890
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 5
+      start: 575190514dd8
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 6
+      start: 56d13c58c685
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 7
+      start: 2f4fbb19a1d8
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 8
+      start: 14461b4789e8
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+  version:
+    fingerprint: 471cd32eb2c70f58
+    commit: abe4fa65
+    measured_at: '2026-12-15'
   failed_at: stage2_cert
 - id: drill_lock
   name: ドリルスコール＋ジョバンニ＋クルト
@@ -22118,6 +23846,127 @@ rejected:
     commit: 37be7e17
     measured_at: '2026-12-09'
   failed_at: stage1_cert
+- id: lw-a28546a5fd04
+  name: 対戦ログ a28546a5fd04
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22ex1-025
+    name: 蒼狼の大王 イザナギテラス
+    role: 部品
+    part: loop
+  - id: dm23ex3-035
+    name: 戦攻のシダン アカダシ／「いいダシがとれそうだ」
+    role: 部品
+    part: loop
+  - id: dmrp03-s03
+    name: 水上第九院 シャコガイル
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-a28546a5fd04.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-a28546a5fd04_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=25 資源変化=loop_deck_out,resource_hand,loop_discard,resource_mana,resource_board,loop_break,loop_removal,resource_deck 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M
+    {''bz'': [''dm22ex1-025'', ''dm22ex1-025'', ''dm23ex3-035'', ''dm23ex3-035'', ''dmrp03-s03''], ''graveyard'': [''dmex10-020'', ''dmrp03-s03'', ''dmrp10-053''], ''hand'': [''dm22ex1-007'', ''dm22ex1-007'',
+    ''dm26ex2-071'', ''dmrp03-036'', ''dmrp03-036'', ''dmrp03-s03'', ''dmrp03-s03'']}、起点 attack:dm22ex1-025:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm22ex1-025:player
+    seed: 1
+    M:
+      bz:
+      - dm22ex1-025
+      - dm22ex1-025
+      - dm23ex3-035
+      - dm23ex3-035
+      - dmrp03-s03
+      graveyard:
+      - dmex10-020
+      - dmrp03-s03
+      - dmrp10-053
+      hand:
+      - dm22ex1-007
+      - dm22ex1-007
+      - dm26ex2-071
+      - dmrp03-036
+      - dmrp03-036
+      - dmrp03-s03
+      - dmrp03-s03
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 12
+    - 12
+    - 12
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 3
+  digest: 276d3d7844d2cf4d
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-a28546a5fd04.json（対戦ログ a28546a5fd04（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm22ex1-025:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 872169a7a4b2f483
+    commit: abe4fa65
+    measured_at: '2026-12-15'
+  failed_at: stage1_cert
 - id: lw-b5376d8c4d64
   name: 対戦ログ b5376d8c4d64
   split: discovered
@@ -23990,6 +25839,126 @@ rejected:
     commit: 6178ce05
     measured_at: '2026-12-12'
   failed_at: stage1_cert
+- id: lw-f1540df6e1e7
+  name: 対戦ログ f1540df6e1e7
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22ex1-025
+    name: 蒼狼の大王 イザナギテラス
+    role: 部品
+    part: loop
+  - id: dm23ex3-035
+    name: 戦攻のシダン アカダシ／「いいダシがとれそうだ」
+    role: 部品
+    part: loop
+  - id: dmrp03-s03
+    name: 水上第九院 シャコガイル
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-f1540df6e1e7.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-f1540df6e1e7_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=24 資源変化=loop_deck_out,resource_hand,loop_discard,resource_mana,resource_board,loop_break,loop_removal,resource_deck 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M
+    {''bz'': [''dm22ex1-025'', ''dm22ex1-025'', ''dm23ex3-035'', ''dm23ex3-035'', ''dmrp03-s03''], ''graveyard'': [], ''hand'': [''dm22ex1-007'', ''dm26ex2-071'', ''dmex10-020'', ''dmrp03-036'', ''dmrp03-036'',
+    ''dmrp03-s03'', ''dmrp03-s03'', ''dmrp03-s03'', ''dmrp10-053'']}、起点 attack:dm22ex1-025:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm22ex1-025:player
+    seed: 1
+    M:
+      bz:
+      - dm22ex1-025
+      - dm22ex1-025
+      - dm23ex3-035
+      - dm23ex3-035
+      - dmrp03-s03
+      graveyard: []
+      hand:
+      - dm22ex1-007
+      - dm26ex2-071
+      - dmex10-020
+      - dmrp03-036
+      - dmrp03-036
+      - dmrp03-s03
+      - dmrp03-s03
+      - dmrp03-s03
+      - dmrp10-053
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 15
+    - 15
+    - 15
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 0
+  digest: 32e4d1b1401aec60
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-f1540df6e1e7.json（対戦ログ f1540df6e1e7（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm22ex1-025:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 872169a7a4b2f483
+    commit: abe4fa65
+    measured_at: '2026-12-15'
+  failed_at: stage1_cert
 - id: lw-f4b3219c4e14
   name: 対戦ログ f4b3219c4e14
   split: discovered
@@ -24667,117 +26636,6 @@ rejected:
     commit: 84365b64
     measured_at: '2026-12-07'
   failed_at: stage1_cert
-- id: saga_user_v1_attack
-  name: saga_direct
-  split: discovered
-  types:
-  - attack
-  core:
-  - id: dm01-001
-    name: '-'
-    role: 部品
-    part: loop
-  win: beat
-  entry: null
-  procedure: []
-  lock_mode: passive
-  seeds:
-  - 101
-  - 102
-  - 103
-  - 104
-  - 105
-  - 106
-  - 107
-  - 108
-  - 109
-  - 110
-  - 111
-  - 112
-  - 113
-  - 114
-  - 115
-  - 116
-  - 117
-  - 118
-  - 119
-  - 120
-  - 121
-  - 122
-  - 123
-  - 124
-  max_turn: 4
-  budget: 1000
-  setup: data/decks/saga_user_v1.yaml
-  policy: []
-  policy_avoid: []
-  opp_levels:
-  - 0
-  route_stages: null
-  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅1000)
-  digest: 0a0e846f9aeb4568
-  checks:
-  - name: cards
-    ok: true
-    detail: 中核の札がカードデータにある
-  - name: type
-    ok: true
-    detail: attack として通しの4Tキル率（Mを経由せず勝ちを直接探す）で測る
-  - name: entry
-    ok: true
-    detail: data/decks/saga_user_v1.yaml
-  - name: attack
-    ok: false
-    detail: 通しの4Tキル率 0/24（0.0、足切りは1局以上、率で順位づけ）
-  measured:
-    seeds:
-    - 101
-    - 102
-    - 103
-    - 104
-    - 105
-    - 106
-    - 107
-    - 108
-    - 109
-    - 110
-    - 111
-    - 112
-    - 113
-    - 114
-    - 115
-    - 116
-    - 117
-    - 118
-    - 119
-    - 120
-    - 121
-    - 122
-    - 123
-    - 124
-    max_turn: 4
-    attack:
-      n: 24
-      kill: 0
-      kill_rate: 0.0
-      kill_ci:
-      - 0.0
-      - 0.138
-      causes:
-        no_reach: 24
-      basis_hash: 8dcc63d113
-    values: &id005
-      attack:
-        kill_rate: 0.0
-        kill_ci:
-        - 0.0
-        - 0.138
-  version:
-    fingerprint: 71069eda242cbc00
-    commit: fa736e0f
-    measured_at: '2026-12-15'
-  values: *id005
-  failed_at: attack
 - id: saga_user_v1_m
   name: サガ（saga_user_v1）自動証明書（フィニッシュ除外）
   split: discovered

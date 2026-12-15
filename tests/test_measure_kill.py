@@ -168,3 +168,37 @@ def test_rebuild_through_selects_with_stub(monkeypatch):
         return api.KillSummary(n=100, reach=20, reach_rate=.2, kill=k, kill_rate=k / 100, kill_ci=(k / 100 - .01, k / 100 + .01), best_finish=None, causes={}, basis_hash="h"), {}
     rep = RT.rebuild_through(None, ["a"], ["e"], spec=RT.RebuildSpec(), log=lambda m: None, measure=stub)
     assert rep.best == "mill4" and "fair" in rep.confirm["base"] and rep.as_dict()["best"] == "mill4"
+
+
+def test_kill_summary_brief_uses_best_finish():
+    from dmsim.eval.api import kill_summary
+    res = {"basis_hash": "h", "summary": {"n": 10, "reach": 5, "reach_rate": 0.5, "kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3), "causes": {}, "best_finish": "direct",
+                                           "by_finish": {"script": {"kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3)}, "direct": {"kill": 3, "kill_rate": 0.3, "kill_ci": (0.1, 0.6)}}}}
+    b = kill_summary(res).brief()
+    assert b["kill"] == 3 and b["kill_rate"] == 0.3 and b["best_finish"] == "direct" and b["kill_ci"] == [0.1, 0.6]
+
+
+def test_run_through_measures_decks_without_entries_directly():
+    from dmsim.discovery import killrate as KR
+    seen = []
+
+    def fake(rules, deck, es, seeds, **kw):
+        seen.append((list(es), kw.get("target"), kw.get("info")))
+        return {"basis_hash": "h", "summary": {"n": 2, "reach": 2, "reach_rate": 1.0, "kill": 1, "kill_rate": 0.5, "kill_ci": (0.1, 0.9), "causes": {}}}
+    out = KR.run_through(None, [], {"d": ["x"]}, games=2, measure=fake)
+    assert seen == [([], "win", "cheat")]
+    assert out["rows"][0]["kill_estimate"] == 0.5 and out["rows"][0]["deck"] == "d"
+
+
+def test_measure_kill_deadline_and_resume(rules, tmp_path, monkeypatch):
+    """予算(deadline)が過ぎたら局を測らず、測り終えた局は保存され、同じ条件で続きから測れる。"""
+    import time
+    monkeypatch.setattr(R, "RESULTS_DIR", tmp_path)
+    deck = load_deck("data/decks/saga_user_v1.yaml")
+    kw = dict(info="cheat", width=5, budget=50, m_alts=1, workers=1, save="t", finish="direct", max_own_turn=1)
+    r0 = api.measure_kill(rules, deck, ["saga"], [101, 102], seconds=0, **kw)
+    assert r0["rows"] == [] and r0["partial"]["pending"] == [101, 102]
+    r1 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)
+    assert r1["partial"]["pending"] == [] and len(r1["rows"]) == 2
+    r2 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)   # 保存済み: 測り直さない
+    assert r2["partial"]["resumed"] == 2 and [x["seed"] for x in r2["rows"]] == [101, 102]

@@ -156,3 +156,37 @@ def test_autodeck_through_pending_groups_and_save(tmp_path):
     row = {"entries": ["auto/y"], "design": "draw", "trail": ["draw"], "deck": ["a"] * 40, "cheat": {"kill_rate": 0.1}}
     assert AT.save_row(row, tmp_path).name == "through_auto_y_draw.yaml"
     assert AT.pending_groups(["auto/y"], tmp_path, []) == []
+
+
+def test_adopt_by_kill_records_both_bases(tmp_path):
+    from dmsim.eval.api import KillSummary
+    (tmp_path / "data/loops/entry/auto").mkdir(parents=True)
+    (tmp_path / "data/loops/entry/auto/c1.json").write_text("{}")
+    def stub(rules, deck, entries, seeds, st, certs=None):
+        k = (0 if st.info == "fair" else 3) if entries else 0
+        return KillSummary(n=8, reach=4, reach_rate=.5, kill=k, kill_rate=k / 8, kill_ci=(0, 1), best_finish="direct", causes={}, basis_hash="h"), {}
+    rep = {"id": "c1", "stage": "certified"}
+    cfg = {"adopt_games": 8, "adopt_fair": True}
+    a = AH.adopt_by_kill(None, ["x"] * 40, rep, cfg, root=tmp_path, measure=stub)
+    assert a["adopted_cheat"] and not a["adopted_fair"] and a["adopted"] and a["fair"]["kill"] == 0
+    f = AH.adopt_by_kill(None, ["x"] * 40, rep, {**cfg, "adopt_basis": "fair"}, root=tmp_path, measure=stub)
+    assert not f["adopted"] and f["adopted_cheat"]
+    assert AH.adopt_by_kill(None, ["x"] * 40, rep, {**cfg, "adopt_basis": "both"}, root=tmp_path, measure=stub)["adopted"] is False
+
+
+def test_compare_objectives_and_pending_per_objective(tmp_path):
+    from dmsim.discovery import autodeck_through as AT
+    c = {"kill": 3, "n": 10}
+    rows = [{"entries": ["e"], "objective": "cheat", "design": "draw", "trail": ["draw"], "deck": ["a"] * 40, "cheat": c, "fair": {"kill": 0, "n": 10}},
+            {"entries": ["e"], "objective": "fair", "design": "base", "trail": ["base"], "deck": ["b"] * 40, "cheat": {"kill": 1, "n": 10}, "fair": {"kill": 1, "n": 10}}]
+    cmp = AT.compare_objectives(rows)
+    assert cmp[0]["same_deck"] is False and cmp[0]["fair"]["fair"] == "1/10" and cmp[0]["cheat"]["fair"] == "0/10"
+    assert AT.pending_groups(["e"], tmp_path, rows, objective="cheat") == [] and AT.pending_groups(["e"], tmp_path, rows[:1], objective="fair") == [["e"]]
+
+
+def test_autohunt_load_deck_accepts_cards_count_form(tmp_path):
+    from dmsim.discovery import autohunt as A
+    f = tmp_path / "d.yaml"
+    f.write_text("cards:\n  a: 4\n  b: 36\n", encoding="utf-8")
+    d = A.load_deck(str(f))
+    assert len(d) == 40 and d.count("a") == 4

@@ -9,10 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field, fields
 from typing import Any
 
-API_VERSION = 1
+from ..base.api_version import API_VERSION  # noqa: E402,F401
 
 _KEYS = ("id", "name", "core", "bz", "graveyard", "hand", "mana", "note", "origin", "fold_gy", "max_origins",
-         "cycle", "cycle_budgets", "cycle_rounds", "wins", "deck")
+         "cycle", "cycle_budgets", "cycle_rounds", "wins", "deck", "cert_of")
 
 
 @dataclass(frozen=True)
@@ -34,6 +34,7 @@ class CandidateSpec:
     cycle_rounds: int | None = None
     wins: int | None = None
     deck: Any = None
+    cert_of: str | None = None   # 証明書だけを足す行が指す元の id（certgap が付ける）
     _given: frozenset = field(default=frozenset(), repr=False, compare=False)
     version: int = API_VERSION
 

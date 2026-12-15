@@ -132,7 +132,7 @@ def measure_via_target(rules, ls, cert, script, k: int, spec_min: dict, seeds, *
     seeds = list(seeds)
     for sd in seeds:
         e, _deck, _opp = X.build_start(rules, ls, sd, opp_level)
-        r = RS.reach_target(e, tgt, 0, width=width, max_depth=60, max_turn=2 * max_turn)   # reach_target の max_turn は通しターン、ここの max_turn は自分のターン（execute と同じ）
+        r = RS.reach_target(e, tgt, 0, width=width, max_depth=60, max_turn=global_turns(max_turn))   # reach_target の max_turn は通しターン、ここの max_turn は自分のターン（execute と同じ）
         if not r.reached:
             continue
         reach += 1
@@ -190,7 +190,7 @@ def measure_any(rules, ls, cert, script, cands, seeds, *, width: int = 100, max_
     for sd in seeds:
         e, _deck, _opp = X.build_start(rules, ls, sd, opp_level)
         g = AnyGoal(cands)
-        r = RS.reach_target(e, {}, 0, width=width, max_depth=60, max_turn=2 * max_turn, goal=g)   # 通しターンに換算（execute の max_turn は自分のターン）
+        r = RS.reach_target(e, {}, 0, width=width, max_depth=60, max_turn=global_turns(max_turn), goal=g)   # 通しターンに換算（execute の max_turn は自分のターン）
         if not r.reached or g.hit is None:
             continue
         reach += 1

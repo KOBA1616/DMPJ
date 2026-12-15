@@ -29,6 +29,19 @@ def _commit() -> str:
         return ""
 
 
+def code_stamp() -> str:
+    """測定に効くコード・カードデータの指紋（dmsim と data/cards の git ツリー＋未コミットの差分）。日次の結果コミットでは変わらず、
+    エンジンや探索・カードを変えると変わる。basis に入れるので、変わったら保存済みの局は再利用されず測り直しになる。"""
+    try:
+        def git(*a):
+            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout
+        trees = git("rev-parse", "HEAD:dmsim", "HEAD:data/cards").split()
+        diff = git("diff", "HEAD", "--", "dmsim", "data/cards")
+        return hashlib.md5((",".join(trees) + diff).encode()).hexdigest()[:10]
+    except Exception:
+        return ""
+
+
 def save_run(name: str, basis: dict, rows: list[dict], *, directory=None) -> Path:
     """data/results/<name>-<hash>.jsonl に basis（1行目）と局ごとの行を書く。同名ファイルがあれば追記（続きからの測定）。"""
     h = basis_hash(basis)
@@ -48,6 +61,9 @@ def load_run(path) -> tuple[dict, list[dict]]:
     recs = read_jsonl(path)
     basis = next((r for r in recs if r.get("type") == "basis"), {})
     return basis, [r for r in recs if r.get("type") == "row"]
+
+
+KILL_TARGET = 0.15   # 通し4Tキル率の目標（2026-11-13 koba）。判定・報告はこの値を参照する
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float, float]:
