@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 600, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
-            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "adopt_by_kill": True, "adopt_games": 8, "adopt_width": 100, "adopt_min_kill": 1, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "adopt_by_kill": True, "adopt_games": 16, "adopt_width": 100, "adopt_min_kill": 2, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -138,7 +138,7 @@ def _run_in_deck(base, rules, cand: dict, deck: list[str], **kw) -> dict:
 def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = REPO, measure=None) -> dict:
     """候補の採否を、ループ証明書ではなく通しキル率(開幕から同じ局で自分の4T以内に勝つ率)で決める(2026-12-15)。
     証明書が通った候補(certified/registered)は、その入口の M を経由した通しキル率を、デッキ単位の「M を経由しない勝ち」(attack 型を含む)と並べて測る。
-    採用(adopted)は、どちらかが adopt_min_kill 局以上で勝った時。証明書は採否ではなく手順の再生(finish=script)の材料。戻り: {adopted, via, m: 要約, win: 要約}。"""
+    採用(adopted)は、M 経由が adopt_min_kill 局以上で勝った時(既定 16局中2局＝約12%。M を経由しない勝ちはデッキ単位の基準線 win として並記するだけ)。証明書は採否ではなく手順の再生(finish=script)の材料。戻り: {adopted, via, m: 要約, win: 要約}。"""
     from ..eval.api import KillSettings, measure_kill_with
     measure = measure or measure_kill_with
     n, seeds = cfg.get("adopt_games", 8), range(100, 100 + cfg.get("adopt_games", 8))
@@ -148,13 +148,14 @@ def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = 
     if ent.exists() and rep.get("stage") in ("certified", "registered"):
         k, _ = measure(rules, deck, [f"auto/{rep['id']}"], seeds, KillSettings(finish=("script", "direct"), **st))
         out["m"] = {"n": k.n, "reach": k.reach, "kill": k.kill, "kill_rate": k.kill_rate, "best_finish": k.best_finish}
-    k, _ = measure(rules, deck, [], seeds, KillSettings(target="win", **st))   # M を経由しない勝ち(殴り型を含む)
-    out["win"] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
-    need = cfg.get("adopt_min_kill", 1)
-    for via in ("m", "win"):
-        if out[via] and out[via]["kill"] >= need:
-            out.update(adopted=True, via=via)
-            break
+    key = ("win", tuple(sorted(deck)), n, st["width"])   # M を経由しない勝ち(殴り型を含む)はデッキ単位の基準線で候補に依らない。採否には使わず、デッキごとに1回だけ測って並記する(実測 2026-12-15: 候補ごとの採否に使うと同じデッキの候補が全部採用になった)
+    cache = cfg.setdefault("_win_cache", {})
+    if key not in cache:
+        k, _ = measure(rules, deck, [], seeds, KillSettings(target="win", **st))
+        cache[key] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+    out["win"] = cache[key]
+    if out["m"] and out["m"]["kill"] >= cfg.get("adopt_min_kill", 2):
+        out.update(adopted=True, via="m")
     return out
 
 
