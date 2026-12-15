@@ -9846,15 +9846,15 @@ entries:
   - 123
   - 124
   max_turn: 4
-  budget: 1000
+  budget: 3000
   setup: data/decks/jashin_abyss_user1.yaml
   policy: []
   policy_avoid: []
   opp_levels:
   - 0
   route_stages: null
-  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅1000)
-  digest: ce5d1ea9c63fde25
+  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅3000)
+  digest: 0531af13e6a6daa8
   checks:
   - name: cards
     ok: true
@@ -9867,7 +9867,7 @@ entries:
     detail: data/decks/jashin_abyss_user1.yaml
   - name: attack
     ok: true
-    detail: 通しの4Tキル率 6/24（0.25、足切りは1局以上、率で順位づけ）
+    detail: 通しの4Tキル率 10/24（0.4167、足切りは1局以上、率で順位づけ）
   measured:
     seeds:
     - 101
@@ -9897,24 +9897,24 @@ entries:
     max_turn: 4
     attack:
       n: 24
-      kill: 6
-      kill_rate: 0.25
+      kill: 10
+      kill_rate: 0.4167
       kill_ci:
-      - 0.12
-      - 0.449
+      - 0.2447
+      - 0.6117
       causes:
-        no_reach: 18
-        won: 6
-      basis_hash: 6d715a3a02
+        no_reach: 14
+        won: 10
+      basis_hash: 828228d709
     values: &id001
       attack:
-        kill_rate: 0.25
+        kill_rate: 0.4167
         kill_ci:
-        - 0.12
-        - 0.449
+        - 0.2447
+        - 0.6117
   version:
-    fingerprint: 8270c8f73c589df0
-    commit: 4b16d980
+    fingerprint: 8a1c85e52e5855ed
+    commit: f76caad0
     measured_at: '2026-12-15'
   values: *id001
 - id: jashin_abyss_user2_attack
@@ -9957,15 +9957,15 @@ entries:
   - 123
   - 124
   max_turn: 4
-  budget: 1000
+  budget: 3000
   setup: data/decks/jashin_abyss_user2.yaml
   policy: []
   policy_avoid: []
   opp_levels:
   - 0
   route_stages: null
-  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅1000)
-  digest: 46e243926a045ff7
+  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅3000)
+  digest: 230a93c9fe6903ca
   checks:
   - name: cards
     ok: true
@@ -9978,7 +9978,7 @@ entries:
     detail: data/decks/jashin_abyss_user2.yaml
   - name: attack
     ok: true
-    detail: 通しの4Tキル率 4/24（0.1667、足切りは1局以上、率で順位づけ）
+    detail: 通しの4Tキル率 9/24（0.375、足切りは1局以上、率で順位づけ）
   measured:
     seeds:
     - 101
@@ -10008,24 +10008,24 @@ entries:
     max_turn: 4
     attack:
       n: 24
-      kill: 4
-      kill_rate: 0.1667
+      kill: 9
+      kill_rate: 0.375
       kill_ci:
-      - 0.0668
-      - 0.3585
+      - 0.2116
+      - 0.5729
       causes:
-        no_reach: 20
-        won: 4
-      basis_hash: 7c212ebddc
+        no_reach: 15
+        won: 9
+      basis_hash: 301e431cd6
     values: &id002
       attack:
-        kill_rate: 0.1667
+        kill_rate: 0.375
         kill_ci:
-        - 0.0668
-        - 0.3585
+        - 0.2116
+        - 0.5729
   version:
-    fingerprint: 8270c8f73c589df0
-    commit: 4b16d980
+    fingerprint: 8a1c85e52e5855ed
+    commit: f76caad0
     measured_at: '2026-12-15'
   values: *id002
 - id: jashin_ore_deckout
