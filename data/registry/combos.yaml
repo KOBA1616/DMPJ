@@ -21,7 +21,7 @@ entries:
     role: 勝ち手段
     part: win
   win: opp_deck_out
-  entry: data/loops/entry/akashic_v1.json
+  entry: data/loops/entry/akashic.json
   procedure: []
   lock_mode: passive
   seeds:
@@ -4999,7 +4999,7 @@ entries:
     role: 勝ち手段
     part: win
   win: opp_deck_out
-  entry: data/loops/entry/akashic_hd2_v1.json
+  entry: data/loops/entry/akashic_hd2.json
   procedure:
   - アカシック3 で H.D.2. を相手に向けて無償で唱え（相手の山札の上2枚をマナへ）、訪れる魔の時刻で墓地のラルドともう1枚の訪れる魔の時刻を回収、を繰り返す。
   lock_mode: passive
@@ -13665,7 +13665,7 @@ entries:
     role: 変換（墓地進化でシャコガイルを出す）
     part: win
   win: effect
-  entry: data/loops/entry/saga_v1.json
+  entry: data/loops/entry/saga.json
   procedure:
   - ループ：手札のサガを3マナで出し、墓地のサガとの蘇生で1周1枚引いて1枚捨てる。勝ちへの変換：山札のシャコガイルを場に出し（ドラゲリオンの墓地進化・メテオバーン）、山札の最後の1枚を引いてシャコガイルの効果で勝つ。
   lock_mode: passive
