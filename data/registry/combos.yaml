@@ -9807,13 +9807,13 @@ entries:
     commit: 39775a1e
     measured_at: '2026-12-14'
 - id: jashin_abyss_user1_attack
-  name: ジャシン帝 user1（直接・通しの4Tキル率）
+  name: ジャシン帝user1(直接)
   split: discovered
   types:
   - attack
   core:
-  - id: dm25sd1-001
-    name: 漆黒の深淵 ジャシン帝
+  - id: dm01-001
+    name: '-'
     role: 部品
     part: loop
   win: beat
@@ -9846,15 +9846,15 @@ entries:
   - 123
   - 124
   max_turn: 4
-  budget: null
+  budget: 1000
   setup: data/decks/jashin_abyss_user1.yaml
   policy: []
   policy_avoid: []
   opp_levels:
   - 0
   route_stages: null
-  note: 'PR #850 の直接探索(M経由なし)。攻撃型の最小版'
-  digest: 712628c62aa6c979
+  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅1000)
+  digest: ce5d1ea9c63fde25
   checks:
   - name: cards
     ok: true
@@ -9867,7 +9867,7 @@ entries:
     detail: data/decks/jashin_abyss_user1.yaml
   - name: attack
     ok: true
-    detail: 通しの4Tキル率 2/24（0.0833、足切りは1局以上、率で順位づけ）
+    detail: 通しの4Tキル率 6/24（0.25、足切りは1局以上、率で順位づけ）
   measured:
     seeds:
     - 101
@@ -9897,26 +9897,137 @@ entries:
     max_turn: 4
     attack:
       n: 24
-      kill: 2
-      kill_rate: 0.0833
+      kill: 6
+      kill_rate: 0.25
       kill_ci:
-      - 0.0232
-      - 0.2585
+      - 0.12
+      - 0.449
       causes:
-        no_reach: 22
-        won: 2
-      basis_hash: 292a0f864f
+        no_reach: 18
+        won: 6
+      basis_hash: 6d715a3a02
     values: &id001
       attack:
-        kill_rate: 0.0833
+        kill_rate: 0.25
         kill_ci:
-        - 0.0232
-        - 0.2585
+        - 0.12
+        - 0.449
   version:
-    fingerprint: 4c0b751aaf4c6b9e
-    commit: 50c0243e
-    measured_at: '2026-12-14'
+    fingerprint: 8270c8f73c589df0
+    commit: 4b16d980
+    measured_at: '2026-12-15'
   values: *id001
+- id: jashin_abyss_user2_attack
+  name: ジャシン帝user2(直接)
+  split: discovered
+  types:
+  - attack
+  core:
+  - id: dm01-001
+    name: '-'
+    role: 部品
+    part: loop
+  win: beat
+  entry: null
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 101
+  - 102
+  - 103
+  - 104
+  - 105
+  - 106
+  - 107
+  - 108
+  - 109
+  - 110
+  - 111
+  - 112
+  - 113
+  - 114
+  - 115
+  - 116
+  - 117
+  - 118
+  - 119
+  - 120
+  - 121
+  - 122
+  - 123
+  - 124
+  max_turn: 4
+  budget: 1000
+  setup: data/decks/jashin_abyss_user2.yaml
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅1000)
+  digest: 46e243926a045ff7
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: attack として通しの4Tキル率（Mを経由せず勝ちを直接探す）で測る
+  - name: entry
+    ok: true
+    detail: data/decks/jashin_abyss_user2.yaml
+  - name: attack
+    ok: true
+    detail: 通しの4Tキル率 4/24（0.1667、足切りは1局以上、率で順位づけ）
+  measured:
+    seeds:
+    - 101
+    - 102
+    - 103
+    - 104
+    - 105
+    - 106
+    - 107
+    - 108
+    - 109
+    - 110
+    - 111
+    - 112
+    - 113
+    - 114
+    - 115
+    - 116
+    - 117
+    - 118
+    - 119
+    - 120
+    - 121
+    - 122
+    - 123
+    - 124
+    max_turn: 4
+    attack:
+      n: 24
+      kill: 4
+      kill_rate: 0.1667
+      kill_ci:
+      - 0.0668
+      - 0.3585
+      causes:
+        no_reach: 20
+        won: 4
+      basis_hash: 7c212ebddc
+    values: &id002
+      attack:
+        kill_rate: 0.1667
+        kill_ci:
+        - 0.0668
+        - 0.3585
+  version:
+    fingerprint: 8270c8f73c589df0
+    commit: 4b16d980
+    measured_at: '2026-12-15'
+  values: *id002
 - id: jashin_ore_deckout
   name: ジャシン帝＋オア:ナテハ 回復と消費の閉路で相手の山札切れ
   split: discovered
@@ -12949,7 +13060,7 @@ entries:
     - 6
     - 7
     - 8
-    resource: &id002
+    resource: &id003
       n: 8
       adv_median: 1.8
       adv_min: 1.2
@@ -13036,8 +13147,8 @@ entries:
       gain: 6
       adv: 1.2
       error: null
-    values: &id003
-      resource: *id002
+    values: &id004
+      resource: *id003
       contribution:
         opp_level: 2b
         turn: 4
@@ -13098,7 +13209,7 @@ entries:
     fingerprint: 27f3483fab96872d
     commit: 77004ff
     measured_at: '2026-11-14'
-  values: *id003
+  values: *id004
 - id: saga
   name: 絶望神サガの蘇生ループ
   split: tuning
