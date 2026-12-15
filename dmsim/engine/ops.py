@@ -619,6 +619,22 @@ def op_cancel_attack(eng, t, op, env):
     return None
 
 
+@op("flip", select="selector?", to="bool?")
+def op_flip(eng, t, op, env):
+    """裏返す／表に戻す（両面フィールドの面の切り替え）。select 省略時はこのカード自身。to: false で表に戻す（既定 true）。
+    イベントは作らない（hyper_release と同じ旗立て型）。バトルゾーンにあるカードだけが対象で、ゾーンを移ると表に戻る。"""
+    if "select" in op:
+        cids, d = eng.select(t, op["select"], env)
+        if d:
+            return d
+    else:
+        cids = [env["self"][0]] if env.get("self") and eng.s.alive(env["self"]) else []
+    for c in cids:
+        if eng.s.cards[c].zone == "bz":
+            eng.s.mut_card(c).flipped = bool(op.get("to", True))
+    return None
+
+
 @op("mark", name="str", of_self="bool?", scope="str?")
 def op_mark(eng, t, op, env):
     """印を付ける（cond の marked で読む）。「各ターン1度」「他のファイナル革命を使っていなければ」用。

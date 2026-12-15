@@ -128,3 +128,21 @@ def test_adopt_by_kill_uses_through_kill(tmp_path):
     assert a["adopted"] and a["via"] == "m" and calls == [(["auto/c1"], "m"), ([], "win")]
     b = AH.adopt_by_kill(None, ["x"] * 40, {"id": "c2", "stage": "none"}, {"adopt_games": 8}, root=tmp_path, measure=stub)
     assert not b["adopted"] and b["m"] is None and b["win"]["kill"] == 0
+
+
+def test_adopt_by_kill_attack_candidate_needs_margin_over_baseline(tmp_path):
+    from dmsim.eval.api import KillSummary
+    def stub(rules, deck, entries, seeds, st, certs=None):
+        k = 6 if "new" in deck else 2
+        return KillSummary(n=16, reach=0, reach_rate=0, kill=k, kill_rate=k / 16, kill_ci=(0, 1), best_finish=None, causes={}, basis_hash="h"), {}
+    base = ["x"] * 40
+    a = AH.adopt_by_kill(None, base, {"id": "n", "stage": "none", "deck": ["new"] + base[1:]}, {"adopt_games": 16}, root=tmp_path, measure=stub)
+    assert a["adopted"] and a["via"] == "win" and a["win_cand"]["kill"] == 6
+    b = AH.adopt_by_kill(None, base, {"id": "n", "stage": "none", "deck": ["y"] + base[1:]}, {"adopt_games": 16}, root=tmp_path, measure=stub)
+    assert not b["adopted"]
+
+
+def test_boost_core_swaps_least_common_noncore():
+    deck = ["a"] * 2 + ["b"] * 3 + ["c"] * 1 + ["d"] * 4
+    out = AH.boost_core(deck, ["a"])
+    assert len(out) == len(deck) and out.count("a") == 4 and out.count("c") == 0 and out.count("d") == 4 and AH.boost_core(deck, ["d"]) == deck
