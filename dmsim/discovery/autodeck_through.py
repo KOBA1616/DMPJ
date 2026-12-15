@@ -40,6 +40,8 @@ class DeckSpec:
     finish: tuple[str, ...] = ("direct",)
     workers: int | None = 4
     seed: int = 0
+    objective: str = "cheat"   # 山登りの目的: cheat(山札可視のみ) / fair(山札を見ない公平のみ) / mix(両方の平均)
+    fair_width: int = 100
 
 
 class Cache:
@@ -111,6 +113,22 @@ def _score(r):
     return (r["kill"], r["reach"])
 
 
+def objective_score(spec: "DeckSpec", cheat: dict, fair: dict | None) -> tuple:
+    """山登りの目的関数。mix は山札可視と公平のキル率の平均（同点は到達で）。"""
+    if spec.objective == "fair":
+        return _score(fair)
+    if spec.objective == "mix":
+        return ((cheat["kill"] / cheat["n"] + fair["kill"] / fair["n"]) / 2, (cheat["reach"] + fair["reach"]))
+    return (cheat["kill"] / cheat["n"], cheat["reach"])
+
+
+def eval_deck(rules, deck, entries, seeds, cache, spec: "DeckSpec", *, width, fair_width, certs, need_fair: bool) -> dict:
+    kw = dict(certs=certs, workers=spec.workers)
+    c = best_through(rules, deck, entries, seeds, cache, width=width, info="cheat", finish=spec.finish, **kw)
+    f = through(rules, deck, entries, seeds, cache, width=fair_width, info="fair", finish=("fair",), **kw) if need_fair else None
+    return {"cheat": c, "fair": f}
+
+
 def run_group(rules, entries: list[str], spec: DeckSpec, cache: Cache, *, certs: dict, base_deck: list[str] | None = None, raw: dict | None = None, log=print) -> dict | None:
     """入口の組 entries（先頭の M で中核を決め、全部を併用して測る）から最良のデッキを探して返す（TimeUp は呼び出し側）。base_deck があれば元デッキも案に加えて並べる。"""
     raw = raw if raw is not None else B._raw_cards(rules)
@@ -121,31 +139,33 @@ def run_group(rules, entries: list[str], spec: DeckSpec, cache: Cache, *, certs:
     if not designs:
         return None
     rng = random.Random(spec.seed)
-    kw = dict(certs=certs, workers=spec.workers, finish=spec.finish)
+    need = spec.objective in ("fair", "mix")
     sseeds = range(300, 300 + spec.screen_n)
+    ev = lambda d, seeds, w, fw, nf: eval_deck(rules, d, entries, seeds, cache, spec, width=w, fair_width=fw, certs=certs, need_fair=nf)
+    key = lambda e: objective_score(spec, e["cheat"], e["fair"])
     scored = []
     for nm, d in designs.items():
-        s = best_through(rules, d, entries, sseeds, cache, width=spec.screen_width, info="cheat", **kw)
-        scored.append((_score(s), nm, d, s)); log(f"screen {entries} {nm} {s['kill']}/{s['n']} reach {s['reach']}")
+        e = ev(d, sseeds, spec.screen_width, spec.fair_width, need)
+        scored.append((key(e), nm, d, e)); log(f"screen {entries} {nm} cheat {e['cheat']['kill']}/{e['cheat']['n']} fair {e['fair'] and e['fair']['kill']}")
     scored.sort(key=lambda t: t[0], reverse=True)
-    _, nm, cur, cs = scored[0]
+    _, nm, cur, ce = scored[0]
     trail = [nm]
     for step in range(spec.steps):
         best = None
         for nd in neighbors(rules, cur, ls, raw, rng, spec.per_step):
-            s = best_through(rules, nd, entries, sseeds, cache, width=spec.screen_width, info="cheat", **kw)
-            if _score(s) > _score(cs) and (best is None or _score(s) > _score(best[1])):
-                best = (nd, s)
+            e = ev(nd, sseeds, spec.screen_width, spec.fair_width, need)
+            if key(e) > key(ce) and (best is None or key(e) > key(best[1])):
+                best = (nd, e)
         if not best:
             break
-        cur, cs = best; trail.append(f"swap{step + 1}"); log(f"climb {entries} {trail[-1]} {cs['kill']}/{cs['n']}")
-    row = {"entries": entries, "design": nm, "trail": trail, "deck": cur, "screen": cs}
+        cur, ce = best; trail.append(f"swap{step + 1}"); log(f"climb {entries} {trail[-1]} cheat {ce['cheat']['kill']}/{ce['cheat']['n']}")
+    row = {"entries": entries, "design": nm, "trail": trail, "deck": cur, "screen": ce["cheat"], "objective": spec.objective}
     cseeds = range(100, 100 + spec.confirm_n)
-    row["cheat"] = best_through(rules, cur, entries, cseeds, cache, width=spec.confirm_width, info="cheat", **kw)
+    ce = ev(cur, cseeds, spec.confirm_width, spec.fair_width, True)   # 確認は常に山札可視と公平の両方
+    row["cheat"], row["fair"] = ce["cheat"], ce["fair"]
     if base_deck and nm != "base":
-        row["base_cheat"] = best_through(rules, list(base_deck), entries, cseeds, cache, width=spec.confirm_width, info="cheat", **kw)
-    if spec.with_fair:
-        row["fair"] = through(rules, cur, entries, cseeds, cache, width=spec.confirm_width, info="fair", certs=certs, workers=spec.workers, finish=("fair",))
+        be = ev(list(base_deck), cseeds, spec.confirm_width, spec.fair_width, True)
+        row["base_cheat"], row["base_fair"] = be["cheat"], be["fair"]
     return row
 
 
