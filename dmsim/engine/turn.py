@@ -1243,6 +1243,11 @@ class TurnMixin:
                     continue
                 if "for" in mac and not self.filter_match(cid, mac["for"]):
                     continue
+                if "filter" in mac and not self.filter_match(c, mac["filter"]) \
+                        and not (self.s.cards[c].face_down and mac["filter"] == {"colorless": True}):
+                    continue   # 裏向きマナは無色として扱う
+                if "if" in mac and not self.eval_cond(mac["if"], {"you": p, "self": self.s.ref(src)}):
+                    continue
                 return True
             return False
 
@@ -1253,7 +1258,7 @@ class TurnMixin:
         pindex: dict = {}
         for c in untapped:   # 裏向きマナは無色として別グループに分ける（水晶武装）。文明は特性（chars）で見る: 「マナゾーンにあるカードをすべての文明として扱う」等が効く（第123弾）
             civkey = () if self.s.cards[c].face_down else tuple(sorted(chro(c)["civs"]))
-            if civkey and all_civs_for(c):   # 第260弾: 支払い時だけ全文明として扱う（任意形は選択肢が増えるだけなので常に有効化してよい）
+            if all_civs_for(c):   # 第260弾: 支払い時だけ全文明として扱う（無色・裏向きマナも対象にできる）
                 civkey = ("darkness", "fire", "light", "nature", "water")
             v, opts = vals[c]
             key = (self.s.cards[c].defn, self.s.cards[c].face_down, civkey, v, opts)
@@ -1624,6 +1629,8 @@ def st_attack(eng, t):                                  # 505
                 if o.get("under_cost"):   # コスト: 下のカードを墓地に置く（効果より先に処理する。第53弾）
                     ops = [{"op": "move", "select": {"under_of": "self", "count": o["under_cost"]},
                             "to": "graveyard", "reason": "put"}] + ops
+                if o.get("destroy_cost"):   # コスト: 自分の他のクリーチャーを破壊する（効果より先に処理する）
+                    ops = [{"op": "move", "select": o["destroy_cost"], "to": "graveyard", "reason": "destroy"}] + ops
                 eng._push(eng._child(ops, {"you": a, "self": s.ref(o["cid"]), "vars": {}}))
         else:
             s.turn_counters["atc_cid"] = o["cid"]
@@ -1646,6 +1653,8 @@ def st_attack(eng, t):                                  # 505
             if o.get("under_cost"):   # コスト: 下のカードを墓地に置く（効果より先に処理する。第53弾）
                 ops = [{"op": "move", "select": {"under_of": "self", "count": o["under_cost"]},
                         "to": "graveyard", "reason": "put"}] + ops
+            if o.get("destroy_cost"):   # コスト: 自分の他のクリーチャーを破壊する（効果より先に処理する）
+                ops = [{"op": "move", "select": o["destroy_cost"], "to": "graveyard", "reason": "destroy"}] + ops
             eng._push(eng._child(ops, {"you": a, "self": s.ref(o["cid"]), "vars": {}}))
     else:
         s.turn_counters["attacked"] = True   # ビビッドロー: 「攻撃の前に」の判定
@@ -1722,8 +1731,8 @@ def h_play(eng, t):
         eng._pop(t)
         return None
     # スーパー・S・トリガー: シールドが1つもない時に使ったら追加能力を得る（印は移動後に付ける）
-    sst_bonus = bool(t.get("st") and "super_s_trigger" in eng.chars_ro(cid, face)["keywords"]
-                     and not eng.zlist("shield", p))
+    sst_bonus = bool((t.get("st") or t.get("sst_force")) and "super_s_trigger" in eng.chars_ro(cid, face)["keywords"]
+                     and (t.get("sst_force") or not eng.zlist("shield", p)))
     # S・トリガー・プラス: 相手のターンで、そのターンに自分のシールドが2つ以上ブレイクされていれば追加能力を得る
     stp_bonus = bool(t.get("st") and "s_trigger_plus" in eng.chars_ro(cid, face)["keywords"]
                      and s.active != p and s.turn_counters.get(f"broken:{p}", 0) >= 2)

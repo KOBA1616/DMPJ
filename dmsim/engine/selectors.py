@@ -1231,6 +1231,22 @@ class SelectorMixin:
         src_cid = first[0] if isinstance(first, (list, tuple)) else first   # self は cid の列（参照 [cid, gen] の場合もある）
         cands = [c for c in cands if self.s.cards[c].zone != "bz" or self.s.cards[c].controller == chooser
                  or self.permits(c, "be_chosen", other=src_cid)]
+        # 「各ターン、はじめて相手のカードの効果で選ばれる時、選ばれない」: 候補に入った
+        # 最初の相手選択で候補から外し、そのターンの保護を消費する。再入時は同じ除外を保つ
+        # （ask の答えの添字が候補列とずれないよう os に記録する）。
+        os_ = t.setdefault("os", {})
+        if "first_chosen_excluded" in os_:
+            excluded = os_["first_chosen_excluded"]
+        else:
+            excluded = [c for c in cands if self.s.cards[c].zone == "bz"
+                        and self.s.cards[c].controller != chooser
+                        and self.chars_ro(c).get("first_be_chosen_protection")
+                        and not self.s.turn_counters.get(f"first_chosen:{c}:{self.s.cards[c].gen}")]
+            for c in excluded:
+                self.s.turn_counters[f"first_chosen:{c}:{self.s.cards[c].gen}"] = 1
+            os_["first_chosen_excluded"] = excluded
+        if excluded:
+            cands = [c for c in cands if c not in excluded]
         # 「可能ならこのクリーチャーを選ぶ」（第199弾）: 選ぶ側と別のコントローラーの候補の中に
         # must_be_chosen を持つクリーチャーがいれば、そのコントローラーの他のクリーチャーは
         # 候補から外す（このクリーチャー自体が候補にいない効果では制限しない）

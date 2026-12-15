@@ -33,7 +33,7 @@ REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "b
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
 VIAS = {"revolution_change", "generate", "d_d_d", "rinne", "kirifudash", "mugen_climb", "s_trigger"}   # 出し方の印（「革命チェンジによって出た時」「D・D・Dによって出た時」「輪廻∞で唱えた時」「キリフダッシュによって出た時」など。第511弾で kirifudash を追加）
 DURATIONS_FIXED = {"end_of_turn", "during_attack", "permanent", "until_next_own_turn_start", "until_next_own_turn_end", "until_next_opp_turn_end", "while_source_in_bz", "while_source_tapped", "end_of_battle"}   # while_source_in_bz（第791弾）: 発生源がバトルゾーンにある間
-MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_mul", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_set", "cost_min", "cost_may", "grant_tap_reduce", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_be_chosen_max_bundle", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "set_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "mugen_climb", "remove_types", "declared_cost_reduce", "negate_cost_reduction", "reveal_hand", "mana_producer", "enters_untapped", "grant_alt_cost", "ignore_effects_from", "attack_target_choice"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
+MOD_KEYS = {"power", "power_set", "grant", "allow", "deny", "breaks", "breaks_add", "breaks_mul", "breaks_max", "breaks_per_power", "battle_power", "power_when", "cost", "cost_set", "cost_min", "cost_may", "grant_tap_reduce", "sac_reduce", "opt_reduce", "ignore", "ignore_ids", "ignore_cannot_attack", "gain", "require", "add_of", "add_races", "add_types", "races", "add_names", "no_leave", "must_be_attacked", "must_be_blocked", "must_be_chosen", "must_be_chosen_max_bundle", "first_be_chosen_protection", "must_attack_creature", "battle_indestructible", "win_all_battles", "add_civs", "set_civs", "indestructible", "double_power", "crystal_soul", "mana_number", "evo_reduce", "cross_reduce", "player_rush", "trigger_double", "unblockable_vs_creatures", "gachinko_cost", "s_back", "break_chooser", "choice_replacement", "attack_cost", "ignore_keywords", "battle_by_cost", "ignore_no_leave", "ignore_deny", "galaxy_shield", "mugen_climb", "remove_types", "declared_cost_reduce", "negate_cost_reduction", "reveal_hand", "mana_producer", "enters_untapped", "grant_alt_cost", "ignore_effects_from", "attack_target_choice"}   # ignore_keywords（第781弾）: キーワード族の無視（breaker）   # choice_replacement（第778弾）: 相手が選ぶ時にかわりに自分が選ぶ。attack_cost（第779弾）: 攻撃時の支払いゲート
 REQUIRES = {"attack", "block"}   # 強制（506.1b 攻撃しなければならない, 507.1b ブロックしなければならない）
 POSITIONS = {"top", "bottom"}
 PERMANENT_TYPES = {"tamaseed", "field", "cross_gear", "artifact"}   # 第886弾: artifact永久化   # 手札から実行してバトルゾーンに出るクリーチャー以外のカード（315, 308, 303）
@@ -998,6 +998,8 @@ class Checker:
         if "must_be_chosen" in m:   # 「相手が選ぶ時、可能ならこのクリーチャーを選ぶ」（第199弾）: 選択先の強制
             if m["must_be_chosen"] is not True:
                 raise DefError(f"{where}: must_be_chosen must be true")
+        if "first_be_chosen_protection" in m and m["first_be_chosen_protection"] is not True:
+            raise DefError(f"{where}: first_be_chosen_protection must be true")
         if "must_be_chosen_max_bundle" in m and m["must_be_chosen_max_bundle"] is not True:
             raise DefError(f"{where}: must_be_chosen_max_bundle must be true")   # 第860弾
         if "must_attack_creature" in m:   # 「可能ならクリーチャーを攻撃する」（第171弾）: 攻撃できるクリーチャーがいればプレイヤーを攻撃できない
@@ -1306,10 +1308,14 @@ class Checker:
             if kind != "static":
                 raise DefError(f"{where}: mana_all_civs is only for static")
             mac = ab["mana_all_civs"]
-            if not isinstance(mac, dict) or set(mac) - {"for"}:
-                raise DefError(f"{where}: mana_all_civs needs {{for?: filter}}")
+            if not isinstance(mac, dict) or set(mac) - {"for", "filter", "if"}:
+                raise DefError(f"{where}: mana_all_civs needs {{for?: filter, filter?: filter, if?: cond}}")
             if "for" in mac:
                 self.filter(mac["for"], where)
+            if "filter" in mac:
+                self.filter(mac["filter"], where)
+            if "if" in mac:
+                self.cond(mac["if"], where)
         if "group" in ab:   # 宣言のグループ（第262弾）: 同じ group の宣言は、1回の攻撃につきプレイヤーごとに1回まで（ニンジャ・チェンジの「この攻撃中に自分がニンジャ能力を使っていなければ」）
             if kind != "declare" or not isinstance(ab["group"], str) or not ab["group"]:
                 raise DefError(f"{where}: group is only for declare and must be a non-empty str")
@@ -1363,8 +1369,8 @@ class Checker:
             c = ab.get("cost")   # tap_mana: 自分のマナゾーンのタップされていないカードをその枚数追加でタップする（DM24系の複合コスト）
             # under: このクリーチャーの下にあるカードをその枚数墓地に置く（メテオバーン「攻撃できる時」形。第53弾。tap と併用可、tap_mana とは併用不可）
             # untap: タップしているクリーチャーをアンタップする（攻撃先変更形。第171弾。redirect と組でだけ使う）
-            if not isinstance(c, dict) or not set(c) <= {"tap", "tap_mana", "under", "untap"} \
-                    or not ("tap" in c or "under" in c or "untap" in c):
+            if not isinstance(c, dict) or not set(c) <= {"tap", "tap_mana", "under", "untap", "destroy"} \
+                    or not ("tap" in c or "under" in c or "untap" in c or "destroy" in c):
                 raise DefError(f"{where}: activate needs cost: {{tap: self | <filter>, tap_mana?: int, under?: int}} or {{untap: self | <filter>}}")
             if "tap_mana" in c and not (isinstance(c["tap_mana"], int) and c["tap_mana"] >= 1):
                 raise DefError(f"{where}: cost.tap_mana must be a positive int")
@@ -1372,6 +1378,10 @@ class Checker:
                 raise DefError(f"{where}: cost.under must be a positive int")
             if "under" in c and "tap_mana" in c:
                 raise DefError(f"{where}: cost.under cannot combine with tap_mana")
+            if "destroy" in c:   # 破壊コスト（「攻撃できる時、自分の他のクリーチャーを破壊してもよい」形）: selector
+                if not isinstance(c["destroy"], dict):
+                    raise DefError(f"{where}: cost.destroy must be a selector")
+                self.selector(c["destroy"], where)
             if "tap" in c and c["tap"] != "self":
                 if isinstance(c["tap"], dict) and set(c["tap"]) == {"ref"} and c["tap"]["ref"] == "crossed":
                     pass   # {ref: crossed}（第170弾）: このギアをクロスしているクリーチャーをタップする

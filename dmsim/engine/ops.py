@@ -982,7 +982,7 @@ def _free_face(eng, cid, want):
     return 0
 
 
-@op("play_free", select="selector", resolve_to="zone?", resolve_position="position?", face="str?", player="player?", **{"as": "str?"})
+@op("play_free", select="selector", resolve_to="zone?", resolve_position="position?", face="str?", player="player?", sst_as_if_no_shield="bool?", **{"as": "str?"})
 def op_play_free(eng, t, op, env):
     """コストを支払わずに召喚する／唱える（112.3g: 召喚・詠唱したことになる）。ツインパクトはクリーチャー側。
     resolve_to: 唱えた呪文を解決後に墓地ではなくそのゾーンに置く（「唱えた後、墓地に置くかわりに手札に加える」）。
@@ -999,6 +999,9 @@ def op_play_free(eng, t, op, env):
     if env.get("self"):   # 第902弾: 無料で唱えた経路を PlayTask に刻む（cast_via_named の照合用。能力の主＝この効果の発生源カード）
         for x in tasks:
             x["via_card"] = list(env["self"])
+    if op.get("sst_as_if_no_shield"):   # シールドが無いものとしてスーパー・S・トリガーの追加能力を使える
+        for x in tasks:
+            x["sst_force"] = True
     if "resolve_to" in op:
         for x in tasks:
             x["resolve_to"] = op["resolve_to"]

@@ -79,6 +79,9 @@ INSTRUCTIONS = """\
 - 地獄返霊N（攻撃する時、墓地からN枚を好きな順序で山札の一番下に置いてもよい。そうした場合、このクリーチャーの能力を使う）は trigger（when: attack, subject: self）に `if: {cmp: [{count: {zone: graveyard, owner: you}}, '>=', N]}` を付け、effect は may の body に `{op: move, select: {zone: graveyard, owner: you, count: N}, to: deck, reason: put, position: bottom, order: choose, as: paid}` と `{op: if, cond: {exists: {ref: paid}}, then: [<能力の効果>]}`（jigoku_henrei の語彙を作らない。墓地N枚未満で部分移動して能力だけ発動しないよう if が必須）。
 - 【X・ソウル】のソウル特性は面の `souls: [X・ソウル]` に書く。「Nつの異なるソウルを持っていれば」は式 `{distinct_soul_count: {ref: self}}`（自身と下のカードの souls の和集合の数）で書く（distinct_soul_count_condition の語彙を作らない）。
 - 面裏返し（WDフィールド等、表面が通常のカードで裏面がバトルゾーンでのみ現れる両面）は `flip: true`＋`faces: [表面, 裏面]` で書く。裏返しは `{op: flip_face, select: {ref: self}}`。裏面は手札から直接実行できない（wd_field の語彙を作らない）。
+- 「シールドがないものとしてスーパー・S・トリガーの追加能力を使ってもよい」は `play_free` に `sst_as_if_no_shield: true` を付ける（sst_as_if_no_shield の語彙を作らない）。
+- 「このクリーチャーが攻撃できる時、自分の他のクリーチャーを破壊してもよい。そうした場合〜」は `kind: activate, cost: {destroy: <selector>}` で書く（activate_when_can_attack の語彙を作らない）。
+- 「各ターン、はじめて相手のカードの効果で選べない」は static mod `first_be_chosen_protection: true`。「無色マナをすべての文明として扱う」は `mana_all_civs: {for: <出すカードのfilter>, filter: {colorless: true}, if: <条件>}`（裏向きマナは無色として一致）。
 - 条件で「D・D・D[ccNN]」が与えられコストが攻撃中のクリーチャーのコスト分少なくなる形は、declare の `if` に条件を書き、`play_self` の cost に式 `{max: [1, {sum: [NN, {mul: [-1, {cost_of: event.subject}]}]}]}`、civs: []、via: d_d_d と書く（ddd_conditional_grant の語彙を作らない。攻撃中クリーチャーは event.subject）。
 - ダイナモは keywords: [dynamo]（攻撃できる時の起動と、バトルが始まる時の誘発はルール側が持つ。パワーと能力はそのターンの終わりまで他のダイナモ1体に加わる）。カード側に書くのは残りの能力だけ。「ブロックされなかった時」は語彙が無いので unsupported。
 - 攻撃・ブロックの強制は static の mod.require（[attack] / [block]）。「毎ターン攻撃しなければならない」「相手のクリーチャーが攻撃する時、可能であればブロックする」はルールで変換済み。条件つきの強制（次のターンだけ等）は mod.require に条件が書けないので unsupported。

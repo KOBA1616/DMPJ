@@ -2567,6 +2567,9 @@
           "additionalProperties": false
          }
         ]
+       },
+       "sst_as_if_no_shield": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -5330,6 +5333,7 @@
     "choice_replacement": {},
     "cost_set": {},
     "enters_untapped": {},
+    "first_be_chosen_protection": {},
     "galaxy_shield": {},
     "grant_alt_cost": {},
     "ignore_deny": {},
@@ -5392,6 +5396,7 @@
      "double_power",
      "enters_untapped",
      "evo_reduce",
+     "first_be_chosen_protection",
      "gachinko_cost",
      "gain",
      "galaxy_shield",
@@ -5456,6 +5461,7 @@
       "draw",
       "evolve_base",
       "execute",
+      "flip",
       "g_strike_used",
       "gachinko",
       "janken",

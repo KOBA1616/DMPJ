@@ -1126,6 +1126,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["unblockable_vs_creatures"] = True
             if m.get("must_be_chosen"):   # 「相手が選ぶ時、可能ならこのクリーチャーを選ぶ」（第199弾）
                 ch["must_be_chosen"] = True
+            if m.get("first_be_chosen_protection"):
+                ch["first_be_chosen_protection"] = True
             if m.get("must_be_chosen_max_bundle"):   # 第860弾: 束サイズ最大の選択強制
                 ch["must_be_chosen_max_bundle"] = True
             if m.get("negate_cost_reduction"):   # 第865弾

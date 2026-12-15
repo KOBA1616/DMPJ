@@ -26,6 +26,7 @@ class Option(TypedDict, total=False):
     player: int                          # choose_player 決定（第192弾）: その選択肢が指すプレイヤー
     tap_mana: int                        # 起動型能力の複合コストで追加でタップするマナの枚数
     under_cost: int                      # 起動型能力のコストで墓地に置く下のカードの枚数（第53弾）
+    destroy_cost: NotRequired[dict]      # 破壊コスト型 activate の selector
     grave_evo: bool                      # 墓地進化（自分の墓地のクリーチャーの上に重ねて出す選択肢）
     once_src: int                        # 回数制限つき許可（ターン1回）の発生源カード
     free: bool                           # コストを支払わずに実行する選択肢（G・ゼロ）
@@ -326,6 +327,7 @@ class PlayTask(TypedDict):
     cost_override: NotRequired[int]      # 代替コスト（キリフダッシュ等）: 通常コストの代わりに払う総額
     cost_civs: NotRequired[list]         # 代替コストで必要な文明（省略時はカードの文明）
     st: NotRequired[bool]                # S・トリガーとして実行する（101.4g）
+    sst_force: NotRequired[bool]         # シールドが無いものとしてSST追加能力を使える（play_free sst_as_if_no_shield）
     paid_done: NotRequired[bool]         # 本体のコストを支払い済み（後段の決定での再入対策）
     summon_paid: NotRequired[list[int]]  # フォートE（第168弾）: 召喚コストとしてタップしたマナ
     bz_done: NotRequired[bool]           # バズレンダ: 追加支払いの確認が終わった

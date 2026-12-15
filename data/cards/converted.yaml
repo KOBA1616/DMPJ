@@ -594309,3 +594309,256 @@ cards:
     official: dm25ex2-047
     review: pending
     notes: 'WDフィールドは flip: true＋faces（表面が通常のカード、裏面はバトルゾーンで flip_face して現れる）。裏面コスト5は直接実行できない前提（裁定未確認）。'
+- id: dm26rp3-002
+  name: 七王を統べる者 魔王ザダン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 13
+  power: 7000
+  races:
+  - マフィ・ギャング
+  mana: 1
+  keywords:
+  - slayer
+  - double_breaker
+  text: '自分の墓地にカードが７枚以上あれば、このクリーチャーの召喚コストを７少なくする。さらに、自分の墓地から召喚してもよい。
+
+    スレイヤー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時または攻撃する時、自分の墓地にあるカードの枚数以下のコストを持つ闇のカードを１枚、自分の墓地からコストを支払わずに実行してもよい。それが「スーパー・S・トリガー」を持つなら、自分のシールドがないものとしてその{xB}能力を使ってもよい。こうして呪文を唱えたなら、それを唱えた後、墓地のかわりに山札の下に置く。'
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+      - '>='
+      - 7
+    mod:
+      cost:
+        amount: -7
+  - kind: static
+    zone: graveyard
+    affects: self
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+      - '>='
+      - 7
+    mod:
+      cost:
+        amount: -7
+      allow:
+      - summon_from_graveyard
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            civs:
+            - darkness
+            cost_le:
+              count:
+                zone: graveyard
+                owner: you
+          count: 1
+        sst_as_if_no_shield: true
+        resolve_to: deck
+        resolve_position: bottom
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: play_free
+        select:
+          zone: graveyard
+          owner: you
+          filter:
+            civs:
+            - darkness
+            cost_le:
+              count:
+                zone: graveyard
+                owner: you
+          count: 1
+        sst_as_if_no_shield: true
+        resolve_to: deck
+        resolve_position: bottom
+  source:
+    official: dm26rp3-002
+    review: pending
+    notes: 「さらに、墓地から召喚してもよい」は墓地7枚以上の条件に掛かる読み。SST追加能力は play_free の sst_as_if_no_shield
+      でシールドが無いものとして使える。
+- id: dmc60-011
+  name: 死神戦鬼ベル・ヘル・デ・バラン
+  types:
+  - creature
+  civs:
+  - darkness
+  cost: 5
+  power: 11000
+  races:
+  - デーモン・コマンド
+  mana: 1
+  keywords:
+  - cannot_attack_player
+  text: 'このクリーチャーは、アンタップされているナイト、サムライ、シノビを攻撃できる。
+
+    このクリーチャーが攻撃できる時、自分の他のクリーチャーを１体破壊してもよい。そうした場合、このターン、このクリーチャーはアンタップされている進化ではないクリーチャーを攻撃できる。
+    このクリーチャーは、相手プレイヤーを攻撃できない。'
+  abilities:
+  - kind: static
+    affects: self
+    mod:
+      allow:
+      - action: attack_creature
+        other:
+          tapped: false
+          any_of:
+          - race_has: ナイト
+          - race_has: サムライ
+          - race_has: シノビ
+  - kind: activate
+    cost:
+      destroy:
+        zone: bz
+        owner: you
+        other: true
+        filter:
+          types:
+          - creature
+        count: 1
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+            not_types:
+            - evolution
+      duration: end_of_turn
+  source:
+    official: dmc60-011
+    review: pending
+    notes: 「攻撃できる時」は破壊コスト型 activate（cost.destroy）で表現。攻撃可能でコスト対象がいる時だけ選択肢に出る。
+    aliases:
+    - dm32-089
+    - dm32-089hc
+- id: dm23ex3-005
+  name: 偽りの名 リベルラ
+  types:
+  - creature
+  civs:
+  - water
+  cost: 6
+  power: 6000
+  races:
+  - ポセイディア・ドラゴン
+  - アンノウン
+  mana: 1
+  keywords:
+  - blocker
+  - double_breaker
+  text: 'ブロッカー
+
+    W・ブレイカー
+
+    このクリーチャーが出た時、または自分のターンのはじめに、自分のマナゾーンにあるカードを１枚、裏向きにしてもよい。
+
+    各ターン、はじめて相手が使ったカードの効果で、相手はこのクリーチャーを選べない。
+
+    水晶武装４：自分のマナゾーンに裏向きのカードが４枚以上あれば、自分の呪文を唱える時、自分のマナゾーンにある無色カードをすべての文明のカードとして扱い、自分の呪文を唱えるコストを４少なくする。ただし、コストは０以下にはならない。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  - kind: trigger
+    when:
+      event: turn_start
+      subject: self
+    effect:
+    - op: may
+      body:
+      - op: flip_down
+        select:
+          zone: mana
+          owner: you
+          count: 1
+  - kind: static
+    affects: self
+    mod:
+      first_be_chosen_protection: true
+  - kind: static
+    mana_all_civs:
+      for:
+        types:
+        - spell
+      filter:
+        colorless: true
+      if:
+        cmp:
+        - count:
+            zone: mana
+            owner: you
+            filter:
+              face_down: true
+        - '>='
+        - 4
+  - kind: static
+    affects:
+      owner: you
+      zone: hand
+      filter:
+        types:
+        - spell
+    if:
+      cmp:
+      - count:
+          zone: mana
+          owner: you
+          filter:
+            face_down: true
+      - '>='
+      - 4
+    mod:
+      cost:
+        amount: -4
+      cost_min: 1
+  source:
+    official: dm23ex3-005
+    review: pending
+    notes: はじめて選べないは mod first_be_chosen_protection（候補に入った最初の相手選択で外れて消費）。無色カードの全文明扱いは
+      mana_all_civs の filter/if 拡張（裏向きマナは無色として一致）。
