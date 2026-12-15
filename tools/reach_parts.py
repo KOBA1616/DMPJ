@@ -10,13 +10,14 @@ from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn
 from dmsim.search.api import reach_target
+from dmsim.play_api import global_turns  # noqa: E402
 
 def _one(a):
     entry, idx, sd, width, mt = a
     ls = L.load(entry); g = MinimalGoal(ls); g.preds = [g.preds[idx]]
     fp = sd % 2
     e = Engine.new_game(load_rules(), [L.deck_of(ls), ["T001"] * 40], sd, fp)
-    r = reach_target(e, {}, 0, width=width, max_turn=2 * mt, goal=g)
+    r = reach_target(e, {}, 0, width=width, max_turn=global_turns(mt), goal=g)
     return own_turn(r.turn, fp == 0) if r.reached else None
 
 def main():

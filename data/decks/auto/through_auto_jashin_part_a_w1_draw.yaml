@@ -1,5 +1,5 @@
 name: through_auto_jashin_part_a_w1_draw
-note: auto_deck_through の案。入口 auto/jashin_part_a_w1、draw→swap1。通し4Tキル(山札可視) 0.3333
+note: auto_deck_through の案。入口 auto/jashin_part_a_w1、draw→swap1。通し4Tキル(山札可視) 0.28
 entry: auto/jashin_part_a_w1
 deck:
 - dm20-013

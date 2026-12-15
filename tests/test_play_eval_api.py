@@ -58,3 +58,11 @@ def test_run_eval_uses_fair_cell(rules):
     assert set(r.win_rate_by_turn) == {1, 2} and r.reproducibility is None
     from dmsim.eval import fair_runner
     fair_runner.register()
+
+
+def test_window_api_versions_share_one_constant():
+    from dmsim.base.api_version import API_VERSION as V
+    from dmsim.discovery import candidate
+    from dmsim.eval import api as eval_api
+    from dmsim import play_api
+    assert play_api.API_VERSION == eval_api.API_VERSION == candidate.API_VERSION == V

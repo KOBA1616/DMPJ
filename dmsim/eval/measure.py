@@ -18,13 +18,10 @@ from . import lockcheck  # noqa: F401  （import 時に play_game の既定の�
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    if n == 0:
-        return 0.0, 0.0
-    p = k / n
-    den = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / den
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
-    return max(0.0, c - h), min(1.0, c + h)
+    """95%信頼区間（下限, 上限）。計算は eval.results.wilson に一本化。"""
+    from .results import wilson as _w
+    _, lo, hi = _w(k, n, z)
+    return (0.0, 0.0) if n == 0 else (lo, hi)
 
 
 def summarize(results: list[GameResult], max_turn: int) -> dict:

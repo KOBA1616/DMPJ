@@ -214,3 +214,8 @@ def test_no_raw_entries_access_outside_registry():
     bad = [str(p.relative_to(root)) for p in root.rglob("*.py")
            if p.name != "registry.py" and re.search(r"registry\.load\([^)]*\)\s*(\[\"entries\"\]|\.get\(\"entries\")", p.read_text(encoding="utf-8"))]
     assert not bad, bad
+
+
+def test_is_legacy_entry():
+    from dmsim.base import registry
+    assert registry.is_legacy_entry("saga_v1") and not registry.is_legacy_entry("saga") and not registry.is_legacy_entry(None)

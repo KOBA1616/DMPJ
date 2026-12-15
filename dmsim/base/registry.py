@@ -163,6 +163,11 @@ def cert_row(combo_id: str, reg: dict | None = None, *, path: Path = PATH) -> di
     return None
 
 
+def is_legacy_entry(name: str | None) -> bool:
+    """旧い定義の入口（*_v1。入口の定義が誤っていた世代）か。測定・組み直し・デッキ生成の対象から外す判定をここ1か所に置く。"""
+    return bool(name) and name.endswith("_v1")
+
+
 def entry_name(row: dict) -> str | None:
     """登録簿の行の入口局面の名前（data/loops/entry/ からの相対、拡張子なし。auto/ 配下は "auto/<id>"）。入口が無ければ None。"""
     e = row.get("entry")

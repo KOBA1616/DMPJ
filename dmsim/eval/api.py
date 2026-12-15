@@ -13,7 +13,7 @@ from typing import Any, Callable, Sequence
 from ..play_api import InfoLevel, global_turns
 from . import lockcheck  # noqa: F401  （import 時に play_game の既定のロック判定役 lock_probe を登録する）
 
-API_VERSION = 1
+from ..base.api_version import API_VERSION  # noqa: E402,F401
 
 
 @dataclass(frozen=True)
@@ -367,6 +367,10 @@ class KillSummary:
     causes: dict
     basis_hash: str
     by_finish: dict | None = None
+
+    def brief(self) -> dict:
+        """日次・組み直し・採否が結果に残す共通の要約辞書（各所で同じ形を手書きしない）。"""
+        return {"n": self.n, "reach": self.reach, "kill": self.kill, "kill_rate": self.kill_rate, "kill_ci": list(self.kill_ci), "best_finish": self.best_finish}
 
     @property
     def finish_within(self) -> float:

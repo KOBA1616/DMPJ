@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, fields
 from typing import Any
 
-API_VERSION = 1
+from ..base.api_version import API_VERSION  # noqa: E402,F401
 
 _KEYS = ("id", "name", "core", "bz", "graveyard", "hand", "mana", "note", "origin", "fold_gy", "max_origins",
          "cycle", "cycle_budgets", "cycle_rounds", "wins", "deck")

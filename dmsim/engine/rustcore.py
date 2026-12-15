@@ -36,7 +36,7 @@ def new_game(rules, decks: list[list[str]], seed: int, first_player: int = 0):
 
 # ---- 段階1: エンジン本体（Rust）----
 _OK_ALLOW = {"block", "attack_summoning_sick", "slayer", "guardman"}
-_OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start"}
+_OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start", "be_chosen", "block", "cast", "summon"}
 _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
           "triple_breaker", "cannot_be_attacked", "guardman", "world_breaker", "quad_breaker", "null_breaker",
           "s_trigger", "s_trigger_plus", "super_s_trigger", "ex_life", "g_strike"}
@@ -176,10 +176,17 @@ def _ok_modify_mod(m) -> bool:
         return False
     if "power" in m and not (isinstance(m["power"], int) and not isinstance(m["power"], bool)):
         return False
-    for key, ok in (("grant", set(_GRANT_BREAKS)), ("deny", _OK_DENY), ("allow", _OK_ALLOW)):
+    for key, ok in (("grant", _GRANT_KW_OK), ("deny", _OK_DENY), ("allow", _OK_ALLOW)):
+        if key in m and key == "allow" and isinstance(m[key], list) and m[key] and all(_mach_allow(x) or (isinstance(x, str) and x in ok) for x in m[key]):
+            continue
         if key in m and not (isinstance(m[key], list) and m[key] and all(isinstance(x, str) and x in ok for x in m[key])):
             return False
     return True
+
+
+def _mach_allow(x) -> bool:
+    """「タップされていないクリーチャーを攻撃できる」（マッハファイター）の辞書形の許可。"""
+    return x == {"action": "attack_creature", "other": {"tapped": False}}
 
 
 def _simple_effect(ops, top=True) -> bool:
@@ -207,6 +214,10 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # このターンの間の「〜できない」（後から出たクリーチャーにも及ぶ）
         if k == "choose" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as"), str) and _simple_selector(o.get("select")):
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
+        if k == "swap" and set(o) == {"op", "out", "in"} and o["out"] == {"ref": "event.subject"} and o["in"] == {"ref": "self"}:
+            continue   # 革命チェンジ（出る側は出来事の主体＝攻撃クリーチャー、入る側は自身。手札へ戻す）
+        if k == "invade" and set(o) == {"op", "onto"} and o["onto"] == {"ref": "event.subject"}:
+            continue   # 侵略（攻撃中のクリーチャーの上に重ねて出す）
         if k == "delayed_trigger" and set(o) <= {"op", "when", "effect"} and o.get("when") == {"event": "turn_end"} and _simple_effect(o.get("effect", []), False):
             continue   # 遅延誘発型能力（ターン終了時）。作られた後に起きたイベントだけを見る
         if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard") or o["select"] == {"ref": "self"}):
@@ -243,7 +254,7 @@ def _simple_effect(ops, top=True) -> bool:
                 and isinstance(o["mod"]["grant"], list) and o["mod"]["grant"] and set(o["mod"]["grant"]) <= set(_GRANT_BREAKS):
             continue   # このクリーチャーにこのターンの間パワーとブレイカーを与える（龍装者"JET"レミング）
         if k == "move" and "order" in o and not ((o["order"] == "choose" and o.get("to") == "deck" and isinstance(o.get("select"), dict)
-                                                   and set(o["select"]) == {"ref"}) or o["order"] == "shuffle"):
+                                                   and set(o["select"]) <= {"ref", "count"} and "ref" in o["select"] and o["select"].get("count", "all") == "all") or o["order"] == "shuffle"):
             return False   # 並べ替えは、選ばせない参照（変数の全部）を山札へ置く時だけ
         if k == "move" and set(o) <= {"op", "select", "to", "reason", "position", "tapped", "order", "as"} and isinstance(o.get("tapped", False), bool) and o.get("to") in ("hand", "graveyard", "mana", "deck", "shield", "bz") \
                 and isinstance(o.get("reason"), str) and o.get("position", "top") in ("top", "bottom") and _simple_selector(o.get("select")) and isinstance(o.get("as", ""), str):
@@ -252,6 +263,7 @@ def _simple_effect(ops, top=True) -> bool:
     return True
 
 
+_GRANT_KW_OK = {"double_breaker", "triple_breaker", "speed_attacker", "blocker", "slayer", "unblockable"}   # modify の grant に書いてよいキーワード
 _GRANT_BREAKS = {"double_breaker": 2, "triple_breaker": 3}   # 継続的効果で与えてよいキーワード（ブレイク数の常在型だけ）
 
 
@@ -391,7 +403,7 @@ def _self_mods(d):
             shield_allow.append("s_trigger")   # S・トリガー（シールドゾーンにある間だけ働く許可）
             continue
         if ab["kind"] == "static" and isinstance(ab.get("affects"), dict) and set(ab.get("mod", {})) == {"gain"} and "if" not in ab \
-                and not any(isinstance(g, dict) and g.get("kind") == "replace" for g in ab["mod"]["gain"]):
+                and all(isinstance(g, dict) and g.get("kind") == "trigger" and _simple_trigger(g) for g in ab["mod"]["gain"]):
             continue   # 他のカードに能力を与える常在型（ダーク・ティアラγ）。Python のエンジンは常在型の gain を扱わず効果が無いので、同じく何もしない
         if ab["kind"] == "static" and ab.get("affects") == "self" and "if" in ab and ab.get("zone", "bz") == "bz" \
                 and _simple_cond(ab["if"]) and set(ab.get("mod", {})) == {"deny"} and set(ab) <= {"kind", "affects", "if", "mod", "zone"} \
