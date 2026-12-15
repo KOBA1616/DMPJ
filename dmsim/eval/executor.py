@@ -16,6 +16,9 @@
 """
 from __future__ import annotations
 
+import os
+import sys
+
 import random
 from collections import Counter
 
@@ -202,6 +205,8 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 skip_same("charge")
                 continue
             if not cands:
+                if os.environ.get("DMSIM_DBG_EXEC"):
+                    print("NOCAND", d["kind"], own_turn(cur, 0), have[:10], [(ptr[t], len(scripts[t])) for t in range(len(scripts))], len(cur.zlist("deck", 0)), file=sys.stderr)
                 if d["kind"] == "charge":
                     filler = next((q for q, k in enumerate(have) if k != "pass" and not _core_key([k], core)), have.index("pass") if "pass" in have else 0)
                     cur.answer([filler])
