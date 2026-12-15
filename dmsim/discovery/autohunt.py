@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 600, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
-            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "adopt_by_kill": True, "adopt_games": 16, "adopt_width": 100, "adopt_min_kill": 2, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -132,7 +132,61 @@ def _run_in_deck(base, rules, cand: dict, deck: list[str], **kw) -> dict:
     fitted = fit_board(cand, deck)
     if fitted is None:   # デッキに収まらない盤面（山札切れ・生成物だけの盤面）は候補にしない
         return {"id": cand.get("id"), "stage": "none", "note": "盤面がデッキに収まらない"}
-    return base(rules, {**fitted, "deck": list(deck)}, **kw)
+    r = base(rules, {**fitted, "deck": list(deck)}, **kw)
+    if isinstance(r, dict):
+        r.setdefault("core_ids", sorted({c["id"] for c in fitted.get("core", [])}))   # 候補の中核札(採否で中核を増やした案を作る材料)
+    return r
+
+
+def boost_core(deck: list[str], core_ids, limit: int = 4) -> list[str]:
+    """中核札を最大 limit 枚まで増やした案(同名の中核以外で最も枚数の少ない札の1枚と入れ替え)。attack 型など M を経由しない候補を、元デッキの基準線と比べる材料。
+    増やせない(既に limit 枚・入れ替える札が無い)なら元のまま。"""
+    from collections import Counter
+    out, cnt = list(deck), Counter(deck)
+    core = set(core_ids)
+    for c in sorted(core):
+        while cnt[c] < limit:
+            pool = [x for x in cnt if x not in core and cnt[x] > 0]
+            if not pool:
+                break
+            d = min(pool, key=lambda x: (cnt[x], x))
+            out.remove(d)
+            out.append(c)
+            cnt[d] -= 1
+            cnt[c] += 1
+            if cnt[d] == 0:
+                del cnt[d]
+    return out
+
+
+def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = REPO, measure=None) -> dict:
+    """候補の採否を、ループ証明書ではなく通しキル率(開幕から同じ局で自分の4T以内に勝つ率)で決める(2026-12-15)。
+    証明書が通った候補(certified/registered)は、その入口の M を経由した通しキル率を、デッキ単位の「M を経由しない勝ち」(attack 型を含む)と並べて測る。
+    採用(adopted)は、M 経由が adopt_min_kill 局以上で勝った時(既定 16局中2局＝約12%。M を経由しない勝ちはデッキ単位の基準線 win として並記するだけ)。証明書は採否ではなく手順の再生(finish=script)の材料。戻り: {adopted, via, m: 要約, win: 要約}。"""
+    from ..eval.api import KillSettings, measure_kill_with
+    measure = measure or measure_kill_with
+    n, seeds = cfg.get("adopt_games", 8), range(100, 100 + cfg.get("adopt_games", 8))
+    out: dict = {"adopted": False, "via": None, "m": None, "win": None}
+    ent = root / "data/loops/entry/auto" / f"{rep.get('id')}.json"
+    st = dict(max_own_turn=4, width=cfg.get("adopt_width", 100), workers=cfg.get("killrate_workers"))
+    if ent.exists() and rep.get("stage") in ("certified", "registered"):
+        k, _ = measure(rules, deck, [f"auto/{rep['id']}"], seeds, KillSettings(finish=("script", "direct"), **st))
+        out["m"] = {"n": k.n, "reach": k.reach, "kill": k.kill, "kill_rate": k.kill_rate, "best_finish": k.best_finish}
+    key = ("win", tuple(sorted(deck)), n, st["width"])   # M を経由しない勝ち(殴り型を含む)はデッキ単位の基準線で候補に依らない。採否には使わず、デッキごとに1回だけ測って並記する(実測 2026-12-15: 候補ごとの採否に使うと同じデッキの候補が全部採用になった)
+    cache = cfg.setdefault("_win_cache", {})
+    if key not in cache:
+        k, _ = measure(rules, deck, [], seeds, KillSettings(target="win", **st))
+        cache[key] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+    out["win"] = cache[key]
+    if out["m"] and out["m"]["kill"] >= cfg.get("adopt_min_kill", 2):
+        out.update(adopted=True, via="m")
+    cdeck = rep.get("deck")   # M を経由しない(attack 型)候補: 候補を入れたデッキの勝ちが、元デッキの基準線より adopt_win_margin 局以上多ければ採用(元と同じデッキでは差が出ないので、候補のデッキが別の時だけ)
+    if not out["adopted"] and cdeck and sorted(cdeck) != sorted(deck):
+        k, _ = measure(rules, list(cdeck), [], seeds, KillSettings(target="win", **st))
+        out["win_cand"] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+        if k.kill - out["win"]["kill"] >= cfg.get("adopt_win_margin", 3):
+            out.update(adopted=True, via="win")
+    return out
 
 
 def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry.PATH, run=None) -> dict:
@@ -150,9 +204,16 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
         if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-") and r["id"] not in in_registry:
             for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
                 f.unlink(missing_ok=True)
+    reports = [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]
+    if cfg.get("adopt_by_kill") and reports:   # 採否は通しキル率で(証明書は材料)。失敗しても発見は止めない
+        for rp, r in zip(reports, out["reports"]):
+            try:
+                r = {**r, "deck": boost_core(deck, r.get("core_ids") or [])}   # 中核を増やした案を attack 型の比較用に持たせる
+                rp["adoption"] = adopt_by_kill(rules, deck, r, cfg)
+            except Exception as ex:
+                rp["adoption"] = {"adopted": False, "error": f"{type(ex).__name__}: {ex}"}
     return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
-            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
-            "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
+            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]], "reports": reports}
 
 
 def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
@@ -274,6 +335,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
     summary = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "head": _head(), "games": games, "errors": sum("error" in r for r in rows),
                "regression": regression, "regression_failed": [k for k, v in regression.items() if v.get("ok") is False],
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
+               "adopted": [x["id"] for r in rows for x in r.get("reports", []) if (x.get("adoption") or {}).get("adopted")],
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
     def left() -> float:   # 全体の上限(total_seconds)までの残り。各段はこれと自分の予算の小さい方で動く
