@@ -310,7 +310,7 @@ def run_rebuild_through_for(rules, cfg: dict, *, path=registry.PATH, log=print, 
     spec = RebuildSpec(tag="daily", confirm_n=cfg.get("rebuild_through_n", 60), screen_n=cfg.get("rebuild_through_screen_n", 24), workers=cfg.get("killrate_workers"))
     for r in rows[: cfg.get("rebuild_through_decks", 1)]:
         try:
-            out[r["deck"]] = rebuild_through(rules, load_deck(r["deck"]), r["entry"].split(","), certs=certs, spec=spec, log=log).as_dict()
+            out[r["deck"]] = rebuild_through(rules, load_deck(r["deck"]), [e for e in r["entry"].split(",") if e], certs=certs, spec=spec, log=log).as_dict()
         except Exception as ex:   # 1件の失敗で止めない
             out[r["deck"]] = {"error": f"{type(ex).__name__}: {ex}"}
     return out

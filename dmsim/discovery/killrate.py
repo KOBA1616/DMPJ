@@ -300,14 +300,13 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
     prs = pairs(entries, decks)
     for dn in decks:
         es = [e for e, d in prs if d == dn]
-        if not es:
-            continue
+        direct = not es   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
         if clock() - t0 > seconds:
             rows.append({"entry": ",".join(es), "deck": dn, "skipped": "budget"})
             continue
         try:
-            r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info=info, opp_level=opp_level, max_own_turn=max_turn, width=width,
-                        certs=certs, workers=workers, save=save, finish=finish)
+            r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info="cheat" if direct else info, opp_level=opp_level, max_own_turn=max_turn, width=width,
+                        certs=certs, workers=workers, save=save, finish=finish, **({"target": "win"} if direct else {}))
             from ..eval.api import kill_summary
             ks = kill_summary(r)   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
             row = {"entry": ",".join(es), "deck": dn, "games": ks.n, "entry_reach": ks.reach_rate, "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),

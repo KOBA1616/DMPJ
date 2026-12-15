@@ -176,3 +176,15 @@ def test_kill_summary_brief_uses_best_finish():
                                            "by_finish": {"script": {"kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3)}, "direct": {"kill": 3, "kill_rate": 0.3, "kill_ci": (0.1, 0.6)}}}}
     b = kill_summary(res).brief()
     assert b["kill"] == 3 and b["kill_rate"] == 0.3 and b["best_finish"] == "direct" and b["kill_ci"] == [0.1, 0.6]
+
+
+def test_run_through_measures_decks_without_entries_directly():
+    from dmsim.discovery import killrate as KR
+    seen = []
+
+    def fake(rules, deck, es, seeds, **kw):
+        seen.append((list(es), kw.get("target"), kw.get("info")))
+        return {"basis_hash": "h", "summary": {"n": 2, "reach": 2, "reach_rate": 1.0, "kill": 1, "kill_rate": 0.5, "kill_ci": (0.1, 0.9), "causes": {}}}
+    out = KR.run_through(None, [], {"d": ["x"]}, games=2, measure=fake)
+    assert seen == [([], "win", "cheat")]
+    assert out["rows"][0]["kill_estimate"] == 0.5 and out["rows"][0]["deck"] == "d"
