@@ -1344,12 +1344,18 @@ def h_turn(eng, t):
     # 512 次のターンへ
     for c in list(s.hold):                              # 512.1 保留状態のカードは墓地へ（誘発なし）
         eng._raw_move(c, "graveyard")
+    prev_active = s.active
     was_extra = bool(s.extra_turns)
     s.active = s.extra_turns.pop(0) if was_extra else 1 - s.active   # 500.5
     while s.active in s.skip_turns:   # 第917弾: 次のターンをとばす（op skip_turn が積んだ分をここで消費する）
         s.skip_turns.remove(s.active)
         was_extra = bool(s.extra_turns)
         s.active = s.extra_turns.pop(0) if was_extra else 1 - s.active
+    if s.active == prev_active and eng._no_consecutive_turn_active():
+        # 「誰も自身のターンを続けて行うことはできない」（dmr19-016）: 連続になる
+        # 追加ターンは行われず、相手のターンになる（no_extra_turn とは別機構）
+        s.active = 1 - prev_active
+        was_extra = False
     s.extra_turn = was_extra   # 第263弾: このターンが追加ターンか（cond {extra_turn} の読み先）
     s.turn += 1
     if s.turn > eng.turn_limit:

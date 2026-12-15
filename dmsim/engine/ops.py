@@ -597,8 +597,11 @@ def op_modify(eng, t, op, env):
         if d:
             s.seq -= 1
             return d
-        # after_move: 置換の中で移動する前の対象へ、移動後（gen+1）の姿に効く継続的効果
-        ce["affected"] = [[c, s.cards[c].gen + 1] if op.get("after_move") else s.ref(c) for c in cids]
+        # after_move: 置換の中で移動する前の対象へ、移動後（gen+1）の姿に効く継続的効果。
+        # 既にバトルゾーンにいる対象（移動が起きなかった／起きない場合）は現在の姿に
+        # 付ける。無条件に gen+1 にすると、後日の無関係な移動で誤発動する。
+        ce["affected"] = [[c, s.cards[c].gen + 1] if op.get("after_move") and s.cards[c].zone != "bz"
+                          else s.ref(c) for c in cids]
     if mod.get("double_power"):      # 「パワーを2倍にする」: 生成時点のパワーを対象ごとに控え、加算として適用する（第141弾。範囲固定の効果のみ）
         ce["double_power"] = {r[0]: eng.chars_ro(r[0])["power"] for r in ce.get("affected") or []}
     if "add_of" in op["mod"]:   # 第322弾: ダイナモの使用を記録する。add_of はダイナモのキーワード能力だけが使う（keywords.yaml の2経路とも op_modify 経由）。

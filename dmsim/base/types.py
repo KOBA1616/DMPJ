@@ -177,6 +177,7 @@ class EventTask(TypedDict):
     answer: NotRequired[list[int]]
     link_i: NotRequired[int]             # G・リンクの離脱置換: 処理済みのイベント位置
     link_chosen: NotRequired[list[int]]  # G・リンクの離脱置換: 離れることが決まったカード
+    batch_id: NotRequired[int]           # 同時イベントの束の通し番号（replace_batch の全か無か判定）
 
 
 class GLinkTask(TypedDict):

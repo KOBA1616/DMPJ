@@ -5452,6 +5452,7 @@
    "properties": {
     "event": {
      "enum": [
+      "ability_use",
       "attack",
       "attack_end",
       "attack_unblocked",
@@ -5933,6 +5934,7 @@
     "keyword": {},
     "mana_all_civs": {},
     "mana_boost": {},
+    "no_consecutive_turn": {},
     "no_extra_turn": {},
     "no_lose": {},
     "odrive": {},

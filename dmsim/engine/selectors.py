@@ -1235,20 +1235,23 @@ class SelectorMixin:
         src_cid = first[0] if isinstance(first, (list, tuple)) else first   # self は cid の列（参照 [cid, gen] の場合もある）
         cands = [c for c in cands if self.s.cards[c].zone != "bz" or self.s.cards[c].controller == chooser
                  or self.permits(c, "be_chosen", other=src_cid)]
-        # 「各ターン、はじめて相手のカードの効果で選ばれる時、選ばれない」: 候補に入った
-        # 最初の相手選択で候補から外し、そのターンの保護を消費する。再入時は同じ除外を保つ
-        # （ask の答えの添字が候補列とずれないよう os に記録する）。
+        # 「各ターン、はじめて相手が使ったカードの効果で、相手はこのクリーチャーを
+        # 選べない」（dm23ex3-005）: 選択の発生源（env の self）が、選ぶ側がそのターン
+        # 最初に使ったカード（first_used）の時だけ候補から外す。2枚目以降のカードの
+        # 効果や、既に場にあるカードの能力では選べる。再入時は同じ除外を保つ。
+        # count: all / ref 経路は「選ぶ」ではないためここを通らず保護は効かない
+        # （すべて破壊する効果では破壊される。カード notes に明記）。
         os_ = t.setdefault("os", {})
         if "first_chosen_excluded" in os_:
             excluded = os_["first_chosen_excluded"]
         else:
+            first_used = self.s.turn_counters.get(f"first_used:{chooser}")
             excluded = [c for c in cands if self.s.cards[c].zone == "bz"
                         and self.s.cards[c].controller != chooser
                         and self.chars_ro(c).get("first_be_chosen_protection")
-                        and not self.s.turn_counters.get(f"first_chosen:{c}:{self.s.cards[c].gen}")]
-            for c in excluded:
-                self.s.turn_counters[f"first_chosen:{c}:{self.s.cards[c].gen}"] = 1
-            os_["first_chosen_excluded"] = excluded
+                        and src_cid is not None and src_cid == first_used]
+            if excluded:   # 空の時は状態に書かない（Rust 等価性。first_used はターン内不変なので再計算で同じ）
+                os_["first_chosen_excluded"] = excluded
         if excluded:
             cands = [c for c in cands if c not in excluded]
         # 「可能ならこのクリーチャーを選ぶ」（第199弾）: 選ぶ側と別のコントローラーの候補の中に

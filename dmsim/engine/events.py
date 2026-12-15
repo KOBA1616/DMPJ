@@ -23,11 +23,25 @@ class EventMixin:
             return {"t": "capture", "evs": [dict(e, replaced=True) for e in evs]}
         if env and env.get("no_replace"):
             evs = [dict(e, replaced=True) for e in evs]   # 置換後のイベントはそれ以上置換しない（101.5）
-        return {"t": "event", "evs": evs, "i": 0, "rp": 0, "skip": [], "instead": [], "captured": [], "applying": False}
+        self._batch_seq += 1
+        task = {"t": "event", "evs": evs, "i": 0, "rp": 0, "skip": [], "instead": [], "captured": [], "applying": False}
+        # batch_id は replace_batch 持ちが場にいる時だけ状態に書く（いない対戦の
+        # ダイジェストを変えない。Rust 等価性のため。置換の発生源は束の時点で場にいる）
+        cache = self._xcache.get("replace_batch_defns")
+        if cache is None:
+            cache = self._xcache["replace_batch_defns"] = frozenset(
+                d for d, cd in self.rules.cards.items()
+                for dd in [cd] + list(cd.faces or [])
+                for ab in dd.abilities if ab.get("replace_batch"))
+        if any(self.s.cards[c].defn in cache for c in self.bz_tops()):
+            task["batch_id"] = self._batch_seq
+        return task
 
     def _batch_token(self, t) -> str:
         """同時イベントの束の識別子（replace_batch の消費判定用）。"""
-        return repr([(e.get("ev"), e.get("subject"), e.get("to"), e.get("reason")) for e in t.get("evs", [])])
+        # 束の内容ではなく束そのものの通し番号で識別する（同じカードが戻って再び
+        # 同じ束で捨てられても、別の束として once_per_turn が再適用されない）
+        return f"batch:{t.get('batch_id')}"
 
     def _replacement(self, t, ev, p):
         """プレイヤー p の置換効果の選択。同じプレイヤーの複数は本人が選ぶ（609.8）。
@@ -62,6 +76,9 @@ class EventMixin:
                                "event": rec, "vars": {}}
                         if not self.eval_cond(ab["if"], env):
                             continue
+                    if ab.get("replace_batch") and self.s.turn_counters.get(
+                            f"replace_declined:{src}:{self.s.cards[src].gen}:{i}") == self._batch_token(t):
+                        continue   # replace_batch は束全体で全か無か: 一度断ったら同じ束では再提示しない
                     if ab.get("once_per_turn"):   # 「各ターンに一度」の置換（第196弾。誘発側は
                         # events の誘発収集で見るが、置換側はここで見る。印は選ばれた時に付ける）
                         r = self.s.ref(src)
@@ -70,6 +87,19 @@ class EventMixin:
                             continue   # replace_batch: 同じ束の同時イベントには全て適用できる（「1体以上捨てる時、それらをすべて」）
                     cands.append((src, i, ab))
         cands_ab = [((s_, i), ab) for s_, i, ab in cands]
+        # replace_batch で同じ束に既に適用を決めた能力は、残りの同時イベントにも
+        # 尋ねずに適用する（部分適用＝一部だけ出して一部墓地、を防ぐ全か無か）
+        committed = [(s_, i, ab) for s_, i, ab in cands if ab.get("replace_batch")
+                     and self.s.turn_counters.get(
+                         f"once:replace:{s_}:{self.s.cards[s_].gen}:{i}") == self._batch_token(t)]
+        if committed:
+            src, i, ab = committed[0]
+            env = {"you": self.s.cards[src].controller, "self": self.s.ref(src), "event": rec,
+                   "vars": {}, "no_replace": True, "capture": True}
+            child = self._child(ab["instead"], env)
+            if ab.get("continue"):
+                child["continue_replace"] = True
+            return child
         if cands:
             opts = [{"key": f"replace:{self.s.cards[s_].defn}:{i}", "cid": s_, "ab": i} for s_, i, _ in cands]
             if all(ab.get("optional") for _, _, ab in cands):
@@ -78,6 +108,11 @@ class EventMixin:
             if d:
                 return d
             o = opts[a[0]]
+            if o["key"] == "decline":
+                for s_, i, ab in cands:   # replace_batch の断りは束全体に効く
+                    if ab.get("replace_batch"):
+                        self.s.turn_counters[f"replace_declined:{s_}:{self.s.cards[s_].gen}:{i}"] = \
+                            self._batch_token(t)
             if o["key"] != "decline":
                 src, i = o["cid"], o["ab"]
                 env = {"you": self.s.cards[src].controller, "self": self.s.ref(src), "event": rec,
@@ -411,6 +446,8 @@ class EventMixin:
                         # 第348弾: 種類で絞れるよう cid リストも残す（turn_count の filter 用）
                         tc.setdefault(f"enter_unpaid:{rec['controller']}", []).append(rec["subject"][0])
                     if rec.get("via") == "generate":   # 実行したタマシード／フィールド／クロスギアは「使った」履歴
+                        if self._first_used_relevant():
+                            tc.setdefault(f"first_used:{rec['controller']}", rec["subject"][0])
                         tc.setdefault(f"hist:used:{rec['controller']}", []).append(
                             self._used_snapshot(rec["subject"][0]))
                 if frm == "bz" and to != "bz":
@@ -428,6 +465,8 @@ class EventMixin:
                     self._hist_bump("discard", ctrl)
                     self._hist_bump_from("discard", frm, ctrl)
             elif ev == "summon":
+                if rec.get("subject") is not None and self._first_used_relevant():   # そのターン最初に使ったカード
+                    tc.setdefault(f"first_used:{rec['controller']}", rec["subject"][0])
                 n = self._hist_bump("summon", rec["controller"])
                 rec.setdefault("ord", {})["summon"] = n
                 if rec.get("subject") is not None:   # 第518弾: 種類で絞れるよう cid リストも残す（turn_count kind: summon の filter 用。enter_unpaid と同じ方式）
@@ -436,6 +475,8 @@ class EventMixin:
                 p = rec["player"]
                 n = self._hist_bump("cast", p)
                 rec.setdefault("ord", {})["cast"] = n
+                if rec.get("subject") is not None and self._first_used_relevant():
+                    tc.setdefault(f"first_used:{p}", rec["subject"][0])
                 if rec.get("subject") is not None:   # 唱えた呪文は「使った」履歴（印刷特性のスナップショット）
                     tc.setdefault(f"hist:used:{p}", []).append(self._used_snapshot(rec["subject"][0]))
                 if rec.get("unpaid"):   # 第835弾: マナをタップせずに唱えた呪文の履歴（enter_unpaid の呪文版）
@@ -1011,6 +1052,31 @@ class EventMixin:
                     return True
         return False
 
+    def _first_used_relevant(self) -> bool:
+        """first_be_chosen_protection 持ちが対戦カードにいる時だけ first_used を記録する
+        （いない対戦の状態ダイジェストを変えない。Rust 等価性のため）。"""
+        cache = self._xcache.setdefault("first_chosen_defns", None)
+        if cache is None:
+            cache = self._xcache["first_chosen_defns"] = frozenset(
+                d for d, cd in self.rules.cards.items()
+                for dd in [cd] + list(cd.faces or [])
+                for ab in dd.abilities
+                if (ab.get("mod") or {}).get("first_be_chosen_protection"))
+        return any(c.defn in cache for c in self.s.cards)
+
+    def _no_consecutive_turn_active(self) -> bool:
+        """「誰も自身のターンを続けて行うことはできない」（dmr19-016）が
+        バトルゾーンの常在型で有効か。ターン遷移（h_turn）で判定する。"""
+        for c in self.bz_tops():
+            for _, ab in self.abilities(c, "static"):
+                if ab.get("no_consecutive_turn") is True:
+                    if "if" in ab:
+                        env = {"you": self.s.cards[c].controller, "self": self.s.ref(c), "vars": {}}
+                        if not self._static_cond(ab["if"], env):
+                            continue
+                    return True
+        return False
+
     def _lose_candidates(self, loser: int, reason: str | None = None) -> list[tuple[int, int, dict]]:
         """敗北を置換できる能力（when: {event: lose} の kind: replace）を持つ、敗北する側のカード。
         発生源はバトルゾーンのカードと、手札にあるカードのうち zone: hand を宣言した置換
@@ -1322,6 +1388,8 @@ class EventMixin:
             return False
         if "stacked" in when and bool(rec.get("stacked")) != when["stacked"]:   # 進化として重ねて出たか（第150弾で照合を有効化。第28弾の未実装分）
             return False
+        if "not_keyword" in when and rec.get("keyword") == when["not_keyword"]:
+            return False
         if "player" in when and rec.get("player") != self._rel(when["player"], env):
             return False
         if "result" in when and rec.get("result") != when["result"]:   # 第780弾: ガチンコの勝敗
@@ -1592,7 +1660,7 @@ class EventMixin:
         self._xcache[key] = r
         return r
 
-    def _make_pending(self, src, lsrc, host_only, defn, i, ab, ab_face, face, ctrl, sref, rec, win):
+    def _make_pending(self, src, lsrc, host_only, defn, i, ab, ab_face, face, ctrl, sref, rec, win, inline=None):
         """誘発の待機エントリを作る（第907弾: 否認の保留でも使うため、収集の
         インライン記述を抽出。挙動は従来どおり）。"""
         s = self.s
@@ -1611,6 +1679,8 @@ class EventMixin:
             p["face"] = face
         if i < 0:          # 継続的効果で得た能力は、能力そのものを持たせる
             p["inline"] = ab
+        if inline is not None:   # アバレチェーン書き換え後の能力（解決時の if 再評価でも2度目が通るよう書き換え形を持たせる）
+            p["inline"] = inline
         return p
 
     def _trigger_record(self, sref, ctrl, defn, i, ab, ab_face, rec):
@@ -1834,7 +1904,8 @@ class EventMixin:
                             continue
                         s.turn_counters[key] = seen_list + [rec["_eid"]]
                 p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
-                                       ctrl, sref, rec, win)
+                                       ctrl, sref, rec, win,
+                                       inline=ab if abare2 else None)
                 s.pending.append(p)
                 self._apply_trigger_doubling(p, rec, src, lsrc, win)
                 if pub:
@@ -2248,6 +2319,16 @@ def h_resolve_pending(eng, t):
         if ab.get("keyword") == "ninja_strike" and p.get("src"):
             # 第856弾: 「ニンジャ・ストライクを使った時」合成レコード
             eng._collect_triggers({"ev": "ninja_strike_used", "subject": p["src"],
+                                   "player": p["controller"], "controller": p["controller"]})
+        if p.get("src") and (any("ability_use" in eng._pot_kinds(s.cards[c].defn)
+                                 for c in eng.bz_tops())
+                             or any("ability_use" in eng._payload_kinds((ce.get("mod") or {}).get("gain"))
+                                    for ce in s.continuous)):
+            # 「その能力を使った時」（地獄返霊）: 誘発型能力の解決開始を発表する。
+            # 聞き手がいない盤面では収集自体を省く（解決ごとの全走査を避ける）。
+            # 地獄返霊自身の能力は keyword: jigoku_henrei で除外して再帰を防ぐ（when.not_keyword）
+            eng._collect_triggers({"ev": "ability_use", "subject": p["src"],
+                                   "keyword": ab.get("keyword"),
                                    "player": p["controller"], "controller": p["controller"]})
         if ab.get("keyword") == "g_strike" and p.get("src"):
             # 第807弾: 「G・ストライクを使った時」合成レコード

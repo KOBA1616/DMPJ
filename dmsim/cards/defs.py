@@ -24,10 +24,10 @@ def core_ops() -> dict[str, dict[str, str]]:
 
 EVENTS = {"move", "draw", "cast", "execute", "summon", "attack", "block", "break", "tap", "untap", "cross", "gachinko", "g_strike_used", "ol_used", "ninja_strike_used", "under_placed", "shield_plus_used", "sac_reduce_used",
           "turn_start", "turn_end", "battle_win", "battle_lose", "choose", "battle", "battle_start", "attack_end", "attack_unblocked", "break_before", "lose", "mugon_used", "evolve_base", "link_established",
-          "use_s_trigger", "battle_end", "trigger", "janken", "flip"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
+          "use_s_trigger", "battle_end", "trigger", "janken", "flip", "ability_use"}   # ability_use: 誘発型能力の解決開始（「その能力を使った時」）   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
 ABILITY_KEYS = {"kind", "when", "if", "effect", "instead", "optional", "affects", "mod", "zone", "keyword", "cost", "id",
-                "once_per_turn", "first_time", "abare_chain", "replace_batch", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "no_extra_turn", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "enter_limit", "group"}
+                "once_per_turn", "first_time", "abare_chain", "replace_batch", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "no_extra_turn", "no_consecutive_turn", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "enter_limit", "group"}
 REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "break",
            "draw", "battle", "sba", "resolve", "evolve", "seal"}
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）
@@ -1201,6 +1201,8 @@ class Checker:
                         or (isinstance(cw["defn"], list) and cw["defn"] and all(isinstance(x, str) for x in cw["defn"])))) \
                     or ("name_has" in cw and not isinstance(cw["name_has"], str)):
                 raise DefError(f"{where}: cause needs {{by?: you/opp, kind?: spell/ability, defn?: str|[str], name_has?: str}}")
+        if "not_keyword" in w and not isinstance(w["not_keyword"], str):   # ability_use の能力キーワード否定（地獄返霊自身の使用で再誘発しない）
+            raise DefError(f"{where}: not_keyword must be str")
         if "blocked" in w and not isinstance(w["blocked"], bool):
             raise DefError(f"{where}: blocked must be bool")
         if "battle" in w and not isinstance(w["battle"], bool):   # バトルで負けて破壊された移動か（第332弾）
@@ -1264,6 +1266,9 @@ class Checker:
                                        and isinstance(nl.get("non_attack_only", False), bool)
                                        and nl.get("player", "opp") == "opp"):
                 raise DefError(f"{where}: no_lose must be true or {{deck_out_only?: bool, non_attack_only?: bool, player?: opp}}")
+        if "no_consecutive_turn" in ab:   # 連続ターンの禁止（常在型、dmr19-016）。static だけ。true = 誰も自身のターンを続けて行えない。ターン遷移（h_turn）で判定し、no_extra_turn（追加自体の禁止）とは別
+            if kind != "static" or ab["no_consecutive_turn"] is not True:
+                raise DefError(f"{where}: no_consecutive_turn is only for static, as true")
         if "no_extra_turn" in ab:   # 第766弾: 追加ターンの禁止（常在型）。static だけ。true = 誰もターンを追加できない、{player: opp} = 相手だけ追加できない。op extra_turn の追加時点で判定する
             if kind != "static":
                 raise DefError(f"{where}: no_extra_turn is only for static")

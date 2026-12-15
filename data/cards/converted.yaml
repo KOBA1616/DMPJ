@@ -314824,7 +314824,6 @@ cards:
         owner: you
         zone: bz
     first_time: true
-    abare_chain: true
     kind: trigger
     when:
       event: attack_end
@@ -593969,6 +593968,7 @@ cards:
     W・ブレイカー(このクリーチャーはシールドを２枚ブレイクする)'
   abilities:
   - kind: trigger
+    keyword: jigoku_henrei
     when:
       event: attack
       subject: self
@@ -594005,10 +594005,50 @@ cards:
               types:
               - creature
             count: 1
+  - kind: trigger
+    keyword: jigoku_henrei
+    when:
+      event: ability_use
+      subject: self
+      not_keyword: jigoku_henrei
+    if:
+      cmp:
+      - count:
+          zone: graveyard
+          owner: you
+      - '>='
+      - 4
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          zone: graveyard
+          owner: you
+          count: 4
+        to: deck
+        reason: put
+        position: bottom
+        order: choose
+        as: paid
+      - op: if
+        cond:
+          exists:
+            ref: paid
+        then:
+        - op: destroy
+          select:
+            zone: bz
+            owner: opp
+            filter:
+              types:
+              - creature
+            count: 1
   source:
     official: dm36-005
     review: pending
-    notes: 地獄返霊４は攻撃誘発＋任意で墓地4枚を山札下へ。そうした場合のみ破壊。
+    notes: '地獄返霊４は「攻撃する時、またはその能力を使った時」の2誘発（ability_use、自身の地獄返霊能力の使用は not_keyword で除外し再帰しない）。任意で墓地4枚を山札下へ置き、そうした場合のみ破壊。裁定未確認:
+      能力使用誘発は誘発型能力の解決開始で発表する（起動型・宣言型の使用は未発表）。'
   keywords:
   - double_breaker
 - id: dm25ex3-rp4006
@@ -594590,8 +594630,8 @@ cards:
   source:
     official: dm23ex3-005
     review: pending
-    notes: はじめて選べないは mod first_be_chosen_protection（候補に入った最初の相手選択で外れて消費）。無色カードの全文明扱いは
-      mana_all_civs の filter/if 拡張（裏向きマナは無色として一致）。
+    notes: 'はじめて選べないは mod first_be_chosen_protection（選ぶ側がそのターン最初に使ったカードの効果でのみ候補から外れる。2枚目以降のカードや既存カードの能力では選べる。count:
+      all/ref 経路は「選ぶ」ではないため保護は効かない）。無色カードの全文明扱いは mana_all_civs の filter/if 拡張（裏向きマナは無色として一致）。'
 - id: dmex19-m5
   name: 剛力羅王 ゴリオ・ブゴリ
   types:
@@ -594772,3 +594812,39 @@ cards:
     - dm24ex3-rp1tr06
     - dm24rp1-s08
     - dm24rp1-tr06
+- id: dmr19-016
+  name: 侵略者 ランドヘッド
+  types:
+  - creature
+  civs:
+  - water
+  cost: 3
+  power: 3000
+  races:
+  - ???
+  - 侵略者
+  mana: 1
+  text: 誰も自身のターンを続けて行うことはできない。ウルトラ・セイバー：???（自分の???がバトルゾーンを離れる時、かわりにこのクリーチャーを破壊してもよい）
+  abilities:
+  - kind: static
+    no_consecutive_turn: true
+  - kind: replace
+    when:
+      event: move
+      to: graveyard
+      subject:
+        zone: bz
+        owner: you
+        filter:
+          races:
+          - ???
+    optional: true
+    instead:
+    - op: destroy
+      select:
+        ref: self
+  source:
+    official: dmr19-016
+    review: pending
+    notes: '??? は種族名（公式データで種族 ??? のカード17件を確認）。連続ターン禁止は static no_consecutive_turn（no_extra_turn
+      とは別、ターン遷移で判定）。ウルトラ・セイバーの「離れる時」は既存先例どおり墓地へ行く場合で代表させた。裁定未確認: 連続になる追加ターンは行われず相手のターンになる扱い。'

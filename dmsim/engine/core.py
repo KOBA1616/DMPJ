@@ -53,6 +53,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         # Rules 共有なので、cid は対戦ごとに振り直され、盤面キーが他対戦と衝突しうる。
         # 盤面キーは必ずこのトークンを前置すること（Phase 9 で発見・修正）
         self._gtoken = next(_ENGINE_SEQ)
+        self._batch_seq = 0   # 同時イベント束の通し番号（状態には入れない。replace_batch 用）
         self.check = CHECK if check is None else check   # タスクの形を毎回検査する（テスト・開発者モード用）
         self.s = state
         self._pw_busy = False
@@ -92,6 +93,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         e = Engine(self.rules, self.s.clone(), step_limit=self.step_limit, turn_limit=self.turn_limit,
                    check=self.check)
         e._gtoken = self._gtoken   # 複製は同じ対戦なので盤面キャッシュの名前空間を共有する
+        e._batch_seq = self._batch_seq
         e.log = list(self.log)
         return e
 
