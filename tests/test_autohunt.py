@@ -182,3 +182,11 @@ def test_compare_objectives_and_pending_per_objective(tmp_path):
     cmp = AT.compare_objectives(rows)
     assert cmp[0]["same_deck"] is False and cmp[0]["fair"]["fair"] == "1/10" and cmp[0]["cheat"]["fair"] == "0/10"
     assert AT.pending_groups(["e"], tmp_path, rows, objective="cheat") == [] and AT.pending_groups(["e"], tmp_path, rows[:1], objective="fair") == [["e"]]
+
+
+def test_autohunt_load_deck_accepts_cards_count_form(tmp_path):
+    from dmsim.discovery import autohunt as A
+    f = tmp_path / "d.yaml"
+    f.write_text("cards:\n  a: 4\n  b: 36\n", encoding="utf-8")
+    d = A.load_deck(str(f))
+    assert len(d) == 40 and d.count("a") == 4
