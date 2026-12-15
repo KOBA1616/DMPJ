@@ -13,6 +13,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..base import registry
 from ..eval import loop_entry as L
 from ..eval.api import KillSettings, measure_kill_with
 from ..eval.results import wilson
@@ -188,7 +189,7 @@ def pending_groups(entry_names, deck_dir: Path, rows: list, first: list[str] | N
     order = list(dict.fromkeys(list(first or []) + sorted(entry_names)))
     out = []
     for e in order:
-        if e.endswith("_v1") or "_".join(e.replace("/", "_").split()) in done:
+        if registry.is_legacy_entry(e) or "_".join(e.replace("/", "_").split()) in done:
             continue
         out.append([e])
         if len(out) >= limit:
