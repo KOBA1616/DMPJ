@@ -379,11 +379,7 @@ impl Engine {
                 "turn" => self.h_turn()?,
                 "event" => self.h_event()?,
                 "play" => self.h_play()?,
-                "declare" => {
-                    // 使用宣言できる能力（declare）は能力を持つカードだけ。plain では候補なし
-                    self.s.tasks.pop();
-                    None
-                }
+                "declare" => self.h_declare()?,
                 "attack" => self.h_attack()?,
                 "break" => self.h_break()?,
                 "enqueue_st" => {
@@ -762,6 +758,10 @@ impl Engine {
                 Ok(self.s.active == p)
             }
             "extra_turn" => Ok(self.s.extra_turn == v.as_bool().unwrap_or(false)),   // 第263弾
+            "flipped" => {   // このカード自身が裏返しか（両面フィールドの裏側）
+                let me = env["self"].as_array().and_then(|a| a[0].as_i64());
+                Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].flipped == v.as_bool().unwrap_or(false), _ => false })
+            }
             "hyper" => {   // このカード自身がハイパーモードか
                 let me = env["self"].as_array().and_then(|a| a[0].as_i64());
                 Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].hyper == v.as_bool().unwrap_or(false), _ => false })
@@ -1524,7 +1524,7 @@ impl Engine {
         let d = self.fdef(cid, face);
         let ef = d.evolve_from.clone().unwrap_or(json!({}));
         let pool = if d.evolve_zone == "bz" || d.evolve_zone.is_empty() { self.bz_tops(Some(p)) } else { self.zl(&d.evolve_zone, p).clone() };
-        pool.into_iter().filter(|&c| self.def(c).types.iter().any(|t| t == "creature") && self.filter_ok(c, &ef).unwrap_or(false)).collect()
+        pool.into_iter().filter(|&c| self.eff_types(c).iter().any(|t| t == "creature") && self.filter_ok(c, &ef).unwrap_or(false)).collect()
     }
     /// 進化元の数による軽減後のコスト（「コストは0以下にはならない」= 最低1）
     fn evo_cost(&self, cid: i64, face: Option<i64>, n: i64) -> Option<i64> {
@@ -1658,6 +1658,62 @@ impl Engine {
 
     fn decl(player: i64, window: &str, rec: &Value) -> Value {
         json!({"t": "declare", "player": player, "window": window, "ctx": rec})
+    }
+
+    /// 使用宣言（603.2f）。手札で宣言する能力（zone: hand、group なし）だけ（Python の _declarable / h_declare と同じ）
+    fn h_declare(&mut self) -> R<Option<Value>> {
+        let (player, window, ctx) = {
+            let t = self.s.tasks.last().unwrap();
+            (t["player"].as_i64().unwrap(), t["window"].as_str().unwrap().to_string(), t["ctx"].clone())
+        };
+        let mut opts: Vec<Value> = vec![];
+        let mut keys: Vec<String> = vec![];
+        let hand: Vec<i64> = self.zl("hand", player).clone();
+        for cid in hand {
+            let defn = self.s.cards[cid as usize].defn.clone();
+            let abil = self.rules.cards[&defn].abil.clone();
+            let env = json!({"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}});
+            for (i, ab) in abil.iter().enumerate() {
+                if ab["kind"] != json!("declare") || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("hand") != "hand" {
+                    continue;
+                }
+                if !self.when_match(&ab["when"], &ctx, cid, player) {
+                    continue;
+                }
+                if let Some(c) = ab.get("if") {
+                    if !self.eval_cond(c, &env)? {
+                        continue;
+                    }
+                }
+                let key = format!("declare:{}:{}", defn, i);
+                if keys.contains(&key) {
+                    continue;
+                }
+                keys.push(key.clone());
+                opts.push(json!({"key": key, "cid": cid, "ab": i}));
+            }
+        }
+        if opts.is_empty() {
+            self.s.tasks.pop();
+            return Ok(None);
+        }
+        let n = opts.len();
+        let ans = match self.ask(player, &format!("declare_{}", window), opts.clone(), 0, n) {
+            Ask::Decision(d) => return Ok(Some(d)),
+            Ask::Answer(x) => x,
+        };
+        self.s.tasks.pop();
+        let win = self.s.windows.last().copied().unwrap_or(0);
+        for i in ans {
+            let o = &opts[i];
+            let cid = o["cid"].as_i64().unwrap();
+            self.s.seq += 1;
+            let p = json!({"pid": self.s.seq, "kind": "normal", "win": win, "controller": player, "src": self.refv(cid),
+                "defn": self.s.cards[cid as usize].defn.clone(), "ab": o["ab"],
+                "env": {"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}}});
+            self.s.pending.push(p);
+        }
+        Ok(None)
     }
 
     fn tset(&mut self, k: &str, v: Value) {
@@ -1997,6 +2053,18 @@ impl Engine {
                     "env": {"you": env["you"], "self": env["self"], "vars": env["vars"].clone()},
                     "duration": "end_of_turn", "once": true}));
             }
+            "flip" => {
+                // 裏返す／表に戻す（select 無し＝このカード自身。バトルゾーンにある時だけ。イベントは作らない）
+                if op.get("select").is_some() {
+                    return uns("flip select");
+                }
+                if self.alive(&env["self"]) {
+                    let c = env["self"][0].as_i64().unwrap() as usize;
+                    if self.s.cards[c].zone == "bz" {
+                        self.s.cards[c].flipped = op.get("to").and_then(|v| v.as_bool()).unwrap_or(true);
+                    }
+                }
+            }
             "flip_down" => {
                 // 裏向きにする（水晶武装）。マナは無色として払い、シールドは表向きを戻す。イベントは作らない
                 let cids = match self.select(&op["select"], &env)? {
@@ -2314,6 +2382,8 @@ impl Engine {
                             t["env"]["vars"] = json!({});
                         }
                         t["env"]["vars"][name] = json!([]);
+                        let env0 = env.clone();
+                        self.write_shared_var(&env0, name, &vec![]);   // Python は env を親子の効果で共有する
                     }
                 } else {
                     let mut tasks: Vec<Value> = if to == "bz" {
@@ -2692,6 +2762,12 @@ impl Engine {
         if rec["ev"] == json!("move") && rec.get("from") == Some(&json!("bz")) && rec.get("to") == Some(&json!("bz"))
             && w.get("from").is_some() && w.get("to").is_none() {
             return false;
+        }
+        if let Some(tw) = w.get("target").and_then(|v| v.as_str()) {
+            // 攻撃先: player（シールドも含む）か creature（Python の _match_when と同じ）
+            if (rec.get("target") == Some(&json!("player"))) != (tw == "player") {
+                return false;
+            }
         }
         if let Some(u) = w.get("unpaid").and_then(|v| v.as_bool()) {
             if rec.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) != u {
@@ -4148,6 +4224,7 @@ impl Engine {
             c.fortifies = None;
             c.no_untap_next = false;
             c.hyper = false;
+            c.flipped = false;   // 裏返しもゾーンを移ると表に戻る（Python と同じ）
             if to != "hand" && (from == "hand" || from == "hold") {
                 c.strigger_off = false;   // S・トリガーの印は手札にある間だけ有効（Python と同じ）
                 c.strigger_on = false;
