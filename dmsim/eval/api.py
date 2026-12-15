@@ -187,7 +187,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
                  target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
-                 workers: int | None = None, save: str | None = None, deadline: float | None = None, resume: bool = True) -> dict:
+                 workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
@@ -196,7 +196,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     finish: M に着いた後の段（既定 None = info が cheat なら direct、fair なら fair）。"script"=手順実行器（証明書と台本、探索しない）、"direct"=台本なしで勝ちを直接探す（山札可視の探索 play_cheat、budget）、"fair"=同じく公平探索 fair_game（山札を見ない）。
     origin: 起点。"opening"=通常の開幕（通し）、"entry_board"=入口の手作り盤面（旧 combine / winboard.measure_direct と同じ起点。比較・診断用で、3〜4Tキル率ではない）。
     m_alts: 山札可視(info=cheat)の到達で、M を満たす局面を同じ層から早いターン順に最大この数だけ集め、方式ごとに勝てた最初の局面から続ける（既定8。サガ直接探索 13→24(4個)→29(12個)/100、勝てない到達局の大半は M が4T目で残りターン0だったため）。
-    deadline: 時刻(time.time())。過ぎたら、まだ始めていない局は測らず、測りかけの局(方式の切れ目で確認)も捨てる。測り終えた局だけが rows に入り、戻りの partial に残りの seed を持つ。
+    seconds: 局を測る時間の予算（証明書・台本の準備を終えてから数える）。尽きたら、まだ始めていない局は測らない（始めた局は最後まで測るので、超過は最大で1局ぶん）。測り終えた局だけが rows に入り、戻りの partial に残りの seed を持つ。
     resume: save があり同じ条件(basis_hash)のファイルが既にあれば、その局は測り直さず続きから測る。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
@@ -266,19 +266,15 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             out_.update(late_win_turn=out["win_turn"], cause=out["cause"] or "opp", final=out.get("final"), miss=out.get("miss"))
         return out_
 
-    class _OutOfTime(Exception):
-        pass
+    deadline: list = [None]   # 局の測定を始める時に決める（準備の時間を予算に数えない）
 
     def out_of_time() -> bool:
-        return deadline is not None and time.time() > deadline
+        return deadline[0] is not None and time.time() > deadline[0]
 
     def one_guarded(sd):
         if out_of_time():
             return None
-        try:
-            return one(sd)
-        except _OutOfTime:
-            return None   # 測りかけの局は捨てる（続きから測る時にやり直す）
+        return one(sd)   # 始めた局は最後まで測る（捨てると、1局が割り当てより長い時にいつまでも進まない）
 
     def one(sd):
         fp = sd % 2
@@ -314,8 +310,6 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         res = {}
         engs = alt_engs if (info == "cheat" and origin == "opening" and target == "m") else [eng]   # m_alts>1: 早い順の到達局面を順に試し、勝てた最初の局面を採る（方式ごと）
         for f in finishes:
-            if out_of_time():
-                raise _OutOfTime
             for k, ae in enumerate(engs):
                 ai = next((q for q, g in enumerate(goal.goals) if g.met(ae)), i)
                 res[f] = run_finish(f, ae, ai, row["first"], own_turn(ae, 0), sd)
@@ -331,7 +325,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
 
     basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "settled": settled, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
              "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
-             "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
+             "code": R.code_stamp(), "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
     basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
     bh = R.basis_hash(basis)
     done: dict[int, dict] = {}
@@ -340,6 +334,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         if old.exists():
             done = {r["seed"]: {k: v for k, v in r.items() if k not in ("type", "basis_hash")} for r in R.load_run(old)[1]}
     todo = [sd for sd in seeds if sd not in done]
+    if seconds is not None:
+        deadline[0] = time.time() + max(seconds, 0)
     new = [r for r in map_ordered(one_guarded, todo, workers) if r is not None]
     got = {r["seed"] for r in new} | set(done)
     rows = [done[sd] if sd in done else next(r for r in new if r["seed"] == sd) for sd in seeds if sd in got]

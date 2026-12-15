@@ -298,15 +298,16 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
         finish = ("script", "direct" if info == "cheat" else "fair", "hybrid")
     t0, rows = clock(), []
     prs = pairs(entries, decks)
-    for dn in decks:
+    for di, dn in enumerate(decks):
         es = [e for e, d in prs if d == dn]
-        direct = not es   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
+        direct = not es
+        slice_ = (seconds - (clock() - t0)) / (len(decks) - di)   # 残り予算を残りのデッキで等分（前のデッキが余らせた分は後ろへ回る。どのデッキも毎回未測定にならない）   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
         if clock() - t0 > seconds:
             rows.append({"entry": ",".join(es), "deck": dn, "skipped": "budget"})
             continue
         try:
             r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info="cheat" if direct else info, opp_level=opp_level, max_own_turn=max_turn, width=width,
-                        certs=certs, workers=workers, save=save, finish=finish, deadline=t0 + seconds, **({"target": "win"} if direct else {}))
+                        certs=certs, workers=workers, save=save, finish=finish, seconds=max(slice_, 0), **({"target": "win"} if direct else {}))
             from ..eval.api import kill_summary
             ks = kill_summary(r)   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
             pend = (r.get("partial") or {}).get("pending") or []
