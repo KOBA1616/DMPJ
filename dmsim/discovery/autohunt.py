@@ -132,7 +132,31 @@ def _run_in_deck(base, rules, cand: dict, deck: list[str], **kw) -> dict:
     fitted = fit_board(cand, deck)
     if fitted is None:   # デッキに収まらない盤面（山札切れ・生成物だけの盤面）は候補にしない
         return {"id": cand.get("id"), "stage": "none", "note": "盤面がデッキに収まらない"}
-    return base(rules, {**fitted, "deck": list(deck)}, **kw)
+    r = base(rules, {**fitted, "deck": list(deck)}, **kw)
+    if isinstance(r, dict):
+        r.setdefault("core_ids", sorted({c["id"] for c in fitted.get("core", [])}))   # 候補の中核札(採否で中核を増やした案を作る材料)
+    return r
+
+
+def boost_core(deck: list[str], core_ids, limit: int = 4) -> list[str]:
+    """中核札を最大 limit 枚まで増やした案(同名の中核以外で最も枚数の少ない札の1枚と入れ替え)。attack 型など M を経由しない候補を、元デッキの基準線と比べる材料。
+    増やせない(既に limit 枚・入れ替える札が無い)なら元のまま。"""
+    from collections import Counter
+    out, cnt = list(deck), Counter(deck)
+    core = set(core_ids)
+    for c in sorted(core):
+        while cnt[c] < limit:
+            pool = [x for x in cnt if x not in core and cnt[x] > 0]
+            if not pool:
+                break
+            d = min(pool, key=lambda x: (cnt[x], x))
+            out.remove(d)
+            out.append(c)
+            cnt[d] -= 1
+            cnt[c] += 1
+            if cnt[d] == 0:
+                del cnt[d]
+    return out
 
 
 def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = REPO, measure=None) -> dict:
@@ -184,6 +208,7 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
     if cfg.get("adopt_by_kill") and reports:   # 採否は通しキル率で(証明書は材料)。失敗しても発見は止めない
         for rp, r in zip(reports, out["reports"]):
             try:
+                r = {**r, "deck": boost_core(deck, r.get("core_ids") or [])}   # 中核を増やした案を attack 型の比較用に持たせる
                 rp["adoption"] = adopt_by_kill(rules, deck, r, cfg)
             except Exception as ex:
                 rp["adoption"] = {"adopted": False, "error": f"{type(ex).__name__}: {ex}"}

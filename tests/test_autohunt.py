@@ -140,3 +140,9 @@ def test_adopt_by_kill_attack_candidate_needs_margin_over_baseline(tmp_path):
     assert a["adopted"] and a["via"] == "win" and a["win_cand"]["kill"] == 6
     b = AH.adopt_by_kill(None, base, {"id": "n", "stage": "none", "deck": ["y"] + base[1:]}, {"adopt_games": 16}, root=tmp_path, measure=stub)
     assert not b["adopted"]
+
+
+def test_boost_core_swaps_least_common_noncore():
+    deck = ["a"] * 2 + ["b"] * 3 + ["c"] * 1 + ["d"] * 4
+    out = AH.boost_core(deck, ["a"])
+    assert len(out) == len(deck) and out.count("a") == 4 and out.count("c") == 0 and out.count("d") == 4 and AH.boost_core(deck, ["d"]) == deck
