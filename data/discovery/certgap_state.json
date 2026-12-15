@@ -17,21 +17,21 @@
   "ts": "2026-12-15T16:07:31"
  },
  "jashin_abyss": {
-  "attempts": 23,
-  "seconds": 240.1,
-  "status": "timeout",
-  "ts": "2026-12-15T16:37:37"
+  "attempts": 24,
+  "seconds": 6.8,
+  "status": "error",
+  "ts": "2026-12-15T22:22:02"
  },
  "jashin_abyss_user1": {
-  "attempts": 22,
-  "seconds": 224.8,
-  "status": "timeout",
-  "ts": "2026-12-15T16:04:01"
+  "attempts": 23,
+  "seconds": 3.7,
+  "status": "error",
+  "ts": "2026-12-15T22:22:06"
  },
  "jashin_abyss_user2": {
-  "attempts": 21,
-  "seconds": 2.3,
+  "attempts": 22,
+  "seconds": 3.6,
   "status": "error",
-  "ts": "2026-12-15T15:45:51"
+  "ts": "2026-12-15T22:22:10"
  }
 }
