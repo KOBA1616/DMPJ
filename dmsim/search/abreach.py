@@ -126,7 +126,7 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
 
 
 def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: int = 300, width: int = 8, horizon: int = 2,
-               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count") -> dict:
+               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count", prio=None) -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
@@ -156,7 +156,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
             if strategy == "ab":
                 r = reach_target_ab(e, {}, me, max_nodes=nodes, max_turn=hz, goal=goal, seed=seed + i, best_out=out)
             else:
-                r = reach_target(e, {}, me, width=width, max_turn=hz, goal=goal, best_out=out)
+                r = reach_target(e, {}, me, width=width, max_turn=hz, goal=goal, best_out=out, prio=prio)
             used += r.nodes
             fin = r.engine if r.reached else (out[0][1] if out else None)
             if fin is None:
