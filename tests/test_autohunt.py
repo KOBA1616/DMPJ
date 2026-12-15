@@ -146,3 +146,13 @@ def test_boost_core_swaps_least_common_noncore():
     deck = ["a"] * 2 + ["b"] * 3 + ["c"] * 1 + ["d"] * 4
     out = AH.boost_core(deck, ["a"])
     assert len(out) == len(deck) and out.count("a") == 4 and out.count("c") == 0 and out.count("d") == 4 and AH.boost_core(deck, ["d"]) == deck
+
+
+def test_autodeck_through_pending_groups_and_save(tmp_path):
+    from dmsim.discovery import autodeck_through as AT
+    (tmp_path / "through_auto_x_draw.yaml").write_text("deck: []\n")
+    g = AT.pending_groups(["auto/x", "auto/y", "z_v1", "auto/adopted"], tmp_path, [], first=["auto/adopted"], limit=2)
+    assert g == [["auto/adopted"], ["auto/y"]]
+    row = {"entries": ["auto/y"], "design": "draw", "trail": ["draw"], "deck": ["a"] * 40, "cheat": {"kill_rate": 0.1}}
+    assert AT.save_row(row, tmp_path).name == "through_auto_y_draw.yaml"
+    assert AT.pending_groups(["auto/y"], tmp_path, []) == []
