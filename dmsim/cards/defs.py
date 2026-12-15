@@ -741,6 +741,10 @@ class Checker:
             if not isinstance(v, bool):
                 raise DefError(f"{where}: hyper must be bool")
             return
+        if k == "flipped":
+            if not isinstance(v, bool):
+                raise DefError(f"{where}: flipped must be bool")
+            return
         if k == "alt_paid":
             if not isinstance(v, bool):
                 raise DefError(f"{where}: alt_paid must be bool")

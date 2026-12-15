@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Sequence
 
-from ..play_api import InfoLevel
+from ..play_api import InfoLevel, global_turns
 from . import lockcheck  # noqa: F401  （import 時に play_game の既定のロック判定役 lock_probe を登録する）
 
 API_VERSION = 1
@@ -184,7 +184,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
@@ -213,7 +213,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         raise ValueError("finish は script|direct|fair|hybrid（または、その並び）、origin は opening|entry_board")
     deck = list(deck)
     certs = certs or {}
-    lss, goal, procs, labels = [], G.WinGoal(), [], []
+    lss, goal, procs, labels = [], G.WinGoal(deck_progress=win_deck_progress), [], []
     if target == "m":
         labels = [x if isinstance(x, str) else x.name for x in entries]
         lss, goal = G.entry_goals(entries)
@@ -274,12 +274,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             reached = True
         elif info == "cheat":
             alts: list = []
-            r = reach_target(e, {}, 0, width=width, max_turn=2 * max_own_turn, goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
+            r = reach_target(e, {}, 0, width=width, max_turn=global_turns(max_own_turn), goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
             reached, eng = r.reached, r.engine
             alt_engs = alts or [eng]
         else:
             alt_engs = None
-            r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=2 * max_own_turn, seed=sd, opp_policy=pol, **(fair_opts or {}))
+            r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=global_turns(max_own_turn), seed=sd, opp_policy=pol, **(fair_opts or {}))
             reached, eng = r["reached"], r.get("engine")
         if not reached:
             row["cause"] = "no_reach"

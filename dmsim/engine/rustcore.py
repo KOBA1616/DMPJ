@@ -39,7 +39,7 @@ _OK_ALLOW = {"block", "attack_summoning_sick", "slayer", "guardman"}
 _OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start"}
 _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
           "triple_breaker", "cannot_be_attacked", "guardman", "world_breaker", "quad_breaker", "null_breaker",
-          "s_trigger", "s_trigger_plus", "super_s_trigger"}
+          "s_trigger", "s_trigger_plus", "super_s_trigger", "ex_life", "g_strike"}
 
 
 _FILTER_LISTS = ("types", "not_types", "civs", "not_civs", "races")
@@ -85,6 +85,8 @@ def _simple_selector(sel) -> bool:
         return False
     if sel == {"ref": "self"} or sel == {"ref": "self", "count": 1}:
         return True
+    if "exlife_of" in sel:   # EXライフ: 紐付いたシールド1枚（複数なら Rust が Unsupported にして Python へ戻る）
+        return sel["exlife_of"] == "self" and set(sel) <= {"exlife_of", "count"} and sel.get("count", 1) == 1
     if "under_of" in sel:   # メテオバーン: 自分の下のカード
         return sel["under_of"] == "self" and set(sel) <= {"under_of", "count"} and isinstance(sel.get("count", 1), int) \
             and not isinstance(sel.get("count", 1), bool)
@@ -123,6 +125,8 @@ def _simple_selector(sel) -> bool:
 
 def _simple_cands(sel) -> bool:
     """数えるだけのセレクタ（Rust の candidates_ro）。"""
+    if isinstance(sel, dict) and "exlife_of" in sel:   # 「EXライフ」シールド（紐付け先は自分自身のみ）
+        return sel["exlife_of"] == "self" and set(sel) <= {"exlife_of", "count"}
     if not isinstance(sel, dict) or not set(sel) <= {"zone", "owner", "from_top", "filter", "ref", "other"}:
         return False
     if "ref" in sel:
@@ -154,7 +158,7 @@ def _simple_cond(c) -> bool:
         return isinstance(v, list) and all(_simple_cond(x) for x in v)
     if k == "is_turn":
         return v in ("you", "opp")
-    if k == "hyper":
+    if k in ("hyper", "flipped"):
         return isinstance(v, bool)
     if k == "marked":
         return isinstance(v, dict) and set(v) <= {"name", "scope"} and isinstance(v.get("name"), str) and v.get("scope", "turn") in ("turn", "game")
@@ -203,7 +207,9 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # このターンの間の「〜できない」（後から出たクリーチャーにも及ぶ）
         if k == "choose" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as"), str) and _simple_selector(o.get("select")):
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
-        if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and o["select"].get("zone") in ("hand", "graveyard"):
+        if k == "delayed_trigger" and set(o) <= {"op", "when", "effect"} and o.get("when") == {"event": "turn_end"} and _simple_effect(o.get("effect", []), False):
+            continue   # 遅延誘発型能力（ターン終了時）。作られた後に起きたイベントだけを見る
+        if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard") or o["select"] == {"ref": "self"}):
             continue
         if k == "modal" and set(o) <= {"op", "modes", "count", "repeat"} and isinstance(o.get("count", 1), int) \
                 and isinstance(o.get("repeat", False), bool) and isinstance(o.get("modes"), list) \
@@ -217,6 +223,8 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 選んだカード（バトルゾーン以外）の「出た時」能力を使う
         if k == "mark" and set(o) <= {"op", "name", "scope"} and isinstance(o.get("name"), str) and o.get("scope", "turn") in ("turn", "game"):
             continue
+        if k == "flip" and set(o) <= {"op", "to"} and isinstance(o.get("to", True), bool):
+            continue   # このカード自身の裏返し／表に戻す（select 無しだけ。旗を立てるだけでイベントは作らない）
         if k == "end_turn" and set(o) == {"op"}:
             continue
         if k == "win" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
@@ -250,13 +258,15 @@ _GRANT_BREAKS = {"double_breaker": 2, "triple_breaker": 3}   # 継続的効果�
 _OK_WHEN = ({"event": "move", "to": "bz", "subject": "self"}, {"event": "attack", "subject": "self"})
 
 
-_OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast", "break"}
+_OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast", "break", "block"}
 _OK_ZONES = {"hand", "deck", "graveyard", "mana", "bz", "shield"}
 
 
 def _simple_when(w, replace=False) -> bool:
     """Rust の when_match が Python の _match_when と同じ結果になる誘発条件（段階3-b）。"""
-    if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject", "unpaid"}:
+    if not isinstance(w, dict) or not set(w) <= {"event", "from", "to", "reason", "player", "subject", "unpaid", "target"}:
+        return False
+    if "target" in w and w["target"] not in ("player", "creature"):
         return False
     if "unpaid" in w and not isinstance(w["unpaid"], bool):
         return False
@@ -273,7 +283,7 @@ def _simple_when(w, replace=False) -> bool:
             return False
         # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）
         if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - ({"bz"} if not replace else set()))
-                or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev in ("attack", "break")
+                or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev in ("attack", "break", "block")
                 or (replace and ev == "move" and "from" not in w and w.get("to") == "graveyard")):
             return False
     if w.get("event") not in _OK_EVENTS or w.get("player", "you") not in ("you", "opp"):
@@ -301,9 +311,16 @@ def _simple_trigger(ab) -> bool:
 
 def _simple_trigger_body(ab) -> bool:
     """段階3-b: 単純な誘発条件（_simple_when）で、条件 if も単純、効果が単純（_simple_effect）なもの。バトルゾーンか墓地で働く。"""
-    return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone", "first_time"} and isinstance(ab.get("first_time", False), bool) and _simple_when(ab["when"]) \
-        and ab.get("zone", "bz") in ("bz", "graveyard") and ("if" not in ab or _simple_cond(ab["if"])) \
+    return ab["kind"] == "trigger" and set(ab) <= {"kind", "when", "effect", "if", "zone", "first_time", "keyword"} and isinstance(ab.get("first_time", False), bool) and _simple_when(ab["when"]) \
+        and ab.get("zone", "bz") in ("bz", "graveyard", "hand") and ("if" not in ab or _simple_cond(ab["if"])) \
         and _simple_effect(ab["effect"])
+
+
+def _simple_declare(ab) -> bool:
+    """使用宣言できる能力（手札から、攻撃・ブロックの時に宣言。group なし）。解決は誘発型と同じ（pending → effect）。"""
+    return ab.get("kind") == "declare" and set(ab) <= {"kind", "when", "effect", "if", "zone", "keyword"} and ab.get("zone", "hand") == "hand" \
+        and isinstance(ab.get("when"), dict) and ab["when"].get("event") in ("attack", "block") and _simple_when(ab["when"]) \
+        and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["effect"])
 
 
 def _simple_replace(ab) -> bool:
@@ -326,7 +343,7 @@ def _simple_replace_body(ab) -> bool:
     if ab["kind"] == "replace" and isinstance(w, dict) and w.get("event") == "draw":   # 引く時の置換（シャコガイル）
         return set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and set(w) <= {"event", "player"} and w.get("player", "you") in ("you", "opp") \
             and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
-    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"], replace=True) \
+    return ab["kind"] == "replace" and set(ab) <= {"kind", "when", "instead", "if", "optional", "keyword"} and isinstance(ab.get("optional", False), bool) and _simple_when(ab["when"], replace=True) \
         and ab["when"].get("event") in ("move", "draw") and ("if" not in ab or _simple_cond(ab["if"])) and _simple_effect(ab["instead"], False)
 
 
@@ -367,7 +384,7 @@ def _self_mods(d):
     if any(ab.get("choukon") for ab in d.abilities):
         return None   # 超魂X: 能力は下にある時に一番上のクリーチャーが得るもので、その札自身の能力ではない（Rust は扱わない）
     for ab in d.abilities:
-        if _simple_trigger(ab) or _simple_replace(ab) or _out_mod(ab):
+        if _simple_trigger(ab) or _simple_declare(ab) or _simple_replace(ab) or _out_mod(ab):
             continue
         if ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" not in ab \
                 and ab.get("mod") == {"allow": ["s_trigger"]}:
@@ -498,7 +515,7 @@ def _is_plain_spell(d) -> bool:
         return False
     for ab in d.abilities:
         if not (ab["kind"] == "static" and ab.get("zone") == "shield" and ab.get("affects") == "self" and "if" not in ab
-                and ab.get("mod") == {"allow": ["s_trigger"]}) and not _is_shield_grant_if(ab):
+                and ab.get("mod") == {"allow": ["s_trigger"]}) and not _is_shield_grant_if(ab) and not _simple_declare(ab):
             return False
     skip = {"id", "name", "types", "civs", "cost", "power", "mana", "races", "text", "abilities", "keywords", "source", "spell", "resolve_to"}
     for f in dataclasses.fields(type(d)):

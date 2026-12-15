@@ -64,7 +64,10 @@ def verify(rules, cand: Candidate, *, known_min: float = KNOWN_MIN) -> Evidence:
         if "resource" in cand.types:
             step("type", True, "resource としてコスト対アドバンテージを測る（resource.py）")
             return done(_resource(rules, cand, step, measured))
-        step("type", False, f"型 {cand.types} は今の物差しで測れない（攻撃型はタスク11 が前提）")
+        if "attack" in cand.types:
+            step("type", True, "attack として通しの4Tキル率（Mを経由せず勝ちを直接探す）で測る")
+            return done(_attack(rules, cand, step, measured))
+        step("type", False, f"型 {cand.types} は今の物差しで測れない")
         return done(False)
     if cand.lock_mode == "active":
         step("type", True, "lock（能動）として相手の山札切れまで回す")
@@ -327,6 +330,24 @@ def _resource(rules, cand: Candidate, step, measured: dict) -> bool:
         detail += "。寄与 " + "・".join(f"{v} {x['diff']:+.2f}{tuple(x['ci95']) if x['ci95'] else ''}" for v, x in cb.items())
     ok = sm["n"] > 0 and sm["adv_median"] is not None
     return step("resource", ok, detail + "（足切りなし、値で順位づけ）" if ok else "測れた局がない")
+
+
+def _attack(rules, cand: Candidate, step, measured: dict) -> bool:
+    """攻撃型: ループの段1は免除し、通常の開幕から自分の max_turn 以内に勝つ率（通しの4Tキル率）を直接探索で測る（2026-12-15 主指標の決定）。
+    cand.setup はデッキの yaml（deck: [...]）。足切りは「1局でも勝てる」だけで、率は measured["values"]["attack"] に残して順位づける。"""
+    from ..cards.decks import load_deck
+    from .api import KillSettings, measure_kill_with
+    if not cand.setup:
+        return step("entry", False, "攻撃型には setup（デッキの yaml）が要る")
+    deck = load_deck(cand.setup)
+    step("entry", True, cand.setup)
+    width = max(min(int(cand.budget or 300), 1000), 50)   # 探索幅は budget 欄で指定（上限1000）。user1 は 100→2/24・300→2/24・1000→6/24 で300までは頭打ちにならない（2026-12-15）
+    st = KillSettings(info="cheat", target="win", max_own_turn=max(int(cand.max_turn), 1) if cand.max_turn > 2 else 4, width=width, workers=1)
+    summ, res = measure_kill_with(rules, deck, [], list(cand.seeds), st)
+    measured.update({"seeds": list(cand.seeds), "max_turn": st.max_own_turn, "attack": {"n": summ.n, "kill": summ.kill, "kill_rate": summ.kill_rate,
+                     "kill_ci": list(summ.kill_ci), "causes": summ.causes, "basis_hash": summ.basis_hash}})
+    measured.setdefault("values", {})["attack"] = {"kill_rate": summ.kill_rate, "kill_ci": list(summ.kill_ci)}
+    return step("attack", summ.n > 0 and summ.kill > 0, f"通しの{st.max_own_turn}Tキル率 {summ.kill}/{summ.n}（{summ.kill_rate}、足切りは1局以上、率で順位づけ）")
 
 
 def register(rules, cand: Candidate, *, path=registry.PATH, purpose: str = "eval") -> tuple[Evidence, dict]:
