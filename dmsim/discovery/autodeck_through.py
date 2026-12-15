@@ -175,16 +175,18 @@ def save_row(row: dict, out_dir: Path) -> Path:
     g = row["entries"]
     tag = "_".join(x.replace("/", "_") for x in g)
     out_dir.mkdir(parents=True, exist_ok=True)
-    p = out_dir / f"through_{tag}_{row['design']}.yaml"
+    suffix = "" if row.get("objective", "cheat") == "cheat" else f"__{row['objective']}"   # 山登りの基準が公平/混合の案は別名
+    p = out_dir / f"through_{tag}_{row['design']}{suffix}.yaml"
     p.write_text(yaml.safe_dump({"name": p.stem, "note": f"autodeck_through の案。入口 {','.join(g)}、{'→'.join(row['trail'])}。通し4Tキル(山札可視) {row['cheat']['kill_rate']}",
                                  "entry": ",".join(g), "deck": row["deck"]}, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return p
 
 
-def pending_groups(entry_names, deck_dir: Path, rows: list, first: list[str] | None = None, limit: int = 1) -> list[list[str]]:
-    """まだ案の無い入口の組（発見で今日採用された入口を先に）。1回の実行で回す数を limit に絞り、日をまたいで少しずつ消化する。"""
-    done = {"_".join(x.replace("/", "_") for x in r["entries"]) for r in rows}
-    done |= {p.stem.split("_", 1)[1].rsplit("_", 1)[0] for p in deck_dir.glob("through_*.yaml")}
+def pending_groups(entry_names, deck_dir: Path, rows: list, first: list[str] | None = None, limit: int = 1, objective: str = "cheat") -> list[list[str]]:
+    """まだ案の無い入口の組（発見で今日採用された入口を先に）。1回の実行で回す数を limit に絞り、日をまたいで少しずつ消化する。objective ごとに別に数える。"""
+    done = {"_".join(x.replace("/", "_") for x in r["entries"]) for r in rows if r.get("objective", "cheat") == objective}
+    if objective == "cheat":
+        done |= {p.stem.split("_", 1)[1].rsplit("_", 1)[0] for p in deck_dir.glob("through_*.yaml") if "__" not in p.stem}
     order = list(dict.fromkeys(list(first or []) + sorted(entry_names)))
     out = []
     for e in order:
@@ -193,4 +195,21 @@ def pending_groups(entry_names, deck_dir: Path, rows: list, first: list[str] | N
         out.append([e])
         if len(out) >= limit:
             break
+    return out
+
+
+def compare_objectives(rows: list) -> list[dict]:
+    """同じ入口を基準(山札可視/公平)ごとに選んだ案の比較。最終の公平の通しキル率(fair)と可視(cheat)、選ばれたデッキが同じかを並べる。"""
+    by: dict = {}
+    for r in rows:
+        by.setdefault(",".join(r["entries"]), {})[r.get("objective", "cheat")] = r
+    out = []
+    for ent, d in sorted(by.items()):
+        item = {"entries": ent}
+        for o, r in d.items():
+            f, c = r.get("fair"), r["cheat"]
+            item[o] = {"design": r["design"], "trail": r["trail"], "cheat": f"{c['kill']}/{c['n']}", "fair": f"{f['kill']}/{f['n']}" if f else None}
+        if len(d) > 1:
+            item["same_deck"] = len({tuple(sorted(r["deck"])) for r in d.values()}) == 1
+        out.append(item)
     return out
