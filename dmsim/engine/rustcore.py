@@ -207,6 +207,10 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # このターンの間の「〜できない」（後から出たクリーチャーにも及ぶ）
         if k == "choose" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as"), str) and _simple_selector(o.get("select")):
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
+        if k == "swap" and set(o) == {"op", "out", "in"} and o["out"] == {"ref": "event.subject"} and o["in"] == {"ref": "self"}:
+            continue   # 革命チェンジ（出る側は出来事の主体＝攻撃クリーチャー、入る側は自身。手札へ戻す）
+        if k == "invade" and set(o) == {"op", "onto"} and o["onto"] == {"ref": "event.subject"}:
+            continue   # 侵略（攻撃中のクリーチャーの上に重ねて出す）
         if k == "delayed_trigger" and set(o) <= {"op", "when", "effect"} and o.get("when") == {"event": "turn_end"} and _simple_effect(o.get("effect", []), False):
             continue   # 遅延誘発型能力（ターン終了時）。作られた後に起きたイベントだけを見る
         if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard") or o["select"] == {"ref": "self"}):
@@ -391,7 +395,7 @@ def _self_mods(d):
             shield_allow.append("s_trigger")   # S・トリガー（シールドゾーンにある間だけ働く許可）
             continue
         if ab["kind"] == "static" and isinstance(ab.get("affects"), dict) and set(ab.get("mod", {})) == {"gain"} and "if" not in ab \
-                and not any(isinstance(g, dict) and g.get("kind") == "replace" for g in ab["mod"]["gain"]):
+                and all(isinstance(g, dict) and g.get("kind") == "trigger" for g in ab["mod"]["gain"]):
             continue   # 他のカードに能力を与える常在型（ダーク・ティアラγ）。Python のエンジンは常在型の gain を扱わず効果が無いので、同じく何もしない
         if ab["kind"] == "static" and ab.get("affects") == "self" and "if" in ab and ab.get("zone", "bz") == "bz" \
                 and _simple_cond(ab["if"]) and set(ab.get("mod", {})) == {"deny"} and set(ab) <= {"kind", "affects", "if", "mod", "zone"} \
