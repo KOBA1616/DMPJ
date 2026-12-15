@@ -1,0 +1,150 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm22rp2x-tf1"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp03-s03"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex1-025"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex1-025"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp10-053"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ 6b49fd7204e4（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 21,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm22rp2x-tf1",
+     "dm22rp2x-tf1",
+     "dmrp03-s03"
+    ],
+    "graveyard": [
+     "dm22ex1-025"
+    ],
+    "hand": [
+     "dm22ex1-025",
+     "dmrp10-053",
+     "dmrp10-053",
+     "dmex10-020",
+     "dmrp03-036"
+    ],
+    "mana": [
+     "dm22ex1-007",
+     "dm26ex2-071",
+     "dm22rp2x-tf1",
+     "dmex10-020",
+     "dmrp10-053",
+     "dmex10-020",
+     "dm22ex2-021",
+     "dm22rp2x-tf1",
+     "dm23ex3-035",
+     "dm22ex2-021"
+    ],
+    "shield": [
+     "dm22ex1-025",
+     "dm26ex2-071",
+     "dm23ex3-035",
+     "dmrp03-s03",
+     "dmrp10-053"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm22rp2x-tf1": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-s03": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-6b49fd7204e4.yaml",
+  "note": "対戦ログ監視: 勝ち=deck_out turn=26 資源変化=loop_deck_out,loop_discard,resource_hand,resource_mana,resource_board,loop_break,loop_removal,resource_deck 合成手の証明書: finite、4周（見積り 4）、山札の差分Δ [-3, -3, -3, -3]、最小盤面M {'bz': ['dm22rp2x-tf1', 'dm22rp2x-tf1', 'dmrp03-s03'], 'graveyard': ['dm22ex1-025'], 'hand': ['dm22ex1-025', 'dmrp10-053', 'dmrp10-053']}、起点 attack:dmrp03-s03:player、seed 1"
+ }
+}
