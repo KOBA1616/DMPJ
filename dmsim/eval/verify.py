@@ -341,7 +341,7 @@ def _attack(rules, cand: Candidate, step, measured: dict) -> bool:
         return step("entry", False, "攻撃型には setup（デッキの yaml）が要る")
     deck = load_deck(cand.setup)
     step("entry", True, cand.setup)
-    width = max(min(int(cand.budget or 300), 1000), 50)   # 探索幅は budget 欄で指定（上限1000）。user1 は 100→2/24・300→2/24・1000→6/24 で300までは頭打ちにならない（2026-12-15）
+    width = max(min(int(cand.budget or 300), 3000), 50)   # 探索幅は budget 欄で指定（上限3000）。user1 は 100→2/24・300→2/24・1000→6/24・3000→10/24 で3000でも頭打ちにならない（2026-12-15）
     st = KillSettings(info="cheat", target="win", max_own_turn=max(int(cand.max_turn), 1) if cand.max_turn > 2 else 4, width=width, workers=1)
     summ, res = measure_kill_with(rules, deck, [], list(cand.seeds), st)
     measured.update({"seeds": list(cand.seeds), "max_turn": st.max_own_turn, "attack": {"n": summ.n, "kill": summ.kill, "kill_rate": summ.kill_rate,
