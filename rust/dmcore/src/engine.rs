@@ -572,11 +572,37 @@ impl Engine {
     }
 
     /// 数えるだけのセレクタ（Python の candidates）。選ばせない。ref 変数／ゾーン(owner you,opp・from_top 整数・filter・other)だけ。
+    /// 「EXライフ」シールド: 指したクリーチャーに紐付いた、今もシールドゾーンにあるカード（Python selectors と同じ）
+    fn exlife_cands(&self, name: &str, env: &Value) -> Vec<i64> {
+        let refs: Vec<Value> = if name == "self" {
+            vec![env["self"].clone()]
+        } else {
+            env["vars"].get(name).and_then(|v| v.as_array()).cloned().unwrap_or_default()
+        };
+        let refs: Vec<Value> = refs.into_iter().filter(|r| r.is_array() && self.alive(r)).collect();
+        let mut out = vec![];
+        for p in 0..2 {
+            for &c in self.zl("shield", p) {
+                if let Some(x) = &self.s.cards[c as usize].exlife_of {
+                    if refs.iter().any(|r| r == x) {
+                        out.push(c);
+                    }
+                }
+            }
+        }
+        out
+    }
+
     fn candidates_ro(&self, sel: &Value, env: &Value) -> R<Vec<i64>> {
         let obj = match sel.as_object() {
             Some(o) => o,
             None => return uns("cands sel"),
         };
+        if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
+            if obj.keys().all(|k| k == "exlife_of" || k == "count") {
+                return Ok(self.exlife_cands(n, env));
+            }
+        }
         for k in obj.keys() {
             if !["zone", "owner", "from_top", "filter", "ref", "other"].contains(&k.as_str()) {
                 return uns(format!("cands key {}", k));
@@ -759,6 +785,15 @@ impl Engine {
         }
         let obj = sel.as_object().unwrap();
         let you = env["you"].as_i64().unwrap();
+        if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
+            if obj.keys().all(|k| k == "exlife_of" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
+                let l = self.exlife_cands(n, env);
+                if l.len() > 1 {
+                    return uns("exlife_of choose");
+                }
+                return Ok(Ok(l));
+            }
+        }
         if sel.get("ref") == Some(&json!("self")) && obj.keys().all(|k| k == "ref" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
             let me = env["self"].clone();
             return Ok(Ok(if self.alive(&me) { vec![me[0].as_i64().unwrap()] } else { vec![] }));
@@ -1863,6 +1898,12 @@ impl Engine {
             if !self.eval_cond(cond, &p["env"])? {   // 条件は解決時に確認（603.4, 605.2a）
                 return Ok(None);
             }
+        }
+        if ab.get("keyword").and_then(|v| v.as_str()) == Some("g_strike") && p.get("src").map_or(false, |v| !v.is_null()) {
+            // 第807弾（Python と同じ）: 「G・ストライクを使った時」合成レコード（通し番号を進める）
+            let ctrl = p["controller"].clone();
+            let mut rec = json!({"ev": "g_strike_used", "subject": p["src"], "player": ctrl, "controller": ctrl});
+            self.collect_triggers(&mut rec);
         }
         let eff = ab["effect"].clone();
         self.push(vec![json!({"t": "effect", "ops": eff, "pc": 0, "env": p["env"], "os": {}})]);
@@ -3786,6 +3827,7 @@ impl Engine {
                 };
                 let chars_before = self.chars_json(cid);
                 let defn_before = self.s.cards[cid as usize].defn.clone();
+                let exlife_before = self.s.cards[cid as usize].exlife_of.clone();
                 let generate_hold = to == "bz" && czone == "hold" && reason == "put" && ev.get("via").and_then(|v| v.as_str()) == Some("generate");   // タマシードのジェネレート
                 let summon_hold = to == "bz" && czone == "hold" && (reason == "summon" || generate_hold);
                 let resolve_hold = czone == "hold" && ((to == "graveyard" || to == "mana" || to == "shield") && reason == "resolve" || to == "shield" && reason == "put");   // 唱え終えた呪文（スローリー・チェーンは自身をシールドへ）
@@ -3867,7 +3909,7 @@ impl Engine {
                 }
                 let after = self.s.cards[cid as usize].controller;
                 let mut out = vec![json!({"ev": "move", "subject": self.refv(cid), "lki": {"defn": defn_before, "face": face_before, "controller": ctl_before, "zone": from, "tapped": tapped_before,
-                        "chars": chars_before, "ref": [cid, gen_before], "exlife_of": null}, "from": from, "to": to,
+                        "chars": chars_before, "ref": [cid, gen_before], "exlife_of": exlife_before}, "from": from, "to": to,
                     "reason": reason, "controller": after})];
                 if ev.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["unpaid"] = json!(true);
@@ -3929,6 +3971,17 @@ impl Engine {
                             let civs = self.def(cid).civs.clone();
                             self.s.tasks.push(json!({"t": "seal_release", "player": after, "civs": civs}));
                         }
+                    }
+                }
+                if to == "bz" && self.def(cid).keywords.iter().any(|k| k == "ex_life") {
+                    // EXライフ: 山札の上から1枚をシールド化してこのクリーチャーに紐付ける（Python _exlife_shield と同じ）
+                    let top = self.zl("deck", after).first().copied();
+                    if let Some(top) = top {
+                        self.raw_move(top, "shield", "top", None);
+                        let r = self.refv(cid);
+                        self.s.cards[top as usize].exlife_of = Some(r);
+                        out.push(json!({"ev": "move", "subject": self.refv(top), "lki": null, "from": "deck", "to": "shield",
+                            "reason": "put", "controller": after}));
                     }
                 }
                 if reason == "summon" {

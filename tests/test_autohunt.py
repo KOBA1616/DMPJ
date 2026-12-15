@@ -112,3 +112,19 @@ def test_target_decks_first(tmp_path):
     assert A.target_first(["data/decks/a.yaml", "data/decks/b.yaml"], p) == ["data/decks/b.yaml", "data/decks/a.yaml"]
     assert A.target_first(["data/decks/a.yaml"], tmp_path / "none.yaml") == ["data/decks/a.yaml"]
     assert A.target_first([])[:3] == ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"]
+
+
+def test_adopt_by_kill_uses_through_kill(tmp_path):
+    from dmsim.eval.api import KillSummary
+    (tmp_path / "data/loops/entry/auto").mkdir(parents=True)
+    (tmp_path / "data/loops/entry/auto/c1.json").write_text("{}")
+    calls = []
+    def stub(rules, deck, entries, seeds, st, certs=None):
+        calls.append((list(entries), st.target))
+        k = 2 if entries else 0
+        return KillSummary(n=8, reach=4, reach_rate=.5, kill=k, kill_rate=k / 8, kill_ci=(0, 1), best_finish="direct", causes={}, basis_hash="h"), {}
+    rep = {"id": "c1", "stage": "certified"}
+    a = AH.adopt_by_kill(None, ["x"] * 40, rep, {"adopt_games": 8}, root=tmp_path, measure=stub)
+    assert a["adopted"] and a["via"] == "m" and calls == [(["auto/c1"], "m"), ([], "win")]
+    b = AH.adopt_by_kill(None, ["x"] * 40, {"id": "c2", "stage": "none"}, {"adopt_games": 8}, root=tmp_path, measure=stub)
+    assert not b["adopted"] and b["m"] is None and b["win"]["kill"] == 0

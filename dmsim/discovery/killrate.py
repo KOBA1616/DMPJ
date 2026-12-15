@@ -307,14 +307,11 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
         try:
             r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info=info, opp_level=opp_level, max_own_turn=max_turn, width=width,
                         certs=certs, workers=workers, save=save, finish=finish)
-            s = r["summary"]
-            bf = s.get("by_finish") or {}
-            if bf:   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
-                b = bf[s["best_finish"]]
-                s = {**s, "kill": b["kill"], "kill_rate": b["kill_rate"], "kill_ci": b["kill_ci"]}
-            row = {"entry": ",".join(es), "deck": dn, "games": s["n"], "entry_reach": s["reach_rate"], "kill_estimate": s["kill_rate"], "kill_ci": s["kill_ci"],
-                   "finish_within": round(s["kill"] / s["reach"], 4) if s["reach"] else 0.0, "causes": s["causes"], "definition": "through",
-                   "basis_hash": r["basis_hash"], "finish_best": (r["summary"].get("best_finish")), "by_finish": bf or None, "meets_target": s["kill_rate"] >= TARGET}
+            from ..eval.api import kill_summary
+            ks = kill_summary(r)   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
+            row = {"entry": ",".join(es), "deck": dn, "games": ks.n, "entry_reach": ks.reach_rate, "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),
+                   "finish_within": ks.finish_within, "causes": ks.causes, "definition": "through",
+                   "basis_hash": ks.basis_hash, "finish_best": ks.best_finish, "by_finish": ks.by_finish, "meets_target": ks.kill_rate >= TARGET}
         except Exception as ex:
             row = {"entry": ",".join(es), "deck": dn, "error": f"{type(ex).__name__}: {ex}"}
         rows.append(row)
