@@ -190,11 +190,15 @@ def save_deck(entry: str, src_name: str, r: dict, out_dir: Path = OUT_DIR) -> Pa
 
 
 def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, target: float = TARGET, by_turn: int = BY_TURN, save: bool = True,
-                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0, measure_games: int = 0, measure=None, finish: dict | None = None) -> dict:
+                out_dir: Path = OUT_DIR, plan_fn=None, cands=None, log=print, min_gain: float = 0.0, measure_games: int = 0, measure=None, finish: dict | None = None, left=None) -> dict:
     finish = finish or {}
     """全(入口, デッキ)の組の到達上限を判定し、届かない組は組み直す。部品の無い入口（サガ等）は skipped。"""
     rows = []
+    stopped = False   # left() は全体の残り秒。尽きたら残りの組は飛ばす（日次の時間枠を超えないため）
     for e in entries:
+        if left is not None and left() <= 0:
+            stopped = True
+            break
         try:
             goal = _goal(e)
         except Exception as ex:
@@ -210,6 +214,9 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
                 continue   # 組み直し済み・無能力の穴埋め入りは対象外
             if not any(c in d for c in ([p.card for p in goal.parts] or list(KR.parts_of(e)))):
                 continue   # 入口の部品を1枚も持たない組は対象外
+            if left is not None and left() <= 0:
+                stopped = True
+                break
             try:
                 c = hand_sim_ceiling(rules, e, d, by_turn) if hand_only else ceiling(rules, goal, d, by_turn, plan_fn)
                 row = {"entry": e, "deck": dn, "plan_turn": c["plan_turn"], "reach_ceiling": round(c["reach_prob"], 4), "needs_rebuild": needs_rebuild(c, eff), "reach_needed": round(eff, 3)}
@@ -230,4 +237,4 @@ def run_rebuild(rules, entries: list[str], decks: dict[str, list[str]], *, targe
             log(f"rebuild {e}@{dn}: {row.get('reach_ceiling', row.get('error'))} → {row.get('after', '-')}")
     judged = [r for r in rows if "reach_ceiling" in r]
     return {"target": target, "by_turn": by_turn, "judged": len(judged), "need_rebuild": sum(r["needs_rebuild"] for r in judged),
-            "rebuilt_meets": sum(bool(r.get("rebuilt_meets")) for r in judged), "errors": sum("error" in r for r in rows), "rows": rows}
+            "rebuilt_meets": sum(bool(r.get("rebuilt_meets")) for r in judged), "errors": sum("error" in r for r in rows), "stopped_by_time": stopped, "rows": rows}

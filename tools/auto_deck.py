@@ -2,7 +2,7 @@
   python tools/auto_deck.py [--entries auto/jashin_part_a_w1 ...] [--screen-n 20] [--screen-width 40] [--top 2] [--confirm-games 24] [--workers 4]
 既存デッキ（指定デッキ・basebuild_*）は書き換えない。部品: dmsim/discovery/autodeck.py（組み立て）、eval/reach_bound.py（4T打ち切り）、eval/scorecard.measure_deck。"""
 import argparse, json, sys
-from multiprocessing import Pool
+from dmsim.base.parallel import map_ordered
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,8 +21,7 @@ def _one(a):
 
 
 def screen(entry, deck, n, width, workers):
-    with Pool(workers) as p:
-        rows = p.map(_one, [(entry, deck, sd, width) for sd in range(1, n + 1)], chunksize=1)
+    rows = map_ordered(_one, [(entry, deck, sd, width) for sd in range(1, n + 1)], workers, chunksize=1)
     s = RB.summarize(rows)
     s["mean_best"] = sum(r["best"] for r in rows) / len(rows)
     return s
