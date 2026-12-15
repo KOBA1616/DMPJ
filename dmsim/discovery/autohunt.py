@@ -66,8 +66,9 @@ def discover_decks(root: Path = REPO, exclude=()) -> list[str]:
 
 
 def load_deck(ref: str, root: Path = REPO) -> list[str]:
+    from ..cards.decks import load_deck as _load   # デッキ YAML を読む窓口（{deck: [...]} と {cards: {id: 枚数}} の両形式）
     p = Path(ref) if Path(ref).is_absolute() else root / ref
-    d = yaml.safe_load(p.read_text(encoding="utf-8"))["deck"]
+    d = _load(p)
     if len(d) != 40:
         raise ValueError(f"{ref}: 40枚ではない ({len(d)})")
     return list(d)
