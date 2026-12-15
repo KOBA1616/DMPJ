@@ -171,19 +171,19 @@ def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = 
     st = dict(max_own_turn=4, width=cfg.get("adopt_width", 100), workers=cfg.get("killrate_workers"))
     if ent.exists() and rep.get("stage") in ("certified", "registered"):
         k, _ = measure(rules, deck, [f"auto/{rep['id']}"], seeds, KillSettings(finish=("script", "direct"), **st))
-        out["m"] = {"n": k.n, "reach": k.reach, "kill": k.kill, "kill_rate": k.kill_rate, "best_finish": k.best_finish}
+        out["m"] = k.brief()
     key = ("win", tuple(sorted(deck)), n, st["width"])   # M を経由しない勝ち(殴り型を含む)はデッキ単位の基準線で候補に依らない。採否には使わず、デッキごとに1回だけ測って並記する(実測 2026-12-15: 候補ごとの採否に使うと同じデッキの候補が全部採用になった)
     cache = cfg.setdefault("_win_cache", {})
     if key not in cache:
         k, _ = measure(rules, deck, [], seeds, KillSettings(target="win", **st))
-        cache[key] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+        cache[key] = k.brief()
     out["win"] = cache[key]
     if out["m"] and out["m"]["kill"] >= cfg.get("adopt_min_kill", 2):
         out.update(adopted=True, via="m")
     cdeck = rep.get("deck")   # M を経由しない(attack 型)候補: 候補を入れたデッキの勝ちが、元デッキの基準線より adopt_win_margin 局以上多ければ採用(元と同じデッキでは差が出ないので、候補のデッキが別の時だけ)
     if not out["adopted"] and cdeck and sorted(cdeck) != sorted(deck):
         k, _ = measure(rules, list(cdeck), [], seeds, KillSettings(target="win", **st))
-        out["win_cand"] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+        out["win_cand"] = k.brief()
         if k.kill - out["win"]["kill"] >= cfg.get("adopt_win_margin", 3):
             out.update(adopted=True, via="win")
     return out

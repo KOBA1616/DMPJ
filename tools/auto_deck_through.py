@@ -14,7 +14,7 @@ from dmsim.discovery import basebuild as B
 from dmsim.discovery.killrate import auto_entries
 from dmsim.discovery.rebuild_supply import supply_candidates
 from dmsim.eval import loop_entry as L
-from dmsim.eval.api import measure_kill
+from dmsim.eval.api import KillSettings, measure_kill_with
 from dmsim.eval.results import wilson
 
 FORBIDDEN = ("psychic", "gr", "サイキック")   # 形式外(サイキック・GR)は使わない
@@ -35,12 +35,10 @@ def through(rules, deck, entries, seeds, *, width, info, certs, workers, finish,
         return _CACHE[key]
     if _DEADLINE[0] and time.time() > _DEADLINE[0]:
         print("時間切れ: 続きは同じコマンドで再実行", flush=True); raise SystemExit(75)
-    r = measure_kill(rules, deck, entries, seeds, info=info, opp_level=1, max_own_turn=4, width=width, finish=finish, certs=certs, workers=workers, save=save, target=target)
-    s = r["summary"]
-    bf = s.get("by_finish") or {}
-    k = bf[s["best_finish"]]["kill"] if bf else s["kill"]
-    p, lo, hi = wilson(k, s["n"])
-    out = {"n": s["n"], "reach": s["reach"], "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)], "target": target}
+    ks, _ = measure_kill_with(rules, deck, entries, seeds, KillSettings(info=info, width=width, finish=tuple(finish) if isinstance(finish, (list, tuple)) else ((finish,) if finish else None), workers=workers, save=save, target=target), certs=certs)
+    k = ks.kill
+    p, lo, hi = wilson(k, ks.n)
+    out = {"n": ks.n, "reach": ks.reach, "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)], "target": target}
     _CACHE[key] = out
     _CACHE_PATH.parent.mkdir(exist_ok=True); _CACHE_PATH.write_text(json.dumps(_CACHE))
     return out

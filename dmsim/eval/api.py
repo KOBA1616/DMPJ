@@ -366,6 +366,10 @@ class KillSummary:
     basis_hash: str
     by_finish: dict | None = None
 
+    def brief(self) -> dict:
+        """日次・組み直し・採否が結果に残す共通の要約辞書（各所で同じ形を手書きしない）。"""
+        return {"n": self.n, "reach": self.reach, "kill": self.kill, "kill_rate": self.kill_rate, "kill_ci": list(self.kill_ci), "best_finish": self.best_finish}
+
     @property
     def finish_within(self) -> float:
         """M に着いた局のうち、同じ局で期限内に勝った割合（診断用。主指標ではない）。"""

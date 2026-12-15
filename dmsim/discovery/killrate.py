@@ -216,11 +216,12 @@ def measure_kill(rules, entry: str, deck: list[str], seeds, *, max_turn: int = 4
         proc = _proc(rules, entry, cand, list(proc_seeds) if proc_seeds is not None else PROC_SEEDS, max_turn, budget, cert)
     k = SC.combine(reach["entry_reach"], proc, max_turn)
     if through is not None:   # 開幕から同じ局の通しキル率（eval.api.measure_kill）が主指標。到達×勝ち切りの積は kill_estimate_product に下げる
-        from ..eval.api import measure_kill as through_kill
+        from ..eval.api import kill_summary, measure_kill as through_kill
         tk = through_kill(rules, deck, [entry], through.get("seeds", range(100, 124)), max_own_turn=max_turn, opp_level=SC.OPP_LEVEL,
                           **{x: y for x, y in through.items() if x != "seeds"})
-        k = {**k, "kill_estimate_product": k["kill_estimate"], "kill_estimate": tk["summary"]["kill_rate"], "kill_ci": tk["summary"]["kill_ci"],
-             "definition": "through", "through_hash": tk["basis_hash"], "through_causes": tk["summary"]["causes"]}
+        ks = kill_summary(tk)   # finish を複数並べた時は良いほうの方式の率（summary 直読みだと先頭方式の率になり run_through と食い違う）
+        k = {**k, "kill_estimate_product": k["kill_estimate"], "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),
+             "definition": "through", "through_hash": ks.basis_hash, "through_causes": ks.causes}
     return {"entry": entry, "label": label or entry, "plan_turn": plan and plan.turn, "plan_reach_prob": plan and plan.reach_prob, "unresolved": getattr(plan, "unresolved", []),
             "games": reach["games"], **k, "target": TARGET, "meets_target": k["kill_estimate"] >= TARGET,
             "proc_error": proc.get("error"),

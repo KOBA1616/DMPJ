@@ -168,3 +168,11 @@ def test_rebuild_through_selects_with_stub(monkeypatch):
         return api.KillSummary(n=100, reach=20, reach_rate=.2, kill=k, kill_rate=k / 100, kill_ci=(k / 100 - .01, k / 100 + .01), best_finish=None, causes={}, basis_hash="h"), {}
     rep = RT.rebuild_through(None, ["a"], ["e"], spec=RT.RebuildSpec(), log=lambda m: None, measure=stub)
     assert rep.best == "mill4" and "fair" in rep.confirm["base"] and rep.as_dict()["best"] == "mill4"
+
+
+def test_kill_summary_brief_uses_best_finish():
+    from dmsim.eval.api import kill_summary
+    res = {"basis_hash": "h", "summary": {"n": 10, "reach": 5, "reach_rate": 0.5, "kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3), "causes": {}, "best_finish": "direct",
+                                           "by_finish": {"script": {"kill": 1, "kill_rate": 0.1, "kill_ci": (0.0, 0.3)}, "direct": {"kill": 3, "kill_rate": 0.3, "kill_ci": (0.1, 0.6)}}}}
+    b = kill_summary(res).brief()
+    assert b["kill"] == 3 and b["kill_rate"] == 0.3 and b["best_finish"] == "direct" and b["kill_ci"] == [0.1, 0.6]
