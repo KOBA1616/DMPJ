@@ -23,9 +23,11 @@ def main():
     ap.add_argument("--confirm-n", type=int, default=100); ap.add_argument("--confirm-width", type=int, default=300)
     ap.add_argument("--top", type=int, default=2); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--no-fair", action="store_true")
+    ap.add_argument("--kinds", default="mill,draw,ramp,cheat"); ap.add_argument("--swaps", default="4,8")
     a = ap.parse_args()
     spec = RebuildSpec(finish=tuple(a.finish.split(",")), screen_n=a.screen_n, screen_width=a.screen_width, confirm_n=a.confirm_n,
-                       confirm_width=a.confirm_width, top=a.top, with_fair=not a.no_fair, workers=a.workers, tag=a.tag)
+                       confirm_width=a.confirm_width, top=a.top, with_fair=not a.no_fair, workers=a.workers, tag=a.tag,
+                       kinds=tuple(a.kinds.split(",")), swaps=tuple(int(x) for x in a.swaps.split(",")))
     rules = full_rules()
     certs = {k: v for k, v in auto_entries().items() if v}
     base = load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml"))
