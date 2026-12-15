@@ -556,3 +556,22 @@ def test_declare_cards_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_declare_swap_invade_match(real_env, seed):
+    """革命チェンジ（swap）・侵略（invade）の宣言を持つ札だけを厚く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i, d in r.cards.items() if i.startswith("dm") and rustcore._is_plain(d) and d.cost <= 8
+             and any(a["kind"] == "declare" and ('"swap"' in json.dumps(a) or '"invade"' in json.dumps(a)) for a in d.abilities)]
+    assert len(cards) >= 20
+    rnd = random.Random(seed + 1000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.7 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
