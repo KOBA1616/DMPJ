@@ -156,6 +156,12 @@ def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = 
     out["win"] = cache[key]
     if out["m"] and out["m"]["kill"] >= cfg.get("adopt_min_kill", 2):
         out.update(adopted=True, via="m")
+    cdeck = rep.get("deck")   # M を経由しない(attack 型)候補: 候補を入れたデッキの勝ちが、元デッキの基準線より adopt_win_margin 局以上多ければ採用(元と同じデッキでは差が出ないので、候補のデッキが別の時だけ)
+    if not out["adopted"] and cdeck and sorted(cdeck) != sorted(deck):
+        k, _ = measure(rules, list(cdeck), [], seeds, KillSettings(target="win", **st))
+        out["win_cand"] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+        if k.kill - out["win"]["kill"] >= cfg.get("adopt_win_margin", 3):
+            out.update(adopted=True, via="win")
     return out
 
 
