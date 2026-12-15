@@ -15800,6 +15800,117 @@ entries:
     fingerprint: ed521860ab077516
     commit: eafeff4a
     measured_at: '2026-12-05'
+- id: saga_user_v1_attack
+  name: saga_direct
+  split: discovered
+  types:
+  - attack
+  core:
+  - id: dm01-001
+    name: '-'
+    role: 部品
+    part: loop
+  win: beat
+  entry: null
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 101
+  - 102
+  - 103
+  - 104
+  - 105
+  - 106
+  - 107
+  - 108
+  - 109
+  - 110
+  - 111
+  - 112
+  - 113
+  - 114
+  - 115
+  - 116
+  - 117
+  - 118
+  - 119
+  - 120
+  - 121
+  - 122
+  - 123
+  - 124
+  max_turn: 4
+  budget: 3000
+  setup: data/decks/saga_user_v1.yaml
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: null
+  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅3000)
+  digest: 23505407c6c2db79
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: attack として通しの4Tキル率（Mを経由せず勝ちを直接探す）で測る
+  - name: entry
+    ok: true
+    detail: data/decks/saga_user_v1.yaml
+  - name: attack
+    ok: true
+    detail: 通しの4Tキル率 1/24（0.0417、足切りは1局以上、率で順位づけ）
+  measured:
+    seeds:
+    - 101
+    - 102
+    - 103
+    - 104
+    - 105
+    - 106
+    - 107
+    - 108
+    - 109
+    - 110
+    - 111
+    - 112
+    - 113
+    - 114
+    - 115
+    - 116
+    - 117
+    - 118
+    - 119
+    - 120
+    - 121
+    - 122
+    - 123
+    - 124
+    max_turn: 4
+    attack:
+      n: 24
+      kill: 1
+      kill_rate: 0.0417
+      kill_ci:
+      - 0.0074
+      - 0.2024
+      causes:
+        no_reach: 23
+        won: 1
+      basis_hash: a7d28e5f02
+    values: &id005
+      attack:
+        kill_rate: 0.0417
+        kill_ci:
+        - 0.0074
+        - 0.2024
+  version:
+    fingerprint: 16def04a5d5ee41a
+    commit: ad1bbac8
+    measured_at: '2026-12-15'
+  values: *id005
 - id: saga_user_v1_cert
   name: サガ（saga_user_v1）自動証明書
   split: discovered
@@ -24667,117 +24778,6 @@ rejected:
     commit: 84365b64
     measured_at: '2026-12-07'
   failed_at: stage1_cert
-- id: saga_user_v1_attack
-  name: saga_direct
-  split: discovered
-  types:
-  - attack
-  core:
-  - id: dm01-001
-    name: '-'
-    role: 部品
-    part: loop
-  win: beat
-  entry: null
-  procedure: []
-  lock_mode: passive
-  seeds:
-  - 101
-  - 102
-  - 103
-  - 104
-  - 105
-  - 106
-  - 107
-  - 108
-  - 109
-  - 110
-  - 111
-  - 112
-  - 113
-  - 114
-  - 115
-  - 116
-  - 117
-  - 118
-  - 119
-  - 120
-  - 121
-  - 122
-  - 123
-  - 124
-  max_turn: 4
-  budget: 1000
-  setup: data/decks/saga_user_v1.yaml
-  policy: []
-  policy_avoid: []
-  opp_levels:
-  - 0
-  route_stages: null
-  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅1000)
-  digest: 0a0e846f9aeb4568
-  checks:
-  - name: cards
-    ok: true
-    detail: 中核の札がカードデータにある
-  - name: type
-    ok: true
-    detail: attack として通しの4Tキル率（Mを経由せず勝ちを直接探す）で測る
-  - name: entry
-    ok: true
-    detail: data/decks/saga_user_v1.yaml
-  - name: attack
-    ok: false
-    detail: 通しの4Tキル率 0/24（0.0、足切りは1局以上、率で順位づけ）
-  measured:
-    seeds:
-    - 101
-    - 102
-    - 103
-    - 104
-    - 105
-    - 106
-    - 107
-    - 108
-    - 109
-    - 110
-    - 111
-    - 112
-    - 113
-    - 114
-    - 115
-    - 116
-    - 117
-    - 118
-    - 119
-    - 120
-    - 121
-    - 122
-    - 123
-    - 124
-    max_turn: 4
-    attack:
-      n: 24
-      kill: 0
-      kill_rate: 0.0
-      kill_ci:
-      - 0.0
-      - 0.138
-      causes:
-        no_reach: 24
-      basis_hash: 8dcc63d113
-    values: &id005
-      attack:
-        kill_rate: 0.0
-        kill_ci:
-        - 0.0
-        - 0.138
-  version:
-    fingerprint: 71069eda242cbc00
-    commit: fa736e0f
-    measured_at: '2026-12-15'
-  values: *id005
-  failed_at: attack
 - id: saga_user_v1_m
   name: サガ（saga_user_v1）自動証明書（フィニッシュ除外）
   split: discovered
