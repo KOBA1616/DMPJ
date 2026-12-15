@@ -17208,7 +17208,7 @@ entries:
     role: 部品
     part: loop
   win: beat
-  entry: null
+  entry: data/loops/entry/auto/saga_user_v1_m.json
   procedure: []
   lock_mode: passive
   seeds:
@@ -17237,15 +17237,15 @@ entries:
   - 123
   - 124
   max_turn: 4
-  budget: 3000
+  budget: 1000
   setup: data/decks/saga_user_v1.yaml
   policy: []
   policy_avoid: []
   opp_levels:
   - 0
   route_stages: null
-  note: 攻撃型(通しの4Tキル率、Mを経由しない直接探索、幅3000)
-  digest: 23505407c6c2db79
+  note: 攻撃型(通しの4Tキル率。直接探索とM経由の良いほう、幅1000)
+  digest: ee1bdf8b3b023eb0
   checks:
   - name: cards
     ok: true
@@ -17258,7 +17258,7 @@ entries:
     detail: data/decks/saga_user_v1.yaml
   - name: attack
     ok: true
-    detail: 通しの4Tキル率 1/24（0.0417、足切りは1局以上、率で順位づけ）
+    detail: 通しの4Tキル率 9/24（0.375、方式 m、全方式 win 0/24・m 9/24、足切りは1局以上、率で順位づけ）
   measured:
     seeds:
     - 101
@@ -17288,24 +17288,36 @@ entries:
     max_turn: 4
     attack:
       n: 24
-      kill: 1
-      kill_rate: 0.0417
+      kill: 9
+      kill_rate: 0.375
       kill_ci:
-      - 0.0074
-      - 0.2024
+      - 0.2116
+      - 0.5729
       causes:
-        no_reach: 23
-        won: 1
-      basis_hash: a7d28e5f02
+        won: 9
+        no_reach: 7
+        no_win: 8
+      basis_hash: d6d53be5ae
+      route: m
+      routes:
+        win:
+          kill: 0
+          n: 24
+          kill_rate: 0.0
+        m:
+          kill: 9
+          n: 24
+          kill_rate: 0.375
     values: &id005
       attack:
-        kill_rate: 0.0417
+        kill_rate: 0.375
         kill_ci:
-        - 0.0074
-        - 0.2024
+        - 0.2116
+        - 0.5729
+        route: m
   version:
-    fingerprint: 16def04a5d5ee41a
-    commit: ad1bbac8
+    fingerprint: ec1b410887b920e1
+    commit: 7359d0c7
     measured_at: '2026-12-15'
   values: *id005
 - id: saga_user_v1_cert
