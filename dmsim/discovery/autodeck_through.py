@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..eval import loop_entry as L
-from ..eval.api import measure_kill
+from ..eval.api import KillSettings, measure_kill_with
 from ..eval.results import wilson
 from . import autodeck as AD
 from . import basebuild as B
@@ -73,12 +73,10 @@ def through(rules, deck, entries, seeds, cache: Cache, *, width, info, certs, wo
         return cache.d[key]
     if cache.deadline and time.time() > cache.deadline:
         raise TimeUp()
-    r = measure_kill(rules, deck, entries, seeds, info=info, opp_level=1, max_own_turn=4, width=width, finish=list(finish), certs=certs, workers=workers, target=target)
-    s = r["summary"]
-    bf = s.get("by_finish") or {}
-    k = bf[s["best_finish"]]["kill"] if bf else s["kill"]
-    p, lo, hi = wilson(k, s["n"])
-    out = {"n": s["n"], "reach": s["reach"], "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)], "target": target}
+    ks, _ = measure_kill_with(rules, deck, entries, seeds, KillSettings(info=info, width=width, finish=tuple(finish), workers=workers, target=target), certs=certs)
+    k = ks.kill
+    p, lo, hi = wilson(k, ks.n)
+    out = {"n": ks.n, "reach": ks.reach, "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)], "target": target}
     cache.d[key] = out; cache.save()
     return out
 

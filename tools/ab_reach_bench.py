@@ -10,6 +10,7 @@ from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn
 from dmsim.search.api import reach_target, reach_target_ab
+from dmsim.play_api import global_turns  # noqa: E402
 
 
 def _one(a):
@@ -23,8 +24,8 @@ def _one(a):
     goal = MinimalGoal(ls, fill)
     first = sd % 2 == 0
     mk = lambda: Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
-    t = time.time(); r = reach_target(mk(), {}, 0, width=width, max_turn=2 * mt, goal=goal); tb = time.time() - t
-    t = time.time(); q = reach_target_ab(mk(), {}, 0, max_nodes=10**9, max_sec=max(tb * sec_mult, 1.0), max_turn=2 * mt, goal=goal, seed=abseed, sigma=sigma); ta = time.time() - t
+    t = time.time(); r = reach_target(mk(), {}, 0, width=width, max_turn=global_turns(mt), goal=goal); tb = time.time() - t
+    t = time.time(); q = reach_target_ab(mk(), {}, 0, max_nodes=10**9, max_sec=max(tb * sec_mult, 1.0), max_turn=global_turns(mt), goal=goal, seed=abseed, sigma=sigma); ta = time.time() - t
     f = lambda x: own_turn(x.turn, first) if x.reached else None
     return {"seed": sd, "beam": [r.reached, f(r), round(r.best_fraction, 2), r.nodes, round(tb, 1)], "ab": [q.reached, f(q), round(q.best_fraction, 2), q.nodes, round(ta, 1)]}
 

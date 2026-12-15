@@ -42,7 +42,7 @@ class RebuildReport:
 
     def as_dict(self) -> dict:
         def s(k: KillSummary | None):
-            return None if k is None else {"n": k.n, "reach": k.reach, "kill": k.kill, "kill_rate": k.kill_rate, "kill_ci": list(k.kill_ci), "best_finish": k.best_finish}
+            return None if k is None else k.brief()
         return {"screen": self.screen, "best": self.best,
                 "confirm": {n: {"cheat": s(c["cheat"]), "fair": s(c.get("fair")), "reach_bound_within4": c.get("reach_bound_within4")} for n, c in self.confirm.items()}}
 

@@ -9,6 +9,7 @@ from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import MinimalGoal, own_turn
 from dmsim.search.api import fair_reach
+from dmsim.play_api import global_turns  # noqa: E402
 
 def _one(a):
     entry, deckp, sd, mt, fill, n_det, nodes, width, hz = a
@@ -19,7 +20,7 @@ def _one(a):
     goal = MinimalGoal(ls, fill); first = sd % 2 == 0; out = {"seed": sd}
     for st in ("beam", "ab"):
         e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
-        t = time.time(); r = fair_reach(e, goal, st, n_det=n_det, nodes=nodes, width=width, horizon=hz, max_turn=2 * mt, seed=sd)
+        t = time.time(); r = fair_reach(e, goal, st, n_det=n_det, nodes=nodes, width=width, horizon=hz, max_turn=global_turns(mt), seed=sd)
         out[st] = [r["reached"], own_turn(r["turn"], first) if r["reached"] else None, r["nodes"], round(time.time() - t, 1)]
     return out
 
