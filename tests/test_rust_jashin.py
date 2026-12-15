@@ -1,5 +1,5 @@
-"""ジャシン帝（アビス）の指定2デッキ（user1 / user2）で、Rust が Python と1手ずつ一致するか（実デッキでの一致基準）。
-user1・user2 とも全札が Rust で動く（動かなくなったら失敗）。"""
+"""測定対象3デッキ（ジャシン帝 user1 / user2、サガ saga_user_v1）で、Rust が Python と1手ずつ一致するか（実デッキでの一致基準）。
+3デッキとも全札が Rust で動く（動かなくなったら失敗）。"""
 import pytest
 
 from dmsim.base.workspace import load_rules
@@ -9,7 +9,7 @@ from dmsim.engine.api import Session, lockstep
 
 pytestmark = pytest.mark.skipif(not rustcore.available(), reason="dmcore 未ビルド")
 
-DECKS = ["jashin_abyss_user1", "jashin_abyss_user2"]
+DECKS = ["jashin_abyss_user1", "jashin_abyss_user2", "saga_user_v1"]   # 測定対象3デッキ（configs/target_decks.yaml）
 
 
 @pytest.fixture(scope="module")
