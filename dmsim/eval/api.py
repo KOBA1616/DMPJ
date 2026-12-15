@@ -239,7 +239,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             rr = fe.s.result or {}
             wt = own_turn(fe, 0, rr.get("turn")) if rr.get("winner") == 0 else None
             if trace:   # 診断: 自分の選択の記録（kind と選んだ札）。山札可視と公平の手順の突き合わせ用
-                out_["trace"] = [(e["kind"], list(e["keys"])) for e in fe.log if e["p"] == 0][-trace:]
+                out_["trace"] = [(e["kind"], list(e["keys"])) for e in fe.log[len(eng.log):] if e["p"] == 0][-trace:]
             if wt is not None and wt <= max_own_turn:
                 out_.update(win_turn=wt, cause="won")
             else:
