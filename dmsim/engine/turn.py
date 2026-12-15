@@ -1832,6 +1832,9 @@ def h_play(eng, t):
             if de.get("shuffle_first"):
                 eng._shuffle(p)
             revealed = list(eng.zlist("deck", p)[: de.get("count", 1)])
+            if not de.get("stack_all") and not de.get("blind") \
+                    and eng.look_replacement_active(p):
+                revealed = revealed[:1]   # look_replacement: めくって表向きにする分は上1枚に置換（blind／stack_all は裏向きなので対象外。残りの rest_to 等はその1枚に対して続行）
             if de.get("stack_all"):   # デッキ進化GV（第293弾）: 上から count 枚を裏向きのまま全部重ねる（選択も公開もなし）
                 if len(revealed) < de.get("count", 1):
                     eng._pop(t)

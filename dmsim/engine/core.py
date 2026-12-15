@@ -350,6 +350,26 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         """第872弾: p の手札が表向き公開されているか（相手の bz の reveal_hand 常在型）。"""
         return any(self.chars_ro(c).get("reveal_hand") for c in self.bz_tops(1 - p))
 
+    def look_replacement_active(self, player: int) -> bool:
+        """dm26ex2-056「相手が自身の山札を1枚以上見る時または表向きにする時、相手は
+        かわりに自身の山札の上から1枚を表向きにする」が player（見る／表向きにする側）
+        に効くか。発生源は player の相手のバトルゾーンの常在型 mod.look_replacement。
+        封印時は abilities が空になるので自動で無効。複数枚あっても真偽だけなので冪等。
+        強制効果なので諮問は無い。公開札は山札内に表向き状態として残さず、
+        note_public の reveal 記録だけを残す（裁定未確認の意味論。カード notes 参照）。"""
+        opp = 1 - player
+        for src in self.bz_tops(opp):
+            for _, ab in self.abilities(src, "static"):
+                if ab.get("zone", "bz") != "bz":
+                    continue
+                if not (ab.get("mod") or {}).get("look_replacement"):
+                    continue
+                if "if" in ab and not self._static_cond(
+                        ab["if"], {"you": opp, "self": self.s.ref(src), "vars": {}}):
+                    continue
+                return True
+        return False
+
     def abilities(self, cid: int, kind: str | None = None) -> list[tuple[int, dict]]:
         """(添字, 能力) の列。無視されている能力は除く（608.4）。
         継続的効果の mod.gain で得た能力は負の添字（-1, -2, ...）で返す。

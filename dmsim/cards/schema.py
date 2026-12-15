@@ -150,6 +150,7 @@ def build() -> dict:
     mods["break_chooser"] = {"enum": ["victim", "victim_optional", "victim_always"]}   # ブレイクされるシールドの選択者（第663弾）
     mods["sac_reduce"] = {"anyOf": [{"type": "integer"}, {"type": "object", "properties": {"amount": {"type": "integer"}, "for": {"$ref": "#/$defs/filter"}}, "required": ["amount", "for"], "additionalProperties": False}, {"type": "object", "properties": {"amount": {"type": "integer"}, "cost_min": {"type": "integer"}}, "required": ["amount", "cost_min"], "additionalProperties": False}]}   # dict 形は2系統: {amount, for}＝第292弾（対象フィルタ付き）、{amount, cost_min}＝既存形（dmex01-042）
     mods["breaks"] = {"anyOf": [{"type": "integer"}, {"type": "object"}]}
+    mods["look_replacement"] = {"const": True}   # 相手の山札を見る／表向きにする行為の置換（dm26ex2-056）
     return s
 
 
