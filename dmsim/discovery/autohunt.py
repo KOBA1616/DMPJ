@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 600, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
-            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": True, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "adopt_by_kill": True, "adopt_games": 8, "adopt_width": 100, "adopt_min_kill": 1, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -135,6 +135,29 @@ def _run_in_deck(base, rules, cand: dict, deck: list[str], **kw) -> dict:
     return base(rules, {**fitted, "deck": list(deck)}, **kw)
 
 
+def adopt_by_kill(rules, deck: list[str], rep: dict, cfg: dict, *, root: Path = REPO, measure=None) -> dict:
+    """候補の採否を、ループ証明書ではなく通しキル率(開幕から同じ局で自分の4T以内に勝つ率)で決める(2026-12-15)。
+    証明書が通った候補(certified/registered)は、その入口の M を経由した通しキル率を、デッキ単位の「M を経由しない勝ち」(attack 型を含む)と並べて測る。
+    採用(adopted)は、どちらかが adopt_min_kill 局以上で勝った時。証明書は採否ではなく手順の再生(finish=script)の材料。戻り: {adopted, via, m: 要約, win: 要約}。"""
+    from ..eval.api import KillSettings, measure_kill_with
+    measure = measure or measure_kill_with
+    n, seeds = cfg.get("adopt_games", 8), range(100, 100 + cfg.get("adopt_games", 8))
+    out: dict = {"adopted": False, "via": None, "m": None, "win": None}
+    ent = root / "data/loops/entry/auto" / f"{rep.get('id')}.json"
+    st = dict(max_own_turn=4, width=cfg.get("adopt_width", 100), workers=cfg.get("killrate_workers"))
+    if ent.exists() and rep.get("stage") in ("certified", "registered"):
+        k, _ = measure(rules, deck, [f"auto/{rep['id']}"], seeds, KillSettings(finish=("script", "direct"), **st))
+        out["m"] = {"n": k.n, "reach": k.reach, "kill": k.kill, "kill_rate": k.kill_rate, "best_finish": k.best_finish}
+    k, _ = measure(rules, deck, [], seeds, KillSettings(target="win", **st))   # M を経由しない勝ち(殴り型を含む)
+    out["win"] = {"n": k.n, "kill": k.kill, "kill_rate": k.kill_rate}
+    need = cfg.get("adopt_min_kill", 1)
+    for via in ("m", "win"):
+        if out[via] and out[via]["kill"] >= need:
+            out.update(adopted=True, via=via)
+            break
+    return out
+
+
 def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry.PATH, run=None) -> dict:
     policy = pick_policy(cfg, seed)
     w = LW.GameWatcher()
@@ -150,9 +173,15 @@ def play_one(rules, deck, opp, seed: int, *, seen: set, cfg: dict, path=registry
         if r.get("stage") == "none" and str(r.get("id", "")).startswith("lw-") and r["id"] not in in_registry:
             for f in (REPO / "data/loops/entry/auto" / f"{r['id']}.json", REPO / "data/decks/auto" / f"{r['id']}.yaml"):
                 f.unlink(missing_ok=True)
+    reports = [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]
+    if cfg.get("adopt_by_kill") and reports:   # 採否は通しキル率で(証明書は材料)。失敗しても発見は止めない
+        for rp, r in zip(reports, out["reports"]):
+            try:
+                rp["adoption"] = adopt_by_kill(rules, deck, r, cfg)
+            except Exception as ex:
+                rp["adoption"] = {"adopted": False, "error": f"{type(ex).__name__}: {ex}"}
     return {"seed": seed, "policy": policy, "result": res and {k: res.get(k) for k in ("winner", "reason", "turn")}, "signals": out["signals"],
-            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]],
-            "reports": [{"id": r.get("id"), "stage": r.get("stage")} for r in out["reports"]]}
+            "stages": dict(out["stages"]), "skipped": [s["why"] for s in out["skipped"]], "reports": reports}
 
 
 def regression_check(rules, path=registry.PATH, root: Path = REPO) -> dict:
@@ -274,6 +303,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
     summary = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "head": _head(), "games": games, "errors": sum("error" in r for r in rows),
                "regression": regression, "regression_failed": [k for k, v in regression.items() if v.get("ok") is False],
                "stages": dict(stages), "skipped": dict(skipped), "registered": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "registered"],
+               "adopted": [x["id"] for r in rows for x in r.get("reports", []) if (x.get("adoption") or {}).get("adopted")],
                "certified": [x["id"] for r in rows for x in r.get("reports", []) if x["stage"] == "certified"],
                "seconds": round(clock() - t0, 1), "config": {k: cfg[k] for k in DEFAULTS if k in cfg}}
     def left() -> float:   # 全体の上限(total_seconds)までの残り。各段はこれと自分の予算の小さい方で動く
