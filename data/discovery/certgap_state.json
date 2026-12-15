@@ -1,32 +1,37 @@
 {
  "akashic_h": {
-  "attempts": 11,
-  "seconds": 3.6,
+  "attempts": 13,
+  "seconds": 5.1,
   "status": "error",
-  "ts": "2026-12-15T12:18:46"
+  "ts": "2026-12-15T16:00:06"
  },
  "akashic_hd2_h": {
-  "attempts": 11,
-  "seconds": 3.5,
-  "status": "error",
-  "ts": "2026-12-15T12:18:50"
+  "attempts": 14,
+  "moves": 6,
+  "nodes_used": null,
+  "note": null,
+  "seconds": 151.6,
+  "stage": "registered",
+  "status": "done",
+  "stopped": null,
+  "ts": "2026-12-15T16:07:31"
  },
  "jashin_abyss": {
-  "attempts": 20,
-  "seconds": 3.5,
-  "status": "error",
-  "ts": "2026-12-15T12:18:53"
+  "attempts": 23,
+  "seconds": 240.1,
+  "status": "timeout",
+  "ts": "2026-12-15T16:37:37"
  },
  "jashin_abyss_user1": {
-  "attempts": 20,
-  "seconds": 3.8,
-  "status": "error",
-  "ts": "2026-12-15T12:18:57"
+  "attempts": 22,
+  "seconds": 224.8,
+  "status": "timeout",
+  "ts": "2026-12-15T16:04:01"
  },
  "jashin_abyss_user2": {
-  "attempts": 20,
-  "seconds": 3.7,
+  "attempts": 21,
+  "seconds": 2.3,
   "status": "error",
-  "ts": "2026-12-15T12:19:01"
+  "ts": "2026-12-15T15:45:51"
  }
 }
