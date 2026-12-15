@@ -201,8 +201,9 @@ def _simple_effect(ops, top=True) -> bool:
             continue
         if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") in _MOD_DURATIONS \
                 and _ok_modify_mod(o.get("mod")) and isinstance(o.get("select"), dict) \
-                and ((set(o["select"]) == {"ref"} and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self_moved", "self_entered", "crossed", "subject")
-                      and not o["select"]["ref"].startswith("event."))
+                and ((set(o["select"]) <= {"ref", "count"} and "ref" in o["select"] and isinstance(o["select"]["ref"], str) and o["select"]["ref"] not in ("self_moved", "self_entered", "crossed", "subject")
+                      and (not o["select"]["ref"].startswith("event.") or o["select"]["ref"] == "event.subject")
+                      and o["select"].get("count", "all") in ("all", 1))
                      or (not o["select"].get("ref") and _simple_selector(o["select"]))):
             continue   # 継続的効果（パワー・ブレイカー付与・許可・禁止）。変数や自身、またはセレクタで選んだ対象。対象は解決時に固定
         if k == "modify" and o.get("dynamic") is True and set(o) <= {"op", "select", "mod", "dynamic", "duration"} \
@@ -220,7 +221,7 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 侵略（攻撃中のクリーチャーの上に重ねて出す）
         if k == "delayed_trigger" and set(o) <= {"op", "when", "effect"} and o.get("when") == {"event": "turn_end"} and _simple_effect(o.get("effect", []), False):
             continue   # 遅延誘発型能力（ターン終了時）。作られた後に起きたイベントだけを見る
-        if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard") or o["select"] == {"ref": "self"}):
+        if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard") or o["select"] == {"ref": "self"} or "ref" in o["select"]):
             continue
         if k == "modal" and set(o) <= {"op", "modes", "count", "repeat"} and isinstance(o.get("count", 1), int) \
                 and isinstance(o.get("repeat", False), bool) and isinstance(o.get("modes"), list) \
@@ -374,7 +375,7 @@ def _out_mod(ab) -> bool:
         shape = "if" in ab and set(m) == {"grant"}
     elif isinstance(aff, dict) and set(aff) <= {"owner", "zone", "filter"} and aff.get("owner", "any") in ("you", "opp", "any") \
             and aff.get("zone", "bz") in ("hand", "graveyard", "bz") and _simple_filter(aff.get("filter", {})):
-        shape = set(m) == {"player_rush"} or set(m) == {"grant"} or (set(m) <= {"cost", "cost_min"} and "cost" in m)
+        shape = set(m) in ({"player_rush"}, {"grant"}, {"deny"}, {"allow"}) or (set(m) <= {"cost", "cost_min"} and "cost" in m)
     else:
         return False
     if not shape:
@@ -382,7 +383,10 @@ def _out_mod(ab) -> bool:
     if "player_rush" in m:
         return m["player_rush"] is True
     if "grant" in m:
-        return isinstance(m["grant"], list) and bool(m["grant"]) and set(m["grant"]) <= _OUT_GRANT
+        return isinstance(m["grant"], list) and bool(m["grant"]) and set(m["grant"]) <= (_OUT_GRANT | _GRANT_KW_OK)
+    for key, ok in (("deny", _OK_DENY), ("allow", _OK_ALLOW)):
+        if key in m:
+            return isinstance(m[key], list) and bool(m[key]) and all(isinstance(x, str) and x in ok for x in m[key])
     return all(isinstance(v, int) and not isinstance(v, bool) for v in m.values())
 
 
