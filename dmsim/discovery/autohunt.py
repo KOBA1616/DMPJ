@@ -18,6 +18,7 @@ from pathlib import Path
 import yaml
 
 from ..base import registry
+from ..eval.results import KILL_TARGET
 from . import logwatch as LW
 
 REPO = Path(__file__).resolve().parents[2]
@@ -65,8 +66,9 @@ def discover_decks(root: Path = REPO, exclude=()) -> list[str]:
 
 
 def load_deck(ref: str, root: Path = REPO) -> list[str]:
+    from ..cards.decks import load_deck as _load   # デッキ YAML を読む窓口（{deck: [...]} と {cards: {id: 枚数}} の両形式）
     p = Path(ref) if Path(ref).is_absolute() else root / ref
-    d = yaml.safe_load(p.read_text(encoding="utf-8"))["deck"]
+    d = _load(p)
     if len(d) != 40:
         raise ValueError(f"{ref}: 40枚ではない ({len(d)})")
     return list(d)
@@ -271,7 +273,7 @@ def attack_rows(path=registry.PATH) -> list[dict]:
             a = (r.get("measured") or {}).get("attack")
             if "attack" in (r.get("types") or []) and a:
                 out.append({"id": r["id"], "deck": r.get("setup"), "kill": a["kill"], "n": a["n"], "kill_rate": a["kill_rate"], "kill_ci": a["kill_ci"],
-                            "meets_target": a["kill_rate"] >= 0.15, "registered": kind == "entries"})
+                            "meets_target": a["kill_rate"] >= KILL_TARGET, "registered": kind == "entries"})
     return sorted(out, key=lambda x: -x["kill_rate"])
 
 

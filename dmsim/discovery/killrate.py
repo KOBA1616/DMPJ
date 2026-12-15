@@ -15,7 +15,7 @@ from pathlib import Path
 from ..eval import loop_entry as L
 from ..eval import scorecard as SC
 
-TARGET = 0.15
+from ..eval.results import KILL_TARGET as TARGET  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 
