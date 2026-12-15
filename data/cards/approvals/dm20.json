@@ -1,0 +1,13 @@
+{
+"dm20-013": {
+"by": "human",
+"def_hash": "e23aba57a2b56916",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:destroy"
+],
+"vocab_ver": "19dcda0b0371e908"
+}
+}

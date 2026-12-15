@@ -1,0 +1,17 @@
+{
+"dm23rp4-017": {
+"by": "human",
+"def_hash": "1cbace8ca81a5fc5",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:blocker",
+"kw:s_trigger",
+"op:destroy",
+"op:mill",
+"op:move"
+],
+"vocab_ver": "006a489a9bf1b768"
+}
+}

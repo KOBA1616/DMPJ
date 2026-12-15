@@ -160,6 +160,8 @@ def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, s
                 return rep
             rep["minimal"] = {"from": "given_board", "note": "証明書の再生が縮約用の盤面で通らないので、渡された盤面を M とする"}
             mb = None
+    if mb is None and r.get("inner") and shrink:
+        board = _drop_win_on_field(rules, ls, board, core, k, r["moves"][0], me=0)   # 縮約が効かない経路でも、場の勝ち手段（part=win）は入口に入れない
     if mb is not None and shrink:
         board = _fit_to_deck(_zones(mb.spec), cand.get("deck"), {c["id"] for c in core})   # 縮約用の穴埋め札がデッキに無い時は、デッキの札で代用する
         rep["minimal"] = {"removed": len(mb.removed), "gy_required": dict(mb.gy_required), "gy_any": mb.gy_any, "hand_required": dict(mb.hand_required), "hand_any": mb.hand_any, "board": board}
@@ -214,6 +216,24 @@ def run_candidate(rules, cand: "dict | CandidateSpec", *, shrink: bool = True, s
                                        certificate=cert, deck=cand.get("deck"), **board, **submit_kw)
             rep.setdefault("wins", []).append({"id": f"{cid}_w{n}", "win": h["id"], "name": h["name"], "evidence": ev2, "row": row2})
     return rep
+
+
+def _drop_win_on_field(rules, ls, board: dict, core: list[dict], origin_key: str, inner_keys: list, *, me: int = 0) -> dict:
+    """渡された盤面の場（bz）にある勝ち手段（core の part=win）を、証明書の再生が通る限り手札へ回して入口から外す。
+    入口は「ループが始動する盤面」で、フィニッシュは段2（デッキにあればよい）。縮約が効かない経路（inner の given_board）で使う。"""
+    wins = {c["id"] for c in core if c.get("part") == "win"}
+    keep = {c["id"] for c in core}
+    out = {z: list(v) for z, v in board.items()}
+    for cid in [c for c in out.get("bz", []) if c in wins]:
+        trial = {z: list(v) for z, v in out.items()}
+        trial["bz"].remove(cid)
+        trial["hand"] = trial.get("hand", []) + [cid]
+        spec = LE.entry_spec(ls, 1)   # 山札も入口のまま（inner の証明書は山札から引く札に依るので、filler の山札では再生が通らない）
+        spec["p0"]["bz"] = list(trial["bz"])
+        spec["p0"]["hand"] = list(trial["hand"])
+        if MB.loop_on_board(rules, origin_key, me=me, inner_keys=inner_keys, keep=keep)(spec):
+            out = trial
+    return out
 
 
 def explain_stuck(rules, start_eng, end_eng, player: int = 0) -> dict:

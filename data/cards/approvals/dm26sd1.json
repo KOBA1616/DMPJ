@@ -1,0 +1,32 @@
+{
+"dm26sd1-m004": {
+"by": "human",
+"def_hash": "3a2e2667ee182b96",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:blocker",
+"kw:double_breaker",
+"op:discard"
+],
+"vocab_ver": "ded75a87b852939a"
+},
+"dm26sd1-m005": {
+"by": "human",
+"def_hash": "46dd1b03c82aa61d",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:slayer",
+"op:choose",
+"op:discard",
+"op:if",
+"op:may",
+"op:move",
+"op:use_cip"
+],
+"vocab_ver": "03e3c860dfccf8b8"
+}
+}

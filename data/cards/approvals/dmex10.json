@@ -1,0 +1,14 @@
+{
+"dmex10-020": {
+"by": "human",
+"def_hash": "a79ac4e79f54c29b",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"kw:charger",
+"op:move"
+],
+"vocab_ver": "75aabad2a75c0e47"
+}
+}

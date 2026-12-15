@@ -1,0 +1,14 @@
+{
+"dm25rp4-066": {
+"by": "human",
+"def_hash": "6677554ec0d76c92",
+"note": "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)",
+"status": "approved",
+"uses": [
+"core",
+"op:discard",
+"op:draw"
+],
+"vocab_ver": "5de746022a5f25c7"
+}
+}
