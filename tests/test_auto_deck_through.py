@@ -1,9 +1,9 @@
 import random, sys
 import pytest
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
 from dmsim.base.workspace import load_rules as full_rules
-import auto_deck_through as A
+from dmsim.discovery import autodeck_through as A
 from dmsim.discovery import autodeck as AD, basebuild as B
 from dmsim.eval import loop_entry as L
 

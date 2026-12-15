@@ -23,7 +23,7 @@ from . import logwatch as LW
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "discovery"
 DEFAULTS = {"decks": [], "games_per_deck": 4, "seed": 1, "seconds": 600, "total_seconds": 3000, "tail": 3, "max_decisions": 20000,
-            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "adopt_by_kill": True, "adopt_games": 16, "adopt_width": 100, "adopt_min_kill": 2, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
+            "killrate_decks": ["data/decks/saga_user_v1.yaml", "data/decks/jashin_abyss_user1.yaml", "data/decks/jashin_abyss_user2.yaml"], "regression": True, "exclude_decks": ["*fill*"], "killrate": True, "certgap": True, "certgap_seconds": 540, "certgap_item_seconds": 240, "rebuild": False, "rebuild_through": True, "autodeck_through": True, "autodeck_seconds": 600, "autodeck_groups": 1, "adopt_by_kill": True, "adopt_games": 16, "adopt_width": 100, "adopt_min_kill": 2, "rebuild_measure_games": 24, "killrate_games": 24, "killrate_seconds": 1200, "killrate_max_search": 2, "killrate_max_pairs": None, "policy": "mix", "search_ratio": 0.5, "macro": False, "max_turn": 8, "budget": 200, "n_det": 4}
 
 
 def load_config(path, **over) -> dict:
@@ -316,6 +316,37 @@ def run_rebuild_through_for(rules, cfg: dict, *, path=registry.PATH, log=print, 
     return out
 
 
+def run_autodeck_through_for(rules, cfg: dict, adopted: list[str], *, path=registry.PATH, out_dir: Path = OUT, deck_dir: Path | None = None, log=print, clock=time.time) -> dict:
+    """発見→デッキ生成: 今日採用された入口（adopt_by_kill）と、まだ案の無い登録済み入口から、候補デッキを通しキル率で組み、data/decks/auto/through_* に残す。
+    1日 autodeck_groups 組・autodeck_seconds 秒まで。時間切れは状態(キャッシュ)に残り、翌日の実行が続きから回す。"""
+    import json as _json
+    from . import autodeck_through as AT
+    from . import killrate as KR
+    deck_dir = deck_dir or REPO / "data/decks/auto"
+    certs = {k: v for k, v in KR.auto_entries(path).items() if v}
+    rows_p = out_dir / "autodeck_rows.json"
+    rows = _json.loads(rows_p.read_text(encoding="utf-8")) if rows_p.exists() else []
+    cache = AT.Cache(out_dir / "autodeck_cache.json", time.time() + cfg.get("autodeck_seconds", 600))
+    spec = AT.DeckSpec(workers=cfg.get("killrate_workers"), confirm_n=cfg.get("autodeck_confirm_n", 60))
+    res: dict = {"groups": [], "partial": False}
+    for g in AT.pending_groups(list(certs) or list(KR.auto_entries(path)), deck_dir, rows, first=adopted, limit=cfg.get("autodeck_groups", 1)):
+        try:
+            row = AT.run_group(rules, g, spec, cache, certs=certs, log=log)
+        except AT.TimeUp:
+            res["partial"] = True
+            break
+        except Exception as ex:   # 1組の失敗で止めない
+            res["groups"].append({"entries": g, "error": f"{type(ex).__name__}: {ex}"})
+            continue
+        if row:
+            AT.save_row(row, deck_dir)
+            rows.append(row)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            rows_p.write_text(_json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+            res["groups"].append({"entries": g, "design": row["design"], "kill": row["cheat"]["kill"], "n": row["cheat"]["n"]})
+    return res
+
+
 ROTATE_LINES = 1000   # 追記ログ(killrate_runs / hunt_runs)の行数上限
 
 
@@ -388,6 +419,13 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
     if cfg.get("rebuild_through") and left() > 0:   # 目標未満の組を通しキル率で組み直す(既定は切。重い)
         summary["rebuild_through"] = run_rebuild_through_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
+    if cfg.get("autodeck_through") and left() > 0:   # 発見(採用された入口)から新規デッキを自動生成し、通しキル率で入れ替え探索する(1日少しずつ)
+        adopted = [f"auto/{rp['id']}" for r in rows for rp in r.get("reports", []) if (rp.get("adoption") or {}).get("adopted")]
+        cfg["autodeck_seconds"] = min(cfg.get("autodeck_seconds", 600), max(left(), 1))
+        try:
+            summary["autodeck_through"] = run_autodeck_through_for(rules, cfg, adopted, path=path, out_dir=out_dir, log=log, clock=clock)
+        except Exception as ex:
+            summary["autodeck_through"] = {"error": f"{type(ex).__name__}: {ex}"}
     out_dir.mkdir(parents=True, exist_ok=True)
     append_jsonl(out_dir / "hunt_runs.jsonl", [{"head": summary["head"], "time": summary["time"], **r} for r in rows])
     from ..base import retention
