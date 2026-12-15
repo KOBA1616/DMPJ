@@ -20,13 +20,38 @@ from dmsim.eval.results import wilson
 FORBIDDEN = ("psychic", "gr", "サイキック")   # 形式外(サイキック・GR)は使わない
 
 
-def through(rules, deck, entries, seeds, *, width, info, certs, workers, finish, save=None):
-    r = measure_kill(rules, deck, entries, seeds, info=info, opp_level=1, max_own_turn=4, width=width, finish=finish, certs=certs, workers=workers, save=save)
+_CACHE_PATH = ROOT / "logs/auto_deck_through_cache.json"
+_CACHE: dict = json.loads(_CACHE_PATH.read_text()) if _CACHE_PATH.exists() else {}
+_DEADLINE = [None]
+
+
+def through(rules, deck, entries, seeds, *, width, info, certs, workers, finish, save=None, target="m"):
+    """通しキル率。同じ条件の結果は logs/auto_deck_through_cache.json に残し、再実行で続きから(時間切れは _DEADLINE で SystemExit)。
+    target='win' は M を経由せず勝ちを直接目標(山札可視のみ。attack 型を含む直接探索)。"""
+    import hashlib, time
+    seeds = list(seeds)
+    key = hashlib.md5(json.dumps([sorted(deck), list(entries), seeds[0], len(seeds), width, info, finish, target]).encode()).hexdigest()
+    if key in _CACHE:
+        return _CACHE[key]
+    if _DEADLINE[0] and time.time() > _DEADLINE[0]:
+        print("時間切れ: 続きは同じコマンドで再実行", flush=True); raise SystemExit(75)
+    r = measure_kill(rules, deck, entries, seeds, info=info, opp_level=1, max_own_turn=4, width=width, finish=finish, certs=certs, workers=workers, save=save, target=target)
     s = r["summary"]
     bf = s.get("by_finish") or {}
     k = bf[s["best_finish"]]["kill"] if bf else s["kill"]
     p, lo, hi = wilson(k, s["n"])
-    return {"n": s["n"], "reach": s["reach"], "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)]}
+    out = {"n": s["n"], "reach": s["reach"], "kill": k, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)], "target": target}
+    _CACHE[key] = out
+    _CACHE_PATH.parent.mkdir(exist_ok=True); _CACHE_PATH.write_text(json.dumps(_CACHE))
+    return out
+
+
+def best_through(rules, deck, entry, seeds, **kw):
+    """M 経由と直接探索(target=win)の両方で測り、良いほうを採る(M 経由だけだと上限が下がる、#850)。"""
+    m = through(rules, deck, [entry], seeds, target="m", **kw)
+    w = through(rules, deck, [entry], seeds, target="win", **{**kw, "finish": ["direct"], "info": "cheat"}) if kw["info"] == "cheat" else None
+    b = max([x for x in (m, w) if x], key=lambda x: (x["kill"], x["reach"]))
+    return {**b, "m": m, "win": w}
 
 
 def legal(rules, deck):
@@ -74,8 +99,9 @@ def main():
     ap.add_argument("--confirm-n", type=int, default=100); ap.add_argument("--confirm-width", type=int, default=300)
     ap.add_argument("--top", type=int, default=1); ap.add_argument("--fair", action="store_true")
     ap.add_argument("--finish", default="direct"); ap.add_argument("--table")
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0); ap.add_argument("--max-seconds", type=int, default=540)
     a = ap.parse_args()
+    import time; _DEADLINE[0] = time.time() + a.max_seconds
     rules = load_rules(); raw = B._raw_cards(rules)
     certs = {k: v for k, v in auto_entries().items() if v}
     finish = a.finish.split(",")
@@ -83,7 +109,10 @@ def main():
     sseeds = range(300, 300 + a.screen_n)
     names = a.entries or [k for k in auto_entries()]
     rows = []
+    done = ROOT / 'logs/auto_deck_through_rows.json'
+    rows = json.loads(done.read_text()) if done.exists() else []
     for entry in names:
+        if any(r['entry'] == entry for r in rows): continue
         try:
             ls = L.load(entry); designs = AD.design_decks(rules, ls, raw=raw)
         except Exception as ex:
@@ -93,7 +122,7 @@ def main():
             print("skip(no design)", entry, flush=True); continue
         scored = []
         for nm, d in designs.items():
-            s = through(rules, d, [entry], sseeds, width=a.screen_width, info="cheat", certs=certs, workers=a.workers, finish=finish)
+            s = best_through(rules, d, entry, sseeds, width=a.screen_width, info="cheat", certs=certs, workers=a.workers, finish=finish)
             scored.append((score(s), nm, d, s)); print("screen", entry, nm, s, flush=True)
         scored.sort(key=lambda t: t[0], reverse=True)
         for _, nm, d, s0 in scored[:a.top]:
@@ -101,16 +130,16 @@ def main():
             for step in range(a.steps):   # 山登り: 良くなった案を採る(キル→到達の順)
                 best = None
                 for nd in neighbors(rules, cur, ls, raw, rng, a.per_step):
-                    s = through(rules, nd, [entry], sseeds, width=a.screen_width, info="cheat", certs=certs, workers=a.workers, finish=finish)
+                    s = best_through(rules, nd, entry, sseeds, width=a.screen_width, info="cheat", certs=certs, workers=a.workers, finish=finish)
                     if score(s) > score(cs) and (best is None or score(s) > score(best[1])): best = (nd, s)
                 if not best: break
                 cur, cs = best; trail.append(f"swap{step + 1}"); print("climb", entry, trail[-1], cs, flush=True)
             row = {"entry": entry, "design": nm, "trail": trail, "deck": cur, "screen": cs}
-            row["cheat"] = through(rules, cur, [entry], range(100, 100 + a.confirm_n), width=a.confirm_width, info="cheat", certs=certs, workers=a.workers, finish=finish)
+            row["cheat"] = best_through(rules, cur, entry, range(100, 100 + a.confirm_n), width=a.confirm_width, info="cheat", certs=certs, workers=a.workers, finish=finish)
             if a.fair:
                 row["fair"] = through(rules, cur, [entry], range(100, 100 + a.confirm_n), width=a.confirm_width, info="fair", certs=certs, workers=a.workers, finish=["fair"])
             print("confirm", entry, nm, row["cheat"], row.get("fair"), flush=True)
-            rows.append(row)
+            rows.append(row); done.write_text(json.dumps(rows, ensure_ascii=False))
             tag = entry.replace("/", "_")
             out = ROOT / "data/decks/auto"; out.mkdir(parents=True, exist_ok=True)
             (out / f"through_{tag}_{nm}.yaml").write_text(yaml.safe_dump({"name": f"through_{tag}_{nm}", "note": f"auto_deck_through の案。入口 {entry}、{'→'.join(trail)}。通し4Tキル(山札可視) {row['cheat']['kill_rate']}",
