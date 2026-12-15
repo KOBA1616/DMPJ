@@ -19,13 +19,13 @@ def main():
     ap.add_argument("--screen-n", type=int, default=24); ap.add_argument("--screen-width", type=int, default=60)
     ap.add_argument("--steps", type=int, default=3); ap.add_argument("--per-step", type=int, default=4)
     ap.add_argument("--confirm-n", type=int, default=100); ap.add_argument("--confirm-width", type=int, default=300)
-    ap.add_argument("--fair", action="store_true"); ap.add_argument("--finish", default="direct")
+    ap.add_argument("--fair", action="store_true"); ap.add_argument("--objective", default="cheat", choices=["cheat", "fair", "mix"]); ap.add_argument("--fair-width", type=int, default=100); ap.add_argument("--finish", default="direct")
     ap.add_argument("--base-deck"); ap.add_argument("--table"); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-seconds", type=int, default=480); ap.add_argument("--state", default="auto_deck_through")
     a = ap.parse_args()
     rules = load_rules()
     certs = {k: v for k, v in auto_entries().items() if v}
-    spec = T.DeckSpec(a.screen_n, a.screen_width, a.steps, a.per_step, a.confirm_n, a.confirm_width, 1, a.fair, tuple(a.finish.split(",")), a.workers, a.seed)
+    spec = T.DeckSpec(a.screen_n, a.screen_width, a.steps, a.per_step, a.confirm_n, a.confirm_width, 1, a.fair, tuple(a.finish.split(",")), a.workers, a.seed, a.objective, a.fair_width)
     cache = T.Cache(ROOT / f"logs/{a.state}_cache.json", time.time() + a.max_seconds)
     rows_p = ROOT / f"logs/{a.state}_rows.json"
     rows = json.loads(rows_p.read_text()) if rows_p.exists() else []
@@ -48,10 +48,11 @@ def main():
                                                                                   "entry": ",".join(g), "deck": row["deck"]}, allow_unicode=True, sort_keys=False), encoding="utf-8")
         rows.append(row); rows_p.write_text(json.dumps(rows, ensure_ascii=False))
     rows.sort(key=lambda r: (r["cheat"]["kill_rate"], r["cheat"]["reach"]), reverse=True)
-    t = ["| 入口 | 案 | 経路 | 通し4Tキル(山札可視) | 95%区間 | 元デッキ(同じ局) | 公平 |", "|---|---|---|---|---|---|---|"]
+    t = ["| 入口 | 目的 | 案 | 経路 | 山札可視 | 公平 | 元デッキ 可視/公平 |", "|---|---|---|---|---|---|---|"]
     for r in rows:
         c, b, f = r["cheat"], r.get("base_cheat"), r.get("fair")
-        t.append(f"| {','.join(r['entries'])} | {r['design']} | {'→'.join(r['trail'])} | {c['kill']}/{c['n']} = {c['kill_rate']:.1%} | {c['kill_ci']} | {(str(b['kill']) + '/' + str(b['n'])) if b else '-'} | {(str(f['kill']) + '/' + str(f['n'])) if f else '-'} |")
+        bf = r.get("base_fair")
+        t.append(f"| {','.join(r['entries'])} | {r.get('objective', 'cheat')} | {r['design']} | {'→'.join(r['trail'])} | {c['kill']}/{c['n']} | {(str(f['kill']) + '/' + str(f['n'])) if f else '-'} | {(str(b['kill']) + '/' + str(b['n'])) if b else '-'} / {(str(bf['kill']) + '/' + str(bf['n'])) if bf else '-'} |")
     p = Path(a.table or ROOT / f"docs/auto-deck-through-{datetime.date.today():%Y%m%d}.md")
     p.write_text("# 登録簿の入口から自動生成したデッキの通し4Tキル率\n\n相手はトリガーデッキ(段階1)、自分の4T以内、確認は局100〜。M 経由と直接探索の良いほう。\n\n" + "\n".join(t) + "\n", encoding="utf-8")
     print("\n".join(t))
