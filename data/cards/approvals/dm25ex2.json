@@ -1,14 +1,19 @@
 {
 "dm25ex2-045": {
 "by": "human",
-"def_hash": "fb2e53863f5779c4",
-"note": "獄鬼夜城側の能力が未実装のため保留",
-"status": "pending",
+"def_hash": "709695e8b0ee8c06",
+"note": "2026-12-15 Claude: 裏側(獄鬼夜城)を実装して確認",
+"status": "approved",
 "uses": [
 "core",
 "op:destroy",
-"op:mark"
+"op:draw",
+"op:flip",
+"op:if",
+"op:mark",
+"op:may",
+"op:move"
 ],
-"vocab_ver": "7947edd16d87e8b9"
+"vocab_ver": "c9bf26c9cdaf5566"
 }
 }

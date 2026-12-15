@@ -17,6 +17,9 @@ from ..cards.approval import VERIFIER  # noqa: F401  検証の版（実体は ap
 
 _ZONE_WORDS = {"墓地": "graveyard", "マナゾーン": "mana", "手札": "hand", "シールド": "shield", "山札": "deck",
                "バトルゾーン": "bz"}
+# ゾーン名そのものを書かない言い回し（「出す」「捨てる」「引く」…）。移動先のゾーン語として数える
+_ZONE_ALIASES = {"bz": ("出す", "出し", "出た", "出る", "召喚"), "graveyard": ("捨て", "破壊", "墓地"), "hand": ("引く", "引い", "手札"),
+                 "mana": ("チャージ", "マナ"), "shield": ("シールド",), "deck": ("山札",)}
 _KANJI = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 _NUM = re.compile(r"(\d+)\s*(?:枚|体|つ|回|ターン|マナ|コスト|以下|以上|ドロー)|([一二三四五六七八九])(?:枚|体|つ|回)")
 _PLUS = re.compile(r"(?:パワー|コスト)\D{0,3}(\d+)")
@@ -71,7 +74,7 @@ def text_check(rules, card_id: str) -> dict:
             v = d.get(key)
             if isinstance(v, int) and v > 1 and nums_text and v not in nums_text and str(v) not in text:
                 problems.append(f"定義の数値 {key}={v} が原文に無い")
-    zones_text = {z for w, z in _ZONE_WORDS.items() if w in text}
+    zones_text = {z for w, z in _ZONE_WORDS.items() if w in text} | {z for z, ws in _ZONE_ALIASES.items() if any(w in text for w in ws)}
     for d in dicts:
         to = d.get("to") if d.get("op") == "move" else None
         if isinstance(to, str) and to in _ZONE_WORDS.values() and zones_text and to not in zones_text \

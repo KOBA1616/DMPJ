@@ -736,6 +736,10 @@ impl Engine {
                 Ok(self.s.active == p)
             }
             "extra_turn" => Ok(self.s.extra_turn == v.as_bool().unwrap_or(false)),   // 第263弾
+            "flipped" => {   // このカード自身が裏返しか（両面フィールドの裏側）
+                let me = env["self"].as_array().and_then(|a| a[0].as_i64());
+                Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].flipped == v.as_bool().unwrap_or(false), _ => false })
+            }
             "hyper" => {   // このカード自身がハイパーモードか
                 let me = env["self"].as_array().and_then(|a| a[0].as_i64());
                 Ok(match me { Some(c) if self.alive(&env["self"]) => self.s.cards[c as usize].hyper == v.as_bool().unwrap_or(false), _ => false })
@@ -1955,6 +1959,18 @@ impl Engine {
                 self.s.delayed.push(json!({"id": id, "controller": env["you"], "when": op["when"], "effect": op["effect"],
                     "env": {"you": env["you"], "self": env["self"], "vars": env["vars"].clone()},
                     "duration": "end_of_turn", "once": true}));
+            }
+            "flip" => {
+                // 裏返す／表に戻す（select 無し＝このカード自身。バトルゾーンにある時だけ。イベントは作らない）
+                if op.get("select").is_some() {
+                    return uns("flip select");
+                }
+                if self.alive(&env["self"]) {
+                    let c = env["self"][0].as_i64().unwrap() as usize;
+                    if self.s.cards[c].zone == "bz" {
+                        self.s.cards[c].flipped = op.get("to").and_then(|v| v.as_bool()).unwrap_or(true);
+                    }
+                }
             }
             "flip_down" => {
                 // 裏向きにする（水晶武装）。マナは無色として払い、シールドは表向きを戻す。イベントは作らない
@@ -4095,6 +4111,7 @@ impl Engine {
             c.fortifies = None;
             c.no_untap_next = false;
             c.hyper = false;
+            c.flipped = false;   // 裏返しもゾーンを移ると表に戻る（Python と同じ）
             if to != "hand" && (from == "hand" || from == "hold") {
                 c.strigger_off = false;   // S・トリガーの印は手札にある間だけ有効（Python と同じ）
                 c.strigger_on = false;

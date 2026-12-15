@@ -553,6 +553,8 @@ class SelectorMixin:
                 store = self.s.game_counters if scope == "game" else self.s.turn_counters
                 return bool(store.get(self._mark_key(v["name"], scope, env)))
             return bool(self.s.turn_counters.get(v))
+        if "flipped" in c:   # このカード自身が裏返しか（両面フィールドの裏側。op flip が旗を立てる）
+            return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].flipped == c["flipped"]
         if "self_marked" in c:   # このカード自身がこのターンに mark した印があるか（ターボラッシュ）
             return bool(self.s.turn_counters.get(f"{c['self_marked']}:{env['self'][0]}:{env['self'][1]}"))
         if "is_turn" in c:
