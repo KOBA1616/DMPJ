@@ -448425,7 +448425,6 @@ cards:
   - エンジェル・コマンド
   keywords:
   - blocker
-  - meteor_burn
   - double_breaker
   evolve_from:
     keyword: blocker
@@ -561390,7 +561389,6 @@ cards:
   mana: 1
   keywords:
   - double_breaker
-  - meteor_burn
   - right_g_link
   evolve_from:
     races:
@@ -569851,7 +569849,6 @@ cards:
     - リキッド・ピープル
   evolve_count: 3
   keywords:
-  - meteor_burn
   - triple_breaker
   text: '進化GV-自分のグレートメカオー、グランド・デビル、リキッド・ピープルのいずれか３体を重ねた上に置く。
 

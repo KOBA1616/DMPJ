@@ -96,13 +96,13 @@ def test_pilot906_cards_form_matches_proto():
 
 def test_pilot906_cards_registered():
     """ラウンド824で登録済み。converted にあり、rejects に無い。
-    submit の text 走査が keywords に meteor_burn（メテオバーン）を追加した
-    ため、登録形は FORM_906 に keywords: [meteor_burn, triple_breaker] を
-    付けたものと完全一致する（それ以外の全項目は FORM_906 と同一）。"""
+    登録形は FORM_906 と完全一致する。以前は text 走査が keywords に meteor_burn を
+    付けていたが、これは離脱置換型だけのキーワードで、この札の「呪文の効果が実行される時」型は
+    replace の abilities で書くので外した（2026-12-15）。"""
     import yaml
     conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
     reg = next(c for c in conv["cards"] if c["id"] == "dm19-s03")
-    assert reg == {**FORM_906, "keywords": ["meteor_burn", "triple_breaker"]}
+    assert reg == FORM_906
     rows = [json.loads(l) for l in
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]
     assert not any(r["id"] == "dm19-s03" for r in rows)
