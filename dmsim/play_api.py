@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable
 
-API_VERSION = 1
+from .base.api_version import API_VERSION  # noqa: E402,F401
 
 
 class InfoLevel(str, Enum):

@@ -13,7 +13,7 @@ from typing import Any, Callable, Sequence
 from ..play_api import InfoLevel, global_turns
 from . import lockcheck  # noqa: F401  （import 時に play_game の既定のロック判定役 lock_probe を登録する）
 
-API_VERSION = 1
+from ..base.api_version import API_VERSION  # noqa: E402,F401
 
 
 @dataclass(frozen=True)
