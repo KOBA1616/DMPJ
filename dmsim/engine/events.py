@@ -1650,6 +1650,11 @@ class EventMixin:
                 out[p] = cands
         return out
 
+    def _abare_second(self, ctrl) -> bool:
+        """アバレチェーン書き換え（「最初または2度目の攻撃なら」）が ctrl 側で有効か。"""
+        return any(self.s.cards[c].controller == ctrl and self.chars_ro(c).get("abare_chain_second")
+                   for c in self.bz_tops())
+
     def _collect_triggers(self, rec):
         """誘発チェック。離れた時の誘発で過去の状態を見るのは、その能力を持つカード自身だけ（603.5d）。"""
         s = self.s
@@ -1752,9 +1757,23 @@ class EventMixin:
             for i, ab, ab_face in abs_:
                 if host_only and "from_under" not in ab["when"]:
                     continue   # 宿主の lki 発生源は from_under 誘発専用（上の host_lki の注記参照）
+                ctrl0 = lsrc["controller"] if lsrc else s.cards[src].controller
+                abare2 = bool(ab.get("abare_chain")) and self._abare_second(ctrl0)
+                if abare2:
+                    # 「それがこのターン最初の攻撃なら」を「最初または2度目」に読み替える
+                    import copy as _copy
+                    ab = _copy.deepcopy(ab)
+                    _ord = (ab.get("when") or {}).get("ord")
+                    if _ord and _ord.get("eq") == 1:
+                        ab["when"]["ord"] = {"kind": _ord["kind"], "le": 2}
+                    _if = ab.get("if") or {}
+                    _cmp = _if.get("cmp") if isinstance(_if, dict) else None
+                    if _cmp and isinstance(_cmp[0], dict) and "turn_count" in _cmp[0] \
+                            and _cmp[1] == "<=" and _cmp[2] == 1:
+                        ab["if"] = {"cmp": [_cmp[0], "<=", 2]}
                 if not self._pattern_match(ab["when"], rec, src, lsrc):
                     continue
-                ctrl = lsrc["controller"] if lsrc else s.cards[src].controller
+                ctrl = ctrl0
                 sref = lsrc["ref"] if lsrc else s.ref(src)
                 if lsrc is None and s.cards[src].link:   # G・リンク: 発生源はグループの代表として扱う
                     sref = s.ref(self.link_rep(src))
@@ -1784,14 +1803,16 @@ class EventMixin:
                         continue
                     if first_key:
                         seen = s.turn_counters.get(first_key)
-                        if seen is not None and seen != rec["_eid"]:
+                        seen_list = seen if isinstance(seen, list) else ([] if seen is None else [seen])
+                        if rec["_eid"] not in seen_list and len(seen_list) >= (2 if abare2 else 1):
                             continue
                     p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
                                            ctrl, sref, rec, win)
                     self._push({"t": "deny_trigger", "pending": p, "trig": trig, "rec": rec,
                                 "src": src, "win": win, "once_key": once_key,
                                 "first_key": first_key,
-                                "first_eid": rec["_eid"] if first_key is not None else None})
+                                "first_eid": rec["_eid"] if first_key is not None else None,
+                                "first_limit": 2 if abare2 else 1})
                     continue
                 if ab.get("once_per_turn"):   # 「各ターンに一度」: このカード（オブジェクト）のこの能力は1ターンに1回だけ誘発する
                     key = f"once:{sref[0]}:{sref[1]}:{ab_face if ab_face is not None else ''}:{i}"
@@ -1801,9 +1822,11 @@ class EventMixin:
                 if ab.get("first_time"):      # 「各ターン、はじめて〜した時」: その出来事がこのターン最初に起きた時だけ誘発する
                     key = f"first:{ctrl}:{defn}:{ab_face if ab_face is not None else ''}:{i}"   # 同名カード・同能力で共有する（最初の出来事では全コピーが誘発する）
                     seen = s.turn_counters.get(key)
-                    if seen is not None and seen != rec["_eid"]:
-                        continue
-                    s.turn_counters[key] = rec["_eid"]
+                    seen_list = seen if isinstance(seen, list) else ([] if seen is None else [seen])
+                    if rec["_eid"] not in seen_list:
+                        if len(seen_list) >= (2 if abare2 else 1):
+                            continue
+                        s.turn_counters[key] = seen_list + [rec["_eid"]]
                 p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
                                        ctrl, sref, rec, win)
                 s.pending.append(p)
@@ -2308,9 +2331,11 @@ def h_deny_trigger(eng, t):
         return None   # 同じ能力がこの束で二重に保留され、先に解決された
     if t.get("first_key"):
         seen = s.turn_counters.get(t["first_key"])
-        if seen is not None and seen != t.get("first_eid"):
-            return None
-        s.turn_counters[t["first_key"]] = t["first_eid"]
+        seen_list = seen if isinstance(seen, list) else ([] if seen is None else [seen])
+        if t.get("first_eid") not in seen_list:
+            if len(seen_list) >= t.get("first_limit", 1):
+                return None
+            s.turn_counters[t["first_key"]] = seen_list + [t["first_eid"]]
     if t.get("once_key"):
         s.turn_counters[t["once_key"]] = 1
     s.pending.append(p)

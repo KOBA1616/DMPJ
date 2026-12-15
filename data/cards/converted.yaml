@@ -279443,6 +279443,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279492,6 +279493,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279578,6 +279580,7 @@ cards:
       duration: end_of_turn
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279642,6 +279645,7 @@ cards:
       tapped: true
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279693,6 +279697,7 @@ cards:
       count: 1
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279734,6 +279739,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279819,6 +279825,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279878,6 +279885,7 @@ cards:
       duration: end_of_turn
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279928,6 +279936,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -279976,6 +279985,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280012,6 +280022,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280053,6 +280064,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280103,6 +280115,7 @@ cards:
         count: 1
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280165,6 +280178,7 @@ cards:
       - s_trigger
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280244,6 +280258,7 @@ cards:
         reason: put
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280289,6 +280304,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280327,6 +280343,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -280389,6 +280406,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -289839,6 +289857,7 @@ cards:
       select:
         ref: event.subject
     first_time: true
+    abare_chain: true
     kind: trigger
     when:
       event: attack
@@ -314805,6 +314824,7 @@ cards:
         owner: you
         zone: bz
     first_time: true
+    abare_chain: true
     kind: trigger
     when:
       event: attack_end
@@ -322592,6 +322612,7 @@ cards:
       select:
         ref: event.subject
     first_time: true
+    abare_chain: true
     kind: trigger
     when:
       event: attack
@@ -479393,6 +479414,7 @@ cards:
           count: all
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -479447,6 +479469,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -514199,6 +514222,7 @@ cards:
           reason: return
     - kind: trigger
       first_time: true
+      abare_chain: true
       when:
         event: attack
         subject:
@@ -514987,6 +515011,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -532975,6 +533000,7 @@ cards:
             tapped: false
       duration: end_of_turn
   - kind: trigger
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -538971,6 +538997,7 @@ cards:
   abilities:
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -542651,6 +542678,7 @@ cards:
     mod:
       ignore_cannot_attack: true
   - kind: trigger
+    abare_chain: true
     when:
       event: battle_win
       subject:
@@ -544423,6 +544451,7 @@ cards:
       duration: end_of_turn
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -544793,6 +544822,7 @@ cards:
       must_attack_creature: true
   - kind: trigger
     first_time: true
+    abare_chain: true
     when:
       event: attack
       subject:
@@ -594562,3 +594592,112 @@ cards:
     review: pending
     notes: はじめて選べないは mod first_be_chosen_protection（候補に入った最初の相手選択で外れて消費）。無色カードの全文明扱いは
       mana_all_civs の filter/if 拡張（裏向きマナは無色として一致）。
+- id: dmex19-m5
+  name: 剛力羅王 ゴリオ・ブゴリ
+  types:
+  - creature
+  civs:
+  - light
+  - nature
+  cost: 4
+  power: 5000
+  races:
+  - ビーストフォーク
+  - 暴拳王国
+  mana: 1
+  text: 'マッハファイター
+
+    アバレチェーン：自分のクリーチャーが攻撃する時、それがこのターン最初の攻撃なら、このターン、そのクリーチャーのパワーを２倍にし、「パワード・ブレイカー」を与える。（「パワード・ブレイカー」を持つクリーチャーは、そのパワー6000ごとにシールドをさらに１つブレイクする）
+
+    自分のクリーチャーの「アバレチェーン」のテキストにある「それがこのターン最初の攻撃なら」を、「それがこのターン最初または２度目の攻撃なら」に変える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: attack
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+    first_time: true
+    abare_chain: true
+    effect:
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        double_power: true
+        grant:
+        - powered_breaker
+      duration: end_of_turn
+  - kind: static
+    affects: self
+    mod:
+      abare_chain_second: true
+  source:
+    official: dmex19-m5
+    review: pending
+    notes: 'アバレチェーン能力には abare_chain: true の印（既存28枚にも遡及付与）。書き換えは static mod abare_chain_second
+      で、first_time/ord/if の各形を2度目まで読み替える。'
+    aliases:
+    - dmrp16-km3
+- id: dmex18-051
+  wondouble: true
+  faces:
+  - name: 計略の手
+    types:
+    - spell
+    civs:
+    - water
+    cost: 2
+    text: 'ワンダブル（このカードのコストを両方支払って、両方の呪文を使ってもよい）
+
+      相手の進化でないクリーチャーを１体選び、持ち主の手札に戻す。'
+    spell:
+    - op: bounce
+      select:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+          not_types:
+          - evolution
+        count: 1
+  - name: 陰謀の手
+    types:
+    - spell
+    civs:
+    - darkness
+    cost: 2
+    text: 相手の手札を１枚見ないで選び、捨てさせる。
+    spell:
+    - op: discard
+      select:
+        zone: hand
+        owner: opp
+        count: 1
+        chooser: random
+  mana: 1
+  text: 'ワンダブル（このカードのコストを両方支払って、両方の呪文を使ってもよい）
+
+    相手の進化でないクリーチャーを１体選び、持ち主の手札に戻す。'
+  source:
+    official: dmex18-051
+    review: pending
+    notes: 'ワンダブルは wondouble: true＋faces（両面呪文）。両方のコスト合計と両文明を払う選択肢がメインステップに出る。'

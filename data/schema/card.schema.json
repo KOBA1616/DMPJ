@@ -22,6 +22,9 @@
   "flip": {
    "type": "boolean"
   },
+  "wondouble": {
+   "type": "boolean"
+  },
   "name": {
    "type": "string"
   },
@@ -5319,6 +5322,7 @@
       "$ref": "#/$defs/ability"
      }
     },
+    "abare_chain_second": {},
     "add_civs": {},
     "attack_cost": {},
     "attack_target_choice": {},
@@ -5367,6 +5371,7 @@
    "additionalProperties": false,
    "propertyNames": {
     "enum": [
+     "abare_chain_second",
      "add_civs",
      "add_names",
      "add_of",
@@ -5912,6 +5917,7 @@
       "shield"
      ]
     },
+    "abare_chain": {},
     "accel": {},
     "any_attacker": {},
     "bazurenda": {},

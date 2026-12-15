@@ -1128,6 +1128,8 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
                 ch["must_be_chosen"] = True
             if m.get("first_be_chosen_protection"):
                 ch["first_be_chosen_protection"] = True
+            if m.get("abare_chain_second"):
+                ch["abare_chain_second"] = True
             if m.get("must_be_chosen_max_bundle"):   # 第860弾: 束サイズ最大の選択強制
                 ch["must_be_chosen_max_bundle"] = True
             if m.get("negate_cost_reduction"):   # 第865弾

@@ -103,6 +103,12 @@ class TurnMixin:
                 if fi is not None:
                     opt["face"] = fi
                 out.append(opt)
+            if d.wondouble and len(d.faces) == 2 and self.permits(cid, "cast"):
+                _sum = sum(f.cost for f in d.faces)
+                _civs = sorted({c for f in d.faces for c in f.civs})
+                if self._mana_choices(cid, p, 0, cost=_sum, civs=_civs, limit=1):
+                    out.append({"key": f"{o['key']}:wondouble", "cid": cid,
+                                "name": "／".join(f.name for f in d.faces), "face": 0, "wondouble": True})
             for fi, f in d.playable_faces():
                 # G・ゼロ: コストを支払わずに召喚／唱える。従来はクリーチャーだけだったが、
                 # 呪文も free_if で登録されている（dm23rp1-t10 等15枚）のに選択肢が出ず、
@@ -1494,6 +1500,11 @@ def st_main(eng, t):                                    # 504
             task["fushigi"] = True
         if o.get("neo") or o.get("grave_evo"):
             task["evo_mode"] = True
+        if o.get("wondouble"):
+            _d = eng.cdef(o["cid"])
+            task["wondouble"] = True
+            task["cost_override"] = sum(f.cost for f in _d.faces)
+            task["cost_civs"] = sorted({c for f in _d.faces for c in f.civs})
         eng._push(task)
 
 
@@ -2385,7 +2396,9 @@ def h_play(eng, t):
         if t.get("via_card"):   # 第902弾: 特定カードの能力で唱えた（cast_via_named の照合用。op_play_free が刻む）
             env["cast_via"] = t["via_card"]
             env["cast_from"] = from_zone
-        spell_ops = list(d.spell) + (list(d.sst_spell) if s.cards[cid].sst else []) \
+        spell_ops = (list(eng.cdef(cid).faces[0].spell) + list(eng.cdef(cid).faces[1].spell)
+                     if t.get("wondouble") else list(d.spell)) \
+            + (list(d.sst_spell) if s.cards[cid].sst else []) \
             + (list(d.stp_spell) if s.cards[cid].stp else []) \
             + (list(d.odrive_spell) if s.cards[cid].odrive else []) \
             + (list(d.kicker["then"]) if getattr(d, "kicker", None) and t.get("kicker_paid") else [])
