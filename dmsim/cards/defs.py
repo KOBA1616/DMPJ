@@ -27,7 +27,7 @@ EVENTS = {"move", "draw", "cast", "execute", "summon", "attack", "block", "break
           "use_s_trigger", "battle_end", "trigger", "janken", "flip"}   # trigger（第270弾）: 自身の出た時能力が誘発したこと。janken（第271弾）: ジャンケン1投の公開（両者の手・勝者）。あいこも1投として発表する
 ABILITY_KINDS = {"trigger", "replace", "static", "declare", "activate", "silent", "state", "partner"}   # state: 状態を常に見て、満たされたら勝敗が決まる常在効果（if と effect: [win/lose]）。partner: [P]能力（単独では機能せず、キズナ等で「使う」ことで解決する）
 ABILITY_KEYS = {"kind", "when", "if", "effect", "instead", "optional", "affects", "mod", "zone", "keyword", "cost", "id",
-                "once_per_turn", "first_time", "abare_chain", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "no_extra_turn", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "enter_limit", "group"}
+                "once_per_turn", "first_time", "abare_chain", "replace_batch", "sst", "stp", "odrive", "choukon", "bazurenda", "any_attacker", "continue", "dswitch", "sforce", "fort_e", "redirect", "accel", "no_lose", "no_extra_turn", "mana_boost", "suppress_triggers", "untap_limit", "protect_hand", "mana_all_civs", "cast_limit", "enter_limit", "group"}
 REASONS = {"put", "destroy", "return", "discard", "charge", "summon", "cast", "break",
            "draw", "battle", "sba", "resolve", "evolve", "seal"}
 LOSE_REASONS = {"direct_attack", "deck_out", "state", "effect"}   # 第188弾: 敗北イベントの reason（when の照合用。移動の reason とは別）

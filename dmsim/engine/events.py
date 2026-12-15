@@ -25,6 +25,10 @@ class EventMixin:
             evs = [dict(e, replaced=True) for e in evs]   # 置換後のイベントはそれ以上置換しない（101.5）
         return {"t": "event", "evs": evs, "i": 0, "rp": 0, "skip": [], "instead": [], "captured": [], "applying": False}
 
+    def _batch_token(self, t) -> str:
+        """同時イベントの束の識別子（replace_batch の消費判定用）。"""
+        return repr([(e.get("ev"), e.get("subject"), e.get("to"), e.get("reason")) for e in t.get("evs", [])])
+
     def _replacement(self, t, ev, p):
         """プレイヤー p の置換効果の選択。同じプレイヤーの複数は本人が選ぶ（609.8）。
         戻り値: None（置換なし）/ Decision / 置換後に実行する effect タスク。"""
@@ -61,8 +65,9 @@ class EventMixin:
                     if ab.get("once_per_turn"):   # 「各ターンに一度」の置換（第196弾。誘発側は
                         # events の誘発収集で見るが、置換側はここで見る。印は選ばれた時に付ける）
                         r = self.s.ref(src)
-                        if self.s.turn_counters.get(f"once:replace:{r[0]}:{r[1]}:{i}"):
-                            continue
+                        mark = self.s.turn_counters.get(f"once:replace:{r[0]}:{r[1]}:{i}")
+                        if mark and not (ab.get("replace_batch") and mark == self._batch_token(t)):
+                            continue   # replace_batch: 同じ束の同時イベントには全て適用できる（「1体以上捨てる時、それらをすべて」）
                     cands.append((src, i, ab))
         cands_ab = [((s_, i), ab) for s_, i, ab in cands]
         if cands:
@@ -80,7 +85,8 @@ class EventMixin:
                 ab = next(a for j, a in cands_ab if j == (src, i))
                 if ab.get("once_per_turn"):
                     r = self.s.ref(src)
-                    self.s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = 1
+                    self.s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = \
+                        self._batch_token(t) if ab.get("replace_batch") else 1
                 child = self._child(ab["instead"], env)
                 if ab.get("continue"):   # 第897弾: 割り込み型は元の出来事も適用する。呼び出し側（event タスク）が skip を付けない印
                     child["continue_replace"] = True

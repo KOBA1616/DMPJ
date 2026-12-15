@@ -594701,3 +594701,74 @@ cards:
     official: dmex18-051
     review: pending
     notes: 'ワンダブルは wondouble: true＋faces（両面呪文）。両方のコスト合計と両文明を払う選択肢がメインステップに出る。'
+- id: dm24ex3-rp1s08
+  name: グラディアン・バレット・ドラゴン
+  types:
+  - creature
+  civs:
+  - fire
+  cost: 5
+  power: 7000
+  races:
+  - アーマード・ドラゴン
+  mana: 1
+  keywords:
+  - speed_attacker
+  - double_breaker
+  text: 'スピードアタッカー
+
+    W・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の手札を１枚捨て、カードを１枚引く。
+
+    各ターンに一度、コスト３以下のクリーチャーを１体以上自分の手札から捨てる時、それらを墓地に置くかわりにすべて出してもよい。このターン、それらに「スピードアタッカー」を与える。'
+  abilities:
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+    - op: draw
+      count: 1
+  - kind: replace
+    optional: true
+    once_per_turn: true
+    replace_batch: true
+    when:
+      event: move
+      from: hand
+      to: graveyard
+      reason: discard
+      subject:
+        owner: you
+        filter:
+          types:
+          - creature
+          cost_le: 3
+    instead:
+    - op: move
+      select:
+        ref: event.subject
+      to: bz
+      reason: put
+    - op: modify
+      select:
+        ref: event.subject
+      mod:
+        grant:
+        - speed_attacker
+      duration: end_of_turn
+      after_move: true
+  source:
+    official: dm24ex3-rp1s08
+    review: pending
+    notes: 「1体以上捨てる時、それらをすべて」は once_per_turn＋replace_batch（同じ束の同時捨て全てに置換を適用し、消費は1回）。
+    aliases:
+    - dm24ex3-rp1tr06
+    - dm24rp1-s08
+    - dm24rp1-tr06

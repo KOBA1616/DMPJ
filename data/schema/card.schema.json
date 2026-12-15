@@ -2189,6 +2189,9 @@
        },
        "if": {
         "$ref": "#/$defs/cond"
+       },
+       "after_move": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -5935,6 +5938,7 @@
     "odrive": {},
     "protect_hand": {},
     "redirect": {},
+    "replace_batch": {},
     "sforce": {},
     "sst": {},
     "stp": {},

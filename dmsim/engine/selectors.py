@@ -1107,6 +1107,10 @@ class SelectorMixin:
                 refs = [v] if isinstance(v, list) else []
             elif r in ("event.subject", "subject"):   # subject は event.subject の別名（変換データが両形を使う）
                 refs = [env["event"]["subject"]]
+            elif r == "event.subject_moved":   # 置換で移動した後の subject（gen が1増えた姿。捨てる置換で出た後の付与用）
+                subj = env["event"]["subject"]
+                c = s.cards[subj[0]]
+                return [c.cid] if c.gen == subj[1] + 1 else []
             else:
                 refs = env.get("vars", {}).get(r, [])
             f = sel.get("filter")   # 「その中の水のカード」: 変数のカードをさらに絞る
