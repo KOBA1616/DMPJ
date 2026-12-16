@@ -7,6 +7,9 @@ CHEAT を levels に入れても上限値として report に載るだけ。V（
 """
 from __future__ import annotations
 
+import os
+import sys
+
 from dataclasses import dataclass
 from typing import Any, Callable, Sequence
 
@@ -235,10 +238,18 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
                 from ..search import turn as _TS
                 _old = _TS.ROUTE_WANT
-                if lap_hint and procs[i][0] and procs[i][0].get("moves"):   # 証明書の周を先に回してから公平探索に渡す
-                    _st, _n = X.cert_laps(eng, {**procs[i][0], "origin": X.origin_key(procs[i][0]["origin"])})
-                    out_["laps"] = _n
-                    eng = _st
+                if lap_hint:   # 証明書の周を先に回してから公平探索に渡す。周の札が全部デッキにある証明書だけ使う（入口が別デッキ用の証明書を持つことがある）
+                    import re as _re
+                    ids = set(deck)
+                    for q, (c_, _sc) in enumerate(procs):
+                        toks = {t for kk in (c_ or {}).get("moves", [[]])[-1:] for st in kk for w in st[1] for t in _re.split(r"[:,]", w) if t in rules.cards}
+                        if os.environ.get("DMSIM_DBG_EXEC"):
+                            print("LAPCAND", q, bool(c_), sorted(toks - ids)[:5], file=sys.stderr)
+                        if c_ and c_.get("moves") and toks <= ids:
+                            _st, _n = X.cert_laps(eng, {**c_, "origin": X.origin_key(c_["origin"])}, roles=(X._core_ids(lss[q]), set(rules.cards)))
+                            out_["laps"] = _n
+                            eng = _st
+                            break
                 if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
                     _TS.ROUTE_WANT = lambda e, p_, core=core: core

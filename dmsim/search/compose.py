@@ -320,6 +320,12 @@ def enumerate_moves_lds(eng, origin_key: str, *, player: int = 0, max_nodes: int
     return out, total
 
 
+def _dbg(*a):
+    import os, sys
+    if os.environ.get("DMSIM_DBG_EXEC"):
+        print("REPLAYFAIL", *a, file=sys.stderr)
+
+
 def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | None = None):
     """記録した選択列を、選択肢の key で同じ順に再生する。途中で key が無ければ None。成功なら（終わりの局面, 終了種別）。
     roles=(keep, idset) を渡すと、同じ key が無い時に役割が同じ選択肢（keep 以外の札は何でもよい）で当てはめる（search/roles.py）。"""
@@ -343,11 +349,16 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         kind, want = keys[i]
         have = [o["key"] for o in d["options"]]
         if kind != d["kind"]:
+            _dbg("kind", i, kind, d["kind"], want, [o["key"] for o in d["options"]])
             return None
+        if kind == "pay_mana" and roles and any(w not in have for w in want):
+            e.answer([0]); i += 1   # 支払いの札の組は交換できる資源の選び方（手順実行器と同じく既定の払い方）。役割での当てはめの時だけ
+            continue
         if any(w not in have for w in want):
             from . import roles as RL
             idx = RL.pick(want, have, *roles) if roles else None
             if idx is None or not _legal(d, idx):
+                _dbg("role", i, kind, idx, want, have, "roles=", bool(roles), roles and len(roles[1]))
                 return None
             e.answer(idx); i += 1
             continue

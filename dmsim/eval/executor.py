@@ -107,7 +107,7 @@ def _to_origin(e, k: str):
     return e0 if d is not None else None
 
 
-def cert_laps(e, cert: dict, max_laps: int = 60):
+def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
     """M の局面から、証明書の1周を起点が打てる限り繰り返し再生する（資源が尽きる・周が再生できない・勝ちが決まるまで）。戻り (局面, 回した周)。"""
     cur, n, k = e.clone(), 0, cert["origin"]
     lap = [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]]
@@ -117,7 +117,9 @@ def cert_laps(e, cert: dict, max_laps: int = 60):
             print("LAP?", n, d and d["kind"], d and [o["key"] for o in d["options"]][:10], k, file=sys.stderr)
         if d is None or cur.s.result or d["player"] != 0 or k not in [o["key"] for o in d["options"]]:
             break
-        r = C.replay(cur, k, lap)
+        r = C.replay(cur, k, lap, roles=roles)
+        if os.environ.get("DMSIM_DBG_EXEC"):
+            print("LAPRES", n, r is None, bool(roles), len(lap), lap[:3], file=sys.stderr)
         if r is None:
             break
         cur, n = r[0], n + 1
