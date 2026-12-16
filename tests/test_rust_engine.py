@@ -725,3 +725,25 @@ def test_static_others_deny_allow_grant_match(real_env, seed):
     spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
     res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
     assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_tap_no_untap_next_cards_match(real_env, seed):
+    """tap の no_untap_next（フリーズ: 次の持ち主のターンのはじめにアンタップしない）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"no_untap_next": true' in s
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 3, len(cards)
+    rnd = random.Random(seed + 6100)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res

@@ -249,6 +249,8 @@ def _simple_effect(ops, top=True) -> bool:
             continue
         if k in ("tap", "untap") and set(o) <= {"op", "select"} and _simple_selector(o.get("select")):
             continue
+        if k == "tap" and set(o) == {"op", "select", "no_untap_next"} and isinstance(o["no_untap_next"], bool) and _simple_selector(o.get("select")):
+            continue   # フリーズ: 次の持ち主のターンのはじめにアンタップしない印を付けてタップする
         if k == "flip_down" and set(o) <= {"op", "select"} and _simple_selector(o.get("select")) and o["select"].get("zone") in ("mana", "shield"):
             continue   # 裏向きにする（マナは無色として払う）。イベントは作らない
         if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") == "end_of_turn" \

@@ -16,6 +16,9 @@
 """
 from __future__ import annotations
 
+import os
+import sys
+
 import random
 from collections import Counter
 
@@ -104,6 +107,57 @@ def _to_origin(e, k: str):
     return e0 if d is not None else None
 
 
+def _charge_to_origin(cur, k, roles):
+    """M に着いたのがチャージの選択の前（ターンの頭）で、周の起点 k がまだ選べない時: チャージを1回済ませて起点が選べる局面にする。
+    チャージする札は核でない札を先に（核の札は周で使う）、次に核の札、最後にチャージしない。起点が選べるようにならなければ元の局面のまま。"""
+    d = cur.advance()
+    if d is None or d["player"] != 0 or d["kind"] != "charge":
+        return cur
+    keys = [o["key"] for o in d["options"]]
+    if k in keys:
+        return cur
+    core = set(roles[0]) if roles else set()
+    for o in sorted(keys, key=lambda x: (x == "pass", x.split(":", 1)[-1] in core)):
+        c = cur.clone()
+        c.answer_by_keys([o])
+        d2 = c.advance()
+        if d2 is not None and d2["player"] == 0 and k in [q["key"] for q in d2["options"]]:
+            if os.environ.get("DMSIM_DBG_EXEC"):
+                print("LAPCHARGE", o, file=sys.stderr)
+            return c
+    return cur
+
+
+def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
+    """M の局面から、証明書の1周を起点が打てる限り繰り返し再生する（資源が尽きる・周が再生できない・勝ちが決まるまで）。戻り (局面, 回した周)。"""
+    cur, n, k = e.clone(), 0, cert["origin"]
+    partial = 0
+    lap = [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]]
+    cur = _charge_to_origin(cur, k, roles)
+    while n < max_laps:
+        d = cur.advance()
+        if os.environ.get("DMSIM_DBG_EXEC"):
+            print("LAP?", n, d and d["kind"], d and [o["key"] for o in d["options"]][:10], k, file=sys.stderr)
+        if d is None or cur.s.result or d["player"] != 0 or k not in [o["key"] for o in d["options"]]:
+            break
+        r = C.replay(cur, k, lap, roles=roles)
+        if os.environ.get("DMSIM_DBG_EXEC"):
+            print("LAPRES", n, r is None, bool(roles), len(lap), lap[:3], file=sys.stderr)
+        if r is None:
+            break
+        cur, n = r[0], n + 1
+        if r[1] == "result":
+            break
+        if r[1] == "partial":
+            partial += 1
+            if partial >= 3:   # 途中で切れる周が続いたら（資源が尽きた）打ち切る
+                break
+    if os.environ.get("DMSIM_DBG_EXEC"):
+        z = lambda zn: sorted(cur.s.cards[c].defn for c in cur.zlist(zn, 0))
+        print("LAPEND", n, partial, "deck", len(cur.zlist("deck", 0)), "bz", z("bz"), "hand", z("hand"), "mana", len(cur.zlist("mana", 0)), "grave", len(cur.zlist("graveyard", 0)), file=sys.stderr)
+    return cur, n
+
+
 def _run_loops(e, cert: dict, laps: int | None):
     """証明書の周を順に再生。戻り (局面, 回した周, 外れた周 or None)。"""
     cur, n = e, 0
@@ -144,7 +198,7 @@ def _where(s, defn: str) -> str:
 
 def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_turn: int = 4, budget: int | None = None, opp_level: int = 0,
             fallback: bool = False, start=None, wait: bool = True, tutors: dict | None = None,
-            stop_at: int | None = None, check_loop: bool = True) -> dict:
+            stop_at: int | None = None, check_loop: bool = True, loop_more: bool = False) -> dict:
     """1局の手順実行。start を渡すとその局面（M に着いた Engine）から実行する。fallback=True なら外れた所から公平探索（FAIR、1局が重い）で続けて勝てたかも記録する（既定は手順だけ）。戻り: {seed, m, loop_laps, win, procedural, fallback, win_turn, cause, miss}。"""
     from ..search.api import fair_game
     cert = {**cert, "origin": origin_key(cert["origin"])}   # 札 ID だけの起点は攻撃の起点キーにする（登録簿の証明書はこの形がある）
@@ -202,6 +256,8 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 skip_same("charge")
                 continue
             if not cands:
+                if os.environ.get("DMSIM_DBG_EXEC"):
+                    print("NOCAND", d["kind"], own_turn(cur, 0), have[:10], [(ptr[t], len(scripts[t])) for t in range(len(scripts))], len(cur.zlist("deck", 0)), file=sys.stderr)
                 if d["kind"] == "charge":
                     filler = next((q for q, k in enumerate(have) if k != "pass" and not _core_key([k], core)), have.index("pass") if "pass" in have else 0)
                     cur.answer([filler])
@@ -277,6 +333,16 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
                 if d["kind"] == "pay_mana":
                     cur.answer([0])   # 支払いの札の組は交換できる資源の選び方。手順に縛らず既定の払い方にする
                     continue
+                if loop_more and cert.get("moves") and out.get("extra_laps", 0) < 60 and d["kind"] == "main" and cert["origin"] in have \
+                        and all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))):
+                    # 手順が尽きたが勝っていない: 資源（自分の山札）が減り続ける限り、証明書の周を足して回す（勝ち条件が成立するか、周が再生できなくなるまで）
+                    deck0 = len(cur.zlist("deck", 0))
+                    r_ = C.replay(cur, cert["origin"], [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]])
+                    if r_ is not None:
+                        cur = r_[0]
+                        out["extra_laps"] = out.get("extra_laps", 0) + 1
+                        if r_[1] == "result" or len(cur.zlist("deck", 0)) < deck0 or out["extra_laps"] < 3:
+                            continue
                 why = "手順の終わり" if all(ptr[t] >= len(scripts[t]) for t in range(len(scripts))) else "取れる手が無い"
                 nxt = [scripts[t][ptr[t]] for t in range(len(scripts)) if ptr[t] < len(scripts[t])]
                 need = {tok for st in nxt for w in st[1] for tok in w.replace(",", ":").split(":") if tok in core}
