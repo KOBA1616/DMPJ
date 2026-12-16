@@ -26,6 +26,16 @@ def own_turn(eng: Engine, me: int, turn: int | None = None) -> int:
 
 # ---- 相手役 -------------------------------------------------------------------------------------
 
+_DEFAULT_ORDER_FN = None
+
+
+def set_default_order_fn(fn) -> None:
+    """order_fn を渡さずに作る TurnSearch の既定の並べ替えを設定する（None で解除）。
+    測定の並列は fork なので、親で設定すれば子にも届く（base/parallel.py）。並べ替えだけなら探索の完全性は保たれる。"""
+    global _DEFAULT_ORDER_FN
+    _DEFAULT_ORDER_FN = fn
+
+
 def charge_only_policy(eng: Engine, d: dict) -> list[int]:
     """マナチャージだけする相手。マナが増え続けるので、ロックが本当に相手の成長を止めているかを見分けられる。"""
     if d["kind"] == "charge":
@@ -295,7 +305,9 @@ class TurnSearch:
                  order_fn=None):
         self.time_limit = time_limit          # 1手の探索の実時間の上限（秒）。超えたら budget 切れと同じく貪欲に打ち切る。None は無制限（再現性のため既定）
         self.value_fn = value_fn              # 葉の評価を差し替える関数 f(eng, me)（None なら evaluate）。勝敗を使わない局面評価の測定用
-        self.order_fn = order_fn              # 候補の並べ替え f(eng, d, cands) -> cands（Phase 12: 学習方策による並べ替え用。None は従来どおり）
+        # 候補の並べ替え f(eng, d, cands) -> cands（Phase 12: 学習方策による並べ替え用）。None ならプロセス既定
+        # （set_default_order_fn。A/B 測定で FairTurnSearch・play_cheat の内側まで届かせる口。既定は None で従来どおり）
+        self.order_fn = order_fn if order_fn is not None else _DEFAULT_ORDER_FN
         self.me = me
         self.deck_floor: int | None = None    # 自分の山札がこの枚数以下になる局面は探索しない（周回を回し切っての山札切れ自滅を避ける。None は無効）
         self.budget = budget
