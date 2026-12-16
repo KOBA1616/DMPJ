@@ -30,3 +30,10 @@ def set_route_want(f):
     from . import turn as _t
     old, _t.ROUTE_WANT = _t.ROUTE_WANT, f
     return old
+
+
+def set_avoid_play(f):
+    """メインフェイズで場に出す手を後回しにする札の定義ID集合を返す関数 f(eng, player) を差し替え、古い関数を返す（None で既定）。"""
+    from . import turn as _t
+    old, _t.AVOID_PLAY = _t.AVOID_PLAY, f
+    return old

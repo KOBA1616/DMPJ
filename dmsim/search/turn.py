@@ -90,6 +90,12 @@ def _rank(eng: Engine, d: dict, w: Weights) -> list[int]:
             free_now = set()
 
     dw = _drawout_order(eng, d) if DRAWOUT_ORDER() else None
+    avoid = set()
+    if AVOID_PLAY is not None and kind == "main":
+        try:
+            avoid = AVOID_PLAY(eng, p)
+        except Exception:
+            avoid = set()
     want = set()
     if ROUTE_WANT is not None and kind == "main":
         try:
@@ -109,6 +115,8 @@ def _rank(eng: Engine, d: dict, w: Weights) -> list[int]:
         if kind == "main":
             if k == "pass":
                 return (1, 0, 0)
+            if avoid and k.startswith("play:") and "cid" in o and eng.s.cards[o["cid"]].defn in avoid:
+                return (0, 2, -cost(o))   # 目標の形が手札・墓地に求める札を場に出す手は後回し（候補は消さない）
             return (0, 0 if want and "cid" in o and eng.s.cards[o["cid"]].defn in want else 1, -cost(o))
         if kind == "attack":
             if k == "pass":
@@ -172,6 +180,8 @@ KEEP_HAND = None
 
 # 経路の次の段に要る札を、メインフェイズで先に使う（plan.blend.route_want）。callable(eng, player) -> 定義IDの集合。None（既定）は従来どおり。
 ROUTE_WANT = None
+# 目標の形（入口の M）が手札・墓地に求める札で、場に出す手を後回しにする口。callable(eng, player) -> 定義IDの集合。None（既定）は従来どおり
+AVOID_PLAY = None
 
 
 def _from_hand_to_grave(eng, d) -> bool:

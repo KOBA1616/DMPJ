@@ -211,7 +211,7 @@ def _reach_end(eng, goal, labels) -> dict:
 
 
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
                  start_moves: int = 0, start_soft: float = 0.0) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
@@ -375,7 +375,18 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             alt_engs = alts or [eng]
         else:
             alt_engs = None
-            r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=global_turns(max_own_turn), seed=sd, opp_policy=pol, **(fair_opts or {}))
+            _oldav = None
+            if keep_shape:   # 入口の M が手札・墓地に求めて場には求めない札を、場に出す手で後回しにする（M の条件から自動、札名の決め打ちなし）
+                from ..search.api import set_avoid_play
+                sh = {p_.match.get("name") for g_ in getattr(goal, "goals", []) for p_ in getattr(g_, "preds", [])
+                      if isinstance(p_.match.get("name"), str) and (p_.zone in ("hand", "graveyard"))}
+                sh -= {p_.match.get("name") for g_ in getattr(goal, "goals", []) for p_ in getattr(g_, "preds", []) if p_.zone == "bz"}
+                _oldav = set_avoid_play(lambda e_, pl_, sh=sh: sh if pl_ == 0 else set())
+            try:
+                r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=global_turns(max_own_turn), seed=sd, opp_policy=pol, **(fair_opts or {}))
+            finally:
+                if keep_shape:
+                    set_avoid_play(_oldav)
             reached, eng = r["reached"], r.get("engine")
             if not reached and r.get("last") is not None:   # 診断: 届かずに止まった局面で、どの入口のどの条件が足りないか
                 row["reach_end"] = _reach_end(r["last"], goal, labels)
