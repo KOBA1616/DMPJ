@@ -88,3 +88,21 @@ class ShapeGoal:
 
     def __getattr__(self, k):
         return getattr(self.base, k)
+
+
+class DigGoal:
+    """到達の導きに「山札を掘った量」を足す包み。判定（met）は元の目標のまま。fraction = 元 + w×(自分の山札が減った割合)。
+    引く・墓地へ落とす手の後の局面を、手の並べ替えでなく点数で先に残す（ビームは候補の並びを使わないため）。"""
+
+    def __init__(self, base, w: float = 0.2, deck0: int = 40):
+        self.base, self.w, self.deck0 = base, w, deck0
+
+    def met(self, eng) -> bool:
+        return self.base.met(eng)
+
+    def fraction(self, eng) -> float:
+        dug = max(0.0, 1.0 - len(eng.zlist("deck", 0)) / self.deck0)
+        return min(1.0, self.base.fraction(eng) + self.w * dug)
+
+    def __getattr__(self, k):
+        return getattr(self.base, k)
