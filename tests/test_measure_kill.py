@@ -196,9 +196,9 @@ def test_measure_kill_deadline_and_resume(rules, tmp_path, monkeypatch):
     monkeypatch.setattr(R, "RESULTS_DIR", tmp_path)
     deck = load_deck("data/decks/saga_user_v1.yaml")
     kw = dict(info="cheat", width=5, budget=50, m_alts=1, workers=1, save="t", finish="direct", max_own_turn=1)
-    r0 = api.measure_kill(rules, deck, ["saga"], [101, 102], deadline=time.time() - 1, **kw)
+    r0 = api.measure_kill(rules, deck, ["saga"], [101, 102], seconds=0, **kw)
     assert r0["rows"] == [] and r0["partial"]["pending"] == [101, 102]
-    r1 = api.measure_kill(rules, deck, ["saga"], [101, 102], deadline=None, **kw)
+    r1 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)
     assert r1["partial"]["pending"] == [] and len(r1["rows"]) == 2
     r2 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)   # 保存済み: 測り直さない
     assert r2["partial"]["resumed"] == 2 and [x["seed"] for x in r2["rows"]] == [101, 102]
