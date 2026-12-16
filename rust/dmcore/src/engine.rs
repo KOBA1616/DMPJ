@@ -2730,12 +2730,20 @@ impl Engine {
                     // 「各ターン、はじめて〜した時」: その出来事がこのターン最初に起きた時だけ誘発する（同名カード・同能力で共有。Python と同じ鍵）
                     let key = format!("first:{}:{}:{}:{}", ctrl, defn, ab_face.map_or(String::new(), |f| f.to_string()), i);
                     let eid = rec["_eid"].clone();
-                    if let Some(seen) = self.s.turn_counters.get(&key) {
-                        if seen != &eid {
+                    // Python は seen をリストで持つ（アバレチェーン2度目対応）。形を合わせる
+                    let seen_list: Vec<Value> = match self.s.turn_counters.get(&key) {
+                        Some(Value::Array(a)) => a.clone(),
+                        Some(v) => vec![v.clone()],
+                        None => vec![],
+                    };
+                    if !seen_list.contains(&eid) {
+                        if !seen_list.is_empty() {
                             continue;
                         }
+                        let mut nl = seen_list;
+                        nl.push(eid);
+                        self.s.turn_counters.insert(key, Value::Array(nl));
                     }
-                    self.s.turn_counters.insert(key, eid);
                 }
                 self.s.seq += 1;
                 let mut p = json!({"pid": self.s.seq, "kind": "normal", "win": win, "controller": ctrl, "src": sref, "defn": defn, "ab": i,
