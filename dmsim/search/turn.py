@@ -29,6 +29,18 @@ def own_turn(eng: Engine, me: int, turn: int | None = None) -> int:
 _DEFAULT_ORDER_FN = None
 
 
+BEAM_PRIOR_W = 0.0   # M 到達のビーム(reach_target)で、方策の順位 rank の子の点数から BEAM_PRIOR_W*rank を引く（0 は並べ替えだけ）
+
+
+def default_order_fn():
+    return _DEFAULT_ORDER_FN
+
+
+def set_beam_prior_weight(wt: float) -> None:
+    global BEAM_PRIOR_W
+    BEAM_PRIOR_W = float(wt)
+
+
 def set_default_order_fn(fn) -> None:
     """order_fn を渡さずに作る TurnSearch の既定の並べ替えを設定する（None で解除）。
     測定の並列は fork なので、親で設定すれば子にも届く（base/parallel.py）。並べ替えだけなら探索の完全性は保たれる。"""

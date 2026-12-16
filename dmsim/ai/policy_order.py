@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..search.api import set_default_order_fn
+from ..search.api import set_beam_prior_weight, set_default_order_fn
 from .demo import policy_order_fn
 from .encode import Vocab
 
@@ -23,9 +23,12 @@ def load_policy_model(path: str, rules):
     return load_any(path), vocab
 
 
-def install_policy_order(model, vocab, cap: int | None = None) -> None:
+def install_policy_order(model, vocab, cap: int | None = None, beam_prior: float = 0.0) -> None:
+    """TurnSearch と M 到達のビーム(reach_target)の候補を方策順に並べる。beam_prior>0 でビームの点数に順位の罰則も足す。"""
     set_default_order_fn(policy_order_fn(model, vocab, cap=cap))
+    set_beam_prior_weight(beam_prior)
 
 
 def uninstall_policy_order() -> None:
     set_default_order_fn(None)
+    set_beam_prior_weight(0.0)

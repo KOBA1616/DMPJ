@@ -2,7 +2,7 @@
   python tools/run_quiet.py -- python tools/policy_order_ab.py --model path/to/model.npz --games 48 --workers 4 --info fair,cheat
 同じ局（シード）を off（従来）と policy（方策の並べ替え）で測り、局ごとの勝ちの差（両方勝ち/片方だけ/両方負け）を出す。
 デッキと入口は configs/target_decks.yaml の3デッキ（saga_user_v1 / jashin_abyss_user1 / jashin_abyss_user2）。
-効くのは TurnSearch を使う段（M 到達後の勝ち切り: cheat=direct、fair=fair、および公平探索の各ターン）。M 到達のビーム探索は並べ替えの影響を受けない。
+効くのは TurnSearch を使う段（勝ち切り・公平探索の各ターン）と M 到達のビーム（reach_target。並べ替え＋ --beam-prior で順位の罰則）。
 結果は data/results/policy_ab-<arm>-<info>-<deck>-*.jsonl と、要約を data/results/policy_ab_summary-<tag>.json に保存する。"""
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ def main(argv=None):
     ap.add_argument("--width", type=int, default=300)
     ap.add_argument("--budget", type=int, default=6000)
     ap.add_argument("--cap", type=int, default=None, help="上位 cap 個に枝刈り（既定なし=並べ替えだけ）")
+    ap.add_argument("--beam-prior", type=float, default=0.0, help="M 到達ビームの点数から 値×方策順位 を引く（0 は並べ替えだけ）")
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--tag", default="v1")
     a = ap.parse_args(argv)
@@ -55,14 +56,14 @@ def main(argv=None):
     names = a.decks.split(",") if a.decks else list(targets)
     certs = {k: v for k, v in auto_entries().items() if v}
     seeds = range(a.first_seed, a.first_seed + a.games)
-    out = {"model": Path(a.model).name, "games": a.games, "first_seed": a.first_seed, "cap": a.cap, "results": []}
+    out = {"model": Path(a.model).name, "games": a.games, "first_seed": a.first_seed, "cap": a.cap, "beam_prior": a.beam_prior, "results": []}
     for info in a.info.split(","):
         for name in names:
             deck = load_deck(str(ROOT / targets[name]))
             rows = {}
             for arm in ("off", "policy"):
                 if arm == "policy":
-                    install_policy_order(model, vocab, cap=a.cap)
+                    install_policy_order(model, vocab, cap=a.cap, beam_prior=a.beam_prior)
                 try:
                     r = measure_kill(rules, deck, [ENTRIES[name]], seeds, info=info, width=a.width, budget=a.budget,
                                      certs=certs, workers=a.workers, save=f"policy_ab-{arm}-{info}-{name}")
