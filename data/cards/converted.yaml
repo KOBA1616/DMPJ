@@ -594976,3 +594976,58 @@ cards:
     notes: 'スペース・チャージ誘発自体は書かず、copy_q でコピーした q 能力が内蔵する。割り切り: コピーは印刷 q 能力のみ（gain 等で得た
       q はコピーせず、種族追加でエイリアン化した供給源は対象外。供給源判定は印刷特性、封印・能力無視中の供給源の印刷 q もコピーする）。第3能力の cause
       は発生源の印刷タイプで呪文／クリーチャーに厳密化した（タマシード等の能力は除く。ACE 等でクリーチャー化したタマシードの能力は印刷タイプ判定のため対象外）。'
+- id: dm26ex2-056
+  name: 飛ベル津バサ「曲通風」
+  types:
+  - creature
+  civs:
+  - water
+  cost: 2
+  mana: 1
+  power: 2000
+  races:
+  - アダムユニット
+  - デモニオ
+  - 鬼レクスターズ
+  keywords:
+  - g_strike
+  text: '{GS} G・ストライク（このカードを自分のシールドゾーンから手札に加える時、表向きにし、相手のクリーチャーを１体選んでもよい。このターン、そのクリーチャーは攻撃できない）
+
+    ジャストダイバー（このクリーチャーが出た時、次の自分のターンのはじめまで、このクリーチャーは相手に選ばれず、攻撃されない）
+
+    相手が自身の山札を１枚以上見る時または表向きにする時、相手はかわりに自身の山札の上から１枚を表向きにする。'
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        deny:
+        - be_chosen
+        - be_attacked
+      duration: until_next_own_turn_start
+  - kind: static
+    affects: self
+    mod:
+      look_replacement: true
+  source:
+    official: dm26ex2-056
+    review: pending
+    notes: 'look_replacement の意味論は裁定未確認の解釈: 置換されるのは見る／表向きにする部分行為で、プールを山札の上1枚に置き換え、後続（選ぶ／出す／手札に加える／残りを下に置く／シャッフル）はその1枚に対して続行する。公開札は山札内に表向き状態として残らず公開記録のみ。複数回見る場合は回ごとに置換し、山札0枚は何も起きず、1枚はその1枚を公開して続行する。作用経路は
+      select の look: true（通常・合計制限／逐次・count: all 束縛形）、look 無しの山札サーチ（zone に deck・owner＝chooser・from_top／from_bottom
+      無し・filter 付き・count が all でない。filter 無し・count: all・chooser: random は見ていない選択と区別できないため対象外）、choose
+      の reveal: true で山札形、mekurade、yobinion、reveal_until、デッキ進化のめくり（blind／stack_all
+      は裏向きのため対象外）。ガチンコ・ジャッジは元々上1枚で恒等。対象外: 山札上プレイ許可（見る行為が未モデル化）、face_up 移動／flip_up（裁定不明）、ドロー・盲目移動・order_cards・内部参照（filter／exists／count
+      判定）、手札公開、自分が相手の山札を見る形（owner: opp・chooser: you）。ただし owner: opp・count: all の束縛形は「相手が自身の山札を表向きにして自分が選ぶ」形とも符号化が曖昧で、現行符号化では対象外になる。'
+    aliases:
+    - dm23bd3-010
+    - dm24ex3-tf21
+    - dm24rp1-t06
+    - dmrp22-030
+    - dmrp22-15a
+    - promoy24-097

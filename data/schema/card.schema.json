@@ -5354,6 +5354,9 @@
     "ignore_keywords": {},
     "ignore_no_leave": {},
     "indestructible": {},
+    "look_replacement": {
+     "const": true
+    },
     "mana_number": {},
     "mana_producer": {},
     "must_attack_creature": {},
@@ -5427,6 +5430,7 @@
      "ignore_keywords",
      "ignore_no_leave",
      "indestructible",
+     "look_replacement",
      "mana_number",
      "mana_producer",
      "mugen_climb",

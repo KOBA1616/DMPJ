@@ -1230,7 +1230,88 @@ class SelectorMixin:
             rec["cause_types"] = types
         return rec
 
-    def select(self, t: dict, sel: dict, env: dict, no_ignore: bool = False):
+    def _apply_look_replacement(self, t: dict, sel: dict, env: dict, cands: list[int],
+                                no_ignore: bool, reveal_deck: bool):
+        """look_replacement（dm26ex2-056）の select 経路。見る／表向きにする行為に当たる
+        選択だけ、選ぶ側（chooser）の自身の山札から来る候補を「山札の上1枚（条件に
+        合えば）」に切り詰め、その1枚を表向きにした記録（note_public reveal）を残す。
+        後続処理はその1枚に対して続行する。戻り値は (候補, 表向きにした cid か None)。
+
+        見る行為とみなす形:
+        - look: true（通常選択・合計制限／逐次選択・count: all／from_top 無 count の
+          束縛形を含む。deny look_at_deck の先例が通常経路だけだった穴を踏まない）
+        - choose の reveal: true で山札形（reveal_deck。op_choose が渡す）
+        - look 無しの山札サーチ: zone に deck を含み from_top／from_bottom が無く
+          filter 付きで count が all でない選択は、山札全体から選ぶ＝見る行為
+          （converted 内100件超）。filter 無し（盲目選択と符号化が区別できない形）、
+          count: all（条件に合うすべてを束縛／移動する内部参照寄りの形）、
+          chooser: random（見ないで選ぶ）は対象外。
+        山札の持ち主が chooser 自身でない候補（相手の山札を見る形 owner: opp・
+        chooser: you 等）は対象外。複数ゾーン／owner: any では chooser 自身の山札分
+        だけを切り詰め、他ゾーン・相手の山札分はそのまま残す。
+        上1枚が filter 等に合わなければ山札分は空になる（2枚目以降は見られない）。
+        extremal は切り詰めた後のプール内での最端として扱うため、適格判定では外す。
+        ask の再入で reveal 記録が重複しないよう t の os に印を付ける。"""
+        if "zone" not in sel or "deck" not in self.zones_of(sel["zone"]):
+            return cands, None
+        if any(k in sel for k in ("ref", "under_of", "bundle_of", "crossed_to",
+                                  "host_of", "exlife_of", "castle_of")):
+            return cands, None   # 既に束縛されたカード群の参照は見る行為ではない
+        if sel.get("count", 1) == 0:
+            return cands, None   # 0枚選ぶ形は見る行為が起きない
+        ch = sel.get("chooser", "you")
+        if ch == "random":
+            return cands, None   # 見ないで選ぶ
+        chooser = 1 - env["you"] if ch == "opponent" else self._rel(ch, env)
+        search = bool(sel.get("filter")) and "from_top" not in sel \
+            and "from_bottom" not in sel and sel.get("count", 1) != "all"
+        if not (sel.get("look") or reveal_deck or search):
+            return cands, None
+        # 選択範囲に chooser 自身の山札が含まれるか（含まれなければ相手の山札を見る形）
+        if "owner_of" in sel:
+            refs = env.get("vars", {}).get(sel["owner_of"], [])
+            owners = {self.s.cards[r[0]].owner for r in refs if r}
+        elif sel.get("owner", "you") == "any":
+            owners = {0, 1}
+        else:
+            owners = {self._rel(sel.get("owner", "you"), env)}
+        if chooser not in owners:
+            return cands, None
+        if not self.look_replacement_active(chooser):
+            return cands, None
+        deck = self.s.zones["deck"][chooser]
+        if not deck:
+            return cands, None   # 山札0枚は何も起きない
+        top = deck[0]
+        qual_sel = {"zone": "deck",
+                    "owner": "you" if chooser == env["you"] else "opp"}
+        for k in ("filter", "other", "exclude"):
+            if k in sel:
+                qual_sel[k] = sel[k]
+        qual = top in self.candidates(qual_sel, env)
+        if qual and not no_ignore and env.get("self"):
+            src = env["self"]
+            src_cid = src[0] if isinstance(src, (list, tuple)) else src
+            if self._ignores_effect_from(top, src_cid):
+                qual = False
+        out, inserted = [], False
+        for c in cands:
+            if self.s.cards[c].zone == "deck" and self.s.cards[c].owner == chooser:
+                if qual and not inserted:
+                    out.append(top)
+                    inserted = True
+                continue
+            out.append(c)
+        if qual and not inserted:
+            out.append(top)   # 候補が空でも上1枚が条件に合えばそれがプール
+        os_ = t.setdefault("os", {})
+        if os_.get("look_repl_noted") != [chooser, top]:
+            os_["look_repl_noted"] = [chooser, top]
+            self.note_public("reveal", top)
+        return out, top
+
+    def select(self, t: dict, sel: dict, env: dict, no_ignore: bool = False,
+               reveal_deck: bool = False):
         """セレクタを解決して (cids, None) か (None, Decision) を返す。
         選べる範囲で可能な限り選ぶ（605.2b）。「すべて」は選んだことにならない。
         no_ignore（第916弾）: 対象ではなく発生源・モデル・重ね先を選ぶ時は、ignore_effects_from の
@@ -1242,6 +1323,10 @@ class SelectorMixin:
             src = env.get("self")
             if src:
                 cands = [c for c in cands if not self._ignores_effect_from(c, src)]
+        # look_replacement: 見る／表向きにする／山札サーチの選択は、候補生成の直後
+        # （count: all・from_top 束縛の早期 return より前）で上1枚に切り詰める
+        cands, look_repl_top = self._apply_look_replacement(
+            t, sel, env, cands, no_ignore, reveal_deck)
         # count: any = 「好きな枚数」（0枚から候補の全部まで選べる）。count: all + up_to: true と同じ
         any_n = sel.get("count") == "any" or (sel.get("count") == "all" and sel.get("up_to"))
         if ("ref" in sel and "count" not in sel) or ("under_of" in sel and "count" not in sel) \
@@ -1417,7 +1502,7 @@ class SelectorMixin:
                     if not rest:
                         break
                     a, d = self.ask(t, chooser, "choose_cards",
-                                    [self._card_option(c, sel.get("look", False)) for c in rest], 0 if can_stop else 1, 1)
+                                    [self._card_option(c, sel.get("look", False) or c == look_repl_top) for c in rest], 0 if can_stop else 1, 1)
                     if d:
                         return None, d
                     os.setdefault("tc_answers", []).append(a)
@@ -1438,10 +1523,11 @@ class SelectorMixin:
         if mx == 0:
             return [], None
         _look = sel.get("look", False)
-        if _look and any(self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
-                         for c in cands):
-            _look = False   # 第788弾: 「誰も山札を見ることはできない」
-        opts = [self._card_option(c, _look) for c in cands]
+        if _look and look_repl_top is None and any(
+                self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
+                for c in cands):
+            _look = False   # 第788弾: 「誰も山札を見ることはできない」（置換で表向きになった1枚は公開済みなので見える）
+        opts = [self._card_option(c, _look or c == look_repl_top) for c in cands]
         a, d = self.ask(t, chooser, "choose_cards", opts, mn, mx)
         if d:
             return None, d

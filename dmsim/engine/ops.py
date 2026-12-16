@@ -1023,14 +1023,21 @@ def op_mekurade(eng, t, op, env):
     （既定1）コストを支払わずに使ってもよい。残りは好きな順序で山札の下に置く。
     条件は filter と cost_le（「コストN以下」）。W・メクレイドは look: 6, count: 2（第536弾）。
     2枚目の諮問にまたがるため、進行は t の os に持つ（shield_plus と同じ作法）。
-    選んだ順に実行する（play_task を選んだ順に積む）。"""
+    選んだ順に実行する（play_task を選んだ順に積む）。
+    look_replacement が効く時は looked が上1枚になり、その1枚を表向きにした記録が残る。"""
     s = eng.s
     p = env["you"]
     os_ = t.setdefault("os", {})
     if "looked" not in os_:
-        os_["looked"] = list(s.zones["deck"][p][:op.get("look", 3)])
+        # look_replacement: 相手側にあれば、見る分は上1枚を表向きにすることに置換される
+        # （look: 0 の形は見る行為が無いので対象外。残りの下置きはその1枚に対して続行）
+        repl = op.get("look", 3) >= 1 and eng.look_replacement_active(p)
+        os_["looked"] = list(s.zones["deck"][p][:1 if repl else op.get("look", 3)])
         for c in os_["looked"]:
-            eng.note_public("look", c, [p])
+            if repl:
+                eng.note_public("reveal", c)
+            else:
+                eng.note_public("look", c, [p])
     looked = os_["looked"]
     f = dict(op.get("filter") or {})
     if "cost_le" in op:
@@ -1314,7 +1321,12 @@ def op_yobinion(eng, t, op, env):
     p = env["you"]
     threshold = eng.chars_ro(env["self"][0])["cost"]
     revealed, found = [], None
-    for c in list(s.zones["deck"][p]):
+    # look_replacement: 表向きにする走査は上1枚で打ち切る（残りのシャッフル＋下置きと
+    # 見つけた場合の出す処理はその1枚に対して続行）
+    scan = list(s.zones["deck"][p])
+    if eng.look_replacement_active(p):
+        scan = scan[:1]
+    for c in scan:
         revealed.append(c)
         eng.note_public("reveal", c)
         ch = eng.chars(c)
@@ -1344,6 +1356,8 @@ def op_reveal_until(eng, t, op, env):
     rest_as（既定 as + "_rest"）に束縛する。公開したカードは山札に残るので、行き先は後続の
     op（move で出す／墓地に置く／山札の下に置く、shuffle で山札に戻す）が決める。
     count が 0 以下のときは何も公開しない（「破壊した数と同じ数」が 0 の場合）。
+    look_replacement が対象プレイヤーに効く時は、count／limit が何であれ上1枚だけを
+    表向きにして止める（count・limit が 0 以下の形は表向きにする行為が無いので対象外）。
     limit（第181弾）: 公開する合計枚数の上限。limit 枚公開した時点で、合うカードが
     count 枚に満たなくても止める。「山札の上から1枚目を表向きにし、それが多色なら手札に
     加える」（ロスト・プリズム）は limit: 1, count: 1, filter: {multicolor: true} で書く。
@@ -1381,6 +1395,8 @@ def op_reveal_until(eng, t, op, env):
         if limit is not None and limit <= 0:
             vars_[op["as"]], vars_[rest_name] = [], []
             return None
+        if eng.look_replacement_active(p):
+            limit = 1   # look_replacement: 表向きにする走査は上1枚で打ち切る（hit/rest 束縛はそのまま）
         f = {k: (eng.eval_expr(v, env) if isinstance(v, dict) else v)
              for k, v in (op.get("filter") or {}).items()}
         shown, rest = [], []
@@ -1415,6 +1431,8 @@ def op_reveal_until(eng, t, op, env):
     if limit is not None and limit <= 0:
         vars_[op["as"]], vars_[rest_name] = [], []
         return None
+    if eng.look_replacement_active(p):
+        limit = 1   # look_replacement: 表向きにする走査は上1枚で打ち切る（hit/rest 束縛はそのまま）
     f = {k: (eng.eval_expr(v, env) if isinstance(v, dict) else v)
          for k, v in (op.get("filter") or {}).items()}
     hit, rest = [], []
@@ -1472,7 +1490,9 @@ def op_gachinko(eng, t, op, env):
     パワーがないカードは 0 として扱う）。mine_as を付けると、自分の見せた
     カードを一番下に置かずにその参照を変数へ残す（「下に置くかわりに〜」
     の代替先を後続 op が決めるため。複数回繰り返す場合は最後の1枚だけが
-    残り、それ以前の分は通常どおり一番下へ置く）。"""
+    残り、それ以前の分は通常どおり一番下へ置く）。
+    look_replacement に対しては恒等: 元々各プレイヤーが自身の山札の上1枚を見せる形
+    なので、置換しても見せる札・公開記録・下置きは変わらない（無変更が正しい）。"""
     s = eng.s
     me, opp = env["you"], 1 - env["you"]
     os_ = t.setdefault("os", {})
@@ -2044,13 +2064,20 @@ def op_choose_player(eng, t, op, env):
 @op("choose", select="selector", reveal="bool?", **{"as": "str"})
 def op_choose(eng, t, op, env):
     """カードを選んで変数に入れるだけ（「〜を1体選ぶ。このターン、そのクリーチャーが〜」）。
-    reveal: true の時は束縛したカードを全プレイヤーに公開する（「表向きにする」。公開集合の保持。バンドC1 U39）。"""
-    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: 選択の記録だけ。効果の適用は後段の op が改めて select する
+    reveal: true の時は束縛したカードを全プレイヤーに公開する（「表向きにする」。公開集合の保持。バンドC1 U39）。
+    look_replacement: reveal: true で山札形の時は select 側で上1枚に切り詰め＋その1枚の
+    公開記録まで済むので、束縛札がその上1枚そのものになる（公開記録は二重に残さない）。
+    選択自体が山札サーチの形も select 側の扱いに従う。"""
+    cids, d = eng.select(t, op["select"], env, no_ignore=True,
+                         reveal_deck=bool(op.get("reveal")))   # 第916弾: 選択の記録だけ。効果の適用は後段の op が改めて select する
     if d:
         return d
     env.setdefault("vars", {})[op["as"]] = [eng.s.ref(c) for c in cids]
     if op.get("reveal"):
+        noted = (t.get("os") or {}).get("look_repl_noted")
         for c in cids:
+            if noted and noted[1] == c:
+                continue   # 置換で表向きにした上1枚は公開記録済み
             eng.note_public("reveal", c)
     return None
 
