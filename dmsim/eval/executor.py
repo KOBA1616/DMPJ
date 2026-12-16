@@ -543,3 +543,71 @@ def measure_procedure(rules, name: str, seeds, *, cert: dict | None = None, ref_
             "rate_with_fallback": round(sum(r["win"] for r in rows) / n, 4),
             "win_turns": dict(sorted(Counter(r["win_turn"] for r in rows if r["win"]).items())),
             "causes": dict(Counter(r["cause"] for r in rows if r["cause"])), "rows": rows}
+
+
+def _seg_script(trace: list) -> list:
+    """自分の選択の記録 [(kind, keys), ...] を、通常の選択点（main・charge・attack）ごとの区切りに分ける。区切りの先頭がその手（起点）。"""
+    segs: list = []
+    for kind, keys in trace:
+        kind, keys = kind, list(keys)
+        if kind in C.END_KINDS or not segs:
+            segs.append([(kind, keys)])
+        else:
+            segs[-1].append((kind, keys))
+    return [s for s in segs if s[0][0] in C.END_KINDS and s[0][1]]
+
+
+def _origin_like(have: list, want: str):
+    """起点の key が今の選択肢に無い時、同じ種類・同じ札の手（末尾の番号だけ違う）で当てはめる。"""
+    if want in have:
+        return want
+    head = ":".join(want.split(":")[:2])
+    k = next((h for h in have if ":".join(h.split(":")[:2]) == head), None)
+    if k is None and want.startswith("charge:"):   # マナに置く札は何でもよい（役割の近似。核の札は残す並びは呼び出し側に任せる）
+        k = next((h for h in have if h.startswith("charge:")), None)
+    return k
+
+
+def script_replay(e, trace: list, roles: tuple | None = None):
+    """山札可視で勝てた局の M 以後の手順（自分の選択の記録）を、札の役割で今の局面に当てはめる。
+    手ごとに区切って再生し、起点が打てない・途中で外れた手は飛ばす。戻り (局面, 再生できた手の数, 手の総数)。"""
+    segs = _seg_script(trace)
+    cur = e.clone()
+    try:
+        cur = _settle_pending(cur, roles)
+    except IllegalAnswer:
+        cur = e.clone()
+    done = 0
+    for seg in segs:
+        d = cur.advance()
+        if d is None or cur.s.result:
+            break
+        guard = 0
+        while d is not None and not cur.s.result and d["player"] != 0 and guard < 200:   # 相手の番は既定で進める
+            cur.answer(_default_answer(d))
+            d, guard = cur.advance(), guard + 1
+        if d is None or cur.s.result or d["player"] != 0:
+            break
+        if d["kind"] not in C.END_KINDS:
+            cur = _settle_pending(cur, roles)
+            d = cur.advance()
+            if d is None or cur.s.result or d["player"] != 0:
+                break
+        have = [o["key"] for o in d["options"]]
+        if os.environ.get("DMSIM_DBG_EXEC"):
+            print("SCRIPT-AT", d["kind"], seg[0][1][0], have[:6], file=sys.stderr)
+        k = _origin_like(have, seg[0][1][0])
+        if k is None:
+            if os.environ.get("DMSIM_DBG_EXEC"):
+                print("SCRIPT-NOORIGIN", seg[0][1][0], have[:8], file=sys.stderr)
+            continue
+        try:
+            r = C.replay(cur, k, [tuple(x) for x in seg[1:]], roles=roles, guard=False)   # 台本は勝てた局の手順なので、山札の残りが少なくても止めない（勝ち手段を引くまで掘る手順がある）
+        except IllegalAnswer:
+            r = None
+        if r is None:
+            continue
+        cur, done = r[0], done + 1
+        if r[1] == "result":
+            break
+    return cur, done, len(segs)

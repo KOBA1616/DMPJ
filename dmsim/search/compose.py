@@ -356,7 +356,7 @@ def _dbg(*a):
         print("REPLAYFAIL", *a, file=sys.stderr)
 
 
-def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | None = None):
+def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | None = None, guard: bool = True):
     """記録した選択列を、選択肢の key で同じ順に再生する。途中で key が無ければ None。成功なら（終わりの局面, 終了種別）。
     roles=(keep, idset) を渡すと、同じ key が無い時に役割が同じ選択肢（keep 以外の札は何でもよい）で当てはめる（search/roles.py）。"""
     e = eng.clone()
@@ -373,13 +373,13 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
             return e, "result"
         if d["player"] != player:
             e.answer(_opp_default(d)); continue
-        if roles and len(e.zlist("deck", player)) <= DECK_GUARD and not _has_draw_win(e, player):
+        if roles and guard and len(e.zlist("deck", player)) <= DECK_GUARD and not _has_draw_win(e, player):
             # 役割での再生: 山札が尽きかけているのに、ドロー置換の勝ち手段（最後の1枚を引いたら勝ち）が場に無い。引き切ると負けるので、ここで周を止めて探索に渡す
             _dbg("deck_guard", i, len(keys), d["kind"])
             return e, "partial"
         if d["kind"] in END_KINDS:
             if i != len(keys):
-                _dbg("end_early", i, len(keys), d["kind"])
+                _dbg("end_early", i, len(keys), d["kind"], "turn", e.s.turn, "deck", len(e.zlist("deck", player)), "want", keys[i] if i < len(keys) else None)
                 if roles and i > 0:   # 役割での再生: 効果の連鎖が記録より早く切れた（引き次第）。進んだ分は受け入れる
                     return e, "partial"
             return (e, d["kind"]) if i == len(keys) else None

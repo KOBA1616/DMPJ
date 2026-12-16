@@ -254,7 +254,7 @@ def _reach_end(eng, goal, labels) -> dict:
 
 
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, shape_goal: bool = False, supply_first: bool = False, dig_goal: float = 0.0, live_cert: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, shape_goal: bool = False, supply_first: bool = False, dig_goal: float = 0.0, live_cert: bool = False, win_scripts: list | None = None, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
                  start_moves: int = 0, start_soft: float = 0.0) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
@@ -302,7 +302,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             basis["start_soft"] = start_soft
     if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
         basis["fair_opts"] = dict(sorted(fair_opts.items()))
-    for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
+    for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core), ("win_scripts", len(win_scripts or []))):   # 実験の切り替えも、入れた時だけ基準に入れる
         if v_:
             basis[k_] = True
     basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
@@ -354,11 +354,28 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                         out_["live_cert"] = bool(lc)
                         if lc:
                             starts = (starts or []) + [X.cert_laps(eng, {**lc, "origin": X.origin_key(lc["origin"])}, roles=(X._core_ids(lss[0]), set(rules.cards), kc)) for kc in (False, True)]
+                if win_scripts:   # 山札可視で勝てた局の M 以後の手順（台本）を役割で当てはめる。台本選びは決定化した複製の上だけで行い（本当の山札は見ない）、本番は選んだ1本を1回だけ試す
+                    from ..search.api import determinized_copy
+                    rl = (X._core_ids(lss[i]), set(rules.cards), False)
+                    lib = [tr for s_, tr in win_scripts if s_ != sd]   # 同じ局の台本は使わない（その局の山札の並びを知っていることになる）
+                    best, bsc = None, -1.0
+                    for q, tr in enumerate(lib):
+                        sc = 0.0
+                        for k_ in range(3):
+                            de = determinized_copy(eng, 0, sd * 31 + k_)
+                            ce, dn, tot = X.script_replay(de, tr, rl)
+                            sc += (dn / max(1, tot)) + (2.0 if (ce.s.result or {}).get("winner") == 0 else 0.0)
+                        if sc > bsc:
+                            best, bsc = q, sc
+                    if best is not None:
+                        ce, dn, tot = X.script_replay(eng, lib[best], rl)
+                        starts = [(ce, dn)]
+                        out_["script"] = [best, dn, tot, round(bsc / 3, 2)]
                 if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
                     _old = set_route_want(lambda e, p_, core=core: core)
                 try:
-                    for _k, (_st, _n) in enumerate((starts or []) + [(eng, 0)]):   # 最後は周の先回しなし（従来）
+                    for _k, (_st, _n) in enumerate((starts or []) + ([] if (win_scripts and starts) else [(eng, 0)])):   # 最後は周の先回しなし（従来）
                         _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp)
                         out_["laps"], out_["lap_variant"] = _n, _k
                         if (fe.s.result or {}).get("winner") == 0:
