@@ -501,22 +501,29 @@ class TurnSearch:
         out = []
         if not ms or self._macro_nodes >= macro.MAX_NODES:
             return out
-        if any(macro.applies(m, eng, d, self.me) for m in ms):
+        memo: dict = {}   # 同じ登録簿項目の手順は入口の条件（preds）を共有するので、1局面で1回だけ判定する（61手順で9通り）
+
+        def ok(m):
+            k = id(m.preds)
+            if k not in memo:
+                memo[k] = macro.preds_hold(m, eng, self.me)
+            return bool(m.steps) and memo[k]
+        app = [m for m in ms if ok(m)]
+        if app:
             self._macro_nodes += 1
         else:
             return out
-        for m in ms:
-            if macro.applies(m, eng, d, self.me):
-                child = macro.replay(m, eng, self.me, self.opp_policy, lambda e, d2: candidates(e, d2, self.w, self.combo_cap))
-                self.stats.macro_tries = getattr(self.stats, "macro_tries", 0) + 1
-                if child is not None:
-                    self.stats.macro_hits = getattr(self.stats, "macro_hits", 0) + 1
-                    out.append((child, macro.record(m)))
-                    continue
-                child = macro.replay_loop(m, eng, self.me, self.opp_policy, lambda e, d2: candidates(e, d2, self.w, self.combo_cap))
-                if child is not None:     # 勝ちへの変換が再生できない: ループ部分だけ使って続きは探索に任せる（§23）
-                    self.stats.macro_loop_hits = getattr(self.stats, "macro_loop_hits", 0) + 1
-                    out.append((child, macro.record(m, loop_only=True)))
+        for m in app:
+            child = macro.replay(m, eng, self.me, self.opp_policy, lambda e, d2: candidates(e, d2, self.w, self.combo_cap))
+            self.stats.macro_tries = getattr(self.stats, "macro_tries", 0) + 1
+            if child is not None:
+                self.stats.macro_hits = getattr(self.stats, "macro_hits", 0) + 1
+                out.append((child, macro.record(m)))
+                continue
+            child = macro.replay_loop(m, eng, self.me, self.opp_policy, lambda e, d2: candidates(e, d2, self.w, self.combo_cap))
+            if child is not None:     # 勝ちへの変換が再生できない: ループ部分だけ使って続きは探索に任せる（§23）
+                self.stats.macro_loop_hits = getattr(self.stats, "macro_loop_hits", 0) + 1
+                out.append((child, macro.record(m, loop_only=True)))
         return out
 
     def _repeat_order(self, eng: Engine, d: dict, cands: list[list[int]]) -> list[list[int]]:

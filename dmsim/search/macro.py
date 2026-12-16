@@ -80,7 +80,12 @@ def record(m: Macro, loop_only: bool = False) -> dict:
 def applies(m: Macro, eng, d: dict, me: int) -> bool:
     """入口の条件を満たすか。今の決定の種類は問わない（手順に無い決定は replay が探索の方策で答えて読み飛ばす）。
     1回の探索で手を試す局面は MAX_NODES 個まで（TurnSearch が数える）。"""
-    return bool(m.steps) and all(holds(eng, p, me) for p in m.preds)
+    return bool(m.steps) and preds_hold(m, eng, me)
+
+
+def preds_hold(m: Macro, eng, me: int) -> bool:
+    """入口の条件（preds）だけの判定。同じ登録簿項目の手順は preds を共有するので、探索は1局面で preds ごとに1回だけ呼ぶ。"""
+    return all(holds(eng, p, me) for p in m.preds)
 
 
 def _anchor(m: Macro, keys) -> bool:
