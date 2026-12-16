@@ -12,8 +12,10 @@ from ..engine.view import defn_of, result_of, tapped_of, turn_of, zone_counts, z
 from ..engine.loop import abstract
 from .leaf_eval import Weights
 from .turn import candidates, charge_only_policy
-from .bestfirst import _Settler, priority
+from . import bestfirst as _bf
+from .bestfirst import TopK, _Settler, priority, seen_key
 
+from . import turn as _turn  # noqa: E402  方策の並べ替えの既定（turn.set_default_order_fn）を見る
 GOAL_W = 1000.0
 ANY = "*"      # target の ID に "*" を書くと、そのゾーンの枚数の合計（例 {"shield": {"*": 10}} = 自分の盾が10枚以上）
 
@@ -72,8 +74,12 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
     else:
         board_met_, fraction_ = board_met, fraction
     for _ in range(max_depth):
-        nxt = []
-        for cur in layer:
+        keep_all = bool(reserve and reserve_target)   # 予約枠は幅の外の子から選ぶので、全部の子を持つ
+        nxt = TopK(None if keep_all else width)
+        for li in range(len(layer)):
+            cur = layer[li]
+            if _bf.COMPACT_BEAM:
+                layer[li] = None      # 展開し終えた親は手放す（到達した親は found が持つ）
             d = ts._settle(cur)
             if board_met_(cur, me, target) and _quiet(d, settled) and turn_of(cur) <= max_turn:   # 上限を超えたターンでの到達は届いたと数えない（2026-12-15 監査 P1-6）
                 if not collect:
@@ -87,10 +93,15 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
             key = (h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(defn_of(cur, x) + str(tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p))))
             if d["kind"] not in QUIET_KINDS:   # 効果の解決の途中: 直前の答え（選んだモードなど）が未解決の効果の引数になるので、同じ局面とみなさない
                 key += (d["kind"], tuple(tuple(x.get("keys", ())) for x in cur.log[-3:]))
+            key = seen_key(key)
             if key in seen:
                 continue
             seen.add(key)
-            for ch in candidates(cur, d, w, max_cands):
+            cands = candidates(cur, d, w, max_cands)
+            ofn = _turn.default_order_fn()
+            if ofn is not None and len(cands) > 1:   # 学習方策の並べ替え（set_default_order_fn。既定 None で従来どおり）
+                cands = ofn(cur, d, cands)
+            for rank, ch in enumerate(cands):
                 nodes += 1
                 child = cur.clone()
                 child.answer(ch)
@@ -104,9 +115,11 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
                     continue
                 fr = fraction_(child, me, target)
                 best = max(best, fr)
-                nxt.append((prio(child, me, w) + GOAL_W * fr, nodes, child))
-                if best_out is not None and (not best_out or nxt[-1][0] > best_out[0][0]):
-                    best_out[:] = [(nxt[-1][0], child)]      # 届かなかった時の「最良の局面」（公平探索の投票用）
+                sc = prio(child, me, w) + GOAL_W * fr - _turn.BEAM_PRIOR_W * rank * (ofn is not None)
+                _bf.light(child)
+                nxt.push(sc, nodes, child)
+                if best_out is not None and (not best_out or sc > best_out[0][0]):
+                    best_out[:] = [(sc, child)]      # 届かなかった時の「最良の局面」（公平探索の投票用）
         if found:
             found.sort(key=lambda e: turn_of(e))   # 早いターンの到達を先に
             if alts_out is not None:
@@ -114,7 +127,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
             return ReachResult(True, nodes, found[0], turn_of(found[0]), 1.0)
         if not nxt:
             break
-        nxt.sort(key=lambda x: (-x[0], x[1]))
+        nxt = nxt.items()
         if reserve and reserve_target and len(nxt) > width:
             head, tail = nxt[:max(width - reserve, 1)], nxt[max(width - reserve, 1):]
             tail.sort(key=lambda x: (-fraction(x[2], me, reserve_target), -x[0], x[1]))     # 次の段に近い順（同点は元の点数順）

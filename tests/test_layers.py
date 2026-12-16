@@ -24,8 +24,10 @@ LAYER_OF = {
     "dmsim.play_api": "S3",                # 探索・プレイの窓口 play(局面, 設定, 情報水準)（P0-2）
     "dmsim.search": "S3",                  # 定義元（P1-S3: 1ターン・公平・複数ターン探索、相手役 opponent、loop_first、bestfirst、reachsearch）
     "dmsim.plan": "S3",                    # 大局観
+    "dmsim.belief": "S3",                  # 信念: 残り札の分布 Pool・決定化（docs/hidden-info-design.md）。search から使われる側で search を import しない
     "dmsim.ai.demo": "S3",                 # 内部AI のうち探索（search）を使う窓口。モデル・符号化（dmsim.ai 他）は S2 のまま（rustcore が使う）
     "dmsim.ai.selfplay": "S3",             # 同上（自己対局は search.turn を使う）
+    "dmsim.ai.policy_order": "S3",         # 同上（方策で TurnSearch の候補を並べ替える既定を入れる。案C の A/B）
     # S4 評価
     "dmsim.eval": "S4",                    # 定義元（P1-S4: 測定 measure・到達率 reach・構造検証 replay/shrink・再現性・妥当性 validity・開始局面 evalstarts・pool_metrics）
     "dmsim.eval.assemble": "S4",           # 物差しの ① 揃う・④ 速さ（P2 タスク6）
@@ -136,6 +138,13 @@ def test_search_plan_import_only_lower_layers():
     bad = sorted(f"{a} -> {b}" for a, b in edges()
                  if (a.startswith("dmsim.search") or a.startswith("dmsim.plan"))
                  and ORDER.index(layer(b)) > ORDER.index("S3") and (a, b) not in ALLOWED)
+    assert not bad, bad
+
+
+def test_belief_does_not_import_search():
+    """S3 の中でも search → belief の片方向（docs/hidden-info-design.md §3）。belief は search・plan・ai を import しない。"""
+    bad = sorted(f"{a} -> {b}" for a, b in edges() if a.startswith("dmsim.belief")
+                 and any(b == p or b.startswith(p + ".") for p in ("dmsim.search", "dmsim.plan", "dmsim.ai", "dmsim.play_api")))
     assert not bad, bad
 
 

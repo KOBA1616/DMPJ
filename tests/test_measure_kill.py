@@ -202,3 +202,15 @@ def test_measure_kill_deadline_and_resume(rules, tmp_path, monkeypatch):
     assert r1["partial"]["pending"] == [] and len(r1["rows"]) == 2
     r2 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)   # 保存済み: 測り直さない
     assert r2["partial"]["resumed"] == 2 and [x["seed"] for x in r2["rows"]] == [101, 102]
+
+
+def test_count_only_reports_pending(rules, tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "RESULTS_DIR", tmp_path)
+    deck = load_deck("data/decks/saga_user_v1.yaml")
+    kw = dict(info="cheat", width=5, budget=50, m_alts=1, workers=1, save="t", finish="direct", max_own_turn=1)
+    assert api.measure_kill(rules, deck, ["saga"], [101, 102], count_only=True, **kw)["pending"] == 2
+    api.measure_kill(rules, deck, ["saga"], [101], **kw)
+    c = api.measure_kill(rules, deck, ["saga"], [101, 102], count_only=True, **kw)
+    assert c["pending"] == 2   # seeds が違えば basis も違う（局集合が同じ時だけ続きから）
+    api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)
+    assert api.measure_kill(rules, deck, ["saga"], [101, 102], count_only=True, **kw) | {"basis_hash": 0} == {"done": 2, "pending": 0, "basis_hash": 0}

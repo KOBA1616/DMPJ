@@ -125,11 +125,17 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
     return ReachResult(False, nodes, None, None, best_fr)
 
 
-def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: int = 300, width: int = 8, horizon: int = 2,
-               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count", prio=None) -> dict:
+def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int = 180, horizon: int = 2,
+               me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count",
+               chance_k: int = 0, widths: tuple = (), max_cands: int = 6, prio=None) -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
+    既定 n_det=1・width=180: 同じCPU時間で 3×60・2×90・6×30 より3デッキとも到達率が高い(tools/budget_bench.py、2026-12-16、user1 21→25%・user2 12→25%・saga_user_v1 29→58%)。
+    chance_k>0（試作・既定オフ）: 決定化の代わりに、自分の次に引く札（山札の一番上）の種類ごとに分岐する（期待値ノード）。
+      自分の見えない札（山札+盾）の多重集合で多い順に chance_k 種を採り、その種類を一番上に置いた並びで探索し、票を確率で重みづける（同種はまとめる）。
+    widths（試作・既定オフ）: 段階的な拡幅。決定ごとに幅を小さい順に試し、届いた幅で止める（届かなければ最後の幅の結果で投票）。
+    max_cands: 1局面で試す手の上限（reach_target に渡す）。
     戻り値 {"reached", "turn", "nodes"}。"""
     from collections import Counter
     from ..engine.view import active_of, inject_state, state_of
@@ -144,20 +150,27 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
         if goal.met(eng) and turn_of(eng) <= max_turn:   # 上限ターンを超えた到達は届いたと数えない（reach_target と同じ。公平探索で自分の5T目に届いた局が到達に入っていた）
             return {"reached": True, "turn": turn_of(eng), "nodes": used, "engine": eng}
         if d is None or result_of(eng) is not None:
-            return {"reached": False, "turn": None, "nodes": used}
+            return {"reached": False, "turn": None, "nodes": used, "last": eng}   # last: 届かずに止まった真の局面（診断用。engine は届いた時だけ）
         votes: Counter = Counter()
         avail = {o["key"] for o in d["options"]}
         base = len(eng.log)
-        for i in range(n_det):
+        branches = _chance_branches(eng, me, chance_k, known) if chance_k else [(None, 1.0)] * n_det
+        for i, (top, pw) in enumerate(branches):
             e = eng.clone()
-            inject_state(e, determinize(state_of(eng), me, seed * 1_000_003 + k * 1009 + i, known))
-            out: list = []
+            st = determinize(state_of(eng), me, seed * 1_000_003 + k * 1009 + i, known)
+            if top is not None:
+                _put_on_top(st, me, top, known)
+            inject_state(e, st)
             hz = min(turn_of(e) + horizon, max_turn)
-            if strategy == "ab":
-                r = reach_target_ab(e, {}, me, max_nodes=nodes, max_turn=hz, goal=goal, seed=seed + i, best_out=out)
-            else:
-                r = reach_target(e, {}, me, width=width, max_turn=hz, goal=goal, best_out=out, prio=prio)
-            used += r.nodes
+            for wd in (widths or (width,)):
+                out: list = []
+                if strategy == "ab":
+                    r = reach_target_ab(e, {}, me, max_nodes=nodes, max_turn=hz, goal=goal, seed=seed + i, best_out=out)
+                else:
+                    r = reach_target(e, {}, me, width=wd, max_turn=hz, goal=goal, best_out=out, max_cands=max_cands, prio=prio)
+                used += r.nodes
+                if r.reached:
+                    break
             fin = r.engine if r.reached else (out[0][1] if out else None)
             if fin is None:
                 continue
@@ -169,7 +182,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
                 wgt = (1.0 + 2.0 * (1 + max(0, hz - turn_of(fin))) / max(1, hz - turn_of(e) + 1)) if r.reached else 0.3
             for ent in fin.log[base:]:
                 if ent["p"] == me:
-                    votes[tuple(ent["keys"])] += wgt
+                    votes[tuple(ent["keys"])] += wgt * pw
                     break
         for keys, _ in votes.most_common():
             if all(x in avail for x in keys):
@@ -178,3 +191,33 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: i
         else:
             eng.answer(list(range(d["min"])) if d["min"] else [0])
         k += 1
+
+
+def _chance_branches(eng: Engine, me: int, k: int, known=()) -> list:
+    """自分の見えない札（山札+盾）の種類ごとの確率から、多い順に k 種を (定義ID, 確率) で返す（同種まとめ。試作）。"""
+    from collections import Counter
+    from .infoset import hidden_cids
+    s = eng.s
+    cids = [c for c in hidden_cids(s, me, known)[me] if c in s.zones["deck"][me] or c in s.zones["shield"][me]]
+    if not cids or not s.zones["deck"][me]:
+        return [(None, 1.0)]
+    cnt = Counter(s.cards[c].defn for c in cids)
+    n = len(cids)
+    return [(t, c / n) for t, c in cnt.most_common(k)]
+
+
+def _put_on_top(st, me: int, defn: str, known=()) -> None:
+    """決定化済みの状態 st で、自分の山札の一番上が defn になるよう、見えない札どうしで中身を入れ替える（試作）。"""
+    from .infoset import hidden_cids
+    deck = st.zones["deck"][me]
+    if not deck:
+        return
+    hid = set(hidden_cids(st, me, known)[me])
+    top = deck[0]
+    if top not in hid or st.cards[top].defn == defn:
+        return
+    for c in hid:
+        if c != top and st.cards[c].defn == defn:
+            a, b = st.mut_card(top), st.mut_card(c)   # copy-on-write: 直接書くと共有している真の局面まで変わる
+            a.defn, b.defn = b.defn, a.defn
+            return

@@ -217,6 +217,8 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
         if k == "swap" and set(o) == {"op", "out", "in"} and o["out"] == {"ref": "event.subject"} and o["in"] == {"ref": "self"}:
             continue   # 革命チェンジ（出る側は出来事の主体＝攻撃クリーチャー、入る側は自身。手札へ戻す）
+        if k == "force_battle" and set(o) <= {"op", "a", "b"} and _simple_selector(o.get("a")) and (o.get("b") is None or _simple_selector(o["b"])):
+            continue   # 強制バトル（a が攻撃側）
         if k == "invade" and set(o) == {"op", "onto"} and o["onto"] == {"ref": "event.subject"}:
             continue   # 侵略（攻撃中のクリーチャーの上に重ねて出す）
         if k == "delayed_trigger" and set(o) <= {"op", "when", "effect"} and o.get("when") == {"event": "turn_end"} and _simple_effect(o.get("effect", []), False):
@@ -241,12 +243,14 @@ def _simple_effect(ops, top=True) -> bool:
             continue
         if k == "win" and set(o) <= {"op", "player"} and o.get("player", "you") in ("you", "opp"):
             continue
-        if k == "repeat" and set(o) <= {"op", "times", "body"} and isinstance(o.get("times"), int) and _simple_effect(o["body"], False):
+        if k == "repeat" and set(o) <= {"op", "times", "body"} and _simple_expr(o.get("times")) and _simple_effect(o["body"], False):
             continue
         if k == "may" and set(o) <= {"op", "body"} and _simple_effect(o["body"], False):
             continue
         if k in ("tap", "untap") and set(o) <= {"op", "select"} and _simple_selector(o.get("select")):
             continue
+        if k == "tap" and set(o) == {"op", "select", "no_untap_next"} and isinstance(o["no_untap_next"], bool) and _simple_selector(o.get("select")):
+            continue   # フリーズ: 次の持ち主のターンのはじめにアンタップしない印を付けてタップする
         if k == "flip_down" and set(o) <= {"op", "select"} and _simple_selector(o.get("select")) and o["select"].get("zone") in ("mana", "shield"):
             continue   # 裏向きにする（マナは無色として払う）。イベントは作らない
         if k == "modify" and set(o) <= {"op", "select", "mod", "duration"} and o.get("duration", "end_of_turn") == "end_of_turn" \

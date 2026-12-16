@@ -70,3 +70,30 @@ def _registry_macro_off(monkeypatch):
     macro._ENABLED = None
     yield
     macro._ENABLED = was
+
+
+def pytest_addoption(parser):
+    parser.addoption("--rust-seeds", type=int, default=0,
+                     help="tests/test_rust_engine.py の seed 付きケースを、各テストの先頭 N 個の seed だけに絞る"
+                          "（必須テストの簡易版。0=絞らない。全数は rust_sync が test_rust_*.py で回す）")
+
+
+def pytest_collection_modifyitems(config, items):
+    n = config.getoption("--rust-seeds")
+    if not n:
+        return
+    seen: dict[str, list] = {}
+    keep, drop = [], []
+    for it in items:
+        cs = getattr(it, "callspec", None)
+        if Path(str(it.fspath)).name != "test_rust_engine.py" or cs is None or "seed" not in cs.params:
+            keep.append(it)
+            continue
+        seeds = seen.setdefault(it.originalname, [])
+        s = cs.params["seed"]
+        if s not in seeds:
+            seeds.append(s)
+        (keep if seeds.index(s) < n else drop).append(it)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = keep

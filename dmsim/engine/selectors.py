@@ -4,6 +4,7 @@ from __future__ import annotations
 from .state import rng_below
 from .registry import read_only
 from dmsim.cards.cardstore import illustrator_map, rarity_map
+from ..cards.defs import SOULS
 
 
 def _civ_list(v) -> list:
@@ -92,6 +93,10 @@ class SelectorMixin:
         want = list(ref)
         return [cid for p in (0, 1) for cid in self.bz_tops(p)
                 if self.s.cards[cid].crossed is not None and list(self.s.cards[cid].crossed) == want]
+
+    def gear_gears(self, ref) -> list[int]:
+        """ref に付いている、オーラ以外の付着物（クロスギア・ドラグハート・ウエポン）。"""
+        return [cid for cid in self.crossed_gears(ref) if "aura" not in self.fdef(cid).types]
 
     def crossed_host(self, ref) -> int | None:
         """ギアの参照 ref がクロスしているクリーチャーの cid。クロスしていなければ None。"""
@@ -259,6 +264,12 @@ class SelectorMixin:
                 return 1 + self.s.cards[env["self"][0]].bazurenda if env.get("self") else 0
             if "crossed_count" in x:   # そのカードにクロスされているギアの数（第170弾）。破壊された時の LKI 参照（古い gen）にも当たる
                 return sum(len(self.crossed_gears(r)) for r in self._expr_refs(x["crossed_count"], env))
+            if "distinct_soul_count" in x:   # そのカードと下のカードが持つ異なるソウルの数（dm25ex3-rp4006「3つの異なるソウル」）
+                souls = set()
+                for r in self._expr_refs(x["distinct_soul_count"], env):
+                    for c in [r[0]] + list(self.s.cards[r[0]].under):
+                        souls |= self._souls_of(c)
+                return len(souls)
             if "bundles" in x:   # シールドの束の数（束の中身のカードは数えない。113.2）。face_up: true は「表向きのカードを含む束」だけ、false は「表向きのカードを含まない束」だけを数える
                 spec = x["bundles"]
                 tops = self.zlist("shield", self._rel(spec.get("owner", "you"), env))
@@ -346,7 +357,7 @@ class SelectorMixin:
 
     # count_of が式として評価する単一キーの辞書（バンドB U18 の一般化: 履歴式も mod の count に書ける）
     _EXPR_KEYS = {"count", "civ_count", "distinct_cost_count", "distinct_type_count", "distinct_race_count", "max_name_count", "link_count", "seals", "seals_on",
-                  "crossed_count",
+                  "crossed_count", "distinct_soul_count",
                   "entered", "drew", "turn_count", "used_count", "prev_shield_added", "bazurenda_uses",
                   "var", "cost_of", "spell_cost_of", "creature_cost_of", "power_of", "name_of", "race", "races_of", "civs_of", "names_of", "sum", "mul", "min", "max", "mod", "bundles", "declared",
                   "total_cost", "total_power", "max_power", "max_printed_power"}
@@ -521,6 +532,21 @@ class SelectorMixin:
             got.add(frozenset(p["count"].items()))
         return got == want
 
+    def _souls_of(self, cid: int) -> set:
+        """カードが持つソウル特性の集合。souls 欄（第913弾）と、種族欄に書かれた
+        ソウル名（旧変換。データ遡及はしない）の和集合で見る。"""
+        fd = self.fdef(cid)
+        return set(fd.souls or ()) | (set(fd.races or ()) & SOULS)
+
+    def _races_with_souls(self, cid: int, ch: dict) -> list:
+        """種族照合用の種族列。現在の種族（特性値）に souls 欄のソウル特性を
+        和集合として足す（「(H・ソウル)クリーチャー」は種族欄・souls 欄の
+        どちらに書かれていても当たる）。"""
+        souls = self.fdef(cid).souls or ()
+        if not souls:
+            return ch["races"]
+        return list(ch["races"]) + [x for x in souls if x not in ch["races"]]
+
     def eval_cond(self, c, env) -> bool:
         if "exists" in c:
             return bool(self.candidates(c["exists"], env))
@@ -594,6 +620,21 @@ class SelectorMixin:
             return bool(lki.get("tapped")) == bool(c["subject_tapped"])
         if "tapped" in c:   # このカード自身がタップしているか（第687弾。常在型の条件用。face_up と同形）
             return bool(env.get("self")) and self.s.alive(env["self"]) and self.s.cards[env["self"][0]].tapped == c["tapped"]
+        if "holy_field" in c:   # ホーリー・フィールド条件。成立は「自分のシールド数が相手以上」（従来の cmp 形と同一の数え方。待機状態の除外も _count_candidates 経由で同じ）か、このカード自身が mod holy_field の継続的効果（ラーサ型の付与）に当たっている時。affected は解決時固定の参照列で、ゾーンは見ない（破壊されて墓地で誘発する能力にも付与が及ぶ。gen が変われば新しいオブジェクトとして及ばない）
+            ok = self._count_candidates({"zone": "shield", "owner": "you"}, env) \
+                >= self._count_candidates({"zone": "shield", "owner": "opp"}, env)
+            if not ok and env.get("self"):
+                refs = [list(env["self"])]
+                lki = (env.get("event") or {}).get("lki") or {}
+                if lki.get("ref") and lki["ref"][0] == refs[0][0]:
+                    # 墓地で機能する誘発（zone: graveyard）は発生源の env self が
+                    # 移動後の gen になる。付与を受けたのは移動前の姿なので、
+                    # イベントの lki 参照でも照合する（破壊時誘発が典型）
+                    refs.append(list(lki["ref"]))
+                ok = any((ce.get("mod") or {}).get("holy_field")
+                         and self._ce_applies(ce, ref[0], ref)
+                         for ce in self.s.continuous for ref in refs)
+            return ok == bool(c["holy_field"])
         raise ValueError(f"bad cond {c}")
 
     def filter_match(self, cid: int, f: dict, lki: dict | None = None, base: bool = False,
@@ -601,7 +642,10 @@ class SelectorMixin:
         if base or self._in_static_cond > 1 or cid in self._distinct_costing or cid in self._chars_busy:   # 常在型能力の範囲・入れ子の条件の判定中は特性計算を再帰させない（_distinct_costing は第145弾の数え中。_chars_busy は第170弾: 自身の常在型の if が自身をフィルタで見る時）
             d = self.fdef(cid)
             ch = {"power": d.power, "cost": d.cost, "civs": d.civs, "types": d.types, "races": d.races,
-                  "keywords": set(d.keywords), "name": d.name, "names": [d.name]}
+                  "keywords": set(d.keywords), "name": d.name,
+                  "names": [d.name] + ([self.s.cards[cid].extra_name]
+                                        if self.s.cards[cid].extra_name
+                                        and self.s.cards[cid].extra_name != d.name else [])}   # G・リンク360の追加名は印刷特性で見る時も名前集合に入る
             if getattr(d, "ace", False) and "creature" not in d.types and (self.s.cards[cid].zone != "bz" or self._ace_active(cid)):
                 ch["types"] = list(d.types) + ["creature"]   # 印刷特性で見る時も、ACEタマシードはクリーチャーでもある（常在型の範囲の判定で自分自身を見落とさない）
         else:
@@ -626,13 +670,13 @@ class SelectorMixin:
             rh = f["race_has"]
             if isinstance(rh, dict) and "declared" in rh:   # 第841弾
                 rh = self.s.declares.get(rh["declared"], 0)
-            if not isinstance(rh, str) or not any(rh in r for r in ch["races"]):
+            if not isinstance(rh, str) or not any(rh in r for r in self._races_with_souls(cid, ch)):
                 return False
         if "not_race_has" in f:
             pats = f["not_race_has"] if isinstance(f["not_race_has"], list) else [f["not_race_has"]]
             pats = [self.s.declares.get(p["declared"], 0) if isinstance(p, dict) and "declared" in p else p for p in pats]   # 第841弾
             pats = [p for p in pats if isinstance(p, str)]   # 第716弾: race_has と同型のガード
-            if any(p in r for p in pats for r in ch["races"]):
+            if any(p in r for p in pats for r in self._races_with_souls(cid, ch)):
                 return False
         if "name_has" in f:   # リスト形（第764弾）: すべての部分文字列を含む（「名前に《ゼン》と《アク》とある」用。文字列形は従来どおり）
             pats = f["name_has"] if isinstance(f["name_has"], list) else [f["name_has"]]
@@ -656,9 +700,9 @@ class SelectorMixin:
             return False
         if "not_civs" in f and set(_civ_list(f["not_civs"])) & set(ch["civs"]):
             return False
-        if "races" in f and not set(f["races"]) & set(ch["races"]):
+        if "races" in f and not set(f["races"]) & set(self._races_with_souls(cid, ch)):
             return False
-        if "races_all" in f and not set([f["races_all"]] if isinstance(f["races_all"], str) else f["races_all"]) <= set(ch["races"]):
+        if "races_all" in f and not set([f["races_all"]] if isinstance(f["races_all"], str) else f["races_all"]) <= set(self._races_with_souls(cid, ch)):
             return False
         if "name" in f:   # 追加の名前（add_names）にも当たる。リスト形（{names_of: ...} の評価結果。第756弾）は「いずれかの名前と一致」
             want = f["name"] if isinstance(f["name"], list) else [f["name"]]
@@ -715,7 +759,7 @@ class SelectorMixin:
             return False
         if "tapped" in f and (lki["tapped"] if lki else c.tapped) != f["tapped"]:
             return False
-        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name")):   # クロス状態（第170弾）
+        if any(k in f for k in ("crossed", "crossed_ge", "crossed_le", "crossed_name", "gear_ge", "gear_le")):   # クロス／付着状態（第170弾＋gear）
             # クリーチャー: そのカードにクロスされているギア。クロスギア自身: クロスされているか（crossed は自分がクロスされているか、枚数系は0）。
             # lki（離れた後の姿）がある時は離れる前の参照で数える（破壊された時の「クロスされていたギアの数」）。
             ref = lki["ref"] if lki else self.s.ref(cid)
@@ -734,6 +778,12 @@ class SelectorMixin:
                 return False
             if "crossed_name" in f and f["crossed_name"] not in {nm for g in gears for nm in self.chars_ro(g)["names"]}:
                 return False
+            if "gear_ge" in f or "gear_le" in f:
+                ng = len(self.gear_gears(ref)) if not (set(ch["types"]) & {"cross_gear", "aura", "dragheart"}) else 0
+                if "gear_ge" in f and ng < f["gear_ge"]:
+                    return False
+                if "gear_le" in f and ng > f["gear_le"]:
+                    return False
         if "face_down" in f and c.face_down != f["face_down"]:
             return False
         if "face_up" in f and bool(c.face_up) != bool(f["face_up"]):
@@ -798,9 +848,10 @@ class SelectorMixin:
             if linked != bool(f["linked_god"]):
                 return False   # 「リンクしているゴッド」: リンク位置を持ち、実際に2体以上でリンクしている
         if "linked_with_names" in f:
-            names = {self.fdef(m).name for m in self.link_members(cid) if m != cid}
+            names = set().union(*(self.card_names(m) for m in self.link_members(cid) if m != cid)) \
+                if len(self.link_members(cid)) > 1 else set()
             if not set(f["linked_with_names"]) <= names:
-                return False   # 第859弾: 特定名とリンクしている
+                return False   # 第859弾: 特定名とリンクしている（名前集合で照合。G・リンク360の追加名・add_names も当たる）
         if "linkable_with_bz_god" in f:
             # 第874弾: バトルゾーンにある自分のゴッドとリンクできるゴッドか
             owner = env.get("you", c.controller) if env else c.controller
@@ -808,8 +859,8 @@ class SelectorMixin:
             for m in self.bz_tops(owner):
                 if m == cid:
                     continue
-                # 名前指定リンク（どちらかの link_to が相手名を指す）
-                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                # 名前指定リンク（どちらかの link_to が相手の名前集合を指す。グループ内も見る）
+                if self.link_name_match(cid, m):
                     ok = True; break
                 # 位置リンク（左/中央/右が異なるゴッド同士）
                 sa, sb = self.link_side(cid), self.link_side(m)
@@ -829,7 +880,7 @@ class SelectorMixin:
                 m = r[0]
                 if self.s.cards[m].zone != "bz":
                     continue
-                if any(x.get("name") == self.fdef(m).name for x in self.link_spec(cid)) or                    any(x.get("name") == self.fdef(cid).name for x in self.link_spec(m)):
+                if self.link_name_match(cid, m):
                     ok = True; break
                 sa, sb = self.link_side(cid), self.link_side(m)
                 if sa is not None and sb is not None and sa != sb and sa not in [self.link_side(x) for x in self.link_members(m)]:
@@ -846,10 +897,10 @@ class SelectorMixin:
                 return False
         if "souls_share_ref" in f:
             # 第913弾: 参照カードとソウルを1つ以上共有する。ソウルは印刷特性
-            # （fdef）で見る。cost_eq_ref と同じく env が無ければ不一致。
+            # （souls 欄＋種族欄のソウル名の和集合）で見る。cost_eq_ref と同じく env が無ければ不一致。
             refs = self._expr_refs(f["souls_share_ref"], env) if env else None
-            mine = set(self.fdef(cid).souls or ())
-            if not refs or not any(mine & set(self.fdef(r[0]).souls or ())
+            mine = self._souls_of(cid)
+            if not refs or not any(mine & self._souls_of(r[0])
                                    for r in refs if isinstance(r, (list, tuple))):
                 return False
         if "sideways" in f:
@@ -956,6 +1007,11 @@ class SelectorMixin:
             has_sf = any(ab.get("sforce") or any(o.get("op") == "sforce_link" for o in ab.get("effect", []))
                          for ab in self.fdef(cid).abilities)
             if has_sf != bool(f["sforce"]):
+                return False
+        if "holy_field" in f:   # 「ホーリー・フィールド」を持つカード: 定義の能力に if: {holy_field: true} があるかで判定（sforce と同型の定義判定。条件の成立有無や付与の有無は見ない）
+            has_hf = any((ab.get("if") or {}) == {"holy_field": True}
+                         for ab in self.fdef(cid).abilities)
+            if has_hf != bool(f["holy_field"]):
                 return False
         if "castle" in f:   # 「城」（第773弾）: 定義に castle_link 能力を持つか g_castle 型かで判定（要塞化の有無ではない）
             d = self.fdef(cid)
@@ -1091,6 +1147,10 @@ class SelectorMixin:
                 refs = [v] if isinstance(v, list) else []
             elif r in ("event.subject", "subject"):   # subject は event.subject の別名（変換データが両形を使う）
                 refs = [env["event"]["subject"]]
+            elif r == "event.subject_moved":   # 置換で移動した後の subject（gen が1増えた姿。捨てる置換で出た後の付与用）
+                subj = env["event"]["subject"]
+                c = s.cards[subj[0]]
+                return [c.cid] if c.gen == subj[1] + 1 else []
             else:
                 refs = env.get("vars", {}).get(r, [])
             f = sel.get("filter")   # 「その中の水のカード」: 変数のカードをさらに絞る
@@ -1157,7 +1217,107 @@ class SelectorMixin:
         o.update(extra)
         return o
 
-    def select(self, t: dict, sel: dict, env: dict, no_ignore: bool = False):
+    def _choose_rec(self, c: int, chooser: int, env: dict) -> dict:
+        """choose イベントのレコード。効果の帰属（by＝効果の解決者、cause_kind／
+        cause_defn／cause_types＝発生源の種別・defn・印刷タイプ）を env から載せる
+        （dmr03-008「相手の呪文の効果または相手のクリーチャーの能力によって…
+        相手が選ぶ時」の when.cause 照合用。ev_task の move 等の帰属と同形）。"""
+        rec = {"ev": "choose", "subject": self.s.ref(c), "player": chooser,
+               "controller": self.s.cards[c].controller}
+        if isinstance(env.get("you"), int):
+            rec["by"] = env["you"]
+        if env.get("self"):
+            src = env["self"][0]
+            cause = self.s.cards[src].defn
+            types = list(self.fdef(src).types or [])
+            rec["cause"] = cause
+            rec["cause_defn"] = cause
+            rec["cause_kind"] = "spell" if "spell" in types else "ability"
+            rec["cause_types"] = types
+        return rec
+
+    def _apply_look_replacement(self, t: dict, sel: dict, env: dict, cands: list[int],
+                                no_ignore: bool, reveal_deck: bool):
+        """look_replacement（dm26ex2-056）の select 経路。見る／表向きにする行為に当たる
+        選択だけ、選ぶ側（chooser）の自身の山札から来る候補を「山札の上1枚（条件に
+        合えば）」に切り詰め、その1枚を表向きにした記録（note_public reveal）を残す。
+        後続処理はその1枚に対して続行する。戻り値は (候補, 表向きにした cid か None)。
+
+        見る行為とみなす形:
+        - look: true（通常選択・合計制限／逐次選択・count: all／from_top 無 count の
+          束縛形を含む。deny look_at_deck の先例が通常経路だけだった穴を踏まない）
+        - choose の reveal: true で山札形（reveal_deck。op_choose が渡す）
+        - look 無しの山札サーチ: zone に deck を含み from_top／from_bottom が無く
+          filter 付きで count が all でない選択は、山札全体から選ぶ＝見る行為
+          （converted 内100件超）。filter 無し（盲目選択と符号化が区別できない形）、
+          count: all（条件に合うすべてを束縛／移動する内部参照寄りの形）、
+          chooser: random（見ないで選ぶ）は対象外。
+        山札の持ち主が chooser 自身でない候補（相手の山札を見る形 owner: opp・
+        chooser: you 等）は対象外。複数ゾーン／owner: any では chooser 自身の山札分
+        だけを切り詰め、他ゾーン・相手の山札分はそのまま残す。
+        上1枚が filter 等に合わなければ山札分は空になる（2枚目以降は見られない）。
+        extremal は切り詰めた後のプール内での最端として扱うため、適格判定では外す。
+        ask の再入で reveal 記録が重複しないよう t の os に印を付ける。"""
+        if "zone" not in sel or "deck" not in self.zones_of(sel["zone"]):
+            return cands, None
+        if any(k in sel for k in ("ref", "under_of", "bundle_of", "crossed_to",
+                                  "host_of", "exlife_of", "castle_of")):
+            return cands, None   # 既に束縛されたカード群の参照は見る行為ではない
+        if sel.get("count", 1) == 0:
+            return cands, None   # 0枚選ぶ形は見る行為が起きない
+        ch = sel.get("chooser", "you")
+        if ch == "random":
+            return cands, None   # 見ないで選ぶ
+        chooser = 1 - env["you"] if ch == "opponent" else self._rel(ch, env)
+        search = bool(sel.get("filter")) and "from_top" not in sel \
+            and "from_bottom" not in sel and sel.get("count", 1) != "all"
+        if not (sel.get("look") or reveal_deck or search):
+            return cands, None
+        # 選択範囲に chooser 自身の山札が含まれるか（含まれなければ相手の山札を見る形）
+        if "owner_of" in sel:
+            refs = env.get("vars", {}).get(sel["owner_of"], [])
+            owners = {self.s.cards[r[0]].owner for r in refs if r}
+        elif sel.get("owner", "you") == "any":
+            owners = {0, 1}
+        else:
+            owners = {self._rel(sel.get("owner", "you"), env)}
+        if chooser not in owners:
+            return cands, None
+        if not self.look_replacement_active(chooser):
+            return cands, None
+        deck = self.s.zones["deck"][chooser]
+        if not deck:
+            return cands, None   # 山札0枚は何も起きない
+        top = deck[0]
+        qual_sel = {"zone": "deck",
+                    "owner": "you" if chooser == env["you"] else "opp"}
+        for k in ("filter", "other", "exclude"):
+            if k in sel:
+                qual_sel[k] = sel[k]
+        qual = top in self.candidates(qual_sel, env)
+        if qual and not no_ignore and env.get("self"):
+            src = env["self"]
+            src_cid = src[0] if isinstance(src, (list, tuple)) else src
+            if self._ignores_effect_from(top, src_cid):
+                qual = False
+        out, inserted = [], False
+        for c in cands:
+            if self.s.cards[c].zone == "deck" and self.s.cards[c].owner == chooser:
+                if qual and not inserted:
+                    out.append(top)
+                    inserted = True
+                continue
+            out.append(c)
+        if qual and not inserted:
+            out.append(top)   # 候補が空でも上1枚が条件に合えばそれがプール
+        os_ = t.setdefault("os", {})
+        if os_.get("look_repl_noted") != [chooser, top]:
+            os_["look_repl_noted"] = [chooser, top]
+            self.note_public("reveal", top)
+        return out, top
+
+    def select(self, t: dict, sel: dict, env: dict, no_ignore: bool = False,
+               reveal_deck: bool = False):
         """セレクタを解決して (cids, None) か (None, Decision) を返す。
         選べる範囲で可能な限り選ぶ（605.2b）。「すべて」は選んだことにならない。
         no_ignore（第916弾）: 対象ではなく発生源・モデル・重ね先を選ぶ時は、ignore_effects_from の
@@ -1169,6 +1329,10 @@ class SelectorMixin:
             src = env.get("self")
             if src:
                 cands = [c for c in cands if not self._ignores_effect_from(c, src)]
+        # look_replacement: 見る／表向きにする／山札サーチの選択は、候補生成の直後
+        # （count: all・from_top 束縛の早期 return より前）で上1枚に切り詰める
+        cands, look_repl_top = self._apply_look_replacement(
+            t, sel, env, cands, no_ignore, reveal_deck)
         # count: any = 「好きな枚数」（0枚から候補の全部まで選べる）。count: all + up_to: true と同じ
         any_n = sel.get("count") == "any" or (sel.get("count") == "all" and sel.get("up_to"))
         if ("ref" in sel and "count" not in sel) or ("under_of" in sel and "count" not in sel) \
@@ -1215,6 +1379,25 @@ class SelectorMixin:
         src_cid = first[0] if isinstance(first, (list, tuple)) else first   # self は cid の列（参照 [cid, gen] の場合もある）
         cands = [c for c in cands if self.s.cards[c].zone != "bz" or self.s.cards[c].controller == chooser
                  or self.permits(c, "be_chosen", other=src_cid)]
+        # 「各ターン、はじめて相手が使ったカードの効果で、相手はこのクリーチャーを
+        # 選べない」（dm23ex3-005）: 選択の発生源（env の self）が、選ぶ側がそのターン
+        # 最初に使ったカード（first_used）の時だけ候補から外す。2枚目以降のカードの
+        # 効果や、既に場にあるカードの能力では選べる。再入時は同じ除外を保つ。
+        # count: all / ref 経路は「選ぶ」ではないためここを通らず保護は効かない
+        # （すべて破壊する効果では破壊される。カード notes に明記）。
+        os_ = t.setdefault("os", {})
+        if "first_chosen_excluded" in os_:
+            excluded = os_["first_chosen_excluded"]
+        else:
+            first_used = self.s.turn_counters.get(f"first_used:{chooser}")
+            excluded = [c for c in cands if self.s.cards[c].zone == "bz"
+                        and self.s.cards[c].controller != chooser
+                        and self.chars_ro(c).get("first_be_chosen_protection")
+                        and src_cid is not None and src_cid == first_used]
+            if excluded:   # 空の時は状態に書かない（Rust 等価性。first_used はターン内不変なので再計算で同じ）
+                os_["first_chosen_excluded"] = excluded
+        if excluded:
+            cands = [c for c in cands if c not in excluded]
         # 「可能ならこのクリーチャーを選ぶ」（第199弾）: 選ぶ側と別のコントローラーの候補の中に
         # must_be_chosen を持つクリーチャーがいれば、そのコントローラーの他のクリーチャーは
         # 候補から外す（このクリーチャー自体が候補にいない効果では制限しない）
@@ -1325,7 +1508,7 @@ class SelectorMixin:
                     if not rest:
                         break
                     a, d = self.ask(t, chooser, "choose_cards",
-                                    [self._card_option(c, sel.get("look", False)) for c in rest], 0 if can_stop else 1, 1)
+                                    [self._card_option(c, sel.get("look", False) or c == look_repl_top) for c in rest], 0 if can_stop else 1, 1)
                     if d:
                         return None, d
                     os.setdefault("tc_answers", []).append(a)
@@ -1339,18 +1522,18 @@ class SelectorMixin:
             t.setdefault("os", {})["chosen"] = chosen
             picked_opp = [c for c in chosen if self.s.cards[c].zone == "bz" and self.s.cards[c].controller != chooser]
             for c in picked_opp:   # 「相手がこのクリーチャーを選んだ時」
-                self._collect_triggers({"ev": "choose", "subject": self.s.ref(c), "player": chooser,
-                                        "controller": self.s.cards[c].controller})
+                self._collect_triggers(self._choose_rec(c, chooser, env))
             return chosen, None
         mx = n
         mn = 0 if sel.get("up_to") or any_n else mx
         if mx == 0:
             return [], None
         _look = sel.get("look", False)
-        if _look and any(self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
-                         for c in cands):
-            _look = False   # 第788弾: 「誰も山札を見ることはできない」
-        opts = [self._card_option(c, _look) for c in cands]
+        if _look and look_repl_top is None and any(
+                self.s.cards[c].zone == "deck" and not self.permits(c, "look_at_deck")
+                for c in cands):
+            _look = False   # 第788弾: 「誰も山札を見ることはできない」（置換で表向きになった1枚は公開済みなので見える）
+        opts = [self._card_option(c, _look or c == look_repl_top) for c in cands]
         a, d = self.ask(t, chooser, "choose_cards", opts, mn, mx)
         if d:
             return None, d
@@ -1366,6 +1549,5 @@ class SelectorMixin:
         t.setdefault("os", {})["chosen"] = chosen
         picked = [c for c in chosen if self.s.cards[c].zone == "bz" and self.s.cards[c].controller != chooser]
         for c in picked:   # 「相手がこのクリーチャーを選んだ時」。イベントの束は作らず、誘発だけを待機させる
-            self._collect_triggers({"ev": "choose", "subject": self.s.ref(c), "player": chooser,
-                                    "controller": self.s.cards[c].controller})
+            self._collect_triggers(self._choose_rec(c, chooser, env))
         return chosen, None

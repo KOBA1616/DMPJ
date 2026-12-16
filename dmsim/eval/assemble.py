@@ -178,7 +178,7 @@ def run_one(rules, ls, seed: int, *, deck=None, opp_deck=None, max_turn: int = 6
         if entry_search is not None and rec["entry_turn"] is None:   # 入口への到達だけを、公平な多ターン到達探索(search.abreach.fair_reach: 山札を見ない決定化＋多数決)で測る。ターン内探索は複数ターンの連鎖を狙わない
             from .reach_bound import MinimalGoal, own_turn
             from ..search.api import fair_reach
-            kw = {"strategy": "beam", "n_det": 3, "width": 60, "horizon": 2 * max_turn, "max_turn": 2 * max_turn, **entry_search}
+            kw = {"strategy": "beam", "n_det": 1, "width": 180, "horizon": 2 * max_turn, "max_turn": 2 * max_turn, **entry_search}
             fr = fair_reach(eng, MinimalGoal(ls, fill_any), me=me, seed=seed, opp_policy=opp_model.policy if opp_model else None, **kw)
             if fr["reached"]:
                 rec["entry_turn"] = own_turn(fr["turn"], first == 0)
