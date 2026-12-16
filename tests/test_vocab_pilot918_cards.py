@@ -74,13 +74,13 @@ def test_pilot918_cards_schema():
     assert not errs, [str(e)[:200] for e in errs]
 
 
-def test_pilot918_cards_still_rejected():
-    """ラウンド836前: converted になく、rejects にある。"""
+def test_pilot918_cards_registered():
+    """2026-12-14 の形式内移植（5e5af29e）で登録済み。converted にあり、rejects に無い（登録前の確認から更新）。"""
     rows = [json.loads(l) for l in
             (ROOT / "data" / "cards" / "raw" / "rejects.jsonl")
             .read_text(encoding="utf-8").splitlines() if l.strip()]
-    assert any(r["id"] == "dm24ex3-rp1s08" for r in rows)
+    assert not any(r["id"] == "dm24ex3-rp1s08" for r in rows)
     conv = yaml.safe_load(
         (ROOT / "data" / "cards" / "converted.yaml")
         .read_text(encoding="utf-8"))
-    assert not any(c["id"] == "dm24ex3-rp1s08" for c in conv["cards"])
+    assert any(c["id"] == "dm24ex3-rp1s08" for c in conv["cards"])
