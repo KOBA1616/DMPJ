@@ -320,6 +320,33 @@ def enumerate_moves_lds(eng, origin_key: str, *, player: int = 0, max_nodes: int
     return out, total
 
 
+def _role_order(e, d, core, keep_core: bool = False) -> list:
+    """役割での再生の近似で札を選ぶ並び（札名に依らず効果の形で決める）。
+    手札から墓地へ置く選択: 「墓地に置かれた時に引く」札（周を続ける燃料）を先に、次に中核でない札、最後に中核の札（勝ち手段を手札に残す）。
+    それ以外の札選び: 中核でない札を先に（中核の札を使い捨てない）。"""
+    from .access import grave_draws
+    opts = d["options"]
+    s = e.s
+
+    def defn(o):
+        return s.cards[o["cid"]].defn if "cid" in o else None
+    to_grave = False
+    t = s.tasks[-1] if s.tasks else {}
+    if t.get("t") == "effect" and 0 <= t.get("pc", -1) < len(t.get("ops") or ()):
+        op = t["ops"][t["pc"]]
+        to_grave = isinstance(op, dict) and op.get("to") == "graveyard"
+    in_hand = all("cid" in o and s.cards[o["cid"]].zone == "hand" for o in opts) if opts else False
+    if to_grave and in_hand:
+        return sorted(range(len(opts)), key=lambda x: (0 if grave_draws(e.rules, defn(opts[x])) else 1, (1 if defn(opts[x]) in core else 0) if keep_core else (0 if defn(opts[x]) in core else 1)))
+    return sorted(range(len(opts)), key=lambda x: 1 if defn(opts[x]) in core else 0)
+
+
+def _dbg(*a):
+    import os, sys
+    if os.environ.get("DMSIM_DBG_EXEC"):
+        print("REPLAYFAIL", *a, file=sys.stderr)
+
+
 def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | None = None):
     """記録した選択列を、選択肢の key で同じ順に再生する。途中で key が無ければ None。成功なら（終わりの局面, 終了種別）。
     roles=(keep, idset) を渡すと、同じ key が無い時に役割が同じ選択肢（keep 以外の札は何でもよい）で当てはめる（search/roles.py）。"""
@@ -330,6 +357,7 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         return None
     e.answer([ks.index(origin_key)])
     i = 0
+    approx = 0
     while True:
         d = e.advance()
         if d is None or e.s.result:
@@ -337,17 +365,58 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         if d["player"] != player:
             e.answer(_opp_default(d)); continue
         if d["kind"] in END_KINDS:
+            if i != len(keys):
+                _dbg("end_early", i, len(keys), d["kind"])
+                if roles and i > 0:   # 役割での再生: 効果の連鎖が記録より早く切れた（引き次第）。進んだ分は受け入れる
+                    return e, "partial"
             return (e, d["kind"]) if i == len(keys) else None
         if i >= len(keys):
+            _dbg("too_long", i, d["kind"])
             return None
         kind, want = keys[i]
         have = [o["key"] for o in d["options"]]
+        if roles and kind != d["kind"]:
+            # 役割での再生: 支払いの選択は、あるかどうかが局ごとに違う（支払いの組が1通りなら聞かれない）。記録にだけある支払いは飛ばし、今だけある支払いは既定の払い方にする
+            if kind == "pay_mana":
+                i += 1
+                continue
+            if d["kind"] == "pay_mana":
+                e.answer([0])
+                continue
+            # 記録と今で選択の種類がずれた（任意効果の確認・並べ替えの有無は引き次第）: 先の数手に同じ種類があればそこまで飛ばし、無ければ今の選択を既定で答える
+            ahead = next((q for q in range(i + 1, min(i + 6, len(keys))) if keys[q][0] == d["kind"]), None)
+            if ahead is not None:
+                i = ahead
+                continue
+            if approx < 40:
+                approx += 1
+                ks_ = [o["key"] for o in d["options"]]
+                if d["kind"] == "yes_no":
+                    e.answer([ks_.index("yes") if "yes" in ks_ else 0])
+                else:
+                    n_ = max(d["min"], min(d["max"], 1)) if d["kind"] == "choose_cards" else d["min"]
+                    order_ = _role_order(e, d, roles[0], len(roles) > 2 and roles[2])
+                    e.answer(order_[:n_] if d["kind"] == "choose_cards" else list(range(len(ks_)))[:max(n_, d["min"])])
+                continue
         if kind != d["kind"]:
+            _dbg("kind", i, kind, d["kind"], want, [o["key"] for o in d["options"]])
             return None
+        if kind == "pay_mana" and roles and any(w not in have for w in want):
+            e.answer([0]); i += 1   # 支払いの札の組は交換できる資源の選び方（手順実行器と同じく既定の払い方）。役割での当てはめの時だけ
+            continue
         if any(w not in have for w in want):
             from . import roles as RL
-            idx = RL.pick(want, have, *roles) if roles else None
+            idx = RL.pick(want, have, roles[0], roles[1]) if roles else None
+            if idx is None and roles and kind == "choose_cards":
+                # 近似（役割での再生のときだけ）: 同じ枚数を、中核の札でない選択肢から先に選ぶ（引き次第で手札が違っても周を続ける）
+                n = max(d["min"], min(d["max"], len(want)))
+                idx = _role_order(e, d, roles[0], len(roles) > 2 and roles[2])[:n]
+            if idx is None and roles and kind == "order_cards":
+                # 並べ替えの近似: 中核の札を先に（次に引く札を周の部品にする）。並びの数は今の選択肢に合わせる
+                n = max(d["min"], min(d["max"], len(have)))
+                idx = sorted(range(len(have)), key=lambda x: 0 if any(t in roles[0] for t in have[x].replace(",", ":").split(":")) else 1)[:n]
             if idx is None or not _legal(d, idx):
+                _dbg("role", i, kind, idx, want, have, "roles=", bool(roles), roles and len(roles[1]))
                 return None
             e.answer(idx); i += 1
             continue
@@ -355,8 +424,14 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         for w in want:   # 同じ key の選択肢が複数ある時は、まだ選んでいない次の位置を使う（同名札の重複）
             j = next((k for k, h in enumerate(have) if h == w and k not in used), None)
             if j is None:
-                return None
+                _dbg("dup", i, kind, want, have)
+                if roles:   # 役割での再生: 同じ札の数が足りない時は、足りない分を残りの選択肢で埋める（並べ替え・札選びの近似）
+                    j = next((k for k in range(len(have)) if k not in used), None)
+                if j is None:
+                    return None
             used.add(j); idx.append(j)
+        if not _legal(d, idx):
+            _dbg("illegal", i, kind, idx, d["min"], d["max"])
         if not _legal(d, idx):   # 記録した選択の枚数が今の選択点で許されない（盤面が変わった）: 再生できない
             return None
         e.answer(idx); i += 1

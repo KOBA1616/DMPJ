@@ -23,3 +23,10 @@ from .abreach import fair_reach, reach_target_ab  # noqa: F401
 from .reachsearch import board_met, fraction, reach_chain, reach_rate, reach_target, zone_counts  # noqa: F401
 from .route_goal import drawout_on  # noqa: F401
 from .turn import Detectors, TurnSearch, charge_only_policy, greedy_policy, is_burn_loop, is_engine_loop, own_turn, set_beam_prior_weight, set_default_order_fn  # noqa: F401
+
+
+def set_route_want(f):
+    """メインフェイズの手の並びで先頭にする札の定義ID集合を返す関数 f(eng, player) を差し替え、古い関数を返す（None で既定）。"""
+    from . import turn as _t
+    old, _t.ROUTE_WANT = _t.ROUTE_WANT, f
+    return old
