@@ -25,6 +25,8 @@ other 無しの呼び出しは従来どおり（permits の other=None は後方
 abilities() から自身の choukon 印つき能力を除き、下のカードのものだけを一番上の
 クリーチャーへ負の添字で追加する（第26弾の設計どおり）。これによりラピア自身は許可を
 得ず、ラピアを下に持つクリーチャーだけがフェニックス進化の許可を得る。
+（2026-12-16 koba 判断で (2) を戻した: 超魂Xの能力は札自身にも働く。ラピア自身も許可を持つ。
+コピーで写す時に choukon 能力を除く扱い（become・copy_abilities）は変えていない。）
 
 選定（rejects 618件を再センサス。統合作業ブランチ、HEAD cc8a64cd 基点）:
 大半は範囲外（gr_summon 150、hyperdimensional_zone 113、aura 109、dragheart 45、
@@ -190,15 +192,16 @@ def test_civ_filter_non_phoenix_rejected():
     assert d is None
 
 
-def test_rapia_itself_has_no_permit():
-    # ラピア自身（一番上）は超魂Xの許可を持たない。自分自身からは進化できない
+def test_rapia_itself_has_permit():
+    # ラピア自身（一番上）も超魂Xの許可を持つ（koba 判断 2026-12-16: 超魂Xは札自身にも働く）。
+    # 自分自身からフェニックスへ進化できる
     e = setup(_rules(), {"bz": ["T1962"], "hand": ["T1964"], "mana": ["T551"] * 4}, {})
     rapia = _by_defn(e, "bz", 0, "T1962")
     allow = e.chars_ro(rapia).get("allow") or []
-    assert not any(isinstance(a, dict) and a.get("action") in ("evolve_base_any", "evolve_civ_any")
-                   for a in allow)
+    assert any(isinstance(a, dict) and a.get("action") in ("evolve_base_any", "evolve_civ_any")
+               for a in allow)
     d, keys = _drive_to_main(e, "play:T1964", max_steps=10)
-    assert d is None
+    assert d is not None
 
 
 def test_plain_base_rejected():
@@ -208,8 +211,9 @@ def test_plain_base_rejected():
     assert d is None
 
 
-def test_soul_static_not_applied_to_soul_itself():
-    # 第26弾の T1412（choukon static grant blocker）: 魂カード自身が一番上の時はブロッカーを持たない
+def test_soul_static_applied_to_soul_itself():
+    # 第26弾の T1412（choukon static grant blocker）: 魂カード自身が一番上の時もブロッカーを持つ
+    # （koba 判断 2026-12-16: 超魂Xは札自身にも働く）
     e = setup(_rules(), {"bz": ["T1412"]}, {})
     t = _by_defn(e, "bz", 0, "T1412")
-    assert "blocker" not in e.chars_ro(t)["keywords"]
+    assert "blocker" in e.chars_ro(t)["keywords"]
