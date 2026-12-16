@@ -357,6 +357,12 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
         if any(w not in have for w in want):
             from . import roles as RL
             idx = RL.pick(want, have, *roles) if roles else None
+            if idx is None and roles and kind == "choose_cards":
+                # 近似（役割での再生のときだけ）: 同じ枚数を、中核の札でない選択肢から先に選ぶ（引き次第で手札が違っても周を続ける）
+                n = max(d["min"], min(d["max"], len(want)))
+                core_ = roles[0]
+                order = sorted(range(len(have)), key=lambda x: any(t in core_ for t in have[x].replace(",", ":").split(":")))
+                idx = order[:n]
             if idx is None or not _legal(d, idx):
                 _dbg("role", i, kind, idx, want, have, "roles=", bool(roles), roles and len(roles[1]))
                 return None

@@ -236,8 +236,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             from .lockcheck import lock_probe
             fp_ = 0 if first else 1
             if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
-                from ..search import turn as _TS
-                _old = _TS.ROUTE_WANT
+                from ..search.api import set_route_want
+                _old = None
                 if lap_hint:   # 証明書の周を先に回してから公平探索に渡す。周の札が全部デッキにある証明書だけ使う（入口が別デッキ用の証明書を持つことがある）
                     import re as _re
                     ids = set(deck)
@@ -252,11 +252,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                             break
                 if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
-                    _TS.ROUTE_WANT = lambda e, p_, core=core: core
+                    _old = set_route_want(lambda e, p_, core=core: core)
                 try:
                     _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
                 finally:
-                    _TS.ROUTE_WANT = _old
+                    if want_core:
+                        set_route_want(_old)
             else:
                 _r, fe = play_cheat(rules, deck, [], sd, first_player=fp_, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
             rr = fe.s.result or {}
