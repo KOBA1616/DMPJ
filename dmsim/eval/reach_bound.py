@@ -40,7 +40,13 @@ class MinimalGoal:
     def moves_ok(self, eng) -> bool:
         if not self.cert:
             return True
-        return start_moves_ok(eng, self.cert, self.start_moves, self._keep)
+        key = (eng, len(eng.log), eng.s.turn)   # 探索は同じ局面で met と fraction を続けて呼ぶので、直前の局面の結果を使い回す（1回 約2ms）
+        last = getattr(self, "_last", None)
+        if last is not None and last[0][0] is eng and last[0][1:] == key[1:]:
+            return last[1]
+        ok = start_moves_ok(eng, self.cert, self.start_moves, self._keep)
+        self._last = (key, ok)
+        return ok
 
     def met(self, eng) -> bool:
         return self._board(eng) and (self.soft > 0 or self.moves_ok(eng))
@@ -70,7 +76,7 @@ def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
     e = eng.clone()
     t0 = e.s.turn
     try:
-        while True:
+        for _ in range(200):   # 既定の答えで同じ選択が続く局面の保険（起点に着かなければ False）
             d = e.advance()
             if d is None or e.s.result or e.s.turn != t0 or d["player"] != me:
                 return False
@@ -79,8 +85,13 @@ def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
                 e.answer([ks.index(k)])
                 break
             e.answer(_default_answer(d))
-        i = 0
+        else:
+            return False
+        i, steps = 0, 0
         while i < len(want_moves):
+            steps += 1
+            if steps > 400:
+                return False
             d = e.advance()
             if d is None or e.s.result:
                 return (e.s.result or {}).get("winner") == me

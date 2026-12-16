@@ -40,6 +40,7 @@ def test_needs_untapped_mana_to_start_the_lap(rules):
     for c in e.s.zones["mana"][0][:2]:   # 4枚中2枚をタップ: サガ(3マナ)を唱えられない
         e.s.cards[c].tapped = True
     assert RB.MinimalGoal(ls).met(e)   # 盤面の条件だけなら到達
+    g = RB.MinimalGoal(ls, start_moves=1, cert=CERT)   # 新しい目標で（直前の局面の結果を使い回すため。log を通さずに盤面を書き換えている）
     assert not g.met(e) and g.fraction(e) < 1.0
     soft = RB.MinimalGoal(ls, start_moves=1, cert=CERT, soft=0.3)
     assert soft.met(e) and abs(soft.fraction(e) - 0.7) < 1e-9   # soft: 判定は盤面だけ、導きの点だけ下げる
