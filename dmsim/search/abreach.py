@@ -145,7 +145,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
         if goal.met(eng) and turn_of(eng) <= max_turn:   # 上限ターンを超えた到達は届いたと数えない（reach_target と同じ。公平探索で自分の5T目に届いた局が到達に入っていた）
             return {"reached": True, "turn": turn_of(eng), "nodes": used, "engine": eng}
         if d is None or result_of(eng) is not None:
-            return {"reached": False, "turn": None, "nodes": used}
+            return {"reached": False, "turn": None, "nodes": used, "last": eng}   # last: 届かずに止まった真の局面（診断用。engine は届いた時だけ）
         votes: Counter = Counter()
         avail = {o["key"] for o in d["options"]}
         base = len(eng.log)
