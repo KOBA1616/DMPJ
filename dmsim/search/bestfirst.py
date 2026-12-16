@@ -6,6 +6,7 @@
 同じ局面（骨格＋カウンタ）は1度だけ展開する。"""
 from __future__ import annotations
 
+import hashlib
 import heapq
 import itertools
 from dataclasses import dataclass
@@ -51,7 +52,66 @@ class _Settler:
             eng.answer(self.opp_policy(eng, d))
 
 
-MID_RESOLUTION_KEY = True   # 解決途中の決定点では、直前の答えを重複除外のキーに足す（同じ骨格でも選んだモードなどが違えば別の局面）
+COMPACT_BEAM = True   # ビームの省メモリ（結果は同じ）。False は従来の持ち方（比較・検証用）
+"""- 既訪問の鍵を 16 バイトの指紋（blake2b）にする。鍵は山札の並び・カウンタ・マナの組で1件あたり数KBあり、幅3000では数十万件になる。
+     衝突の確率は 2^-128 程度で、探索の結果は変わらない。
+   - 次の層の候補は上位 width 件だけを持ちながら作り、それより悪い子はその場で捨てる（全部の子を並べてから切らない）。
+     並び（点数の降順、同点は作った順）と残る子は、全部を並べて切った時と同じ。
+   - 展開し終えた親はすぐ手放す。"""
+
+
+def seen_key(key: tuple):
+    """既訪問の判定に使う鍵。COMPACT_BEAM の時は鍵の repr の 16 バイト指紋（str/int/bool/None/tuple だけの鍵は repr が決定的）。"""
+    if not COMPACT_BEAM:
+        return key
+    return hashlib.blake2b(repr(key).encode(), digest_size=16).digest()
+
+
+class TopK:
+    """(点数, 通し番号, 物) を受け取り、点数の降順・同点は通し番号の昇順で上位 limit 件だけを残す（limit=None は全部）。
+    items() は sorted(全部, key=(-点数, 番号))[:limit] と同じ並びを返す。limit 件を超えた悪い子はその場で手放すので、
+    層の子を全部並べてから切るより同時に持つ局面が少ない。"""
+
+    __slots__ = ("limit", "_h", "n")
+
+    def __init__(self, limit: int | None):
+        self.limit = limit if COMPACT_BEAM else None
+        self._h: list = []
+        self.n = 0      # 受け取った件数（切る前）
+
+    def push(self, score: float, seq: int, item) -> None:
+        self.n += 1
+        if self.limit is None:
+            self._h.append((score, seq, item))
+            return
+        h = self._h      # 最小ヒープ: 先頭が一番悪い（点数が低く、同点なら後に作った）
+        if len(h) < self.limit:
+            heapq.heappush(h, (score, -seq, item))
+        elif h and (score > h[0][0] or (score == h[0][0] and -seq > h[0][1])):
+            heapq.heapreplace(h, (score, -seq, item))
+
+    def __len__(self) -> int:
+        return self.n
+
+    def items(self) -> list:
+        """[(点数, 番号, 物)] を点数の降順・同点は番号の昇順で（上位 limit 件）。"""
+        if self.limit is None:
+            out = sorted(self._h, key=lambda x: (-x[0], x[1]))
+        else:
+            out = sorted(((s, -q, it) for s, q, it in self._h), key=lambda x: (-x[0], x[1]))
+        self._h = []
+        return out
+
+
+def light(eng) -> None:
+    """層に置く局面から、作り直せる読み取り用の写しを手放す（Python の Engine には何もしない）。
+    RustEngine は読むたびに Rust の状態から Python の写し（_py）と skel_raw の写し（_raw）を作って持つ。どちらも次に進めた時に
+    捨てて作り直す物なので、層に置く間は持たない（局面ごとに状態が2重に残らない）。エンジンのファイルは変えない（Rust の照合の対象外）。"""
+    if COMPACT_BEAM and type(eng).__name__ == "RustEngine":
+        eng._py = eng._raw = None
+
+
+MID_RESOLUTION_KEY = True  # 解決途中の決定点では、直前の答えを重複除外のキーに足す（同じ骨格でも選んだモードなどが違えば別の局面）
 _TOP_LEVEL = ("main", "charge", "attack")
 
 
@@ -120,8 +180,11 @@ def beam(eng: Engine, me: int = 0, width: int = 200, max_depth: int = 80, w: Wei
     nodes = 0
     best = (-1e18, layer[0])
     for _ in range(max_depth):
-        nxt = []
-        for cur in layer:
+        nxt = TopK(width)
+        for li in range(len(layer)):
+            cur = layer[li]
+            if COMPACT_BEAM:
+                layer[li] = None      # 展開し終えた親は手放す
             d = ts._settle(cur)
             if result_of(cur) is not None:
                 if result_of(cur)["winner"] == me:
@@ -131,7 +194,7 @@ def beam(eng: Engine, me: int = 0, width: int = 200, max_depth: int = 80, w: Wei
                 continue
             h, ctr = abstract(cur, "in_turn")
             deck_order = tuple(defn_of(cur, c) for c in zone_of(cur, "deck", me))
-            key = (h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(defn_of(cur, x) + str(tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p)))) + _mid_key(cur, d)
+            key = seen_key((h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(defn_of(cur, x) + str(tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p)))) + _mid_key(cur, d))
             if key in seen:
                 continue
             seen.add(key)
@@ -143,11 +206,11 @@ def beam(eng: Engine, me: int = 0, width: int = 200, max_depth: int = 80, w: Wei
                 if result_of(child) is not None and result_of(child)["winner"] == me:
                     return BFResult(True, nodes, child, len(child.log))
                 pr = prio(child, me, w)
-                nxt.append((pr, nodes, child))
+                light(child)
+                nxt.push(pr, nodes, child)
                 if pr > best[0]:
                     best = (pr, child)
         if not nxt:
             break
-        nxt.sort(key=lambda x: (-x[0], x[1]))
-        layer = [c for _, _, c in nxt[:width]]
+        layer = [c for _, _, c in nxt.items()[:width]]
     return BFResult(False, nodes, best[1], len(best[1].log))
