@@ -11,15 +11,17 @@ from dmsim.base.workspace import load_rules
 from dmsim.cards.decks import load_deck
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
-from dmsim.eval.reach_bound import MinimalGoal, own_turn
+from dmsim.eval.reach_bound import make_goal, own_turn
 from dmsim.play_api import global_turns
 from dmsim.search.api import fair_reach, reach_target
 
 
 def _one(a):
-    deckn, entry, sd, mode, mt, nd, width, hz, strat, ck, wds, mc = a
+    deckn, entry, sd, mode, mt, nd, width, hz, strat, ck, wds, mc, sw, caps = a
     rules = load_rules(); ls = L.load(entry)
-    deck = load_deck(f"data/decks/{deckn}.yaml"); goal = MinimalGoal(ls, True); first = sd % 2 == 0
+    deck = load_deck(f"data/decks/{deckn}.yaml"); first = sd % 2 == 0
+    # --schedule-w>0: Mから逆算したターンごとの中間目標で導く（plan.backward。到達の判定は MinimalGoal と同じ）
+    goal = make_goal(ls, global_turns(mt), fill_any=True, schedule_w=sw, caps=caps, rules=rules)
     e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
     t = time.time()
     if mode == "cheat":
@@ -40,16 +42,19 @@ def main():
     ap.add_argument("--chance-k", type=int, default=0, help="分布で持つ探索: 次に引く札の種類を多い順に k 種で分岐（0=決定化）")
     ap.add_argument("--widths", default="", help="段階的な拡幅。例 30,90,270（空=--width だけ）")
     ap.add_argument("--max-cands", type=int, default=6, help="1局面で試す手の上限")
+    ap.add_argument("--schedule-w", type=float, default=0.0, help="0=従来。>0 で逆算の中間目標(ScheduleGoal)の重み")
+    ap.add_argument("--caps", default="", help="中間目標の1ターンに増やせる枚数 例 graveyard=2,bz=1")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    caps = {k: int(v) for k, v in (x.split("=") for x in a.caps.split(",") if x)}
     wds = tuple(int(x) for x in a.widths.split(",") if x)
-    args = [(a.deck, a.entry, sd, a.mode, a.max_own_turn, a.n_det, a.width, a.horizon, a.strategy, a.chance_k, wds, a.max_cands) for sd in range(a.first_seed, a.first_seed + a.seeds)]
+    args = [(a.deck, a.entry, sd, a.mode, a.max_own_turn, a.n_det, a.width, a.horizon, a.strategy, a.chance_k, wds, a.max_cands, a.schedule_w, caps) for sd in range(a.first_seed, a.first_seed + a.seeds)]
     t = time.time()
     with Pool(a.workers) as p:
         rows = p.map(_one, args, chunksize=1)
     wall = time.time() - t
     n = sum(r["reached"] for r in rows); cpu = sum(r["sec"] for r in rows)
-    tag = a.tag or f"{a.deck}-{a.mode}-d{a.n_det}w{a.width}h{a.horizon}" + (f"-k{a.chance_k}" if a.chance_k else "") + (f"-ws{a.widths.replace(',', '_')}" if a.widths else "") + (f"-c{a.max_cands}" if a.max_cands != 6 else "")
+    tag = a.tag or f"{a.deck}-{a.mode}-d{a.n_det}w{a.width}h{a.horizon}" + (f"-k{a.chance_k}" if a.chance_k else "") + (f"-ws{a.widths.replace(',', '_')}" if a.widths else "") + (f"-c{a.max_cands}" if a.max_cands != 6 else "") + (f"-sw{a.schedule_w:g}" if a.schedule_w else "")
     Path("logs/budget").mkdir(parents=True, exist_ok=True)
     Path(f"logs/budget/{tag}.json").write_text(json.dumps({"args": vars(a), "rows": rows}, ensure_ascii=False))
     print(f"{tag}: 4T以内到達 {n}/{len(rows)} ({n/len(rows):.0%}) CPU秒/局 {cpu/len(rows):.1f} 壁時計 {wall:.0f}s")

@@ -49,6 +49,23 @@ class AnyGoal:
         return max(g.fraction(eng) for g in self.goals)
 
 
+def make_goal(ls, deadline: int | None = None, *, fill_any: bool = False, schedule_w: float = 0.0, caps: dict | None = None, rules=None, me: int = 0):
+    """到達探索の目標の共通の窓口。schedule_w=0（既定）は従来の MinimalGoal。>0 で、Mから逆算したターンごとの中間目標
+    （plan.backward.ScheduleGoal、通しターン deadline が締め切り）で導く。判定はどちらも MinimalGoal と同じ。
+    山札可視（reach_target / reach_bound）と公平（fair_reach）のどちらにも同じ物を渡す。"""
+    base = MinimalGoal(ls, fill_any)
+    if schedule_w <= 0:
+        return base
+    from ..plan import backward as BW
+    sch = BW.Schedule.from_preds(base.preds, rules, me, caps)
+
+    def count(eng, z):
+        if z == "mana":
+            return len(eng.zlist("mana", me))
+        return sum(min(L.count(eng, p), p.n) for p in base.preds if p.zone == z and p.op == ">=" and p.owner == me)
+    return BW.ScheduleGoal(base, sch, deadline, count, me, schedule_w)
+
+
 DECISION_OWN_TURN = 4   # 3〜4Tを判定する時の打ち切り。6Tまで探すとビームが後のターンに薄まり、4T到達を取りこぼす(user1: 0.3% → 4.3%、2026-12-13)
 
 
@@ -56,10 +73,11 @@ def own_turn(global_turn: int, first: bool) -> int:
     return (global_turn + 1) // 2 if first else global_turn // 2
 
 
-def reach_bound(rules, entry: str, seeds, *, deck=None, width: int = 300, max_own_turn: int = DECISION_OWN_TURN, opp_deck=None, fill_any: bool = False, with_record: bool = False, max_cands: int = 6, settled: bool = True) -> list[dict]:
+def reach_bound(rules, entry: str, seeds, *, deck=None, width: int = 300, max_own_turn: int = DECISION_OWN_TURN, opp_deck=None, fill_any: bool = False, with_record: bool = False, max_cands: int = 6, settled: bool = True,
+                schedule_w: float = 0.0, caps: dict | None = None) -> list[dict]:
     ls = L.load(entry) if isinstance(entry, str) else entry
     deck = list(deck or L.deck_of(ls))
-    goal = MinimalGoal(ls, fill_any)
+    goal = make_goal(ls, global_turns(max_own_turn), fill_any=fill_any, schedule_w=schedule_w, caps=caps, rules=rules)
     rows = []
     for sd in seeds:
         fp = sd % 2                       # first_player=0 なら自分が先手
