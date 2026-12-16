@@ -573,6 +573,15 @@ def script_replay(e, trace: list, roles: tuple | None = None):
     手ごとに区切って再生し、起点が打てない・途中で外れた手は飛ばす。戻り (局面, 再生できた手の数, 手の総数)。"""
     segs = _seg_script(trace)
     cur = e.clone()
+    if os.environ.get("DMSIM_SCRIPT_EXIT", "0") == "1":
+        # 連鎖を抜ける条件を台本と効果データから決める: 連鎖の後に出した札（最初の手より後の play）と、デッキにあるドロー置換の勝ち手段
+        from ..search.api import access as _A
+        need = {k.split(":")[1] for sg in segs[1:] for k in [sg[0][1][0]] if k.startswith("play:")}
+        _cs = cur.s.cards.values() if isinstance(cur.s.cards, dict) else cur.s.cards
+        need |= {c.defn for c in _cs if getattr(c, "owner", getattr(c, "controller", None)) == 0 and _A.draw_win(cur.rules, c.defn)}
+        C.EXIT_NEED = need
+    else:
+        C.EXIT_NEED = None
     try:
         cur = _settle_pending(cur, roles)
     except IllegalAnswer:

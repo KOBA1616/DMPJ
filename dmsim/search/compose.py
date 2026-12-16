@@ -342,8 +342,22 @@ def _role_order(e, d, core, keep_core: bool = False) -> list:
         # 効果で場に出す札を選ぶ: 効果の元の札と同じ札を先に（同名を出し直すと同じ誘発がもう一度起き、連鎖が続く。例: サガがもう1枚のサガを墓地から出す）
         src = (t.get("env") or {}).get("self")
         sd = s.cards[src[0]].defn if src else None
-        return sorted(range(len(opts)), key=lambda x: (0 if sd is not None and defn(opts[x]) == sd else 1, 1 if defn(opts[x]) in core else 0))
+        same = 0 if not _loop_exit(e, d["player"]) else 1   # 勝ち手段の札が揃った・山札が残り少ない時は、同名を後にして連鎖を抜ける
+        return sorted(range(len(opts)), key=lambda x: (same if sd is not None and defn(opts[x]) == sd else 1 - same, 1 if defn(opts[x]) in core else 0))
     return sorted(range(len(opts)), key=lambda x: 1 if defn(opts[x]) in core else 0)
+
+
+EXIT_NEED: set | None = None   # 連鎖を抜ける条件: この札が全部、山札・盾の外にある（勝ち手段に要る札が揃った）
+EXIT_MARGIN = int(__import__("os").environ.get("DMSIM_EXIT_MARGIN", "3"))   # または山札がこの枚数以下（引き切って負ける前に抜ける）
+
+
+def _loop_exit(e, player: int) -> bool:
+    if EXIT_NEED is None:
+        return False
+    if len(e.zlist("deck", player)) <= EXIT_MARGIN:
+        return True
+    out = {e.s.cards[c].defn for z in ("hand", "graveyard", "bz", "mana") for c in e.zlist(z, player)}
+    return bool(EXIT_NEED) and EXIT_NEED <= out
 
 
 SELF_FIRST = __import__("os").environ.get("DMSIM_ROLE_SELF_FIRST", "0") == "1"   # 役割の近似で、場に出す札は効果の元と同名を先に（実験、既定オフ）
