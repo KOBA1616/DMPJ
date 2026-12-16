@@ -1,0 +1,194 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dm22ex1-025"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm23ex3-035"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26ex2-071"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp03-036"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex1-007"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp10-053"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp03-036"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ 7b2d91024558（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 26,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dm22ex1-025",
+     "dm22ex1-025",
+     "dm23ex3-035",
+     "dm26ex2-071",
+     "dmrp03-036"
+    ],
+    "graveyard": [
+     "dm22ex1-007",
+     "dm22ex2-021",
+     "dm22ex2-021",
+     "dmrp10-053",
+     "dmrp10-053"
+    ],
+    "hand": [
+     "dmrp03-036",
+     "dm26ex2-071",
+     "dm22ex2-021",
+     "dmrp03-036",
+     "dmrp03-s03"
+    ],
+    "mana": [
+     "dm26ex2-071",
+     "dm22ex1-025",
+     "dmex10-020",
+     "dm22rp2x-tf1",
+     "dmrp03-036"
+    ],
+    "shield": [
+     "dm22rp2x-tf1",
+     "dmex10-020",
+     "dm23ex3-035",
+     "dmex10-020",
+     "dm22ex1-007"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm22ex1-025": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm23ex3-035": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26ex2-071": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-036": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-7b2d91024558.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=10 資源変化=loop_deck_out,resource_mana,resource_board,loop_break,loop_discard 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {'bz': ['dm22ex1-025', 'dm22ex1-025', 'dm23ex3-035', 'dm26ex2-071', 'dmrp03-036'], 'graveyard': ['dm22ex1-007', 'dm22ex2-021', 'dm22ex2-021', 'dmrp10-053', 'dmrp10-053'], 'hand': ['dmrp03-036']}、起点 attack:dm22ex1-025:player、seed 1"
+ }
+}
