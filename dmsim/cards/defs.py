@@ -1850,25 +1850,97 @@ def _rules_cache_key(card_files, only_approved):
     return (tuple(sig), bool(only_approved))
 
 
+def _disk_cache_path(key) -> Path | None:
+    """既定のカードファイルで読む Rules の、ディスク上の写し（pickle）の置き場。鍵は入力ファイルの署名に加え、
+    構築に関わるコード（dmsim/cards・dmsim/base の .py の中身）と Python の版を含むので、コードを変えれば別の鍵になる。
+    DMSIM_RULES_DISK_CACHE=0 で使わない。"""
+    if os.environ.get("DMSIM_RULES_DISK_CACHE", "1") == "0":
+        return None
+    import hashlib
+    import sys
+    h = hashlib.sha256(repr((key, sys.version, _RULES_PICKLE_PROTOCOL)).encode())
+    pkg = Path(__file__).resolve().parent.parent
+    for sub in ("cards", "base"):
+        for f in sorted((pkg / sub).glob("*.py")):
+            h.update(f.name.encode())
+            h.update(f.read_bytes())
+    return REPO / ".cache" / "rules" / f"rules-{h.hexdigest()[:24]}.pkl"
+
+
+_RULES_PICKLE_PROTOCOL = 5
+_DISK_KEEP = 4   # 置き場に残す写しの数（古い物から消す）
+
+
+def _disk_get(path: Path | None):
+    import pickle
+    if path is None or not path.exists():
+        return None
+    try:
+        blob, repaired = pickle.loads(path.read_bytes())
+        return blob, repaired
+    except Exception:   # 壊れた写し（書き込み途中で落ちた等）は使わない
+        return None
+
+
+def _disk_put(path: Path | None, blob: bytes, repaired: dict) -> None:
+    import pickle
+    if path is None:
+        return
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".tmp{os.getpid()}")
+        tmp.write_bytes(pickle.dumps((blob, repaired), protocol=_RULES_PICKLE_PROTOCOL))
+        os.replace(tmp, path)
+        old = sorted(path.parent.glob("rules-*.pkl"), key=lambda p: p.stat().st_mtime, reverse=True)[_DISK_KEEP:]
+        for p in old:
+            p.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _build_blob(files, only_approved) -> tuple[bytes, dict]:
+    """Rules を構築して pickle にする。fork した子で行い（base.parallel.call_isolated）、YAML の読み込みで膨らんだヒープを
+    親に残さない（親は pickle から作り直すので常駐は Rules の大きさだけ。2026-12-16: 550MB → 約170MB）。
+    読み込み時の修復の記録（REPAIRED）の増分も一緒に返す。"""
+    import pickle
+    from ..base.parallel import call_isolated
+
+    def build() -> bytes:
+        before = {k: len(v) for k, v in REPAIRED.items()}
+        rules = _load_rules_impl(files, only_approved)
+        delta = {k: v[before.get(k, 0):] for k, v in REPAIRED.items() if len(v) > before.get(k, 0)}
+        return pickle.dumps((pickle.dumps(rules, protocol=_RULES_PICKLE_PROTOCOL), delta), protocol=_RULES_PICKLE_PROTOCOL)
+    return pickle.loads(call_isolated(build))
+
+
 def load_rules(card_files: list[Path] | None = None, only_approved: bool | None = None) -> Rules:
     """only_approved: 承認済みのカードだけ読む（converted.yaml の未確認分を除く）。省略時は環境変数 DMSIM_ONLY_APPROVED=1 に従う。
 
     プロセス内キャッシュ: 入力ファイル（カード定義と rules テーブル）の mtime/size が
-    同じなら、構築済みの Rules を deepcopy して返す（converted 込みの構築は約20秒、
-    deepcopy は約1秒。テストスイートの繰り返し読み込み対策）。only_approved の時は
-    承認台帳の変化を署名に含めないためキャッシュを使わない。"""
+    同じなら、構築済みの Rules の pickle から作り直して返す（converted 込みの構築は約20秒、
+    作り直しは約0.4秒。呼ぶたびに独立した写しなので、書き換えても他に漏れない）。
+    構築は fork した子で行い、親のメモリを Rules の大きさに保つ（並列の子と共有するページが汚れにくい）。
+    既定のカードファイルの時は、写しをディスク（.cache/rules/）にも置き、次のプロセスは構築せずに読む（鍵にコードの中身を含む）。
+    only_approved の時は承認台帳の変化を署名に含めないためキャッシュを使わない。"""
+    import pickle
     if only_approved is None:
         only_approved = bool(os.environ.get("DMSIM_ONLY_APPROVED"))
     if only_approved:
         return _load_rules_impl(card_files, only_approved)
     files = card_files or card_yaml_files()
     key = _rules_cache_key(files, only_approved)
-    hit = _RULES_CACHE.get(key)
-    if hit is not None:
-        return copy.deepcopy(hit)
-    rules = _load_rules_impl(files, only_approved)
-    _RULES_CACHE[key] = copy.deepcopy(rules)
-    return rules
+    blob = _RULES_CACHE.get(key)
+    if blob is None:
+        path = _disk_cache_path(key) if card_files is None else None
+        got = _disk_get(path)
+        if got is None:
+            got = _build_blob(files, only_approved)
+            _disk_put(path, *got)
+        blob, repaired = got
+        for k, v in repaired.items():   # 構築した時と同じく、読み込み時の修復を監査（dataaudit）に見せる
+            REPAIRED.setdefault(k, []).extend(v)
+        _RULES_CACHE[key] = blob
+    return pickle.loads(blob)
 
 
 def _load_rules_impl(card_files: list[Path] | None = None, only_approved: bool | None = None) -> Rules:

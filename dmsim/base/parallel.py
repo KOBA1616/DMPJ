@@ -58,6 +58,36 @@ def map_ordered(fn: Callable, items, workers: int | None = None, chunksize: int 
     return list(imap_ordered(fn, items, workers, chunksize))
 
 
+def call_isolated(fn: Callable[[], bytes]) -> bytes:
+    """fn()（bytes を返す）を fork した子で実行し、その bytes を返す。大きな物を一時的に大量に作って捨てる構築
+    （YAML 全件の読み込みなど）を子に任せ、親のヒープに断片（使われない空き）を残さないための口。
+    親は結果を pickle などで受け取ってから作り直すので、親の常駐メモリは結果の大きさだけになり、後で fork する
+    並列の子も、親の空き領域を書き換えて私有のページを増やすことがない。
+    fork が使えない環境・スレッドが動いている時（fork が危険）・子が失敗した時は、親でそのまま fn() を呼ぶ（結果は同じ）。"""
+    import threading
+    if "fork" not in mp.get_all_start_methods() or threading.active_count() > 1:
+        return fn()
+    r, w = os.pipe()
+    pid = os.fork()
+    if pid == 0:   # 子: 結果を書いて終わる（例外は親で呼び直して出させる）
+        code = 1
+        try:
+            os.close(r)
+            data = fn()
+            with os.fdopen(w, "wb") as f:
+                f.write(data)
+            code = 0
+        finally:
+            os._exit(code)
+    os.close(w)
+    with os.fdopen(r, "rb") as f:
+        data = f.read()
+    _, status = os.waitpid(pid, 0)
+    if not (os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0):
+        return fn()
+    return data
+
+
 def strided_chunks(seq, n: int) -> list[list]:
     """seq を n 個に飛び飛びで割る（空の組は除く）。重い局が偏らず、同じ入力なら割り方も毎回同じ。"""
     seq = list(seq)

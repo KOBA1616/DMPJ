@@ -44,6 +44,9 @@ class Config:
     controls: tuple = ("saga", "akashic")   # 陽性対照の既定。登録簿の既知は registry.known_loop_names()
     fast_heavy: bool = False           # 早く出せる重い札の三角（collect_fast_heavy）も集める
     since: str | None = None           # 前回の出力フォルダ。札データの指紋が変わった札（新しく変換された札など）を含む組だけ試す（差分）
+    trial_order: str = "as_is"         # 試し打ちの順。embed = カードの埋め込みと過去の試し打ちの合否で学習した順位づけ（embed_rank）で並べる
+    trial_top: int = 0                 # 試し打ちにかける上限（0 = 全部）。trial_order=embed と組み合わせて大きな候補の山を予算内で回す
+    labels: str | None = "data/discovery/trial_labels.jsonl"   # 試し打ちの結果を順位づけの学習データとして追記する先（None は追記しない）
 
 
 def _git_head() -> str:
@@ -187,6 +190,12 @@ class Run:
         from ..base.parallel import map_ordered
         pool = self._pool()
         cfg = self.cfg
+        if cfg.trial_order == "embed":
+            from . import embed_rank
+            pool = embed_rank.rank_bases(self.rules, pool, log=self.log)
+        if cfg.trial_top and len(pool) > cfg.trial_top:
+            self.log(f"試し打ちの上限 {cfg.trial_top} 組（{len(pool)} 組中、順: {cfg.trial_order}）")
+            pool = pool[:cfg.trial_top]
         self.log(f"試し打ち {len(pool)} 組（予算 {cfg.trial_budget}・{cfg.trial_seeds} シード・{cfg.trial_turns} ターン）")
 
         def one(b):
@@ -317,6 +326,11 @@ def run(rules, out_dir, cfg: Config | None = None, *, fresh: bool = False, log=p
         R.log(f"{st}: 開始")
         res = getattr(R, st)()
         R.save(st, res)
+        if st == "trial" and cfg.labels:
+            from . import embed_rank
+            path = Path(cfg.labels) if Path(cfg.labels).is_absolute() else REPO / cfg.labels
+            n = embed_rank.append_labels([embed_rank.label_row(r["base"], r["ok"], f"hunt:{R.out.name}") for r in res["rows"]], path)
+            R.log(f"試し打ちの結果 {n} 組を順位づけの学習データへ追記（{path.name}）")
         R.log(f"{st}: 終了 {time.time()-t0:.0f}s " + json.dumps({k: v for k, v in res.items() if not isinstance(v, list)}, ensure_ascii=False)[:300])
         if st == "check" and not res["ok"]:
             R.log("自己診断: 陽性対照が試し打ちで落ちた。先へ進まず止める（試し打ちか部品集めの退行）")
