@@ -109,14 +109,15 @@ def test_pilot892_cards_replace_matches_proto():
     assert FORM_892_TAMASEED_CLAUSE == find(PROTO, "T1903")["abilities"][0]
 
 
-def test_pilot892_cards_still_rejected():
-    """ラウンド810で dm25ex1-secchosp4 を登録済み。dm25rp4-025 は
-    keep_selection_destroy_rest へ差し戻し済みで rejects に残る。"""
+def test_pilot892_cards_registered():
+    """ラウンド810で dm25ex1-secchosp4 を登録済み。dm25rp4-025 は一度
+    keep_selection_destroy_rest へ差し戻したが、2026-12-14 の形式内移植（5e5af29e）で登録された。
+    どちらも converted にあり、rejects に無い。"""
     import yaml
     conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
     assert any(c["id"] == "dm25ex1-secchosp4" for c in conv["cards"])
-    assert not any(c["id"] == "dm25rp4-025" for c in conv["cards"])
+    assert any(c["id"] == "dm25rp4-025" for c in conv["cards"])
     rows = [json.loads(l) for l in
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]
     assert not any(r["id"] == "dm25ex1-secchosp4" for r in rows)
-    assert any(r["id"] == "dm25rp4-025" for r in rows)
+    assert not any(r["id"] == "dm25rp4-025" for r in rows)

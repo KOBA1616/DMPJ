@@ -2433,7 +2433,10 @@ def h_play(eng, t):
         # ため未検出だった既存の不具合で、登録済みバズレンダ呪文にも
         # 同じ影響がある。vars も回ごとに新しくする（op_repeat_spell
         # と同形）。spell_after は繰り返しの外で1回だけ実行する。
-        tasks = [eng.ev_task(cev), *[eng._child(spell_ops, dict(env, vars={})) for _ in range(reps)]]
+        # 回ごとに新しくするのは呪文の中で束ねた変数だけ。唱える時点で決まった変数（ランチャーEでタップしたクリーチャー等）は毎回引き継ぐ
+        tasks = [eng.ev_task(cev), *[eng._child(spell_ops, dict(env, vars={k: (list(v) if isinstance(v, list) else v)
+                                                                            for k, v in env["vars"].items()}))
+                                     for _ in range(reps)]]
         if d.spell_after:   # 第898弾: バズレンダで繰り返されない後区画（解決中の1回限り。解決後の移動より前）
             tasks.append(eng._child(d.spell_after, env))
         if not t.get("rinne"):   # 輪廻∞（第267弾）: カードはバトルゾーンに残るので解決後の移動は無い
