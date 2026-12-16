@@ -187,6 +187,32 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
+def _supply_ids(rules, deck) -> set:
+    """デッキの中で、自分の山札から引く・墓地へ落とす効果を持つ札の定義ID（効果データの形だけで判定。札名の決め打ちなし）。
+    discovery.rebuild_supply.supply_kind と同じ数え方の draw/mill だけ（層の都合でここに小さく持つ）。"""
+    def walk(n):
+        if isinstance(n, dict):
+            if "op" in n:
+                yield n
+            for v in n.values():
+                yield from walk(v)
+        elif isinstance(n, (list, tuple)):
+            for v in n:
+                yield from walk(v)
+    out = set()
+    for cid in set(deck):
+        card = rules.cards.get(cid)
+        abil = (card.get("abilities", []) if isinstance(card, dict) else getattr(card, "abilities", [])) if card is not None else []
+        parts = [abil or []] + [[getattr(f, "abilities", None) or [], getattr(f, "spell", None) or []] for f in (getattr(card, "faces", None) or [])]
+        for e in walk(parts):
+            sel = e.get("select") if isinstance(e.get("select"), dict) else {}
+            if (e.get("op") == "draw" and e.get("owner", "you") != "opp") or \
+               (e.get("op") == "move" and sel.get("zone") == "deck" and sel.get("owner", "you") == "you" and e.get("to") in ("graveyard", "hand")):
+                out.add(cid)
+                break
+    return out
+
+
 def _where_all(eng, defn: str) -> dict:
     """自分(0)の札 defn の枚数を、ゾーンごとに数える（届かない局の診断: 引けていない＝deck/shield、使えない所に置いた＝mana 等）。"""
     out: dict = {}
@@ -211,7 +237,7 @@ def _reach_end(eng, goal, labels) -> dict:
 
 
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, shape_goal: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, shape_goal: bool = False, supply_first: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
                  start_moves: int = 0, start_soft: float = 0.0) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
@@ -376,6 +402,11 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         else:
             alt_engs = None
             _oldav = None
+            _oldwant = None
+            if supply_first:   # 山札を引く・墓地へ落とす札を、メインフェイズの手の並びで先頭にする（M の部品を早く手札・墓地に集める）
+                from ..search.api import set_route_want
+                sup = _supply_ids(rules, deck)
+                _oldwant = set_route_want(lambda e_, pl_, sup=sup: sup if pl_ == 0 else set())
             if keep_shape:   # 入口の M が手札・墓地に求めて場には求めない札を、場に出す手で後回しにする（M の条件から自動、札名の決め打ちなし）
                 from ..search.api import set_avoid_play
                 sh = {p_.match.get("name") for g_ in getattr(goal, "goals", []) for p_ in getattr(g_, "preds", [])
@@ -387,6 +418,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             finally:
                 if keep_shape:
                     set_avoid_play(_oldav)
+                if supply_first:
+                    set_route_want(_oldwant)
             reached, eng = r["reached"], r.get("engine")
             if not reached and r.get("last") is not None:   # 診断: 届かずに止まった局面で、どの入口のどの条件が足りないか
                 row["reach_end"] = _reach_end(r["last"], goal, labels)
