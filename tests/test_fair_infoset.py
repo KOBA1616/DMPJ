@@ -34,7 +34,7 @@ def test_known_pinned(rules):
 
 
 def test_no_leak_of_true_order(rules):
-    """真の山札順だけが違う2局面から、同じ seed で同じ決定化にはならない一方、観測は同じ（多重集合が同じ）。"""
+    """真の山札順だけが違う2局面（観測は同じ）から、同じ seed で同じ決定化になる（Pool は観測だけで決まる。tests/test_info_guard.py）。"""
     a = _state(rules, None)
     b = a.clone()
     z = b.zones["deck"][0]
@@ -42,7 +42,7 @@ def test_no_leak_of_true_order(rules):
     da, db = determinize(a, 0, 3), determinize(b, 0, 3)
     for owner in (0, 1):
         ha = hidden_cids(a, 0)[owner]
-        assert sorted(da.cards[c].defn for c in ha) == sorted(db.cards[c].defn for c in ha)
+        assert [da.cards[c].defn for c in ha] == [db.cards[c].defn for c in ha]
 
 
 def _rec(s, kind, cid, viewers):

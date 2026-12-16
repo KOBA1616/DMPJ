@@ -2506,13 +2506,16 @@ impl Engine {
                 }
             }
             k @ ("tap" | "untap") => {
-                if op.get("no_untap_next").is_some() {
-                    return uns("no_untap_next");
-                }
                 let cids = match self.select(&op["select"], &env)? {
                     Ok(c) => c,
                     Err(d) => return Ok(Some(d)),
                 };
+                // フリーズ等: 次の持ち主のターンのはじめにアンタップしない印（Python の op_tap と同じく、タップの出来事より先に付ける）
+                if k == "tap" && op.get("no_untap_next").and_then(|v| v.as_bool()).unwrap_or(false) {
+                    for &c in &cids {
+                        self.s.cards[c as usize].no_untap_next = true;
+                    }
+                }
                 if !cids.is_empty() {
                     let evs: Vec<Value> = cids.iter().map(|&c| json!({"ev": k, "subject": self.refv(c)})).collect();
                     let e = self.ev_task_env(evs, &env);

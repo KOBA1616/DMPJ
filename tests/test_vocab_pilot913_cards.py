@@ -77,11 +77,11 @@ def test_pilot913_cards_form_matches_proto():
         assert FORM_913[key] == proto[key], key
 
 
-def test_pilot913_cards_still_rejected():
-    """ラウンド831で登録前: converted になく、rejects にある。"""
+def test_pilot913_cards_registered():
+    """2026-12-14 の形式内移植（5e5af29e）で登録済み。converted にあり、rejects に無い（登録前の確認から更新）。"""
     import yaml
     conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
-    assert not any(c["id"] == "dm39-005" for c in conv["cards"])
+    assert any(c["id"] == "dm39-005" for c in conv["cards"])
     rows = [json.loads(l) for l in
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]
-    assert any(r["id"] == "dm39-005" for r in rows)
+    assert not any(r["id"] == "dm39-005" for r in rows)
