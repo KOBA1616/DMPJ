@@ -187,13 +187,24 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
+def _where_all(eng, defn: str) -> dict:
+    """自分(0)の札 defn の枚数を、ゾーンごとに数える（届かない局の診断: 引けていない＝deck/shield、使えない所に置いた＝mana 等）。"""
+    out: dict = {}
+    for z in ("hand", "mana", "graveyard", "bz", "deck", "shield"):
+        n = sum(1 for c in eng.zlist(z, 0) if eng.s.cards[c].defn == defn)
+        if n:
+            out[z] = n
+    return out
+
+
 def _reach_end(eng, goal, labels) -> dict:
     """届かなかった局の止まった局面の要約: 自分のターン・各領域の枚数と、入口ごとの足りない条件（名前・領域・あと何枚）。"""
     from ..search.api import own_turn
     from . import loop_entry as L
     out = {"own_turn": own_turn(eng, 0), **{z: len(eng.zlist(z, 0)) for z in ("hand", "mana", "graveyard", "bz", "deck")}, "goals": {}}
     for lab, g in zip(labels, getattr(goal, "goals", [])):
-        miss = [{"zone": p.zone or "/".join(p.zones), "match": p.match.get("name") or p.match, "need": p.n, "have": L.count(eng, p)}
+        miss = [{"zone": p.zone or "/".join(p.zones), "match": p.match.get("name") or p.match, "need": p.n, "have": L.count(eng, p),
+                 "where": _where_all(eng, p.match.get("name")) if isinstance(p.match.get("name"), str) else None}
                 for p in getattr(g, "preds", []) if not g._ok(L.count(eng, p), p)]
         out["goals"][lab] = {"fraction": round(g.fraction(eng), 3), "missing": miss}
     return out
