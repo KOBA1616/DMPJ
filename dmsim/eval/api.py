@@ -7,6 +7,8 @@ CHEAT を levels に入れても上限値として report に載るだけ。V（
 """
 from __future__ import annotations
 
+import os
+import sys
 import time
 
 from dataclasses import dataclass
@@ -185,8 +187,20 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
+def _reach_end(eng, goal, labels) -> dict:
+    """届かなかった局の止まった局面の要約: 自分のターン・各領域の枚数と、入口ごとの足りない条件（名前・領域・あと何枚）。"""
+    from ..search.api import own_turn
+    from . import loop_entry as L
+    out = {"own_turn": own_turn(eng, 0), **{z: len(eng.zlist(z, 0)) for z in ("hand", "mana", "graveyard", "bz", "deck")}, "goals": {}}
+    for lab, g in zip(labels, getattr(goal, "goals", [])):
+        miss = [{"zone": p.zone or "/".join(p.zones), "match": p.match.get("name") or p.match, "need": p.n, "have": L.count(eng, p)}
+                for p in getattr(g, "preds", []) if not g._ok(L.count(eng, p), p)]
+        out["goals"][lab] = {"fraction": round(g.fraction(eng), 3), "missing": miss}
+    return out
+
+
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
                  start_moves: int = 0, start_soft: float = 0.0) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
@@ -232,6 +246,11 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         basis["start_moves"] = start_moves
         if start_soft:
             basis["start_soft"] = start_soft
+    if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
+        basis["fair_opts"] = dict(sorted(fair_opts.items()))
+    for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
+        if v_:
+            basis[k_] = True
     basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
     bh = R.basis_hash(basis)
     done: dict[int, dict] = {}
@@ -243,7 +262,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         return {"done": sum(sd in done for sd in seeds), "pending": sum(sd not in done for sd in seeds), "basis_hash": bh}
     if target == "m":
         lss, goal = G.entry_goals(entries, start_moves=start_moves, certs=certs, soft=start_soft)
-        for ls in (lss if any(f in ("script", "hybrid") for f in finishes) else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
+        for ls in (lss if (lap_hint or any(f in ("script", "hybrid") for f in finishes)) else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
             cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
             scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
             procs.append((cert, scripts or None))
@@ -259,13 +278,40 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             from .lockcheck import lock_probe
             fp_ = 0 if first else 1
             if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
-                _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
+                from ..search.api import set_route_want
+                _old = None
+                starts = None
+                if lap_hint:   # 証明書の周を先に回してから公平探索に渡す。周の札が全部デッキにある証明書だけ使う（入口が別デッキ用の証明書を持つことがある）
+                    import re as _re
+                    ids = set(deck)
+                    for q, (c_, _sc) in enumerate(procs):
+                        toks = {t for kk in (c_ or {}).get("moves", [[]])[-1:] for st in kk for w in st[1] for t in _re.split(r"[:,]", w) if t in rules.cards}
+                        if os.environ.get("DMSIM_DBG_EXEC"):
+                            print("LAPCAND", q, bool(c_), sorted(toks - ids)[:5], file=sys.stderr)
+                        if c_ and c_.get("moves") and toks <= ids:
+                            # 捨てる札の近似を2通り（中核の札を先に捨てて連鎖を伸ばす／中核の札を手札に残す）試し、どちらかで勝てば勝ち
+                            starts = [X.cert_laps(eng, {**c_, "origin": X.origin_key(c_["origin"])}, roles=(X._core_ids(lss[q]), set(rules.cards), kc)) for kc in (False, True)]
+                            break
+                    else:
+                        starts = None
+                if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
+                    core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
+                    _old = set_route_want(lambda e, p_, core=core: core)
+                try:
+                    for _k, (_st, _n) in enumerate((starts or []) + [(eng, 0)]):   # 最後は周の先回しなし（従来）
+                        _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp)
+                        out_["laps"], out_["lap_variant"] = _n, _k
+                        if (fe.s.result or {}).get("winner") == 0:
+                            break
+                finally:
+                    if want_core:
+                        set_route_want(_old)
             else:
                 _r, fe = play_cheat(rules, deck, [], sd, first_player=fp_, max_turn=max_own_turn, budget=budget, start=eng.clone(), lock_judge=lock_probe, opp=opp)
             rr = fe.s.result or {}
             wt = own_turn(fe, 0, rr.get("turn")) if rr.get("winner") == 0 else None
             if trace:   # 診断: 自分の選択の記録（kind と選んだ札）。山札可視と公平の手順の突き合わせ用
-                out_["trace"] = [(e["kind"], list(e["keys"])) for e in fe.log if e["p"] == 0][-trace:]
+                out_["trace"] = [(e["kind"], list(e["keys"])) for e in fe.log[len(eng.log):] if e["p"] == 0][-trace:]
             if wt is not None and wt <= max_own_turn:
                 out_.update(win_turn=wt, cause="won")
             else:
@@ -279,7 +325,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                 return run_finish("fair", eng, i, first, t, sd)
             out_["cause"] = "no_script"
             return out_
-        out = X.execute(rules, lss[i], cert, scripts, sd, max_turn=max_own_turn, opp_level=opp_level, start=eng, check_loop=False, fallback=(f == "hybrid"))
+        out = X.execute(rules, lss[i], cert, scripts, sd, max_turn=max_own_turn, opp_level=opp_level, start=eng, check_loop=False, fallback=(f == "hybrid"), loop_more=loop_more)
         if out["win"]:
             out_.update(win_turn=out["win_turn"], cause="won" if out["procedural"] else "won_by_fallback")
             if f == "hybrid" and out["win_turn"] is not None and out["win_turn"] > max_own_turn:
@@ -319,6 +365,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             alt_engs = None
             r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=global_turns(max_own_turn), seed=sd, opp_policy=pol, **(fair_opts or {}))
             reached, eng = r["reached"], r.get("engine")
+            if not reached and r.get("last") is not None:   # 診断: 届かずに止まった局面で、どの入口のどの条件が足りないか
+                row["reach_end"] = _reach_end(r["last"], goal, labels)
         if not reached:
             row["cause"] = "no_reach"
             return row
