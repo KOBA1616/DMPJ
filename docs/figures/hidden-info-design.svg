@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="960" viewBox="0 0 1240 960" font-family="IPAGothic, 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="1240" height="960" fill="#ffffff"/>
+<rect x="8" y="10" width="1224" height="85" fill="#f4f5f7" stroke="#d8dbe0"/>
+<text x="18" y="57.5" font-size="14" font-weight="bold" fill="#333">S6 学習・改善</text>
+<rect x="8" y="100" width="1224" height="80" fill="#fbfbfc" stroke="#d8dbe0"/>
+<text x="18" y="145.0" font-size="14" font-weight="bold" fill="#333">S5 発見</text>
+<rect x="8" y="185" width="1224" height="85" fill="#f4f5f7" stroke="#d8dbe0"/>
+<text x="18" y="232.5" font-size="14" font-weight="bold" fill="#333">S4 評価</text>
+<rect x="8" y="275" width="1224" height="365" fill="#fbfbfc" stroke="#d8dbe0"/>
+<text x="18" y="462.5" font-size="14" font-weight="bold" fill="#333">S3 探索・プレイ</text>
+<rect x="8" y="645" width="1224" height="95" fill="#f4f5f7" stroke="#d8dbe0"/>
+<text x="18" y="697.5" font-size="14" font-weight="bold" fill="#333">S2 エンジン</text>
+<rect x="8" y="745" width="1224" height="95" fill="#fbfbfc" stroke="#d8dbe0"/>
+<text x="18" y="797.5" font-size="14" font-weight="bold" fill="#333">S1 カード</text>
+<rect x="8" y="845" width="1224" height="95" fill="#f4f5f7" stroke="#d8dbe0"/>
+<text x="18" y="897.5" font-size="14" font-weight="bold" fill="#333">S0 共通基盤</text>
+<path d="M260,80 L260,198" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M430,165 L362,199" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M260,255 L260,288" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1000,80 L1000,315 L382,315" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1170,80 L1170,663" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M260,340 L260,368" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M500,430 L500,543" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M580,430 L690,453" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M600,395 L1040,395 L1040,543" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M740,510 L740,543" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M840,578 L958,578" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#ah)"/>
+<path d="M220,430 L220,663" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M430,610 L430,663" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M340,692 L302,692" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M1040,610 L1040,663" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M540,610 L540,763" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M700,610 L745,763" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M820,610 L928,763" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M650,792 L612,792" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M515,820 L515,863" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="140" y="30" width="240" height="50" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="260.0" y="51.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">tune.py</text>
+<text x="260.0" y="69.0" font-size="12" text-anchor="middle" fill="#444">予算・重み・θ を自己対戦で調整</text>
+<rect x="940" y="30" width="250" height="50" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="1065.0" y="51.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">学習器 (dmsim/ai の学習)</text>
+<text x="1065.0" y="69.0" font-size="12" text-anchor="middle" fill="#444">[E7] 方策の教師は公平探索</text>
+<rect x="400" y="115" width="240" height="50" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="520.0" y="136.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">発見・組み直し</text>
+<text x="520.0" y="154.0" font-size="12" text-anchor="middle" fill="#444">採否は上限と公平の両方</text>
+<rect x="140" y="200" width="240" height="55" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="260.0" y="223.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">measure_kill</text>
+<text x="260.0" y="241.5" font-size="12" text-anchor="middle" fill="#444">4T通しキル率 cheat・fair・blind</text>
+<rect x="140" y="290" width="240" height="50" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="260.0" y="311.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">play_api</text>
+<text x="260.0" y="329.0" font-size="12" text-anchor="middle" fill="#444">情報水準 CHEAT・FAIR・BLIND(新)</text>
+<rect x="140" y="370" width="460" height="60" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="370.0" y="396.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">探索 TurnSearch・FairTurnSearch・fair_reach</text>
+<text x="370.0" y="414.0" font-size="12" text-anchor="middle" fill="#444">[E3] 引く・めくる札は期待値ノードで分岐</text>
+<rect x="640" y="455" width="200" height="55" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="740.0" y="478.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">[E4] risk</text>
+<text x="740.0" y="496.5" font-size="12" text-anchor="middle" fill="#444">盾のトリガー・ブロッカーの確率</text>
+<rect x="420" y="545" width="420" height="65" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="630.0" y="573.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">[E2][E3] belief（信念）</text>
+<text x="630.0" y="591.5" font-size="12" text-anchor="middle" fill="#444">posterior: どのデッキか ／ pool: 残り札の分布</text>
+<rect x="960" y="545" width="160" height="65" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4" stroke-dasharray="6,4"/>
+<text x="1040.0" y="573.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">[E5] opp_act</text>
+<text x="1040.0" y="591.5" font-size="12" text-anchor="middle" fill="#444">相手の打ち方</text>
+<rect x="140" y="665" width="160" height="55" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="220.0" y="688.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">エンジン</text>
+<text x="220.0" y="706.5" font-size="12" text-anchor="middle" fill="#444">真の局面・s.pub</text>
+<rect x="340" y="665" width="130" height="55" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="405.0" y="688.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">obs</text>
+<text x="405.0" y="706.5" font-size="12" text-anchor="middle" fill="#444">観測（視点ごと）</text>
+<rect x="960" y="665" width="230" height="55" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="1075.0" y="688.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">学習モデル</text>
+<text x="1075.0" y="706.5" font-size="12" text-anchor="middle" fill="#444">ai/model・encode</text>
+<rect x="420" y="765" width="190" height="55" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="515.0" y="788.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">[E1] deck_prior</text>
+<text x="515.0" y="806.5" font-size="12" text-anchor="middle" fill="#444">候補デッキと事前確率</text>
+<rect x="650" y="765" width="190" height="55" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4" stroke-dasharray="6,4"/>
+<text x="745.0" y="788.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">[E6] card_prior</text>
+<text x="745.0" y="806.5" font-size="12" text-anchor="middle" fill="#444">カード単位の出やすさ</text>
+<rect x="870" y="765" width="200" height="55" rx="6" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+<text x="970.0" y="788.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">カード定義</text>
+<text x="970.0" y="806.5" font-size="12" text-anchor="middle" fill="#444">トリガー・ブロッカー等の分類</text>
+<rect x="420" y="865" width="300" height="50" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="570.0" y="886.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">data/meta/decks.yaml</text>
+<text x="570.0" y="904.0" font-size="12" text-anchor="middle" fill="#444">候補デッキ・事前確率（正本）</text>
+<rect x="760" y="865" width="300" height="50" rx="6" fill="#fff7e0" stroke="#555" stroke-width="1.4"/>
+<text x="910.0" y="886.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">[E7] info_guard</text>
+<text x="910.0" y="904.0" font-size="12" text-anchor="middle" fill="#444">観測が同じなら同じ手（契約テスト）</text>
+<rect x="235.25" y="130" width="49.5" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="260" y="144.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">Kill%</text>
+<rect x="664.0" y="305" width="72.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="700" y="319.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">自己対戦</text>
+<rect x="1152.75" y="240" width="34.5" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="1170" y="254.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">npz</text>
+<rect x="441.5" y="480" width="117.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="500" y="494.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">Pool・DeckPost</text>
+<rect x="619.0" y="431" width="42.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="640" y="445.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">Risk</text>
+<rect x="791.5" y="385" width="57.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="820" y="399.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">OppPol</text>
+<rect x="199.0" y="540" width="42.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="220" y="554.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">世界</text>
+<rect x="412.75" y="628" width="34.5" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="430" y="642.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">Obs</text>
+<rect x="500.25" y="695" width="79.5" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="540" y="709.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">DeckPrior</text>
+<rect x="684.25" y="680" width="79.5" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="724" y="694.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">CardPrior</text>
+<rect x="859.0" y="690" width="42.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="880" y="704.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">Tags</text>
+<text x="752" y="532" font-size="12" text-anchor="start" fill="#1f6feb" font-weight="bold">Pool</text>
+<text x="900" y="568" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">尤度(段階4)</text>
+<text x="321" y="684" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">s.pub</text>
+<text x="1050" y="642" font-size="12" text-anchor="start" fill="#1f6feb" font-weight="bold">方策</text>
+<text x="631" y="779" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">頻度</text>
+<rect x="440" y="195" width="500" height="68" rx="6" fill="#ffffff" stroke="#999"/>
+<text x="452" y="214" font-size="12" fill="#333">矢印: 呼ぶ側 → 呼ばれる側（上の層から下へ、片方向）</text>
+<rect x="449.0" y="225" width="42.0" height="20" rx="10" fill="#e8f1ff" stroke="#1f6feb"/>
+<text x="470" y="239.5" font-size="12" text-anchor="middle" fill="#1f6feb" font-weight="bold">Pool</text>
+<text x="496" y="239" font-size="12" fill="#333">受け渡すデータ</text>
+<rect x="600" y="226" width="34" height="18" rx="4" fill="#fff7e0" stroke="#555"/><text x="640" y="239" font-size="12" fill="#333">新規・変更</text>
+<rect x="720" y="226" width="34" height="18" rx="4" fill="#fff" stroke="#555" stroke-dasharray="6,4"/><text x="760" y="239" font-size="12" fill="#333">後の段階（妨害入り以降）</text>
+<text x="452" y="257" font-size="11" fill="#555">E1〜E7 = 7つの要素（docs/hidden-info-design.md §2）</text>
+</svg>
