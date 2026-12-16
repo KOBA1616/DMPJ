@@ -270,6 +270,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                         if c_ and c_.get("moves") and toks <= ids:
                             # 捨てる札の近似を2通り（中核の札を先に捨てて連鎖を伸ばす／中核の札を手札に残す）試し、どちらかで勝てば勝ち
                             starts = [X.cert_laps(eng, {**c_, "origin": X.origin_key(c_["origin"])}, roles=(X._core_ids(lss[q]), set(rules.cards), kc)) for kc in (False, True)]
+                            starts = [x for x in starts if x[1] > 0]   # 1周も回らなかった試行は省く（同じ局面からの公平探索のやり直しになり、あり・なしの比較が水増しされる）
                             break
                     else:
                         starts = None
