@@ -1,0 +1,11 @@
+{"type": "basis", "basis_hash": "4f2ebb00fd", "created": "2026-12-16T14:33:26+0000", "commit": "6cf13c7", "kind": "measure_kill", "deck": "1354afd5cf", "entries": ["auto/jashin_w1_no_dm20-013"], "target": "m", "finish": "direct", "origin": "opening", "settled": true, "budget": 1500, "info": "cheat", "opp_level": 1, "max_own_turn": 4, "width": 300, "n_det": null, "code": "c993b605dc", "ref_seeds": [1, 2, 3, 4, 5], "seeds": [100, 109, 10]}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 100, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 101, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 102, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 103, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 104, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 105, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 106, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 107, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 108, "first": true, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
+{"type": "row", "basis_hash": "4f2ebb00fd", "seed": 109, "first": false, "m_turn": null, "m_variant": null, "win_turn": null, "late_win_turn": null, "cause": "no_reach"}
