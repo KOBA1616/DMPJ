@@ -165,6 +165,12 @@ class CombatMixin:
                 cost = ab["cost"]
                 if "under" in cost and len(self.s.cards[cid].under) < cost["under"]:
                     continue   # 下のカードが足りなければコストを払えない
+                if "destroy" in cost and "tap" not in cost:
+                    # 破壊コスト形: このクリーチャーが攻撃できる時だけ使え、コスト対象がいる時だけ出す
+                    if self._can_attack(cid) and self.candidates(cost["destroy"], env):
+                        out.append({"key": f"activate:{dfn}:{i}", "cid": cid, "ab": i,
+                                    "destroy_cost": cost["destroy"]})
+                    continue
                 if "tap" not in cost:   # under のみ: タップしないので選択肢はクリーチャー自身に付く
                     # untap コスト（第171弾のリダイレクト）は攻撃ステップの起動では使わない
                     # （ブロック時の redirect 決定で使う）。tap も under も無い形はここでは出さない
@@ -421,7 +427,7 @@ class CombatMixin:
                     if subj_cid is not None and cid == subj_cid:
                         continue
                 d = self.cdef(cid)
-                faces = [(None, d)] if not d.faces else list(enumerate(d.faces))
+                faces = d.playable_faces()
                 for fi, f in faces:
                     for i, ab in enumerate(f.abilities):
                         if ab["kind"] != "declare" or ab.get("zone", "hand") != z:

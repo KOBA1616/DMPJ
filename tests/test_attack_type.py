@@ -27,3 +27,20 @@ def test_attack_rows_reads_registry(tmp_path):
     p = tmp_path / "r.yaml"; p.write_text(yaml.safe_dump(reg), encoding="utf-8")
     rows = attack_rows(p)
     assert [r["id"] for r in rows] == ["a1"] and rows[0]["meets_target"]
+
+
+def test_attack_type_takes_better_of_direct_and_m_route(monkeypatch):
+    seen = []
+
+    def fake(rules, deck, entries, seeds, settings=None, **kw):
+        seen.append((settings.target, list(entries), settings.width))
+        k = 1 if settings.target == "win" else 5
+        return SimpleNamespace(n=len(seeds), kill=k, kill_rate=round(k / len(seeds), 3), kill_ci=(0.0, 0.5), causes={}, basis_hash="x"), {}
+    import dmsim.eval.api as A
+    monkeypatch.setattr(A, "measure_kill_with", fake)
+    cand = R.Candidate(id="atk_m", name="t", split="discovered", types=["attack"], core=[{"id": "dm01-001", "part": "loop"}], win="beat",
+                       setup="data/decks/saga_user_v1.yaml", entry="data/loops/entry/auto/saga_user_v1_m.json", budget=3000, seeds=list(range(1, 25)), max_turn=4)
+    measured = {}
+    ok = V._attack(None, cand, lambda n, o, d: o, measured)
+    assert ok and measured["attack"]["route"] == "m" and measured["attack"]["kill"] == 5
+    assert ("m", ["auto/saga_user_v1_m"], 1000) in seen and measured["attack"]["routes"]["win"]["kill"] == 1

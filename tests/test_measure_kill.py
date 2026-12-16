@@ -188,3 +188,29 @@ def test_run_through_measures_decks_without_entries_directly():
     out = KR.run_through(None, [], {"d": ["x"]}, games=2, measure=fake)
     assert seen == [([], "win", "cheat")]
     assert out["rows"][0]["kill_estimate"] == 0.5 and out["rows"][0]["deck"] == "d"
+
+
+def test_measure_kill_deadline_and_resume(rules, tmp_path, monkeypatch):
+    """予算(deadline)が過ぎたら局を測らず、測り終えた局は保存され、同じ条件で続きから測れる。"""
+    import time
+    monkeypatch.setattr(R, "RESULTS_DIR", tmp_path)
+    deck = load_deck("data/decks/saga_user_v1.yaml")
+    kw = dict(info="cheat", width=5, budget=50, m_alts=1, workers=1, save="t", finish="direct", max_own_turn=1)
+    r0 = api.measure_kill(rules, deck, ["saga"], [101, 102], seconds=0, **kw)
+    assert r0["rows"] == [] and r0["partial"]["pending"] == [101, 102]
+    r1 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)
+    assert r1["partial"]["pending"] == [] and len(r1["rows"]) == 2
+    r2 = api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)   # 保存済み: 測り直さない
+    assert r2["partial"]["resumed"] == 2 and [x["seed"] for x in r2["rows"]] == [101, 102]
+
+
+def test_count_only_reports_pending(rules, tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "RESULTS_DIR", tmp_path)
+    deck = load_deck("data/decks/saga_user_v1.yaml")
+    kw = dict(info="cheat", width=5, budget=50, m_alts=1, workers=1, save="t", finish="direct", max_own_turn=1)
+    assert api.measure_kill(rules, deck, ["saga"], [101, 102], count_only=True, **kw)["pending"] == 2
+    api.measure_kill(rules, deck, ["saga"], [101], **kw)
+    c = api.measure_kill(rules, deck, ["saga"], [101, 102], count_only=True, **kw)
+    assert c["pending"] == 2   # seeds が違えば basis も違う（局集合が同じ時だけ続きから）
+    api.measure_kill(rules, deck, ["saga"], [101, 102], **kw)
+    assert api.measure_kill(rules, deck, ["saga"], [101, 102], count_only=True, **kw) | {"basis_hash": 0} == {"done": 2, "pending": 0, "basis_hash": 0}

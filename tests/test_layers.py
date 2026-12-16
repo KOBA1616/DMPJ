@@ -26,6 +26,7 @@ LAYER_OF = {
     "dmsim.plan": "S3",                    # 大局観
     "dmsim.ai.demo": "S3",                 # 内部AI のうち探索（search）を使う窓口。モデル・符号化（dmsim.ai 他）は S2 のまま（rustcore が使う）
     "dmsim.ai.selfplay": "S3",             # 同上（自己対局は search.turn を使う）
+    "dmsim.ai.policy_order": "S3",         # 同上（方策で TurnSearch の候補を並べ替える既定を入れる。案C の A/B）
     # S4 評価
     "dmsim.eval": "S4",                    # 定義元（P1-S4: 測定 measure・到達率 reach・構造検証 replay/shrink・再現性・妥当性 validity・開始局面 evalstarts・pool_metrics）
     "dmsim.eval.assemble": "S4",           # 物差しの ① 揃う・④ 速さ（P2 タスク6）

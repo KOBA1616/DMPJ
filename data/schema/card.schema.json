@@ -19,6 +19,12 @@
    "minItems": 2,
    "maxItems": 2
   },
+  "flip": {
+   "type": "boolean"
+  },
+  "wondouble": {
+   "type": "boolean"
+  },
   "name": {
    "type": "string"
   },
@@ -27,9 +33,11 @@
    "items": {
     "enum": [
      "artifact",
+     "aura",
      "creature",
      "cross_gear",
      "d2_field",
+     "dragheart",
      "dragonic_field",
      "dream_creature",
      "duelmate",
@@ -104,6 +112,7 @@
      "extra_ex_life",
      "freeze",
      "g_breaker",
+     "g_link_360",
      "g_neo",
      "g_strike",
      "guardman",
@@ -206,9 +215,12 @@
       "fortified": {},
       "fortifying": {},
       "fushigi": {},
+      "gear_ge": {},
+      "gear_le": {},
       "grave_evo": {},
       "has_ability": {},
       "has_cip": {},
+      "holy_field": {},
       "hyper": {},
       "illustrator": {},
       "keyword": {},
@@ -545,9 +557,11 @@
      "items": {
       "enum": [
        "artifact",
+       "aura",
        "creature",
        "cross_gear",
        "d2_field",
+       "dragheart",
        "dragonic_field",
        "dream_creature",
        "duelmate",
@@ -622,6 +636,7 @@
        "extra_ex_life",
        "freeze",
        "g_breaker",
+       "g_link_360",
        "g_neo",
        "g_strike",
        "guardman",
@@ -724,9 +739,12 @@
         "fortified": {},
         "fortifying": {},
         "fushigi": {},
+        "gear_ge": {},
+        "gear_le": {},
         "grave_evo": {},
         "has_ability": {},
         "has_cip": {},
+        "holy_field": {},
         "hyper": {},
         "illustrator": {},
         "keyword": {},
@@ -1741,6 +1759,22 @@
       "type": "object",
       "properties": {
        "op": {
+        "const": "flip_face"
+       },
+       "select": {
+        "$ref": "#/$defs/selector"
+       }
+      },
+      "required": [
+       "op",
+       "select"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "op": {
         "const": "flip_face_down"
        },
        "select": {
@@ -2159,6 +2193,9 @@
        },
        "if": {
         "$ref": "#/$defs/cond"
+       },
+       "after_move": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -2540,6 +2577,9 @@
           "additionalProperties": false
          }
         ]
+       },
+       "sst_as_if_no_shield": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -2593,7 +2633,7 @@
         "const": "play_self"
        },
        "cost": {
-        "type": "integer"
+        "$ref": "#/$defs/expr"
        },
        "civs": {},
        "via": {}
@@ -3460,9 +3500,12 @@
     "fortified": {},
     "fortifying": {},
     "fushigi": {},
+    "gear_ge": {},
+    "gear_le": {},
     "grave_evo": {},
     "has_ability": {},
     "has_cip": {},
+    "holy_field": {},
     "hyper": {},
     "illustrator": {},
     "keyword": {},
@@ -3990,6 +4033,22 @@
          "additionalProperties": false
         }
        ]
+      },
+      "distinct_soul_count": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "ref": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       ]
       }
      },
      "minProperties": 1,
@@ -4091,6 +4150,9 @@
     "extra_turn": {
      "type": "boolean"
     },
+    "holy_field": {
+     "type": "boolean"
+    },
     "cast_via_named": {
      "type": "object",
      "properties": {
@@ -4185,6 +4247,7 @@
        "extra_ex_life",
        "freeze",
        "g_breaker",
+       "g_link_360",
        "g_neo",
        "g_strike",
        "guardman",
@@ -5271,6 +5334,7 @@
       "$ref": "#/$defs/ability"
      }
     },
+    "abare_chain_second": {},
     "add_civs": {},
     "attack_cost": {},
     "attack_target_choice": {},
@@ -5285,12 +5349,17 @@
     "choice_replacement": {},
     "cost_set": {},
     "enters_untapped": {},
+    "first_be_chosen_protection": {},
     "galaxy_shield": {},
     "grant_alt_cost": {},
+    "holy_field": {},
     "ignore_deny": {},
     "ignore_keywords": {},
     "ignore_no_leave": {},
     "indestructible": {},
+    "look_replacement": {
+     "const": true
+    },
     "mana_number": {},
     "mana_producer": {},
     "must_attack_creature": {},
@@ -5318,6 +5387,7 @@
    "additionalProperties": false,
    "propertyNames": {
     "enum": [
+     "abare_chain_second",
      "add_civs",
      "add_names",
      "add_of",
@@ -5347,12 +5417,14 @@
      "double_power",
      "enters_untapped",
      "evo_reduce",
+     "first_be_chosen_protection",
      "gachinko_cost",
      "gain",
      "galaxy_shield",
      "grant",
      "grant_alt_cost",
      "grant_tap_reduce",
+     "holy_field",
      "ignore",
      "ignore_cannot_attack",
      "ignore_deny",
@@ -5361,6 +5433,7 @@
      "ignore_keywords",
      "ignore_no_leave",
      "indestructible",
+     "look_replacement",
      "mana_number",
      "mana_producer",
      "mugen_climb",
@@ -5394,6 +5467,7 @@
    "properties": {
     "event": {
      "enum": [
+      "ability_use",
       "attack",
       "attack_end",
       "attack_unblocked",
@@ -5411,6 +5485,7 @@
       "draw",
       "evolve_base",
       "execute",
+      "flip",
       "g_strike_used",
       "gachinko",
       "janken",
@@ -5696,6 +5771,39 @@
       },
       "name_has": {
        "type": "string"
+      },
+      "types": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "artifact",
+         "aura",
+         "creature",
+         "cross_gear",
+         "d2_field",
+         "dragheart",
+         "dragonic_field",
+         "dream_creature",
+         "duelmate",
+         "evolution",
+         "exile_creature",
+         "field",
+         "forbidden",
+         "forbidden_field",
+         "fortress",
+         "g_castle",
+         "gr",
+         "king_cell",
+         "land",
+         "mugon_field",
+         "psychic",
+         "spell",
+         "t2_field",
+         "tamaseed",
+         "wd_field"
+        ]
+       },
+       "minItems": 1
       }
      },
      "additionalProperties": false
@@ -5833,6 +5941,28 @@
     "id": {
      "type": "string"
     },
+    "q": {
+     "type": "boolean"
+    },
+    "copy_q": {
+     "type": "object",
+     "properties": {
+      "owner": {
+       "enum": [
+        "you",
+        "opp",
+        "any"
+       ]
+      },
+      "filter": {
+       "$ref": "#/$defs/filter"
+      }
+     },
+     "required": [
+      "filter"
+     ],
+     "additionalProperties": false
+    },
     "affects": {},
     "mod": {
      "$ref": "#/$defs/mod"
@@ -5861,6 +5991,7 @@
       "shield"
      ]
     },
+    "abare_chain": {},
     "accel": {},
     "any_attacker": {},
     "bazurenda": {},
@@ -5873,11 +6004,13 @@
     "keyword": {},
     "mana_all_civs": {},
     "mana_boost": {},
+    "no_consecutive_turn": {},
     "no_extra_turn": {},
     "no_lose": {},
     "odrive": {},
     "protect_hand": {},
     "redirect": {},
+    "replace_batch": {},
     "sforce": {},
     "sst": {},
     "stp": {},

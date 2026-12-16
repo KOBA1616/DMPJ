@@ -298,18 +298,35 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
         finish = ("script", "direct" if info == "cheat" else "fair", "hybrid")
     t0, rows = clock(), []
     prs = pairs(entries, decks)
-    for dn in decks:
+    def kw_of(dn):
+        es_ = [e for e, d in prs if d == dn]
+        return es_, dict(info="cheat" if not es_ else info, opp_level=opp_level, max_own_turn=max_turn, width=width, certs=certs, workers=workers, save=save, finish=finish,
+                         **({"target": "win"} if not es_ else {}))
+    names = list(decks)
+    if measure is through_kill:   # 未測定の局が多いデッキから測る（毎回同じ後ろのデッキが後回しにならない。同数なら元の順）
+        try:
+            pend = {dn: through_kill(rules, decks[dn], kw_of(dn)[0], range(100 + seed, 100 + seed + games), count_only=True, **kw_of(dn)[1])["pending"] for dn in names}
+            names.sort(key=lambda dn: -pend[dn])
+        except Exception:   # noqa: BLE001  順は最適化なので、数えられなくても測定は止めない
+            pass
+    for di, dn in enumerate(names):
         es = [e for e, d in prs if d == dn]
-        direct = not es   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
+        direct = not es
+        slice_ = (seconds - (clock() - t0)) / (len(names) - di)   # 残り予算を残りのデッキで等分（前のデッキが余らせた分は後ろへ回る。どのデッキも毎回未測定にならない）   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
         if clock() - t0 > seconds:
             rows.append({"entry": ",".join(es), "deck": dn, "skipped": "budget"})
             continue
         try:
             r = measure(rules, decks[dn], es, range(100 + seed, 100 + seed + games), info="cheat" if direct else info, opp_level=opp_level, max_own_turn=max_turn, width=width,
-                        certs=certs, workers=workers, save=save, finish=finish, **({"target": "win"} if direct else {}))
+                        certs=certs, workers=workers, save=save, finish=finish, seconds=max(slice_, 0), **({"target": "win"} if direct else {}))
             from ..eval.api import kill_summary
             ks = kill_summary(r)   # 良いほうの方式の率を採用（同じ局での選択なので、わずかに楽観側に偏る。by_finish に全方式の率を残す）
-            row = {"entry": ",".join(es), "deck": dn, "games": ks.n, "entry_reach": ks.reach_rate, "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),
+            pend = (r.get("partial") or {}).get("pending") or []
+            if ks.n == 0:   # 1局も測り終えていない（予算切れ。次回、同じ条件なら続きから測る）
+                rows.append({"entry": ",".join(es), "deck": dn, "skipped": "budget", "pending": len(pend)})
+                log(f"killrate(through) {dn}: skipped budget (pending {len(pend)})")
+                continue
+            row = {"entry": ",".join(es), "deck": dn, "pending": len(pend), "games": ks.n, "entry_reach": ks.reach_rate, "kill_estimate": ks.kill_rate, "kill_ci": list(ks.kill_ci),
                    "finish_within": ks.finish_within, "causes": ks.causes, "definition": "through",
                    "basis_hash": ks.basis_hash, "finish_best": ks.best_finish, "by_finish": ks.by_finish, "meets_target": ks.kill_rate >= TARGET}
         except Exception as ex:
