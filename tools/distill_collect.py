@@ -7,6 +7,11 @@
 - 探索がたどり着いたターン終了局面の評価（価値への正解、-1..1 に規格化）
 を記録する。既存の学習器（REINFORCE＋価値回帰）にそのまま流せる形式。
 
+教師（--teacher）は既定で公平探索 FairTurnSearch（山札・盾・相手の手札を見ない）。方策は教師の手を真似るので、
+山札可視の TurnSearch を教師にすると、方策が見えない札を見て選んだ手を学ぶ（間接的な漏れ。docs/hidden-info-design.md の E7）。
+価値の正解（ret）は教師が進めた真の局面の評価で、特権情報を含んでよい（価値は手の選択に使わない）。
+--teacher cheat は旧来の山札可視の教師（比較用）。
+
 使い方: python3 tools/distill_collect.py --games 60 --out distill.pkl
 """
 from __future__ import annotations
@@ -29,18 +34,27 @@ from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
 from dmsim.engine.play import random_policy  # noqa: E402
 from dmsim.search.api import Weights, evaluate  # noqa: E402
-from dmsim.search.api import TurnSearch  # noqa: E402
+from dmsim.search.api import FairTurnSearch, TurnSearch  # noqa: E402
 from tools.bench_2p import load_deck  # noqa: E402
 
 W = Weights()
 
 
-def distill_at(rules, vocab, snap, d, budget: int, greedy):
-    """snap（決定 d の直前の局面）で探索を回し、蒸留 item を1つ作る。"""
+def run_teacher(snap, budget: int, greedy, teacher: str = "fair", n_det: int = 1, seed: int = 0):
+    """教師の探索で snap からプレイヤー0のターンを進めた Engine を返す。fair=公平探索（既定）/ cheat=山札可視。"""
+    if teacher == "cheat":
+        return TurnSearch(0, budget, opp_policy=greedy).run(snap.clone())[0]
+    if teacher != "fair":
+        raise ValueError(f"teacher は fair か cheat: {teacher}")
+    return FairTurnSearch(0, budget=budget, n_det=n_det, seed=seed, opp_policy=greedy).run(snap)
+
+
+def distill_at(rules, vocab, snap, d, budget: int, greedy, teacher: str = "fair", n_det: int = 1, seed: int = 0):
+    """snap（決定 d の直前の局面）で教師の探索を回し、蒸留 item を1つ作る。"""
     st_enc = encode_state(snap, 0, vocab)
     op_enc = encode_options(snap, d, vocab)
     log0 = len(snap.log)
-    leaf_eng, _st = TurnSearch(0, budget, opp_policy=greedy).run(snap.clone())
+    leaf_eng = run_teacher(snap, budget, greedy, teacher, n_det, seed)
     keys = None
     for a in leaf_eng.log[log0:]:
         if a["p"] == 0:
@@ -75,6 +89,9 @@ def main() -> int:
     ap.add_argument("--per-game", type=int, default=5)
     ap.add_argument("--sample-p", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--teacher", choices=("fair", "cheat"), default="fair",
+                    help="教師の探索。fair=公平探索（既定、方策に見えない札が漏れない）/ cheat=山札可視（旧来、比較用）")
+    ap.add_argument("--n-det", type=int, default=1, help="teacher=fair の決定化数")
     ap.add_argument("--policy-model", default=None,
                     help="P0 の方策に使うモデル（expert iteration 用）。"
                          "省略時は貪欲方策")
@@ -114,7 +131,8 @@ def main() -> int:
                     and rng.random() < args.sample_p):
                 try:
                     item = distill_at(rules, vocab, snap, d, args.budget,
-                                      greedy)
+                                      greedy, args.teacher, args.n_det,
+                                      args.seed * 100_003 + g * 1009 + made)
                 except Exception:
                     item = None
                 if item is not None:
