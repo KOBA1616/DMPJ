@@ -46,3 +46,20 @@ def make_prio(goal, base, count, w: float = 60.0, per_turn: float = 1.5, last_tu
 def _defn(eng, c):
     from ..engine.view import defn_of
     return defn_of(eng, c)
+
+
+def make_keep_prio(goal, base, count, w: float = 30.0):
+    """M が墓地に要る札(名前指定)は、墓地の要件が満たされるまでマナに置かない: マナにある分だけ順位を下げる。"""
+    keep = []
+    for p in getattr(goal, "preds", []):
+        nm = (p.match or {}).get("name")
+        if nm and p.zone == "graveyard" and p.op == ">=":
+            keep.append((p, nm))
+
+    def prio(eng, me, wts):
+        v = base(eng, me, wts)
+        for p, nm in keep:
+            if count(eng, p) < p.n:
+                v -= w * sum(1 for c in eng.zlist("mana", me) if _defn(eng, c) == nm)
+        return v
+    return prio
