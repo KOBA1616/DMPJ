@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -28,7 +29,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CLI = [sys.executable, str(ROOT / "tools/kaggle_cli.py")]
 OWNER = "kb1616"
-CODE_DATASET = f"{OWNER}/dmpj-code"
+# 学習中のカーネルと別の版のコードで回したい時（A/B 等）は KAGGLE_CODE_DATASET で別名にする
+CODE_DATASET = os.environ.get("KAGGLE_CODE_DATASET", f"{OWNER}/dmpj-code")
 
 PHASE27_MIX = "mirror=0.45,snapshot=0.20,greedy=0.15,search=0.10,charge=0.10"
 # 2シャードは混合比だけ変えて比べる（トリガーデッキ相手を混ぜる効果の A/B）。
@@ -125,11 +127,14 @@ def cmd_upload_code(a) -> int:
                         "tools", "configs", "data", "pyproject.toml"],
                        cwd=ROOT, check=True)
         Path(td, "dataset-metadata.json").write_text(json.dumps(
-            {"title": "dmpj-code", "id": CODE_DATASET,
+            {"title": CODE_DATASET.split("/")[1], "id": CODE_DATASET,
              "licenses": [{"name": "unknown"}], "isPrivate": True}))
         head = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                               cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        print(run_cli("datasets", "version", "-p", td, "-m", f"code {head}"))
+        out = run_cli("datasets", "version", "-p", td, "-m", f"code {head}")
+        if any(w in out for w in ("404", "403", "Not Found")):   # 初回は作成（未作成の版更新は 403 か 404）
+            out = run_cli("datasets", "create", "-p", td)
+        print(out)
     return 0
 
 
