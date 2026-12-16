@@ -238,6 +238,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             if f == "fair":   # 山札・盾を見ない公平探索で勝ち切る（完全に公平な通し: reach も info="fair" で）
                 from ..search.api import set_route_want
                 _old = None
+                starts = None
                 if lap_hint:   # 証明書の周を先に回してから公平探索に渡す。周の札が全部デッキにある証明書だけ使う（入口が別デッキ用の証明書を持つことがある）
                     import re as _re
                     ids = set(deck)
@@ -246,15 +247,20 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                         if os.environ.get("DMSIM_DBG_EXEC"):
                             print("LAPCAND", q, bool(c_), sorted(toks - ids)[:5], file=sys.stderr)
                         if c_ and c_.get("moves") and toks <= ids:
-                            _st, _n = X.cert_laps(eng, {**c_, "origin": X.origin_key(c_["origin"])}, roles=(X._core_ids(lss[q]), set(rules.cards)))
-                            out_["laps"] = _n
-                            eng = _st
+                            # 捨てる札の近似を2通り（中核の札を先に捨てて連鎖を伸ばす／中核の札を手札に残す）試し、どちらかで勝てば勝ち
+                            starts = [X.cert_laps(eng, {**c_, "origin": X.origin_key(c_["origin"])}, roles=(X._core_ids(lss[q]), set(rules.cards), kc)) for kc in (False, True)]
                             break
+                    else:
+                        starts = None
                 if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
                     _old = set_route_want(lambda e, p_, core=core: core)
                 try:
-                    _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=eng.clone(), opp=opp)
+                    for _k, (_st, _n) in enumerate((starts or []) + [(eng, 0)]):   # 最後は周の先回しなし（従来）
+                        _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp)
+                        out_["laps"], out_["lap_variant"] = _n, _k
+                        if (fe.s.result or {}).get("winner") == 0:
+                            break
                 finally:
                     if want_core:
                         set_route_want(_old)

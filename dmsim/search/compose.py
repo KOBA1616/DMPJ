@@ -320,9 +320,9 @@ def enumerate_moves_lds(eng, origin_key: str, *, player: int = 0, max_nodes: int
     return out, total
 
 
-def _role_order(e, d, core) -> list:
+def _role_order(e, d, core, keep_core: bool = False) -> list:
     """役割での再生の近似で札を選ぶ並び（札名に依らず効果の形で決める）。
-    手札から墓地へ置く選択: 「墓地に置かれた時に引く」札（周を続ける燃料）を先に、次に中核の札、最後にそれ以外。
+    手札から墓地へ置く選択: 「墓地に置かれた時に引く」札（周を続ける燃料）を先に、次に中核でない札、最後に中核の札（勝ち手段を手札に残す）。
     それ以外の札選び: 中核でない札を先に（中核の札を使い捨てない）。"""
     from .access import grave_draws
     opts = d["options"]
@@ -337,7 +337,7 @@ def _role_order(e, d, core) -> list:
         to_grave = isinstance(op, dict) and op.get("to") == "graveyard"
     in_hand = all("cid" in o and s.cards[o["cid"]].zone == "hand" for o in opts) if opts else False
     if to_grave and in_hand:
-        return sorted(range(len(opts)), key=lambda x: (0 if grave_draws(e.rules, defn(opts[x])) else 1, 0 if defn(opts[x]) in core else 1))
+        return sorted(range(len(opts)), key=lambda x: (0 if grave_draws(e.rules, defn(opts[x])) else 1, (1 if defn(opts[x]) in core else 0) if keep_core else (0 if defn(opts[x]) in core else 1)))
     return sorted(range(len(opts)), key=lambda x: 1 if defn(opts[x]) in core else 0)
 
 
@@ -395,7 +395,7 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
                     e.answer([ks_.index("yes") if "yes" in ks_ else 0])
                 else:
                     n_ = max(d["min"], min(d["max"], 1)) if d["kind"] == "choose_cards" else d["min"]
-                    order_ = _role_order(e, d, roles[0])
+                    order_ = _role_order(e, d, roles[0], len(roles) > 2 and roles[2])
                     e.answer(order_[:n_] if d["kind"] == "choose_cards" else list(range(len(ks_)))[:max(n_, d["min"])])
                 continue
         if kind != d["kind"]:
@@ -406,11 +406,11 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
             continue
         if any(w not in have for w in want):
             from . import roles as RL
-            idx = RL.pick(want, have, *roles) if roles else None
+            idx = RL.pick(want, have, roles[0], roles[1]) if roles else None
             if idx is None and roles and kind == "choose_cards":
                 # 近似（役割での再生のときだけ）: 同じ枚数を、中核の札でない選択肢から先に選ぶ（引き次第で手札が違っても周を続ける）
                 n = max(d["min"], min(d["max"], len(want)))
-                idx = _role_order(e, d, roles[0])[:n]
+                idx = _role_order(e, d, roles[0], len(roles) > 2 and roles[2])[:n]
             if idx is None and roles and kind == "order_cards":
                 # 並べ替えの近似: 中核の札を先に（次に引く札を周の部品にする）。並びの数は今の選択肢に合わせる
                 n = max(d["min"], min(d["max"], len(have)))

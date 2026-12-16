@@ -130,6 +130,9 @@ def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
             partial += 1
             if partial >= 3:   # 途中で切れる周が続いたら（資源が尽きた）打ち切る
                 break
+    if os.environ.get("DMSIM_DBG_EXEC"):
+        z = lambda zn: sorted(cur.s.cards[c].defn for c in cur.zlist(zn, 0))
+        print("LAPEND", n, partial, "deck", len(cur.zlist("deck", 0)), "bz", z("bz"), "hand", z("hand"), "mana", len(cur.zlist("mana", 0)), "grave", len(cur.zlist("graveyard", 0)), file=sys.stderr)
     return cur, n
 
 
