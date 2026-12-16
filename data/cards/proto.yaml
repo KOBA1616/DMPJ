@@ -994,6 +994,7 @@ cards:
   text: スペース・チャージ（自分のマナゾーンにカードが置かれた時、そのカードの文明に合う能力を使ってもよい）光：自分の山札の上から１枚をシールド化する。闇：相手は自身の手札を１枚選び、捨てる。
   abilities:
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move
@@ -1014,6 +1015,7 @@ cards:
         to: shield
         reason: put
   - kind: trigger
+    q: true
     optional: true
     when:
       event: move

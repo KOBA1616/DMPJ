@@ -125,11 +125,12 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
     return ReachResult(False, nodes, None, None, best_fr)
 
 
-def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 4, nodes: int = 300, width: int = 8, horizon: int = 2,
+def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int = 180, horizon: int = 2,
                me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count") -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
+    既定 n_det=1・width=180: 同じCPU時間で 3×60・2×90・6×30 より3デッキとも到達率が高い(tools/budget_bench.py、2026-12-16、user1 21→25%・user2 12→25%・saga_user_v1 29→58%)。
     戻り値 {"reached", "turn", "nodes"}。"""
     from collections import Counter
     from ..engine.view import active_of, inject_state, state_of

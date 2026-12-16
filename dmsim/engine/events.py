@@ -23,7 +23,25 @@ class EventMixin:
             return {"t": "capture", "evs": [dict(e, replaced=True) for e in evs]}
         if env and env.get("no_replace"):
             evs = [dict(e, replaced=True) for e in evs]   # 置換後のイベントはそれ以上置換しない（101.5）
-        return {"t": "event", "evs": evs, "i": 0, "rp": 0, "skip": [], "instead": [], "captured": [], "applying": False}
+        self._batch_seq += 1
+        task = {"t": "event", "evs": evs, "i": 0, "rp": 0, "skip": [], "instead": [], "captured": [], "applying": False}
+        # batch_id は replace_batch 持ちが場にいる時だけ状態に書く（いない対戦の
+        # ダイジェストを変えない。Rust 等価性のため。置換の発生源は束の時点で場にいる）
+        cache = self._xcache.get("replace_batch_defns")
+        if cache is None:
+            cache = self._xcache["replace_batch_defns"] = frozenset(
+                d for d, cd in self.rules.cards.items()
+                for dd in [cd] + list(cd.faces or [])
+                for ab in dd.abilities if ab.get("replace_batch"))
+        if any(self.s.cards[c].defn in cache for c in self.bz_tops()):
+            task["batch_id"] = self._batch_seq
+        return task
+
+    def _batch_token(self, t) -> str:
+        """同時イベントの束の識別子（replace_batch の消費判定用）。"""
+        # 束の内容ではなく束そのものの通し番号で識別する（同じカードが戻って再び
+        # 同じ束で捨てられても、別の束として once_per_turn が再適用されない）
+        return f"batch:{t.get('batch_id')}"
 
     def _replacement(self, t, ev, p):
         """プレイヤー p の置換効果の選択。同じプレイヤーの複数は本人が選ぶ（609.8）。
@@ -58,13 +76,30 @@ class EventMixin:
                                "event": rec, "vars": {}}
                         if not self.eval_cond(ab["if"], env):
                             continue
+                    if ab.get("replace_batch") and self.s.turn_counters.get(
+                            f"replace_declined:{src}:{self.s.cards[src].gen}:{i}") == self._batch_token(t):
+                        continue   # replace_batch は束全体で全か無か: 一度断ったら同じ束では再提示しない
                     if ab.get("once_per_turn"):   # 「各ターンに一度」の置換（第196弾。誘発側は
                         # events の誘発収集で見るが、置換側はここで見る。印は選ばれた時に付ける）
                         r = self.s.ref(src)
-                        if self.s.turn_counters.get(f"once:replace:{r[0]}:{r[1]}:{i}"):
-                            continue
+                        mark = self.s.turn_counters.get(f"once:replace:{r[0]}:{r[1]}:{i}")
+                        if mark and not (ab.get("replace_batch") and mark == self._batch_token(t)):
+                            continue   # replace_batch: 同じ束の同時イベントには全て適用できる（「1体以上捨てる時、それらをすべて」）
                     cands.append((src, i, ab))
         cands_ab = [((s_, i), ab) for s_, i, ab in cands]
+        # replace_batch で同じ束に既に適用を決めた能力は、残りの同時イベントにも
+        # 尋ねずに適用する（部分適用＝一部だけ出して一部墓地、を防ぐ全か無か）
+        committed = [(s_, i, ab) for s_, i, ab in cands if ab.get("replace_batch")
+                     and self.s.turn_counters.get(
+                         f"once:replace:{s_}:{self.s.cards[s_].gen}:{i}") == self._batch_token(t)]
+        if committed:
+            src, i, ab = committed[0]
+            env = {"you": self.s.cards[src].controller, "self": self.s.ref(src), "event": rec,
+                   "vars": {}, "no_replace": True, "capture": True}
+            child = self._child(ab["instead"], env)
+            if ab.get("continue"):
+                child["continue_replace"] = True
+            return child
         if cands:
             opts = [{"key": f"replace:{self.s.cards[s_].defn}:{i}", "cid": s_, "ab": i} for s_, i, _ in cands]
             if all(ab.get("optional") for _, _, ab in cands):
@@ -73,6 +108,11 @@ class EventMixin:
             if d:
                 return d
             o = opts[a[0]]
+            if o["key"] == "decline":
+                for s_, i, ab in cands:   # replace_batch の断りは束全体に効く
+                    if ab.get("replace_batch"):
+                        self.s.turn_counters[f"replace_declined:{s_}:{self.s.cards[s_].gen}:{i}"] = \
+                            self._batch_token(t)
             if o["key"] != "decline":
                 src, i = o["cid"], o["ab"]
                 env = {"you": self.s.cards[src].controller, "self": self.s.ref(src), "event": rec,
@@ -80,7 +120,8 @@ class EventMixin:
                 ab = next(a for j, a in cands_ab if j == (src, i))
                 if ab.get("once_per_turn"):
                     r = self.s.ref(src)
-                    self.s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = 1
+                    self.s.turn_counters[f"once:replace:{r[0]}:{r[1]}:{i}"] = \
+                        self._batch_token(t) if ab.get("replace_batch") else 1
                 child = self._child(ab["instead"], env)
                 if ab.get("continue"):   # 第897弾: 割り込み型は元の出来事も適用する。呼び出し側（event タスク）が skip を付けない印
                     child["continue_replace"] = True
@@ -405,6 +446,8 @@ class EventMixin:
                         # 第348弾: 種類で絞れるよう cid リストも残す（turn_count の filter 用）
                         tc.setdefault(f"enter_unpaid:{rec['controller']}", []).append(rec["subject"][0])
                     if rec.get("via") == "generate":   # 実行したタマシード／フィールド／クロスギアは「使った」履歴
+                        if self._first_used_relevant():
+                            tc.setdefault(f"first_used:{rec['controller']}", rec["subject"][0])
                         tc.setdefault(f"hist:used:{rec['controller']}", []).append(
                             self._used_snapshot(rec["subject"][0]))
                 if frm == "bz" and to != "bz":
@@ -422,6 +465,8 @@ class EventMixin:
                     self._hist_bump("discard", ctrl)
                     self._hist_bump_from("discard", frm, ctrl)
             elif ev == "summon":
+                if rec.get("subject") is not None and self._first_used_relevant():   # そのターン最初に使ったカード
+                    tc.setdefault(f"first_used:{rec['controller']}", rec["subject"][0])
                 n = self._hist_bump("summon", rec["controller"])
                 rec.setdefault("ord", {})["summon"] = n
                 if rec.get("subject") is not None:   # 第518弾: 種類で絞れるよう cid リストも残す（turn_count kind: summon の filter 用。enter_unpaid と同じ方式）
@@ -430,6 +475,8 @@ class EventMixin:
                 p = rec["player"]
                 n = self._hist_bump("cast", p)
                 rec.setdefault("ord", {})["cast"] = n
+                if rec.get("subject") is not None and self._first_used_relevant():
+                    tc.setdefault(f"first_used:{p}", rec["subject"][0])
                 if rec.get("subject") is not None:   # 唱えた呪文は「使った」履歴（印刷特性のスナップショット）
                     tc.setdefault(f"hist:used:{p}", []).append(self._used_snapshot(rec["subject"][0]))
                 if rec.get("unpaid"):   # 第835弾: マナをタップせずに唱えた呪文の履歴（enter_unpaid の呪文版）
@@ -631,8 +678,21 @@ class EventMixin:
                         if "z_rush" in self.fdef(x).keywords:
                             s.mut_card(x).hyper = True
             new = s.ref(cid)
-            if ev["to"] == "bz" and (self.link_side(cid) is not None or self.link_spec(cid)):   # ゴッドが出たらリンク手順を行う
-                self._push({"t": "g_link", "cid": cid, "player": c.controller, "step": "start"})
+            if ev["to"] == "bz":
+                # G・リンク360: 自分または自分の他のゴッド（種族に「ゴッド」を含む）が出る時、
+                # 同コントローラーの360全員（代表でないメンバーも含め bz 全走査）の手順を、
+                # 出場ゴッド自身の通常リンク手順より先に行う。複数360・同時出場の順序は
+                # bz の並び／タスクスタックの固定順で割り切る（カード notes に明記）
+                tasks = []
+                if any("ゴッド" in r for r in self.fdef(cid).races):
+                    tasks += [{"t": "g_link", "cid": x, "player": c.controller, "step": "360_name"}
+                              for x in s.zones["bz"][0]
+                              if s.cards[x].top_of < 0 and s.cards[x].controller == c.controller
+                              and "g_link_360" in self.fdef(x).keywords]
+                if self.link_side(cid) is not None or self.link_spec(cid):   # ゴッドが出たらリンク手順を行う
+                    tasks.append({"t": "g_link", "cid": cid, "player": c.controller, "step": "start"})
+                if tasks:
+                    self._push(*tasks)
             if ev["to"] == "bz" and ("d2_field" in self.fdef(cid).types or "t2_field" in self.fdef(cid).types):   # 第771弾: T2フィールドも一意（D2とは別グループ）
                 # 703.4l: 他のD2フィールドが出たら、先にあったD2フィールドは持ち主の墓地に置かれる（両プレイヤー合わせて1つ。
                 # 行き先は破壊＝701.6＋109.1＋公式 QA 47896）。D2でないフィールド（DG・ドラゴニック・通常など）には
@@ -818,7 +878,7 @@ class EventMixin:
                 if ev.get(k) is not None:
                     rec[k] = ev[k]
             return [rec]
-        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used", "sac_reduce_used"):
+        if kind in ("attack", "block", "cast", "turn_start", "turn_end", "break", "battle_win", "battle_lose", "battle_start", "attack_end", "attack_unblocked", "break_before", "mugon_used", "link_established", "evolve_base", "battle_end", "janken", "cross", "gachinko", "shield_plus_used", "sac_reduce_used", "flip"):
             return [dict(ev)]
         raise ValueError(kind)
 
@@ -1000,6 +1060,31 @@ class EventMixin:
                         continue
                     if "if" in ab:
                         env = {"you": ctrl, "self": s.ref(c), "vars": {}}
+                        if not self._static_cond(ab["if"], env):
+                            continue
+                    return True
+        return False
+
+    def _first_used_relevant(self) -> bool:
+        """first_be_chosen_protection 持ちが対戦カードにいる時だけ first_used を記録する
+        （いない対戦の状態ダイジェストを変えない。Rust 等価性のため）。"""
+        cache = self._xcache.setdefault("first_chosen_defns", None)
+        if cache is None:
+            cache = self._xcache["first_chosen_defns"] = frozenset(
+                d for d, cd in self.rules.cards.items()
+                for dd in [cd] + list(cd.faces or [])
+                for ab in dd.abilities
+                if (ab.get("mod") or {}).get("first_be_chosen_protection"))
+        return any(c.defn in cache for c in self.s.cards)
+
+    def _no_consecutive_turn_active(self) -> bool:
+        """「誰も自身のターンを続けて行うことはできない」（dmr19-016）が
+        バトルゾーンの常在型で有効か。ターン遷移（h_turn）で判定する。"""
+        for c in self.bz_tops():
+            for _, ab in self.abilities(c, "static"):
+                if ab.get("no_consecutive_turn") is True:
+                    if "if" in ab:
+                        env = {"you": self.s.cards[c].controller, "self": self.s.ref(c), "vars": {}}
                         if not self._static_cond(ab["if"], env):
                             continue
                     return True
@@ -1316,6 +1401,8 @@ class EventMixin:
             return False
         if "stacked" in when and bool(rec.get("stacked")) != when["stacked"]:   # 進化として重ねて出たか（第150弾で照合を有効化。第28弾の未実装分）
             return False
+        if "not_keyword" in when and rec.get("keyword") == when["not_keyword"]:
+            return False
         if "player" in when and rec.get("player") != self._rel(when["player"], env):
             return False
         if "result" in when and rec.get("result") != when["result"]:   # 第780弾: ガチンコの勝敗
@@ -1343,6 +1430,17 @@ class EventMixin:
                 d = self.rules.cards.get(dn) if dn else None
                 names = [] if d is None else [d.name] + [f.name for f in (d.faces or [])]
                 if not any(cw["name_has"] in nm for nm in names):
+                    return False
+            if "types" in cw:   # 発生源の印刷タイプ（dmr03-008: 呪文／クリーチャーの能力に厳密化。タマシード・フィールド等の能力は除く）。rec の cause_types が無ければ cause_defn の定義から引く
+                ct = rec.get("cause_types")
+                if ct is None:
+                    dn = rec.get("cause_defn")
+                    d = self.rules.cards.get(dn) if dn else None
+                    ct = list(d.types or []) if d is not None else []
+                    if d is not None:
+                        for f in (d.faces or []):
+                            ct += [t for t in (f.types or []) if t not in ct]
+                if not set(cw["types"]) & set(ct):
                     return False
         if "sealed_from" in when:   # 封印が離れた時: どのカードに付いていた封印か（「このカードの封印がすべてなくなった時」用）
             if rec.get("sealed_from") is None or not self._ref_match(when["sealed_from"], rec["sealed_from"], env):
@@ -1403,7 +1501,7 @@ class EventMixin:
                         if ab.get("zone", "bz") == zone]
             # 面未定のツインパクト: 各面の能力を面つきで列挙（ゲート類は働かない）
             out = []
-            for fi, f in enumerate(d.faces):
+            for fi, f in (enumerate(d.faces) if not d.flip else [(0, d.faces[0])]):
                 for i, ab in enumerate(f.abilities):
                     if ab["kind"] == "trigger" and ab.get("zone", "bz") == zone:
                         out.append((i, ab, fi))
@@ -1413,7 +1511,7 @@ class EventMixin:
             return [(i, ab, face) for i, ab in enumerate(d.face(face).abilities)
                     if ab["kind"] == "trigger" and ab.get("zone", "bz") == zone]
         out = []
-        for fi, f in enumerate(d.faces):
+        for fi, f in (enumerate(d.faces) if not d.flip else [(0, d.faces[0])]):
             for i, ab in enumerate(f.abilities):
                 if ab["kind"] == "trigger" and ab.get("zone", "bz") == zone:
                     out.append((i, ab, fi))
@@ -1498,10 +1596,10 @@ class EventMixin:
         if hit is not None and not self.check:
             return hit
         gainable = any(ce["mod"].get("gain") or ce.get("add_from") for ce in s.continuous)
-        if not gainable:   # 常在型の mod.gain で誘発を得る道があるか（定義レベルの走査）
+        if not gainable:   # 常在型の mod.gain / copy_q で誘発を得る道があるか（定義レベルの走査。copy_q は dmr03-008 の q コピー）
             for c in list(s.zones["bz"][0]) + [x for p in (0, 1) for x in s.zones["shield"][p]]:
                 d = self.rules.cards[s.cards[c].defn]
-                if any(ab.get("kind") == "static" and "gain" in (ab.get("mod") or {})
+                if any(ab.get("kind") == "static" and ("gain" in (ab.get("mod") or {}) or "copy_q" in ab)
                        for dd in [d] + list(d.faces or []) for ab in dd.abilities):
                     gainable = True
                     break
@@ -1578,6 +1676,8 @@ class EventMixin:
                             mod = ab.get("mod") or {}
                             if mod.get("gain"):
                                 kinds |= self._payload_kinds(mod["gain"])
+                            if "copy_q" in ab:   # copy_q（dmr03-008）: コピーする q 能力はスペース・チャージ型（マナへの move 誘発）なので move を付与種別に登録する（索引の読み飛ばし防止）
+                                kinds.add("move")
                             if mod.get("add_from"):
                                 unknown = True
         r = None if unknown else frozenset(kinds)
@@ -1586,7 +1686,7 @@ class EventMixin:
         self._xcache[key] = r
         return r
 
-    def _make_pending(self, src, lsrc, host_only, defn, i, ab, ab_face, face, ctrl, sref, rec, win):
+    def _make_pending(self, src, lsrc, host_only, defn, i, ab, ab_face, face, ctrl, sref, rec, win, inline=None):
         """誘発の待機エントリを作る（第907弾: 否認の保留でも使うため、収集の
         インライン記述を抽出。挙動は従来どおり）。"""
         s = self.s
@@ -1605,6 +1705,8 @@ class EventMixin:
             p["face"] = face
         if i < 0:          # 継続的効果で得た能力は、能力そのものを持たせる
             p["inline"] = ab
+        if inline is not None:   # アバレチェーン書き換え後の能力（解決時の if 再評価でも2度目が通るよう書き換え形を持たせる）
+            p["inline"] = inline
         return p
 
     def _trigger_record(self, sref, ctrl, defn, i, ab, ab_face, rec):
@@ -1649,6 +1751,11 @@ class EventMixin:
             if cands:
                 out[p] = cands
         return out
+
+    def _abare_second(self, ctrl) -> bool:
+        """アバレチェーン書き換え（「最初または2度目の攻撃なら」）が ctrl 側で有効か。"""
+        return any(self.s.cards[c].controller == ctrl and self.chars_ro(c).get("abare_chain_second")
+                   for c in self.bz_tops())
 
     def _collect_triggers(self, rec):
         """誘発チェック。離れた時の誘発で過去の状態を見るのは、その能力を持つカード自身だけ（603.5d）。"""
@@ -1752,9 +1859,23 @@ class EventMixin:
             for i, ab, ab_face in abs_:
                 if host_only and "from_under" not in ab["when"]:
                     continue   # 宿主の lki 発生源は from_under 誘発専用（上の host_lki の注記参照）
+                ctrl0 = lsrc["controller"] if lsrc else s.cards[src].controller
+                abare2 = bool(ab.get("abare_chain")) and self._abare_second(ctrl0)
+                if abare2:
+                    # 「それがこのターン最初の攻撃なら」を「最初または2度目」に読み替える
+                    import copy as _copy
+                    ab = _copy.deepcopy(ab)
+                    _ord = (ab.get("when") or {}).get("ord")
+                    if _ord and _ord.get("eq") == 1:
+                        ab["when"]["ord"] = {"kind": _ord["kind"], "le": 2}
+                    _if = ab.get("if") or {}
+                    _cmp = _if.get("cmp") if isinstance(_if, dict) else None
+                    if _cmp and isinstance(_cmp[0], dict) and "turn_count" in _cmp[0] \
+                            and _cmp[1] == "<=" and _cmp[2] == 1:
+                        ab["if"] = {"cmp": [_cmp[0], "<=", 2]}
                 if not self._pattern_match(ab["when"], rec, src, lsrc):
                     continue
-                ctrl = lsrc["controller"] if lsrc else s.cards[src].controller
+                ctrl = ctrl0
                 sref = lsrc["ref"] if lsrc else s.ref(src)
                 if lsrc is None and s.cards[src].link:   # G・リンク: 発生源はグループの代表として扱う
                     sref = s.ref(self.link_rep(src))
@@ -1784,14 +1905,16 @@ class EventMixin:
                         continue
                     if first_key:
                         seen = s.turn_counters.get(first_key)
-                        if seen is not None and seen != rec["_eid"]:
+                        seen_list = seen if isinstance(seen, list) else ([] if seen is None else [seen])
+                        if rec["_eid"] not in seen_list and len(seen_list) >= (2 if abare2 else 1):
                             continue
                     p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
                                            ctrl, sref, rec, win)
                     self._push({"t": "deny_trigger", "pending": p, "trig": trig, "rec": rec,
                                 "src": src, "win": win, "once_key": once_key,
                                 "first_key": first_key,
-                                "first_eid": rec["_eid"] if first_key is not None else None})
+                                "first_eid": rec["_eid"] if first_key is not None else None,
+                                "first_limit": 2 if abare2 else 1})
                     continue
                 if ab.get("once_per_turn"):   # 「各ターンに一度」: このカード（オブジェクト）のこの能力は1ターンに1回だけ誘発する
                     key = f"once:{sref[0]}:{sref[1]}:{ab_face if ab_face is not None else ''}:{i}"
@@ -1801,11 +1924,14 @@ class EventMixin:
                 if ab.get("first_time"):      # 「各ターン、はじめて〜した時」: その出来事がこのターン最初に起きた時だけ誘発する
                     key = f"first:{ctrl}:{defn}:{ab_face if ab_face is not None else ''}:{i}"   # 同名カード・同能力で共有する（最初の出来事では全コピーが誘発する）
                     seen = s.turn_counters.get(key)
-                    if seen is not None and seen != rec["_eid"]:
-                        continue
-                    s.turn_counters[key] = rec["_eid"]
+                    seen_list = seen if isinstance(seen, list) else ([] if seen is None else [seen])
+                    if rec["_eid"] not in seen_list:
+                        if len(seen_list) >= (2 if abare2 else 1):
+                            continue
+                        s.turn_counters[key] = seen_list + [rec["_eid"]]
                 p = self._make_pending(src, lsrc, host_only, defn, i, ab, ab_face, face,
-                                       ctrl, sref, rec, win)
+                                       ctrl, sref, rec, win,
+                                       inline=ab if abare2 else None)
                 s.pending.append(p)
                 self._apply_trigger_doubling(p, rec, src, lsrc, win)
                 if pub:
@@ -1974,10 +2100,78 @@ def h_event(eng, t):
 @task("g_link", GLinkTask)
 def h_g_link(eng, t):
     """G・リンクの手順: ゴッドが出た時に行う。（中央）まず自分のゴッドから好きな数だけ
-    リンクを外し、その後リンクできるゴッドにリンクする。（左/右）リンク先を選ぶだけ。"""
+    リンクを外し、その後リンクできるゴッドにリンクする。（左/右）リンク先を選ぶだけ。
+
+    中央G・リンク360（step が "360_" で始まる分岐）: 自分または自分の他のゴッドが
+    出るたびに、(1) クリーチャーの名前をひとつ選び、以前選んだ追加名のかわりに
+    新たな名前を印刷名に加えて持つ、(2) 自分のゴッド1体からカード1枚のリンクを
+    強制で外す（候補が無ければ飛ばす）、(3) 好きな数のリンク可能なカードと
+    リンクしてもよい。「リンク可能なカード」は G・リンク持ち（位置型・名前指定型・
+    360）なら条件不問で全部、と裁定を固定する（カード notes に明記）。
+    名前の候補は両デッキのクリーチャー名に限る（choose_name の既存慣行。原文は
+    任意の名前である逸脱を notes に明記）。合流時は、いずれかタップしていれば
+    全員タップに寄せる（360合流時のみ）。"""
     s = eng.s
     cid, p = t["cid"], t["player"]
     if s.cards[cid].zone != "bz":
+        eng._pop(t)
+        return None
+    if t["step"].startswith("360_"):
+        if t["step"] == "360_name":
+            names = sorted({eng.rules.cards[c.defn].name for c in s.cards
+                            if "creature" in eng.rules.cards[c.defn].types
+                            or any("creature" in fc.types
+                                   for fc in eng.rules.cards[c.defn].faces)})
+            opts = [{"key": f"name:{n}", "name": n} for n in names]
+            a, d = eng.ask(t, p, "choose_name", opts, 1, 1)
+            if d:
+                return d
+            s.mut_card(cid).extra_name = names[a[0]]   # 以前の名前のかわりに上書き
+            t["step"] = "360_unlink"
+        if t["step"] == "360_unlink":
+            # 強制で1枚だけ外す（中央手順の候補生成を流用。done は無い）
+            members = [m for c in eng.bz_tops(p) if s.cards[c].link
+                       for m in eng.link_members(c)]
+            members = sorted(set(members))
+            if members:
+                opts = [eng._card_option(m, True) for m in members]
+                a, d = eng.ask(t, p, "choose_unlink", opts)
+                if d:
+                    return d
+                eng.unlink(members[a[0]])
+            t["step"] = "360_link"
+        # 好きな数のリンク可能なカードとリンクしてもよい（代表列から任意部分集合）
+        mine = set(eng.link_members(cid))
+        targets = [c for c in eng.bz_tops(p)
+                   if c not in mine
+                   and any(eng.is_linkable(m) for m in eng.link_members(c))]
+        if not targets:
+            eng._pop(t)
+            return None
+        opts = [eng._card_option(c, True) for c in targets]
+        a, d = eng.ask(t, p, "choose_link_target", opts, 0, len(targets))
+        if d:
+            return d
+        eng._pop(t)
+        if a:
+            gid = s.cards[cid].link
+            if not gid:
+                s.seq += 1
+                gid = s.seq
+                s.mut_card(cid).link = gid
+            for i in a:
+                for m in eng.link_members(targets[i]):
+                    s.mut_card(m).link = gid   # 選んだ各グループ全員を合流させる
+            members = eng.link_members(cid)
+            if any(s.cards[m].tapped for m in members):
+                for m in members:
+                    s.mut_card(m).tapped = True   # タップ同期（360合流時のみ）
+            eng._push(eng.ev_task([{"ev": "link_established", "subject": s.ref(m),
+                                    "controller": s.cards[m].controller} for m in members]))
+        return None
+    if s.cards[cid].link:
+        # 既にリンク済みなら通常手順を終える（出場ゴッドが360手順で先にリンク済みの
+        # 場合の分裂防止。通常経路では無害）
         eng._pop(t)
         return None
     side = eng.link_side(cid)
@@ -1985,13 +2179,13 @@ def h_g_link(eng, t):
     if side is None and spec:
         # 名前指定リンク（第197弾）: 指定名のゴッドがいるグループにリンクする。
         # 同じ名前のカードは1グループに1枚まで（星座が一意に決まる）。
-        names = {e["name"] for e in spec}
-        my_name = eng.fdef(cid).name
+        names = {e["name"] for e in spec if "name" in e}
+        my_names = eng.card_names(cid)
         targets = []
         for c in eng.bz_tops(p):
-            if c == cid or eng.fdef(c).name not in names:
-                continue
-            if any(eng.fdef(m).name == my_name for m in eng.link_members(c)):
+            if c == cid or not any(eng.card_names(m) & names for m in eng.link_members(c)):
+                continue   # 指定名はグループ内の誰の名前集合にあってもよい（追加名含む）
+            if any(eng.card_names(m) & my_names for m in eng.link_members(c)):
                 continue
             targets.append(c)
         if not targets:
@@ -2053,7 +2247,7 @@ def h_g_link(eng, t):
 
         def _spec_ok(c):
             ms = eng.link_members(c)
-            return (any(eng.fdef(m).name in names for m in ms)
+            return (any(eng.card_names(m) & names for m in ms)
                     or any(eng.link_side(m) in want_sides for m in ms))
 
         targets = [c for c in targets if _spec_ok(c)]
@@ -2062,10 +2256,10 @@ def h_g_link(eng, t):
             if c == cid or c in have:
                 continue
             ms = eng.link_members(c)
-            if not any(eng.fdef(m).name in names for m in ms):
+            if not any(eng.card_names(m) & names for m in ms):
                 continue
-            if any(eng.fdef(m).name == eng.fdef(cid).name for m in ms):
-                continue   # 同名は1グループに1枚まで（第197弾と同型）
+            if any(eng.card_names(m) & eng.card_names(cid) for m in ms):
+                continue   # 同名は1グループに1枚まで（第197弾と同型。名前集合で照合）
             if side in {eng.link_side(m) for m in ms}:
                 continue   # 自分の位置は埋まっている
             targets.append(c)
@@ -2220,6 +2414,16 @@ def h_resolve_pending(eng, t):
             # 第856弾: 「ニンジャ・ストライクを使った時」合成レコード
             eng._collect_triggers({"ev": "ninja_strike_used", "subject": p["src"],
                                    "player": p["controller"], "controller": p["controller"]})
+        if p.get("src") and (any("ability_use" in eng._pot_kinds(s.cards[c].defn)
+                                 for c in eng.bz_tops())
+                             or any("ability_use" in eng._payload_kinds((ce.get("mod") or {}).get("gain"))
+                                    for ce in s.continuous)):
+            # 「その能力を使った時」（地獄返霊）: 誘発型能力の解決開始を発表する。
+            # 聞き手がいない盤面では収集自体を省く（解決ごとの全走査を避ける）。
+            # 地獄返霊自身の能力は keyword: jigoku_henrei で除外して再帰を防ぐ（when.not_keyword）
+            eng._collect_triggers({"ev": "ability_use", "subject": p["src"],
+                                   "keyword": ab.get("keyword"),
+                                   "player": p["controller"], "controller": p["controller"]})
         if ab.get("keyword") == "g_strike" and p.get("src"):
             # 第807弾: 「G・ストライクを使った時」合成レコード
             eng._collect_triggers({"ev": "g_strike_used", "subject": p["src"],
@@ -2308,9 +2512,11 @@ def h_deny_trigger(eng, t):
         return None   # 同じ能力がこの束で二重に保留され、先に解決された
     if t.get("first_key"):
         seen = s.turn_counters.get(t["first_key"])
-        if seen is not None and seen != t.get("first_eid"):
-            return None
-        s.turn_counters[t["first_key"]] = t["first_eid"]
+        seen_list = seen if isinstance(seen, list) else ([] if seen is None else [seen])
+        if t.get("first_eid") not in seen_list:
+            if len(seen_list) >= t.get("first_limit", 1):
+                return None
+            s.turn_counters[t["first_key"]] = seen_list + [t["first_eid"]]
     if t.get("once_key"):
         s.turn_counters[t["once_key"]] = 1
     s.pending.append(p)
