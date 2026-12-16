@@ -218,5 +218,6 @@ def _put_on_top(st, me: int, defn: str, known=()) -> None:
         return
     for c in hid:
         if c != top and st.cards[c].defn == defn:
-            st.cards[top].defn, st.cards[c].defn = st.cards[c].defn, st.cards[top].defn
+            a, b = st.mut_card(top), st.mut_card(c)   # copy-on-write: 直接書くと共有している真の局面まで変わる
+            a.defn, b.defn = b.defn, a.defn
             return
