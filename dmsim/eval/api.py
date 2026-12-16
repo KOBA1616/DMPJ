@@ -187,7 +187,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
                  target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
-                 workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True) -> dict:
+                 workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
@@ -197,6 +197,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     origin: 起点。"opening"=通常の開幕（通し）、"entry_board"=入口の手作り盤面（旧 combine / winboard.measure_direct と同じ起点。比較・診断用で、3〜4Tキル率ではない）。
     m_alts: 山札可視(info=cheat)の到達で、M を満たす局面を同じ層から早いターン順に最大この数だけ集め、方式ごとに勝てた最初の局面から続ける（既定8。サガ直接探索 13→24(4個)→29(12個)/100、勝てない到達局の大半は M が4T目で残りターン0だったため）。
     seconds: 局を測る時間の予算（証明書・台本の準備を終えてから数える）。尽きたら、まだ始めていない局は測らない（始めた局は最後まで測るので、超過は最大で1局ぶん）。測り終えた局だけが rows に入り、戻りの partial に残りの seed を持つ。
+    count_only: True なら測らず、保存済みの局数と未測定の局数 {done, pending, basis_hash} だけ返す（測る順を決めるため）。
     resume: save があり同じ条件(basis_hash)のファイルが既にあれば、その局は測り直さず続きから測る。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
@@ -220,6 +221,20 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     lss, goal, procs, labels = [], G.WinGoal(deck_progress=win_deck_progress), [], []
     if target == "m":
         labels = [x if isinstance(x, str) else x.name for x in entries]
+    # 条件(basis)と保存済みの局は、重い準備(証明書・台本)より先に決める（count_only で未測定の局数だけ先に知れる）
+    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "settled": settled, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
+             "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
+             "code": R.code_stamp(), "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
+    basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
+    bh = R.basis_hash(basis)
+    done: dict[int, dict] = {}
+    if save and resume:   # 同じ条件の保存済みの局は測り直さない（途中で止まっても続きから測れる）
+        old = R.RESULTS_DIR / f"{save}-{bh}.jsonl"
+        if old.exists():
+            done = {r["seed"]: {k: v for k, v in r.items() if k not in ("type", "basis_hash")} for r in R.load_run(old)[1]}
+    if count_only:
+        return {"done": sum(sd in done for sd in seeds), "pending": sum(sd not in done for sd in seeds), "basis_hash": bh}
+    if target == "m":
         lss, goal = G.entry_goals(entries)
         for ls in (lss if any(f in ("script", "hybrid") for f in finishes) else []):   # 入口ごとに証明書と台本を1回だけ作る（M からの手順はデッキに依らない）
             cert = certs.get(labels[len(procs)]) or X.find_certificate(rules, ls)   # certs は入口名 → 登録簿の証明書
@@ -323,16 +338,6 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             row["by_finish"] = res
         return row
 
-    basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "settled": settled, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
-             "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
-             "code": R.code_stamp(), "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
-    basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
-    bh = R.basis_hash(basis)
-    done: dict[int, dict] = {}
-    if save and resume:   # 同じ条件の保存済みの局は測り直さない（途中で止まっても続きから測れる）
-        old = R.RESULTS_DIR / f"{save}-{bh}.jsonl"
-        if old.exists():
-            done = {r["seed"]: {k: v for k, v in r.items() if k not in ("type", "basis_hash")} for r in R.load_run(old)[1]}
     todo = [sd for sd in seeds if sd not in done]
     if seconds is not None:
         deadline[0] = time.time() + max(seconds, 0)
