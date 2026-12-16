@@ -142,19 +142,38 @@ impl Engine {
                 }
             }
         }
-        if key == "allow" || key == "deny" {
-            // 与えられたキーワードの常在型（Python の chars: granted の keywords[kw].abilities の mod を最後に足す）
-            for kw in self.granted_kw(cid) {
-                let (k, v) = match kw.as_str() {
-                    "speed_attacker" => ("allow", "attack_summoning_sick"),
-                    "blocker" => ("allow", "block"),
-                    "slayer" => ("allow", "slayer"),
-                    "unblockable" => ("deny", "be_blocked"),
-                    _ => continue,
-                };
-                if k == key {
-                    out.push(v.to_string());
-                }
+        out
+    }
+    /// 与えられたキーワード（継続的効果・常在型）が足す許可・禁止。重複する付与は1つにまとめる（Python の granted は集合）
+    fn kw_lists(&self, cid: i64, key: &str) -> Vec<String> {
+        if self.s.continuous.is_empty() && !self.rules.has_mods_out() {
+            return vec![];
+        }
+        Self::kw_entries(&self.granted_kw(cid), key)
+    }
+    /// 付与されたキーワードが足す許可・禁止（speed_attacker / blocker / slayer / unblockable）
+    fn kw_entries(kws: &[String], key: &str) -> Vec<String> {
+        let mut out = vec![];
+        for kw in kws {
+            let (k, v) = match kw.as_str() {
+                "speed_attacker" => ("allow", "attack_summoning_sick"),
+                "blocker" => ("allow", "block"),
+                "slayer" => ("allow", "slayer"),
+                "unblockable" => ("deny", "be_blocked"),
+                _ => continue,
+            };
+            if k == key {
+                out.push(v.to_string());
+            }
+        }
+        out
+    }
+    /// 常在型（他の札に及ぶもの）で与えられた許可・禁止の名前（バトルゾーンの発生源の mods_out）
+    fn out_lists(&self, cid: i64, key: &str) -> Vec<String> {
+        let mut out = vec![];
+        for m in self.out_mods(cid) {
+            if let Some(l) = m.get(key).and_then(|v| v.as_array()) {
+                out.extend(l.iter().filter_map(|x| x.as_str().map(String::from)));
             }
         }
         out
@@ -180,6 +199,12 @@ impl Engine {
     fn permits_face(&self, cid: i64, action: &str, face: Option<i64>) -> bool {
         if face.is_none() && !self.s.continuous.is_empty() && self.ce_lists(cid, "deny").iter().any(|x| x == action) {
             return false;   // 101.2:「できない」は「できる」に勝つ
+        }
+        if face.is_none() && self.rules.has_mods_out() && self.out_lists(cid, "deny").iter().any(|x| x == action) {
+            return false;   // 他の札に及ぶ常在型の禁止
+        }
+        if face.is_none() && self.kw_lists(cid, "deny").iter().any(|x| x == action) {
+            return false;
         }
         if self.s.cards[cid as usize].zone == "shield" {
             // シールドゾーンで働く自身への許可（S・トリガー）
@@ -211,6 +236,12 @@ impl Engine {
             }
         }
         if face.is_none() && !self.s.continuous.is_empty() && self.ce_lists(cid, "allow").iter().any(|x| x == action) {
+            return true;
+        }
+        if face.is_none() && self.rules.has_mods_out() && self.out_lists(cid, "allow").iter().any(|x| x == action) {
+            return true;
+        }
+        if face.is_none() && self.kw_lists(cid, "allow").iter().any(|x| x == action) {
             return true;
         }
         *self.rules.actions.get(action).unwrap_or(&false)
@@ -286,7 +317,10 @@ impl Engine {
                 if aff.get("owner").is_none() {
                     aff["owner"] = json!("any");   // owner 省略は持ち主を問わない（Python の _subject_match）
                 }
-                if self.subject_match(&aff, cid, ctrl, &sref) && eval(m, ctrl, &sref) {
+                self.static_depth.set(self.static_depth.get() + 2);   // Python は base=True（印刷の特性）で照合する
+                let hit = self.subject_match(&aff, cid, ctrl, &sref);
+                self.static_depth.set(self.static_depth.get() - 2);
+                if hit && eval(m, ctrl, &sref) {
                     out.push(m["mod"].clone());
                 }
             }
@@ -3196,6 +3230,12 @@ impl Engine {
             allow.extend(self.ce_lists(cid, "allow"));
             deny.extend(self.ce_lists(cid, "deny"));
         }
+        if self.rules.has_mods_out() {
+            allow.extend(self.out_lists(cid, "allow"));
+            deny.extend(self.out_lists(cid, "deny"));
+        }
+        allow.extend(self.kw_lists(cid, "allow"));
+        deny.extend(self.kw_lists(cid, "deny"));
         let deny: Vec<Value> = (if in_bz { d.deny_x.clone() } else { vec![] }).into_iter().chain(deny.iter().map(|x| json!(x))).collect();
 
         let mut gk = self.granted_kw(cid);

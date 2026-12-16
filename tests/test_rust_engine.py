@@ -199,7 +199,9 @@ def test_spell_decks_match(real_env, seed):
     1局が決定と digest まで一致する。呪文を1枚以上唱えた局であること。"""
     import random
     r, b = real_env
-    spells = [i for i in _portable(r) if r.cards[i].types == ["spell"]]
+    # 呪文はコスト3以下に絞る。プール拡大（変換済み追加・plain判定拡張）で seed によっては
+    # 呪文を1枚も唱えない局になり、下の被覆 assert が落ちるため（2026-12-16、seed14）。
+    spells = [i for i in _portable(r, cost_max=3) if r.cards[i].types == ["spell"]]
     creatures = [i for i in _portable(r) if r.cards[i].types == ["creature"]]
     assert len(spells) > 100
     rnd = random.Random(seed * 7 + 1)
@@ -611,6 +613,68 @@ def test_order_choose_cards_match(real_env, seed):
     cards = [i for i in pool if '"order": "choose"' in json.dumps([r.cards[i].abilities, r.cards[i].spell], ensure_ascii=False)]
     assert len(cards) >= 5
     rnd = random.Random(seed + 3000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_play_free_var_cards_match(real_env, seed):
+    """選んだ（変数に入れた）カードをコストを支払わず出す／唱える（play_free の変数指定）を持つ札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"op": "play_free"' in s
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 5, len(cards)
+    rnd = random.Random(seed + 4000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_modify_ref_count_cards_match(real_env, seed):
+    """modify の対象を変数・自身・出来事の主体で指す形（count 付き）の札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"op": "modify"' in s and ('"ref"' in s)
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 10, len(cards)
+    rnd = random.Random(seed + 5000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_static_others_deny_allow_grant_match(real_env, seed):
+    """他の札に及ぶ常在型（禁止・許可・キーワード付与。バトルゾーンの発生源から affects で当たる札に働く）を持つ札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+    cards = [i for i in pool if any(a["kind"] == "static" and isinstance(a.get("affects"), dict) and set(a.get("mod", {})) & {"deny", "allow", "grant"}
+                                     for a in r.cards[i].abilities)]
+    assert len(cards) >= 10, len(cards)
+    rnd = random.Random(seed + 6000)
 
     def deck():
         return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
