@@ -107,6 +107,29 @@ def _to_origin(e, k: str):
     return e0 if d is not None else None
 
 
+def _settle_pending(cur, roles, limit: int = 30):
+    """M に着いたのが効果の解決の途中（任意効果の確認・山札や手札から札を選ぶ等）の時: 役割の既定で答えて、通常の選択点（main・charge・attack）まで進める。
+    確認は yes、札選びは役割の並び（compose の近似と同じ）、並べ替えは今の並び。相手の選択は既定。"""
+    from ..search.api import compose as _C
+    core = set(roles[0]) if roles else set()
+    for _ in range(limit):
+        d = cur.advance()
+        if d is None or cur.s.result or d["kind"] in ("main", "charge", "attack"):
+            break
+        if d["player"] != 0:
+            cur.answer(_default_answer(d))
+            continue
+        ks = [o["key"] for o in d["options"]]
+        if d["kind"] == "yes_no":
+            cur.answer([ks.index("yes") if "yes" in ks else 0])
+        elif d["kind"] == "choose_cards":
+            n_ = max(d["min"], min(d["max"], 1))
+            cur.answer(_C._role_order(cur, d, core, True)[:n_])
+        else:
+            cur.answer(_default_answer(d))
+    return cur
+
+
 def _charge_to_origin(cur, k, roles):
     """M に着いたのがチャージの選択の前（ターンの頭）で、周の起点 k がまだ選べない時: チャージを1回済ませて起点が選べる局面にする。
     チャージする札は核でない札を先に（核の札は周で使う）、次に核の札、最後にチャージしない。起点が選べるようにならなければ元の局面のまま。"""
@@ -133,6 +156,10 @@ def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
     cur, n, k = e.clone(), 0, cert["origin"]
     partial = 0
     lap = [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]]
+    try:
+        cur = _settle_pending(cur, roles)
+    except IllegalAnswer:
+        cur = e.clone()
     cur = _charge_to_origin(cur, k, roles)
     while n < max_laps:
         d = cur.advance()
