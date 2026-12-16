@@ -338,8 +338,15 @@ def _role_order(e, d, core, keep_core: bool = False) -> list:
     in_hand = all("cid" in o and s.cards[o["cid"]].zone == "hand" for o in opts) if opts else False
     if to_grave and in_hand:
         return sorted(range(len(opts)), key=lambda x: (0 if grave_draws(e.rules, defn(opts[x])) else 1, (1 if defn(opts[x]) in core else 0) if keep_core else (0 if defn(opts[x]) in core else 1)))
+    if SELF_FIRST and isinstance(op_ := (t.get("ops") or [None])[t.get("pc", 0)] if t.get("t") == "effect" and 0 <= t.get("pc", -1) < len(t.get("ops") or ()) else None, dict) and op_.get("to") == "bz":
+        # 効果で場に出す札を選ぶ: 効果の元の札と同じ札を先に（同名を出し直すと同じ誘発がもう一度起き、連鎖が続く。例: サガがもう1枚のサガを墓地から出す）
+        src = (t.get("env") or {}).get("self")
+        sd = s.cards[src[0]].defn if src else None
+        return sorted(range(len(opts)), key=lambda x: (0 if sd is not None and defn(opts[x]) == sd else 1, 1 if defn(opts[x]) in core else 0))
     return sorted(range(len(opts)), key=lambda x: 1 if defn(opts[x]) in core else 0)
 
+
+SELF_FIRST = __import__("os").environ.get("DMSIM_ROLE_SELF_FIRST", "0") == "1"   # 役割の近似で、場に出す札は効果の元と同名を先に（実験、既定オフ）
 
 DECK_GUARD = int(__import__("os").environ.get("DMSIM_DECK_GUARD", "8"))   # 役割での再生で、ドロー置換の勝ち手段が場に無いまま山札がこの枚数以下になったら周を止める
 
