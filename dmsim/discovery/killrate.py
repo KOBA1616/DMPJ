@@ -298,10 +298,21 @@ def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs
         finish = ("script", "direct" if info == "cheat" else "fair", "hybrid")
     t0, rows = clock(), []
     prs = pairs(entries, decks)
-    for di, dn in enumerate(decks):
+    def kw_of(dn):
+        es_ = [e for e, d in prs if d == dn]
+        return es_, dict(info="cheat" if not es_ else info, opp_level=opp_level, max_own_turn=max_turn, width=width, certs=certs, workers=workers, save=save, finish=finish,
+                         **({"target": "win"} if not es_ else {}))
+    names = list(decks)
+    if measure is through_kill:   # 未測定の局が多いデッキから測る（毎回同じ後ろのデッキが後回しにならない。同数なら元の順）
+        try:
+            pend = {dn: through_kill(rules, decks[dn], kw_of(dn)[0], range(100 + seed, 100 + seed + games), count_only=True, **kw_of(dn)[1])["pending"] for dn in names}
+            names.sort(key=lambda dn: -pend[dn])
+        except Exception:   # noqa: BLE001  順は最適化なので、数えられなくても測定は止めない
+            pass
+    for di, dn in enumerate(names):
         es = [e for e, d in prs if d == dn]
         direct = not es
-        slice_ = (seconds - (clock() - t0)) / (len(decks) - di)   # 残り予算を残りのデッキで等分（前のデッキが余らせた分は後ろへ回る。どのデッキも毎回未測定にならない）   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
+        slice_ = (seconds - (clock() - t0)) / (len(names) - di)   # 残り予算を残りのデッキで等分（前のデッキが余らせた分は後ろへ回る。どのデッキも毎回未測定にならない）   # 入口の無いデッキも、M を経由しない直接の勝ち（target="win"）で測る（主指標はループを手段の1つとした通しキル率）
         if clock() - t0 > seconds:
             rows.append({"entry": ",".join(es), "deck": dn, "skipped": "budget"})
             continue

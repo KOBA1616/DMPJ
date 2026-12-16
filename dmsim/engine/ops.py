@@ -330,6 +330,26 @@ def op_flip_down(eng, t, op, env):
     return None
 
 
+@op("flip_face", select="selector")
+def op_flip_face(eng, t, op, env):
+    """面裏返し（WDフィールド等）: バトルゾーンの flip カードの面を切り替える。
+    同じオブジェクトのまま（gen・タップ状態・継続的効果・付着は維持）。flip でない対象・
+    バトルゾーン外は空振り。flip イベントを発行する。"""
+    cids, d = eng.select(t, op["select"], env)
+    if d:
+        return d
+    evs = []
+    for c in cids:
+        card = eng.s.cards[c]
+        if card.zone != "bz" or not eng.cdef(c).flip:
+            continue
+        eng.s.mut_card(c).face = 1 - max(card.face, 0)
+        evs.append({"ev": "flip", "subject": eng.s.ref(c), "controller": card.controller})
+    if evs:
+        eng._defer(t, [eng.ev_task(evs, env)])
+    return None
+
+
 @op("freeze", select="selector")
 def op_freeze(eng, t, op, env):
     """タップさせずに「次の持ち主のターンのはじめにアンタップしない」印を付ける（第539弾）。
@@ -530,7 +550,7 @@ def _bake_only(mod, eng, env):
     return mod
 
 
-@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?", **{"if": "cond?"})
+@op("modify", select="selector", mod="mod", duration="duration?", dynamic="bool?", after_move="bool?", **{"if": "cond?"})
 def op_modify(eng, t, op, env):
     """継続的効果を生成する。既定では解決時の範囲に固定（110.2e）。
     dynamic: true は「相手のクリーチャーは〜できない」のように、後から入ったカードにも及ぶ範囲指定。"""
@@ -577,7 +597,11 @@ def op_modify(eng, t, op, env):
         if d:
             s.seq -= 1
             return d
-        ce["affected"] = [s.ref(c) for c in cids]
+        # after_move: 置換の中で移動する前の対象へ、移動後（gen+1）の姿に効く継続的効果。
+        # 既にバトルゾーンにいる対象（移動が起きなかった／起きない場合）は現在の姿に
+        # 付ける。無条件に gen+1 にすると、後日の無関係な移動で誤発動する。
+        ce["affected"] = [[c, s.cards[c].gen + 1] if op.get("after_move") and s.cards[c].zone != "bz"
+                          else s.ref(c) for c in cids]
     if mod.get("double_power"):      # 「パワーを2倍にする」: 生成時点のパワーを対象ごとに控え、加算として適用する（第141弾。範囲固定の効果のみ）
         ce["double_power"] = {r[0]: eng.chars_ro(r[0])["power"] for r in ce.get("affected") or []}
     if "add_of" in op["mod"]:   # 第322弾: ダイナモの使用を記録する。add_of はダイナモのキーワード能力だけが使う（keywords.yaml の2経路とも op_modify 経由）。
@@ -759,7 +783,7 @@ def op_play_paid(eng, t, op, env):
     for c in cids:
         d_ = eng.cdef(c)
         faces = d_.faces or [d_]
-        for fi, f in enumerate(faces):
+        for fi, f in (enumerate(faces) if not d_.flip else [(0, faces[0])]):
             if eng._mana_choices(c, who, fi if d_.faces else None, limit=1):
                 tasks.append(eng.play_task(c, who, False, fi if d_.faces else None))
                 break
@@ -978,7 +1002,7 @@ def _free_face(eng, cid, want):
     return 0
 
 
-@op("play_free", select="selector", resolve_to="zone?", resolve_position="position?", face="str?", player="player?", **{"as": "str?"})
+@op("play_free", select="selector", resolve_to="zone?", resolve_position="position?", face="str?", player="player?", sst_as_if_no_shield="bool?", **{"as": "str?"})
 def op_play_free(eng, t, op, env):
     """コストを支払わずに召喚する／唱える（112.3g: 召喚・詠唱したことになる）。ツインパクトはクリーチャー側。
     resolve_to: 唱えた呪文を解決後に墓地ではなくそのゾーンに置く（「唱えた後、墓地に置くかわりに手札に加える」）。
@@ -995,6 +1019,9 @@ def op_play_free(eng, t, op, env):
     if env.get("self"):   # 第902弾: 無料で唱えた経路を PlayTask に刻む（cast_via_named の照合用。能力の主＝この効果の発生源カード）
         for x in tasks:
             x["via_card"] = list(env["self"])
+    if op.get("sst_as_if_no_shield"):   # シールドが無いものとしてスーパー・S・トリガーの追加能力を使える
+        for x in tasks:
+            x["sst_force"] = True
     if "resolve_to" in op:
         for x in tasks:
             x["resolve_to"] = op["resolve_to"]
@@ -1012,14 +1039,21 @@ def op_mekurade(eng, t, op, env):
     （既定1）コストを支払わずに使ってもよい。残りは好きな順序で山札の下に置く。
     条件は filter と cost_le（「コストN以下」）。W・メクレイドは look: 6, count: 2（第536弾）。
     2枚目の諮問にまたがるため、進行は t の os に持つ（shield_plus と同じ作法）。
-    選んだ順に実行する（play_task を選んだ順に積む）。"""
+    選んだ順に実行する（play_task を選んだ順に積む）。
+    look_replacement が効く時は looked が上1枚になり、その1枚を表向きにした記録が残る。"""
     s = eng.s
     p = env["you"]
     os_ = t.setdefault("os", {})
     if "looked" not in os_:
-        os_["looked"] = list(s.zones["deck"][p][:op.get("look", 3)])
+        # look_replacement: 相手側にあれば、見る分は上1枚を表向きにすることに置換される
+        # （look: 0 の形は見る行為が無いので対象外。残りの下置きはその1枚に対して続行）
+        repl = op.get("look", 3) >= 1 and eng.look_replacement_active(p)
+        os_["looked"] = list(s.zones["deck"][p][:1 if repl else op.get("look", 3)])
         for c in os_["looked"]:
-            eng.note_public("look", c, [p])
+            if repl:
+                eng.note_public("reveal", c)
+            else:
+                eng.note_public("look", c, [p])
     looked = os_["looked"]
     f = dict(op.get("filter") or {})
     if "cost_le" in op:
@@ -1303,7 +1337,12 @@ def op_yobinion(eng, t, op, env):
     p = env["you"]
     threshold = eng.chars_ro(env["self"][0])["cost"]
     revealed, found = [], None
-    for c in list(s.zones["deck"][p]):
+    # look_replacement: 表向きにする走査は上1枚で打ち切る（残りのシャッフル＋下置きと
+    # 見つけた場合の出す処理はその1枚に対して続行）
+    scan = list(s.zones["deck"][p])
+    if eng.look_replacement_active(p):
+        scan = scan[:1]
+    for c in scan:
         revealed.append(c)
         eng.note_public("reveal", c)
         ch = eng.chars(c)
@@ -1333,6 +1372,8 @@ def op_reveal_until(eng, t, op, env):
     rest_as（既定 as + "_rest"）に束縛する。公開したカードは山札に残るので、行き先は後続の
     op（move で出す／墓地に置く／山札の下に置く、shuffle で山札に戻す）が決める。
     count が 0 以下のときは何も公開しない（「破壊した数と同じ数」が 0 の場合）。
+    look_replacement が対象プレイヤーに効く時は、count／limit が何であれ上1枚だけを
+    表向きにして止める（count・limit が 0 以下の形は表向きにする行為が無いので対象外）。
     limit（第181弾）: 公開する合計枚数の上限。limit 枚公開した時点で、合うカードが
     count 枚に満たなくても止める。「山札の上から1枚目を表向きにし、それが多色なら手札に
     加える」（ロスト・プリズム）は limit: 1, count: 1, filter: {multicolor: true} で書く。
@@ -1370,6 +1411,8 @@ def op_reveal_until(eng, t, op, env):
         if limit is not None and limit <= 0:
             vars_[op["as"]], vars_[rest_name] = [], []
             return None
+        if eng.look_replacement_active(p):
+            limit = 1   # look_replacement: 表向きにする走査は上1枚で打ち切る（hit/rest 束縛はそのまま）
         f = {k: (eng.eval_expr(v, env) if isinstance(v, dict) else v)
              for k, v in (op.get("filter") or {}).items()}
         shown, rest = [], []
@@ -1404,6 +1447,8 @@ def op_reveal_until(eng, t, op, env):
     if limit is not None and limit <= 0:
         vars_[op["as"]], vars_[rest_name] = [], []
         return None
+    if eng.look_replacement_active(p):
+        limit = 1   # look_replacement: 表向きにする走査は上1枚で打ち切る（hit/rest 束縛はそのまま）
     f = {k: (eng.eval_expr(v, env) if isinstance(v, dict) else v)
          for k, v in (op.get("filter") or {}).items()}
     hit, rest = [], []
@@ -1461,7 +1506,9 @@ def op_gachinko(eng, t, op, env):
     パワーがないカードは 0 として扱う）。mine_as を付けると、自分の見せた
     カードを一番下に置かずにその参照を変数へ残す（「下に置くかわりに〜」
     の代替先を後続 op が決めるため。複数回繰り返す場合は最後の1枚だけが
-    残り、それ以前の分は通常どおり一番下へ置く）。"""
+    残り、それ以前の分は通常どおり一番下へ置く）。
+    look_replacement に対しては恒等: 元々各プレイヤーが自身の山札の上1枚を見せる形
+    なので、置換しても見せる札・公開記録・下置きは変わらない（無変更が正しい）。"""
     s = eng.s
     me, opp = env["you"], 1 - env["you"]
     os_ = t.setdefault("os", {})
@@ -1697,13 +1744,14 @@ def op_summon_self(eng, t, op, env):
     eng._defer(t, [task])
 
 
-@op("play_self", cost="int", civs="any?", via="any?")
+@op("play_self", cost="expr", civs="any?", via="any?")
 def op_play_self(eng, t, op, env):
     """このカード自身を代替コストで実行する（キリフダッシュ: 攻撃の終わりに [コスト] を支払って召喚する）。
     civs は代替コストで必要な文明（省略時はカード自身の文明）。
     via は出し方の印（第149弾。D・D・D の declare だけが via: d_d_d を付ける。キリフダッシュには付けない）。"""
     task = eng.play_task(env["self"][0], env["you"], False)
-    task["cost_override"] = eng._declared_cost(env["you"], "ddd", op["cost"]) if op.get("via") == "d_d_d" else op["cost"]
+    cost = eng.eval_expr(op["cost"], env)   # 式コスト（dm25ex3-rp4dm1: 8−攻撃中クリーチャーのコスト、下限は式側の max で表す）
+    task["cost_override"] = eng._declared_cost(env["you"], "ddd", cost) if op.get("via") == "d_d_d" else cost
     if "civs" in op:
         task["cost_civs"] = op["civs"]
     if "via" in op:
@@ -2032,13 +2080,20 @@ def op_choose_player(eng, t, op, env):
 @op("choose", select="selector", reveal="bool?", **{"as": "str"})
 def op_choose(eng, t, op, env):
     """カードを選んで変数に入れるだけ（「〜を1体選ぶ。このターン、そのクリーチャーが〜」）。
-    reveal: true の時は束縛したカードを全プレイヤーに公開する（「表向きにする」。公開集合の保持。バンドC1 U39）。"""
-    cids, d = eng.select(t, op["select"], env, no_ignore=True)   # 第916弾: 選択の記録だけ。効果の適用は後段の op が改めて select する
+    reveal: true の時は束縛したカードを全プレイヤーに公開する（「表向きにする」。公開集合の保持。バンドC1 U39）。
+    look_replacement: reveal: true で山札形の時は select 側で上1枚に切り詰め＋その1枚の
+    公開記録まで済むので、束縛札がその上1枚そのものになる（公開記録は二重に残さない）。
+    選択自体が山札サーチの形も select 側の扱いに従う。"""
+    cids, d = eng.select(t, op["select"], env, no_ignore=True,
+                         reveal_deck=bool(op.get("reveal")))   # 第916弾: 選択の記録だけ。効果の適用は後段の op が改めて select する
     if d:
         return d
     env.setdefault("vars", {})[op["as"]] = [eng.s.ref(c) for c in cids]
     if op.get("reveal"):
+        noted = (t.get("os") or {}).get("look_repl_noted")
         for c in cids:
+            if noted and noted[1] == c:
+                continue   # 置換で表向きにした上1枚は公開記録済み
             eng.note_public("reveal", c)
     return None
 

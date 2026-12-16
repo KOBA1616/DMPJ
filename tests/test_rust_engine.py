@@ -199,7 +199,9 @@ def test_spell_decks_match(real_env, seed):
     1局が決定と digest まで一致する。呪文を1枚以上唱えた局であること。"""
     import random
     r, b = real_env
-    spells = [i for i in _portable(r) if r.cards[i].types == ["spell"]]
+    # 呪文はコスト3以下に絞る。プール拡大（変換済み追加・plain判定拡張）で seed によっては
+    # 呪文を1枚も唱えない局になり、下の被覆 assert が落ちるため（2026-12-16、seed14）。
+    spells = [i for i in _portable(r, cost_max=3) if r.cards[i].types == ["spell"]]
     creatures = [i for i in _portable(r) if r.cards[i].types == ["creature"]]
     assert len(spells) > 100
     rnd = random.Random(seed * 7 + 1)
