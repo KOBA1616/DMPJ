@@ -186,7 +186,7 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 3, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
@@ -364,7 +364,7 @@ class KillSettings:
     m_alts: int = 8
     settled: bool = True
     ref_seeds: tuple[int, ...] = (1, 2, 3, 4, 5)
-    n_det: int = 3
+    n_det: int = 1
     fair_opts: dict | None = None
     workers: int | None = None
     save: str | None = None
