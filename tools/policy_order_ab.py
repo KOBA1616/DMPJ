@@ -47,10 +47,11 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--tag", default="v1")
     a = ap.parse_args(argv)
-    sys.path.insert(0, str(ROOT / "tests"))
-    from _conv_cache import full_rules
     from dmsim.ai.policy_order import install_policy_order, load_policy_model, uninstall_policy_order
-    rules = full_rules()
+    import os
+    from dmsim.base.workspace import load_rules
+    os.environ.pop("DMSIM_SKIP_CONVERTED", None)   # converted.yaml 込み（tests/_conv_cache.full_rules と同じ。Kaggle には tests が無い）
+    rules = load_rules()
     model, vocab = load_policy_model(a.model, rules)
     targets = {d["name"]: d["path"] for d in yaml.safe_load((ROOT / "configs/target_decks.yaml").read_text(encoding="utf-8"))["decks"]}
     names = a.decks.split(",") if a.decks else list(targets)
