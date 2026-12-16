@@ -42,8 +42,13 @@ def entry_goals(items: Sequence, *, start_moves: int = 0, certs: dict | None = N
         return lss, AnyGoal([MinimalGoal(ls) for ls in lss])
     certs = dict(certs or {})
     names = [x if isinstance(x, str) else x.name for x in items]
-    if any(not certs.get(n) for n in names):
-        from ..discovery.killrate import auto_entries
-        reg = auto_entries()
-        certs.update({n: reg.get(n) for n in names if not certs.get(n)})
+    if any(not certs.get(n) for n in names):   # 登録簿（entries → rejected の順）で入口名が同じ行の証明書を引く（discovery.killrate.auto_entries と同じ引き方の簡易版。S5 を import しない）
+        from ..base import registry
+        reg = registry.load()
+        for kind in ("entries", "rejected"):
+            for row in reg[kind]:
+                n = registry.entry_name(row)
+                c = row.get("certificate") or None
+                if n in names and not certs.get(n) and c and c.get("moves"):
+                    certs[n] = c
     return lss, AnyGoal([MinimalGoal(ls, start_moves=start_moves, cert=certs.get(n), soft=soft) for ls, n in zip(lss, names)])

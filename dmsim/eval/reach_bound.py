@@ -66,7 +66,7 @@ def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
     起点へ進む途中でターンが変わる（パスでターンを終える・相手の選択に入る）なら False。"""
     from ..search.api import compose as C
     from ..search.api import origin_key
-    from ..search.roles import pick
+    from ..search.api import roles as RL
     from ..engine import IllegalAnswer
     from .executor import _default_answer
     k = origin_key(cert["origin"])
@@ -104,7 +104,7 @@ def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
             if d["kind"] != kind:
                 return False
             have = [o["key"] for o in d["options"]]
-            idx = pick(list(want), have, set() if kind == "pay_mana" else keep, idset)
+            idx = RL.pick(list(want), have, set() if kind == "pay_mana" else keep, idset)
             if idx is None or not C._legal(d, idx):
                 return False
             e.answer(idx)
