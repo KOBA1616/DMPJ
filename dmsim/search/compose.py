@@ -341,6 +341,15 @@ def _role_order(e, d, core, keep_core: bool = False) -> list:
     return sorted(range(len(opts)), key=lambda x: 1 if defn(opts[x]) in core else 0)
 
 
+DECK_GUARD = int(__import__("os").environ.get("DMSIM_DECK_GUARD", "8"))   # 役割での再生で、ドロー置換の勝ち手段が場に無いまま山札がこの枚数以下になったら周を止める
+
+
+def _has_draw_win(e, player: int) -> bool:
+    """自分の場に、ドロー置換の勝ち手段（search.access.draw_win の形）があるか。"""
+    from .access import draw_win
+    return any(draw_win(e.rules, e.s.cards[c].defn) for c in e.zlist("bz", player))
+
+
 def _dbg(*a):
     import os, sys
     if os.environ.get("DMSIM_DBG_EXEC"):
@@ -364,6 +373,10 @@ def replay(eng, origin_key: str, keys: list, *, player: int = 0, roles: tuple | 
             return e, "result"
         if d["player"] != player:
             e.answer(_opp_default(d)); continue
+        if roles and len(e.zlist("deck", player)) <= DECK_GUARD and not _has_draw_win(e, player):
+            # 役割での再生: 山札が尽きかけているのに、ドロー置換の勝ち手段（最後の1枚を引いたら勝ち）が場に無い。引き切ると負けるので、ここで周を止めて探索に渡す
+            _dbg("deck_guard", i, len(keys), d["kind"])
+            return e, "partial"
         if d["kind"] in END_KINDS:
             if i != len(keys):
                 _dbg("end_early", i, len(keys), d["kind"])
