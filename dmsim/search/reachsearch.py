@@ -14,6 +14,7 @@ from .leaf_eval import Weights
 from .turn import candidates, charge_only_policy
 from .bestfirst import _Settler, priority
 
+from . import turn as _turn  # noqa: E402  方策の並べ替えの既定（turn.set_default_order_fn）を見る
 GOAL_W = 1000.0
 ANY = "*"      # target の ID に "*" を書くと、そのゾーンの枚数の合計（例 {"shield": {"*": 10}} = 自分の盾が10枚以上）
 
@@ -90,7 +91,11 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
             if key in seen:
                 continue
             seen.add(key)
-            for ch in candidates(cur, d, w, max_cands):
+            cands = candidates(cur, d, w, max_cands)
+            ofn = _turn.default_order_fn()
+            if ofn is not None and len(cands) > 1:   # 学習方策の並べ替え（set_default_order_fn。既定 None で従来どおり）
+                cands = ofn(cur, d, cands)
+            for rank, ch in enumerate(cands):
                 nodes += 1
                 child = cur.clone()
                 child.answer(ch)
@@ -104,7 +109,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
                     continue
                 fr = fraction_(child, me, target)
                 best = max(best, fr)
-                nxt.append((prio(child, me, w) + GOAL_W * fr, nodes, child))
+                nxt.append((prio(child, me, w) + GOAL_W * fr - _turn.BEAM_PRIOR_W * rank * (ofn is not None), nodes, child))
                 if best_out is not None and (not best_out or nxt[-1][0] > best_out[0][0]):
                     best_out[:] = [(nxt[-1][0], child)]      # 届かなかった時の「最良の局面」（公平探索の投票用）
         if found:
