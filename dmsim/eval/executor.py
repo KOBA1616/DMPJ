@@ -107,11 +107,33 @@ def _to_origin(e, k: str):
     return e0 if d is not None else None
 
 
+def _charge_to_origin(cur, k, roles):
+    """M に着いたのがチャージの選択の前（ターンの頭）で、周の起点 k がまだ選べない時: チャージを1回済ませて起点が選べる局面にする。
+    チャージする札は核でない札を先に（核の札は周で使う）、次に核の札、最後にチャージしない。起点が選べるようにならなければ元の局面のまま。"""
+    d = cur.advance()
+    if d is None or d["player"] != 0 or d["kind"] != "charge":
+        return cur
+    keys = [o["key"] for o in d["options"]]
+    if k in keys:
+        return cur
+    core = set(roles[0]) if roles else set()
+    for o in sorted(keys, key=lambda x: (x == "pass", x.split(":", 1)[-1] in core)):
+        c = cur.clone()
+        c.answer_by_keys([o])
+        d2 = c.advance()
+        if d2 is not None and d2["player"] == 0 and k in [q["key"] for q in d2["options"]]:
+            if os.environ.get("DMSIM_DBG_EXEC"):
+                print("LAPCHARGE", o, file=sys.stderr)
+            return c
+    return cur
+
+
 def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
     """M の局面から、証明書の1周を起点が打てる限り繰り返し再生する（資源が尽きる・周が再生できない・勝ちが決まるまで）。戻り (局面, 回した周)。"""
     cur, n, k = e.clone(), 0, cert["origin"]
     partial = 0
     lap = [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]]
+    cur = _charge_to_origin(cur, k, roles)
     while n < max_laps:
         d = cur.advance()
         if os.environ.get("DMSIM_DBG_EXEC"):
