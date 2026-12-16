@@ -110,6 +110,7 @@ def _to_origin(e, k: str):
 def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
     """M の局面から、証明書の1周を起点が打てる限り繰り返し再生する（資源が尽きる・周が再生できない・勝ちが決まるまで）。戻り (局面, 回した周)。"""
     cur, n, k = e.clone(), 0, cert["origin"]
+    partial = 0
     lap = [tuple(x) if isinstance(x, list) else x for x in cert["moves"][-1]]
     while n < max_laps:
         d = cur.advance()
@@ -125,6 +126,10 @@ def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
         cur, n = r[0], n + 1
         if r[1] == "result":
             break
+        if r[1] == "partial":
+            partial += 1
+            if partial >= 3:   # 途中で切れる周が続いたら（資源が尽きた）打ち切る
+                break
     return cur, n
 
 
