@@ -1632,7 +1632,7 @@ impl Engine {
         let d = self.fdef(cid, face);
         let ef = d.evolve_from.clone().unwrap_or(json!({}));
         let pool = if d.evolve_zone == "bz" || d.evolve_zone.is_empty() { self.bz_tops(Some(p)) } else { self.zl(&d.evolve_zone, p).clone() };
-        pool.into_iter().filter(|&c| self.eff_types(c).iter().any(|t| t == "creature") && self.filter_ok(c, &ef).unwrap_or(false)).collect()
+        pool.into_iter().filter(|&c| c != cid && self.eff_types(c).iter().any(|t| t == "creature") && self.filter_ok(c, &ef).unwrap_or(false)).collect()   // 進化するカード自身は進化元にならない（Python の exclude=cid）
     }
     /// 進化元の数による軽減後のコスト（「コストは0以下にはならない」= 最低1）
     fn evo_cost(&self, cid: i64, face: Option<i64>, n: i64) -> Option<i64> {
@@ -2182,6 +2182,26 @@ impl Engine {
                     }
                 }
             }
+            "force_battle" => {
+                // 選んだクリーチャー同士をバトルさせる（Python op_force_battle。a が攻撃側、b 省略時は a の先頭2体）
+                let nc = |v: &Value| { let mut v = v.clone(); if let Some(o) = v.as_object_mut() { o.remove("count"); } v };
+                let aa = self.candidates_ro(&nc(&op["a"]), &env)?;
+                let pair = if op.get("b").map_or(false, |b| !b.is_null()) {
+                    let bb = self.candidates_ro(&nc(&op["b"]), &env)?;
+                    if !aa.is_empty() && !bb.is_empty() { Some((aa[0], bb[0])) } else { None }
+                } else if aa.len() >= 2 { Some((aa[0], aa[1])) } else { None };
+                if let Some((x, y)) = pair {
+                    if x != y && self.s.cards[x as usize].zone == "bz" && self.s.cards[y as usize].zone == "bz" {
+                        // defer と同じく pc を進めてから、バトルのタスク列を直接積む（battle_run を挟むと1ステップ多くなる）
+                        let t = self.s.tasks.last_mut().unwrap();
+                        t["pc"] = json!(t["pc"].as_i64().unwrap() + 1);
+                        t["os"] = json!({});
+                        let (rx, ry) = (self.refv(x), self.refv(y));
+                        self.battle(&rx, &ry)?;
+                        deferred = true;
+                    }
+                }
+            }
             "swap" => {
                 // 入れ替える（701.26）。out をバトルゾーンから手札へ、in（ref 指定）をバトルゾーンへ。入ったものは出たもののタップ状態を引き継ぐ
                 if op.get("out_to").is_some() || op["in"].get("ref").is_none() {
@@ -2390,8 +2410,10 @@ impl Engine {
                 deferred = true;
             }
             "repeat" => {
-                let n = op["times"].as_i64().ok_or_else(|| "repeat times".to_string());
-                let n = match n { Ok(n) => n, Err(e) => return uns(e) };
+                if op.get("over").is_some() || op.get("times").is_none() {
+                    return uns("repeat over");
+                }
+                let n = self.eval_num(&op["times"], &env)?;
                 let kids: Vec<Value> = (0..n).map(|_| json!({"t": "effect", "ops": op["body"], "pc": 0, "env": env, "os": {}})).collect();
                 if !kids.is_empty() {
                     self.defer(kids);
