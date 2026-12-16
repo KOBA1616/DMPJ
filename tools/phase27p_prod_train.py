@@ -23,6 +23,19 @@ lr・seed 27）は train27.py の既定値と同一に揃える。
   - 条件2: 条件1を満たす中で （手順＋出口）/2 が最大。同点なら後方。
   - フォールバック: 条件1が空なら到達率最大（同点なら （手順＋出口）/2、
     それも同点なら後方）。
+
+複数デッキ・4T キル率ガード（2026-12-16、kb1616 での再学習用）:
+  - --deck はカンマ区切りで複数指定できる（--deck targets で
+    configs/target_decks.yaml の測定対象デッキ全部）。局ごとに順番に使う。
+  - 相手の種類に trigger（トリガーデッキ resistance(1) を貪欲で回す。
+    3〜4T キル率の目標値を測る相手）を足した。--mix で比率を指定する。
+  - --guard-metric kill4 は、到達（サガ専用の入口条件）の代わりに、
+    デッキごとに開幕からトリガーデッキ相手に指して「自分の4ターン目
+    までに勝つ率」を測る（主指標と同じ定義、学習者は greedy）。
+    選択は 4T キル率の平均が最大の点（同点なら8T以内の勝率、
+    それも同点なら後方）。到達フロアは使わない。
+  - Kaggle の12時間上限に合わせ、--total-games を伸ばして --resume で
+    続きから回す（チェックポイントはガード点ごと）。
 """
 from __future__ import annotations
 
@@ -42,18 +55,56 @@ from dmsim.ai.encode import Vocab, encode_options, encode_state  # noqa: E402
 from dmsim.ai.model_abattn import AbAttnModel, CardFeatures  # noqa: E402
 from dmsim.base.workspace import load_rules  # noqa: E402
 from dmsim.engine import Engine  # noqa: E402
-from dmsim.search.api import TurnSearch, charge_only_policy, greedy_policy  # noqa: E402
+from dmsim.search.api import (TurnSearch, charge_only_policy,  # noqa: E402
+                              greedy_policy, resistance)
 from tools.bench_2p import load_deck  # noqa: E402
-from tools.league_train import KINDS, parse_mix  # noqa: E402
+from tools.game_content import own_turn  # noqa: E402
+from tools.league_train import KINDS as LEAGUE_KINDS  # noqa: E402
 from tools.loop_stages import diagnose  # noqa: E402
+
+KINDS = tuple(LEAGUE_KINDS) + ("trigger",)
+TARGETS_YAML = Path(__file__).resolve().parents[1] / "configs/target_decks.yaml"
+
+
+def parse_mix(s: str) -> dict[str, float]:
+    """league_train.parse_mix と同じ書式で、trigger も受け付ける。"""
+    mix = {k: 0.0 for k in KINDS}
+    for part in s.split(","):
+        k, v = part.split("=")
+        k = k.strip()
+        if k not in mix:
+            raise ValueError(f"unknown opponent kind {k}")
+        mix[k] = float(v)
+    tot = sum(mix.values())
+    if tot <= 0:
+        raise ValueError("mix の合計が 0")
+    return {k: v / tot for k, v in mix.items()}
+
+
+def resolve_decks(spec: str) -> list[tuple[str, list[str]]]:
+    """--deck の値を (名前, デッキ) の列にする。targets は測定対象の全デッキ。"""
+    import yaml
+    paths: list[str] = []
+    for part in spec.split(","):
+        part = part.strip()
+        if part == "targets":
+            conf = yaml.safe_load(TARGETS_YAML.read_text(encoding="utf-8"))
+            paths += [d["path"] for d in conf["decks"]]
+        elif part:
+            paths.append(part)
+    return [(Path(x).stem, load_deck(x)) for x in paths]
 
 
 def play_game(rules, vocab, model, deck, opp_kind: str,
               opp_model, seed: int, first: int,
               learner_seat: int, search_budget: int = 300,
               aggregate: bool = True, collect: bool = True):
-    """train27.play_game と同一（モデル型だけ一般化）。"""
-    eng = Engine.new_game(rules, [deck, deck], seed, first)
+    """train27.play_game と同一（モデル型だけ一般化）。
+    trigger は相手の座席にトリガーデッキを置き、貪欲で回す。"""
+    decks = [deck, deck]
+    if opp_kind == "trigger":
+        decks[1 - learner_seat] = resistance(1)[1]
+    eng = Engine.new_game(rules, decks, seed, first)
     rng = np.random.default_rng(seed * 7919 + learner_seat + 1)
     greedy = greedy_policy()
     opp_seat = 1 - learner_seat
@@ -83,7 +134,7 @@ def play_game(rules, vocab, model, deck, opp_kind: str,
             op = encode_options(eng, d, vocab)
             choice, _, _ = om.act(st, op, rng, aggregate=aggregate)
             eng.answer(sorted(choice))
-        elif opp_kind == "greedy":
+        elif opp_kind in ("greedy", "trigger"):
             eng.answer(greedy(eng, d))
         elif opp_kind == "charge":
             eng.answer(charge_only_policy(eng, d))
@@ -107,6 +158,68 @@ def guard_point(rules, vocab, deck, model, games_done: int,
         "proc": stats["loop_given_reach"],
         "exit": stats["win_given_loop"],
     }
+
+
+def kill_game(rules, vocab, model, deck, seed: int, first: int,
+              max_own_turn: int = 8, aggregate: bool = True):
+    """開幕からトリガーデッキ相手に1局。学習者（座席0、greedy）が勝った
+    自分のターン数を返す（max_own_turn までに勝てなければ None）。"""
+    eng = Engine.new_game(rules, [deck, resistance(1)[1]], seed, first)
+    rng = np.random.default_rng(seed)
+    greedy = greedy_policy()
+    for _ in range(3000):
+        if eng.s.result is not None:
+            break
+        if own_turn(eng.s.turn, 0, first) > max_own_turn:
+            return None
+        d = eng.advance()
+        if d is None:
+            break
+        if d["player"] == 0:
+            st = encode_state(eng, 0, vocab, privileged=True)
+            op = encode_options(eng, d, vocab)
+            choice, _, _ = model.act(st, op, rng, greedy=True,
+                                     aggregate=aggregate)
+            eng.answer(sorted(choice))
+        else:
+            eng.answer(greedy(eng, d))
+    res = eng.s.result
+    if res and res.get("winner") == 0:
+        return own_turn(eng.s.turn, 0, first)
+    return None
+
+
+def kill4_point(rules, vocab, decks, model, games_done: int,
+                guard_games: int, seed0: int = 60000,
+                aggregate: bool = True) -> dict:
+    """デッキごとに guard_games 局（先後半々）の 4T・8T 以内の勝率。"""
+    per: dict[str, dict] = {}
+    for name, deck in decks:
+        turns = [kill_game(rules, vocab, model, deck, seed0 + i, i % 2,
+                           aggregate=aggregate)
+                 for i in range(guard_games)]
+        per[name] = {
+            "kill4": sum(1 for t in turns if t is not None and t <= 4)
+            / guard_games,
+            "win8": sum(1 for t in turns if t is not None) / guard_games,
+            "turns": turns,
+        }
+    n = len(per)
+    return {
+        "games": games_done,
+        "kill4": sum(v["kill4"] for v in per.values()) / n,
+        "win8": sum(v["win8"] for v in per.values()) / n,
+        "per_deck": {k: {"kill4": v["kill4"], "win8": v["win8"]}
+                     for k, v in per.items()},
+    }
+
+
+def select_checkpoint_kill4(curve: list[dict]) -> dict:
+    cands = [pt for pt in curve if pt["games"] > 0] or curve
+    best = max(cands, key=lambda pt: (pt["kill4"], pt["win8"], pt["games"]))
+    return {"selected_games": best["games"],
+            "reason": "4T キル率の平均が最大（同点は8T以内の勝率、後方）",
+            "point": best}
 
 
 def select_checkpoint(curve: list[dict], reach_floor: float) -> dict:
@@ -168,9 +281,13 @@ def main() -> int:
     ap.add_argument("--search-budget", type=int, default=300)
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--seed", type=int, default=27)
-    ap.add_argument("--deck", default="data/decks/saga.yaml")
+    ap.add_argument("--deck", default="data/decks/saga.yaml",
+                    help="カンマ区切りで複数可。targets で測定対象の全デッキ")
     ap.add_argument("--aggregate", choices=["on", "off"], default="on")
     ap.add_argument("--guard", choices=["on", "off"], default="on")
+    ap.add_argument("--guard-metric", choices=["reach", "kill4"],
+                    default="reach",
+                    help="reach=サガの入口到達（従来）、kill4=4T キル率")
     ap.add_argument("--guard-every-games", type=int, default=200)
     ap.add_argument("--guard-games", type=int, default=20)
     ap.add_argument("--reach-floor", type=float, default=0.59)
@@ -196,7 +313,26 @@ def main() -> int:
 
     rules = load_rules()
     vocab = Vocab(rules)
-    deck = load_deck(a.deck)
+    decks = resolve_decks(a.deck)
+    deck = decks[0][1]
+    if a.guard_metric == "reach" and len(decks) > 1:
+        raise SystemExit("--guard-metric reach はサガ1デッキ専用。複数デッキは kill4")
+    print(f"デッキ: {[n for n, _ in decks]}", flush=True)
+
+    def guard(model, games_done: int) -> dict:
+        if a.guard_metric == "kill4":
+            return kill4_point(rules, vocab, decks, model, games_done,
+                               a.guard_games, aggregate=aggregate)
+        return guard_point(rules, vocab, deck, model, games_done,
+                           a.guard_games)
+
+    def guard_msg(pt: dict) -> str:
+        if a.guard_metric == "kill4":
+            per = " ".join(f"{k} {v['kill4']:.2f}/{v['win8']:.2f}"
+                           for k, v in pt["per_deck"].items())
+            return (f"4Tキル {pt['kill4']:.3f} 8T勝ち {pt['win8']:.3f} "
+                    f"[{per}]")
+        return f"到達 {pt['reach']:.2f} 手順 {pt['proc']} 出口 {pt['exit']}"
     features = CardFeatures(rules, vocab)
 
     def fresh() -> AbAttnModel:
@@ -247,7 +383,8 @@ def main() -> int:
     nparams = sum(v.size for v in model.p.values())
     mix = parse_mix(a.mix)
     probs = np.array([mix[k] for k in KINDS])
-    rng = np.random.default_rng(a.seed)
+    # 再開時は混合比の乱数列を局数で進めた種にする（前半の並びの繰り返しを避ける）
+    rng = np.random.default_rng([a.seed, start_gc] if resumed else a.seed)
     total = {k: 0 for k in KINDS}
     total_wins = {k: 0 for k in KINDS}
     print(f"abattn params={nparams:,} init={a.init} aggregate={aggregate} "
@@ -261,12 +398,11 @@ def main() -> int:
     t0 = time.time()
 
     if guard_on and not resumed:
-        base_pt = guard_point(rules, vocab, deck, model, start_gc,
-                              a.guard_games)
+        base_pt = guard(model, start_gc)
         curve.append(base_pt)
         (work / "guard_curve.json").write_text(
             json.dumps(curve, ensure_ascii=False, indent=1))
-        print(f"guard {start_gc}局: 到達 {base_pt['reach']:.2f} "
+        print(f"guard {start_gc}局: {guard_msg(base_pt)} "
               f"({time.time() - t0:.0f}s)", flush=True)
 
     gc = start_gc
@@ -287,7 +423,8 @@ def main() -> int:
                     pool_models[name] = from_params(params)
                 opp_model = pool_models[name]
             b, w = play_game(
-                rules, vocab, model, deck, kind, opp_model,
+                rules, vocab, model, decks[gc % len(decks)][1], kind,
+                opp_model,
                 seed=1000003 * a.seed + gc, first=first,
                 learner_seat=learner_seat,
                 search_budget=a.search_budget, aggregate=aggregate)
@@ -329,7 +466,7 @@ def main() -> int:
                          or it == iters_total - 1):
             ckpt_path = ckpt_dir / f"ckpt_{gc}.npz"
             model.save(str(ckpt_path))
-            pt = guard_point(rules, vocab, deck, model, gc, a.guard_games)
+            pt = guard(model, gc)
             curve.append(pt)
             (work / "guard_curve.json").write_text(
                 json.dumps(curve, ensure_ascii=False, indent=1))
@@ -338,8 +475,7 @@ def main() -> int:
             progress_path.write_text(json.dumps(
                 {"games_done": gc, "curve": curve},
                 ensure_ascii=False, indent=1))
-            print(f"  guard {gc}局: 到達 {pt['reach']:.2f} "
-                  f"手順 {pt['proc']} 出口 {pt['exit']} "
+            print(f"  guard {gc}局: {guard_msg(pt)} "
                   f"({time.time() - t0:.0f}s)", flush=True)
     print(f"学習完了: {gc} 局（{time.time() - t0:.0f}s）", flush=True)
     for k in KINDS:
@@ -350,7 +486,8 @@ def main() -> int:
     # ---- 最終モデルの選択と保存 ----
     out_path = work / a.out_name
     if guard_on and curve:
-        sel = select_checkpoint(curve, a.reach_floor)
+        sel = (select_checkpoint_kill4(curve) if a.guard_metric == "kill4"
+               else select_checkpoint(curve, a.reach_floor))
         src = ckpt_dir / f"ckpt_{sel['selected_games']}.npz"
         shutil.copyfile(src, out_path)
         (work / "selection.json").write_text(json.dumps(
