@@ -129,6 +129,33 @@ def _settle_pending(cur, roles, limit: int = 30):
             cur.answer(_default_answer(d))
     return cur
 
+SETTLE_KINDS = ("order_pending", "choose_cards", "choose_shields", "choose_replacement", "pay_mana", "yes_no")
+
+
+def _settle_until(cur, d, origin: str, cap: int = 20):
+    """M に着いた局面が効果の解決の途中（誘発の順番決め・対象選び・置換など）で周の起点 origin を選べない時、
+    自分のターンの間だけ、途中の質問に既定で答えて先へ進める（自分: 先頭の選択肢、相手: compose の既定）。
+    origin が選べる決定に着くか、メイン・攻撃などの手番の決定・ターンが変わる・勝負がつく・cap 回で止める。戻り: 止まった時の決定（または None）。"""
+    turn = cur.s.turn
+    for _ in range(cap):
+        if d is None or cur.s.result or cur.s.turn != turn or origin in [o["key"] for o in d["options"]]:
+            return d
+        if d["player"] != 0:
+            cur.answer(C._opp_default(d))
+        elif d["kind"] not in SETTLE_KINDS:
+            return d
+        elif d["kind"] == "choose_shields":   # 割る盾の数は決まっている（min=max）。先頭から
+            cur.answer(list(range(len(d["options"])))[: d["min"]])
+        elif d["kind"] == "choose_cards":
+            cur.answer(list(range(len(d["options"])))[: max(d["min"], min(d["max"], 1))])
+        elif d["kind"] == "yes_no":
+            ks = [o["key"] for o in d["options"]]
+            cur.answer([ks.index("yes") if "yes" in ks else 0])
+        else:   # order_pending・choose_replacement・pay_mana は先頭
+            cur.answer([0])
+        d = cur.advance()
+    return d
+
 
 def _charge_to_origin(cur, k, roles):
     """M に着いたのがチャージの選択の前（ターンの頭）で、周の起点 k がまだ選べない時: チャージを1回済ませて起点が選べる局面にする。
@@ -165,6 +192,10 @@ def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
         d = cur.advance()
         if os.environ.get("DMSIM_DBG_EXEC"):
             print("LAP?", n, d and d["kind"], d and [o["key"] for o in d["options"]][:10], k, file=sys.stderr)
+        if d is not None and not cur.s.result and k not in [o["key"] for o in d["options"]]:
+            d = _settle_until(cur, d, k)
+            if os.environ.get("DMSIM_DBG_EXEC"):
+                print("LAPSETTLED", d and d["kind"], d and d["player"], d and [o["key"] for o in d["options"]][:8], "turn", cur.s.turn, file=sys.stderr)
         if d is None or cur.s.result or d["player"] != 0 or k not in [o["key"] for o in d["options"]]:
             break
         r = C.replay(cur, k, lap, roles=roles)
@@ -179,6 +210,8 @@ def cert_laps(e, cert: dict, max_laps: int = 60, roles: tuple | None = None):
             partial += 1
             if partial >= 3:   # 途中で切れる周が続いたら（資源が尽きた）打ち切る
                 break
+    if n == 0:   # 1周も回せなかった: 途中の質問に既定で答えた局面ではなく、元の局面を返す（公平探索に選ばせる）
+        return e.clone(), 0
     if os.environ.get("DMSIM_DBG_EXEC"):
         z = lambda zn: sorted(cur.s.cards[c].defn for c in cur.zlist(zn, 0))
         print("LAPEND", n, partial, "deck", len(cur.zlist("deck", 0)), "bz", z("bz"), "hand", z("hand"), "mana", len(cur.zlist("mana", 0)), "grave", len(cur.zlist("graveyard", 0)), file=sys.stderr)
