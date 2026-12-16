@@ -187,6 +187,18 @@ def measure_assembly(rules, entry: str, deck, seeds, *, max_turn: int = 6, budge
 
 
 # ---- 開幕からの通しキル率（2026-12-15 監査 API-1。ターンはすべて「自分のターン」で数える） ----
+def _reach_end(eng, goal, labels) -> dict:
+    """届かなかった局の止まった局面の要約: 自分のターン・各領域の枚数と、入口ごとの足りない条件（名前・領域・あと何枚）。"""
+    from ..search.api import own_turn
+    from . import loop_entry as L
+    out = {"own_turn": own_turn(eng, 0), **{z: len(eng.zlist(z, 0)) for z in ("hand", "mana", "graveyard", "bz", "deck")}, "goals": {}}
+    for lab, g in zip(labels, getattr(goal, "goals", [])):
+        miss = [{"zone": p.zone or "/".join(p.zones), "match": p.match.get("name") or p.match, "need": p.n, "have": L.count(eng, p)}
+                for p in getattr(g, "preds", []) if not g._ok(L.count(eng, p), p)]
+        out["goals"][lab] = {"fraction": round(g.fraction(eng), 3), "missing": miss}
+    return out
+
+
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
                  target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False) -> dict:
@@ -227,10 +239,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     basis = {"kind": "measure_kill", "deck": sorted(deck), "entries": labels, "target": target, "finish": finishes if len(finishes) > 1 else finishes[0], "origin": origin, "settled": settled, "budget": budget if any(f in ("direct", "fair", "hybrid") for f in finishes) else None, "info": info, "opp_level": opp_level,
              "max_own_turn": max_own_turn, "width": width if info == "cheat" else None, "n_det": n_det if info == "fair" else None,
              "code": R.code_stamp(), "ref_seeds": list(ref_seeds) if target == "m" else [], "seeds": [seeds[0], seeds[-1], len(seeds)] if seeds else []}
-    basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
-    for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の口は使った時だけ条件に入れる（あり・なしで保存済みの局を取り違えない。なしの時は従来の hash のまま）
+    if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
+        basis["fair_opts"] = dict(sorted(fair_opts.items()))
+    for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
         if v_:
             basis[k_] = True
+    basis["deck"] = __import__("hashlib").md5(",".join(basis["deck"]).encode()).hexdigest()[:10]   # 山札は並びを問わない指紋で残す
     bh = R.basis_hash(basis)
     done: dict[int, dict] = {}
     if save and resume:   # 同じ条件の保存済みの局は測り直さない（途中で止まっても続きから測れる）
@@ -345,6 +359,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             alt_engs = None
             r = fair_reach(e, goal, "beam", n_det=n_det, me=0, max_turn=global_turns(max_own_turn), seed=sd, opp_policy=pol, **(fair_opts or {}))
             reached, eng = r["reached"], r.get("engine")
+            if not reached and r.get("last") is not None:   # 診断: 届かずに止まった局面で、どの入口のどの条件が足りないか
+                row["reach_end"] = _reach_end(r["last"], goal, labels)
         if not reached:
             row["cause"] = "no_reach"
             return row
