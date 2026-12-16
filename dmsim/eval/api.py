@@ -213,6 +213,23 @@ def _supply_ids(rules, deck) -> set:
     return out
 
 
+def _own_plays(eng) -> list:
+    """自分(0)がメインフェイズで打った手（play・hyper 等）の列 [自分のターン, key]。log の記録順から、ターンの区切りはチャージの選択で数える。"""
+    from ..search.api import own_turn
+    out, t = [], 0
+    first = eng.s.first_player == 0 if hasattr(eng.s, "first_player") else True
+    for x in eng.log:
+        if x.get("p") != 0:
+            continue
+        if x.get("kind") == "charge":
+            t += 1
+        if x.get("kind") == "main":
+            k = (x.get("keys") or [""])[0]
+            if k != "pass":
+                out.append([t, k])
+    return out
+
+
 def _where_all(eng, defn: str) -> dict:
     """自分(0)の札 defn の枚数を、ゾーンごとに数える（届かない局の診断: 引けていない＝deck/shield、使えない所に置いた＝mana 等）。"""
     out: dict = {}
@@ -396,9 +413,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             reached = True
         elif info == "cheat":
             alts: list = []
-            r = reach_target(e, {}, 0, width=width, max_turn=global_turns(max_own_turn), goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
+            _r0 = reach_target(e, {}, 0, width=width, max_turn=global_turns(max_own_turn), goal=goal, opp_policy=pol, settled=settled, collect=m_alts if m_alts > 1 else 0, alts_out=alts)   # 効果の解決の途中でMが満たされた局面は手順実行器が続けられない(settled=Falseだと山札可視の到達が約5割水増しされ、キルが落ちる、v5b 2026-12-14)
+            r = _r0
             reached, eng = r.reached, r.engine
             alt_engs = alts or [eng]
+            if eng is not None:
+                row["plays"] = _own_plays(eng)
         else:
             alt_engs = None
             _oldav = None
@@ -421,6 +441,9 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                 if supply_first:
                     set_route_want(_oldwant)
             reached, eng = r["reached"], r.get("engine")
+            _fe = eng if reached else r.get("last")
+            if _fe is not None:   # 診断: 到達探索で自分がメインフェイズに打った手（自分のターン, key）。手順（2Tにタイフーン等）との突き合わせ用
+                row["plays"] = _own_plays(_fe)
             if not reached and r.get("last") is not None:   # 診断: 届かずに止まった局面で、どの入口のどの条件が足りないか
                 row["reach_end"] = _reach_end(r["last"], goal, labels)
         if not reached:
