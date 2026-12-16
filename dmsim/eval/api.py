@@ -254,7 +254,7 @@ def _reach_end(eng, goal, labels) -> dict:
 
 
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
-                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, shape_goal: bool = False, supply_first: bool = False, dig_goal: float = 0.0, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
+                 target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, keep_shape: bool = False, shape_goal: bool = False, supply_first: bool = False, dig_goal: float = 0.0, live_cert: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
                  start_moves: int = 0, start_soft: float = 0.0) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
@@ -349,6 +349,11 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                             break
                     else:
                         starts = None
+                    if live_cert and not any(n_ for _s, n_ in (starts or [])):   # 入口の証明書で周が回らない: 今の局面から周を作り直す（山札は決定化した複製で探す）
+                        lc = X.find_certificate_live(eng, seed=sd)
+                        out_["live_cert"] = bool(lc)
+                        if lc:
+                            starts = (starts or []) + [X.cert_laps(eng, {**lc, "origin": X.origin_key(lc["origin"])}, roles=(X._core_ids(lss[0]), set(rules.cards), kc)) for kc in (False, True)]
                 if want_core:   # 入口の核の札（source.core）を、メインフェイズの手の並びで先頭にする（並べ替えだけ。候補は消さない）
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
                     _old = set_route_want(lambda e, p_, core=core: core)

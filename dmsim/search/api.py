@@ -37,3 +37,12 @@ def set_avoid_play(f):
     from . import turn as _t
     old, _t.AVOID_PLAY = _t.AVOID_PLAY, f
     return old
+
+
+def determinized_copy(eng, me: int = 0, seed: int = 0):
+    """eng の複製で、me から見えない札（自分の山札・盾、相手の手札など）を観測と矛盾しない並びに入れ替えたもの（公平な下調べ用）。"""
+    from ..engine.view import inject_state, state_of
+    from .infoset import determinize
+    e = eng.clone()
+    inject_state(e, determinize(state_of(eng), me, seed))
+    return e

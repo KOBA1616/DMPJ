@@ -72,6 +72,20 @@ def tail_cycle(moves: list, max_period: int = 8) -> list | None:
     return None
 
 
+def find_certificate_live(eng, seed: int = 0, fair: bool = True, **find) -> dict | None:
+    """今の局面（M に着いた局面）から起点を自動で取って find_loop を回し、ループ手順を返す（無ければ None）。
+    入口の手作り盤面と形が違う M（墓地が薄い等）でも、その局面に合う周を作る。fair=True なら見えない札を決定化した複製で探す（山札を見ない）。"""
+    from ..search.api import determinized_copy
+    base = determinized_copy(eng, 0, seed) if fair else eng.clone()
+    for e0, k in auto_origins(base)[:8]:
+        if e0 is None:
+            continue
+        r = C.find_loop(e0, k, **{"laps_max": 6, "max_nodes": 2500, "tries": 6, "inner_first": True, **find})
+        if r["kind"] in ("finite", "infinite") and r.get("moves"):
+            return {"origin": k, "moves": r["moves"], "laps": r["laps"], "kind": r["kind"], "inner": bool(r.get("inner"))}
+    return None
+
+
 def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
     """入口の局面から起点を自動で取って find_loop を回し、ループ手順 {origin, moves, laps, kind} を返す（無ければ None）。"""
     eng = le.build(rules, ls, seed)

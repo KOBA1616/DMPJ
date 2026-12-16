@@ -37,6 +37,7 @@ def main(argv=None):
     ap.add_argument("--shape-goal", action="store_true", help="山札を見ない到達で、形を作れなくなった局面の充足率を下げる")
     ap.add_argument("--supply-first", action="store_true", help="山札を見ない到達で、引く・墓地へ落とす札を先に使う並び")
     ap.add_argument("--dig-goal", type=float, default=0.0, help="山札を見ない到達の導きに、山札を掘った量×この重みを足す")
+    ap.add_argument("--live-cert", action="store_true", help="入口の証明書で周が回らない時、M の局面から周を作り直す")
     ap.add_argument("--trace", type=int, default=0, help="勝ち切りの自分の選択を末尾N件、行に残す(診断)")
     ap.add_argument("--n-det", type=int, default=None, help="info=fair の決定化の数（既定は measure_kill の既定）")
     ap.add_argument("--fair-width", type=int, default=None, help="info=fair の到達探索の幅（既定は fair_reach の既定）")
@@ -55,7 +56,7 @@ def main(argv=None):
     reg = {k: v for k, v in auto_entries().items() if v}
     entries = [e for e in a.entries.split(",") if e] if a.target == "m" else []
     r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
-                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget, trace=a.trace, dig_goal=a.dig_goal, supply_first=a.supply_first, shape_goal=a.shape_goal, keep_shape=a.keep_shape, lap_hint=a.lap_hint, loop_more=a.loop_more, want_core=a.want_core, m_alts=a.m_alts, settled=not a.unsettled,
+                     info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget, trace=a.trace, live_cert=a.live_cert, dig_goal=a.dig_goal, supply_first=a.supply_first, shape_goal=a.shape_goal, keep_shape=a.keep_shape, lap_hint=a.lap_hint, loop_more=a.loop_more, want_core=a.want_core, m_alts=a.m_alts, settled=not a.unsettled,
                      **({"n_det": a.n_det} if a.n_det is not None else {}), fair_opts={k: v for k, v in (("width", a.fair_width), ("horizon", a.fair_horizon), ("vote", a.fair_vote)) if v is not None} or None,
                      certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}", start_moves=a.start_moves, start_soft=a.start_soft)
     print(json.dumps({"deck": a.deck, "path": r.get("path"), **r["summary"]}, ensure_ascii=False))
