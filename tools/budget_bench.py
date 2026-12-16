@@ -10,7 +10,7 @@ from dmsim.base.workspace import load_rules
 from dmsim.cards.decks import load_deck
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
-from dmsim.eval.reach_bound import MinimalGoal, ScheduleGoal, own_turn
+from dmsim.eval.reach_bound import make_goal, own_turn
 from dmsim.play_api import global_turns
 from dmsim.search.api import fair_reach, reach_target
 
@@ -19,8 +19,8 @@ def _one(a):
     deckn, entry, sd, mode, mt, nd, width, hz, strat, sw, caps = a
     rules = load_rules(); ls = L.load(entry)
     deck = load_deck(f"data/decks/{deckn}.yaml"); first = sd % 2 == 0
-    # --schedule-w>0: Mから逆算したターンごとの中間目標で導く（ScheduleGoal。到達の判定は MinimalGoal と同じ）
-    goal = ScheduleGoal(ls, global_turns(mt), fill_any=True, w=sw, caps=caps, rules=rules) if sw > 0 else MinimalGoal(ls, True)
+    # --schedule-w>0: Mから逆算したターンごとの中間目標で導く（plan.backward。到達の判定は MinimalGoal と同じ）
+    goal = make_goal(ls, global_turns(mt), fill_any=True, schedule_w=sw, caps=caps, rules=rules)
     e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
     t = time.time()
     if mode == "cheat":
