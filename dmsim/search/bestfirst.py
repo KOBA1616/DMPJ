@@ -104,11 +104,11 @@ class TopK:
 
 
 def light(eng) -> None:
-    """層に置く局面から、作り直せる読み取り用の写しを手放す（RustEngine.drop_views。Python の Engine には何もしない）。"""
-    if COMPACT_BEAM:
-        f = getattr(type(eng), "drop_views", None)
-        if f is not None:
-            f(eng)
+    """層に置く局面から、作り直せる読み取り用の写しを手放す（Python の Engine には何もしない）。
+    RustEngine は読むたびに Rust の状態から Python の写し（_py）と skel_raw の写し（_raw）を作って持つ。どちらも次に進めた時に
+    捨てて作り直す物なので、層に置く間は持たない（局面ごとに状態が2重に残らない）。エンジンのファイルは変えない（Rust の照合の対象外）。"""
+    if COMPACT_BEAM and type(eng).__name__ == "RustEngine":
+        eng._py = eng._raw = None
 
 
 MID_RESOLUTION_KEY = True  # 解決途中の決定点では、直前の答えを重複除外のキーに足す（同じ骨格でも選んだモードなどが違えば別の局面）

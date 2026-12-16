@@ -1167,11 +1167,6 @@ class RustEngine:
             return getattr(self._fallback(), name)
         return getattr(self._view(), name)
 
-    def drop_views(self):
-        """読み取り用の写し（Python の状態・skel_raw）を手放す。次に読む時に Rust から作り直すので結果は変わらない。
-        探索が多くの局面を持つ間（ビームの層など）、局面ごとに状態の写しが2重に残らないようにする。"""
-        self._py = self._raw = None
-
     # -- 探索が局面ごとに読む欄（状態を作り直さずに Rust から直接引く。Python に戻した後は None） --
     def skel_raw(self):
         if self._fb is not None:
