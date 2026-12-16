@@ -414,9 +414,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         affects: {zone: hand} で与える能力）。誘発の収集は _collect_triggers
         が手札のカードも発生源に加える（gainable の時）。
         become で写したモデルの能力も負の添字（-1000-）で返す。
-        第903弾: 自身の choukon: true 印つき能力は自分の能力ではない（超魂Xは「下にあれば、
-        上のクリーチャーに与える」）。下のカードのものだけが、一番上のクリーチャーへ
-        負の添字（-5000-）で追加される。コピーで写したモデルの choukon 能力も同様に除く。"""
+        超魂X（choukon: true 印つき能力）は札自身の能力でもあり、下にあれば一番上の
+        クリーチャーへも負の添字（-5000-）で追加される（koba 判断 2026-12-16: 札自身にも働く。
+        第903弾の「自身には働かない」を戻した）。コピーで写したモデルの choukon 能力は従来どおり除く。"""
         if self.s.cards[cid].zone == "bz" and self.s.cards[cid].seals:
             return []   # 封印されているクリーチャーの能力は機能しない（封印が外れた時点から見える）
         fd0 = self.fdef(cid)
@@ -432,10 +432,9 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         if hit is None:   # ゲート付きの能力（sst/stp/dswitch/...）が1つも無い定義は、状態に依らない種類別の一覧を使い回す
             gates = ("sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive")
             plain = not any(ab.get(g) for ab in fd0.abilities for g in gates)
-            hit = pc[pk] = (plain, [(i, ab) for i, ab in enumerate(fd0.abilities) if (kind is None or ab["kind"] == kind) and not ab.get("choukon")], fd0)
+            hit = pc[pk] = (plain, [(i, ab) for i, ab in enumerate(fd0.abilities) if (kind is None or ab["kind"] == kind)], fd0)
         out = list(hit[1]) if hit[0] else [(i, ab) for i, ab in enumerate(fd0.abilities)
                if (kind is None or ab["kind"] == kind)
-               and not ab.get("choukon")
                and (not ab.get("sst") or self.s.cards[cid].sst)   # スーパー・S・トリガーの追加能力は印がある時だけ
                and (not ab.get("stp") or self.s.cards[cid].stp)   # S・トリガー・プラスも同様
                and (not ab.get("dswitch")
