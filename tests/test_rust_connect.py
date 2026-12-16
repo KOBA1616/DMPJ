@@ -162,3 +162,19 @@ def test_empty_play_free_match(env):
             while (d := e.advance()) is not None:
                 e.answer(list(range(d["min"])) if d["min"] else [0] if d["max"] else [])
         assert a.log == b.log and a.s.digest() == b.s.digest()
+
+
+def test_reach_target_rust_matches_python(env, monkeypatch):
+    """到達探索（reach_target）は全札が Rust で動く局を Rust で探す。到達・ノード数・最良の充足率が Python と同じ。"""
+    from dmsim.engine.core import Engine
+    from dmsim.search.reachsearch import reach_target
+    r, deck, opp = env
+    target = {"mana": {deck[0]: 1}, "hand": {deck[1]: 1}}
+    out = []
+    for flag in ("0", "1"):
+        monkeypatch.setenv("DMSIM_RUST", flag)
+        res = reach_target(Engine.new_game(r, [deck, opp], 3, 0), target, width=20, max_depth=30, max_turn=4)
+        out.append((res.reached, res.nodes, round(res.best_fraction, 6), res.turn,
+                    type(res.engine).__name__ if res.engine is not None else None))
+    assert out[0][:4] == out[1][:4]
+    assert out[1][4] in (None, "RustEngine")

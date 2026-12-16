@@ -26,8 +26,27 @@ def pending_of(e) -> list:
     return e.s.pending
 
 
+def pending_count(e, p: int) -> int:
+    """p が操る待機中の誘発の数（探索の順位づけ用）。Rust 版エンジンは骨格の写し（skel_raw）から読む。"""
+    f = getattr(type(e), "skel_raw", None)
+    if f is not None and (r := f(e)) is not None:
+        return sum(1 for x in r["pending"] if x[3] == p)
+    return sum(1 for x in e.s.pending if x["controller"] == p)
+
+
 def defn_of(e, cid) -> str:
+    f = getattr(type(e), "card_sig", None)   # Rust 版エンジンは状態全体を写さずに読む
+    if f is not None and (r := f(e, cid)) is not None:
+        return r[0]
     return e.s.cards[cid].defn
+
+
+def mana_pairs(e) -> list:
+    """両者のマナの (定義ID, タップ) の並び（局面の重複除外のキー用）。Rust 版エンジンは骨格の写しから読む。"""
+    f = getattr(type(e), "skel_raw", None)
+    if f is not None and (r := f(e)) is not None:
+        return [(x[0], x[1]) for x in r["mana"]]
+    return [(e.s.cards[c].defn, e.s.cards[c].tapped) for p in (0, 1) for c in e.s.zones["mana"][p]]
 
 
 def tapped_of(e, cid) -> bool:
@@ -35,12 +54,19 @@ def tapped_of(e, cid) -> bool:
 
 
 def zone_of(e, zone: str, p: int):
-    """ゾーンの札 id の並び（読み取り専用として扱う。変更しない）。"""
+    """ゾーンの札 id の並び（読み取り専用として扱う。変更しない）。
+    Rust 版エンジン（RustEngine）は薄い読み取り口 zone_ids を使う（状態全体を Python に写さない）。"""
+    f = getattr(type(e), "zone_ids", None)
+    if f is not None and (r := f(e, zone, p)) is not None:   # Python に戻した後の RustEngine は None を返す
+        return r
     return e.s.zones[zone][p]
 
 
 def defns_of(e, zone: str, p: int) -> list[str]:
-    """ゾーンの札の定義 ID の並び。"""
+    """ゾーンの札の定義 ID の並び。Rust 版エンジンは薄い読み取り口 zone_names を使う。"""
+    f = getattr(type(e), "zone_names", None)
+    if f is not None and (r := f(e, zone, p)) is not None:
+        return r
     return [e.s.cards[c].defn for c in e.s.zones[zone][p]]
 
 

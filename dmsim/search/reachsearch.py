@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..engine import Engine
-from ..engine.view import defn_of, result_of, tapped_of, turn_of, zone_counts, zone_of
+from ..engine.view import mana_pairs, defn_of, result_of, tapped_of, turn_of, zone_counts, zone_of
 from ..engine.loop import abstract
 from .leaf_eval import Weights
 from .turn import candidates, charge_only_policy
@@ -65,7 +65,8 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
     w = w or Weights()
     prio = prio or priority
     ts = _Settler(me, opp_policy or charge_only_policy, max_turn)
-    layer = [eng.clone()]
+    from ..engine import rustcore
+    layer = [rustcore.maybe_rust(eng).clone()]   # 全札が Rust で動く局は Rust で探す（既定で有効。DMSIM_RUST=0 で無効。結果は Python と同じ）
     seen: set = set()
     nodes, best = 0, 0.0
     found: list = []   # collect>0 の時: 目標を満たした局面を同じ層の分だけ集める（先頭が結果、全部が alts_out へ。到達後の勝ち切りを複数の到達局面で試すため）
@@ -90,7 +91,7 @@ reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の�
                 continue
             h, ctr = abstract(cur, "in_turn")
             deck_order = tuple(defn_of(cur, c) for c in zone_of(cur, "deck", me))
-            key = (h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(defn_of(cur, x) + str(tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p))))
+            key = (h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(dn + str(tp) for dn, tp in mana_pairs(cur))))
             if d["kind"] not in QUIET_KINDS:   # 効果の解決の途中: 直前の答え（選んだモードなど）が未解決の効果の引数になるので、同じ局面とみなさない
                 key += (d["kind"], tuple(tuple(x.get("keys", ())) for x in cur.log[-3:]))
             key = seen_key(key)
