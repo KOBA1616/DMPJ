@@ -19,21 +19,88 @@ class MinimalGoal:
     """LoopSpec.minimal（入口 M）を到達目標にする。型・文明の数え方も入口の定義と同じ（loop_entry.count）。
     fill_any: 墓地の名前指定（穴埋め4枚など n>=4）を外し、墓地の合計が元の合計以上であればよいことにする（穴埋め札が違うデッキ用）。"""
 
-    def __init__(self, ls, fill_any: bool = False):
+    def __init__(self, ls, fill_any: bool = False, *, start_moves: int = 0, cert: dict | None = None, soft: float = 0.0):
         self.ls = ls
         self.preds = [p for p in ls.minimal if not (fill_any and p.zone == "graveyard" and p.n >= 4 and "name" in p.match)]
         self.gy_total = sum(p.n for p in ls.minimal if p.zone == "graveyard") if fill_any else 0
+        # start_moves=N（既定0=無効）: 盤面の条件に加えて「同じターンのうちに証明書の起点（サガを唱える等）まで進み、その周の最初の N 手を
+        # 今の局面で打てる」ことを M の到達に求める（次の手を打てる余力。未使用マナ枚数の単純な項ではなく、証明書の手を実際に打てるかで測る、2026-12-16）。
+        # N<0 は最初の周の全部。証明書が無ければ無効。soft>0: 到達の判定は盤面だけのまま、打てない局面の fraction を (1 - soft) 倍して導きにだけ使う（形の比較用）。
+        self.cert = cert if (start_moves and cert and cert.get("moves")) else None
+        self.start_moves = start_moves if self.cert else 0
+        self.soft = soft if self.cert else 0.0
+        self._keep = set(L.core_ids(ls)) if self.cert else set()
 
     def _ok(self, k, p):
         return k >= p.n if p.op == ">=" else k <= p.n if p.op == "<=" else k == p.n
 
-    def met(self, eng) -> bool:
+    def _board(self, eng) -> bool:
         return all(self._ok(L.count(eng, p), p) for p in self.preds) and len(eng.zlist("graveyard", 0)) >= self.gy_total
+
+    def moves_ok(self, eng) -> bool:
+        if not self.cert:
+            return True
+        return start_moves_ok(eng, self.cert, self.start_moves, self._keep)
+
+    def met(self, eng) -> bool:
+        return self._board(eng) and (self.soft > 0 or self.moves_ok(eng))
 
     def fraction(self, eng) -> float:
         need = sum(p.n for p in self.preds if p.op == ">=") + self.gy_total or 1
         have = sum(min(L.count(eng, p), p.n) for p in self.preds if p.op == ">=") + min(len(eng.zlist("graveyard", 0)), self.gy_total)
-        return have / need
+        f = have / need
+        if self.cert and f >= 1.0 and self._board(eng) and not self.moves_ok(eng):   # 盤面は揃ったが周を始められない局面は満点にしない（探索が余力のある局面へ進むように）
+            f *= (1.0 - self.soft) if self.soft > 0 else 0.95
+        return f
+
+
+def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
+    """局面 eng から、同じ全体ターンのうちに既定の答えで証明書の起点の手まで進み、最初の周の先頭 n 手（n<0 は周の全部）を打てるか。元の局面は変えない。
+    手の当てはめは役割で（search.roles.pick: 中核の札 keep は同じ札、他はどの札でもよい）。マナの支払い（pay_mana）は札を問わず同じ枚数の支払いならよい。
+    起点へ進む途中でターンが変わる（パスでターンを終える・相手の選択に入る）なら False。"""
+    from ..search.api import compose as C
+    from ..search.api import origin_key
+    from ..search.roles import pick
+    from ..engine import IllegalAnswer
+    from .executor import _default_answer
+    k = origin_key(cert["origin"])
+    lap = cert["moves"][0]
+    want_moves = lap if n < 0 else lap[:n]
+    idset = set(eng.rules.cards)
+    e = eng.clone()
+    t0 = e.s.turn
+    try:
+        while True:
+            d = e.advance()
+            if d is None or e.s.result or e.s.turn != t0 or d["player"] != me:
+                return False
+            ks = [o["key"] for o in d["options"]]
+            if k in ks:
+                e.answer([ks.index(k)])
+                break
+            e.answer(_default_answer(d))
+        i = 0
+        while i < len(want_moves):
+            d = e.advance()
+            if d is None or e.s.result:
+                return (e.s.result or {}).get("winner") == me
+            if e.s.turn != t0:
+                return False
+            if d["player"] != me:
+                e.answer(C._opp_default(d))
+                continue
+            kind, want = want_moves[i]
+            if d["kind"] != kind:
+                return False
+            have = [o["key"] for o in d["options"]]
+            idx = pick(list(want), have, set() if kind == "pay_mana" else keep, idset)
+            if idx is None or not C._legal(d, idx):
+                return False
+            e.answer(idx)
+            i += 1
+    except IllegalAnswer:
+        return False
+    return True
 
 
 class AnyGoal:

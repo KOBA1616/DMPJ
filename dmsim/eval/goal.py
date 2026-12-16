@@ -32,8 +32,18 @@ class WinGoal:
         return v
 
 
-def entry_goals(items: Sequence) -> tuple[list, AnyGoal]:
-    """入口名（または LoopSpec）の並びから、(LoopSpec の組, どれかに届けば到達の AnyGoal)。AnyGoal.goals[i] が items[i] に対応する。"""
+def entry_goals(items: Sequence, *, start_moves: int = 0, certs: dict | None = None, soft: float = 0.0) -> tuple[list, AnyGoal]:
+    """入口名（または LoopSpec）の並びから、(LoopSpec の組, どれかに届けば到達の AnyGoal)。AnyGoal.goals[i] が items[i] に対応する。
+    start_moves≠0: M の到達に「同じターンに証明書の起点から最初の手を打てる」ことを足す（reach_bound.MinimalGoal）。証明書は certs（入口名 → 証明書）、
+    無ければ登録簿（discovery.killrate.auto_entries）から入口名で引く。"""
     from . import loop_entry as L
     lss = [L.load(x) if isinstance(x, str) else x for x in items]
-    return lss, AnyGoal([MinimalGoal(ls) for ls in lss])
+    if not start_moves:
+        return lss, AnyGoal([MinimalGoal(ls) for ls in lss])
+    certs = dict(certs or {})
+    names = [x if isinstance(x, str) else x.name for x in items]
+    if any(not certs.get(n) for n in names):
+        from ..discovery.killrate import auto_entries
+        reg = auto_entries()
+        certs.update({n: reg.get(n) for n in names if not certs.get(n)})
+    return lss, AnyGoal([MinimalGoal(ls, start_moves=start_moves, cert=certs.get(n), soft=soft) for ls, n in zip(lss, names)])
