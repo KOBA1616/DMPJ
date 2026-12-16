@@ -10,6 +10,7 @@
   python tools/kaggle_train_chain.py upload-code            # コードを上げ直す（新しい版）
   python tools/kaggle_train_chain.py push --shard 1 --block 1
   python tools/kaggle_train_chain.py status --shard 1 --blocks 4
+  python tools/kaggle_train_chain.py log --shard 1 --block 1    # ガード曲線と結果
   python tools/kaggle_train_chain.py pull --shard 1 --block 4 -o out/
 
 シャードの設定（種・相手の混合比）は SHARDS に置く。ブロックの局数は
@@ -135,7 +136,8 @@ def cmd_upload_code(a) -> int:
 def cmd_push(a) -> int:
     sh = SHARDS[a.shard]
     params = dict(COMMON, seed=sh["seed"], mix=sh["mix"], shard=a.shard,
-                  block=a.block, total_games=a.block * a.games_per_block,
+                  block=a.block,
+                  total_games=a.total_games or a.block * a.games_per_block,
                   prev=slug(a.shard, a.block - 1) if a.block > 1 else None)
     s = slug(a.shard, a.block)
     meta = {"id": f"{OWNER}/{s}", "title": s, "code_file": "run.py",
@@ -161,6 +163,27 @@ def cmd_status(a) -> int:
     return 0
 
 
+def cmd_log(a) -> int:
+    """実行後のログを API から読む（出力ファイルの取得先 www.kaggleusercontent.com が
+    許可されていない環境でも読める）。"""
+    import urllib.request
+    req = urllib.request.Request(
+        "https://www.kaggle.com/api/v1/kernels.KernelsApiService/ListKernelSessionOutput",
+        data=json.dumps({"userName": OWNER, "kernelSlug": slug(a.shard, a.block)}).encode(),
+        headers={"Content-Type": "application/json"})
+    d = json.load(urllib.request.urlopen(req))
+    try:
+        txt = "".join(e.get("data", "") for e in json.loads(d.get("log") or "[]"))
+    except ValueError:
+        txt = d.get("log") or ""
+    print("files:", [f["fileName"] for f in d.get("files", [])])
+    lines = txt.splitlines()
+    print("\n".join(lines if a.all else [ln for ln in lines if "guard" in ln
+                     or "学習完了" in ln or "相手 " in ln or "最終" in ln
+                     or "Error" in ln or "Traceback" in ln]))
+    return 0
+
+
 def cmd_pull(a) -> int:
     print(run_cli("kernels", "output", f"{OWNER}/{slug(a.shard, a.block)}",
                   "-p", a.out))
@@ -175,17 +198,23 @@ def main() -> int:
     p.add_argument("--shard", type=int, required=True, choices=sorted(SHARDS))
     p.add_argument("--block", type=int, required=True)
     p.add_argument("--games-per-block", type=int, default=5000)
+    p.add_argument("--total-games", type=int, default=None,
+                   help="このブロックで到達する累計局数（既定は block×games-per-block）")
     p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("status")
     p.add_argument("--shard", type=int, required=True)
     p.add_argument("--blocks", type=int, default=4)
+    p = sub.add_parser("log")
+    p.add_argument("--shard", type=int, required=True)
+    p.add_argument("--block", type=int, required=True)
+    p.add_argument("--all", action="store_true")
     p = sub.add_parser("pull")
     p.add_argument("--shard", type=int, required=True)
     p.add_argument("--block", type=int, required=True)
     p.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
     return {"upload-code": cmd_upload_code, "push": cmd_push,
-            "status": cmd_status, "pull": cmd_pull}[a.cmd](a)
+            "status": cmd_status, "log": cmd_log, "pull": cmd_pull}[a.cmd](a)
 
 
 if __name__ == "__main__":
