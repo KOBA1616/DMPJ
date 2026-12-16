@@ -49,6 +49,66 @@ class AnyGoal:
         return max(g.fraction(eng) for g in self.goals)
 
 
+class ScheduleGoal:
+    """Mから逆算したターンごとの中間目標（2026-12-16、既定では使わない）。到達の判定は MinimalGoal と同じで、探索の導き(fraction)だけ変える。
+    締め切り（通しターン deadline）までに残る自分のターン数 r から、各述語について「今のターンの終わりに最低限そろっているべき枚数」
+    ゾーンごとの合計 need_t = n − cap[zone] × r を逆算する（1ターンに増やせる枚数 cap の上限から見た必要条件。例: マナ3が要る M を自分の4T に満たすなら、
+    3T の終わりにマナ2、2T の終わりにマナ1）。手札に名前で要る札（起点で唱える札）は、そのコストのマナも中間目標に足す（M 自体の判定には入れない）。
+    fraction = (M の充足率 + w × 今のターンの中間目標の充足率) / (1 + w)。遅れている局面（中間目標に届かない）は締め切りに間に合わない見込みが高い。"""
+
+    CAPS = {"mana": 1, "hand": 2, "graveyard": 2, "bz": 2, "shield": 1}
+
+    def __init__(self, ls, deadline: int, me: int = 0, fill_any: bool = False, w: float = 1.0, caps: dict | None = None, rules=None,
+                 cast_mana: bool = True):
+        self.base = MinimalGoal(ls, fill_any)
+        self.deadline, self.me, self.w = deadline, me, w
+        self.caps = {**self.CAPS, **(caps or {})}
+        self.preds = [p for p in self.base.preds if p.op == ">=" and p.owner == me]
+        self.mana_need = 0
+        if cast_mana and rules is not None:
+            costs = [rules.cards[p.match["name"]].cost or 0 for p in self.preds
+                     if p.zone == "hand" and "name" in p.match and p.match["name"] in rules.cards]
+            self.mana_need = max(costs, default=0)
+        self.mana_need = max(self.mana_need, sum(p.n for p in self.preds if p.zone == "mana" and "civs" not in p.match),
+                             max((p.n for p in self.preds if p.zone == "mana"), default=0))
+
+    def met(self, eng) -> bool:
+        return self.base.met(eng)
+
+    def remaining(self, eng) -> int:
+        """今のターンより後、締め切りまでに来る自分のターンの数。"""
+        from ..engine.view import active_of, turn_of
+        tn = turn_of(eng)
+        mine = tn % 2 if active_of(eng) == self.me else (tn + 1) % 2
+        return sum(1 for k in range(tn + 1, self.deadline + 1) if k % 2 == mine)
+
+    def subgoal(self, eng) -> dict:
+        """{ゾーン: 今のターンの終わりに最低限要る枚数}（ゾーンごとの合計で逆算。0 以下は除く）。"""
+        r = self.remaining(eng)
+        need: dict = {}
+        for p in self.preds:
+            if p.zone and p.zone != "mana":
+                need[p.zone] = need.get(p.zone, 0) + p.n
+        if self.mana_need:
+            need["mana"] = self.mana_need
+        out = {z: n - self.caps.get(z, 99) * r for z, n in need.items()}
+        return {z: k for z, k in out.items() if k > 0}
+
+    def _have(self, eng, z: str) -> int:
+        if z == "mana":
+            return len(eng.zlist("mana", self.me))
+        return sum(min(L.count(eng, p), p.n) for p in self.preds if p.zone == z)
+
+    def schedule_fraction(self, eng) -> float:
+        sub = self.subgoal(eng)
+        if not sub:
+            return 1.0
+        return sum(min(self._have(eng, z), k) for z, k in sub.items()) / sum(sub.values())
+
+    def fraction(self, eng) -> float:
+        return (self.base.fraction(eng) + self.w * self.schedule_fraction(eng)) / (1 + self.w)
+
+
 DECISION_OWN_TURN = 4   # 3〜4Tを判定する時の打ち切り。6Tまで探すとビームが後のターンに薄まり、4T到達を取りこぼす(user1: 0.3% → 4.3%、2026-12-13)
 
 

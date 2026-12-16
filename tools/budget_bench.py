@@ -10,15 +10,17 @@ from dmsim.base.workspace import load_rules
 from dmsim.cards.decks import load_deck
 from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
-from dmsim.eval.reach_bound import MinimalGoal, own_turn
+from dmsim.eval.reach_bound import MinimalGoal, ScheduleGoal, own_turn
 from dmsim.play_api import global_turns
 from dmsim.search.api import fair_reach, reach_target
 
 
 def _one(a):
-    deckn, entry, sd, mode, mt, nd, width, hz, strat = a
+    deckn, entry, sd, mode, mt, nd, width, hz, strat, sw, caps = a
     rules = load_rules(); ls = L.load(entry)
-    deck = load_deck(f"data/decks/{deckn}.yaml"); goal = MinimalGoal(ls, True); first = sd % 2 == 0
+    deck = load_deck(f"data/decks/{deckn}.yaml"); first = sd % 2 == 0
+    # --schedule-w>0: Mから逆算したターンごとの中間目標で導く（ScheduleGoal。到達の判定は MinimalGoal と同じ）
+    goal = ScheduleGoal(ls, global_turns(mt), fill_any=True, w=sw, caps=caps, rules=rules) if sw > 0 else MinimalGoal(ls, True)
     e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
     t = time.time()
     if mode == "cheat":
@@ -36,9 +38,12 @@ def main():
     ap.add_argument("--mode", default="fair"); ap.add_argument("--seeds", type=int, default=24); ap.add_argument("--first-seed", type=int, default=100)
     ap.add_argument("--n-det", type=int, default=3); ap.add_argument("--width", type=int, default=60); ap.add_argument("--horizon", type=int, default=2)
     ap.add_argument("--strategy", default="beam"); ap.add_argument("--max-own-turn", type=int, default=4); ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--schedule-w", type=float, default=0.0, help="0=従来。>0 で逆算の中間目標(ScheduleGoal)の重み")
+    ap.add_argument("--caps", default="", help="中間目標の1ターンに増やせる枚数 例 graveyard=2,bz=1")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
-    args = [(a.deck, a.entry, sd, a.mode, a.max_own_turn, a.n_det, a.width, a.horizon, a.strategy) for sd in range(a.first_seed, a.first_seed + a.seeds)]
+    caps = {k: int(v) for k, v in (x.split("=") for x in a.caps.split(",") if x)}
+    args = [(a.deck, a.entry, sd, a.mode, a.max_own_turn, a.n_det, a.width, a.horizon, a.strategy, a.schedule_w, caps) for sd in range(a.first_seed, a.first_seed + a.seeds)]
     t = time.time()
     with Pool(a.workers) as p:
         rows = p.map(_one, args, chunksize=1)
