@@ -280,7 +280,7 @@ def attack_rows(path=registry.PATH) -> list[dict]:
 def _run_killrate(rules, cfg: dict, entries, decks, auto, cands, *, log=print, clock=time.time, measure=None):
     from . import killrate as KR
     if cfg.get("killrate_through", True):   # 既定: 開幕から同じ局の通しキル率（相手段階1・自分の4T）。False で従来の到達×勝ち切り
-        return KR.run_through(rules, entries, decks, certs=auto, games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
+        return KR.run_through(rules, entries, decks, certs=auto, games=cfg.get("killrate_games", 24), seed=cfg.get("killrate_seed", 1), seconds=cfg.get("killrate_seconds", 1200),
                               max_turn=4, opp_level=1, info=cfg.get("killrate_info", "cheat"), width=cfg.get("killrate_width", 300), workers=cfg.get("killrate_workers"),
                               log=log, clock=clock, measure=measure)
     return KR.run_killrate(rules, entries, decks, cands=cands, certs=auto, max_search=cfg.get("killrate_max_search", 2), max_pairs=cfg.get("killrate_max_pairs"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
@@ -296,7 +296,7 @@ def finish_rates(killrate: dict | None) -> dict:
     return out
 
 
-def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None) -> dict:
+def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None, left=None) -> dict:
     from . import rebuild as RB
     entries = sorted({n for e in registry.entries(path) if (n := registry.entry_name(e)) and not registry.is_legacy_entry(n)})
     decks = {}
@@ -305,7 +305,7 @@ def run_rebuild_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate
             decks[Path(ref).stem] = load_deck(ref)
         except Exception:
             continue
-    return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0), finish=finish_rates(killrate))
+    return RB.run_rebuild(rules, entries, decks, log=log, measure_games=cfg.get("rebuild_measure_games", 0), finish=finish_rates(killrate), left=left)
 
 
 def run_rebuild_through_for(rules, cfg: dict, *, path=registry.PATH, log=print, killrate: dict | None = None) -> dict:
@@ -431,7 +431,7 @@ def run_hunt(rules, cfg: dict, *, out_dir: Path = OUT, path=registry.PATH, run=N
         from . import certgap as CG
         summary["certgap"] = {k: v.get("status") for k, v in CG.fill(seconds=min(cfg["certgap_seconds"], left()), item_seconds=cfg["certgap_item_seconds"], retry=True).items()}
     if cfg.get("rebuild") and left() > 0:   # 届かない組(4T到達の上限が目標未満)を判定し、デッキを組み直す(新デッキは data/decks/auto/rebuilt_*)
-        summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
+        summary["rebuild"] = run_rebuild_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"), left=left)
     if cfg.get("rebuild_through") and left() > 0:   # 目標未満の組を通しキル率で組み直す(既定は切。重い)
         summary["rebuild_through"] = run_rebuild_through_for(rules, cfg, path=path, log=log, killrate=summary.get("killrate"))
     if cfg.get("autodeck_through") and left() > 0:   # 発見(採用された入口)から新規デッキを自動生成し、通しキル率で入れ替え探索する(1日少しずつ)

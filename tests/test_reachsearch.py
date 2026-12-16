@@ -18,7 +18,9 @@ def test_unreachable_target_reports_fraction(rules):
 
 
 def test_reach_rate_over_seeds(rules):
-    out = reach_rate(rules, ["T001"] * 40, {"mana": {"T001": 1}}, [1, 2, 3], width=10, max_depth=20, max_turn=2)
+    out = reach_rate(rules, ["T001"] * 40, {"mana": {"T001": 1}}, [1, 2, 3], width=10, max_depth=20, max_turn=4)
+    # 到達は「その手の次の決定点」で数えるため、後攻は自分の2回目のターン(通し4)で届く。
+    # 上限超過を届いたと数えない修正(2026-12-15 監査 P1-6)の後は max_turn=2 では届かない
     assert out["rate"] == 1.0 and set(out["reached"]) == {1, 2, 3}
 
 
