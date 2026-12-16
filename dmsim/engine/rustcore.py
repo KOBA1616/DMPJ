@@ -217,6 +217,9 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 子の効果での束縛は、Rust が同じ env を持つタスクすべてに書く（Python の env 共有と同じ結果）
         if k == "swap" and set(o) == {"op", "out", "in"} and o["out"] == {"ref": "event.subject"} and o["in"] == {"ref": "self"}:
             continue   # 革命チェンジ（出る側は出来事の主体＝攻撃クリーチャー、入る側は自身。手札へ戻す）
+        if k == "break" and set(o) <= {"op", "player", "count", "st_first", "chooser"} and o.get("player", "opp") in ("you", "opp") \
+                and o.get("chooser", "you") in ("you", "opp") and isinstance(o.get("st_first", False), bool) and _simple_expr(o.get("count", 1)):
+            continue   # 効果でのブレイク（S・トリガーは効果の後に解決。st_first なら先に）
         if k == "force_battle" and set(o) <= {"op", "a", "b"} and _simple_selector(o.get("a")) and (o.get("b") is None or _simple_selector(o["b"])):
             continue   # 強制バトル（a が攻撃側）
         if k == "invade" and set(o) == {"op", "onto"} and o["onto"] == {"ref": "event.subject"}:

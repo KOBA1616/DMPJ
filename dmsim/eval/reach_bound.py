@@ -12,6 +12,7 @@ from statistics import median
 from ..search.api import reach_target
 from . import loop_entry as L
 from ..engine import Engine
+from ..engine.view import zone_of
 from ..engine.play import make_record, replay_record
 
 
@@ -35,7 +36,7 @@ class MinimalGoal:
         return k >= p.n if p.op == ">=" else k <= p.n if p.op == "<=" else k == p.n
 
     def _board(self, eng) -> bool:
-        return all(self._ok(L.count(eng, p), p) for p in self.preds) and len(eng.zlist("graveyard", 0)) >= self.gy_total
+        return all(self._ok(L.count(eng, p), p) for p in self.preds) and len(zone_of(eng, "graveyard", 0)) >= self.gy_total
 
     def moves_ok(self, eng) -> bool:
         if not self.cert:
@@ -53,7 +54,7 @@ class MinimalGoal:
 
     def fraction(self, eng) -> float:
         need = sum(p.n for p in self.preds if p.op == ">=") + self.gy_total or 1
-        have = sum(min(L.count(eng, p), p.n) for p in self.preds if p.op == ">=") + min(len(eng.zlist("graveyard", 0)), self.gy_total)
+        have = sum(min(L.count(eng, p), p.n) for p in self.preds if p.op == ">=") + min(len(zone_of(eng, "graveyard", 0)), self.gy_total)
         f = have / need
         if self.cert and f >= 1.0 and self._board(eng) and not self.moves_ok(eng):   # 盤面は揃ったが周を始められない局面は満点にしない（探索が余力のある局面へ進むように）
             f *= (1.0 - self.soft) if self.soft > 0 else 0.95

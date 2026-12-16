@@ -15,7 +15,7 @@ from ..engine import Engine
 from ..engine.loop import abstract
 from .leaf_eval import Weights, evaluate
 from .turn import candidates
-from ..engine.view import defn_of, pending_of, result_of, tapped_of, turn_of, zone_of
+from ..engine.view import defns_of, mana_pairs, defn_of, pending_count, pending_of, result_of, tapped_of, turn_of, zone_of
 
 
 @dataclass
@@ -28,8 +28,9 @@ class BFResult:
 
 def _goal_cards(eng: Engine, me: int) -> bool:
     for z in ("bz", "hand"):
-        for c in eng.zlist(z, me):
-            if eng.rules.cards[defn_of(eng, c)].abilities and any(a["kind"] == "state" for a in eng.rules.cards[defn_of(eng, c)].abilities):
+        for dn in defns_of(eng, z, me):
+            ab = eng.rules.cards[dn].abilities
+            if ab and any(a["kind"] == "state" for a in ab):
                 return True
     return False
 
@@ -123,9 +124,9 @@ def _mid_key(cur, d) -> tuple:
 
 def priority(eng: Engine, me: int, w: Weights, pend_w: float = 40.0, own_shield_w: float = 5.0) -> float:
     v = evaluate(eng, me, w)
-    v += pend_w * sum(1 for p in pending_of(eng) if p["controller"] == me)
+    v += pend_w * pending_count(eng, me)
     if _goal_cards(eng, me):
-        v += own_shield_w * len(eng.zlist("shield", me))
+        v += own_shield_w * len(zone_of(eng, "shield", me))
     return v
 
 
@@ -149,7 +150,7 @@ def search(eng: Engine, me: int = 0, budget: int = 20000, w: Weights | None = No
             continue
         h, ctr = abstract(cur, "in_turn")
         deck_order = tuple(defn_of(cur, c) for c in zone_of(cur, "deck", me))   # 山札の並びは次に引く・積むカードを決める
-        key = (h, deck_order, tuple(sorted(ctr.items())), tuple(sorted((defn_of(cur, x), tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p)))) + _mid_key(cur, d)
+        key = (h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(mana_pairs(cur)))) + _mid_key(cur, d)
         if key in seen:
             continue
         seen.add(key)
@@ -194,7 +195,7 @@ def beam(eng: Engine, me: int = 0, width: int = 200, max_depth: int = 80, w: Wei
                 continue
             h, ctr = abstract(cur, "in_turn")
             deck_order = tuple(defn_of(cur, c) for c in zone_of(cur, "deck", me))
-            key = seen_key((h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(defn_of(cur, x) + str(tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p)))) + _mid_key(cur, d))
+            key = seen_key((h, deck_order, tuple(sorted(ctr.items())), tuple(sorted(dn + str(tp) for dn, tp in mana_pairs(cur)))) + _mid_key(cur, d))
             if key in seen:
                 continue
             seen.add(key)

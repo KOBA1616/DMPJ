@@ -13,7 +13,7 @@ import time
 
 from ..engine import Engine
 from ..engine.loop import abstract
-from ..engine.view import defn_of, result_of, tapped_of, turn_of, zone_of
+from ..engine.view import mana_pairs, defn_of, result_of, tapped_of, turn_of, zone_of
 from .bestfirst import _Settler, priority
 from .leaf_eval import Weights
 from .reachsearch import GOAL_W, QUIET_KINDS, ReachResult, _quiet, board_met, fraction
@@ -36,7 +36,7 @@ def _key(cur, d):
     h, ctr = abstract(cur, "in_turn")
     deck_order = tuple(defn_of(cur, c) for c in zone_of(cur, "deck", 0))
     key = (h, deck_order, tuple(sorted(ctr.items())),
-           tuple(sorted(defn_of(cur, x) + str(tapped_of(cur, x)) for p in (0, 1) for x in zone_of(cur, "mana", p))))
+           tuple(sorted(dn + str(tp) for dn, tp in mana_pairs(cur))))
     if d["kind"] not in QUIET_KINDS:
         key += (d["kind"], tuple(tuple(x.get("keys", ())) for x in cur.log[-3:]))
     return key

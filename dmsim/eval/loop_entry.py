@@ -138,12 +138,12 @@ def entry_spec(ls: LoopSpec, seed: int = 1) -> dict:
 
 
 def count(eng, p: Pred) -> int:
-    s, rules = eng.s, eng.rules
+    from ..engine.view import defns_of   # Rust 版エンジンでも状態全体を写さずに読む
+    rules = eng.rules
     zones = (p.zone,) if p.zone else p.zones
     n = 0
     for z in zones:
-        for c in s.zones[z][p.owner]:
-            defn = s.cards[c].defn
+        for defn in defns_of(eng, z, p.owner):
             d = rules.cards[defn]
             m = p.match
             if "name" in m and m["name"] not in (defn, d.id):

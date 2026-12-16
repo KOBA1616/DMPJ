@@ -2182,6 +2182,31 @@ impl Engine {
                     }
                 }
             }
+            "break" => {
+                // 効果でブレイクする（Python op_break）。player は被害者（既定 opp）、chooser はシールドを選ぶ側、st_first は S・トリガーを先に解決
+                if op.as_object().unwrap().keys().any(|k| !["op", "player", "count", "st_first", "chooser"].contains(&k.as_str())) {
+                    return uns("break options");
+                }
+                let you = env["you"].as_i64().unwrap();
+                let rel = |v: Option<&Value>, d: i64| -> R<i64> {
+                    match v.and_then(|x| x.as_str()) { None => Ok(d), Some("you") => Ok(you), Some("opp") => Ok(1 - you), _ => uns("break player") }
+                };
+                let victim = rel(op.get("player"), 1 - you)?;
+                let by = rel(op.get("chooser"), you)?;
+                let cnt = match op.get("count") { Some(c) => self.eval_num(c, &env)?, None => 1 };
+                let in_eff = env.get("in_st").and_then(|v| v.as_bool()).unwrap_or(false) || op.get("st_first").and_then(|v| v.as_bool()).unwrap_or(false);
+                let mut t = json!({"t": "break", "victim": victim, "by": by, "count": cnt, "phase": 0, "in_effect": in_eff});
+                if let Some(me) = env.get("self") {
+                    if !me.is_null() && self.alive(me) {
+                        let c = me[0].as_i64().unwrap();
+                        if self.s.cards[c as usize].zone == "bz" && self.eff_types(c).iter().any(|x| x == "creature") {
+                            t["breaker"] = me.clone();
+                        }
+                    }
+                }
+                self.defer(vec![t]);
+                deferred = true;
+            }
             "force_battle" => {
                 // 選んだクリーチャー同士をバトルさせる（Python op_force_battle。a が攻撃側、b 省略時は a の先頭2体）
                 let nc = |v: &Value| { let mut v = v.clone(); if let Some(o) = v.as_object_mut() { o.remove("count"); } v };
@@ -3259,7 +3284,6 @@ impl Engine {
             allow.extend(self.out_lists(cid, "allow"));
             deny.extend(self.out_lists(cid, "deny"));
         }
-        allow.extend(self.kw_lists(cid, "allow"));
         deny.extend(self.kw_lists(cid, "deny"));
         let deny: Vec<Value> = (if in_bz { d.deny_x.clone() } else { vec![] }).into_iter().chain(deny.iter().map(|x| json!(x))).collect();
 
@@ -3289,7 +3313,7 @@ impl Engine {
         kw.sort();
         kw.dedup();
         let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": self.eff_types(cid), "races": d.races, "keywords": kw,
-            "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).chain(self.ce_allow_dicts(cid)).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
+            "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).chain(self.ce_allow_dicts(cid)).chain(self.kw_lists(cid, "allow").into_iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
             "breaks_add": 0, "pay_cost": d.cost + self.pay_delta(cid, d.cost), "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
             "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
             "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
