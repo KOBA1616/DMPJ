@@ -25172,6 +25172,132 @@ rejected:
     commit: 37be7e17
     measured_at: '2026-12-09'
   failed_at: stage2_cert
+- id: lw-df307c921a67
+  name: 対戦ログ df307c921a67
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22ex1-025
+    name: 蒼狼の大王 イザナギテラス
+    role: 部品
+    part: loop
+  - id: dm23ex3-035
+    name: 戦攻のシダン アカダシ／「いいダシがとれそうだ」
+    role: 部品
+    part: loop
+  - id: dm26ex2-071
+    name: 氷牙レオポル・ディーネ公／エマージェンシー・タイフーン
+    role: 部品
+    part: loop
+  - id: dmrp03-036
+    name: 一なる部隊 イワシン
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-df307c921a67.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-df307c921a67_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=11 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm22ex1-025'', ''dm22ex1-025'', ''dm23ex3-035'',
+    ''dm26ex2-071'', ''dmrp03-036''], ''graveyard'': [''dm22ex1-025'', ''dm22ex2-021'', ''dm22rp2x-tf1'', ''dm23ex3-035'', ''dm26ex2-071'', ''dmrp03-036'', ''dmrp10-053'', ''dmrp10-053'', ''dmrp10-053''],
+    ''hand'': [''dm22ex1-025'', ''dm22ex2-021'']}、起点 attack:dm22ex1-025:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm22ex1-025:player
+    seed: 1
+    M:
+      bz:
+      - dm22ex1-025
+      - dm22ex1-025
+      - dm23ex3-035
+      - dm26ex2-071
+      - dmrp03-036
+      graveyard:
+      - dm22ex1-025
+      - dm22ex2-021
+      - dm22rp2x-tf1
+      - dm23ex3-035
+      - dm26ex2-071
+      - dmrp03-036
+      - dmrp10-053
+      - dmrp10-053
+      - dmrp10-053
+      hand:
+      - dm22ex1-025
+      - dm22ex2-021
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 9
+    - 9
+    - 9
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 9
+  digest: 81f82620897051ff
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-df307c921a67.json（対戦ログ df307c921a67（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm22ex1-025:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: efeb03168844f0f9
+    commit: 9d8358b6
+    measured_at: '2026-12-18'
+  failed_at: stage1_cert
 - id: lw-e31c39034251
   name: 対戦ログ e31c39034251
   split: discovered
