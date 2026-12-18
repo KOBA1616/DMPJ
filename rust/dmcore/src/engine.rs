@@ -4493,7 +4493,28 @@ impl Engine {
             return Ok(());
         }
         let ts = self.sba_power_tasks();
-        self.push(ts);
+        if !ts.is_empty() {
+            self.push(ts);
+            return Ok(());
+        }
+        // 第919弾: GRクリーチャーの戻し（408）。GRカードが bz/gr 以外のゾーンに
+        // ある場合、持ち主の超GRの一番下に置く。破壊時は墓地イベントを先に通す
+        // 2段（墓地移動の適用後に SBA が呼ばれるため）。深淵（abyss）は例外。
+        let mut gr_back: Vec<Vec<i64>> = vec![];
+        for z in ["graveyard", "hand", "mana", "shield", "hyper", "deck"] {
+            for p in 0..2i64 {
+                for &c in self.zl(z, p).iter() {
+                    let card = &self.s.cards[c as usize];
+                    if card.top_of < 0 && card.seal_of < 0
+                        && self.def(c).types.iter().any(|x| x == "gr") {
+                        gr_back.push(vec![c, card.gen]);
+                    }
+                }
+            }
+        }
+        if !gr_back.is_empty() {
+            self.push(vec![self.ev_task(gr_back.into_iter().map(|r| json!({"ev": "move", "subject": r, "to": "gr", "reason": "put", "position": "bottom", "sba": true})).collect())]);
+        }
         Ok(())
     }
 

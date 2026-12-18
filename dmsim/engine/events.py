@@ -1194,6 +1194,20 @@ class EventMixin:
         if castles:
             return [self.ev_task([{"ev": "move", "subject": r, "to": "graveyard", "reason": "put", "sba": True}
                                   for r in castles])]
+        # 第919弾: GRクリーチャーの戻し（408）。GRカードが bz/gr 以外のゾーンに
+        # ある場合、持ち主の超GRの一番下に置く（ordered ゾーンへの追加は末尾＝
+        # 一番下）。破壊時は墓地イベントを先に通す2段になる（apply_batch が
+        # 墓地移動を適用してから SBA を呼ぶため）。「墓地に置かれた時」誘発は
+        # 発火するが、解決前に墓地を離れる（公式Q&A 41753）。深淵（abyss）は
+        # 例外で戻らない。変身コピーはカード自体がGR型でないため対象外。
+        gr_back = [s.ref(c) for z in ("graveyard", "hand", "mana", "shield", "hyper", "deck")
+                   for p in (0, 1) for c in s.zones[z][p]
+                   if s.cards[c].top_of < 0 and s.cards[c].seal_of < 0
+                   and "gr" in self.fdef(c).types]
+        if gr_back:
+            return [self.ev_task([{"ev": "move", "subject": r, "to": "gr", "reason": "put",
+                                   "position": "bottom", "sba": True}
+                                  for r in gr_back])]
         return []
 
     def _mod_nonneg(self, m: dict) -> bool:

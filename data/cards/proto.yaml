@@ -65916,3 +65916,149 @@ cards:
     各ターンに一度、コスト３以下のクリーチャーを１体以上自分の手札から捨てる時、それらを墓地に置くかわりにすべて出してもよい。このターン、それらに「スピードアタッカー」を与える。'
   types:
   - creature
+- id: T2050
+  name: 試験・GR召喚呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: GR召喚する。
+  spell:
+  - op: move
+    select: {zone: gr, owner: you, from_top: 1, count: 1}
+    to: bz
+    reason: summon
+- id: T2051
+  name: 試験・GRクリーチャー（出た時1ドロー）
+  types: [creature, gr]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: このクリーチャーが出た時、カードを1枚引く。
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - {op: draw, count: 1}
+- id: T2052
+  name: 試験・GRクリーチャー（バニラ）
+  types: [creature, gr]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: ''
+- id: T2053
+  name: 試験・GR召喚2回呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: GR召喚を2回する。
+  spell:
+  - op: move
+    select: {zone: gr, owner: you, from_top: 1, count: 1}
+    to: bz
+    reason: summon
+  - op: move
+    select: {zone: gr, owner: you, from_top: 1, count: 1}
+    to: bz
+    reason: summon
+- id: T2054
+  name: 試験・GRクリーチャー（出た時任意1ドロー）
+  types: [creature, gr]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: このクリーチャーが出た時、カードを1枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: may
+      body:
+      - {op: draw, count: 1}
+- id: T2055
+  name: 試験・墓地見張り
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: 自分のGRクリーチャーが墓地に置かれた時、そのGRクリーチャーがまだ墓地にあればカードを2枚引き、なければ1枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject: {owner: you, other: true, filter: {types: [gr]}}
+    effect:
+    - op: if
+      cond: {exists: {ref: event.subject}}
+      then:
+      - {op: draw, count: 2}
+      else:
+      - {op: draw, count: 1}
+- id: T2056
+  name: 試験・自軍破壊呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体破壊する。
+  spell:
+  - op: destroy
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+- id: T2057
+  name: 試験・自軍手札戻し呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体、持ち主の手札に戻す。
+  spell:
+  - op: move
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+    to: hand
+    reason: return
+- id: T2058
+  name: 試験・自軍マナ置き呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体、持ち主のマナゾーンに置く。
+  spell:
+  - op: move
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+    to: mana
+    reason: put
+- id: T2059
+  name: 試験・自軍深淵送り呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体、深淵に置く。
+  spell:
+  - op: move
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+    to: abyss
+    reason: put
+- id: T2060
+  name: 試験・召喚見張り
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: 自分のクリーチャーが召喚された時、カードを1枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject: {owner: you, other: true}
+    effect:
+    - {op: draw, count: 1}
