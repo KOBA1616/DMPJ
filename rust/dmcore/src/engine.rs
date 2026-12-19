@@ -733,7 +733,10 @@ impl Engine {
         if let Some(name) = sel.get("ref").and_then(|v| v.as_str()) {
             let refs: Vec<Value> = if name == "self" {
                 vec![env["self"].clone()]
-            } else if name == "self_moved" || name == "self_entered" || name == "crossed" || name == "subject" || name.starts_with("event.") {
+            } else if name == "subject" || name == "event.subject" {
+                // 出来事の主体（subject は event.subject の別名。Python と同じ）
+                match env.get("event").and_then(|e| e.get("subject")).filter(|v| v.is_array()) { Some(v) => vec![v.clone()], None => vec![] }
+            } else if name == "self_moved" || name == "self_entered" || name == "crossed" || name.starts_with("event.") {
                 return uns("cands ref");
             } else {
                 env["vars"].get(name).and_then(|v| v.as_array()).cloned().unwrap_or_default()
