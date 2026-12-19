@@ -109,7 +109,7 @@ def _simple_selector(sel) -> bool:
         return False
     if "ref" in sel:   # 変数（choose の as）を指す形。特殊な参照名は未対応
         r = sel["ref"]
-        if not isinstance(r, str) or r in ("self", "self_moved", "self_entered", "crossed") or (r == "subject" and not _SUBJECT_REF_OK) or r.startswith("event.") \
+        if not isinstance(r, str) or r in ("self", "self_moved", "self_entered", "crossed") or (r in ("subject", "event.subject") and not _SUBJECT_REF_OK) or (r.startswith("event.") and r != "event.subject") \
                 or {"zone", "owner", "from_top"} & set(sel):
             return False
     elif sel.get("zone") not in ("hand", "deck", "graveyard", "mana", "bz", "shield") or sel.get("owner", "you") not in ("you", "opp", "any"):
