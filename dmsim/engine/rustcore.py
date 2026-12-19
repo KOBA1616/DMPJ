@@ -335,8 +335,8 @@ _SUBJECT_REF_OK = False   # 効果の中で ref: subject（出来事の主体）
 
 def _simple_trigger(ab) -> bool:
     global _SUBJECT_REF_OK
-    if ab.get("kind") == "trigger" and isinstance(ab.get("when"), dict) and ab["when"].get("event") == "break":
-        _SUBJECT_REF_OK = True
+    if ab.get("kind") == "trigger" and isinstance(ab.get("when"), dict) and ab["when"].get("event") in ("break", "move", "attack", "block", "battle_win", "battle_lose", "tap", "untap"):
+        _SUBJECT_REF_OK = True   # 誘発の効果では ref: subject は出来事の主体（Rust の select が event.subject として引く）
         try:
             return _simple_trigger_body(ab)
         finally:
