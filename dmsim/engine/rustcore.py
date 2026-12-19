@@ -61,12 +61,21 @@ def _simple_filter(f, expr=False) -> bool:
                     and (v["cost_of"] if isinstance(v["cost_of"], str) else v["cost_of"]["ref"]) not in ("crossed",) \
                     and not str(v["cost_of"] if isinstance(v["cost_of"], str) else v["cost_of"]["ref"]).startswith("event."):
                 continue   # 参照カードのコスト（解決時に数へ置き換える）
+            if k in ("cost_le", "cost_ge") and isinstance(v, dict) and set(v) == {"sum"} and isinstance(v["sum"], list) and v["sum"] \
+                    and all((isinstance(x, int) and not isinstance(x, bool)) or _simple_filter({k: x}) for x in v["sum"]):
+                continue   # 参照カードのコスト±定数（「選んだクリーチャーよりコストが1小さい」）。解決時に bake_filter が数へ置き換える
             if expr and k in ("cost_le", "cost_ge") and isinstance(v, dict) and set(v) == {"count"} and _simple_cands(v["count"]):
                 continue   # 数えた枚数をコストの上限・下限にする（セレクタの解決時に Rust の bake_filter が数へ置き換える）
             if not isinstance(v, int) or isinstance(v, bool):
                 return False
         elif k in _FILTER_BOOLS:
             if not isinstance(v, bool):
+                return False
+        elif k in ("name", "name_has", "name_not_has"):
+            if not (isinstance(v, str) or (isinstance(v, list) and v and all(isinstance(x, str) for x in v))):
+                return False   # 名前（主名＋追加名）。式（{names_of: ...} 等）は未対応
+        elif k == "not_name":
+            if not isinstance(v, str):
                 return False
         elif k in ("race_has", "keyword", "entered_from"):
             if not isinstance(v, str):
