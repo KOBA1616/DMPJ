@@ -2651,14 +2651,21 @@ impl Engine {
                 let in_st = env.get("in_st").and_then(|v| v.as_bool()).unwrap_or(false);
                 let out_tasks: Vec<Value> = owners.iter().map(|&o| {
                     let cs: Vec<i64> = shield_out.iter().copied().filter(|&c| self.s.cards[c as usize].controller == o).collect();
-                    json!({"t": "break", "victim": o, "by": env["you"], "count": cs.len(), "phase": 1, "chosen": cs,
-                           "in_effect": in_st, "reason": op["reason"], "fire_break": false})
+                    let mut bt = json!({"t": "break", "victim": o, "by": env["you"], "count": cs.len(), "phase": 1, "chosen": cs,
+                           "in_effect": in_st, "reason": op["reason"], "fire_break": false});
+                    if let Some(sv) = op.get("strigger") {
+                        bt["strigger"] = sv.clone();   // S・トリガーの印（off: この移動で手札に加わるカードは宣言できない。Python と同じ）
+                    }
+                    bt
                 }).collect();
                 let evs: Vec<Value> = cids
                     .iter()
                     .filter(|c| !shield_out.contains(c))
                     .map(|&c| {
                         let mut e = json!({"ev": "move", "subject": self.refv(c), "to": to, "reason": op["reason"], "position": pos});
+                        if let Some(sv) = op.get("strigger") {
+                            e["strigger"] = sv.clone();
+                        }
                         if tapped {
                             e["tapped"] = json!(true);
                         }
@@ -3553,8 +3560,11 @@ impl Engine {
             let mut opts: Vec<Value> = vec![];
             for &c in &ch {
                 let k = &self.s.cards[c as usize];
-                if k.strigger_off || k.strigger_on {
+                if k.strigger_on || self.s.tasks.last().unwrap().get("strigger").and_then(|v| v.as_str()) == Some("on") {
                     return uns("strigger mark");
+                }
+                if k.strigger_off || self.s.tasks.last().unwrap().get("strigger").and_then(|v| v.as_str()) == Some("off") {
+                    continue;   // S・トリガーの印（使用不可）: 宣言できない（Python の combat と同じ）
                 }
                 for fi in self.face_list(c) {
                     if self.permits_face(c, "s_trigger", fi) {
@@ -3598,7 +3608,14 @@ impl Engine {
             seq.push(self.ev_task(chosen.iter().map(|&c| json!({"ev": "break_before", "subject": br0, "player": victim,
                 "controller": tk["by"], "shield": self.refv(c)})).collect()));
         }
-        seq.push(self.ev_task(chosen.iter().map(|&c| json!({"ev": "move", "subject": self.refv(c), "to": "hand", "reason": reason})).collect()));
+        let smark = tk.get("strigger").cloned();
+        seq.push(self.ev_task(chosen.iter().map(|&c| {
+            let mut e = json!({"ev": "move", "subject": self.refv(c), "to": "hand", "reason": reason});
+            if let Some(sv) = &smark {
+                e["strigger"] = sv.clone();
+            }
+            e
+        }).collect()));
         let mut est = json!({"t": "enqueue_st", "cids": tk["declared"], "player": victim, "strigger": true});
         if !br0.is_null() {
             est["breaker"] = br0.clone();   // Python と同じ（ブレイクしたクリーチャーの帰属。置換の選択で待つ間も digest に載る）
@@ -4332,6 +4349,20 @@ impl Engine {
                 }
                 if ev.get("no_trigger").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["no_trigger"] = json!(true);   // 第213弾（Python と同じ）
+                }
+                if to == "hand" {
+                    // S・トリガーの印（バンドC2 U68、Python と同じ）: 手札に加わったカード（束の下のカードも含む）に印を付ける
+                    match ev.get("strigger").and_then(|v| v.as_str()) {
+                        Some("off") => {
+                            let mut us = vec![cid];
+                            us.extend(unders.iter().copied().filter(|&u| self.s.cards[u as usize].zone == "hand"));
+                            for u in us {
+                                self.s.cards[u as usize].strigger_off = true;
+                            }
+                        }
+                        Some(_) => return uns("strigger on"),
+                        None => {}
+                    }
                 }
                 {
                     // 第294弾（Python と同じ）: 一緒に離れた下のカードすべて（移動後の姿）
