@@ -313,7 +313,9 @@ def _simple_when(w, replace=False) -> bool:
             if not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner", "any") in ("you", "opp", "any")
                     and _simple_filter(subj.get("filter", {}))) or subj.get("owner") in ("you", "opp"):
                 return False
-        elif not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner") in ("you", "opp")
+        elif not (isinstance(subj, dict) and set(subj) <= {"owner", "filter", "other", "zone"} and subj.get("owner") in ("you", "opp")
+                  and isinstance(subj.get("other", False), bool)
+                  and ("zone" not in subj or (subj["zone"] == "bz" and ((ev == "move" and w.get("to") == "bz" and "from" not in w) or ev == "attack")))
                   and _simple_filter(subj.get("filter", {}))):
             return False
         # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）

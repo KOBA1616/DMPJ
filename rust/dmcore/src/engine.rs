@@ -3081,6 +3081,17 @@ impl Engine {
                     Some(c) if self.s.cards[c as usize].controller == want => {}
                     _ => return false,
                 }
+                // subject のいるゾーン（出た時・攻撃した時だけ。lki を使わないので今のゾーンで見る）
+                if let Some(z) = sw.get("zone").and_then(|v| v.as_str()) {
+                    let c = rec["subject"][0].as_i64().unwrap();
+                    if z != "any" && self.s.cards[c as usize].zone != z {
+                        return false;
+                    }
+                }
+                // 「他の」（other）: 能力を持つ札自身は除く（Python の _subject_match と同じ）
+                if sw.get("other").and_then(|v| v.as_bool()).unwrap_or(false) && rec["subject"][0].as_i64() == Some(src) {
+                    return false;
+                }
                 // 観測型: 出た／攻撃した札が filter に合うか（Python の _subject_match と同じ。現在の特性で見る。式を含まない filter だけが来る）
                 if let Some(f) = sw.get("filter") {
                     let c = rec["subject"][0].as_i64().unwrap();

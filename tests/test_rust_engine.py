@@ -820,6 +820,27 @@ def test_trigger_subject_ref_cards_match(real_env, seed):
 
 
 @pytest.mark.parametrize("seed", range(1, 31))
+def test_trigger_subject_other_cards_match(real_env, seed):
+    """「他の〜が出た時」（誘発の subject に other・zone）の札を多く入れたデッキで一致する。"""
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        return any(ab.get("kind") == "trigger" and isinstance(ab.get("when"), dict) and isinstance(ab["when"].get("subject"), dict)
+                   and ({"other", "zone"} & set(ab["when"]["subject"])) for f in [d, *d.faces] for ab in f.abilities)
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 5, len(cards)
+    rnd = random.Random(seed + 5000)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
 def test_repeat_expr_cards_match(real_env, seed):
     """repeat の回数が式（数える・このターンの回数）の札を多く入れたデッキで一致する。"""
     import json
