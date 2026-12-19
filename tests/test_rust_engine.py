@@ -807,7 +807,7 @@ def test_trigger_subject_ref_cards_match(real_env, seed):
 
     def uses(d):
         s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
-        return '"ref": "subject"' in s
+        return '"ref": "subject"' in s or '"ref": "event.subject"' in s
     cards = [i for i in pool if uses(r.cards[i])]
     assert len(cards) >= 5, len(cards)
     rnd = random.Random(seed + 4900)
