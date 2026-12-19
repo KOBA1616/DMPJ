@@ -595417,3 +595417,358 @@ cards:
       - op: break
         player: opp
         count: 1
+- id: dm25ex4-t07
+  name: ロイヤル・エイリアン ～激演のマザー～
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[lw02]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    ブロッカー
+
+    このクリーチャーを自分の超次元ゾーンから召喚してもよい。
+
+    このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、自分の山札の上から３枚を表向きにする。その中からエイリアン・カードとハンター・カードをすべて手札に加え、残りを好きな順序で山札の下に置く。'
+  source:
+    official: dm25ex4-t07
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_costリスト形（[lw02]=光1水1でto:hyper、印刷コストでfrom_zone:hyper召喚）。出た時／置かれた時は2つのtrigger（置かれた時はzone:hyper）。山札上3枚はchoose
+      look＋racesフィルタで全て手札、残りはposition bottom order choose（dm24ex1-042先例形＋順序指定）。原文と厳密一致。'
+    aliases:
+    - dm23ex2-057
+    - dm25ex2-051
+  power: 5000
+  races:
+  - エイリアン
+  keywords:
+  - blocker
+  alt_cost:
+  - cost: 2
+    civs:
+    - light
+    - water
+    to: hyper
+  - cost: 4
+    civs:
+    - light
+    - water
+    from_zone: hyper
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          races:
+          - エイリアン
+          - ハンター
+        count: all
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: hyper
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          races:
+          - エイリアン
+          - ハンター
+        count: all
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+- id: dm25ex4-t10
+  name: ロイヤル・エイリアン ～熱奏のファーザー～
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 5
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[df03]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    このクリーチャーを超次元ゾーンから召喚してもよい。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、コスト４以下のエイリアンを１つ、自分の超次元ゾーンから出す。
+
+    自分の他のエイリアンに「スピードアタッカー」と「スレイヤー」を与える。'
+  source:
+    official: dm25ex4-t10
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_costリスト形（[df03]=闇1火1+1でto:hyper、印刷コストでfrom_zone:hyper召喚）。出た時／置かれた時は2つのtrigger。コスト4以下のエイリアン出しはmove
+      hyper cost_le4。付与はstatic grant [speed_attacker, slayer]（other: true）。原文と厳密一致。'
+    aliases:
+    - dm23ex2-062
+    - dm25ex2-059
+  power: 6000
+  races:
+  - エイリアン
+  keywords:
+  - double_breaker
+  alt_cost:
+  - cost: 3
+    civs:
+    - darkness
+    - fire
+    to: hyper
+  - cost: 5
+    civs:
+    - darkness
+    - fire
+    from_zone: hyper
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          race_has: エイリアン
+          cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: hyper
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          race_has: エイリアン
+          cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        race_has: エイリアン
+      other: true
+    mod:
+      grant:
+      - speed_attacker
+      - slayer
+- id: dm25ex4-tr21
+  name: 魅惑のロイヤル・エイリアン
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  cost: 999
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[cc01]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    自分のエイリアンが出た時、このクリーチャーを超次元ゾーンから出してもよい。
+
+    進化V：エイリアン・クリーチャー２体を重ねた上に置く。
+
+    T・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の手札から好きな数のエイリアン・カードを超次元ゾーンに置いてもよい。こうして置かれたエイリアン・カードの数、カードを引き、その後、このクリーチャーは相手のシールドを同じ数ブレイクする。'
+  source:
+    official: dm25ex4-tr21
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_cost（[cc01]=1でto:hyper）。進化Vはevolve_fromリスト形（エイリアン2体）でpartialの{types:[creature]}を訂正。超次元ゾーンからの出しはzone:hyper誘発＋move
+      stack_evo（put_stacked）。攻撃誘発はcount:anyで置き、同数ドロー＋同数ブレイク。コスト∞は999。原文と厳密一致。'
+    aliases:
+    - dm23ex2-036
+    - dm25ex2-cho023
+  power: 12000
+  races:
+  - エイリアン
+  evolve_from:
+  - races:
+    - エイリアン
+  - races:
+    - エイリアン
+  keywords:
+  - triple_breaker
+  alt_cost:
+  - cost: 1
+    civs: []
+    to: hyper
+  abilities:
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          race_has: エイリアン
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        stack_evo: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        filter:
+          race_has: エイリアン
+        count: any
+      to: hyper
+      reason: put
+      as: placed
+    - op: draw
+      count:
+        count:
+          ref: placed
+    - op: break
+      player: opp
+      count:
+        count:
+          ref: placed
+- id: dm26sd1-w004
+  name: 超次元の王家
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 4
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[wf02]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    このクリーチャーを自分の超次元ゾーンから召喚してもよい。
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、カードを２枚引く。その後、自分の手札を１枚捨てる。'
+  source:
+    official: dm26sd1-w004
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_costリスト形（[wf02]=水1火1でto:hyper、印刷コストでfrom_zone:hyper召喚）。出た時／置かれた時は2つのtrigger（2ドロー＋1捨て）。原文と厳密一致。'
+    aliases:
+    - dm22bd2-009
+    - dm22rp2-tr6
+    - dm22rp2x-tr6
+    - dm25ex2-015
+    - dm25ex4-tr12
+    - dmex18-s13
+  power: 6000
+  races:
+  - エイリアン
+  - ハンター
+  - キング・コマンド
+  keywords:
+  - speed_attacker
+  - double_breaker
+  alt_cost:
+  - cost: 2
+    civs:
+    - water
+    - fire
+    to: hyper
+  - cost: 4
+    civs:
+    - water
+    - fire
+    from_zone: hyper
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: hyper
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
