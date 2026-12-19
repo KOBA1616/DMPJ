@@ -595288,3 +595288,132 @@ cards:
       from_top: 1
     to: bz
     reason: summon
+- id: dmex19-ms09
+  name: ジョギラスタ・ザ・ジョニー
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 8
+  mana: 1
+  text: 'スピードアタッカー
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーがバトルに勝った時、GR召喚する。その後、カードを１枚引いてもよい。
+
+    マスターJGR：このクリーチャーがシールドを１つ以上ブレイクする前に、GR召喚を２回する。その後、カードを２枚引いてもよい。
+
+    各ターンはじめて自分のシールドが１つ以上ブレイクされる時、かわりにこのクリーチャーは相手のシールドを１つブレイクする。'
+  source:
+    official: dmex19-ms09
+    review: pending
+    notes: '第922弾: バトル勝利GR召喚＋ドロー、マスターJGRはbreak_before＋mark scope:attackで攻撃単位に集約（公式Q&A
+      33077・41553と整合）、シールド置換はmove置換＋攻撃単位markで全体置換・相手1ブレイク（公式Q&Aサッヴァーク例）。相手シールド0では置換対象が無いため適用しない。マッハファイターはpartialの出た時modify。原文と厳密一致。'
+    aliases:
+    - dmrp12-m02
+  power: 15000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+      to: bz
+      reason: summon
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    if:
+      not:
+        marked:
+          name: ms09_jgr
+          scope: attack
+    effect:
+    - op: mark
+      name: ms09_jgr
+      scope: attack
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+      to: bz
+      reason: summon
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+      to: bz
+      reason: summon
+    - op: may
+      body:
+      - op: draw
+        count: 2
+  - kind: replace
+    when:
+      event: move
+      from: shield
+      to: hand
+      reason: break
+      subject:
+        owner: you
+    if:
+      all:
+      - not:
+          marked: ms09_first_break
+      - exists:
+          zone: shield
+          owner: opp
+    instead:
+    - op: mark
+      name: ms09_first_break
+    - op: if
+      cond:
+        not:
+          marked:
+            name: ms09_rbreak
+            scope: attack
+      then:
+      - op: mark
+        name: ms09_rbreak
+        scope: attack
+      - op: break
+        player: opp
+        count: 1
