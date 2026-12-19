@@ -321,7 +321,10 @@ def _simple_when(w, replace=False) -> bool:
         # 持ち主・filter の観測型: バトルゾーン以外から動いたカード、バトルゾーンに出たカード、攻撃したクリーチャー（lki を使わない）
         if not ((ev == "move" and isinstance(fz, str) and fz in _OK_ZONES - ({"bz"} if not replace else set()))
                 or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev in ("attack", "break", "block")
-                or (replace and ev == "move" and "from" not in w and w.get("to") == "graveyard")):
+                or (replace and ev == "move" and "from" not in w and w.get("to") == "graveyard")
+                # バトルゾーン以外に置かれた時（どこからでも）: 持ち主は lki、filter は場所で変わらない印刷の特性だけ
+                or (not replace and ev == "move" and "from" not in w and isinstance(w.get("to"), str) and w["to"] in _OK_ZONES - {"bz"}
+                    and "zone" not in subj and set(subj.get("filter", {})) <= {"civs", "multicolor", "races", "race_has"})):
             return False
     if w.get("event") not in _OK_EVENTS or w.get("player", "you") not in ("you", "opp"):
         return False
