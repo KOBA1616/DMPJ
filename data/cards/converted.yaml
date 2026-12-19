@@ -595229,3 +595229,62 @@ cards:
           types:
           - creature
         count: 1
+- id: dmex19-ms10
+  name: “魔神轟怒”万軍投
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  text: 'マスターG・O・D・S（ルビ：ゴッドオーバーダイナマイトスペル）（この呪文を、自分の手札を１枚捨てて、唱えてもよい。そうしたら、このターン中に捨てた自分の手札１枚につき、この呪文を唱えるコストを２少なくする。ただし、コストは０以下にはならない）
+
+    GR召喚を３回する。'
+  source:
+    official: dmex19-ms10
+    review: pending
+    notes: '第921弾: マスターG・O・D・Sはopt_reduce amount式{2×turn_count discard}＋do手札1枚墓地（min1で「捨てたら」条件を守る）＋floor0。事前見積もりは第921弾でdoの捨て札分を加算するよう修正済み。GR召喚3回は第919弾のGR定型。原文と厳密一致。'
+    aliases:
+    - dmex07-m09
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount:
+          mul:
+          - 2
+          - turn_count:
+              kind: discard
+              owner: you
+        do:
+          select:
+            zone: hand
+            owner: you
+          min: 1
+          max: 1
+          move_to: graveyard
+        floor: 0
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+    to: bz
+    reason: summon
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+    to: bz
+    reason: summon
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+    to: bz
+    reason: summon
