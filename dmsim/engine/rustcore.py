@@ -37,7 +37,7 @@ def new_game(rules, decks: list[list[str]], seed: int, first_player: int = 0):
 # ---- 段階1: エンジン本体（Rust）----
 _OK_ALLOW = {"block", "attack_summoning_sick", "slayer", "guardman"}
 _OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start", "be_chosen", "block", "cast", "summon"}
-_OK_KW = {"escape", "blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
+_OK_KW = {"escape", "shield_go", "blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
           "triple_breaker", "cannot_be_attacked", "guardman", "world_breaker", "quad_breaker", "null_breaker",
           "s_trigger", "s_trigger_plus", "super_s_trigger", "ex_life", "g_strike", "last_burst", "mega_last_burst"}   # ラスト・バーストは能力（誘発）で書かれ、キーワードは印だけ
 
@@ -285,7 +285,8 @@ def _simple_effect(ops, top=True) -> bool:
         if k == "move" and "order" in o and not ((o["order"] == "choose" and o.get("to") == "deck" and isinstance(o.get("select"), dict)
                                                    and set(o["select"]) <= {"ref", "count"} and "ref" in o["select"] and o["select"].get("count", "all") == "all") or o["order"] == "shuffle"):
             return False   # 並べ替えは、選ばせない参照（変数の全部）を山札へ置く時だけ
-        if k == "move" and set(o) <= {"op", "select", "to", "reason", "position", "tapped", "order", "as", "strigger"} and isinstance(o.get("tapped", False), bool) \
+        if k == "move" and set(o) <= {"op", "select", "to", "reason", "position", "tapped", "order", "as", "strigger", "face_up"} \
+                and o.get("face_up", True) is True and ("face_up" not in o or o.get("to") == "shield") and isinstance(o.get("tapped", False), bool) \
                 and o.get("strigger", "off") == "off" and ("strigger" not in o or o.get("to") == "hand") and o.get("to") in ("hand", "graveyard", "mana", "deck", "shield", "bz") \
                 and isinstance(o.get("reason"), str) and o.get("position", "top") in ("top", "bottom") and _simple_selector(o.get("select")) and isinstance(o.get("as", ""), str):
             continue
