@@ -1257,8 +1257,8 @@ impl Engine {
             };
         }
         // 512 次のターンへ
-        if !self.s.hold.is_empty() {
-            return uns("hold");
+        for c in self.s.hold.clone() {   // 512.1 保留状態のカードは墓地へ（誘発なし。Python の turn と同じ）
+            self.raw_move(c, "graveyard", "top", None);
         }
         let mut was_extra = !self.s.extra_turns.is_empty();
         self.s.active = if was_extra { self.s.extra_turns.remove(0) } else { 1 - self.s.active };
@@ -3077,8 +3077,10 @@ impl Engine {
             if let Some(ow) = sw.get("owner").and_then(|v| v.as_str()) {
                 // 持ち主だけの指定（バトルゾーン以外から動いたカード。Python の whitelist が保証する）: 今のコントローラーで見る
                 let want = if ow == "you" { ctrl } else { 1 - ctrl };
+                // バトルゾーンから動いた時は動く前のコントローラー（Python の _match_when は from が bz の時だけ lki を渡す）
+                let from_bz = rec.get("from").and_then(|v| v.as_str()) == Some("bz") && rec.get("lki").map_or(false, |l| !l.is_null());
                 match rec.get("subject").and_then(|s| s[0].as_i64()) {
-                    Some(c) if self.s.cards[c as usize].controller == want => {}
+                    Some(c) if (if from_bz { rec["lki"]["controller"].as_i64() == Some(want) } else { self.s.cards[c as usize].controller == want }) => {}
                     _ => return false,
                 }
                 // subject のいるゾーン（出た時・攻撃した時だけ。lki を使わないので今のゾーンで見る）
