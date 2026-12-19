@@ -38,6 +38,7 @@ class Option(TypedDict, total=False):
     hyper_act: NotRequired[bool]         # ハイパーモード解放（メインステップの行動）
     climb: NotRequired[bool]             # ムゲンクライム（タップ+代替コストで実行する選択肢）
     alt: NotRequired[bool]               # 代替コストで実行する選択肢
+    alt_idx: NotRequired[int]            # 複数の代替実行（alt_cost リスト形）の要素番号（第924弾）
     vivid: NotRequired[bool]             # ビビッドロー（代替コストで実行する選択肢）
     reveal: NotRequired[bool]            # ビビッドロー（表向きにする選択肢）
     fushigi: NotRequired[bool]           # フシギバース（墓地から召喚する選択肢）
@@ -336,6 +337,7 @@ class PlayTask(TypedDict):
     bz_done: NotRequired[bool]           # バズレンダ: 追加支払いの確認が終わった
     bz_count: NotRequired[int]           # バズレンダ: 追加で支払った回数
     alt: NotRequired[bool]               # 代替コストで実行する
+    alt_idx: NotRequired[int]            # 複数の代替実行（alt_cost リスト形）の要素番号（第924弾）
     vivid: NotRequired[bool]             # ビビッドローで実行する（第54弾: イベント・条件への伝播用）
     via: NotRequired[str]                # 出し方の印（第149弾: play_self の via。イベント・条件への伝播用）
     via_card: NotRequired[list]          # 第902弾: 特定カードの能力で唱えた時の能力の主の ref（op_play_free が刻む。cast_via_named の照合用）

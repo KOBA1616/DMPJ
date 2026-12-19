@@ -1623,11 +1623,12 @@ def _encode_header(acc: _Acc, voc: _Voc, cd, n_blocks: int,
                 break
     for u in units:
         ac = getattr(u, "alt_cost", None)
-        if isinstance(ac, dict):
-            if "do" in ac:
-                acc.F(f"{p}alt.has_do")
-            if isinstance(ac.get("cost"), int):
-                acc.F(f"{p}alt.cost.{_b11(ac['cost'])}")
+        for e in (ac if isinstance(ac, list) else [ac]):   # 第924弾: リスト形
+            if isinstance(e, dict):
+                if "do" in e:
+                    acc.F(f"{p}alt.has_do")
+                if isinstance(e.get("cost"), int):
+                    acc.F(f"{p}alt.cost.{_b11(e['cost'])}")
         fi = getattr(u, "free_if", None)
         if isinstance(fi, dict):
             _encode_cond(acc, voc, fi, f"{p}freeif.")

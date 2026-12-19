@@ -45,8 +45,10 @@ def min_cost(d) -> tuple[int | None, list[str]]:
         c = f.cost
         alt = getattr(f, "alt_cost", None)
         if alt:
-            if isinstance(alt, dict) and isinstance(alt.get("cost"), int):
-                c = min(c, alt["cost"])
+            entries = alt if isinstance(alt, list) else [alt]   # 第924弾: リスト形
+            costs = [e["cost"] for e in entries if isinstance(e, dict) and isinstance(e.get("cost"), int)]
+            if costs:
+                c = min([c] + costs)
             else:
                 why.append("alt_cost")
         if isinstance(getattr(f, "mana_bakutan", None), int):

@@ -8,6 +8,7 @@ from __future__ import annotations
 import itertools
 
 from ..base.types import ActivateTask, CrossTask, HyperTask, PlayTask, TurnTask, UntapLimitTask
+from ..cards.defs import alt_entries
 from .registry import STEPS, read_only, step, task
 
 
@@ -159,10 +160,10 @@ class TurnMixin:
                         opt["face"] = fi
                     out.append(opt)
             for fi, f in d.playable_faces():
-                ac = f.alt_cost   # 代替コスト: 別額を払う / 行動で払う（if があれば条件成立時のみ提示）
-                if ac and ac.get("from_zone", "hand") != "hand":
-                    continue   # 第864弾: 起点ゾーン限定（墓地等は別ループ）
-                if ac:
+                entries = alt_entries(f.alt_cost)   # 代替コスト: 別額を払う / 行動で払う（if があれば条件成立時のみ提示）
+                for ai, ac in enumerate(entries):   # 第924弾: 複数の代替実行（リスト形）にも対応
+                    if ac.get("from_zone", "hand") != "hand":
+                        continue   # 第864弾: 起点ゾーン限定（墓地等は別ループ）
                     if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
                         continue
                     # 第292弾: 混合形（cost＋do）では金額側と行動側の両方が
@@ -176,8 +177,9 @@ class TurnMixin:
                                      if not st.get("tap") or not self.s.cards[c].tapped) >= st["count"]
                                  for st in ac["do"])
                     if ok:
-                        opt = {"key": f"{o['key']}:alt" if fi is None else f"{o['key']}:{fi}:alt",
-                               "cid": cid, "name": f.name, "alt": True}
+                        suffix = ":alt" if len(entries) == 1 else f":alt{ai}"
+                        opt = {"key": f"{o['key']}{suffix}" if fi is None else f"{o['key']}:{fi}{suffix}",
+                               "cid": cid, "name": f.name, "alt": True, "alt_idx": ai}
                         if fi is not None:
                             opt["face"] = fi
                         out.append(opt)
@@ -203,32 +205,33 @@ class TurnMixin:
                     if fi is not None:
                         opt["face"] = fi
                     out.append(opt)
-        seen_alt = set()   # 第864弾: alt_cost from_zone: graveyard
-        for cid in self.zlist("graveyard", p):
-            dn = self.s.cards[cid].defn
-            if dn in seen_alt:
-                continue
-            d = self.cdef(cid)
-            for fi, f in d.playable_faces():
-                ac = f.alt_cost
-                if not ac or ac.get("from_zone") != "graveyard":
-                    continue
-                if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
-                    continue
-                ok = True
-                if "cost" in ac:
-                    ok = bool(self._mana_choices(cid, p, fi, cost=ac["cost"], limit=1, civs=ac.get("civs")))
-                if ok and "do" in ac:
-                    ok = all(sum(1 for c in self._alt_step_cands(st, p, cid)
-                                 if not st.get("tap") or not self.s.cards[c].tapped) >= st["count"]
-                             for st in ac["do"])
-                if ok:
-                    seen_alt.add(dn)
-                    opt = {"key": f"play:{dn}:alt" if fi is None else f"play:{dn}:{fi}:alt",
-                           "cid": cid, "name": f.name, "alt": True}
-                    if fi is not None:
-                        opt["face"] = fi
-                    out.append(opt)
+        seen_alt = set()   # 第864弾: alt_cost from_zone（第924弾で hyper も対象）
+        for zone in ("graveyard", "hyper"):
+            for cid in self.zlist(zone, p):
+                dn = self.s.cards[cid].defn
+                d = self.cdef(cid)
+                for fi, f in d.playable_faces():
+                    entries = alt_entries(f.alt_cost)
+                    for ai, ac in enumerate(entries):
+                        if ac.get("from_zone") != zone or (dn, ai) in seen_alt:
+                            continue
+                        if "if" in ac and not self.eval_cond(ac["if"], {"you": p, "self": self.s.ref(cid), "vars": {}}):
+                            continue
+                        ok = True
+                        if "cost" in ac:
+                            ok = bool(self._mana_choices(cid, p, fi, cost=ac["cost"], limit=1, civs=ac.get("civs")))
+                        if ok and "do" in ac:
+                            ok = all(sum(1 for c in self._alt_step_cands(st, p, cid)
+                                         if not st.get("tap") or not self.s.cards[c].tapped) >= st["count"]
+                                     for st in ac["do"])
+                        if ok:
+                            seen_alt.add((dn, ai))
+                            suffix = ":alt" if len(entries) == 1 else f":alt{ai}"
+                            opt = {"key": f"play:{dn}{suffix}" if fi is None else f"play:{dn}:{fi}{suffix}",
+                                   "cid": cid, "name": f.name, "alt": True, "alt_idx": ai}
+                            if fi is not None:
+                                opt["face"] = fi
+                            out.append(opt)
         seen_mc = set()   # ムゲンクライム: 墓地からも実行できる
         for cid in self.zlist("graveyard", p):
             dn = self.s.cards[cid].defn
@@ -1494,9 +1497,11 @@ def st_main(eng, t):                                    # 504
         if o.get("alt"):
             fd = eng.cdef(o["cid"]).face(o.get("face"))
             task["alt"] = True
-            if fd.alt_cost and "cost" in fd.alt_cost:
-                task["cost_override"] = fd.alt_cost["cost"]
-                task["cost_civs"] = fd.alt_cost.get("civs", fd.civs)
+            task["alt_idx"] = o.get("alt_idx", 0)   # 第924弾: 複数の代替実行のうち選んだ要素
+            entries = alt_entries(fd.alt_cost)
+            if entries and "cost" in entries[task["alt_idx"]]:
+                task["cost_override"] = entries[task["alt_idx"]]["cost"]
+                task["cost_civs"] = entries[task["alt_idx"]].get("civs", fd.civs)
         if o.get("recycle"):   # リサイクル（第172弾）: 墓地から代替コストで唱える（alt_cost と同じ支払い規約）
             fd = eng.cdef(o["cid"]).face(o.get("face"))
             task["recycle"] = True
@@ -1791,7 +1796,8 @@ def h_play(eng, t):
         eng._push(eng.ev_task([{"ev": "move", "subject": s.ref(base), "to": "mana", "reason": "charge",
                                 "tapped": True}]))
         return None
-    ac = d.alt_cost
+    _entries = alt_entries(d.alt_cost)   # 第924弾: 選んだ代替実行の要素
+    ac = _entries[t.get("alt_idx", 0)] if _entries else None
     if t.get("alt") and ac and "do" in ac and not t.get("alt_done"):   # 代替コスト（行動形式）: 段階ごとに選んで支払う
         step_i = t.get("alt_step", 0)
         if step_i < len(ac["do"]):
@@ -2348,6 +2354,10 @@ def h_play(eng, t):
     if t.get("to_shield") or d.is_castle():   # ギャラクシールド / G城: 代替コストを払って、または通常の実行で表向きにシールド化する（召喚ではない）
         eng._push(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": "shield", "reason": "put",
                                "controller": p, "face_up": True}))
+        return None
+    if t.get("alt") and ac and ac.get("to") and ac["to"] != "bz":   # 第924弾: 代替実行の行き先（パンドラ・シフトの超次元ゾーン配置。召喚ではない）
+        eng._push(eng.ev_task({"ev": "move", "subject": ref, "from": from_zone, "to": ac["to"], "reason": "put",
+                               "controller": p}))
         return None
     if d.is_creature() and action != "generate":
         ev = {"ev": "move", "subject": ref, "from": from_zone, "to": "bz", "reason": "summon", "controller": p,
