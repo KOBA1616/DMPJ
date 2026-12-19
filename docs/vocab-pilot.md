@@ -15933,3 +15933,6 @@ permissions に g_strike 行為を追加し、deny 中は g_strike キーワー�
 
 - 920 psychic境界の登録済み表現の検証テスト（新規語彙なし）。対象5枚（dmr03-011・dmx22b-043・dmr04-026・dmr05-018・dmr08-011、#885で登録済み）。proto A（破壊件数分岐）: destroy の as は BindTask が墓地実在分のみ束縛するため、破壊不能サイキックでも件数0で自壊する（exists 分岐との差が出るケースを固定）。proto B（reveal_until 内コスト参照）: filter の辞書値は走査前に eval_expr で整数化され、cost_of は参照用 cost（印刷値）を読む。コスト修整は pay_cost のみに効き参照用 cost は変わらないため、修整を受けた破壊対象でも印刷コスト+1で探す。proto C（to: hyper 相手所有宛先）: hyper は shared: false で持ち主のリストへ入る。modal 第2モード・turn_end may 経由でも相手 hyper に入る。結論: 5枚とも登録表現は正しく、修正不要。proto T2061–T2066、テスト tests/test_vocab_pilot920.py（15件）。次の番号: パイロット921 / プロト T2067。
 
+
+- 921 dmex19-ms10 マスター・ゴッズ・シークレットの代替コスト（opt_reduce amount 式＋turn_count discard）。「手札を1枚捨ててもよい。そうしたら、このターン中に捨てた手札1枚につきコストを2少なくする」は opt_reduce {amount: {mul: [2, {turn_count: {kind: discard, owner: you}}]}, do: 手札1枚を墓地へ（min: 1）、floor: 0} で表せる（do の move_to: graveyard は reason: discard で hist:discard に数えられる）。残る差分1点として事前見積もり _opt_reduced を修正: amount 式の評価時に do の捨て札分を hist:discard へ一時加算して評価する（実際の軽減量 _opt_amount は do 実行後に評価されるため従来どおり）。これが無いとマナ4枚では当該捨て札分（-2）を見積もれず実行選択肢が出なかった。proto T2067、テスト tests/test_vocab_pilot921.py（10件）。次の番号: パイロット922 / プロト T2068。実カード登録は提出ラウンド838。
+

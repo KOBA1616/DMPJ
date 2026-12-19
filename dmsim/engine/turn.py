@@ -828,7 +828,25 @@ class TurnMixin:
                 base = max(o.get("floor", 0), base - max([self.chars_ro(c)["cost"] for c in cands], default=0))
             elif isinstance(o["amount"], dict):   # 第518弾: 軽減額が式（履歴連動）の場合は式の値そのものが軽減額
                 env = {"you": self.s.cards[cid].controller, "self": self.s.ref(cid), "vars": {}}
-                base = max(o.get("floor", 0), base - self.eval_expr(o["amount"], env))
+                # 第921弾: do の捨て札は履歴（hist:discard）に数えられるため、式が
+                # turn_count discard を読む形では当該捨て札分を見積もってから評価する
+                # （実際の軽減量 _opt_amount は do 実行後に評価されるので従来どおり）。
+                bumped = []
+                do = o.get("do") or {}
+                if do.get("move_to") == "graveyard" and "select" in do:
+                    p = self.s.cards[cid].controller
+                    cands = [c for c in self.candidates(do["select"], env) if c != cid]
+                    n = min(do.get("max", len(cands)), len(cands))
+                    if n > 0:
+                        key = f"hist:discard:{p}"
+                        bumped.append((key, self.s.turn_counters.get(key, 0)))
+                        self.s.turn_counters[key] = bumped[0][1] + n
+                try:
+                    amt = self.eval_expr(o["amount"], env)
+                finally:
+                    for key, old in bumped:
+                        self.s.turn_counters[key] = old
+                base = max(o.get("floor", 0), base - amt)
             else:
                 n = 1
                 if o.get("do") and o.get("per"):   # 支払い時の行動1件につき軽減: 選べる最大数で見積もる

@@ -66118,3 +66118,24 @@ cards:
   - kind: static
     affects: {zone: bz, owner: you, filter: {types: [creature]}}
     mod: {cost: -1}
+- id: T2067
+  name: 試験・捨て札連動軽減呪文
+  types: [spell]
+  civs: [water]
+  cost: 6
+  text: 自分の手札を1枚捨ててもよい。そうしたら、このターン中に捨てた自分の手札1枚につき、この呪文のコストを2少なくする。カードを1枚引く。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: {mul: [2, {turn_count: {kind: discard, owner: you}}]}
+        do:
+          select: {zone: hand, owner: you}
+          min: 1
+          max: 1
+          move_to: graveyard
+        floor: 0
+  spell:
+  - {op: draw, count: 1}
