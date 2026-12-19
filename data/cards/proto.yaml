@@ -66062,3 +66062,59 @@ cards:
       subject: {owner: you, other: true}
     effect:
     - {op: draw, count: 1}
+- id: T2061
+  name: 試験・サイキック（バニラ）
+  types: [creature, psychic]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: ''
+- id: T2062
+  name: 試験・サイキック（破壊されない）
+  types: [creature, psychic]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: このクリーチャーは破壊されない。
+  abilities:
+  - kind: static
+    affects: self
+    mod: {indestructible: true}
+- id: T2063
+  name: 試験・コスト3クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: ''
+- id: T2064
+  name: 試験・コスト4クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: ''
+- id: T2065
+  name: 試験・コスト5クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 5000
+  races: [テスト]
+  text: ''
+- id: T2066
+  name: 試験・コスト軽減常在型
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: 自分のクリーチャーのコストを1少なくする。
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {cost: -1}
