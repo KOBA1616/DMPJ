@@ -66188,3 +66188,60 @@ cards:
   races: [テスト]
   keywords: [triple_breaker]
   text: ''
+- id: T2070
+  name: 試験・ウエポン
+  types: [dragheart]
+  civs: [fire]
+  cost: 3
+  text: ''
+- id: T2071
+  name: 試験・フォートレス
+  types: [dragheart, fortress]
+  civs: [fire]
+  cost: 4
+  text: ''
+- id: T2072
+  name: 試験・逆転撃型呪文
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  text: この呪文を唱えられなくする効果を無視する。コスト7以下のエレメントを1つ、自分の超次元ゾーンから出す。それがウエポンなら、自分のクリーチャーに装備する。その後、自分と相手のクリーチャーを1体ずつ選んでもよい。その2体をバトルさせる。
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {ignore_deny: [cast]}
+  spell:
+  - op: move
+    select: {zone: hyper, owner: you, filter: {types: [creature, dragheart, fortress, tamaseed, field, cross_gear, artifact], cost_le: 7}, count: 1}
+    to: bz
+    reason: put
+    as: e
+  - op: cross_free
+    gear: {ref: e, filter: {not_types: [creature, fortress, tamaseed]}}
+    to: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+  - op: may
+    body:
+    - op: force_battle
+      a: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+      b: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+- id: T2073
+  name: 試験・詠唱禁止獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: 相手は呪文を唱えられない。
+  abilities:
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [spell]}}
+    mod: {deny: [{action: cast}]}
+- id: T2074
+  name: 試験・コスト8クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 8
+  power: 8000
+  races: [テスト]
+  text: ''
