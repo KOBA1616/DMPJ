@@ -369,7 +369,16 @@ impl Engine {
         if self.s.cards[cid as usize].zone != "bz" {
             return vec![];
         }
-        self.granted_kw(cid).iter().filter_map(|k| match k.as_str() { "double_breaker" => Some(2), "triple_breaker" => Some(3), _ => None }).collect()
+        let mut v: Vec<i64> = self.granted_kw(cid).iter().filter_map(|k| match k.as_str() { "double_breaker" => Some(2), "triple_breaker" => Some(3), _ => None }).collect();
+        // 継続的効果の mod.breaks（整数）: ブレイカー能力ごとのブレイク数（Python の _chars_calc と同じく候補に加える）
+        for ce in &self.s.continuous {
+            if let Some(b) = ce["mod"].get("breaks").and_then(|x| x.as_i64()) {
+                if self.ce_applies(ce, cid) {
+                    v.push(b);
+                }
+            }
+        }
+        v
     }
     fn bz_tops(&self, controller: Option<i64>) -> Vec<i64> {
         self.s.zones["bz"][0]
@@ -3258,7 +3267,14 @@ impl Engine {
         if !self.s.continuous.is_empty() {
             for ce in &self.s.continuous {
                 if ce["mod"].get("power").is_some() && self.ce_applies(ce, cid) {
-                    p += ce["mod"].get("power").and_then(|v| v.as_i64()).unwrap_or(0);
+                    let pw = &ce["mod"]["power"];
+                    if let Some(a) = pw.get("amount").and_then(|v| v.as_i64()) {
+                        // 「〜ひとつにつき +N」: 影響を受ける札のコントローラーから見て、計算のたびに数える（Python の _chars_calc の env_self と同じ）
+                        let env = json!({"you": self.s.cards[cid as usize].controller, "self": self.refv(cid), "vars": {}});
+                        p += a * self.candidates_ro(&pw["count"], &env).map(|v| v.len() as i64).unwrap_or(0);
+                    } else {
+                        p += pw.as_i64().unwrap_or(0);
+                    }
                 }
             }
         }

@@ -185,10 +185,16 @@ _MOD_DURATIONS = ("end_of_turn", "during_attack", "until_next_own_turn_start")
 
 def _ok_modify_mod(m) -> bool:
     """modify の mod で Rust の継続的効果が扱う形: パワー（整数）・ブレイカー付与・許可・禁止（名前の一覧）。"""
-    if not isinstance(m, dict) or not m or not set(m) <= {"power", "grant", "deny", "allow"}:
+    if not isinstance(m, dict) or not m or not set(m) <= {"power", "grant", "deny", "allow", "breaks"}:
         return False
-    if "power" in m and not (isinstance(m["power"], int) and not isinstance(m["power"], bool)):
-        return False
+    if "breaks" in m and not (isinstance(m["breaks"], int) and not isinstance(m["breaks"], bool) and m["breaks"] >= 1):
+        return False   # ブレイカー能力ごとのブレイク数（整数だけ。式の形は Python だけ）
+    if "power" in m and not (isinstance(m["power"], int) and not isinstance(m["power"], bool)) \
+            and not (isinstance(m["power"], dict) and set(m["power"]) == {"amount", "count"} and isinstance(m["power"]["amount"], int)
+                     and isinstance(m["power"]["count"], dict) and set(m["power"]["count"]) <= {"zone", "owner", "filter"}
+                     and m["power"]["count"].get("zone") in ("bz", "graveyard", "mana", "hand", "shield")
+                     and m["power"]["count"].get("owner", "you") in ("you", "opp", "any") and _simple_filter(m["power"]["count"].get("filter", {}))):
+        return False   # {amount, count}: 「〜ひとつにつき +N」（数は特性を計算するたびに、影響を受ける札のコントローラーから見て数える）
     for key, ok in (("grant", _GRANT_KW_OK), ("deny", _OK_DENY), ("allow", _OK_ALLOW)):
         if key in m and key == "allow" and isinstance(m[key], list) and m[key] and all(_mach_allow(x) or (isinstance(x, str) and x in ok) for x in m[key]):
             continue
