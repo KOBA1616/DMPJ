@@ -65916,3 +65916,389 @@ cards:
     各ターンに一度、コスト３以下のクリーチャーを１体以上自分の手札から捨てる時、それらを墓地に置くかわりにすべて出してもよい。このターン、それらに「スピードアタッカー」を与える。'
   types:
   - creature
+- id: T2050
+  name: 試験・GR召喚呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: GR召喚する。
+  spell:
+  - op: move
+    select: {zone: gr, owner: you, from_top: 1, count: 1}
+    to: bz
+    reason: summon
+- id: T2051
+  name: 試験・GRクリーチャー（出た時1ドロー）
+  types: [creature, gr]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: このクリーチャーが出た時、カードを1枚引く。
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - {op: draw, count: 1}
+- id: T2052
+  name: 試験・GRクリーチャー（バニラ）
+  types: [creature, gr]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: ''
+- id: T2053
+  name: 試験・GR召喚2回呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: GR召喚を2回する。
+  spell:
+  - op: move
+    select: {zone: gr, owner: you, from_top: 1, count: 1}
+    to: bz
+    reason: summon
+  - op: move
+    select: {zone: gr, owner: you, from_top: 1, count: 1}
+    to: bz
+    reason: summon
+- id: T2054
+  name: 試験・GRクリーチャー（出た時任意1ドロー）
+  types: [creature, gr]
+  civs: [fire]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: このクリーチャーが出た時、カードを1枚引いてもよい。
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - op: may
+      body:
+      - {op: draw, count: 1}
+- id: T2055
+  name: 試験・墓地見張り
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: 自分のGRクリーチャーが墓地に置かれた時、そのGRクリーチャーがまだ墓地にあればカードを2枚引き、なければ1枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: graveyard
+      subject: {owner: you, other: true, filter: {types: [gr]}}
+    effect:
+    - op: if
+      cond: {exists: {ref: event.subject}}
+      then:
+      - {op: draw, count: 2}
+      else:
+      - {op: draw, count: 1}
+- id: T2056
+  name: 試験・自軍破壊呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体破壊する。
+  spell:
+  - op: destroy
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+- id: T2057
+  name: 試験・自軍手札戻し呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体、持ち主の手札に戻す。
+  spell:
+  - op: move
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+    to: hand
+    reason: return
+- id: T2058
+  name: 試験・自軍マナ置き呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体、持ち主のマナゾーンに置く。
+  spell:
+  - op: move
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+    to: mana
+    reason: put
+- id: T2059
+  name: 試験・自軍深淵送り呪文
+  types: [spell]
+  civs: [fire]
+  cost: 1
+  mana: 1
+  text: 自分のクリーチャーを1体、深淵に置く。
+  spell:
+  - op: move
+    select: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+    to: abyss
+    reason: put
+- id: T2060
+  name: 試験・召喚見張り
+  types: [creature]
+  civs: [fire]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: 自分のクリーチャーが召喚された時、カードを1枚引く。
+  abilities:
+  - kind: trigger
+    when:
+      event: summon
+      subject: {owner: you, other: true}
+    effect:
+    - {op: draw, count: 1}
+- id: T2061
+  name: 試験・サイキック（バニラ）
+  types: [creature, psychic]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: ''
+- id: T2062
+  name: 試験・サイキック（破壊されない）
+  types: [creature, psychic]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: このクリーチャーは破壊されない。
+  abilities:
+  - kind: static
+    affects: self
+    mod: {indestructible: true}
+- id: T2063
+  name: 試験・コスト3クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 3
+  power: 3000
+  races: [テスト]
+  text: ''
+- id: T2064
+  name: 試験・コスト4クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: ''
+- id: T2065
+  name: 試験・コスト5クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 5000
+  races: [テスト]
+  text: ''
+- id: T2066
+  name: 試験・コスト軽減常在型
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [テスト]
+  text: 自分のクリーチャーのコストを1少なくする。
+  abilities:
+  - kind: static
+    affects: {zone: bz, owner: you, filter: {types: [creature]}}
+    mod: {cost: -1}
+- id: T2067
+  name: 試験・捨て札連動軽減呪文
+  types: [spell]
+  civs: [water]
+  cost: 6
+  text: 自分の手札を1枚捨ててもよい。そうしたら、このターン中に捨てた自分の手札1枚につき、この呪文のコストを2少なくする。カードを1枚引く。
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount: {mul: [2, {turn_count: {kind: discard, owner: you}}]}
+        do:
+          select: {zone: hand, owner: you}
+          min: 1
+          max: 1
+          move_to: graveyard
+        floor: 0
+  spell:
+  - {op: draw, count: 1}
+- id: T2068
+  name: 試験・マスターJGR獣
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 6000
+  races: [テスト]
+  keywords: [triple_breaker]
+  text: このクリーチャーがバトルに勝った時、GR召喚する。その後、カードを1枚引いてもよい。／マスターJGR：このクリーチャーがシールドを1つ以上ブレイクする前に、GR召喚を2回する。その後、カードを2枚引いてもよい。／各ターンはじめて自分のシールドが1つ以上ブレイクされる時、かわりにこのクリーチャーは相手のシールドを1つブレイクする。
+  abilities:
+  - kind: trigger
+    when: {event: battle_win, subject: self}
+    effect:
+    - {op: move, select: {zone: gr, owner: you, from_top: 1}, to: bz, reason: summon}
+    - op: may
+      body:
+      - {op: draw, count: 1}
+  - kind: trigger
+    when: {event: break_before, subject: self}
+    if: {not: {marked: {name: t2068_jgr, scope: attack}}}
+    effect:
+    - {op: mark, name: t2068_jgr, scope: attack}
+    - {op: move, select: {zone: gr, owner: you, from_top: 1}, to: bz, reason: summon}
+    - {op: move, select: {zone: gr, owner: you, from_top: 1}, to: bz, reason: summon}
+    - op: may
+      body:
+      - {op: draw, count: 2}
+  - kind: replace
+    when: {event: move, from: shield, to: hand, reason: break, subject: {owner: you}}
+    if:
+      all:
+      - {not: {marked: t2068_first_break}}
+      - {exists: {zone: shield, owner: opp}}
+    instead:
+    - {op: mark, name: t2068_first_break}
+    - op: if
+      cond: {not: {marked: {name: t2068_rbreak, scope: attack}}}
+      then:
+      - {op: mark, name: t2068_rbreak, scope: attack}
+      - {op: break, player: opp, count: 1}
+- id: T2069
+  name: 試験・Tブレイカー獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  races: [テスト]
+  keywords: [triple_breaker]
+  text: ''
+- id: T2070
+  name: 試験・ウエポン
+  types: [dragheart]
+  civs: [fire]
+  cost: 3
+  text: ''
+- id: T2071
+  name: 試験・フォートレス
+  types: [dragheart, fortress]
+  civs: [fire]
+  cost: 4
+  text: ''
+- id: T2072
+  name: 試験・逆転撃型呪文
+  types: [spell]
+  civs: [fire]
+  cost: 4
+  text: この呪文を唱えられなくする効果を無視する。コスト7以下のエレメントを1つ、自分の超次元ゾーンから出す。それがウエポンなら、自分のクリーチャーに装備する。その後、自分と相手のクリーチャーを1体ずつ選んでもよい。その2体をバトルさせる。
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod: {ignore_deny: [cast]}
+  spell:
+  - op: move
+    select: {zone: hyper, owner: you, filter: {types: [creature, dragheart, fortress, tamaseed, field, cross_gear, artifact], cost_le: 7}, count: 1}
+    to: bz
+    reason: put
+    as: e
+  - op: cross_free
+    gear: {ref: e, filter: {not_types: [creature, fortress, tamaseed]}}
+    to: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+  - op: may
+    body:
+    - op: force_battle
+      a: {zone: bz, owner: you, filter: {types: [creature]}, count: 1}
+      b: {zone: bz, owner: opp, filter: {types: [creature]}, count: 1}
+- id: T2073
+  name: 試験・詠唱禁止獣
+  types: [creature]
+  civs: [darkness]
+  cost: 4
+  power: 4000
+  races: [テスト]
+  text: 相手は呪文を唱えられない。
+  abilities:
+  - kind: static
+    affects: {zone: hand, owner: opp, filter: {types: [spell]}}
+    mod: {deny: [{action: cast}]}
+- id: T2074
+  name: 試験・コスト8クリーチャー
+  types: [creature]
+  civs: [water]
+  cost: 8
+  power: 8000
+  races: [テスト]
+  text: ''
+- id: T2075
+  name: 試験・パンドラ獣
+  types: [creature]
+  civs: [light, water]
+  cost: 4
+  power: 3000
+  races: [エイリアン]
+  text: パンドラ・シフト：このカードを実行するコストのかわりに、光1、水1を支払ってこのカードを自分の超次元ゾーンに置いてもよい。このクリーチャーを自分の超次元ゾーンから召喚してもよい。このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、カードを1枚引く。
+  alt_cost:
+  - {cost: 2, civs: [light, water], to: hyper}
+  - {cost: 4, civs: [light, water], from_zone: hyper}
+  abilities:
+  - kind: trigger
+    when: {event: move, to: bz, subject: self}
+    effect:
+    - {op: draw, count: 1}
+  - kind: trigger
+    zone: hyper
+    when: {event: move, to: hyper, subject: self}
+    effect:
+    - {op: draw, count: 1}
+- id: T2076
+  name: 試験・エイリアン素材
+  types: [creature]
+  civs: [water]
+  cost: 2
+  power: 2000
+  races: [エイリアン]
+  text: ''
+- id: T2077
+  name: 試験・進化Vパンドラ獣
+  types: [creature, evolution]
+  civs: [light, water, darkness, fire]
+  cost: 999
+  power: 9000
+  races: [エイリアン]
+  keywords: [triple_breaker]
+  evolve_from:
+  - {races: [エイリアン]}
+  - {races: [エイリアン]}
+  text: パンドラ・シフト：このカードを実行するコストのかわりに、1を支払ってこのカードを自分の超次元ゾーンに置いてもよい。自分のエイリアンが出た時、このクリーチャーを超次元ゾーンから出してもよい。進化V：エイリアン・クリーチャー2体を重ねた上に置く。このクリーチャーが攻撃する時、自分の手札から好きな数のエイリアン・カードを超次元ゾーンに置いてもよい。こうして置かれたエイリアン・カードの数、カードを引き、その後、このクリーチャーは相手のシールドを同じ数ブレイクする。
+  alt_cost:
+  - {cost: 1, civs: [], to: hyper}
+  abilities:
+  - kind: trigger
+    zone: hyper
+    when: {event: move, to: bz, subject: {owner: you, filter: {race_has: エイリアン}}}
+    effect:
+    - op: may
+      body:
+      - {op: move, select: {ref: self}, to: bz, reason: put, stack_evo: true}
+  - kind: trigger
+    when: {event: attack, subject: self}
+    effect:
+    - {op: move, select: {zone: hand, owner: you, filter: {race_has: エイリアン}, count: any}, to: hyper, reason: put, as: placed}
+    - {op: draw, count: {count: {ref: placed}}}
+    - {op: break, player: opp, count: {count: {ref: placed}}}

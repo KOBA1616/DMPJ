@@ -68,6 +68,13 @@ def split_races(races) -> list[str]:
     return [r.strip() for x in races for r in str(x).split("/") if r.strip()]
 
 
+def alt_entries(ac) -> list:
+    """alt_cost の要素一覧（第924弾）: 単一 dict は1要素、リスト形はそのまま、無しは空。"""
+    if isinstance(ac, list):
+        return ac
+    return [ac] if ac else []
+
+
 class DefError(ValueError):
     pass
 
@@ -1588,29 +1595,34 @@ def _load_face(raw, keywords, macros, chk: Checker, where) -> dict:
         if not isinstance(bz, dict) or not isinstance(bz.get("cost"), int) or set(bz.get("civs", [])) - CIVS:
             raise DefError(f"{where}: bazurenda needs {{cost: int, civs: [...]}}")
     if "alt_cost" in raw:
-        ac = raw["alt_cost"]
-        if not isinstance(ac, dict) or not ({"cost", "do"} & set(ac)):
-            raise DefError(f"{where}: alt_cost needs {{cost, civs}} or {{do: [...]}}")
-        if "cost" in ac and (not isinstance(ac["cost"], int) or set(ac.get("civs", [])) - CIVS):
-            raise DefError(f"{where}: alt_cost needs {{cost: int, civs: [...]}}")
-        for step in ac.get("do", []):
-            if step.get("zone") not in chk.zones or not isinstance(step.get("count"), int):
-                raise DefError(f"{where}: alt_cost do step needs {{zone, count: int, to, reason}} or {{zone, count: int, tap: true}}")
-            if step.get("tap"):
-                # タップで支払う（第57弾）: to/reason は不要
-                pass
-            elif step.get("to") not in chk.zones:
-                raise DefError(f"{where}: alt_cost do step needs {{zone, count: int, to, reason}} or {{zone, count: int, tap: true}}")
-            if "filter" in step:
-                chk.filter(step["filter"], where)
-            if "position" in step and step["position"] not in POSITIONS:   # 第894弾: do ステップの行き先位置（山札の上か下か）
-                raise DefError(f"{where}: alt_cost do step position must be in {sorted(POSITIONS)}")
-            if step.get("owner", "you") not in ("you", "opp"):
-                raise DefError(f"{where}: alt_cost do step owner は you/opp のみ（第292弾で owner を honor するようになった）")
-        if "if" in ac:
-            chk.cond(ac["if"], where + ": alt_cost.if")
-        if "from_zone" in ac and ac["from_zone"] not in chk.zones:
-            raise DefError(f"{where}: alt_cost.from_zone must be a zone")   # 第864弾
+        # 第924弾: alt_cost は単一 dict のほか、複数の代替実行を持つリスト形も可
+        # （パンドラ・シフト: 手札→超次元ゾーン配置と超次元ゾーンからの召喚）。
+        # 各要素に to（実行の行き先ゾーン。既定 bz＝通常の召喚／実行）を書ける。
+        for ac in alt_entries(raw["alt_cost"]):
+            if not isinstance(ac, dict) or not ({"cost", "do"} & set(ac)):
+                raise DefError(f"{where}: alt_cost needs {{cost, civs}} or {{do: [...]}}")
+            if "cost" in ac and (not isinstance(ac["cost"], int) or set(ac.get("civs", [])) - CIVS):
+                raise DefError(f"{where}: alt_cost needs {{cost: int, civs: [...]}}")
+            for step in ac.get("do", []):
+                if step.get("zone") not in chk.zones or not isinstance(step.get("count"), int):
+                    raise DefError(f"{where}: alt_cost do step needs {{zone, count: int, to, reason}} or {{zone, count: int, tap: true}}")
+                if step.get("tap"):
+                    # タップで支払う（第57弾）: to/reason は不要
+                    pass
+                elif step.get("to") not in chk.zones:
+                    raise DefError(f"{where}: alt_cost do step needs {{zone, count: int, to, reason}} or {{zone, count: int, tap: true}}")
+                if "filter" in step:
+                    chk.filter(step["filter"], where)
+                if "position" in step and step["position"] not in POSITIONS:   # 第894弾: do ステップの行き先位置（山札の上か下か）
+                    raise DefError(f"{where}: alt_cost do step position must be in {sorted(POSITIONS)}")
+                if step.get("owner", "you") not in ("you", "opp"):
+                    raise DefError(f"{where}: alt_cost do step owner は you/opp のみ（第292弾で owner を honor するようになった）")
+            if "if" in ac:
+                chk.cond(ac["if"], where + ": alt_cost.if")
+            if "to" in ac and ac["to"] not in chk.zones:
+                raise DefError(f"{where}: alt_cost.to must be a zone")
+            if "from_zone" in ac and ac["from_zone"] not in chk.zones:
+                raise DefError(f"{where}: alt_cost.from_zone must be a zone")   # 第864弾
     if "vividraw" in raw:
         vd = raw["vividraw"]
         if not isinstance(vd, dict) or not isinstance(vd.get("cost"), int) or set(vd.get("civs", [])) - CIVS:

@@ -27179,7 +27179,7 @@ cards:
   source:
     official: dm22rp2x-tf1
     review: approved
-    review_note: "2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)"
+    review_note: '2026-12-15 Claude: 原文と効果データを突き合わせて確認(対象3デッキの承認)'
     notes: ツインパクト。入力データの呪文面の名前がクリーチャー面と重複していたため、カード名の後半を呪文面の名前にした
     aliases:
     - dm22rp1-t1
@@ -388838,7 +388838,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - &id183
+  - &id182
     kind: trigger
     when:
       event: move
@@ -388884,7 +388884,7 @@ cards:
   - リキッド・ピープル
   - サムライ
   abilities:
-  - *id183
+  - *id182
 - id: dmpcd02-a03
   name: ボルバルザーク・紫電・ドラゴンP'S
   types:
@@ -388908,7 +388908,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - *id183
+  - *id182
   - kind: trigger
     first_time: true
     when:
@@ -388966,7 +388966,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: &id184
+    if: &id183
       exists:
         zone: bz
         owner: you
@@ -388979,13 +388979,13 @@ cards:
     when:
       event: turn_end
       player: you
-    if: *id184
+    if: *id183
     effect:
     - op: untap
       select:
         ref: self
   - kind: trigger
-    when: &id186
+    when: &id185
       event: move
       to: bz
       subject: self
@@ -389119,7 +389119,7 @@ cards:
         filter:
           types:
           - spell
-    effect: &id185
+    effect: &id184
     - op: modify
       select:
         ref: self
@@ -389135,7 +389135,7 @@ cards:
         filter:
           types:
           - tamaseed
-    effect: *id185
+    effect: *id184
 - id: dmrp22-012
   name: 戦カウ駆ルマ「輪断罪」
   types:
@@ -389157,7 +389157,7 @@ cards:
   - 鬼レクスターズ
   abilities:
   - kind: trigger
-    when: *id186
+    when: *id185
     effect:
     - op: draw
       count: 3
@@ -389229,10 +389229,10 @@ cards:
         count:
           zone: hand
           owner: any
-  - &id187
+  - &id186
     kind: static
     affects: self
-    mod: &id188
+    mod: &id187
       deny:
       - action: be_blocked
         other:
@@ -389258,7 +389258,7 @@ cards:
   keywords:
   - dynamo
   abilities:
-  - *id187
+  - *id186
   source:
     official: dm21-034
     review: pending
@@ -389285,7 +389285,7 @@ cards:
     keywords:
     - dynamo
     abilities:
-    - *id187
+    - *id186
   - name: 鼓動する石版
     types:
     - spell
@@ -389378,7 +389378,7 @@ cards:
     affects: self
     if:
       hyper: true
-    mod: *id188
+    mod: *id187
   source:
     official: dm24rp2-024
     review: pending
@@ -395296,7 +395296,7 @@ cards:
   - レクスターズ
   mana: 1
   star: true
-  evolve_from: &id189
+  evolve_from: &id188
     any_of:
     - race_has: レクスターズ
     - civs:
@@ -395332,7 +395332,7 @@ cards:
         - op: destroy
           select:
             ref: self
-  - &id190
+  - &id189
     kind: trigger
     when:
       event: move
@@ -395362,7 +395362,7 @@ cards:
   - レクスターズ
   mana: 1
   star: true
-  evolve_from: *id189
+  evolve_from: *id188
   keywords:
   - powered_breaker
   text: 'スター進化：レクスターズまたは火のクリーチャー１体の上に置く。（このクリーチャーが離れる時、かわりに一番上のカードが離れる）
@@ -395394,7 +395394,7 @@ cards:
         - op: destroy
           select:
             ref: self
-  - *id190
+  - *id189
   source:
     official: promoy20-025
     review: pending
@@ -395943,7 +395943,7 @@ cards:
       subject: self
     effect:
     - op: hyper_release
-      select: &id191
+      select: &id190
         zone: bz
         owner: you
         count: 1
@@ -395973,7 +395973,7 @@ cards:
       subject: self
     effect:
     - op: hyper_release
-      select: *id191
+      select: *id190
   - kind: trigger
     when:
       event: tap
@@ -396206,7 +396206,7 @@ cards:
       count: 1
       chooser: opp
   - op: hyper_release
-    select: *id191
+    select: *id190
   source:
     official: dm24rp2-065
     review: pending
@@ -397419,7 +397419,7 @@ cards:
         filter:
           race_has: 魔導具
       from_under: false
-    effect: &id192
+    effect: &id191
     - op: may
       body:
       - op: draw
@@ -397433,7 +397433,7 @@ cards:
         filter:
           race_has: 魔導具
       from_under: true
-    effect: *id192
+    effect: *id191
 - id: dm26rp3-sp002
   name: ～邪眼帝 PARTⅡ～
   types:
@@ -399207,7 +399207,7 @@ cards:
       zone: bz
       owner: opp
       filter:
-        types: &id193
+        types: &id192
         - creature
       extremal: min_power
       count: 1
@@ -399217,7 +399217,7 @@ cards:
       zone: bz
       owner: opp
       filter:
-        types: *id193
+        types: *id192
       extremal: max_power
       count: 1
       chooser: opp
@@ -399228,7 +399228,7 @@ cards:
       zone: bz
       owner: opp
       filter:
-        types: *id193
+        types: *id192
       count: all
 - id: dm24ex3-024
   name: 逆転兵ウインドアックス
@@ -399276,7 +399276,7 @@ cards:
       subject:
         owner: opp
         filter:
-          types: &id194
+          types: &id193
           - creature
     effect:
     - op: destroy
@@ -399284,7 +399284,7 @@ cards:
         zone: bz
         owner: opp
         filter:
-          types: *id194
+          types: *id193
           tapped: false
         extremal: min_power
         count: 1
@@ -399323,7 +399323,7 @@ cards:
           zone: bz
           owner: opp
           filter:
-            types: &id195
+            types: &id194
             - creature
           extremal: min_power
           count: 1
@@ -399335,7 +399335,7 @@ cards:
           zone: bz
           owner: opp
           filter:
-            types: *id195
+            types: *id194
           extremal: max_power
           count: 1
           chooser: opp
@@ -399531,7 +399531,7 @@ cards:
             zone: bz
             owner: opp
             filter:
-              types: &id196
+              types: &id195
               - creature
             extremal: min_power
             count: 1
@@ -399541,7 +399541,7 @@ cards:
             zone: bz
             owner: opp
             filter:
-              types: *id196
+              types: *id195
             count: 1
           to: hand
           reason: return
@@ -399627,7 +399627,7 @@ cards:
       zone: bz
       owner: any
       filter:
-        types: &id197
+        types: &id196
         - creature
       extremal: max_power
       count: 1
@@ -399637,7 +399637,7 @@ cards:
       zone: bz
       owner: any
       filter:
-        types: *id197
+        types: *id196
       extremal: max_power
       count: 1
       exclude:
@@ -399689,7 +399689,7 @@ cards:
         zone: bz
         owner: opp
         filter:
-          types: &id198
+          types: &id197
           - creature
         extremal: min_power
         count: 1
@@ -399705,7 +399705,7 @@ cards:
         zone: bz
         owner: opp
         filter:
-          types: *id198
+          types: *id197
         extremal: max_power
         count: 1
         chooser: opp
@@ -402446,7 +402446,7 @@ cards:
         zone: bz
         owner: opp
         filter:
-          types: &id199
+          types: &id198
           - creature
         count: all
       mod:
@@ -402460,7 +402460,7 @@ cards:
         zone: bz
         owner: opp
         filter:
-          types: *id199
+          types: *id198
         count: all
       mod:
         power:
@@ -403371,7 +403371,7 @@ cards:
   - blocker
   - cannot_attack
   abilities:
-  - &id200
+  - &id199
     kind: trigger
     when:
       event: move
@@ -403417,7 +403417,7 @@ cards:
   races:
   - ティラノ・ドレイク
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403447,7 +403447,7 @@ cards:
   races:
   - フレイム・モンスター
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403475,7 +403475,7 @@ cards:
   races:
   - エメラルド・モンスター
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403508,7 +403508,7 @@ cards:
   - unblockable
   - double_breaker
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403535,7 +403535,7 @@ cards:
   races:
   - イニシエート
   abilities:
-  - *id200
+  - *id199
   - kind: trigger
     sforce: true
     when:
@@ -403576,7 +403576,7 @@ cards:
   - blocker
   - cannot_attack
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403604,7 +403604,7 @@ cards:
   keywords:
   - cannot_be_attacked
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403640,7 +403640,7 @@ cards:
   - blocker
   - cannot_attack_player
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403692,7 +403692,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403730,7 +403730,7 @@ cards:
   keywords:
   - world_breaker
   abilities:
-  - *id200
+  - *id199
   - kind: trigger
     sforce: true
     when:
@@ -403775,7 +403775,7 @@ cards:
     - op: may
       body:
       - op: shield_plus
-  - *id200
+  - *id199
   - kind: static
     sforce: true
     mod:
@@ -403815,7 +403815,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: &id201
+    if: &id200
       cmp:
       - count:
           zone: hand
@@ -403881,7 +403881,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: *id201
+    if: *id200
     mod:
       grant:
       - speed_attacker
@@ -403924,7 +403924,7 @@ cards:
     when:
       event: attack
       subject: self
-    if: *id201
+    if: *id200
     effect:
     - op: untap
       select:
@@ -404050,7 +404050,7 @@ cards:
     when:
       event: attack
       subject: self
-    if: *id201
+    if: *id200
     effect:
     - op: destroy
       select:
@@ -404082,7 +404082,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: *id201
+    if: *id200
     mod:
       power_when:
         amount: 5000
@@ -404111,7 +404111,7 @@ cards:
     when:
       event: attack
       subject: self
-    if: *id201
+    if: *id200
     effect:
     - op: destroy
       select:
@@ -404149,7 +404149,7 @@ cards:
         - creature
         races:
         - ビートジョッキー
-    if: *id201
+    if: *id200
     mod:
       cost: -2
       cost_min: 1
@@ -404173,7 +404173,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: *id201
+    if: *id200
     mod:
       battle_indestructible: true
 - id: dmrp07-s08
@@ -404205,7 +404205,7 @@ cards:
         - creature
         races:
         - ビートジョッキー
-    if: *id201
+    if: *id200
     mod:
       cost: -5
       cost_min: 1
@@ -404245,7 +404245,7 @@ cards:
   abilities: []
   spell:
   - op: if
-    cond: *id201
+    cond: *id200
     then:
     - op: destroy
       select:
@@ -404286,7 +404286,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: *id201
+    if: *id200
     mod:
       battle_power:
         amount: 3000
@@ -404309,7 +404309,7 @@ cards:
   abilities: []
   spell:
   - op: if
-    cond: *id201
+    cond: *id200
     then:
     - op: modify
       select:
@@ -406349,9 +406349,9 @@ cards:
   - ジャイアント
   - サムライ
   abilities:
-  - &id202
+  - &id201
     kind: static
-    if: &id203
+    if: &id202
       exists:
         ref: self
         filter:
@@ -406383,7 +406383,7 @@ cards:
   keywords:
   - blocker
   abilities:
-  - *id202
+  - *id201
 - id: dmc42-050
   name: ドリル・ボウガン
   types:
@@ -406473,7 +406473,7 @@ cards:
         to: bz
         reason: put
   - kind: static
-    if: *id203
+    if: *id202
     affects: self
     mod:
       deny:
@@ -406662,7 +406662,7 @@ cards:
     affects:
       zone: bz
       owner: any
-      filter: &id204
+      filter: &id203
         races:
           races_of: crossed
     mod:
@@ -406671,7 +406671,7 @@ cards:
     when:
       event: attack
       subject:
-        filter: *id204
+        filter: *id203
     effect:
     - op: may
       body:
@@ -406771,7 +406771,7 @@ cards:
     affects:
       zone: bz
       owner: any
-      filter: *id204
+      filter: *id203
     mod:
       power: 2000
 - id: dm17-001
@@ -406905,7 +406905,7 @@ cards:
   keywords:
   - triple_breaker
   abilities:
-  - &id205
+  - &id204
     kind: activate
     cost:
       untap: self
@@ -406932,7 +406932,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - *id205
+  - *id204
   - kind: static
     if:
       cmp:
@@ -407025,7 +407025,7 @@ cards:
   races:
   - メタリカ
   abilities:
-  - *id205
+  - *id204
 - id: dmrp03-062
   name: 奇石 ゲンブルー
   types:
@@ -407044,7 +407044,7 @@ cards:
   races:
   - メタリカ
   abilities:
-  - *id205
+  - *id204
   - kind: trigger
     when:
       event: move
@@ -407078,7 +407078,7 @@ cards:
   races:
   - メタリカ
   abilities:
-  - *id205
+  - *id204
 - id: dmrp07-061
   name: 奇石 フォス
   types:
@@ -407134,7 +407134,7 @@ cards:
   races:
   - ソルトルーパー
   abilities:
-  - *id205
+  - *id204
 - id: dmrp10-s02
   name: 大審絆官 イマムーグ
   types:
@@ -407268,7 +407268,7 @@ cards:
               types:
               - creature
             count: 1
-  - *id205
+  - *id204
 - id: dmsd10-010
   name: 緑知銀 フェイウォン
   types:
@@ -407321,7 +407321,7 @@ cards:
         then:
         - op: draw
           count: 1
-  - *id205
+  - *id204
 - id: dmx17-s03
   name: 仁義類鬼流目 ブラキオヤイバ
   types:
@@ -412225,7 +412225,7 @@ cards:
     affects:
       zone: hand
       owner: you
-      filter: &id206
+      filter: &id205
         types:
         - creature
         name_has: 白騎士
@@ -412236,7 +412236,7 @@ cards:
     affects:
       zone: bz
       owner: you
-      filter: *id206
+      filter: *id205
     mod:
       power: 3000
       grant:
@@ -412927,7 +412927,7 @@ cards:
     affects:
       zone: hand
       owner: you
-      filter: &id207
+      filter: &id206
         types:
         - creature
         name_has: 死神
@@ -412938,7 +412938,7 @@ cards:
     affects:
       zone: bz
       owner: you
-      filter: *id207
+      filter: *id206
     mod:
       power: 2000
 - id: dm22rp1-10b
@@ -414772,7 +414772,7 @@ cards:
   - g_strike
   - triple_breaker
   abilities:
-  - &id208
+  - &id207
     kind: static
     affects:
       zone: hand
@@ -415176,7 +415176,7 @@ cards:
   keywords:
   - triple_breaker
   abilities:
-  - *id208
+  - *id207
 - id: dm26ex2-015
   name: S級原始 レッドマッド
   types:
@@ -416095,7 +416095,7 @@ cards:
       - op: may
         body:
         - op: cast_face
-          select: &id209
+          select: &id208
             zone: bz
             owner: you
             filter:
@@ -416181,7 +416181,7 @@ cards:
       - op: may
         body:
         - op: cast_face
-          select: *id209
+          select: *id208
   - name: ♪夏草や イフリートによる 夢の跡
     types:
     - spell
@@ -416389,7 +416389,7 @@ cards:
       - op: may
         body:
         - op: cast_face
-          select: *id209
+          select: *id208
     - kind: trigger
       when:
         event: move
@@ -416489,7 +416489,7 @@ cards:
       - op: may
         body:
         - op: cast_face
-          select: *id209
+          select: *id208
     - kind: trigger
       when:
         event: move
@@ -416589,7 +416589,7 @@ cards:
       - op: may
         body:
         - op: cast_face
-          select: *id209
+          select: *id208
     - kind: trigger
       when:
         event: move
@@ -416688,7 +416688,7 @@ cards:
       - op: may
         body:
         - op: cast_face
-          select: *id209
+          select: *id208
     - kind: trigger
       zone: graveyard
       when:
@@ -416907,7 +416907,7 @@ cards:
           kind: broke_by_self_attack
       body:
       - op: may
-        body: &id210
+        body: &id209
         - op: destroy
           select:
             zone: bz
@@ -416985,7 +416985,7 @@ cards:
           kind: broke_by_self_attack
       body:
       - op: may
-        body: *id210
+        body: *id209
   source:
     official: dm33-010hc
     review: pending
@@ -420607,7 +420607,7 @@ cards:
       event: tap
       subject: self
     effect:
-    - &id211
+    - &id210
       op: may
       body:
       - op: move
@@ -420620,7 +420620,7 @@ cards:
           up_to: true
         to: hand
         reason: return
-    - &id212
+    - &id211
       op: move
       select:
         zone: hand
@@ -420636,8 +420636,8 @@ cards:
       subject:
         exlife_of: self
     effect:
+    - *id210
     - *id211
-    - *id212
 - id: dmex19-021
   name: 原闘混成 ボルシャックADEVE
   types:
@@ -421306,7 +421306,7 @@ cards:
       to: bz
       subject: self
     effect:
-    - &id213
+    - &id212
       op: choose_player
       as: tp
     - op: move
@@ -421317,7 +421317,7 @@ cards:
         count: all
       to: deck
       reason: put
-    - &id214
+    - &id213
       op: shuffle
       player:
         var: tp
@@ -421358,7 +421358,7 @@ cards:
     aliases:
     - dm23ex3-004
   spell:
-  - *id213
+  - *id212
   - op: draw
     player:
       var: tp
@@ -421413,7 +421413,7 @@ cards:
         from_top: 1
     - op: may
       body:
-      - *id213
+      - *id212
       - op: move
         select:
           zone: graveyard
@@ -421463,7 +421463,7 @@ cards:
     effect:
     - op: may
       body:
-      - *id213
+      - *id212
       - op: move
         select:
           zone: graveyard
@@ -421571,7 +421571,7 @@ cards:
     - dm25rp4-004
     - dm25rp4-chosec03
   spell:
-  - *id213
+  - *id212
   - op: move
     select:
       zone: bz
@@ -421596,7 +421596,7 @@ cards:
       count: all
     to: deck
     reason: put
-  - *id214
+  - *id213
 - id: dmsd19-001
   name: 竜界電融 N・EXT
   types:
@@ -421653,7 +421653,7 @@ cards:
     effect:
     - op: may
       body:
-      - *id213
+      - *id212
       - op: move
         select:
           zone: hand
@@ -421670,7 +421670,7 @@ cards:
           count: all
         to: deck
         reason: put
-      - *id214
+      - *id213
       - op: draw
         player:
           var: tp
@@ -421694,7 +421694,7 @@ cards:
       to: bz
       subject: self
     effect:
-    - *id213
+    - *id212
     - op: move
       select:
         zone: graveyard
@@ -428844,7 +428844,7 @@ cards:
           - creature
         count: all
       mod:
-        deny: &id215
+        deny: &id214
         - attack_player
         - attack_creature
         - block
@@ -429175,7 +429175,7 @@ cards:
             declared: n
         count: all
       mod:
-        deny: *id215
+        deny: *id214
       duration: until_next_own_turn_start
 - id: dm24rp1-015
   name: 文藍月 スナイパー
@@ -429259,7 +429259,7 @@ cards:
             declared: n
         count: all
       mod:
-        deny: *id215
+        deny: *id214
       duration: until_next_own_turn_start
   source:
     official: dm24rp1-015
@@ -430384,7 +430384,7 @@ cards:
     - メタリカ
     abilities:
     - kind: trigger
-      when: &id216
+      when: &id215
         event: move
         to: bz
         subject: self
@@ -430488,7 +430488,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: *id216
+      when: *id215
       effect:
       - op: move
         select:
@@ -430640,7 +430640,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: &id217
+      when: &id216
         event: move
         to: bz
         subject: self
@@ -430712,7 +430712,7 @@ cards:
     - デーモン・コマンド
     abilities:
     - kind: trigger
-      when: *id217
+      when: *id216
       effect:
       - op: choose
         select:
@@ -430765,7 +430765,7 @@ cards:
     - デーモン・コマンド
     abilities:
     - kind: trigger
-      when: *id217
+      when: *id216
       effect:
       - op: may
         body:
@@ -430857,7 +430857,7 @@ cards:
     - マフィ・ギャング
     abilities:
     - kind: trigger
-      when: *id217
+      when: *id216
       effect:
       - op: destroy
         select:
@@ -430917,7 +430917,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: *id217
+      when: *id216
       effect:
       - op: discard
         select:
@@ -431356,7 +431356,7 @@ cards:
               tapped: false
         duration: end_of_turn
     - kind: trigger
-      when: &id218
+      when: &id217
         event: move
         to: bz
         subject: self
@@ -431422,7 +431422,7 @@ cards:
     - summon_from_mana
     abilities:
     - kind: trigger
-      when: *id218
+      when: *id217
       effect:
       - op: move
         select:
@@ -431469,7 +431469,7 @@ cards:
     - speed_attacker
     abilities:
     - kind: trigger
-      when: *id218
+      when: *id217
       effect:
       - op: may
         body:
@@ -431597,7 +431597,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: *id218
+      when: *id217
       effect:
       - op: move
         select:
@@ -431657,7 +431657,7 @@ cards:
     - マフィ・ギャング
     abilities:
     - kind: trigger
-      when: *id218
+      when: *id217
       effect:
       - op: move
         select:
@@ -431997,7 +431997,7 @@ cards:
     - ビートジョッキー
     abilities:
     - kind: trigger
-      when: &id219
+      when: &id218
         event: move
         to: bz
         subject: self
@@ -432084,7 +432084,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: *id219
+      when: *id218
       effect:
       - op: destroy
         select:
@@ -432513,7 +432513,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: *id219
+      when: *id218
       effect:
       - op: move
         select:
@@ -432651,7 +432651,7 @@ cards:
       mod:
         must_be_attacked: true
     - kind: trigger
-      when: &id220
+      when: &id219
         event: battle_lose
         subject: self
       effect:
@@ -432699,7 +432699,7 @@ cards:
   - cannot_attack_player
   abilities:
   - kind: trigger
-    when: *id220
+    when: *id219
     effect:
     - op: may
       body:
@@ -433162,7 +433162,7 @@ cards:
   - ジョーカーズ
   abilities:
   - kind: trigger
-    when: &id221
+    when: &id220
       event: move
       to: bz
       subject: self
@@ -433171,7 +433171,7 @@ cards:
       modes:
       - - op: draw
           count: 1
-      - - &id222
+      - - &id221
           op: use_cip
           select:
             zone: bz
@@ -433204,7 +433204,7 @@ cards:
   - s_trigger
   abilities:
   - kind: trigger
-    when: *id221
+    when: *id220
     effect:
     - op: modal
       modes:
@@ -433216,7 +433216,7 @@ cards:
               types:
               - creature
             count: all
-      - - *id222
+      - - *id221
   mana: 1
   text: 'S・トリガー
 
@@ -433243,12 +433243,12 @@ cards:
   - s_trigger
   abilities:
   - kind: trigger
-    when: *id221
+    when: *id220
     effect:
     - op: modal
       modes:
       - - op: choose
-          select: &id223
+          select: &id222
             zone: bz
             owner: any
             filter:
@@ -433264,7 +433264,7 @@ cards:
           - - op: untap
               select:
                 ref: target
-      - - *id222
+      - - *id221
   mana: 1
   text: 'S・トリガー（このカードを自分のシールドゾーンから手札に加える時、コストを支払わずにすぐ実行してもよい）
 
@@ -433293,12 +433293,12 @@ cards:
   - s_trigger
   abilities:
   - kind: trigger
-    when: *id221
+    when: *id220
     effect:
     - op: modal
       modes:
       - - op: choose
-          select: *id223
+          select: *id222
           as: target
         - op: modal
           modes:
@@ -433308,7 +433308,7 @@ cards:
           - - op: untap
               select:
                 ref: target
-      - - *id222
+      - - *id221
   mana: 1
   text: 'S・トリガー
 
@@ -433434,7 +433434,7 @@ cards:
     official: dm32-003
     review: pending
   evolve_zone: hand
-  evolve_from: &id224
+  evolve_from: &id223
     civs:
     - water
 - id: dmex03-006
@@ -433462,7 +433462,7 @@ cards:
     official: dmex03-006
     review: pending
   evolve_zone: hand
-  evolve_from: *id224
+  evolve_from: *id223
 - id: dm35-040
   name: 魔皇アンドラージ
   types:
@@ -433476,7 +433476,7 @@ cards:
   - グランド・デビル
   abilities:
   - kind: trigger
-    when: &id225
+    when: &id224
       event: move
       to: bz
       subject: self
@@ -433498,7 +433498,7 @@ cards:
     official: dm35-040
     review: pending
   evolve_zone: hand
-  evolve_from: *id224
+  evolve_from: *id223
 - id: dmx12b-057
   name: ダイヤモンド・ブリザード
   types:
@@ -433514,7 +433514,7 @@ cards:
     race_has: スノーフェアリー
   abilities:
   - kind: trigger
-    when: *id225
+    when: *id224
     effect:
     - op: move
       select:
@@ -433553,7 +433553,7 @@ cards:
   - cannot_attack_player
   abilities:
   - kind: trigger
-    when: *id225
+    when: *id224
     effect:
     - op: may
       body:
@@ -433729,7 +433729,7 @@ cards:
   - ムートピア
   abilities:
   - kind: trigger
-    when: &id226
+    when: &id225
       event: attack
       subject: self
     effect:
@@ -433775,7 +433775,7 @@ cards:
   - double_breaker
   abilities:
   - kind: trigger
-    when: *id226
+    when: *id225
     effect:
     - op: move
       select:
@@ -433841,7 +433841,7 @@ cards:
       to: bz
       reason: put
   - kind: trigger
-    when: &id227
+    when: &id226
       event: move
       to: bz
       subject: self
@@ -433916,7 +433916,7 @@ cards:
       to: bz
       reason: put
   - kind: trigger
-    when: *id227
+    when: *id226
     effect:
     - op: move
       select:
@@ -434095,7 +434095,7 @@ cards:
         amount: 2
         then: destroy
   - kind: trigger
-    when: &id228
+    when: &id227
       event: move
       to: bz
       subject: self
@@ -434161,7 +434161,7 @@ cards:
   - ガーディアン
   abilities:
   - kind: trigger
-    when: *id228
+    when: *id227
     effect:
     - op: choose_civ
       as: c
@@ -434346,7 +434346,7 @@ cards:
         owner: opp
         count: 1
         chooser: random
-  - &id229
+  - &id228
     kind: static
     affects: self
     zone: hand
@@ -434411,7 +434411,7 @@ cards:
   - speed_attacker
   - double_breaker
   abilities:
-  - *id229
+  - *id228
   - kind: trigger
     when:
       event: tap
@@ -434804,7 +434804,7 @@ cards:
         zone: graveyard
         owner: you
         count: 1
-      onto: &id230
+      onto: &id229
         zone: bz
         owner: you
         filter:
@@ -434822,7 +434822,7 @@ cards:
         zone: graveyard
         owner: you
         count: 1
-      onto: *id230
+      onto: *id229
   mana: 1
   text: このクリーチャーが出た時または攻撃する時、カードを１枚、自分の墓地から、自分の、NEOクリーチャーまたは進化クリーチャーの下に置く。
   source:
@@ -434868,7 +434868,7 @@ cards:
   - レクスターズ
   abilities:
   - kind: trigger
-    when: &id231
+    when: &id230
       event: turn_end
     effect:
     - op: move
@@ -434977,7 +434977,7 @@ cards:
   - double_breaker
   abilities:
   - kind: trigger
-    when: *id231
+    when: *id230
     effect:
     - op: move
       select:
@@ -435016,7 +435016,7 @@ cards:
   - double_breaker
   abilities:
   - kind: trigger
-    when: &id232
+    when: &id231
       event: move
       to: bz
       subject: self
@@ -435033,7 +435033,7 @@ cards:
       to: hand
       reason: return
   - kind: trigger
-    when: *id232
+    when: *id231
     effect:
     - op: destroy
       select:
@@ -435265,7 +435265,7 @@ cards:
     select:
       zone: hand
       owner: you
-      filter: &id233
+      filter: &id232
         cost_le:
           declared: n
         cost_ge:
@@ -435275,7 +435275,7 @@ cards:
     select:
       zone: hand
       owner: opp
-      filter: *id233
+      filter: *id232
       count: all
   mana: 1
   text: 'S・トリガー
@@ -435296,7 +435296,7 @@ cards:
   - ティラノ・ドレイク
   abilities:
   - kind: trigger
-    when: &id234
+    when: &id233
       event: move
       to: bz
       subject: self
@@ -435329,7 +435329,7 @@ cards:
   - ジャイアント・インセクト
   abilities:
   - kind: trigger
-    when: *id234
+    when: *id233
     effect:
     - op: choose_race
       as: r
@@ -435415,7 +435415,7 @@ cards:
   - cannot_attack_player
   abilities:
   - kind: trigger
-    when: &id235
+    when: &id234
       event: turn_end
     effect:
     - op: mekurade
@@ -435454,7 +435454,7 @@ cards:
   - speed_attacker
   abilities:
   - kind: trigger
-    when: *id235
+    when: *id234
     effect:
     - op: mekurade
       filter:
@@ -435497,7 +435497,7 @@ cards:
   - double_breaker
   abilities:
   - kind: trigger
-    when: *id234
+    when: *id233
     effect:
     - op: may
       body:
@@ -435520,9 +435520,9 @@ cards:
     effect:
     - op: draw
       count: 1
-  - &id236
+  - &id235
     kind: trigger
-    when: *id234
+    when: *id233
     effect:
     - op: destroy
       select:
@@ -435566,7 +435566,7 @@ cards:
   - double_breaker
   abilities:
   - kind: trigger
-    when: *id234
+    when: *id233
     effect:
     - op: move
       select:
@@ -435585,7 +435585,7 @@ cards:
         from_top: 1
       to: mana
       reason: put
-  - *id236
+  - *id235
   mana: 1
   text: 'S・トリガー
 
@@ -435625,7 +435625,7 @@ cards:
             owner: you
       cost_min: 1
   - kind: trigger
-    when: *id235
+    when: *id234
     effect:
     - op: may
       body:
@@ -436520,17 +436520,17 @@ cards:
   - ディスタス
   abilities:
   - kind: trigger
-    when: &id238
+    when: &id237
       event: move
       to: bz
       subject: self
-    effect: &id237
+    effect: &id236
     - op: may
       body:
       - op: draw
         count: 1
   - kind: trigger
-    when: &id239
+    when: &id238
       event: move
       to: bz
       subject:
@@ -436539,7 +436539,7 @@ cards:
           types:
           - creature
           cost_ge: 6
-    effect: *id237
+    effect: *id236
   mana: 1
   text: このクリーチャーまたは自分のコスト６以上のクリーチャーが出た時、カードを１枚引いてもよい。
   source:
@@ -436559,8 +436559,8 @@ cards:
   - ディスタス
   abilities:
   - kind: trigger
-    when: *id238
-    effect: &id240
+    when: *id237
+    effect: &id239
     - op: choose
       select:
         zone: bz
@@ -436577,8 +436577,8 @@ cards:
         power: -3000
       duration: end_of_turn
   - kind: trigger
-    when: *id239
-    effect: *id240
+    when: *id238
+    effect: *id239
   mana: 1
   text: このクリーチャーまたは自分のコスト６以上のクリーチャーが出た時、相手のクリーチャーを１体選ぶ。このターン、そのクリーチャーのパワーを－3000する。（パワー０以下のクリーチャーは破壊される）
   source:
@@ -436598,8 +436598,8 @@ cards:
   - ディスタス
   abilities:
   - kind: trigger
-    when: *id238
-    effect: &id241
+    when: *id237
+    effect: &id240
     - op: choose
       select:
         zone: bz
@@ -436614,8 +436614,8 @@ cards:
       select:
         ref: t
   - kind: trigger
-    when: *id239
-    effect: *id241
+    when: *id238
+    effect: *id240
   mana: 1
   text: このクリーチャーまたは自分のコスト６以上のクリーチャーが出た時、相手のパワー4000以下のクリーチャーを１体選び、破壊する。
   source:
@@ -436635,8 +436635,8 @@ cards:
   - ディスタス
   abilities:
   - kind: trigger
-    when: *id238
-    effect: &id242
+    when: *id237
+    effect: &id241
     - op: may
       body:
       - op: move
@@ -436647,8 +436647,8 @@ cards:
         to: mana
         reason: put
   - kind: trigger
-    when: *id239
-    effect: *id242
+    when: *id238
+    effect: *id241
   mana: 1
   text: このクリーチャーまたは自分のコスト６以上のクリーチャーが出た時、自分の山札の上から１枚をマナゾーンに置いてもよい。
   source:
@@ -436692,7 +436692,7 @@ cards:
   cost: 4
   spell:
   - op: if
-    cond: &id246
+    cond: &id245
       exists:
         zone: bz
         owner: you
@@ -436701,10 +436701,10 @@ cards:
           - creature
           evolution: true
     then:
-    - &id243
+    - &id242
       op: draw
       count: 2
-    - &id244
+    - &id243
       op: choose
       select:
         zone: bz
@@ -436714,7 +436714,7 @@ cards:
           - creature
         count: 1
       as: t
-    - &id245
+    - &id244
       op: move
       select:
         ref: t
@@ -436723,9 +436723,9 @@ cards:
     else:
     - op: modal
       modes:
+      - - *id242
       - - *id243
-      - - *id244
-        - *id245
+        - *id244
   mana: 1
   text: '次のうちいずれかひとつを選ぶ。
 
@@ -436747,9 +436747,9 @@ cards:
   cost: 4
   spell:
   - op: if
-    cond: *id246
+    cond: *id245
     then:
-    - &id247
+    - &id246
       op: destroy
       select:
         zone: bz
@@ -436759,7 +436759,7 @@ cards:
           types:
           - creature
         count: 1
-    - &id248
+    - &id247
       op: discard
       select:
         zone: hand
@@ -436769,8 +436769,8 @@ cards:
     else:
     - op: modal
       modes:
+      - - *id246
       - - *id247
-      - - *id248
   mana: 1
   text: '次のうちいずれかひとつを選ぶ。
 
@@ -436792,9 +436792,9 @@ cards:
   cost: 7
   spell:
   - op: if
-    cond: *id246
+    cond: *id245
     then:
-    - &id249
+    - &id248
       op: destroy
       select:
         zone: bz
@@ -436804,7 +436804,7 @@ cards:
           - creature
           power_le: 6000
         count: 1
-    - &id250
+    - &id249
       op: destroy
       select:
         zone: bz
@@ -436818,8 +436818,8 @@ cards:
     else:
     - op: modal
       modes:
+      - - *id248
       - - *id249
-      - - *id250
   mana: 1
   text: '次のうちいずれかひとつを選ぶ。
 
@@ -436850,7 +436850,7 @@ cards:
           - creature
           race_has: エグザイル
     then:
-    - &id251
+    - &id250
       op: move
       select:
         zone: deck
@@ -436858,7 +436858,7 @@ cards:
         from_top: 1
       to: mana
       reason: put
-    - &id252
+    - &id251
       op: may
       body:
       - op: move
@@ -436871,8 +436871,8 @@ cards:
     else:
     - op: modal
       modes:
+      - - *id250
       - - *id251
-      - - *id252
   mana: 1
   text: '次のうちいずれか１つを選ぶ。バトルゾーンに自分のエグザイル・クリーチャーがあれば、両方を選んでもよい。
 
@@ -437023,7 +437023,7 @@ cards:
   - リキッド・ピープル
   abilities:
   - kind: trigger
-    when: &id253
+    when: &id252
       event: move
       to: bz
       subject: self
@@ -437066,7 +437066,7 @@ cards:
   - s_trigger
   abilities:
   - kind: trigger
-    when: *id253
+    when: *id252
     effect:
     - op: choose
       select:
@@ -437280,7 +437280,7 @@ cards:
   - 革命軍
   abilities:
   - kind: trigger
-    when: &id254
+    when: &id253
       event: move
       to: bz
       subject: self
@@ -437338,7 +437338,7 @@ cards:
   - 革命軍
   abilities:
   - kind: trigger
-    when: *id254
+    when: *id253
     effect:
     - op: choose
       select:
@@ -437385,7 +437385,7 @@ cards:
   - 革命軍
   abilities:
   - kind: trigger
-    when: *id254
+    when: *id253
     effect:
     - op: choose
       select:
@@ -437435,7 +437435,7 @@ cards:
   - 美孔麗王国
   abilities:
   - kind: trigger
-    when: &id255
+    when: &id254
       event: move
       to: bz
       subject: self
@@ -437474,7 +437474,7 @@ cards:
   - オリジン
   abilities:
   - kind: trigger
-    when: *id255
+    when: *id254
     effect:
     - op: choose
       select:
@@ -437535,7 +437535,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - &id256
+  - &id255
     kind: static
     affects: self
     zone: hand
@@ -437570,7 +437570,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - *id256
+  - *id255
   mana: 1
   text: このクリーチャーは、自分の手札が２枚以下なら召喚できる。W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
   source:
@@ -437585,7 +437585,7 @@ cards:
   - darkness
   cost: 6
   abilities:
-  - &id257
+  - &id256
     kind: trigger
     zone: hand
     when:
@@ -437638,7 +437638,7 @@ cards:
   - fire
   cost: 6
   abilities:
-  - *id257
+  - *id256
   spell:
   - op: destroy
     select:
@@ -437708,7 +437708,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - &id258
+  - &id257
     kind: static
     affects: self
     zone: hand
@@ -437740,7 +437740,7 @@ cards:
   races:
   - レインボー・ファントム
   abilities:
-  - *id258
+  - *id257
   mana: 1
   text: 呪文を唱えたターンのみ、このクリーチャーを召喚することができる。
   source:
@@ -437757,7 +437757,7 @@ cards:
   races:
   - ライトブリンガー
   abilities:
-  - *id258
+  - *id257
   mana: 1
   text: 呪文を唱えたターンのみ、このクリーチャーを召喚することができる。
   source:
@@ -437784,7 +437784,7 @@ cards:
       select:
         zone: bz
         owner: any
-        filter: &id259
+        filter: &id258
           types:
           - creature
         extremal: min_power
@@ -437822,7 +437822,7 @@ cards:
       select:
         zone: bz
         owner: any
-        filter: *id259
+        filter: *id258
         extremal: min_power
         count: 1
       as: t
@@ -437886,7 +437886,7 @@ cards:
       select:
         zone: bz
         owner: opp
-        filter: *id259
+        filter: *id258
         extremal: min_power
         count: 1
   mana: 1
@@ -437959,7 +437959,7 @@ cards:
   - アース・ドラゴン
   abilities:
   - kind: trigger
-    when: &id260
+    when: &id259
       event: move
       to: bz
       subject: self
@@ -437970,7 +437970,7 @@ cards:
         select:
           zone: bz
           owner: any
-          filter: &id261
+          filter: &id260
             types:
             - creature
           extremal: min_power
@@ -437999,14 +437999,14 @@ cards:
   - s_trigger
   abilities:
   - kind: trigger
-    when: *id260
+    when: *id259
     effect:
     - op: destroy
       select:
         zone: bz
         owner: opp
         chooser: opp
-        filter: *id261
+        filter: *id260
         extremal: min_power
         count: 1
   mana: 1
@@ -438168,7 +438168,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: &id262
+    if: &id261
       cmp:
       - count:
           zone: mana
@@ -438218,7 +438218,7 @@ cards:
       body:
       - op: draw
         count: 1
-    if: *id262
+    if: *id261
   mana: 1
   text: 'メタモーフ(自分のマナゾーンに７枚以上カードがあれば、このクリーチャーは次の能力を得る)
 
@@ -438310,7 +438310,7 @@ cards:
   - 侵略者
   abilities:
   - kind: trigger
-    when: &id263
+    when: &id262
       event: move
       to: bz
       subject: self
@@ -438356,7 +438356,7 @@ cards:
   - s_trigger
   abilities:
   - kind: trigger
-    when: *id263
+    when: *id262
     effect:
     - op: end_turn
   mana: 1
@@ -438884,7 +438884,7 @@ cards:
     - nature
     cost: 4
     spell:
-    - &id264
+    - &id263
       op: move
       select:
         zone: deck
@@ -438904,7 +438904,7 @@ cards:
       then:
       - op: may
         body:
-        - *id264
+        - *id263
   mana: 1
   text: '爆獣パンダ・ブーリン: このクリーチャーの召喚コストを、自分のマナゾーンにある呪文１枚につき１少なくしてもよい。ただし、コストは０以下にはならない。
     / W・ブレイカー（このクリーチャーはシールドを２つブレイクする） ／ 魔弾パンダフル・ライフ: 自分の山札の上から１枚目をマナゾーンに置く。 / ナイト・マジック（バトルゾーンに自分のナイトがあれば、この呪文の
@@ -439023,9 +439023,9 @@ cards:
         deny:
         - attack_player
         - attack_creature
-    - &id265
+    - &id264
       kind: trigger
-      when: &id267
+      when: &id266
         event: attack
         subject: self
       effect:
@@ -439081,7 +439081,7 @@ cards:
         deny:
         - attack_player
         - attack_creature
-    - *id265
+    - *id264
   - name: 火の玉ドライシュート
     types:
     - spell
@@ -439138,7 +439138,7 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: &id266
+      when: &id265
         event: move
         to: bz
         subject: self
@@ -439191,7 +439191,7 @@ cards:
     - マフィ・ギャング
     abilities:
     - kind: trigger
-      when: *id266
+      when: *id265
       effect:
       - op: mill
         owner: you
@@ -439310,7 +439310,7 @@ cards:
     - トリックス
     - デリートロン
     abilities:
-    - &id268
+    - &id267
       kind: static
       affects:
         zone: hand
@@ -439367,11 +439367,11 @@ cards:
     - double_breaker
     abilities:
     - kind: trigger
-      when: *id267
+      when: *id266
       effect:
       - op: draw
         count: 3
-    - *id268
+    - *id267
   - name: メラメラ・チェイン
     types:
     - spell
@@ -439540,7 +439540,7 @@ cards:
   races:
   - ビーストフォーク號
   abilities:
-  - &id269
+  - &id268
     kind: trigger
     when:
       event: battle_lose
@@ -439568,7 +439568,7 @@ cards:
   - ジュラシック・コマンド・ドラゴン
   abilities:
   - kind: trigger
-    when: &id270
+    when: &id269
       event: move
       to: bz
       subject: self
@@ -439589,7 +439589,7 @@ cards:
           count: 1
         to: bz
         reason: put
-  - *id269
+  - *id268
   mana: 1
   text: 'このクリーチャーがバトルゾーンに出た時、自然のコスト４以下の進化ではないクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。
 
@@ -439615,8 +439615,8 @@ cards:
   - double_breaker
   abilities:
   - kind: trigger
-    when: *id270
-    effect: &id271
+    when: *id269
+    effect: &id270
     - op: may
       body:
       - op: move
@@ -439638,8 +439638,8 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id271
-  - *id269
+    effect: *id270
+  - *id268
   mana: 1
   text: このクリーチャーをバトルゾーンに出した時、またはこのクリーチャーが攻撃する時、コスト６以下の、進化でも多色でもない自然のクリーチャーを１体、自分のマナゾーンからバトルゾーンに出してもよい。W・ブレイカーこのクリーチャーが、このクリーチャーよりパワーの大きいクリーチャーとのバトルに負けた時、相手クリーチャーを持ち主のマナゾーンに置く。
   source:
@@ -439833,7 +439833,7 @@ cards:
       select:
         zone: bz
         owner: you
-        filter: &id272
+        filter: &id271
           types:
           - creature
         count: 1
@@ -439842,7 +439842,7 @@ cards:
       select:
         zone: bz
         owner: you
-        filter: *id272
+        filter: *id271
         count: all
         exclude:
           ref: keep
@@ -439852,7 +439852,7 @@ cards:
       select:
         zone: bz
         owner: opp
-        filter: &id273
+        filter: &id272
           types:
           - creature
         chooser: opp
@@ -439862,7 +439862,7 @@ cards:
       select:
         zone: bz
         owner: opp
-        filter: *id273
+        filter: *id272
         count: all
         exclude:
           ref: keep2
@@ -440006,16 +440006,16 @@ cards:
             civs:
             - darkness
     then:
-    - &id274
+    - &id273
       op: draw
       count: 3
-    - &id275
+    - &id274
       op: discard
       select:
         zone: hand
         owner: you
         count: 1
-    - &id276
+    - &id275
       op: move
       select:
         zone: graveyard
@@ -440030,9 +440030,9 @@ cards:
     else:
     - op: modal
       modes:
-      - - *id274
-        - *id275
-      - - *id276
+      - - *id273
+        - *id274
+      - - *id275
   mana: 1
   text: 'S・トリガー
 
@@ -440224,7 +440224,7 @@ cards:
   - イニシャルズX
   abilities:
   - kind: trigger
-    when: &id277
+    when: &id276
       event: move
       to: bz
       subject: self
@@ -440326,7 +440326,7 @@ cards:
           - creature
         count: 1
   - kind: trigger
-    when: *id277
+    when: *id276
     effect:
     - op: choose
       select:
@@ -440755,7 +440755,7 @@ cards:
       select:
         zone: bz
         owner: opp
-        filter: &id278
+        filter: &id277
           types:
           - creature
         chooser: opp
@@ -440765,7 +440765,7 @@ cards:
       select:
         zone: bz
         owner: opp
-        filter: *id278
+        filter: *id277
         count: all
         exclude:
           ref: keep
@@ -440868,7 +440868,7 @@ cards:
     affects:
       zone: bz
       owner: opp
-      filter: *id278
+      filter: *id277
     mod:
       power: -1000
   - kind: trigger
@@ -440886,7 +440886,7 @@ cards:
       select:
         zone: bz
         owner: opp
-        filter: *id278
+        filter: *id277
         count: all
       mod:
         power: -1000
@@ -440982,12 +440982,12 @@ cards:
         filter:
           types:
           - creature
-          civs: &id279
+          civs: &id278
           - water
           - darkness
           - fire
           - nature
-    effect: &id280
+    effect: &id279
     - op: modify
       select:
         ref: self
@@ -441002,8 +441002,8 @@ cards:
         filter:
           types:
           - spell
-          civs: *id279
-    effect: *id280
+          civs: *id278
+    effect: *id279
   mana: 1
   text: 自分の水、闇、火、または自然のクリーチャーを召喚した時、あるいは、自分の水、闇、火、または自然の呪文を唱えた時、そのターン、このクリーチャーのパワーは+2000される。
   source:
@@ -441023,7 +441023,7 @@ cards:
   - s_trigger
   abilities:
   - kind: static
-    affects: &id281
+    affects: &id280
       zone: bz
       owner: opp
       filter:
@@ -441058,7 +441058,7 @@ cards:
   - blocker
   abilities:
   - kind: static
-    affects: *id281
+    affects: *id280
     mod:
       deny:
       - attack_player
@@ -443573,7 +443573,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id282
+    effect: &id281
     - op: choose
       select:
         zone: deck
@@ -443597,7 +443597,7 @@ cards:
     when:
       event: turn_start
       player: you
-    effect: *id282
+    effect: *id281
   - kind: trigger
     when:
       event: attack
@@ -443661,7 +443661,7 @@ cards:
       select:
         zone: bz
         owner: you
-        filter: &id283
+        filter: &id282
           types:
           - creature
           multicolor: false
@@ -443676,7 +443676,7 @@ cards:
         zone: bz
         owner: opp
         chooser: opp
-        filter: *id283
+        filter: *id282
         count: 1
   source:
     official: dmr04-015
@@ -444028,7 +444028,7 @@ cards:
       player: you
       turn_draw: true
     effect:
-    - &id284
+    - &id283
       op: may
       body:
       - op: draw
@@ -444071,7 +444071,7 @@ cards:
             types:
             - creature
     effect:
-    - *id284
+    - *id283
 - id: dm14-017
   name: アクア・オフィサー
   types:
@@ -444150,7 +444150,7 @@ cards:
       - '>='
       - 9
   abilities:
-  - &id285
+  - &id284
     kind: trigger
     when:
       event: draw
@@ -444161,7 +444161,7 @@ cards:
     if:
       is_turn: you
     effect:
-    - *id284
+    - *id283
 - id: dm19-018
   name: 封魔バーガンティス
   types:
@@ -444181,7 +444181,7 @@ cards:
     review: pending
     notes: '再変換ラウンド255。第219弾の再変換（1枚目ドロー形 + attack_end の blocked: false で「ブロックされなかった時」）。'
   abilities:
-  - *id285
+  - *id284
   - kind: trigger
     when:
       event: attack_end
@@ -446051,7 +446051,7 @@ cards:
       cost_may:
         amount: 1
         min: 1
-  - &id286
+  - &id285
     kind: static
     affects:
       zone: graveyard
@@ -446140,7 +446140,7 @@ cards:
     mod:
       cost: -2
       cost_min: 1
-  - *id286
+  - *id285
   source:
     official: dm26ex4-011
     review: pending
@@ -447244,7 +447244,7 @@ cards:
         - darkness
         types:
         - creature
-    mod: &id287
+    mod: &id286
       no_leave:
         by_opp_spell: true
   source:
@@ -447298,7 +447298,7 @@ cards:
       owner: you
       filter:
         race_has: アビス
-    mod: *id287
+    mod: *id286
   source:
     official: dm22rp1-004
     review: pending
@@ -447344,7 +447344,7 @@ cards:
       filter:
         types:
         - creature
-    mod: *id287
+    mod: *id286
 - id: dmx22a-029
   name: デンデン・パーカッション
   types:
@@ -447368,7 +447368,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    mod: *id287
+    mod: *id286
 - id: dm33-012
   name: 死神獣ヤミノイッカク
   types:
@@ -447394,7 +447394,7 @@ cards:
         name_has: 死神
         types:
         - creature
-    mod: *id287
+    mod: *id286
   source:
     notes: '再変換ラウンド266。第230弾の再変換。相手の呪文では離れない保護を no_leave {by_opp_spell: true} の static
       で追加。'
@@ -447413,11 +447413,11 @@ cards:
   - フェニックス
   mana: 1
   evolve_from:
-  - races: &id288
+  - races: &id287
     - グレートメカオー
     - キカイヒーロー
     - ポセイディア・ドラゴン
-  - races: *id288
+  - races: *id287
   text: '進化V-自分のグレートメカオー、キカイヒーロー、ポセイディア・ドラゴンのいずれか２体を重ねた上に置く。
 
     このクリーチャーが破壊される時、墓地に置くかわりに自分の手札に戻す。
@@ -447457,11 +447457,11 @@ cards:
   - フェニックス
   mana: 1
   evolve_from:
-  - races: &id289
+  - races: &id288
     - グランド・デビル
     - ディープ・マリーン
     - ドラゴン・ゾンビ
-  - races: *id289
+  - races: *id288
   text: '進化V-自分のグランド・デビル、ディープ・マリーン、ドラゴン・ゾンビのいずれか２体を重ねた上に置く。
 
     このクリーチャーをバトルゾーンに出した時、相手のクリーチャーを１体破壊する。
@@ -447589,7 +447589,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    mod: &id290
+    mod: &id289
       allow:
       - evolve_base_any
 - id: dm23-034
@@ -447611,7 +447611,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    mod: *id290
+    mod: *id289
 - id: dm14-037
   name: 式神イノセント
   types:
@@ -447639,7 +447639,7 @@ cards:
           owner: you
       - '>='
       - 7
-    mod: *id290
+    mod: *id289
 - id: dm32-110
   name: メガ・イノセントソード
   types:
@@ -447656,7 +447656,7 @@ cards:
       power: 3000
   - kind: static
     affects: crossed
-    mod: *id290
+    mod: *id289
   source:
     official: dm32-110
     review: pending
@@ -448761,7 +448761,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id291
+    effect: &id290
     - op: destroy
       select:
         zone: bz
@@ -448774,7 +448774,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id291
+    effect: *id290
   - kind: trigger
     zone: hand
     when:
@@ -452933,7 +452933,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id292
+    effect: &id291
     - op: tap
       select:
         zone: bz
@@ -452946,7 +452946,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id292
+    effect: *id291
   - kind: declare
     zone: hand
     group: ninja
@@ -456962,7 +456962,7 @@ cards:
     notes: '再変換ラウンド310。第275弾の再変換。呪文面。選んだ相手のアンタップクリーチャーへの攻撃許可を allow 項目の only {var:
       tgt} で表した'
   spell:
-  - &id293
+  - &id292
     op: choose
     select:
       zone: bz
@@ -456981,7 +456981,7 @@ cards:
         types:
         - creature
       count: all
-    mod: &id294
+    mod: &id293
       allow:
       - action: attack_creature
         other:
@@ -457013,7 +457013,7 @@ cards:
       to: bz
       subject: self
     effect:
-    - *id293
+    - *id292
     - op: modify
       select:
         zone: bz
@@ -457022,7 +457022,7 @@ cards:
           types:
           - creature
         count: all
-      mod: *id294
+      mod: *id293
       duration: end_of_turn
 - id: dmrp06-080
   name: ポリスワン
@@ -457048,7 +457048,7 @@ cards:
       to: bz
       subject: self
     effect:
-    - *id293
+    - *id292
     - op: modify
       select:
         zone: bz
@@ -457059,7 +457059,7 @@ cards:
         count: all
         exclude:
           ref: self
-      mod: *id294
+      mod: *id293
       duration: end_of_turn
 - id: dmex18-s11
   name: 地龍神バラフィオル
@@ -459083,7 +459083,7 @@ cards:
       opt_reduce:
         amount: 1
         then: deck_bottom_draw
-  - &id295
+  - &id294
     kind: trigger
     when:
       event: move
@@ -459122,7 +459122,7 @@ cards:
   keywords:
   - speed_attacker
   abilities:
-  - *id295
+  - *id294
 - id: dmr18-054
   name: アクア特攻兵 デコイ
   types:
@@ -459868,7 +459868,7 @@ cards:
       to: graveyard
       subject: self
     effect:
-    - &id296
+    - &id295
       op: move
       select:
         zone: graveyard
@@ -459996,7 +459996,7 @@ cards:
       event: attack
       subject: self
     effect:
-    - *id296
+    - *id295
   source:
     official: dmx22a-009
     review: pending
@@ -460840,13 +460840,13 @@ cards:
       to: graveyard
       reason: destroy
       subject: self
-    if: &id297
+    if: &id296
       cmp:
       - count:
           under_of: self
       - '>='
       - 2
-    instead: &id298
+    instead: &id297
     - op: move
       select:
         under_of: self
@@ -460864,8 +460864,8 @@ cards:
         owner: you
         filter:
           race_has: ドラゴン
-    if: *id297
-    instead: *id298
+    if: *id296
+    instead: *id297
 - id: dm28-s05
   name: 超神龍スカイ・ガルーダ
   types:
@@ -461065,14 +461065,14 @@ cards:
         - count:
             zone: mana
             owner: you
-            filter: &id299
+            filter: &id298
               any_of:
               - race_has: シノビ
               - race_has: フェニックス
         - count:
             zone: bz
             owner: you
-            filter: *id299
+            filter: *id298
       - '>='
       - 5
   evolve_zone: graveyard
@@ -461433,14 +461433,14 @@ cards:
         - count:
             zone: mana
             owner: you
-            filter: &id300
+            filter: &id299
               any_of:
               - race_has: サイバー
               - race_has: フェニックス
         - count:
             zone: bz
             owner: you
-            filter: *id300
+            filter: *id299
       - '>='
       - 5
   evolve_zone: hand
@@ -461485,14 +461485,14 @@ cards:
         - count:
             zone: mana
             owner: you
-            filter: &id301
+            filter: &id300
               any_of:
               - race_has: エンジェル・コマンド
               - race_has: フェニックス
         - count:
             zone: bz
             owner: you
-            filter: *id301
+            filter: *id300
       - '>='
       - 5
   evolve_zone: shield
@@ -461696,14 +461696,14 @@ cards:
         - count:
             zone: mana
             owner: you
-            filter: &id302
+            filter: &id301
               any_of:
               - race_has: ファイアー・バード
               - race_has: フェニックス
         - count:
             zone: bz
             owner: you
-            filter: *id302
+            filter: *id301
       - '>='
       - 5
   deck_evolution:
@@ -465190,7 +465190,7 @@ cards:
     - promoy23-070
     - promoy23-073
   spell:
-  - &id303
+  - &id302
     op: mana_put
     select:
       zone: deck
@@ -465245,7 +465245,7 @@ cards:
         - '>='
         - 1
     then:
-    - *id303
+    - *id302
 - id: dm27-050
   name: ゴレン・キャノン
   types:
@@ -465266,7 +465266,7 @@ cards:
       gaps = [all_civilizations_condition] のため reopen で外してから submit。正本判定: identity
       の canon_id で dm27-050 が正本、alias は無し。'
   spell:
-  - &id304
+  - &id303
     op: destroy
     select:
       zone: bz
@@ -465325,7 +465325,7 @@ cards:
         - '>='
         - 1
     then:
-    - *id304
+    - *id303
 - id: dm26sd1-b005
   name: 魔誕と光喜と楽識と炎怒と哀樹の決断
   types:
@@ -465416,7 +465416,7 @@ cards:
       body:
       - op: modal
         count: 5
-        modes: &id305
+        modes: &id304
         - - op: move
             select:
               zone: deck
@@ -465454,13 +465454,13 @@ cards:
               to: hand
               reason: return
       else:
-      - &id306
+      - &id305
         op: modal
         count: 2
         repeat: true
-        modes: *id305
+        modes: *id304
     else:
-    - *id306
+    - *id305
 - id: dm24ex3-or1
   name: 超天使 ゴルドラン・ゴルギーニ
   types:
@@ -467292,7 +467292,7 @@ cards:
           - creature
         count: 1
       as: target
-    - &id307
+    - &id306
       op: modal
       modes:
       - - op: tap
@@ -467345,7 +467345,7 @@ cards:
           count: 1
           up_to: true
         as: target
-      - *id307
+      - *id306
   source:
     official: dm24rp2-051
     review: pending
@@ -467392,7 +467392,7 @@ cards:
             evolution: false
           count: 1
         as: target
-      - *id307
+      - *id306
   source:
     official: dm25-002
     review: pending
@@ -467575,7 +467575,7 @@ cards:
             evolves_from: self
           count: 1
         as: p
-      - &id308
+      - &id307
         op: move
         select:
           ref: p
@@ -467646,7 +467646,7 @@ cards:
             evolves_from: self
           count: 1
         as: p
-      - *id308
+      - *id307
   source:
     official: dm25rp2-sp3
     review: pending
@@ -468107,7 +468107,7 @@ cards:
     affects:
       zone: bz
       owner: opp
-    if: &id309
+    if: &id308
       cmp:
       - count:
           zone: mana
@@ -468121,7 +468121,7 @@ cards:
       - enters_tapped
   - kind: static
     affects: self
-    if: *id309
+    if: *id308
     mod:
       grant:
       - opp_mana_tapped
@@ -468851,7 +468851,7 @@ cards:
       unpaid: true
     if:
       is_turn: opp
-    effect: &id310
+    effect: &id309
     - op: choose
       select:
         zone: bz
@@ -468872,7 +468872,7 @@ cards:
           - spell
     if:
       is_turn: opp
-    effect: *id310
+    effect: *id309
 - id: dmc68-002
   name: 魔光帝フェルナンドVII世
   types:
@@ -469089,7 +469089,7 @@ cards:
   keywords:
   - double_breaker
   abilities:
-  - &id311
+  - &id310
     kind: trigger
     zone: hand
     when:
@@ -469147,7 +469147,7 @@ cards:
   text: 侵略ZERO：相手のターンの終わりに、そのターン相手がコストを支払わずにクリーチャーをバトルゾーンに出していたら、このD２フィールドを自分の手札からバトルゾーンに出してもよい。（他のD２フィールドがバトルゾーンに出た時、このD２フィールドを自分の墓地に置く）
     / Dスイッチ：自分のターンのはじめに、このD２フィールドをゲーム中で一度上下逆さまにしてもよい。そうしたら、相手のタップしているクリーチャーを１体破壊する。
   abilities:
-  - *id311
+  - *id310
   - kind: trigger
     dswitch: true
     when:
@@ -469187,7 +469187,7 @@ cards:
     / このD２フィールドがバトルゾーンに出た時、自分の山札の上から２枚を墓地に置く。 / （他のD２フィールドがバトルゾーンに出た時、このD２フィールドを自分の墓地に置く）
     / Dスイッチ：自分のターンのはじめに、このD２フィールドをゲーム中で一度上下逆さまにしてもよい。そうしたら、ソニック・コマンドを１体、自分の墓地からバトルゾーンに出す。
   abilities:
-  - *id311
+  - *id310
   - kind: trigger
     when:
       event: move
@@ -475078,7 +475078,7 @@ cards:
         subject: self
       duration: during_attack
       effect:
-      - &id312
+      - &id311
         op: destroy
         select:
           ref: self
@@ -475101,7 +475101,7 @@ cards:
         target: self
       duration: during_attack
       effect:
-      - *id312
+      - *id311
   - kind: static
     affects:
       owner: you
@@ -476957,7 +476957,7 @@ cards:
         select:
           zone: graveyard
           owner: you
-          filter: &id313
+          filter: &id312
             types:
             - creature
             races:
@@ -476969,7 +476969,7 @@ cards:
         select:
           zone: mana
           owner: you
-          filter: *id313
+          filter: *id312
           count: 1
           up_to: true
   - op: modal
@@ -476979,7 +476979,7 @@ cards:
         select:
           zone: graveyard
           owner: you
-          filter: &id314
+          filter: &id313
             types:
             - creature
             races:
@@ -476991,7 +476991,7 @@ cards:
         select:
           zone: mana
           owner: you
-          filter: *id314
+          filter: *id313
           count: 1
           up_to: true
   source:
@@ -477330,7 +477330,7 @@ cards:
   - s_trigger
   tap_entry: true
   abilities:
-  - &id315
+  - &id314
     kind: static
     affects: self
     mod:
@@ -477374,7 +477374,7 @@ cards:
   - s_trigger
   tap_entry: true
   abilities:
-  - *id315
+  - *id314
   source:
     official: dm24ex1-083
     review: pending
@@ -477652,7 +477652,7 @@ cards:
       filter:
         types:
         - creature
-        any_of: &id316
+        any_of: &id315
         - race_has: ジョーカーズ
         - race_has: ビートジョッキー
     mod:
@@ -477689,7 +477689,7 @@ cards:
           filter:
             types:
             - creature
-            any_of: *id316
+            any_of: *id315
       then:
       - op: may
         body:
@@ -477720,7 +477720,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id317
+    effect: &id316
     - op: may
       body:
       - op: move
@@ -477744,7 +477744,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id317
+    effect: *id316
   source:
     official: dmrp07-028
     review: pending
@@ -477813,7 +477813,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id318
+    effect: &id317
     - op: mana_put
       select:
         zone: deck
@@ -477841,7 +477841,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id318
+    effect: *id317
   source:
     official: dmr18-024
     review: pending
@@ -478104,7 +478104,7 @@ cards:
       subject: self
     effect:
     - op: modify
-      select: &id319
+      select: &id318
         zone: hand
         owner: you
         filter:
@@ -478160,7 +478160,7 @@ cards:
       subject: self
     effect:
     - op: modify
-      select: *id319
+      select: *id318
       duration: end_of_turn
       dynamic: true
       mod:
@@ -478205,7 +478205,7 @@ cards:
     - op: may
       body:
       - op: modify
-        select: *id319
+        select: *id318
         duration: end_of_turn
         dynamic: true
         mod:
@@ -480075,8 +480075,28 @@ cards:
       exists:
         ref: pile
         zone: deck
-        filter: &id320
+        filter: &id319
           race_has: ドラゴン
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id319
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id320
+          types:
+          - creature
+          not_race_has: ドラゴン
     then:
     - op: may
       body:
@@ -480095,26 +480115,6 @@ cards:
         zone: deck
         filter: &id321
           types:
-          - creature
-          not_race_has: ドラゴン
-    then:
-    - op: may
-      body:
-      - op: move
-        select:
-          ref: pile
-          zone: deck
-          filter: *id321
-          count: 1
-        to: hand
-        reason: put
-  - op: if
-    cond:
-      exists:
-        ref: pile
-        zone: deck
-        filter: &id322
-          types:
           - spell
     then:
     - op: may
@@ -480123,7 +480123,7 @@ cards:
         select:
           ref: pile
           zone: deck
-          filter: *id322
+          filter: *id321
           count: 1
         to: hand
         reason: put
@@ -480164,9 +480164,28 @@ cards:
       exists:
         ref: pile
         zone: deck
-        filter: &id323
+        filter: &id322
           types:
           - creature
+    then:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: pile
+          zone: deck
+          filter: *id322
+          count: 1
+        to: hand
+        reason: put
+  - op: if
+    cond:
+      exists:
+        ref: pile
+        zone: deck
+        filter: &id323
+          types:
+          - spell
     then:
     - op: may
       body:
@@ -480185,7 +480204,7 @@ cards:
         zone: deck
         filter: &id324
           types:
-          - spell
+          - cross_gear
     then:
     - op: may
       body:
@@ -480204,25 +480223,6 @@ cards:
         zone: deck
         filter: &id325
           types:
-          - cross_gear
-    then:
-    - op: may
-      body:
-      - op: move
-        select:
-          ref: pile
-          zone: deck
-          filter: *id325
-          count: 1
-        to: hand
-        reason: put
-  - op: if
-    cond:
-      exists:
-        ref: pile
-        zone: deck
-        filter: &id326
-          types:
           - g_castle
     then:
     - op: may
@@ -480231,7 +480231,7 @@ cards:
         select:
           ref: pile
           zone: deck
-          filter: *id326
+          filter: *id325
           count: 1
         to: hand
         reason: put
@@ -480302,7 +480302,7 @@ cards:
         zone: deck
         owner: you
         look: true
-        filter: &id327
+        filter: &id326
           types:
           - creature
           name_has: 漢
@@ -480319,7 +480319,7 @@ cards:
       select:
         zone: hand
         owner: you
-        filter: *id327
+        filter: *id326
         count: all
         up_to: true
       as: picks2
@@ -480812,7 +480812,7 @@ cards:
       select:
         zone: bz
         owner: you
-        filter: &id328
+        filter: &id327
           types:
           - creature
           not_types:
@@ -480825,7 +480825,7 @@ cards:
         zone: bz
         owner: opp
         chooser: opp
-        filter: *id328
+        filter: *id327
         count: 2
       to: mana
       reason: charge
@@ -485605,7 +485605,7 @@ cards:
     mod:
       cost:
         amount: -2
-        count: &id329
+        count: &id328
           zone: bz
           owner: you
           filter:
@@ -485622,7 +485622,7 @@ cards:
     mod:
       cost:
         amount: -2
-        count: *id329
+        count: *id328
   source:
     official: dm26sd1-p001
     review: pending
@@ -485679,7 +485679,7 @@ cards:
     mod:
       cost:
         amount: -2
-        count: &id330
+        count: &id329
           bundle_of:
             zone: shield
             owner: you
@@ -485739,7 +485739,7 @@ cards:
     mod:
       cost:
         amount: -2
-        count: *id330
+        count: *id329
       cost_min: 1
   source:
     official: dm26rp3-006
@@ -487763,8 +487763,13 @@ cards:
     aliases:
     - dm26ex4-cho035
     review: approved
-    notes: 両面フィールド。『裏側にする』は per-object の旗 flipped（op flip / cond flipped。ゾーンを移ると表に戻る）で表し、表の能力は if not flipped、裏の能力は if flipped で切り替える。獄鬼夜城側の「次に召喚する自分のクリーチャーのコストを2少なくする（0以下にならない）」は、そのターンの印 gokuki_discount（シールド墓地置き＋ドロー時に付く）が立ち、かつ gokuki_used（召喚で付く）が無い間だけ手札のクリーチャーに効く常在型（ターン単位の印なので同ターンに両者の裏側が同時に効く場合は区別しない近似）。2026-12-03 koba 承認で変換、2026-12-15 裏側を追加。
-  text: '欲望の邪道 ニガ=アブシューム: クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。 / 自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道 獄鬼夜城》側にしてもよい。 ／ 支配の邪道 獄鬼夜城: 自分のターンのはじめに、自分のシールドを１つ墓地に置いてもよい。そうしたら、カードを１枚引き、このターン、次に召喚する自分のクリーチャーのコストを２少なくする。ただし、コストは０以下にはならない。 / 自分のシールドが離れた時、このフィールドを《欲望の邪道 ニガ=アブシューム》側にしてもよい。'
+    notes: 両面フィールド。『裏側にする』は per-object の旗 flipped（op flip / cond flipped。ゾーンを移ると表に戻る）で表し、表の能力は
+      if not flipped、裏の能力は if flipped で切り替える。獄鬼夜城側の「次に召喚する自分のクリーチャーのコストを2少なくする（0以下にならない）」は、そのターンの印
+      gokuki_discount（シールド墓地置き＋ドロー時に付く）が立ち、かつ gokuki_used（召喚で付く）が無い間だけ手札のクリーチャーに効く常在型（ターン単位の印なので同ターンに両者の裏側が同時に効く場合は区別しない近似）。2026-12-03
+      koba 承認で変換、2026-12-15 裏側を追加。
+  text: '欲望の邪道 ニガ=アブシューム: クリーチャーがシールドをブレイクした時、そのクリーチャーを破壊する。 / 自分のクリーチャーが破壊される時、かわりにこのフィールドを《支配の邪道
+    獄鬼夜城》側にしてもよい。 ／ 支配の邪道 獄鬼夜城: 自分のターンのはじめに、自分のシールドを１つ墓地に置いてもよい。そうしたら、カードを１枚引き、このターン、次に召喚する自分のクリーチャーのコストを２少なくする。ただし、コストは０以下にはならない。
+    / 自分のシールドが離れた時、このフィールドを《欲望の邪道 ニガ=アブシューム》側にしてもよい。'
 - id: dm29-010
   name: 氷牙バブル・ヘルマー公
   types:
@@ -489432,7 +489437,7 @@ cards:
       all:
       - hyper: true
       - cmp:
-        - &id331
+        - &id330
           max_power:
             zone: bz
             owner: you
@@ -489453,7 +489458,7 @@ cards:
             filter:
               types:
               - creature
-              power_ge: *id331
+              power_ge: *id330
         - ==
         - 1
     effect:
@@ -489507,7 +489512,7 @@ cards:
     if:
       all:
       - cmp:
-        - &id332
+        - &id331
           max_power:
             zone: bz
             owner: you
@@ -489528,7 +489533,7 @@ cards:
             filter:
               types:
               - creature
-              power_ge: *id332
+              power_ge: *id331
         - ==
         - 1
     effect:
@@ -490155,7 +490160,7 @@ cards:
           - creature
           evolution: true
     then:
-    - &id333
+    - &id332
       op: modify
       select:
         zone: bz
@@ -490169,7 +490174,7 @@ cards:
         grant:
         - unblockable
       duration: end_of_turn
-    - &id334
+    - &id333
       op: delayed_trigger
       when:
         event: turn_end
@@ -490186,8 +490191,8 @@ cards:
     else:
     - op: modal
       modes:
+      - - *id332
       - - *id333
-      - - *id334
   source:
     official: dm32-016
     review: pending
@@ -501118,7 +501123,7 @@ cards:
       zone: bz
       owner: you
     mod:
-      add_civs: &id335
+      add_civs: &id334
       - light
       - water
       - darkness
@@ -501129,7 +501134,7 @@ cards:
       zone: deck
       owner: you
     mod:
-      add_civs: *id335
+      add_civs: *id334
   text: 'W・ブレイカー
 
     このクリーチャーが出た時または攻撃する時、コスト５以下のクリーチャーを１体、自分のマナゾーンから出してもよい。
@@ -501563,7 +501568,7 @@ cards:
     - op: draw
       count: 1
   - kind: trigger
-    when: &id336
+    when: &id335
       event: cast
       from: hand
       subject:
@@ -501586,7 +501591,7 @@ cards:
           exists:
             ref: paid
         then:
-        - &id337
+        - &id336
           op: play_free
           select:
             zone: graveyard
@@ -501647,11 +501652,11 @@ cards:
   - kind: trigger
     if:
       hyper: true
-    when: *id336
+    when: *id335
     effect:
     - op: may
       body:
-      - *id337
+      - *id336
   mana: 1
   text: 'ブロッカー
 
@@ -502678,7 +502683,7 @@ cards:
         types:
         - creature
         name:
-          names_of: &id338
+          names_of: &id337
             zone: shield
             owner: opp
             filter:
@@ -502696,7 +502701,7 @@ cards:
         types:
         - creature
         name:
-          names_of: *id338
+          names_of: *id337
     mod:
       deny:
       - enter_bz
@@ -502708,7 +502713,7 @@ cards:
         types:
         - creature
         name:
-          names_of: *id338
+          names_of: *id337
     mod:
       deny:
       - enter_bz
@@ -502720,7 +502725,7 @@ cards:
         types:
         - creature
         name:
-          names_of: *id338
+          names_of: *id337
     mod:
       deny:
       - enter_bz
@@ -502732,7 +502737,7 @@ cards:
         types:
         - creature
         name:
-          names_of: *id338
+          names_of: *id337
     mod:
       deny:
       - enter_bz
@@ -515544,7 +515549,7 @@ cards:
         to: bz
         subject: self
         reason: summon
-      effect: &id339
+      effect: &id338
       - op: may
         body:
         - op: cast_face
@@ -515559,7 +515564,7 @@ cards:
       when:
         event: attack
         subject: self
-      effect: *id339
+      effect: *id338
   - name: 天上天下輪廻天頂
     types:
     - spell
@@ -515761,7 +515766,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id340
+    effect: &id339
     - op: draw
       count: 1
     - op: may
@@ -515777,7 +515782,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id340
+    effect: *id339
   - kind: trigger
     when:
       event: turn_end
@@ -516054,7 +516059,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id341
+    effect: &id340
     - op: may
       body:
       - op: move
@@ -516078,7 +516083,7 @@ cards:
         filter:
           types:
           - spell
-    effect: *id341
+    effect: *id340
   - kind: static
     affects:
       zone: hand
@@ -516169,7 +516174,7 @@ cards:
         filter:
           types:
           - creature
-    effect: &id342
+    effect: &id341
     - op: destroy
       select:
         zone: bz
@@ -516189,7 +516194,7 @@ cards:
         filter:
           types:
           - creature
-    effect: *id342
+    effect: *id341
   keywords:
   - double_breaker
   source:
@@ -516291,7 +516296,7 @@ cards:
   abilities:
   - kind: static
     affects: self
-    if: &id343
+    if: &id342
       cmp:
       - count:
           zone: mana
@@ -516317,7 +516322,7 @@ cards:
     when:
       event: attack
       subject: self
-    if: *id343
+    if: *id342
     effect:
     - op: destroy
       select:
@@ -521654,7 +521659,7 @@ cards:
           - creature
     if:
       cmp:
-      - &id344
+      - &id343
         count:
           zone: shield
           owner: you
@@ -521672,7 +521677,7 @@ cards:
   - kind: state
     if:
       cmp:
-      - *id344
+      - *id343
       - '>='
       - 10
     effect:
@@ -521713,7 +521718,7 @@ cards:
   - kind: static
     zone: hand
     affects: self
-    if: &id345
+    if: &id344
       exists:
         zone: mana
         owner: you
@@ -521723,7 +521728,7 @@ cards:
       cost: -1
   - kind: static
     affects: self
-    if: *id345
+    if: *id344
     mod:
       allow:
       - attack_player
@@ -525078,14 +525083,14 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id346
+    effect: &id345
     - op: draw
       count: 1
   - kind: trigger
     when:
       event: attack
       subject: self
-    effect: *id346
+    effect: *id345
   - kind: static
     affects:
       owner: you
@@ -525651,7 +525656,7 @@ cards:
       to: bz
       subject: self
       stacked: true
-    effect: &id347
+    effect: &id346
     - op: may
       body:
       - op: choose
@@ -525685,7 +525690,7 @@ cards:
     when:
       event: evolve_base
       subject: self
-    effect: *id347
+    effect: *id346
   source:
     official: dm25rp2-049
     review: pending
@@ -526086,7 +526091,7 @@ cards:
       to: bz
       subject: self
     effect:
-    - &id348
+    - &id347
       op: move
       select:
         zone: graveyard
@@ -526104,7 +526109,7 @@ cards:
       event: attack
       subject: self
     effect:
-    - *id348
+    - *id347
   source:
     official: dm22ex2-s01
     review: pending
@@ -527187,7 +527192,7 @@ cards:
         count: 1
   - kind: static
     affects: self
-    if: &id349
+    if: &id348
       cmp:
       - count:
           zone:
@@ -527207,7 +527212,7 @@ cards:
       subject: self
     if:
       all:
-      - *id349
+      - *id348
       - cmp:
         - count:
             zone: shield
@@ -527450,7 +527455,7 @@ cards:
   - kind: trigger
     when:
       event: attack
-      subject: &id350
+      subject: &id349
         owner: you
         filter:
           types:
@@ -527466,7 +527471,7 @@ cards:
   - kind: trigger
     when:
       event: attack
-      subject: *id350
+      subject: *id349
       target:
         owner: opp
         filter:
@@ -528049,7 +528054,7 @@ cards:
     affects:
       zone: bz
       owner: you
-      filter: &id351
+      filter: &id350
         types:
         - creature
         any_of:
@@ -528066,7 +528071,7 @@ cards:
       reason: destroy
       subject:
         owner: you
-        filter: *id351
+        filter: *id350
     effect:
     - op: choose
       select:
@@ -528315,7 +528320,7 @@ cards:
       event: battle_start
       subject:
         owner: you
-        filter: &id352
+        filter: &id351
           types:
           - creature
           race_has: ハンター
@@ -528333,7 +528338,7 @@ cards:
       event: battle_start
       opponent:
         owner: you
-        filter: *id352
+        filter: *id351
     effect:
     - op: modify
       select:
@@ -530078,7 +530083,7 @@ cards:
         count:
           zone: bz
           owner: you
-          filter: &id353
+          filter: &id352
             types:
             - creature
             race_has: スノーフェアリー
@@ -530089,7 +530094,7 @@ cards:
       subject:
         owner: you
         other: true
-        filter: *id353
+        filter: *id352
     instead:
     - op: battle_substitute
   - kind: static
@@ -530097,7 +530102,7 @@ cards:
       zone: bz
       owner: you
       other: true
-      filter: *id353
+      filter: *id352
     mod:
       grant:
       - blocker
@@ -530108,7 +530113,7 @@ cards:
       zone: bz
       owner: you
       other: true
-      filter: *id353
+      filter: *id352
     mod:
       gain:
       - kind: trigger
@@ -530309,7 +530314,7 @@ cards:
         count:
           zone: bz
           owner: you
-          filter: &id354
+          filter: &id353
             types:
             - creature
             race_has: ドラゴン
@@ -530323,7 +530328,7 @@ cards:
         count:
           zone: mana
           owner: you
-          filter: *id354
+          filter: *id353
       cost_min: 1
   - kind: static
     affects:
@@ -530603,10 +530608,10 @@ cards:
           filter:
             types:
             - creature
-            cost_le: &id355
+            cost_le: &id354
               cost_of:
                 ref: event.subject
-            cost_ge: *id355
+            cost_ge: *id354
           exclude:
             ref: event.subject
     effect:
@@ -530690,7 +530695,7 @@ cards:
           sum:
           - entered:
               owner: you
-              filter: &id356
+              filter: &id355
                 civs:
                 - nature
                 types:
@@ -530709,7 +530714,7 @@ cards:
           - count:
               zone: bz
               owner: you
-              filter: *id356
+              filter: *id355
           - '>='
           - 5
   source:
@@ -531537,7 +531542,7 @@ cards:
       reason: put
   - kind: trigger
     zone: hand
-    when: &id357
+    when: &id356
       event: move
       to: bz
       subject:
@@ -531578,7 +531583,7 @@ cards:
             - 魔導具
   - kind: trigger
     zone: hand
-    when: &id358
+    when: &id357
       event: cast
       subject:
         owner: you
@@ -531618,7 +531623,7 @@ cards:
             - 魔導具
   - kind: trigger
     zone: graveyard
-    when: *id357
+    when: *id356
     if:
       cmp:
       - sum:
@@ -531650,7 +531655,7 @@ cards:
             - 魔導具
   - kind: trigger
     zone: graveyard
-    when: *id358
+    when: *id357
     if:
       cmp:
       - sum:
@@ -531730,7 +531735,7 @@ cards:
         count:
           zone: shield
           owner: you
-          filter: &id359
+          filter: &id358
             types:
             - g_castle
             face_up: true
@@ -531760,7 +531765,7 @@ cards:
       exists:
         zone: shield
         owner: you
-        filter: *id359
+        filter: *id358
     mod:
       grant:
       - s_trigger
@@ -531827,7 +531832,7 @@ cards:
       reason: destroy
       subject:
         owner: you
-        filter: &id360
+        filter: &id359
           types:
           - creature
           race_has: ファンキー・ナイトメア
@@ -531836,7 +531841,7 @@ cards:
       - count:
           zone: graveyard
           owner: you
-          filter: *id360
+          filter: *id359
       - '>='
       - 4
     instead:
@@ -531869,7 +531874,7 @@ cards:
           zone: graveyard
           owner: you
           other: true
-          filter: *id360
+          filter: *id359
       - '>='
       - 4
     effect:
@@ -534309,7 +534314,7 @@ cards:
   - フェニックス
   mana: 1
   evolve_from:
-    races: &id361
+    races: &id360
     - グランド・デビル
     - ティラノ・ドレイク
     - ディープ・マリーン
@@ -534360,7 +534365,7 @@ cards:
         zone: graveyard
         owner: you
         filter:
-          races: *id361
+          races: *id360
         count: any
       as: back
     - op: move
@@ -535101,7 +535106,7 @@ cards:
       event: move
       from: bz
       subject: self
-    if: &id362
+    if: &id361
       cmp:
       - count:
           under_of: self
@@ -535120,7 +535125,7 @@ cards:
     optional: true
     when:
       event: lose
-    if: *id362
+    if: *id361
     instead:
     - op: move
       select:
@@ -543252,7 +543257,7 @@ cards:
         filter:
           types:
           - spell
-    if: &id363
+    if: &id362
       cmp:
       - sum:
         - turn_count:
@@ -543282,7 +543287,7 @@ cards:
         filter:
           types:
           - creature
-    if: *id363
+    if: *id362
     effect:
     - op: may
       body:
@@ -544061,7 +544066,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id364
+    effect: &id363
     - op: choose
       select:
         zone: deck
@@ -544097,7 +544102,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id364
+    effect: *id363
   keywords:
   - speed_attacker
   - double_breaker
@@ -546672,7 +546677,7 @@ cards:
       then:
       - op: modal
         modes:
-        - - &id365
+        - - &id364
             op: move
             select:
               zone: deck
@@ -546695,7 +546700,7 @@ cards:
               owner: you
               count: 1
       else:
-      - *id365
+      - *id364
 - id: dmrp18-s06
   name: アアルカイト ＜ペガサ.Star＞
   types:
@@ -547273,12 +547278,12 @@ cards:
     then:
     - op: modal
       modes:
-      - &id370
-        - &id366
+      - &id369
+        - &id365
           op: shuffle
           player: you
           zone: graveyard
-        - &id367
+        - &id366
           op: move
           select:
             zone: graveyard
@@ -547289,8 +547294,8 @@ cards:
               ref: self
           to: hand
           reason: return
-      - &id371
-        - &id368
+      - &id370
+        - &id367
           op: may
           body:
           - op: move
@@ -547303,18 +547308,18 @@ cards:
               count: 1
             to: hand
             reason: return
-        - &id369
+        - &id368
           op: shuffle
           player: you
-      - - *id366
+      - - *id365
+        - *id366
         - *id367
         - *id368
-        - *id369
     else:
     - op: modal
       modes:
+      - *id369
       - *id370
-      - *id371
 - id: dmrp19-a05
   name: Code:1500 <アダム.Star>
   types:
@@ -547707,7 +547712,7 @@ cards:
     - op: mark
       name: neromanov_first_attacked
       of_self: true
-    - &id372
+    - &id371
       op: discard
       select:
         zone: hand
@@ -547725,7 +547730,7 @@ cards:
     - op: mark
       name: neromanov_first_attacked
       of_self: true
-    - *id372
+    - *id371
 - id: dmrp21-016
   name: ZEROの急襲 フォールアウト
   types:
@@ -548421,7 +548426,7 @@ cards:
     if:
       all:
       - is_turn: you
-      - &id373
+      - &id372
         cmp:
         - used_count:
             owner: you
@@ -548448,7 +548453,7 @@ cards:
     if:
       all:
       - is_turn: you
-      - *id373
+      - *id372
     effect:
     - op: may
       body:
@@ -548597,7 +548602,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id374
+    effect: &id373
     - op: move
       select:
         zone: deck
@@ -548609,7 +548614,7 @@ cards:
     when:
       event: attack
       subject: self
-    effect: *id374
+    effect: *id373
   - kind: declare
     zone: hand
     when:
@@ -552442,7 +552447,7 @@ cards:
         types:
         - creature
         race_has: ジョーカーズ
-    mod: &id375
+    mod: &id374
       opt_reduce:
         amount: 2
         then: deck_bottom_draw
@@ -552455,7 +552460,7 @@ cards:
         types:
         - creature
         race_has: ジョーカーズ
-    mod: *id375
+    mod: *id374
   - kind: static
     affects:
       zone: bz
@@ -552987,7 +552992,7 @@ cards:
                     - evolution
                   - neo: true
                 count: 1
-          - &id376
+          - &id375
             - op: choose
               select:
                 ref: event.was_under
@@ -553013,7 +553018,7 @@ cards:
               stack_on:
                 ref: sh_base
                 count: 1
-        else: *id376
+        else: *id375
 - id: dm25rp3-034
   name: ～卿騒の蒸気大作戦～
   types:
@@ -553282,7 +553287,7 @@ cards:
           types:
           - creature
       from_under: false
-    effect: &id377
+    effect: &id376
     - op: may
       body:
       - op: put_under
@@ -553296,7 +553301,7 @@ cards:
     when:
       event: turn_start
       player: you
-    effect: *id377
+    effect: *id376
   - kind: static
     affects: self
     if:
@@ -554328,12 +554333,12 @@ cards:
         - count:
             zone: bz
             owner: you
-            filter: &id378
+            filter: &id377
               race_has: ジョーカーズ
         - count:
             zone: mana
             owner: you
-            filter: *id378
+            filter: *id377
       - '>='
       - 4
     mod:
@@ -554355,7 +554360,7 @@ cards:
     - op: move
       select:
         ref: pile
-        filter: *id378
+        filter: *id377
         count: 1
         up_to: true
       to: hand
@@ -554465,12 +554470,12 @@ cards:
         - count:
             zone: bz
             owner: you
-            filter: &id379
+            filter: &id378
               race_has: ジョーカーズ
         - count:
             zone: mana
             owner: you
-            filter: *id379
+            filter: *id378
       - '>='
       - 10
     instead:
@@ -555205,7 +555210,7 @@ cards:
         exists:
           zone: bz
           owner: opp
-          filter: &id380
+          filter: &id379
             types:
             - creature
             keyword: blocker
@@ -555220,7 +555225,7 @@ cards:
           select:
             zone: bz
             owner: opp
-            filter: *id380
+            filter: *id379
             count: 1
           as: chosen
         - op: modify
@@ -555289,7 +555294,7 @@ cards:
         exists:
           zone: bz
           owner: opp
-          filter: &id381
+          filter: &id380
             types:
             - creature
             keyword: blocker
@@ -555305,7 +555310,7 @@ cards:
           select:
             zone: bz
             owner: opp
-            filter: *id381
+            filter: *id380
             count: 1
           as: chosen
         - op: modify
@@ -556240,27 +556245,27 @@ cards:
       - op: modal
         count: 1
         modes:
-        - - &id382
+        - - &id381
             op: tap
             select:
               zone: mana
               owner: opp
               count: 1
             no_untap_next: true
-          - &id383
+          - &id382
             op: break
             count: 1
             player: opp
+        - &id383
+          - *id381
         - &id384
           - *id382
-        - &id385
-          - *id383
       else:
       - op: modal
         count: 1
-        modes: &id386
+        modes: &id385
+        - *id383
         - *id384
-        - *id385
   - kind: trigger
     when:
       event: attack
@@ -556277,14 +556282,14 @@ cards:
       - op: modal
         count: 1
         modes:
-        - - *id382
-          - *id383
+        - - *id381
+          - *id382
+        - *id383
         - *id384
-        - *id385
       else:
       - op: modal
         count: 1
-        modes: *id386
+        modes: *id385
   source:
     official: dm25ex3-rp4s03
     review: pending
@@ -556668,12 +556673,12 @@ cards:
   abilities:
   - kind: trigger
     zone: shield
-    when: &id387
+    when: &id386
       event: turn_start
       player: you
-    if: &id388
+    if: &id387
       face_up: true
-    effect: &id389
+    effect: &id388
     - op: summon_self
   - kind: static
     affects:
@@ -556691,9 +556696,9 @@ cards:
       gain:
       - kind: trigger
         zone: shield
-        when: *id387
-        if: *id388
-        effect: *id389
+        when: *id386
+        if: *id387
+        effect: *id388
   - kind: static
     affects:
       zone: hand
@@ -556710,9 +556715,9 @@ cards:
       gain:
       - kind: trigger
         zone: shield
-        when: *id387
-        if: *id388
-        effect: *id389
+        when: *id386
+        if: *id387
+        effect: *id388
   - kind: static
     affects:
       zone: mana
@@ -556729,9 +556734,9 @@ cards:
       gain:
       - kind: trigger
         zone: shield
-        when: *id387
-        if: *id388
-        effect: *id389
+        when: *id386
+        if: *id387
+        effect: *id388
   - kind: static
     affects:
       zone: graveyard
@@ -556748,9 +556753,9 @@ cards:
       gain:
       - kind: trigger
         zone: shield
-        when: *id387
-        if: *id388
-        effect: *id389
+        when: *id386
+        if: *id387
+        effect: *id388
   - kind: static
     affects:
       zone: deck
@@ -556767,9 +556772,9 @@ cards:
       gain:
       - kind: trigger
         zone: shield
-        when: *id387
-        if: *id388
-        effect: *id389
+        when: *id386
+        if: *id387
+        effect: *id388
   - kind: static
     affects:
       zone: shield
@@ -556786,9 +556791,9 @@ cards:
       gain:
       - kind: trigger
         zone: shield
-        when: *id387
-        if: *id388
-        effect: *id389
+        when: *id386
+        if: *id387
+        effect: *id388
 - id: dm23rp1-4a
   name: SC龍飛→SC風流
   types:
@@ -560604,7 +560609,7 @@ cards:
     - powered_breaker
     - z_rush
     abilities:
-    - &id390
+    - &id389
       kind: trigger
       when:
         event: move
@@ -560659,7 +560664,7 @@ cards:
     - powered_breaker
     - z_rush
     abilities:
-    - *id390
+    - *id389
     - kind: static
       affects:
         zone: graveyard
@@ -560804,7 +560809,7 @@ cards:
     mod:
       power:
         amount: 4000
-        count: &id391
+        count: &id390
           zone: bz
           owner: you
           filter:
@@ -560812,7 +560817,7 @@ cards:
             - fortress
       breaks_add:
         amount: 1
-        count: *id391
+        count: *id390
 - id: dmrp20-033
   name: ググッピー ＜鮫.Star＞
   types:
@@ -561178,7 +561183,7 @@ cards:
     - count:
         zone: bz
         owner: you
-        filter: &id392
+        filter: &id391
           types:
           - gr
           civs:
@@ -561205,7 +561210,7 @@ cards:
     select:
       zone: bz
       owner: you
-      filter: *id392
+      filter: *id391
       count: all
     mod:
       gain:
@@ -563227,7 +563232,7 @@ cards:
       - ==
       - 1
     instead:
-    - &id393
+    - &id392
       op: move
       select:
         zone: bz
@@ -563253,7 +563258,7 @@ cards:
       - ==
       - 1
     instead:
-    - *id393
+    - *id392
     - op: move
       select:
         ref: event.subject
@@ -570009,9 +570014,9 @@ cards:
         zone: hand
         owner: you
         filter:
-          races: &id394
+          races: &id393
           - ジョーカーズ
-          cost_eq_ref: &id395
+          cost_eq_ref: &id394
             ref: event.subject
     optional: true
     instead:
@@ -570020,8 +570025,8 @@ cards:
         zone: hand
         owner: you
         filter:
-          races: *id394
-          cost_eq_ref: *id395
+          races: *id393
+          cost_eq_ref: *id394
         count: 1
       to: graveyard
       reason: discard
@@ -576150,7 +576155,7 @@ cards:
       event: move
       to: bz
       subject: self
-    effect: &id396
+    effect: &id395
     - op: choose
       select:
         zone: hand
@@ -576181,7 +576186,7 @@ cards:
       to: graveyard
       reason: destroy
       subject: self
-    effect: *id396
+    effect: *id395
   source:
     official: dm25ex4-t17
     review: pending
@@ -583324,7 +583329,7 @@ cards:
     mod:
       power:
         amount: 5000
-        count: &id397
+        count: &id396
           zone: bz
           owner: opp
           filter:
@@ -583332,7 +583337,7 @@ cards:
             - psychic
       breaks:
         amount: 1
-        count: *id397
+        count: *id396
   source:
     official: dmr05-066
     review: pending
@@ -583400,7 +583405,7 @@ cards:
       filter:
         types:
         - creature
-        name: &id398
+        name: &id397
           names_of:
             zone: hyper
             owner: opp
@@ -583417,7 +583422,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -583428,7 +583433,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -583439,7 +583444,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -583450,7 +583455,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -583461,7 +583466,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -583472,7 +583477,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -583483,7 +583488,7 @@ cards:
       filter:
         types:
         - creature
-        name: *id398
+        name: *id397
     mod:
       deny:
       - enter_bz
@@ -587280,7 +587285,7 @@ cards:
       subject: self
     effect:
     - op: move
-      select: &id399
+      select: &id398
         zone: gr
         owner: you
         from_top: 1
@@ -587472,7 +587477,7 @@ cards:
       subject: self
     effect:
     - op: move
-      select: *id399
+      select: *id398
       to: bz
       reason: summon
   - kind: static
@@ -587569,7 +587574,7 @@ cards:
   text: GR召喚する。このターン、そのGRクリーチャーに「マッハファイター」を与える。 / バトルゾーンに自分のGRクリーチャーが３体以上あれば、このターン、自分のGRクリーチャーすべてのパワーを+6000し、「W・ブレイカー」を与える。
   spell:
   - op: move
-    select: *id399
+    select: *id398
     to: bz
     reason: summon
     as: grc
@@ -587796,7 +587801,7 @@ cards:
       subject: self
     effect:
     - op: move
-      select: *id399
+      select: *id398
       to: bz
       reason: summon
   - kind: static
@@ -589215,7 +589220,7 @@ cards:
         gear:
           ref: put_dh
           filter:
-            not_types: &id400
+            not_types: &id399
             - creature
             - fortress
             - tamaseed
@@ -589278,7 +589283,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -589349,7 +589354,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: trigger
@@ -589434,7 +589439,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -589485,7 +589490,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -589539,7 +589544,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -589616,7 +589621,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: trigger
@@ -589683,7 +589688,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -589736,7 +589741,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -589795,7 +589800,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -589840,7 +589845,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -589891,7 +589896,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -589959,7 +589964,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: trigger
@@ -590028,7 +590033,7 @@ cards:
           gear:
             ref: put_dh
             filter:
-              not_types: *id400
+              not_types: *id399
           to:
             ref: self
       - - op: move
@@ -590049,7 +590054,7 @@ cards:
           gear:
             ref: put_dh
             filter:
-              not_types: *id400
+              not_types: *id399
           to:
             ref: self
   source:
@@ -590104,7 +590109,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -590185,7 +590190,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -590240,7 +590245,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -590291,7 +590296,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -590353,7 +590358,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -590400,7 +590405,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -590463,7 +590468,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -590525,7 +590530,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -590591,7 +590596,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: static
@@ -590659,7 +590664,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -590706,7 +590711,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   source:
@@ -590756,7 +590761,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
   - kind: trigger
@@ -590826,7 +590831,7 @@ cards:
       gear:
         ref: put_dh
         filter:
-          not_types: *id400
+          not_types: *id399
       to:
         ref: self
     if:
@@ -590898,7 +590903,7 @@ cards:
           filter:
             types:
             - dragheart
-            not_types: *id400
+            not_types: *id399
             civs:
             - fire
             cost_le: 4
@@ -590910,7 +590915,7 @@ cards:
         gear:
           ref: put_dh
           filter:
-            not_types: *id400
+            not_types: *id399
         to:
           ref: self
   - name: 「助けて！モルト!!」
@@ -591036,7 +591041,7 @@ cards:
       - count:
           zone: mana
           owner: you
-          filter: &id401
+          filter: &id400
             types:
             - creature
             civs:
@@ -591130,7 +591135,7 @@ cards:
       - count:
           zone: mana
           owner: you
-          filter: *id401
+          filter: *id400
       - '>='
       - 7
     effect:
@@ -591182,7 +591187,7 @@ cards:
           not_types:
           - creature
           cost_le: 4
-          civs: &id402
+          civs: &id401
             civs_of:
               zone: mana
               owner: you
@@ -591406,7 +591411,7 @@ cards:
           not_types:
           - creature
           cost_le: 4
-          civs: *id402
+          civs: *id401
         count: 1
       to: bz
       reason: put
@@ -591472,7 +591477,7 @@ cards:
           not_types:
           - creature
           cost_le: 4
-          civs: *id402
+          civs: *id401
         count: 1
       to: bz
       reason: put
@@ -591531,7 +591536,7 @@ cards:
           not_types:
           - creature
           cost_le: 4
-          civs: *id402
+          civs: *id401
         count: 1
       to: bz
       reason: put
@@ -591651,7 +591656,7 @@ cards:
           not_types:
           - creature
           cost_le: 3
-          civs: *id402
+          civs: *id401
         count: 1
       to: bz
       reason: put
@@ -591718,7 +591723,7 @@ cards:
             not_types:
             - creature
             cost_le: 3
-            civs: *id402
+            civs: *id401
           count: 1
         to: bz
         reason: put
@@ -591766,7 +591771,7 @@ cards:
           not_types:
           - creature
           cost_le: 3
-          civs: *id402
+          civs: *id401
         count: 1
       to: bz
       reason: put
@@ -591848,7 +591853,7 @@ cards:
           not_types:
           - creature
           cost_le: 4
-          civs: *id402
+          civs: *id401
         count: 1
       to: bz
       reason: put
@@ -595105,3 +595110,665 @@ cards:
     notes: '中央G・リンク360は keywords [center_g_link, g_link_360] の二重付けで表し、手順（名前の選び直し＝追加名の上書き、強制リンク外し1枚、好きな数とのリンク）はエンジン側
       h_g_link の360分岐が持つ。裁定の固定: 「リンク可能なカード」はG・リンク持ち（位置型・名前指定型・360）なら条件不問で全部。逸脱: 選ぶ名前の候補は原文の任意の名前ではなく両デッキのクリーチャー名に限る（choose_name
       の既存慣行）。複数360・同時出場の処理順は固定順で割り切る。360合流時は、いずれかタップしていれば全員タップに寄せる。'
+- id: dm26ex4-015
+  name: DREAMの逆転撃
+  types:
+  - spell
+  civs:
+  - light
+  - water
+  - fire
+  - nature
+  cost: 7
+  mana: 1
+  text: 'この呪文を唱えられなくする効果を無視する。
+
+    逆転撃 {lwfn05}：クリーチャーが自分を攻撃する時、その攻撃中に「逆転撃」を使っていなければ、この呪文を自分の手札からコストを支払わずに唱えてもよい。そうしたら、次の自分のターンのはじめに{lwfn05}を支払う。支払えなければ、自分はゲームに負ける。
+
+    コスト７以下のエレメントを１つ、自分の超次元ゾーンから出す。それがウエポンなら、自分のクリーチャーに装備する。その後、自分と相手のクリーチャーを１体ずつ選んでもよい。その２体をバトルさせる。'
+  source:
+    official: dm26ex4-015
+    review: pending
+    notes: 'ラウンド253のpartial（逆転撃declare＋バトル）に第923弾の2点を追加: ignore_deny_castはdmex18-025同型のstatic
+      ignore_deny [cast]、超次元出しはmove hyper cost_le7 as e＋cross_free（ウエポン判定not_types
+      [creature, fortress, tamaseed]、dm25ex2-030先例）。エレメントは永久物のみを指すためtypes列挙で呪文を除く。原文と厳密一致。'
+  abilities:
+  - kind: static
+    affects: self
+    zone: hand
+    mod:
+      ignore_deny:
+      - cast
+  - kind: declare
+    zone: hand
+    when:
+      event: attack
+      subject:
+        owner: opp
+      target: player
+    if:
+      not:
+        marked:
+          name: reversal_strike
+          scope: attack
+    effect:
+    - op: if
+      cond:
+        not:
+          marked:
+            name: reversal_strike
+            scope: attack
+      then:
+      - op: mark
+        name: reversal_strike
+        scope: attack
+      - op: play_free
+        select:
+          ref: self
+      - op: delayed_trigger
+        when:
+          event: turn_start
+          player: you
+        duration: permanent
+        effect:
+        - op: pay_or_lose
+          cost: 5
+          civs:
+          - light
+          - water
+          - fire
+          - nature
+  spell:
+  - op: move
+    select:
+      zone: hyper
+      owner: you
+      filter:
+        types:
+        - creature
+        - dragheart
+        - fortress
+        - tamaseed
+        - field
+        - cross_gear
+        - artifact
+        cost_le: 7
+      count: 1
+    to: bz
+    reason: put
+    as: e
+  - op: cross_free
+    gear:
+      ref: e
+      filter:
+        not_types:
+        - creature
+        - fortress
+        - tamaseed
+    to:
+      zone: bz
+      owner: you
+      filter:
+        types:
+        - creature
+      count: 1
+  - op: may
+    body:
+    - op: force_battle
+      a:
+        zone: bz
+        owner: you
+        filter:
+          types:
+          - creature
+        count: 1
+      b:
+        zone: bz
+        owner: opp
+        filter:
+          types:
+          - creature
+        count: 1
+- id: dmex19-ms10
+  name: “魔神轟怒”万軍投
+  types:
+  - spell
+  civs:
+  - fire
+  cost: 6
+  mana: 1
+  text: 'マスターG・O・D・S（ルビ：ゴッドオーバーダイナマイトスペル）（この呪文を、自分の手札を１枚捨てて、唱えてもよい。そうしたら、このターン中に捨てた自分の手札１枚につき、この呪文を唱えるコストを２少なくする。ただし、コストは０以下にはならない）
+
+    GR召喚を３回する。'
+  source:
+    official: dmex19-ms10
+    review: pending
+    notes: '第921弾: マスターG・O・D・Sはopt_reduce amount式{2×turn_count discard}＋do手札1枚墓地（min1で「捨てたら」条件を守る）＋floor0。事前見積もりは第921弾でdoの捨て札分を加算するよう修正済み。GR召喚3回は第919弾のGR定型。原文と厳密一致。'
+    aliases:
+    - dmex07-m09
+  abilities:
+  - kind: static
+    zone: hand
+    affects: self
+    mod:
+      opt_reduce:
+        amount:
+          mul:
+          - 2
+          - turn_count:
+              kind: discard
+              owner: you
+        do:
+          select:
+            zone: hand
+            owner: you
+          min: 1
+          max: 1
+          move_to: graveyard
+        floor: 0
+  spell:
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+    to: bz
+    reason: summon
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+    to: bz
+    reason: summon
+  - op: move
+    select:
+      zone: gr
+      owner: you
+      from_top: 1
+    to: bz
+    reason: summon
+- id: dmex19-ms09
+  name: ジョギラスタ・ザ・ジョニー
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  - nature
+  cost: 8
+  mana: 1
+  text: 'スピードアタッカー
+
+    マッハファイター
+
+    T・ブレイカー
+
+    このクリーチャーがバトルに勝った時、GR召喚する。その後、カードを１枚引いてもよい。
+
+    マスターJGR：このクリーチャーがシールドを１つ以上ブレイクする前に、GR召喚を２回する。その後、カードを２枚引いてもよい。
+
+    各ターンはじめて自分のシールドが１つ以上ブレイクされる時、かわりにこのクリーチャーは相手のシールドを１つブレイクする。'
+  source:
+    official: dmex19-ms09
+    review: pending
+    notes: '第922弾: バトル勝利GR召喚＋ドロー、マスターJGRはbreak_before＋mark scope:attackで攻撃単位に集約（公式Q&A
+      33077・41553と整合）、シールド置換はmove置換＋攻撃単位markで全体置換・相手1ブレイク（公式Q&Aサッヴァーク例）。相手シールド0では置換対象が無いため適用しない。マッハファイターはpartialの出た時modify。原文と厳密一致。'
+    aliases:
+    - dmrp12-m02
+  power: 15000
+  races:
+  - ジョーカーズ
+  - ワンダフォース
+  keywords:
+  - speed_attacker
+  - triple_breaker
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: modify
+      select:
+        ref: self
+      mod:
+        allow:
+        - action: attack_creature
+          other:
+            tapped: false
+      duration: end_of_turn
+  - kind: trigger
+    when:
+      event: battle_win
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+      to: bz
+      reason: summon
+    - op: may
+      body:
+      - op: draw
+        count: 1
+  - kind: trigger
+    when:
+      event: break_before
+      subject: self
+    if:
+      not:
+        marked:
+          name: ms09_jgr
+          scope: attack
+    effect:
+    - op: mark
+      name: ms09_jgr
+      scope: attack
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+      to: bz
+      reason: summon
+    - op: move
+      select:
+        zone: gr
+        owner: you
+        from_top: 1
+      to: bz
+      reason: summon
+    - op: may
+      body:
+      - op: draw
+        count: 2
+  - kind: replace
+    when:
+      event: move
+      from: shield
+      to: hand
+      reason: break
+      subject:
+        owner: you
+    if:
+      all:
+      - not:
+          marked: ms09_first_break
+      - exists:
+          zone: shield
+          owner: opp
+    instead:
+    - op: mark
+      name: ms09_first_break
+    - op: if
+      cond:
+        not:
+          marked:
+            name: ms09_rbreak
+            scope: attack
+      then:
+      - op: mark
+        name: ms09_rbreak
+        scope: attack
+      - op: break
+        player: opp
+        count: 1
+- id: dm25ex4-t07
+  name: ロイヤル・エイリアン ～激演のマザー～
+  types:
+  - creature
+  civs:
+  - light
+  - water
+  cost: 4
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[lw02]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    ブロッカー
+
+    このクリーチャーを自分の超次元ゾーンから召喚してもよい。
+
+    このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、自分の山札の上から３枚を表向きにする。その中からエイリアン・カードとハンター・カードをすべて手札に加え、残りを好きな順序で山札の下に置く。'
+  source:
+    official: dm25ex4-t07
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_costリスト形（[lw02]=光1水1でto:hyper、印刷コストでfrom_zone:hyper召喚）。出た時／置かれた時は2つのtrigger（置かれた時はzone:hyper）。山札上3枚はchoose
+      look＋racesフィルタで全て手札、残りはposition bottom order choose（dm24ex1-042先例形＋順序指定）。原文と厳密一致。'
+    aliases:
+    - dm23ex2-057
+    - dm25ex2-051
+  power: 5000
+  races:
+  - エイリアン
+  keywords:
+  - blocker
+  alt_cost:
+  - cost: 2
+    civs:
+    - light
+    - water
+    to: hyper
+  - cost: 4
+    civs:
+    - light
+    - water
+    from_zone: hyper
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          races:
+          - エイリアン
+          - ハンター
+        count: all
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: hyper
+      subject: self
+    effect:
+    - op: choose
+      select:
+        zone: deck
+        owner: you
+        from_top: 3
+        look: true
+        count: all
+      as: pile
+    - op: move
+      select:
+        ref: pile
+        filter:
+          races:
+          - エイリアン
+          - ハンター
+        count: all
+      to: hand
+      reason: draw
+    - op: move
+      select:
+        ref: pile
+        count: all
+      to: deck
+      position: bottom
+      order: choose
+      reason: put
+- id: dm25ex4-t10
+  name: ロイヤル・エイリアン ～熱奏のファーザー～
+  types:
+  - creature
+  civs:
+  - darkness
+  - fire
+  cost: 5
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[df03]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    このクリーチャーを超次元ゾーンから召喚してもよい。
+
+    W・ブレイカー
+
+    このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、コスト４以下のエイリアンを１つ、自分の超次元ゾーンから出す。
+
+    自分の他のエイリアンに「スピードアタッカー」と「スレイヤー」を与える。'
+  source:
+    official: dm25ex4-t10
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_costリスト形（[df03]=闇1火1+1でto:hyper、印刷コストでfrom_zone:hyper召喚）。出た時／置かれた時は2つのtrigger。コスト4以下のエイリアン出しはmove
+      hyper cost_le4。付与はstatic grant [speed_attacker, slayer]（other: true）。原文と厳密一致。'
+    aliases:
+    - dm23ex2-062
+    - dm25ex2-059
+  power: 6000
+  races:
+  - エイリアン
+  keywords:
+  - double_breaker
+  alt_cost:
+  - cost: 3
+    civs:
+    - darkness
+    - fire
+    to: hyper
+  - cost: 5
+    civs:
+    - darkness
+    - fire
+    from_zone: hyper
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          race_has: エイリアン
+          cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: hyper
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hyper
+        owner: you
+        filter:
+          race_has: エイリアン
+          cost_le: 4
+        count: 1
+      to: bz
+      reason: put
+  - kind: static
+    affects:
+      zone: bz
+      owner: you
+      filter:
+        race_has: エイリアン
+      other: true
+    mod:
+      grant:
+      - speed_attacker
+      - slayer
+- id: dm25ex4-tr21
+  name: 魅惑のロイヤル・エイリアン
+  types:
+  - creature
+  - evolution
+  civs:
+  - light
+  - water
+  - darkness
+  - fire
+  cost: 999
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[cc01]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    自分のエイリアンが出た時、このクリーチャーを超次元ゾーンから出してもよい。
+
+    進化V：エイリアン・クリーチャー２体を重ねた上に置く。
+
+    T・ブレイカー
+
+    このクリーチャーが攻撃する時、自分の手札から好きな数のエイリアン・カードを超次元ゾーンに置いてもよい。こうして置かれたエイリアン・カードの数、カードを引き、その後、このクリーチャーは相手のシールドを同じ数ブレイクする。'
+  source:
+    official: dm25ex4-tr21
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_cost（[cc01]=1でto:hyper）。進化Vはevolve_fromリスト形（エイリアン2体）でpartialの{types:[creature]}を訂正。超次元ゾーンからの出しはzone:hyper誘発＋move
+      stack_evo（put_stacked）。攻撃誘発はcount:anyで置き、同数ドロー＋同数ブレイク。コスト∞は999。原文と厳密一致。'
+    aliases:
+    - dm23ex2-036
+    - dm25ex2-cho023
+  power: 12000
+  races:
+  - エイリアン
+  evolve_from:
+  - races:
+    - エイリアン
+  - races:
+    - エイリアン
+  keywords:
+  - triple_breaker
+  alt_cost:
+  - cost: 1
+    civs: []
+    to: hyper
+  abilities:
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: bz
+      subject:
+        owner: you
+        filter:
+          race_has: エイリアン
+    effect:
+    - op: may
+      body:
+      - op: move
+        select:
+          ref: self
+        to: bz
+        reason: put
+        stack_evo: true
+  - kind: trigger
+    when:
+      event: attack
+      subject: self
+    effect:
+    - op: move
+      select:
+        zone: hand
+        owner: you
+        filter:
+          race_has: エイリアン
+        count: any
+      to: hyper
+      reason: put
+      as: placed
+    - op: draw
+      count:
+        count:
+          ref: placed
+    - op: break
+      player: opp
+      count:
+        count:
+          ref: placed
+- id: dm26sd1-w004
+  name: 超次元の王家
+  types:
+  - creature
+  civs:
+  - water
+  - fire
+  cost: 4
+  mana: 1
+  text: 'パンドラ・シフト：このカードを実行するコストのかわりに、[wf02]を支払ってこのカードを自分の超次元ゾーンに置いてもよい。
+
+    このクリーチャーを自分の超次元ゾーンから召喚してもよい。
+
+    スピードアタッカー（このクリーチャーは召喚酔いしない）
+
+    W・ブレイカー（このクリーチャーはシールドを２つブレイクする）
+
+    このクリーチャーが出た時またはこのカードが自分の超次元ゾーンに置かれた時、カードを２枚引く。その後、自分の手札を１枚捨てる。'
+  source:
+    official: dm26sd1-w004
+    review: pending
+    notes: '第924弾: パンドラ・シフトはalt_costリスト形（[wf02]=水1火1でto:hyper、印刷コストでfrom_zone:hyper召喚）。出た時／置かれた時は2つのtrigger（2ドロー＋1捨て）。原文と厳密一致。'
+    aliases:
+    - dm22bd2-009
+    - dm22rp2-tr6
+    - dm22rp2x-tr6
+    - dm25ex2-015
+    - dm25ex4-tr12
+    - dmex18-s13
+  power: 6000
+  races:
+  - エイリアン
+  - ハンター
+  - キング・コマンド
+  keywords:
+  - speed_attacker
+  - double_breaker
+  alt_cost:
+  - cost: 2
+    civs:
+    - water
+    - fire
+    to: hyper
+  - cost: 4
+    civs:
+    - water
+    - fire
+    from_zone: hyper
+  abilities:
+  - kind: trigger
+    when:
+      event: move
+      to: bz
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
+  - kind: trigger
+    zone: hyper
+    when:
+      event: move
+      to: hyper
+      subject: self
+    effect:
+    - op: draw
+      count: 2
+    - op: discard
+      select:
+        zone: hand
+        owner: you
+        count: 1
