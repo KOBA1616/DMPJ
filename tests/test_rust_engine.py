@@ -688,6 +688,50 @@ def test_effect_break_cards_match(real_env, seed):
 
 
 @pytest.mark.parametrize("seed", range(1, 31))
+def test_name_filter_cards_match(real_env, seed):
+    """名前のフィルタ（name・not_name・name_has・name_not_has）を使う札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return any(k in s for k in ('"name": "', '"not_name"', '"name_has"', '"name_not_has"'))
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 5, len(cards)
+    rnd = random.Random(seed + 4400)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_cost_expr_filter_cards_match(real_env, seed):
+    """フィルタのコストを式（参照札のコスト±定数）で書く札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"cost_le": {"sum"' in s or '"cost_ge": {"sum"' in s
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 3, len(cards)
+    rnd = random.Random(seed + 4500)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
 def test_repeat_expr_cards_match(real_env, seed):
     """repeat の回数が式（数える・このターンの回数）の札を多く入れたデッキで一致する。"""
     import json

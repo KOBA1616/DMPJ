@@ -803,6 +803,18 @@ impl Engine {
             return Ok(ps.iter().map(|p| self.s.turn_counters.get(&format!("hist:{}:{}", kind, p)).and_then(|v| v.as_i64()).unwrap_or(0)).sum());
         }
         if x.is_object() && x.as_object().unwrap().len() == 1 {
+            // 和・積・最小・最大（Python eval_expr の sum / mul / min / max と同じ）
+            for k in ["sum", "mul", "min", "max"] {
+                if let Some(a) = x.get(k).and_then(|v| v.as_array()) {
+                    let vs: Vec<i64> = a.iter().map(|v| self.eval_num(v, env)).collect::<R<Vec<i64>>>()?;
+                    return match k {
+                        "sum" => Ok(vs.iter().sum()),
+                        "mul" => Ok(vs.iter().product()),
+                        "min" => vs.iter().min().copied().ok_or(EngErr::Unsupported("min empty".into())),
+                        _ => vs.iter().max().copied().ok_or(EngErr::Unsupported("max empty".into())),
+                    };
+                }
+            }
             if let Some(sel) = x.get("count") {
                 return Ok(self.candidates_ro(sel, env)?.len() as i64);
             }
@@ -1058,6 +1070,13 @@ impl Engine {
         if self.static_depth.get() > 1 { self.def(cid).power } else { self.power(cid) }
     }
 
+    /// 名前の集合（主名＋G・リンクの追加名。Python filter_match の names と同じ。plain では名前を足す効果は無い）
+    fn names_of(&self, cid: i64) -> Vec<String> {
+        let n = self.def(cid).name.clone();
+        let x = &self.s.cards[cid as usize].extra_name;
+        if !x.is_empty() && *x != n { vec![n, x.clone()] } else { vec![n] }
+    }
+
     fn filter_ok(&self, cid: i64, f: &Value) -> R<bool> {
         let d = self.def(cid);
         let c = &self.s.cards[cid as usize];
@@ -1076,6 +1095,11 @@ impl Engine {
                 "not_civs" => !sl(v).iter().any(|t| d.civs.contains(t)),
                 "races" => sl(v).iter().any(|t| d.races.contains(t)),
                 "race_has" => d.races.iter().any(|r| r.contains(v.as_str().unwrap_or("\u{0}"))),
+                // 名前（Python filter_match と同じ。名前の集合は主名＋G・リンクの追加名。文字列形とリスト形）
+                "name" => { let ns = self.names_of(cid); sl(v).iter().any(|w| ns.contains(w)) },
+                "not_name" => { let ns = self.names_of(cid); !v.as_str().map_or(false, |w| ns.iter().any(|n| n == w)) },
+                "name_has" => { let ns = self.names_of(cid); sl(v).iter().all(|p| ns.iter().any(|n| n.contains(p.as_str()))) },
+                "name_not_has" => { let ns = self.names_of(cid); !sl(v).iter().any(|p| ns.iter().any(|n| n.contains(p.as_str()))) },
                 "keyword" => d.keywords.iter().any(|x| Some(x.as_str()) == v.as_str())
                     || (self.static_depth.get() <= 1 && self.granted_kw(cid).iter().any(|x| Some(x.as_str()) == v.as_str())),   // 与えられたキーワードも特性として数える
                 "cost_le" => d.cost <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
@@ -3183,12 +3207,8 @@ impl Engine {
     fn opp_ok(&self, f: &Value, opp: Option<i64>) -> bool {
         match opp {
             None => false,
-            Some(o) => {
-                self.static_depth.set(self.static_depth.get() + 2);
-                let ok = self.filter_ok(o, f).unwrap_or(false);
-                self.static_depth.set(self.static_depth.get() - 2);
-                ok
-            }
+            // Python の _battle_bonus と同じく、相手の今の特性（与えられたキーワードを含む）で見る
+            Some(o) => self.filter_ok(o, f).unwrap_or(false),
         }
     }
 
