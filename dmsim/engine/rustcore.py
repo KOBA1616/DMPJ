@@ -39,7 +39,7 @@ _OK_ALLOW = {"block", "attack_summoning_sick", "slayer", "guardman"}
 _OK_DENY = {"attack_player", "attack_creature", "be_blocked", "be_attacked", "untap_at_start", "be_chosen", "block", "cast", "summon"}
 _OK_KW = {"blocker", "cannot_attack_player", "cannot_attack", "double_breaker", "speed_attacker", "slayer", "unblockable",
           "triple_breaker", "cannot_be_attacked", "guardman", "world_breaker", "quad_breaker", "null_breaker",
-          "s_trigger", "s_trigger_plus", "super_s_trigger", "ex_life", "g_strike"}
+          "s_trigger", "s_trigger_plus", "super_s_trigger", "ex_life", "g_strike", "last_burst", "mega_last_burst"}   # ラスト・バーストは能力（誘発）で書かれ、キーワードは印だけ
 
 
 _FILTER_LISTS = ("types", "not_types", "civs", "not_civs", "races")
@@ -99,8 +99,12 @@ def _simple_selector(sel) -> bool:
     if "under_of" in sel:   # メテオバーン: 自分の下のカード
         return sel["under_of"] == "self" and set(sel) <= {"under_of", "count"} and isinstance(sel.get("count", 1), int) \
             and not isinstance(sel.get("count", 1), bool)
-    if not set(sel) <= {"zone", "owner", "count", "from_top", "filter", "chooser", "look", "ref", "up_to", "other"}:
+    if not set(sel) <= {"zone", "owner", "count", "from_top", "filter", "chooser", "look", "ref", "up_to", "other", "exclude"}:
         return False
+    if "exclude" in sel:   # 「〜以外の」: 自身か、変数・ゾーンの簡単なセレクタ（の列）
+        ex = sel["exclude"]
+        if not all(x == {"ref": "self"} or (isinstance(x, dict) and "count" not in x and _simple_selector(x)) for x in (ex if isinstance(ex, list) else [ex])):
+            return False
     if "look" in sel and not isinstance(sel["look"], bool):
         return False
     if "ref" in sel:   # 変数（choose の as）を指す形。特殊な参照名は未対応
@@ -235,7 +239,9 @@ def _simple_effect(ops, top=True) -> bool:
             continue   # 侵略（攻撃中のクリーチャーの上に重ねて出す）
         if k == "delayed_trigger" and set(o) <= {"op", "when", "effect"} and o.get("when") == {"event": "turn_end"} and _simple_effect(o.get("effect", []), False):
             continue   # 遅延誘発型能力（ターン終了時）。作られた後に起きたイベントだけを見る
-        if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard") or o["select"] == {"ref": "self"} or "ref" in o["select"]):
+        if k == "play_free" and set(o) <= {"op", "select", "face"} and o.get("face") in ("spell", "creature") and o.get("select") == {"ref": "self_moved"}:
+            continue   # ラスト・バースト（離れた自身の、指定した面を唱える／出す）
+        if k == "play_free" and set(o) <= {"op", "select", "as"} and isinstance(o.get("as", ""), str) and _simple_selector(o.get("select")) and (o["select"].get("zone") in ("hand", "graveyard", "mana") or o["select"] == {"ref": "self"} or "ref" in o["select"]):
             continue
         if k == "modal" and set(o) <= {"op", "modes", "count", "repeat"} and isinstance(o.get("count", 1), int) \
                 and isinstance(o.get("repeat", False), bool) and isinstance(o.get("modes"), list) \

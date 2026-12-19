@@ -39,6 +39,20 @@ pub struct Engine {
     pub turn_limit: i64,
     /// 常在型の条件を評価中の深さ（Python の _in_static_cond。2段目からはフィルタが印刷の特性を見る）
     pub static_depth: SDepth,
+    /// 特性を計算中の札（Python の _chars_busy。-1 は無し）。その札の常在型の条件が自身をフィルタで見る時は印刷の特性で見る
+    pub chars_busy: SBusy,
+}
+
+pub struct SBusy(std::sync::atomic::AtomicI64);
+impl Default for SBusy {
+    fn default() -> Self { SBusy(std::sync::atomic::AtomicI64::new(-1)) }
+}
+impl SBusy {
+    fn get(&self) -> i64 { self.0.load(std::sync::atomic::Ordering::Relaxed) }
+    fn set(&self, v: i64) { self.0.store(v, std::sync::atomic::Ordering::Relaxed) }
+}
+impl Clone for SBusy {
+    fn clone(&self) -> Self { SBusy(std::sync::atomic::AtomicI64::new(self.get())) }
 }
 
 enum Ask {
@@ -55,7 +69,7 @@ impl Engine {
                 None => return Err(EngErr::Illegal(format!("unknown card {}", c.defn))),
             }
         }
-        Ok(Engine { s, rules, log: vec![], step_limit: 20000, turn_limit: 80, static_depth: SDepth::default() })
+        Ok(Engine { s, rules, log: vec![], step_limit: 20000, turn_limit: 80, static_depth: SDepth::default(), chars_busy: SBusy::default() })
     }
 
     // ---- 基本の読み取り ----
@@ -128,7 +142,10 @@ impl Engine {
         }
         let env = json!({"you": self.s.cards[cid as usize].controller, "self": self.refv(cid), "vars": {}});
         self.static_depth.set(self.static_depth.get() + 1);
+        let busy0 = self.chars_busy.get();
+        self.chars_busy.set(cid);   // 自身の特性の計算中（Python の _chars_busy）: 条件が自身を見る時は印刷の特性
         let out = d.deny_if.iter().filter(|(c, _)| self.eval_cond(c, &env).unwrap_or(false)).flat_map(|(_, l)| l.clone()).collect();
+        self.chars_busy.set(busy0);
         self.static_depth.set(self.static_depth.get() - 1);
         out
     }
@@ -707,7 +724,7 @@ impl Engine {
             }
         }
         for k in obj.keys() {
-            if !["zone", "owner", "from_top", "filter", "ref", "other"].contains(&k.as_str()) {
+            if !["zone", "owner", "from_top", "filter", "ref", "other", "exclude"].contains(&k.as_str()) {
                 return uns(format!("cands key {}", k));
             }
         }
@@ -762,7 +779,27 @@ impl Engine {
             }
             lst = keep;
         }
-        Ok(lst)
+        self.apply_exclude(sel, lst, env)
+    }
+
+    /// 「〜以外の」参照除外（Python の select の exclude）: ゾーン経路の候補（filter 適用後）から、exclude が指すカードをすべて引く。
+    /// ref／under_of の経路には適用しない（Python と同じ）
+    fn apply_exclude(&self, sel: &Value, lst: Vec<i64>, env: &Value) -> R<Vec<i64>> {
+        let ex = match sel.get("exclude") { Some(e) => e, None => return Ok(lst) };
+        if sel.get("ref").is_some() || sel.get("under_of").is_some() {
+            return Ok(lst);
+        }
+        let subs: Vec<Value> = match ex.as_array() { Some(a) => a.clone(), None => vec![ex.clone()] };
+        let mut out_ids: Vec<i64> = vec![];
+        for sub in &subs {
+            if sub.get("ref") == Some(&json!("self")) && sub.as_object().map_or(false, |o| o.len() == 1) {
+                let me = &env["self"];
+                if self.alive(me) { out_ids.push(me[0].as_i64().unwrap()); }
+            } else {
+                out_ids.extend(self.candidates_ro(sub, env)?);
+            }
+        }
+        Ok(lst.into_iter().filter(|c| !out_ids.contains(c)).collect())
     }
 
     /// フィルタの値が式（{cost_of: ...} など）なら解決時に数へ置き換える（Python の select と同じ前評価）
@@ -918,7 +955,7 @@ impl Engine {
             return Ok(Ok(if self.alive(&me) { vec![me[0].as_i64().unwrap()] } else { vec![] }));
         }
         for k in obj.keys() {
-            if !["zone", "owner", "count", "from_top", "filter", "chooser", "look", "ref", "up_to", "other", "under_of"].contains(&k.as_str()) {
+            if !["zone", "owner", "count", "from_top", "filter", "chooser", "look", "ref", "up_to", "other", "under_of", "exclude"].contains(&k.as_str()) {
                 return uns(format!("selector key {}", k));
             }
         }
@@ -937,12 +974,17 @@ impl Engine {
             let me = env["self"].clone();
             lst = if self.alive(&me) { self.s.cards[me[0].as_i64().unwrap() as usize].under.clone() } else { vec![] };
         } else if let Some(name) = sel.get("ref").and_then(|v| v.as_str()) {
-            if name == "self" || name == "self_moved" || name == "crossed" || (name.starts_with("event.") && name != "event.subject") {
+            if name == "self" || name == "crossed" || (name.starts_with("event.") && name != "event.subject") {
                 return uns("selector ref");
             }
             let refs: Vec<Value> = if name == "subject" || name == "event.subject" {
                 // 起きた出来事の主体（event.subject の別名）
                 match env.get("event").and_then(|e| e.get("subject")).filter(|v| v.is_array()) { Some(v) => vec![v.clone()], None => vec![] }
+            } else if name == "self_moved" {
+                // このカード自身が離れた後の姿（ちょうど1回ゾーンを移った時だけ。ラスト・バースト等。Python と同じ）
+                let me = &env["self"];
+                let c = &self.s.cards[me[0].as_i64().unwrap() as usize];
+                if c.gen == me[1].as_i64().unwrap() + 1 && c.zone != "bz" { vec![json!([c.cid, c.gen])] } else { vec![] }
             } else if name == "self_entered" {
                 // 実行されてバトルゾーンに出たこのカード自身（遅延誘発の終了時処理）。出た後の姿は世代が1つ進む
                 let me = &env["self"];
@@ -992,6 +1034,7 @@ impl Engine {
             }
             lst = keep;
         }
+        lst = self.apply_exclude(sel, lst, env)?;
         let cnt = sel.get("count");
         // count: any = 「好きな枚数」（0枚から候補の全部まで）。count: all + up_to と同じ
         let any_n = cnt == Some(&json!("any")) || (cnt == Some(&json!("all")) && up_to);
@@ -1067,7 +1110,7 @@ impl Engine {
     /// フィルタの照合（Python 版 filter_match の、plain の札で値が定義どおりになるキーだけ。他は Unsupported）
     /// フィルタが見るパワー: 特性（継続的効果・条件つき修整込み）。常在型の条件の入れ子（2段目以降）では印刷のパワー
     fn filter_power(&self, cid: i64) -> i64 {
-        if self.static_depth.get() > 1 { self.def(cid).power } else { self.power(cid) }
+        if self.static_depth.get() > 1 || self.chars_busy.get() == cid { self.def(cid).power } else { self.power(cid) }
     }
 
     /// 名前の集合（主名＋G・リンクの追加名。Python filter_match の names と同じ。plain では名前を足す効果は無い）
@@ -1101,7 +1144,7 @@ impl Engine {
                 "name_has" => { let ns = self.names_of(cid); sl(v).iter().all(|p| ns.iter().any(|n| n.contains(p.as_str()))) },
                 "name_not_has" => { let ns = self.names_of(cid); !sl(v).iter().any(|p| ns.iter().any(|n| n.contains(p.as_str()))) },
                 "keyword" => d.keywords.iter().any(|x| Some(x.as_str()) == v.as_str())
-                    || (self.static_depth.get() <= 1 && self.granted_kw(cid).iter().any(|x| Some(x.as_str()) == v.as_str())),   // 与えられたキーワードも特性として数える
+                    || (self.static_depth.get() <= 1 && self.chars_busy.get() != cid && self.granted_kw(cid).iter().any(|x| Some(x.as_str()) == v.as_str())),   // 与えられたキーワードも特性として数える
                 "cost_le" => d.cost <= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_ge" => d.cost >= v.as_i64().ok_or(EngErr::Unsupported("filter expr".into()))?,
                 "cost_odd" => (d.cost % 2 == 1) == v.as_bool().unwrap_or(false),   // 第692弾: コストが奇数か
@@ -2317,8 +2360,11 @@ impl Engine {
                     Ok(c) => c,
                     Err(d) => return Ok(Some(d)),
                 };
-                let want: Vec<String> = op["select"].get("filter").and_then(|f| f.get("types")).and_then(|v| v.as_array())
+                let mut want: Vec<String> = op["select"].get("filter").and_then(|f| f.get("types")).and_then(|v| v.as_array())
                     .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+                if let Some(fc) = op.get("face").and_then(|v| v.as_str()).filter(|f| *f == "spell" || *f == "creature") {
+                    want = vec![fc.to_string()];   // ツインパクトの面を明示（ラスト・バーストの「呪文側」。Python op_play_free と同じ）
+                }
                 let you = env["you"].as_i64().unwrap();
                 let mut ts = vec![];
                 for c in cids.clone() {

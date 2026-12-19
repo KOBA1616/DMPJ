@@ -732,6 +732,72 @@ def test_cost_expr_filter_cards_match(real_env, seed):
 
 
 @pytest.mark.parametrize("seed", range(1, 31))
+def test_play_free_mana_cards_match(real_env, seed):
+    """マナゾーンからコストを支払わずに出す（play_free の zone: mana）札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"op": "play_free", "select": {"zone": "mana"' in s
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 5, len(cards)
+    rnd = random.Random(seed + 4600)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_select_exclude_cards_match(real_env, seed):
+    """セレクタの exclude（「〜以外の」）を使う札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"exclude"' in s
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 5, len(cards)
+    rnd = random.Random(seed + 4700)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
+def test_last_burst_cards_match(real_env, seed):
+    """ラスト・バースト（離れた自身の呪文面を唱える。play_free の ref: self_moved・face）の札を多く入れたデッキで一致する。"""
+    import json
+    import random
+    r, b = real_env
+    pool = _portable(r)
+
+    def uses(d):
+        s = json.dumps([d.abilities, d.spell, [f.abilities for f in d.faces], [f.spell for f in d.faces]], ensure_ascii=False)
+        return '"self_moved"' in s
+    cards = [i for i in pool if uses(r.cards[i])]
+    assert len(cards) >= 5, len(cards)
+    rnd = random.Random(seed + 4800)
+
+    def deck():
+        return [rnd.choice(cards) if rnd.random() < 0.6 else rnd.choice(pool) for _ in range(40)]
+    spec = {"kind": "new_game", "decks": [deck(), deck()], "seed": seed, "first_player": seed % 2}
+    res = lockstep(Session.open(r, spec), rustcore.RustSession.open(r, spec, b), f"random:{seed}")
+    assert res["divergence"] is None and res["ok"] is True, res
+
+
+@pytest.mark.parametrize("seed", range(1, 31))
 def test_repeat_expr_cards_match(real_env, seed):
     """repeat の回数が式（数える・このターンの回数）の札を多く入れたデッキで一致する。"""
     import json
