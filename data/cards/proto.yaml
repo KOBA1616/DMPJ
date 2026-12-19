@@ -66139,3 +66139,52 @@ cards:
         floor: 0
   spell:
   - {op: draw, count: 1}
+- id: T2068
+  name: 試験・マスターJGR獣
+  types: [creature]
+  civs: [water]
+  cost: 5
+  power: 6000
+  races: [テスト]
+  keywords: [triple_breaker]
+  text: このクリーチャーがバトルに勝った時、GR召喚する。その後、カードを1枚引いてもよい。／マスターJGR：このクリーチャーがシールドを1つ以上ブレイクする前に、GR召喚を2回する。その後、カードを2枚引いてもよい。／各ターンはじめて自分のシールドが1つ以上ブレイクされる時、かわりにこのクリーチャーは相手のシールドを1つブレイクする。
+  abilities:
+  - kind: trigger
+    when: {event: battle_win, subject: self}
+    effect:
+    - {op: move, select: {zone: gr, owner: you, from_top: 1}, to: bz, reason: summon}
+    - op: may
+      body:
+      - {op: draw, count: 1}
+  - kind: trigger
+    when: {event: break_before, subject: self}
+    if: {not: {marked: {name: t2068_jgr, scope: attack}}}
+    effect:
+    - {op: mark, name: t2068_jgr, scope: attack}
+    - {op: move, select: {zone: gr, owner: you, from_top: 1}, to: bz, reason: summon}
+    - {op: move, select: {zone: gr, owner: you, from_top: 1}, to: bz, reason: summon}
+    - op: may
+      body:
+      - {op: draw, count: 2}
+  - kind: replace
+    when: {event: move, from: shield, to: hand, reason: break, subject: {owner: you}}
+    if:
+      all:
+      - {not: {marked: t2068_first_break}}
+      - {exists: {zone: shield, owner: opp}}
+    instead:
+    - {op: mark, name: t2068_first_break}
+    - op: if
+      cond: {not: {marked: {name: t2068_rbreak, scope: attack}}}
+      then:
+      - {op: mark, name: t2068_rbreak, scope: attack}
+      - {op: break, player: opp, count: 1}
+- id: T2069
+  name: 試験・Tブレイカー獣
+  types: [creature]
+  civs: [fire]
+  cost: 5
+  power: 5000
+  races: [テスト]
+  keywords: [triple_breaker]
+  text: ''
