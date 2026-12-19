@@ -2666,6 +2666,9 @@ impl Engine {
                         if let Some(sv) = op.get("strigger") {
                             e["strigger"] = sv.clone();
                         }
+                        if op.get("face_up").and_then(|v| v.as_bool()).unwrap_or(false) {
+                            e["face_up"] = json!(true);
+                        }
                         if tapped {
                             e["tapped"] = json!(true);
                         }
@@ -4242,6 +4245,7 @@ impl Engine {
                     (c.tapped, c.gen, c.face)
                 };
                 let chars_before = self.chars_json(cid);
+                let was_face_up = self.s.cards[cid as usize].face_up;   // 移動前の表向き（シールドを表向きで離れた時のレコード用。Python と同じ）
                 let defn_before = self.s.cards[cid as usize].defn.clone();
                 let exlife_before = self.s.cards[cid as usize].exlife_of.clone();
                 let generate_hold = to == "bz" && czone == "hold" && reason == "put" && ev.get("via").and_then(|v| v.as_str()) == Some("generate");   // タマシードのジェネレート
@@ -4274,6 +4278,16 @@ impl Engine {
                     }).collect()
                 } else { vec![] };
                 self.raw_move(cid, to, &pos, ctl);
+                let face_up_put = ev.get("face_up").and_then(|v| v.as_bool()).unwrap_or(false) && to == "shield";
+                if face_up_put {
+                    // 「表向きでシールドゾーンに置く」（シールド・ゴー等）。下のカードを動かす前（Python と同じ順）: 表向きにして公開の記録を残す（Python の note_public と同じ欄）
+                    self.s.cards[cid as usize].face_up = true;
+                    let c = &self.s.cards[cid as usize];
+                    let idx = self.s.zones["shield"][c.owner as usize].iter().position(|&x| x == cid).map_or(-1, |i| i as i64);
+                    let rec = json!({"n": self.s.pub_len(), "turn": self.s.turn, "kind": "face_up", "viewers": [0, 1], "cid": cid, "gen": c.gen,
+                        "defn": c.defn, "owner": c.owner, "zone": "shield", "idx": idx});
+                    self.s.r#pub.push(rec);
+                }
                 for &u in &unders {   // クリーチャーとして離れたら下のカードも同じゾーンへ（109.2b）
                     if self.s.cards[u as usize].zone == "bz" || self.s.cards[u as usize].top_of == cid {
                         self.raw_move(u, to, "top", None);
@@ -4310,6 +4324,9 @@ impl Engine {
                 }
                 if ev.get("tapped").and_then(|v| v.as_bool()).unwrap_or(false) {
                     self.s.cards[cid as usize].tapped = true;   // 「タップして置く」
+                }
+                if from == "shield" && was_face_up && !unders.is_empty() {
+                    return uns("face_up shield with unders");   // 裁きの紋章（Python だけ）
                 }
                 if ev.get("sst").and_then(|v| v.as_bool()).unwrap_or(false) {
                     self.s.cards[cid as usize].sst = true;
@@ -4349,6 +4366,9 @@ impl Engine {
                 }
                 if ev.get("no_trigger").and_then(|v| v.as_bool()).unwrap_or(false) {
                     out[0]["no_trigger"] = json!(true);   // 第213弾（Python と同じ）
+                }
+                if ev.get("face_up").and_then(|v| v.as_bool()).unwrap_or(false) || (from == "shield" && was_face_up) {
+                    out[0]["face_up"] = json!(true);   // 表向きで置かれた／表向きのシールドが離れた（Python と同じ）
                 }
                 if to == "hand" {
                     // S・トリガーの印（バンドC2 U68、Python と同じ）: 手札に加わったカード（束の下のカードも含む）に印を付ける
