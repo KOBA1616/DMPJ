@@ -668,7 +668,7 @@ impl Engine {
         let evs: Vec<Value> = evs
             .into_iter()
             .map(|mut e| {
-                if e["ev"] == json!("move") {
+                if e["ev"] == json!("move") || e["ev"] == json!("tap") || e["ev"] == json!("untap") {
                     if let Some(y) = you {
                         if e.get("by").is_none() {
                             e["by"] = json!(y);
@@ -4286,7 +4286,15 @@ impl Engine {
                     return Ok(vec![]);
                 }
                 c.tapped = kind == "tap";
-                Ok(vec![json!({"ev": kind, "subject": ev["subject"], "controller": c.controller})])
+                let mut rec = json!({"ev": kind, "subject": ev["subject"], "controller": c.controller});
+                for k in ["via", "by", "cause", "cause_defn", "cause_kind"] {
+                    if let Some(v) = ev.get(k) {
+                        if !v.is_null() && !(k == "via" && v == &json!(false)) {
+                            rec[k] = v.clone();
+                        }
+                    }
+                }
+                Ok(vec![rec])
             }
             "move" => {
                 if !self.alive(&ev["subject"]) {
