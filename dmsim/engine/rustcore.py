@@ -304,7 +304,7 @@ _GRANT_BREAKS = {"double_breaker": 2, "triple_breaker": 3}   # 継続的効果�
 _OK_WHEN = ({"event": "move", "to": "bz", "subject": "self"}, {"event": "attack", "subject": "self"})
 
 
-_OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast", "break", "block"}
+_OK_EVENTS = {"move", "attack", "battle_win", "turn_start", "turn_end", "cast", "break", "block", "tap"}
 _OK_ZONES = {"hand", "deck", "graveyard", "mana", "bz", "shield"}
 
 
