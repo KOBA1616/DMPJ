@@ -759,21 +759,7 @@ impl Engine {
                 "any" => vec![self.s.active, 1 - self.s.active],
                 _ => return uns("cands owner"),
             };
-            let zone = sel["zone"].as_str().unwrap_or("");
-            if !["hand", "deck", "graveyard", "mana", "bz", "shield"].contains(&zone) {
-                return uns(format!("cands zone {}", zone));
-            }
-            lst = vec![];
-            for p in players {
-                let mut part = if zone == "bz" { self.bz_tops(Some(p)) } else { self.zl(zone, p).clone() };
-                if let Some(n) = sel.get("from_top") {
-                    match n.as_i64() {
-                        Some(n) => part.truncate(n.max(0) as usize),
-                        None => return uns("from_top expr"),
-                    }
-                }
-                lst.extend(part);
-            }
+            lst = self.zone_cands(sel, &players)?;
             if sel.get("other").and_then(|v| v.as_bool()).unwrap_or(false) {
                 if let Some(me) = env.get("self").and_then(|v| v.as_array()) {
                     let m = me[0].as_i64().unwrap();
@@ -792,6 +778,45 @@ impl Engine {
             lst = keep;
         }
         self.apply_exclude(sel, lst, env)
+    }
+
+    /// ゾーン経路の候補（Python の candidates と同じ）: zone は名前か名前の配列。プレイヤーごとにゾーンを順に並べる。
+    /// from_top は単一ゾーンならそのプレイヤーの並び全体に、複数ゾーンなら山札だけに効く（「手札または山札の上1枚」）
+    fn zone_cands(&self, sel: &Value, players: &[i64]) -> R<Vec<i64>> {
+        let zs: Vec<String> = match &sel["zone"] {
+            Value::String(z) => vec![z.clone()],
+            Value::Array(a) => a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
+            _ => return uns("cands zone"),
+        };
+        for z in &zs {
+            if !["hand", "deck", "graveyard", "mana", "bz", "shield"].contains(&z.as_str()) {
+                return uns(format!("cands zone {}", z));
+            }
+        }
+        let ft = match sel.get("from_top") {
+            None => None,
+            Some(n) => match n.as_i64() { Some(n) => Some(n.max(0) as usize), None => return uns("from_top expr") },
+        };
+        let mut out = vec![];
+        for &p in players {
+            let mut lst: Vec<i64> = vec![];
+            for z in &zs {
+                let mut part = if z == "bz" { self.bz_tops(Some(p)) } else { self.zl(z, p).clone() };
+                if let Some(n) = ft {
+                    if zs.len() > 1 && z == "deck" {
+                        part.truncate(n);
+                    }
+                }
+                lst.extend(part);
+            }
+            if let Some(n) = ft {
+                if zs.len() == 1 {
+                    lst.truncate(n);
+                }
+            }
+            out.extend(lst);
+        }
+        Ok(out)
     }
 
     /// 「〜以外の」参照除外（Python の select の exclude）: ゾーン経路の候補（filter 適用後）から、exclude が指すカードをすべて引く。
@@ -1014,22 +1039,7 @@ impl Engine {
                 "any" => vec![self.s.active, 1 - self.s.active],
                 _ => return uns("selector owner"),
             };
-            let zone = sel["zone"].as_str().unwrap_or("");
-            if !["hand", "deck", "graveyard", "mana", "bz", "shield"].contains(&zone) {
-                return uns(format!("selector zone {}", zone));
-            }
-            lst = vec![];
-            for p in players {
-                let mut part = if zone == "bz" { self.bz_tops(Some(p)) } else { self.zl(zone, p).clone() };
-                if let Some(n) = sel.get("from_top") {
-                    let n = match n.as_i64() {
-                        Some(n) => n.max(0) as usize,
-                        None => return uns("from_top expr"),
-                    };
-                    part.truncate(n);
-                }
-                lst.extend(part);
-            }
+            lst = self.zone_cands(sel, &players)?;
             if sel.get("other").and_then(|v| v.as_bool()).unwrap_or(false) {
                 if let Some(me) = env.get("self").and_then(|v| v.as_array()) {
                     let m = me[0].as_i64().unwrap();
@@ -1871,9 +1881,18 @@ impl Engine {
         let hand: Vec<i64> = self.zl("hand", player).clone();
         for cid in hand {
             let defn = self.s.cards[cid as usize].defn.clone();
-            let abil = self.rules.cards[&defn].abil.clone();
+            // ツインパクトは各面の能力を面つきで（Python の playable_faces と同じ）
+            let abil: Vec<(usize, Value, Option<i64>)> = {
+                let d = &self.rules.cards[&defn];
+                if d.faces.is_empty() {
+                    d.abil.iter().cloned().enumerate().map(|(i, a)| (i, a, None)).collect()
+                } else {
+                    d.faces.iter().enumerate().flat_map(|(fi, f)| f.abil.iter().cloned().enumerate().map(move |(i, a)| (i, a, Some(fi as i64)))).collect()
+                }
+            };
             let env = json!({"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}});
-            for (i, ab) in abil.iter().enumerate() {
+            for (i, ab, face) in abil.iter() {
+                let i = *i;
                 if ab["kind"] != json!("declare") || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("hand") != "hand" {
                     continue;
                 }
@@ -1890,7 +1909,11 @@ impl Engine {
                     continue;
                 }
                 keys.push(key.clone());
-                opts.push(json!({"key": key, "cid": cid, "ab": i}));
+                let mut o = json!({"key": key, "cid": cid, "ab": i});
+                if let Some(f) = face {
+                    o["face"] = json!(f);
+                }
+                opts.push(o);
             }
         }
         if opts.is_empty() {
@@ -1908,9 +1931,12 @@ impl Engine {
             let o = &opts[i];
             let cid = o["cid"].as_i64().unwrap();
             self.s.seq += 1;
-            let p = json!({"pid": self.s.seq, "kind": "normal", "win": win, "controller": player, "src": self.refv(cid),
+            let mut p = json!({"pid": self.s.seq, "kind": "normal", "win": win, "controller": player, "src": self.refv(cid),
                 "defn": self.s.cards[cid as usize].defn.clone(), "ab": o["ab"],
                 "env": {"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}}});
+            if let Some(f) = o.get("face") {
+                p["face"] = f.clone();
+            }
             self.s.pending.push(p);
         }
         Ok(None)
@@ -1974,7 +2000,7 @@ impl Engine {
             // 507 ブロッククリーチャー指定
             let attc = att[0].as_i64().unwrap();
             let mut blockers: Vec<i64> = self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
-                !self.s.cards[c as usize].tapped && self.permits(c, "block") && self.permits_vs(attc, "be_blocked", c)
+                !self.s.cards[c as usize].tapped && self.permits(c, "block") && self.is_creature_now(c) && self.permits_vs(attc, "be_blocked", c)
                     && json!([c, self.s.cards[c as usize].gen]) != target
             }).collect();
             let atk_flags = self.chars_json(attc);
