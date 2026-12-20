@@ -112,8 +112,11 @@ def _simple_selector(sel) -> bool:
         if not isinstance(r, str) or r in ("self", "self_moved", "self_entered", "crossed") or (r in ("subject", "event.subject") and not _SUBJECT_REF_OK) or (r.startswith("event.") and r != "event.subject") \
                 or {"zone", "owner", "from_top"} & set(sel):
             return False
-    elif sel.get("zone") not in ("hand", "deck", "graveyard", "mana", "bz", "shield") or sel.get("owner", "you") not in ("you", "opp", "any"):
-        return False
+    elif not (sel.get("zone") in ("hand", "deck", "graveyard", "mana", "bz", "shield")
+              or (isinstance(sel.get("zone"), list) and len(sel["zone"]) >= 2 and len(set(sel["zone"])) == len(sel["zone"])
+                  and all(z in ("hand", "deck", "graveyard", "mana", "bz", "shield") for z in sel["zone"]))) \
+            or sel.get("owner", "you") not in ("you", "opp", "any"):
+        return False   # 複数ゾーン（「手札または山札の上から」）はプレイヤーごとにゾーンを順に並べる（from_top は山札だけ）
     if sel.get("chooser", "you") not in ("you", "opp", "random"):
         return False
     if sel.get("chooser") == "random" and (sel.get("up_to") or sel.get("look") or "total_cost_le" in sel):
