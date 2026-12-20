@@ -819,6 +819,35 @@ impl Engine {
         Ok(out)
     }
 
+    /// 特性の JSON（lki の chars）でのフィルタ照合。種類・文明・種族の鍵だけ（Python の filter_match に lki を渡した時と同じ）
+    fn filter_ok_chars(ch: &Value, f: &Value) -> bool {
+        let strs = |v: &Value| -> Vec<String> {
+            match v {
+                Value::String(x) => vec![x.clone()],
+                Value::Array(a) => a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
+                _ => vec![],
+            }
+        };
+        let types = strs(&ch["types"]);
+        let civs = strs(&ch["civs"]);
+        let races = strs(&ch["races"]);
+        for (k, v) in f.as_object().into_iter().flatten() {
+            let ok = match k.as_str() {
+                "types" => strs(v).iter().any(|x| types.contains(x)),
+                "not_types" => !strs(v).iter().any(|x| types.contains(x)),
+                "civs" => strs(v).iter().any(|x| civs.contains(x)),
+                "races" => strs(v).iter().any(|x| races.contains(x)),
+                "race_has" => v.as_str().map_or(false, |p| races.iter().any(|r| r.contains(p))),
+                "multicolor" => (civs.len() > 1) == v.as_bool().unwrap_or(false),
+                _ => false,
+            };
+            if !ok {
+                return false;
+            }
+        }
+        true
+    }
+
     /// 「〜以外の」参照除外（Python の select の exclude）: ゾーン経路の候補（filter 適用後）から、exclude が指すカードをすべて引く。
     /// ref／under_of の経路には適用しない（Python と同じ）
     fn apply_exclude(&self, sel: &Value, lst: Vec<i64>, env: &Value) -> R<Vec<i64>> {
@@ -3125,6 +3154,7 @@ impl Engine {
                 // バトルゾーンから動いた時は動く前のコントローラー（Python の _match_when は from が bz の時だけ lki を渡す）
                 let from_bz = rec.get("from").and_then(|v| v.as_str()) == Some("bz") && rec.get("lki").map_or(false, |l| !l.is_null());
                 match rec.get("subject").and_then(|s| s[0].as_i64()) {
+                    Some(_) if ow == "any" => {}   // 持ち主を問わない（Python の _subject_match と同じ）
                     Some(c) if (if from_bz { rec["lki"]["controller"].as_i64() == Some(want) } else { self.s.cards[c as usize].controller == want }) => {}
                     _ => return false,
                 }
@@ -3140,9 +3170,11 @@ impl Engine {
                     return false;
                 }
                 // 観測型: 出た／攻撃した札が filter に合うか（Python の _subject_match と同じ。現在の特性で見る。式を含まない filter だけが来る）
+                // バトルゾーンから動いた時は動く前の特性（lki の chars）で見る（Python は lki を渡す。whitelist が種類・文明・種族だけに絞る）
                 if let Some(f) = sw.get("filter") {
                     let c = rec["subject"][0].as_i64().unwrap();
-                    if !self.filter_ok(c, f).unwrap_or(false) {
+                    let ok = if from_bz { Self::filter_ok_chars(&rec["lki"]["chars"], f) } else { self.filter_ok(c, f).unwrap_or(false) };
+                    if !ok {
                         return false;
                     }
                 }

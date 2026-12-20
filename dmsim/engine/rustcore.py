@@ -324,7 +324,7 @@ def _simple_when(w, replace=False) -> bool:
             if not (isinstance(subj, dict) and set(subj) <= {"owner", "filter"} and subj.get("owner", "any") in ("you", "opp", "any")
                     and _simple_filter(subj.get("filter", {}))) or subj.get("owner") in ("you", "opp"):
                 return False
-        elif not (isinstance(subj, dict) and set(subj) <= {"owner", "filter", "other", "zone"} and subj.get("owner") in ("you", "opp")
+        elif not (isinstance(subj, dict) and set(subj) <= {"owner", "filter", "other", "zone"} and subj.get("owner") in ("you", "opp", "any")
                   and isinstance(subj.get("other", False), bool)
                   and ("zone" not in subj or (subj["zone"] == "bz" and ((ev == "move" and w.get("to") == "bz" and "from" not in w) or ev == "attack")))
                   and _simple_filter(subj.get("filter", {}))):
@@ -334,6 +334,9 @@ def _simple_when(w, replace=False) -> bool:
                 or (ev == "move" and w.get("to") == "bz" and "from" not in w) or ev in ("attack", "break", "block")
                 or (replace and ev == "move" and "from" not in w and w.get("to") == "graveyard")
                 # バトルゾーン以外に置かれた時（どこからでも）: 持ち主は lki、filter は場所で変わらない印刷の特性だけ
+                # バトルゾーンから動いた時（破壊された時等）: 持ち主と filter は動く前の姿（lki）で見る。filter は lki の chars にある種類・文明・種族だけ
+                or (not replace and ev == "move" and fz == "bz" and w.get("to") != "bz" and "zone" not in subj
+                    and set(subj.get("filter", {})) <= {"types", "not_types", "civs", "races", "race_has", "multicolor"})
                 or (not replace and ev == "move" and "from" not in w and isinstance(w.get("to"), str) and w["to"] in _OK_ZONES - {"bz"}
                     and "zone" not in subj and set(subj.get("filter", {})) <= {"civs", "multicolor", "races", "race_has"})):
             return False
