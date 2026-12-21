@@ -347,7 +347,8 @@ DECK_GUARD = int(__import__("os").environ.get("DMSIM_DECK_GUARD", "8"))   # 役�
 def _has_draw_win(e, player: int) -> bool:
     """自分の場に、ドロー置換の勝ち手段（search.access.draw_win の形）があるか。"""
     from .access import draw_win
-    return any(draw_win(e.rules, e.s.cards[c].defn) for c in e.zlist("bz", player))
+    cs = e.s.cards
+    return any(cs[c].controller == player and cs[c].top_of < 0 and draw_win(e.rules, cs[c].defn) for c in e.zlist("bz", player))   # 場は両者で共有のゾーン（zlist は全員分）
 
 
 def _dbg(*a):
