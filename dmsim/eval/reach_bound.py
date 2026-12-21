@@ -115,12 +115,26 @@ def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
     return True
 
 
-def _to_next_own_turn(eng, me: int = 0, keep: set = frozenset(), limit: int = 400):
+def _keep_answer(d, keep: set, origin_card: str | None = None) -> list[int]:
+    """起点まで進める間の自分の既定の答え（executor._default_answer）。ただし札を選ぶ点（手札を捨てる等）では、中核の札（keep）でない札を先に選ぶ
+    （既定の答えは先頭から選ぶので、ターンの終わりの手札の調整で起点の札そのものを捨ててしまう）。起点の札（origin_card）はいちばん後に選ぶ。"""
+    from .executor import _default_answer
+    ans = _default_answer(d)
+    if d["kind"] != "choose_cards" or not keep:
+        return ans
+    def core(o):
+        parts = o["key"].split(":")
+        c = parts[1] if len(parts) > 1 else ""
+        return (c == origin_card, c in keep)
+    order = sorted(range(len(d["options"])), key=lambda i: core(d["options"][i]))
+    return sorted(order[:len(ans)])
+
+
+def _to_next_own_turn(eng, me: int = 0, keep: set = frozenset(), limit: int = 400, origin_card: str | None = None):
     """局面を複製し、自分の次のターンの最初の選択点まで進めた局面を返す（勝負がついた・進めなかったら None。元の局面は変えない）。
-    自分は既定の答え（パス優先）、ただしチャージだけは中核でない札（keep の外）があれば1枚チャージする（ターンを重ねてマナを伸ばす普通の進め方）。相手は相手の既定。"""
+    自分は既定の答え（パス優先、札を選ぶ点は中核でない札から）、ただしチャージだけは中核でない札（keep の外）があれば1枚チャージする（ターンを重ねてマナを伸ばす普通の進め方）。相手は相手の既定。"""
     from ..search.api import compose as C
     from ..engine import IllegalAnswer
-    from .executor import _default_answer
     e = eng.clone()
     t0 = e.s.turn
     try:
@@ -138,7 +152,7 @@ def _to_next_own_turn(eng, me: int = 0, keep: set = frozenset(), limit: int = 40
                 if ch:
                     e.answer([ch[0]])
                     continue
-            e.answer(_default_answer(d))
+            e.answer(_keep_answer(d, keep, origin_card))
     except IllegalAnswer:
         return None
     return None
@@ -166,7 +180,6 @@ def can_start(eng, cert: dict, keep: set, *, n: int = 0, me: int = 0, charge_cap
     起点の効果の解決中（in_origin）なら True。"""
     from ..search.api import origin_key
     from ..engine import IllegalAnswer
-    from .executor import _default_answer
     k = origin_key(cert["origin"])
     if in_origin(eng, k, me):
         return True
@@ -190,7 +203,7 @@ def can_start(eng, cert: dict, keep: set, *, n: int = 0, me: int = 0, charge_cap
                         e2.answer([i])
                         if walk(e2, depth + 1):
                             return True
-                e.answer(_default_answer(d))
+                e.answer(_keep_answer(d, keep, k.split(":")[1]))
         except IllegalAnswer:
             return False
         return False
@@ -217,7 +230,7 @@ def loop_ready(eng, cert: dict | None, keep: set, *, n: int = 0, deadline_turn: 
     for _ in range(max_wait):   # 締め切りまでの自分の後のターン（既定は締め切りまで全部。締め切りが無ければ次の1ターン）
         if deadline_turn is not None and cur.s.turn + 2 > deadline_turn:
             break
-        cur = _to_next_own_turn(cur, me, keep)
+        cur = _to_next_own_turn(cur, me, keep, origin_card=origin_key(cert["origin"]).split(":")[1])
         if cur is None or (deadline_turn is not None and cur.s.turn > deadline_turn):
             break
         if can_start(cur, cert, keep, n=n, me=me):
