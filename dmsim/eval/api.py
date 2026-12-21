@@ -202,7 +202,7 @@ def _reach_end(eng, goal, labels) -> dict:
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
                  target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
-                 start_moves: int = 0, start_soft: float = 0.0) -> dict:
+                 start_moves: int = 0, start_soft: float = 0.0, m_ready: bool = True) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
@@ -215,6 +215,10 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     count_only: True なら測らず、保存済みの局数と未測定の局数 {done, pending, basis_hash} だけ返す（測る順を決めるため）。
     start_moves: 0（既定、無効）以外なら、M の到達に「同じターンのうちに証明書の起点まで進み、最初の start_moves 手（負なら最初の周の全部）を打てる」を足す
     （次の手を打てる余力、2026-12-16。eval.goal.entry_goals）。start_soft>0 なら判定には足さず、打てない局面の導きの点だけを (1-start_soft) 倍する。
+    m_ready: True（既定、2026-12-22）なら、盤面で M に着いた局のうち、締め切り（自分の max_own_turn）までに実際に周を始められる局（周の起点の手が合法手に出る、
+    起点の効果の解決中、またはパスした次の自分のターンに出る。reach_bound.loop_ready）だけを M 到達（m_turn）に数える。m_turn は始められる自分のターン。
+    盤面だけで着いたターンは m_board_turn、判定は m_ready（now|in_lap|next|no_origin|no_cert）に残す。勝ち切りは始められない局も同じ局面から続けて測る（キル率は判定に依らない）。
+    False は従来（盤面だけで数える）。
     resume: save があり同じ条件(basis_hash)のファイルが既にあれば、その局は測り直さず続きから測る。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
@@ -222,6 +226,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     from ..search.api import fair_reach, own_turn, reach_target, resistance
     from . import executor as X
     from . import goal as G
+    from . import loop_entry as L
     from . import results as R
     if finish is None:   # 既定: 情報水準に合わせて直接探索（cheat=山札可視 / fair=公平）。手順実行器より同じ局で同等以上だった（2026-12-15、サガ12%対0%・user2 2%対0%・他は同値）
         finish = "direct" if info == "cheat" else "fair"
@@ -246,6 +251,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         basis["start_moves"] = start_moves
         if start_soft:
             basis["start_soft"] = start_soft
+    if target == "m" and origin == "opening" and m_ready:   # M の数え方が変わるので基準も分ける
+        basis["m_ready"] = True
     if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
         basis["fair_opts"] = dict(sorted(fair_opts.items()))
     for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
@@ -267,6 +274,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             scripts = X.build_scripts(rules, ls, cert, ref_seeds, max_turn=max_own_turn, opp_level=opp_level)[0] if cert else []
             procs.append((cert, scripts or None))
     opp, odeck = resistance(opp_level)
+    ready_certs = G.entry_certs(labels, certs) if (target == "m" and origin == "opening" and m_ready) else {}
 
     def run_finish(f, eng, i, first, t, sd):
         """M に着いた局面 eng から方式 f で勝ち切る。戻り: {win_turn, late_win_turn, cause, ...}（win_turn は自分の max_own_turn 以内の勝ちだけ）。
@@ -378,6 +386,23 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         row["m_turn"] = t
         i = next((k for k, g in enumerate(goal.goals) if g.met(eng)), 0)
         row["m_variant"] = labels[i]
+        if origin == "opening" and m_ready:   # 実際に周を始められる時だけ M 到達と数える（盤面が揃った入口のうち、いちばん早く始められるもの）
+            from .reach_bound import loop_ready
+            deadline_g = 2 * max_own_turn - (1 if first else 0)
+            best = None
+            for q, (g_, ls_) in enumerate(zip(goal.goals, lss)):
+                if g_.met(eng):
+                    rd = loop_ready(eng, ready_certs.get(labels[q]), set(L.core_ids(ls_)), deadline_turn=deadline_g)
+                    if rd["turn"] is not None and (best is None or rd["turn"] < best[0]):
+                        best = (rd["turn"], q, rd["why"])
+                    elif best is None:
+                        row["m_ready"] = rd["why"]
+            row["m_board_turn"] = t
+            if best is None:
+                row["m_turn"] = None
+            else:
+                i = best[1]
+                row.update(m_turn=t + (best[0] - eng.s.turn) // 2, m_variant=labels[i], m_ready=best[2])
         res = {}
         engs = alt_engs if (info == "cheat" and origin == "opening" and target == "m") else [eng]   # m_alts>1: 早い順の到達局面を順に試し、勝てた最初の局面を採る（方式ごと）
         for f in finishes:
@@ -431,10 +456,11 @@ class KillSettings:
     save: str | None = None
     start_moves: int = 0
     start_soft: float = 0.0
+    m_ready: bool = True
     version: int = API_VERSION
 
     def kwargs(self) -> dict:
-        kw = {k: getattr(self, k) for k in ("info", "opp_level", "max_own_turn", "width", "target", "origin", "budget", "m_alts", "settled", "n_det", "fair_opts", "workers", "save", "start_moves", "start_soft")}
+        kw = {k: getattr(self, k) for k in ("info", "opp_level", "max_own_turn", "width", "target", "origin", "budget", "m_alts", "settled", "n_det", "fair_opts", "workers", "save", "start_moves", "start_soft", "m_ready")}
         kw["finish"] = list(self.finish) if self.finish else None
         kw["ref_seeds"] = tuple(self.ref_seeds)
         return kw

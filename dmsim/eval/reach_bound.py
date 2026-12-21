@@ -115,6 +115,119 @@ def start_moves_ok(eng, cert: dict, n: int, keep: set, me: int = 0) -> bool:
     return True
 
 
+def _to_next_own_turn(eng, me: int = 0, keep: set = frozenset(), limit: int = 400):
+    """局面を複製し、自分の次のターンの最初の選択点まで進めた局面を返す（勝負がついた・進めなかったら None。元の局面は変えない）。
+    自分は既定の答え（パス優先）、ただしチャージだけは中核でない札（keep の外）があれば1枚チャージする（ターンを重ねてマナを伸ばす普通の進め方）。相手は相手の既定。"""
+    from ..search.api import compose as C
+    from ..engine import IllegalAnswer
+    from .executor import _default_answer
+    e = eng.clone()
+    t0 = e.s.turn
+    try:
+        for _ in range(limit):
+            d = e.advance()
+            if d is None or e.s.result:
+                return None
+            if e.s.turn >= t0 + 2 and d["player"] == me:   # 相手のターンを挟んだ自分の次のターン
+                return e
+            if d["player"] != me:
+                e.answer(C._opp_default(d))
+                continue
+            if d["kind"] == "charge":
+                ch = [i for i, o in enumerate(d["options"]) if o["key"] != "pass" and o["key"].split(":")[1] not in keep]
+                if ch:
+                    e.answer([ch[0]])
+                    continue
+            e.answer(_default_answer(d))
+    except IllegalAnswer:
+        return None
+    return None
+
+
+def in_origin(eng, origin: str, me: int = 0) -> bool:
+    """今のターンの自分の最後の行動（メイン・攻撃の選択）が周の起点の手か。M に着いたのが起点の効果の解決の途中（周がもう始まっている）の時 True。
+    ターンの始まりは自分のチャージの選択で数える（記録を後ろから読む）。"""
+    for x in reversed(eng.log):
+        if x["p"] != me:
+            continue
+        if x["kind"] == "charge":
+            return False
+        if x["kind"] in ("main", "attack"):
+            return bool(x["keys"]) and x["keys"][0] == origin
+    return False
+
+
+def can_start(eng, cert: dict, keep: set, *, n: int = 0, me: int = 0, charge_cap: int = 4) -> bool:
+    """局面 eng から、同じ全体ターンのうちに周の起点の手（cert["origin"]）を打てるか。元の局面は変えない。
+    起点の手が選択肢に出るか（マナが足りるか・召喚酔い・攻撃済み・フェイズなどの使えるタイミング）はエンジンの合法手の列挙がそのまま決めるので、
+    コンボごと・カードごとの条件は書かない。進め方は既定の答え（パス優先）。チャージの選択だけは、パスに加えて中核でない札を charge_cap 枚まで
+    チャージする分岐も試す（チャージしてマナが足りる局を落とさないため）。
+    n>0: 起点に加えて周の最初の n 手（証明書の記録）も役割で当てはめて打てること（start_moves_ok と同じ。記録の手の並びはエンジンの版で変わるので既定は見ない）。
+    起点の効果の解決中（in_origin）なら True。"""
+    from ..search.api import origin_key
+    from ..engine import IllegalAnswer
+    from .executor import _default_answer
+    k = origin_key(cert["origin"])
+    if in_origin(eng, k, me):
+        return True
+    if n:
+        return start_moves_ok(eng, cert, n, keep, me)
+    t0 = eng.s.turn
+
+    def walk(e, depth=0) -> bool:
+        try:
+            for _ in range(200):
+                d = e.advance()
+                if d is None or e.s.result or e.s.turn != t0 or d["player"] != me:
+                    return False
+                ks = [o["key"] for o in d["options"]]
+                if k in ks:
+                    return True
+                if d["kind"] == "charge" and depth == 0:
+                    cands = [i for i, o in enumerate(d["options"]) if o["key"] != "pass" and o["key"].split(":")[1] not in keep][:charge_cap]
+                    for i in cands:
+                        e2 = e.clone()
+                        e2.answer([i])
+                        if walk(e2, depth + 1):
+                            return True
+                e.answer(_default_answer(d))
+        except IllegalAnswer:
+            return False
+        return False
+    return walk(eng.clone())
+
+
+def loop_ready(eng, cert: dict | None, keep: set, *, n: int = 0, deadline_turn: int | None = None, me: int = 0, max_wait: int = 3) -> dict:
+    """M に着いた局面から、実際に周を始められるか（2026-12-22）。周の起点の手（証明書の origin。サガを唱える・ジャシン帝で攻撃する等）が
+    締め切りまでに打てるかを can_start で確かめる。条件は証明書の起点とエンジンの合法手から自動で決まり、デッキ・コンボ専用の条件は無い。
+      now: 同じ全体ターンのうちに始められる（起点の効果の解決中も含む）。
+      next: 今のターンは無理だが、自分の後のターン（締め切り deadline_turn まで、最大 max_wait ターン）に始められる。間のターンは何もせず進め、
+        チャージだけ中核でない札を1枚する（マナは起き・増え、攻撃済みの札も起きる）。締め切りが無ければ次の1ターンだけ見る。
+      turn: 始められる通しターン（None=締め切りまでに始められない）。why: now|in_lap|next|no_origin|no_cert（証明書なし。判定できないので盤面だけで数える）。
+    次のターンは相手に既定の答えで1ターン回させるので、相手の動きで盤面が崩れる局は始められない側に入る（相手段階1はトリガーだけ）。"""
+    from ..search.api import origin_key
+    if not cert or not cert.get("moves") or not cert.get("origin"):
+        return {"now": True, "next": False, "turn": eng.s.turn, "why": "no_cert"}
+    if in_origin(eng, origin_key(cert["origin"]), me):
+        return {"now": True, "next": False, "turn": eng.s.turn, "why": "in_lap"}
+    if can_start(eng, cert, keep, n=n, me=me):
+        return {"now": True, "next": False, "turn": eng.s.turn, "why": "now"}
+    out = {"now": False, "next": False, "turn": None, "why": "no_origin"}
+    cur = eng
+    for _ in range(max_wait):   # 締め切りまでの自分の後のターン（既定は締め切りまで全部。締め切りが無ければ次の1ターン）
+        if deadline_turn is not None and cur.s.turn + 2 > deadline_turn:
+            break
+        cur = _to_next_own_turn(cur, me, keep)
+        if cur is None or (deadline_turn is not None and cur.s.turn > deadline_turn):
+            break
+        if can_start(cur, cert, keep, n=n, me=me):
+            out.update(next=True, turn=cur.s.turn, why="next")
+            break
+        if deadline_turn is None:
+            break
+    return out
+
+
 class AnyGoal:
     """複数の最小盤面 M（同じループが成立する別の縮約）のうち、どれかに届けば到達。fraction は最大。"""
 
