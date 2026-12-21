@@ -131,7 +131,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
-    既定 n_det=1・width=180: 同じCPU時間で 3×60・2×90・6×30 より3デッキとも到達率が高い(tools/budget_bench.py、2026-12-16、user1 21→25%・user2 12→25%・saga_user_v1 29→58%)。
+    以前の既定 n_det=1・width=180（#914 の決定化不具合がある時の測定）: 同じCPU時間で 3×60・2×90・6×30 より3デッキとも到達率が高い(tools/budget_bench.py、2026-12-16、user1 21→25%・user2 12→25%・saga_user_v1 29→58%)。
     既定 chance_k=3・width=60（2026-12-16 koba 判断カード「探索も分布方式に切替」。修正後の3デッキ×20局で 20.0%、決定化1×180 は 21.7%で誤差内、CPU 約1.2倍）。chance_k=0 で従来の決定化 n_det 本。
     chance_k>0: 決定化の代わりに、自分の次に引く札（山札の一番上）の種類ごとに分岐する（期待値ノード）。
       自分の見えない札（山札+盾）の多重集合で多い順に chance_k 種を採り、その種類を一番上に置いた並びで探索し、票を確率で重みづける（同種はまとめる）。
