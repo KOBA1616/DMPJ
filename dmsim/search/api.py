@@ -21,6 +21,7 @@ from .origins import auto_origins, origin_key  # noqa: F401
 from .prep import with_prep_bonus  # noqa: F401
 from .abreach import fair_reach, reach_target_ab  # noqa: F401
 from .worldavg import fair_reach_avg  # noqa: F401
+from .reachdist import fair_reach_dist  # noqa: F401
 from .reachsearch import board_met, fraction, reach_chain, reach_rate, reach_target, zone_counts  # noqa: F401
 from .route_goal import drawout_on  # noqa: F401
 from .turn import Detectors, TurnSearch, charge_only_policy, greedy_policy, is_burn_loop, is_engine_loop, own_turn, set_beam_prior_weight, set_default_order_fn  # noqa: F401
