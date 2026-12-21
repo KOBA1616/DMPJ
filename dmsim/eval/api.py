@@ -299,6 +299,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                     core = {k for c in ((getattr(lss[i], "source", None) or {}).get("core") or []) for a in c.get("any", []) for k in a}
                     _old = set_route_want(lambda e, p_, core=core: core)
                 try:
+                    if lap_hint:   # 診断: 試し方ごとに回った周の数（従来の laps・lap_variant は最後に試した方だけを残すので、全部 0 に見える）
+                        out_["lap_tries"] = [_n for _st, _n in (starts or [])]
                     for _k, (_st, _n) in enumerate((starts or []) + [(eng, 0)]):   # 最後は周の先回しなし（従来）
                         _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp)
                         out_["laps"], out_["lap_variant"] = _n, _k
@@ -317,8 +319,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                 out_.update(win_turn=wt, cause="won")
             else:
                 out_.update(late_win_turn=wt, cause="no_win", final={   # 勝てなかった局の終局の様子（原因の分類用の診断）
-                    "own_turn": own_turn(fe, 0), "winner": rr.get("winner"), "opp_shields": len(fe.zlist("shield", 1)), "opp_bz": len(fe.zlist("bz", 1)),
-                    "my_bz": len(fe.zlist("bz", 0)), "my_mana": len(fe.zlist("mana", 0)), "my_hand": len(fe.zlist("hand", 0)), "turns_left_at_m": max_own_turn - t})
+                    "own_turn": own_turn(fe, 0), "winner": rr.get("winner"), "opp_shields": len(fe.zlist("shield", 1)), "opp_bz": X._bz_n(fe, 1),
+                    "my_bz": X._bz_n(fe, 0), "my_mana": len(fe.zlist("mana", 0)), "my_hand": len(fe.zlist("hand", 0)), "turns_left_at_m": max_own_turn - t})
             return out_
         cert, scripts = procs[i]
         if not cert or not scripts:
