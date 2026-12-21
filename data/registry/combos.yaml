@@ -21053,6 +21053,195 @@ rejected:
     commit: 6178ce05
     measured_at: '2026-12-12'
   failed_at: stage1_cert
+- id: lw-0705aa448f34
+  name: 対戦ログ 0705aa448f34
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22ex1-007
+    name: 超神星DOOM・ドラゲリオン
+    role: 部品
+    part: loop
+  - id: dm22ex1-025
+    name: 蒼狼の大王 イザナギテラス
+    role: 部品
+    part: loop
+  - id: dm22rp2x-tf1
+    name: 冥界の不死帝 ブルース／「迷いはない。俺の成すことは決まった」
+    role: 部品
+    part: loop
+  - id: dm23ex3-035
+    name: 戦攻のシダン アカダシ／「いいダシがとれそうだ」
+    role: 部品
+    part: loop
+  - id: dm26ex2-071
+    name: 氷牙レオポル・ディーネ公／エマージェンシー・タイフーン
+    role: 部品
+    part: loop
+  - id: dmrp03-036
+    name: 一なる部隊 イワシン
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-0705aa448f34.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-0705aa448f34_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=11 資源変化=loop_deck_out,resource_mana,resource_board,resource_hand,loop_break,loop_discard 合成手の証明書: finite、1周（見積り 11）、山札の差分Δ [-2]、最小盤面M {''bz'': [], ''graveyard'': [],
+    ''hand'': [''dmrp10-053'', ''dmrp10-053'']}、起点 play:dmrp10-053:1、seed 1'
+  certificate:
+    kind: finite
+    origin: play:dmrp10-053:1
+    seed: 1
+    M:
+      bz: []
+      graveyard: []
+      hand:
+      - dmrp10-053
+      - dmrp10-053
+    laps: 1
+    est_laps: 11
+    deltas:
+    - -2
+    decks:
+    - 22
+    - 20
+    moves:
+    - - - pay_mana
+        - - mana:dmrp03-036,dmrp03-036
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+    inner: false
+  digest: 392f114a08b2ac39
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-0705aa448f34.json（対戦ログ 0705aa448f34（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 1/1 周が回帰（山札の差分 [-2]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(None, None)]）
+  - name: ruler
+    ok: false
+    detail: '段1 1/8・段2 1/8（基準 0.8）勝ち方 {''None'': 5, ''beat'': 2, ''loop'': 1}'
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 1
+      deltas:
+      - -2
+      origin: play:dmrp10-053:1
+      detail: 証明書を再生して 1/1 周が回帰（山札の差分 [-2]）
+    stage2_cert:
+      ok: false
+      rows:
+      - error: 'TypeError: ''NoneType'' object is not subscriptable'
+        win: false
+      beat_laps: []
+      base_win: false
+      entry_turn: null
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(None, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 1/8
+    stage2: 1/8
+    stage2_rate: 0.125
+    via:
+      None: 5
+      beat: 2
+      loop: 1
+    win_turns:
+    - 1
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 8d09c414ce19
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 2
+      start: a01c69854dcc
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 3
+      start: c69f19a096d1
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 4
+      start: 5bf43f759f23
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 5
+      start: b7a3376b56e9
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 6
+      start: 72c65888cbfb
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 7
+      start: 3ca0234fdefd
+      stage1: false
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 8
+      start: 21485713d31f
+      stage1: false
+      stage2: false
+      via: null
+      win_turn: null
+  version:
+    fingerprint: 263c875e01d8dea6
+    commit: 28ccc207
+    measured_at: '2026-12-21'
+  failed_at: stage2_cert
 - id: lw-1b9b2c2dd285
   name: 対戦ログ 1b9b2c2dd285
   split: discovered
