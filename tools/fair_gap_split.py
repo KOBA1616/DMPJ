@@ -15,12 +15,19 @@ from dmsim.engine.view import inject_state, state_of
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import make_goal
 from dmsim.play_api import global_turns
-from dmsim.search.api import reach_target
-from dmsim.search.bestfirst import _Settler
-from dmsim.search.infoset import determinize
-from dmsim.search.turn import charge_only_policy
+from dmsim.belief.pool import determinize
+from dmsim.search.api import charge_only_policy, reach_target
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_gap as FG
+
+
+def _settle(e):
+    """相手の選択を探索と同じ相手役（charge_only_policy）で答え、自分の選択まで進める（bestfirst._Settler と同じ）。"""
+    while True:
+        d = e.advance()
+        if d is None or d["player"] == 0:
+            return d
+        e.answer(charge_only_policy(e, d))
 
 
 def _one(a):
@@ -32,12 +39,11 @@ def _one(a):
     e0 = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
     rc = reach_target(e0, {}, 0, width=cw, max_turn=global_turns(mt), goal=goal, settled=True)
     own_keys = [tuple(x[2]) for x in FG.own_moves(rules, deck, sd, rc.engine.log)[:idx]]
-    ts = _Settler(0, charge_only_policy, global_turns(mt))
     e = Engine.new_game(rules, [deck, ["T001"] * 40], sd, sd % 2)
     for keys in own_keys:          # 分かれる手の直前まで（自分の手だけ指定し、相手・強制の選択は探索と同じ settle に任せる）
-        ts._settle(e)
+        _settle(e)
         e.answer_by_keys(list(keys))
-    ts._settle(e)
+    _settle(e)
     out = {}
     for name, keys in opts.items():
         n = 0
