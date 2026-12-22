@@ -50,6 +50,14 @@ def target_first(decks: list[str], path: Path = TARGET_DECKS) -> list[str]:
     return tgt + [d for d in decks if d not in tgt]
 
 
+def entry_replace(path: Path = TARGET_DECKS) -> dict[str, dict[str, str]]:
+    """測定対象デッキごとの入口の入れ替え {デッキのパス: {元の入口: 使う入口}}（target_decks.yaml の entry_replace）。"""
+    try:
+        return {d["path"]: dict(d["entry_replace"]) for d in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("decks", []) if d.get("entry_replace")}
+    except FileNotFoundError:
+        return {}
+
+
 def discover_decks(root: Path = REPO, exclude=()) -> list[str]:
     out = []
     for p in sorted([*(root / "data/decks").glob("*.yaml"), *(root / "data/decks/auto").glob("*.yaml")]):
@@ -282,9 +290,9 @@ def _run_killrate(rules, cfg: dict, entries, decks, auto, cands, *, log=print, c
     if cfg.get("killrate_through", True):   # 既定: 開幕から同じ局の通しキル率（相手段階1・自分の4T）。False で従来の到達×勝ち切り
         return KR.run_through(rules, entries, decks, certs=auto, games=cfg.get("killrate_games", 24), seed=cfg.get("killrate_seed", 1), seconds=cfg.get("killrate_seconds", 1200),
                               max_turn=4, opp_level=1, info=cfg.get("killrate_info", "cheat"), width=cfg.get("killrate_width", 300), workers=cfg.get("killrate_workers"),
-                              log=log, clock=clock, measure=measure)
+                              log=log, clock=clock, measure=measure, replace=entry_replace())
     return KR.run_killrate(rules, entries, decks, cands=cands, certs=auto, max_search=cfg.get("killrate_max_search", 2), max_pairs=cfg.get("killrate_max_pairs"), games=cfg.get("killrate_games", 24), seed=cfg["seed"], seconds=cfg.get("killrate_seconds", 1200),
-                           max_turn=4, log=log, clock=clock, measure=measure, state_path=cfg.get("killrate_state"))
+                           max_turn=4, log=log, clock=clock, measure=measure, state_path=cfg.get("killrate_state"), replace=entry_replace())
 
 
 def finish_rates(killrate: dict | None) -> dict:
@@ -313,7 +321,7 @@ def run_rebuild_through_for(rules, cfg: dict, *, path=registry.PATH, log=print, 
     cfg の rebuild_through_decks が空でなければ、その数だけ(既定1)を、キル率の低い順に回す。"""
     from . import killrate as KR
     from .rebuild_through import RebuildSpec, rebuild_through
-    certs = KR.auto_entries(path)
+    certs = KR.replace_certs(KR.auto_entries(path), entry_replace())
     rows = [r for r in (killrate or {}).get("rows", []) if "kill_estimate" in r and not r.get("meets_target")]
     rows.sort(key=lambda r: r["kill_estimate"])
     out = {}

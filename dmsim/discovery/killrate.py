@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..eval import loop_entry as L
 from ..eval import scorecard as SC
+from ..eval.entrycheck import needs_more_laps
 
 from ..eval.results import KILL_TARGET as TARGET  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,9 +50,18 @@ def pairs(entries: list[str], decks: dict[str, list[str]]) -> list[tuple[str, st
     return out
 
 
-def auto_entries(path=None) -> dict[str, dict | None]:
+def apparent(name: str, cert: dict | None) -> bool:
+    """見かけのループ（同じ札の枚数ぶんしか回っていない証明書）の入口か。入口ファイルが無ければ判定できないので False。"""
+    try:
+        return needs_more_laps(L.load(name), cert)
+    except FileNotFoundError:
+        return False
+
+
+def auto_entries(path=None, *, with_apparent: bool = False) -> dict[str, dict | None]:
     """登録簿（entries と rejected の両方）から測定対象の入口を自動で拾う（2026-12-05）。{入口名: 証明書 or None}。
-    entries は全部、rejected は証明書つき（段1は成立して段2で棄却された行も手順は有効）だけ。*_v1 は除く。同じ入口は entries 側を優先。"""
+    entries は全部、rejected は証明書つき（段1は成立して段2で棄却された行も手順は有効）だけ。*_v1 は除く。同じ入口は entries 側を優先。
+    見かけのループ（apparent）の入口は目標にしない（2026-12-22 ユーザー承認、docs/m-win-check-20261222.md の候補A。登録簿の行は残す）。点検で全部見る時だけ with_apparent=True。"""
     from ..base import registry
     reg = registry.load(path) if path else registry.load()
     out: dict[str, dict | None] = {}
@@ -73,6 +83,21 @@ def auto_entries(path=None) -> dict[str, dict | None]:
             if n in out and out[n] is None and an:
                 del out[n]
                 out[an] = alt["certificate"]
+    return out if with_apparent else {n: c for n, c in out.items() if not apparent(n, c)}
+
+
+def replace_pairs(prs: list[tuple[str, str]], table: dict[str, dict[str, str]] | None) -> list[tuple[str, str]]:
+    """(入口, デッキ) の組の入口を、デッキごとの入れ替え表 {デッキ: {元の入口: 使う入口}} で置き換える（重複は1つにまとめ、並びは保つ）。"""
+    return list(dict.fromkeys(((table or {}).get(d, {}).get(e, e), d) for e, d in prs))
+
+
+def replace_certs(certs: dict | None, table: dict[str, dict[str, str]] | None) -> dict:
+    """入れ替え先の入口に証明書が無ければ、元の入口の証明書を使う（同じループの別の縮約なので、周の起点と手順は同じ）。"""
+    out = dict(certs or {})
+    for m in (table or {}).values():
+        for old, new in m.items():
+            if not out.get(new) and out.get(old):
+                out[new] = out[old]
     return out
 
 
@@ -248,14 +273,15 @@ def save_state(path, state: dict) -> None:
 
 def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cands: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
                  max_turn: int = 4, budget: int = 200, clock=time.time, log=print, measure=None,
-                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None, state_path=None, through: dict | None = None) -> dict:
+                 certs: dict | None = None, max_search: int | None = None, max_pairs: int | None = None, state_path=None, through: dict | None = None, replace: dict | None = None) -> dict:
     """全(入口, デッキ)の組を予算内で測る。1組の失敗で止めない。入口ごとの手順実行は1回だけ。
     certs（入口名→登録簿の証明書）があれば再生だけで測る。安い組から順に測り、重複・重すぎる組は order_pairs で間引いて rows に skipped で残す。"""
     measure = measure or measure_kill
-    certs = certs or {}
+    certs = replace_certs(certs, replace)
     t0, rows, procs = clock(), [], {}
-    cost = {e: (1.0 if certs.get(e) and not (cands or {}).get(e) else 10.0) for e in entries}
-    todo, dropped = order_pairs(pairs(entries, decks), cost, max_search=max_search, max_pairs=max_pairs)
+    prs = replace_pairs(pairs(entries, decks), replace)
+    cost = {e: (1.0 if certs.get(e) and not (cands or {}).get(e) else 10.0) for e in {*entries, *(e for e, _ in prs)}}
+    todo, dropped = order_pairs(prs, cost, max_search=max_search, max_pairs=max_pairs)
     state = load_state(state_path) if state_path else {}   # 中断しても続きから: 測り終えた組は保存して次回は飛ばす
     sig = lambda e, d: f"{e}@{d}|{games}|{seed}|{max_turn}|{budget}|{decks[d] and hashlib.md5(','.join(sorted(decks[d])).encode()).hexdigest()[:8]}"  # noqa: E731
     rows += [{"entry": e, "deck": d, "skipped": why} for e, d, why in dropped]
@@ -288,16 +314,18 @@ def run_killrate(rules, entries: list[str], decks: dict[str, list[str]], *, cand
 
 def run_through(rules, entries: list[str], decks: dict[str, list[str]], *, certs: dict | None = None, games: int = 24, seed: int = 1, seconds: float = 1200,
                 max_turn: int = 4, opp_level: int = 1, info: str = "cheat", width: int = 300, workers: int | None = None,
-                clock=time.time, log=print, measure=None, save: str | None = "daily_kill", finish=None) -> dict:
+                clock=time.time, log=print, measure=None, save: str | None = "daily_kill", finish=None, replace: dict | None = None) -> dict:
     """日次のキル率測定（2026-12-15 監査: 到達×勝ち切りの積をやめ、開幕から同じ局の通しキル率 eval.api.measure_kill に切り替え）。
     デッキごとに、そのデッキが部品を持つ入口（pairs）をまとめて1回測る（どれかの M に届けば到達）。相手段階 opp_level・自分の max_turn ターン以内。
-    台本の基準局（1〜5）と重ならないよう、局は 100+seed から。結果は data/results/<save>-<basis_hash>.jsonl に残り、行は run_killrate と同じ形（kill_estimate・meets_target・entry_reach）。"""
+    台本の基準局（1〜5）と重ならないよう、局は 100+seed から。結果は data/results/<save>-<basis_hash>.jsonl に残り、行は run_killrate と同じ形（kill_estimate・meets_target・entry_reach）。
+    replace: デッキごとの入口の入れ替え表（configs/target_decks.yaml の entry_replace。replace_pairs）。"""
     from ..eval.api import measure_kill as through_kill
     measure = measure or through_kill
     if finish is None:   # デッキで手順実行器と探索の優劣が逆になる(サガは探索、user1 の段階1は手順)ので全部測り、デッキごとに良いほうを採る。到達は1回だけ共有
         finish = ("script", "direct" if info == "cheat" else "fair", "hybrid")
     t0, rows = clock(), []
-    prs = pairs(entries, decks)
+    prs = replace_pairs(pairs(entries, decks), replace)
+    certs = replace_certs(certs, replace)
     def kw_of(dn):
         es_ = [e for e, d in prs if d == dn]
         return es_, dict(info="cheat" if not es_ else info, opp_level=opp_level, max_own_turn=max_turn, width=width, certs=certs, workers=workers, save=save, finish=finish,

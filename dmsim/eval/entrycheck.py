@@ -1,7 +1,8 @@
-"""入口の最小盤面 M の検証を補う道具（2026-12-22、点検用。登録・到達探索の既定はまだこれを使わない）。
+"""入口の最小盤面 M の検証を補う道具（2026-12-22。needs_more_laps は discovery.killrate.auto_entries が既定で使う。ほかは点検用）。
 
 今の証明書の検証（search.compose.check_certificate）は「場の札の名前と墓地の札の種類が戻り、同じ起点の手をもう一度選べる」を見る。
 同じ札が2枚あれば、1枚使っても（1体攻撃しても）名前と起点は残るので、元に戻っていないのに1〜2周ぶん通る。
+  needs_more_laps … 証明書の周の数が、M が求める起点の札の枚数以下か（エンジンを動かさない軽い判定。到達の目標から見かけのループを外す）
   lap_evidence … 起点の札の枚数より多く回ったか、2周目以降に M の札が減っていないかを見る（見かけのループを落とす）
   origin_cost  … 証明書の起点の手に払うマナの枚数（M に無いマナの条件を導く）
   ExtraGoal    … M の条件に、未タップのマナ・勝ち手段の札が使える所にあることを足した到達目標（met / fraction。探索にそのまま渡せる）
@@ -11,6 +12,17 @@ from __future__ import annotations
 from ..search.api import compose as C
 from ..search.api import origin_key
 from . import loop_entry as L
+
+
+def needs_more_laps(ls, cert: dict | None) -> bool:
+    """見かけのループか: 証明書の周の数が、M が求める起点の札の枚数以下（1枚ずつ使っただけでも同じ記録になる）なら True。
+    M と証明書だけを見る軽い判定。起点の無い記録・手の無い証明書は判定できないので False（外さない）。"""
+    if not cert or not cert.get("origin") or not cert.get("moves"):
+        return False
+    kind, cid = (origin_key(cert["origin"]).split(":") + [""])[:2]
+    zone = "bz" if kind == "attack" else "hand"
+    copies = sum(p.n for p in ls.minimal if p.owner == 0 and p.op != "<=" and p.zone == zone and (p.match or {}).get("name") == cid)
+    return (int(cert.get("laps") or 0) if cert.get("inner") else len(cert["moves"])) <= copies
 
 
 def _to_origin(eng, k: str, limit: int = 60):
