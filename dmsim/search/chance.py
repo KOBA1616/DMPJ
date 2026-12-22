@@ -23,7 +23,7 @@ JOINT_MAX = 6
 # 勝ち切り（FairTurnSearch）: "dist"=確率分布方式（ここ）/ "vote"=従来（決定化ごとの多数決）。環境変数 DMSIM_FAIR_MODE
 FAIR_MODE = os.environ.get("DMSIM_FAIR_MODE", "dist")
 # M への到達（fair_reach）: "next"=次に引く1枚だけを種類の確率で分ける / "dist"=引く・めくる・盾から来る札を全部分ける（reachdist）。環境変数 DMSIM_REACH_MODE
-REACH_MODE = os.environ.get("DMSIM_REACH_MODE", "next")
+REACH_MODE = os.environ.get("DMSIM_REACH_MODE", "dist")
 
 
 def _ids(eng: Engine, z: str, p: int) -> list:
