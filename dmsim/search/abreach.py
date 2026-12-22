@@ -125,23 +125,31 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
     return ReachResult(False, nodes, None, None, best_fr)
 
 
-def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int = 60, horizon: int = 2,
+def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int = 120, horizon: int = 1,
                me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count",
-               chance_k: int = 3, widths: tuple = (), max_cands: int = 6, mode: str | None = None) -> dict:
+               chance_k: int = 3, widths: tuple = (), max_cands: int = 6, commit_eval: int = 0, commit_kinds: tuple = ("charge", "main"),
+               commit_width: int | None = None, mode: str | None = None) -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
     以前の既定 n_det=1・width=180（#914 の決定化不具合がある時の測定）: 同じCPU時間で 3×60・2×90・6×30 より3デッキとも到達率が高い(tools/budget_bench.py、2026-12-16、user1 21→25%・user2 12→25%・saga_user_v1 29→58%)。
     既定 chance_k=3・width=60（2026-12-16 koba 判断カード「探索も分布方式に切替」。修正後の3デッキ×20局で 20.0%、決定化1×180 は 21.7%で誤差内、CPU 約1.2倍）。chance_k=0 で従来の決定化 n_det 本。
+    既定 width=120・horizon=1（2026-12-22、docs/search-budget-compare-20261216.md の追記）: 3デッキ計 16/72 と調整外の3デッキ 17/72 で 3×60・先読み2 と同等以上、CPU 約半分。
     chance_k>0: 決定化の代わりに、自分の次に引く札（山札の一番上）の種類ごとに分岐する（期待値ノード）。
       自分の見えない札（山札+盾）の多重集合で多い順に chance_k 種を採り、その種類を一番上に置いた並びで探索し、票を確率で重みづける（同種はまとめる）。
     widths（試作・既定オフ）: 段階的な拡幅。決定ごとに幅を小さい順に試し、届いた幅で止める（届かなければ最後の幅の結果で投票）。
     max_cands: 1局面で試す手の上限（reach_target に渡す）。
     mode: "vote"（ここ。決定化または次の1枚だけの分布）/ "dist"（reachdist.fair_reach_dist。引く・めくる・盾から来る札を全部その場で分ける分布方式。
       width・horizon・max_cands・chance_k（枝の数）を渡し、n_det・vote・widths は使わない）。None は chance.FAIR_MODE（strategy="ab"、chance_k=0（決定化）、widths を指定した呼び出しは vote のまま）。
+    commit_eval=N（試作・既定オフ、2026-12-22）: 取り消せない選択点（種類が commit_kinds、既定はマナに置く札と出す札）で選択肢が2つ以上なら、
+      投票の代わりに、候補の上位 N 手のそれぞれを、分布方式と同じ分岐（次に引く札の種類ごと、確率は見えない札の分布 = _chance_branches、
+      belief.pool.Pool.draw_dist と同じ数え方）で打ってから到達探索（幅 commit_width、既定 width）を続け、種類の確率で重みづけた期待値
+      （届けば到達の点＋早さ、届かなければ到達探索が最良の局面に付けた点数）が最大の手を採る。全候補で同じ分岐を使う。分布で表せない2枚目以降の並びは、
+      分岐ごとに仮の並び1つ（determinize）で代用している（chance_k=0 の時は決定化 n_det 本の等しい重み）。
+      1つの世界でだけ良い手を選ぶ誤り（docs/fair-gap-20261222.md の型1）向け。札・デッキに依らない。
     戻り値 {"reached", "turn", "nodes"}。"""
     from . import chance
-    if strategy == "beam" and (mode == "dist" or (mode is None and chance.FAIR_MODE == "dist" and chance_k > 0 and not widths)):
+    if strategy == "beam" and (mode == "dist" or (mode is None and chance.FAIR_MODE == "dist" and chance_k > 0 and not widths and not commit_eval)):
         from .reachdist import fair_reach_dist
         return fair_reach_dist(eng, goal, me, width=width, horizon=horizon, branches=chance_k or 3, max_turn=max_turn, seed=seed,
                                opp_policy=opp_policy, known=known, max_cands=max_cands)
@@ -163,6 +171,37 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
         avail = {o["key"] for o in d["options"]}
         base = len(eng.log)
         branches = _chance_branches(eng, me, chance_k, known) if chance_k else [(None, 1.0)] * n_det
+        if commit_eval and d["kind"] in commit_kinds and len(d["options"]) > 1:
+            cands = candidates(eng, d, Weights(), max_cands)[:commit_eval]
+            if len(cands) > 1:
+                best_v, best_c = None, None
+                for ch in cands:
+                    keys = [d["options"][j]["key"] for j in ch]
+                    v = 0.0
+                    for i, (top, pw) in enumerate(branches):   # 候補ごとに同じ世界を作り直す（状態は打った手で書き換わるので使い回さない）
+                        st = determinize(state_of(eng), me, seed * 1_000_003 + k * 1009 + i, known)
+                        if top is not None:
+                            _put_on_top(st, me, top, known)
+                        e = eng.clone()
+                        inject_state(e, st)
+                        ed = e.advance()
+                        if ed is None or ed["kind"] != d["kind"] or not all(x in {o["key"] for o in ed["options"]} for x in keys):
+                            continue
+                        e.answer_by_keys(keys)
+                        t0 = turn_of(e)
+                        hz = min(t0 + horizon, max_turn)
+                        out: list = []
+                        r = reach_target(e, {}, me, width=commit_width or width, max_turn=hz, goal=goal, best_out=out, max_cands=max_cands)
+                        used += r.nodes
+                        if r.reached:   # 届いた世界は、届かない世界のどの点数より上（早いほど上）
+                            v += pw * GOAL_W * (2.0 + 0.5 * max(0, hz - r.turn) / max(1, hz - t0))
+                        else:           # 届かない世界は、到達探索が最良の局面に付けた点数（priority + GOAL_W×充足率。投票の「最良の局面」と同じ物差し）
+                            v += pw * (out[0][0] if out else priority(e, me, Weights()) + GOAL_W * goal.fraction(e))
+                    if best_v is None or v > best_v + 1e-9:
+                        best_v, best_c = v, keys
+                eng.answer_by_keys(best_c)
+                k += 1
+                continue
         for i, (top, pw) in enumerate(branches):
             e = eng.clone()
             st = determinize(state_of(eng), me, seed * 1_000_003 + k * 1009 + i, known)
