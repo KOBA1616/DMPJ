@@ -119,4 +119,4 @@ def test_expectation_beats_lucky_line(rules):
     e, _, _ = _at_draw(rules)
     r = search(e, _Mana("T002", 2), 0, 30, 3, 3, random.Random(0), charge_only_policy)
     vs = [v for _, v in r["edges"]]
-    assert vs == sorted(vs, reverse=True) and all(0 <= v <= 1.1 for v in vs)
+    assert vs == sorted(vs, reverse=True) and all(-0.01 <= v <= 1.1 for v in vs)

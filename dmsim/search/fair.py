@@ -102,6 +102,8 @@ class DistTurnSearch(TurnSearch):
         cert = det.observe(eng)
         if cert is not None and verify(eng, cert, times=1).verified >= 1:
             for ff, lp in self._stocks(eng, cert):
+                self.left -= 1 + int(lp["stocked"])      # まとめ回しも予算に数える（数えないと、回すループが尽きない盤面で探索が終わらない）
+                self.stats.nodes += 1
                 r = self._search(ff, Detectors.new(ff, self.me, self.draw_discard))
                 if r is not None and (best is None or r[0] > best[0]):
                     best = (r[0], r[1], (lp,) + r[2])
@@ -123,7 +125,7 @@ class DistTurnSearch(TurnSearch):
             if best is not None and best[0] >= WIN - 1000:
                 self.table[key] = best
                 return best
-        cands = chance.merge_hidden(eng, d, candidates(eng, d, self.w, self.combo_cap), self.me, self.known)
+        cands = chance.merge_hidden(eng, d, candidates(eng, d, self.w, self.combo_cap))
         if self._rf and len(cands) > 1:
             cands = self._repeat_order(eng, d, cands)
         if self.order_fn is not None and len(cands) > 1:
@@ -243,7 +245,7 @@ class FairTurnSearch:
                 continue
             e = eng.clone()
             inject_state(e, determinize(state_of(eng), self.me, self.seed * 1_000_003 + k * 1009, self.known))
-            cs = chance.merge_hidden(e, d, candidates(e, d, w, 6), self.me, self.known)
+            cs = chance.merge_hidden(e, d, candidates(e, d, w, 6))
             if len(cs) == 1:
                 eng.answer(cs[0])
                 continue

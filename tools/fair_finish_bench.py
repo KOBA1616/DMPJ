@@ -1,7 +1,7 @@
 """勝ち切りの公平探索の比較: 多数決（vote）対 分布方式（dist）。入口 M の盤面（シードで配り直し、相手段階1）から、自分の --turns ターン以内に勝つか。
   python tools/run_quiet.py -- python tools/fair_finish_bench.py --entries saga,akashic,drill_lock --modes vote,dist3,dist3c --seeds 24
 1局1行で logs/budget/fairfinish.jsonl に追記し、済んだ局は飛ばす。1手の予算はどの方式も budget×n_det の同じ総量（vote は途中で確定すれば打ち切る）。"""
-import argparse, json, re, sys, time
+import argparse, json, re, signal, sys, time
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -11,6 +11,7 @@ from dmsim.search.api import FairTurnSearch, own_turn, run_turns
 
 OUT = Path("logs/budget/fairfinish.jsonl")
 _R = {}
+LIMIT = 150      # 1局の実時間の上限（秒）。超えたら勝ちなし・誤りとして記録する
 
 
 def one(a):
@@ -22,6 +23,11 @@ def one(a):
     m = re.fullmatch(r"dist(\d+)(c?)", mode)
     kw = {"mode": "dist", "branches": int(m[1]), "commit": bool(m[2])} if m else {"mode": "vote"}
     t = time.process_time()
+
+    def late(*_):
+        raise TimeoutError(f"{LIMIT} 秒")
+    signal.signal(signal.SIGALRM, late)
+    signal.alarm(LIMIT)
     try:
         eng, _deck, opp = X.build_start(rules, L.load(entry), sd, 1)
         t0, cur, st = own_turn(eng, 0), [eng], {"nodes": 0}
@@ -37,6 +43,7 @@ def one(a):
                    opp_deck=len(cur[0].zlist("deck", 1)), opp_shields=len(cur[0].zlist("shield", 1)))
     except Exception as ex:
         row["error"] = f"{type(ex).__name__}: {ex}"
+    signal.alarm(0)
     row["cpu"] = round(time.process_time() - t, 2)
     return row
 

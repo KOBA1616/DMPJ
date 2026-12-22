@@ -2,7 +2,8 @@
 
 自分の手に答えて次の自分の決定まで進めた時に、見えない札（山札・盾）が新しく見えたら、それを偶然の結果とみなし、
 残り札の分布 belief.Pool から「何が見えたか」を確率つきで分けて返す。引く・めくる・山札から墓地へ置く・盾が手札に来る・割った盾、
-のどれも「見えなかった cid が見えるようになった」という1つの規則で扱う（効果の種類や札の名前は見ない）。
+のどれも「見えなかった cid が山札・盾から離れた、または次の選択肢に名前つきで出た」という1つの規則で扱う（効果の種類や札の名前は見ない）。
+見せてすぐ戻すだけの札（選択肢に出ない）は分けない。判定は区域の cid だけを読むので、Rust で進めている局でも状態全体を作り直さない。
 分け方の規則（どのデッキでも同じ）:
 - 1枚: 種類ごとの確率（Pool.draw_dist）。多い順に branches-1 種はそのまま、残りの種類は1つにまとめ、中から確率に比例して1種を代表に引く。
 - 2〜JOINT_MAX 枚: 同時分布は大きいので、Pool.sample で branches 通り引き、見えた中身が同じものはまとめる。
@@ -13,10 +14,24 @@ from __future__ import annotations
 import random
 
 from ..engine import Engine
-from ..engine.view import inject_state, state_of
+from ..engine.view import inject_state, state_of, zone_of
 from ..belief.pool import hidden_cids, pools
 
 JOINT_MAX = 6
+
+
+def _ids(eng: Engine, z: str, p: int) -> list:
+    f = getattr(eng, "zone_ids", None)
+    r = f(z, p) if f is not None else None
+    return zone_of(eng, z, p) if r is None else r
+
+
+def _shown(eng: Engine, base: Engine, d: dict | None) -> set[int]:
+    """eng では山札・盾にあり、base（1手後）で離れたか、次の選択肢に名前つきで出た cid。"""
+    a = {c for p in (0, 1) for z in ("deck", "shield") for c in _ids(eng, z, p)}
+    b = {c for p in (0, 1) for z in ("deck", "shield") for c in _ids(base, z, p)}
+    named = {o["cid"] for o in (d or {}).get("options", ()) if "cid" in o and o.get("name") != "?"}
+    return (a - b) | (named & a & b)
 
 
 def _exchangeable(s, me: int, known) -> dict[int, list[int]]:
@@ -64,12 +79,14 @@ def step(eng: Engine, choice, me: int, settle, branches: int, rnd: random.Random
     d = settle(base)
     if branches <= 1:
         return [(1.0, base, d)]
+    moved = _shown(eng, base, d)
+    if not moved:
+        return [(1.0, base, d)]
     s0 = state_of(eng)
-    before, after = _exchangeable(s0, me, known), hidden_cids(state_of(base), me, known)
+    before = _exchangeable(s0, me, known)
     # 自分の札を先に見る。両者の札が同時に見えた時は、自分の札で分ける（相手側は引き直した1通り）
     for owner in (me, 1 - me):
-        left = set(after[owner])
-        shown = [c for c in before[owner] if c not in left]
+        shown = [c for c in before[owner] if c in moved]
         if shown:
             break
     else:
@@ -88,22 +105,23 @@ def step(eng: Engine, choice, me: int, settle, branches: int, rnd: random.Random
     return out
 
 
-def merge_hidden(eng: Engine, d: dict, cands: list, me: int, known=()) -> list:
-    """見えない札どうしの選択（どの盾か等）は、中身を知らないので1つにまとめる。数や見えている札が違う候補は残す。"""
+def merge_hidden(eng: Engine, d: dict, cands: list) -> list:
+    """見えない札どうしの選択（どの盾か等、選択肢の名前が "?"）は、中身を知らないので1つにまとめる。数や見えている札が違う候補は残す。"""
     opts = d["options"]
-    cids = [o["cid"] for o in opts if "cid" in o]
-    if len(cands) < 2 or not cids:
+    if len(cands) < 2 or not any(o.get("name") == "?" and "cid" in o for o in opts):
         return cands
-    s = state_of(eng)
-    h = hidden_cids(s, me, known)
-    hid = set(h[0]) | set(h[1])
-    if not hid.intersection(cids):
-        return cands
+    cs = getattr(eng, "card_sig", None)
+
+    def sig(i):
+        o = opts[i]
+        if o.get("name") != "?" or "cid" not in o:
+            return ("=", o["key"], 0)
+        r = cs(o["cid"]) if cs is not None else None
+        return ("?", o["key"], len(r[1]) if r is not None else len(state_of(eng).cards[o["cid"]].under))
     out, seen = [], set()
     for ch in cands:
-        sig = tuple(sorted(("?", s.cards[opts[i]["cid"]].zone, s.cards[opts[i]["cid"]].owner, len(s.cards[opts[i]["cid"]].under)) if opts[i].get("cid") in hid
-                           else ("=", opts[i]["key"], 0, 0) for i in ch))
-        if sig not in seen:
-            seen.add(sig)
+        k = tuple(sorted(sig(i) for i in ch))
+        if k not in seen:
+            seen.add(k)
             out.append(ch)
     return out
