@@ -6,6 +6,7 @@
   python tools/check_m_win.py reach saga_user_v1 auto/saga_user_v1_m[,ENTRY..] --seeds 108-147 --workers 4 --out FILE.jsonl
   python tools/check_m_win.py synth ENTRY[,ENTRY..] --seeds 1-8 --out FILE.jsonl      # 入口の M だけを普通の枚数で置いた局面から
   python tools/check_m_win.py mprime saga_user_v1 auto/saga_user_v1_m --seeds 111 --out FILE.jsonl     # 勝った局から「勝ちが決まる盤面」M' を自動で求める
+  python tools/check_m_win.py split saga_user_v1 auto/saga_user_v1_m --mprime-file FILE.jsonl --seeds 108-147   # M→M' と M'→勝ち に分けて数える
   python tools/check_m_win.py summary FILE.jsonl [FILE..]
 
 行の中身:
@@ -516,6 +517,29 @@ def mprime_of(rules, deck, m, opp, *, T=4, budget=1500) -> dict:
     return row
 
 
+def split_row(rules, deck_name, deck, entry, goal, mgoal, sd, *, T=4, opp_level=1, width=300) -> dict:
+    """1局を M→M' と M'→勝ち に分ける: M に着く → そこから M'（mgoal、他の seed の勝ち筋から作った物）を目標に探す → 着いた局面から勝ちを探す。"""
+    from dmsim.play_api import global_turns
+    from dmsim.search.api import own_turn, reach_target
+    t0 = time.time()
+    e, opp = _opening(rules, deck, sd, opp_level)
+    pol = opp.policy if opp else None
+    row = {"mode": "split", "deck": deck_name, "entry": entry, "seed": sd, "mprime": False, "win": None}
+    r = reach_target(e, {}, 0, width=width, max_turn=global_turns(T), goal=goal, opp_policy=pol, settled=True) if goal is not None else None
+    row["reached"] = r is None or r.reached
+    if row["reached"]:
+        m = r.engine if r is not None else e
+        row["m_turn"] = own_turn(m, 0) if r is not None else None
+        q = reach_target(m, {}, 0, width=width, max_turn=global_turns(T), goal=mgoal, opp_policy=pol, settled=True)
+        row["mprime"] = q.reached
+        if q.reached:
+            row["mprime_turn"] = own_turn(q.engine, 0)
+            row["at_mprime"] = snap(q.engine, rules)
+            row["win"] = win_turn(rules, deck, q.engine, opp, max_own_turn=T, budget=1500)[0]
+    row["sec"] = round(time.time() - t0, 1)
+    return row
+
+
 # ---- まとめ ----
 def reason(r: dict) -> str:
     """勝てない局の理由（上から順に当てはめる）。"""
@@ -559,7 +583,7 @@ def summary(paths) -> list[dict]:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("reach", "synth", "mprime", "summary"))
+    ap.add_argument("mode", choices=("reach", "synth", "mprime", "split", "summary"))
     ap.add_argument("args", nargs="+")
     ap.add_argument("--seeds", default="101-108")
     ap.add_argument("--at", default="2,3,4", help="synth: M がそろう自分のターン")
@@ -568,6 +592,7 @@ def main(argv=None):
     ap.add_argument("--budgets", default=",".join(map(str, BUDGETS)))
     ap.add_argument("--shuffles", type=int, default=8)
     ap.add_argument("--no-need", action="store_true", help="勝てない局の理由（何を足せば勝てるか）を調べない")
+    ap.add_argument("--mprime-file", default=None, help="split: M' を読む mprime の行のファイル")
     ap.add_argument("--mprime", action="store_true", help="synth: 点検の代わりに M' を求める")
     ap.add_argument("--open", action="store_true", help="reach: M を通らず開幕から直接勝ちを探す基準も測る")
     ap.add_argument("--out", default=None)
@@ -584,12 +609,15 @@ def main(argv=None):
     rules = full_rules()
     budgets = tuple(int(x) for x in a.budgets.split(","))
     seeds = seeds_of(a.seeds)
-    if a.mode in ("reach", "mprime"):
+    if a.mode in ("reach", "mprime", "split"):
         dn, entries = a.args[0], [x for x in ",".join(a.args[1:]).split(",") if x]
         deck = list(load_deck(str(ROOT / "data/decks" / f"{dn}.yaml")))
         goals = {x: goal_maker(rules, x) for x in entries + (["(open)"] if a.open else [])}
         jobs = [(x, sd) for sd in seeds for x in goals]
         fn = (lambda j: mprime_row(rules, dn, deck, j[0], goals[j[0]](j[1]), j[1], width=a.width)) if a.mode == "mprime" else lambda j: reach_row(rules, dn, deck, j[0], goals[j[0]](j[1]), j[1], width=a.width, budgets=budgets, shuffles=a.shuffles, need=not a.no_need)
+        if a.mode == "split":
+            mg = goal_maker(rules, f"mprime:{a.mprime_file}")
+            fn = lambda j: split_row(rules, dn, deck, j[0], goals[j[0]](j[1]), mg(j[1]), j[1], width=a.width)
     else:
         lss = {x: L.load(x) for x in ",".join(a.args).split(",") if x}
         jobs = [(x, sd, int(t)) for x in lss for t in a.at.split(",") for sd in seeds]
