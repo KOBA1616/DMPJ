@@ -23,11 +23,11 @@ const VERBS: [&str; 15] = ["charge", "play", "attack", "block", "pass", "yes", "
 // ---- 重み ----
 pub struct Weights {
     pub emb: Vec<f32>, pub emb_rows: usize,
-    pub w1: Vec<f32>, pub b1: Vec<f32>,
-    pub wc: Vec<f32>, pub bc: Vec<f32>,
-    pub wv1: Vec<f32>, pub bv1: Vec<f32>, pub wv2: Vec<f32>, pub bv2: Vec<f32>,
-    pub wk: Vec<f32>, pub bk: Vec<f32>,
-    pub wo1: Vec<f32>, pub bo1: Vec<f32>, pub wo2: Vec<f32>, pub bo2: Vec<f32>,
+    pub w1: Mat, pub b1: Vec<f32>,
+    pub wc: Mat, pub bc: Vec<f32>,
+    pub wv1: Mat, pub bv1: Vec<f32>, pub wv2: Vec<f32>, pub bv2: Vec<f32>,
+    pub wk: Mat, pub bk: Vec<f32>,
+    pub wo1: Mat, pub bo1: Vec<f32>, pub wo2: Vec<f32>, pub bo2: Vec<f32>,
 }
 
 fn flat(v: &Value) -> Vec<f32> {
@@ -45,27 +45,68 @@ impl Weights {
         let emb = flat(&v["emb"]);
         Weights {
             emb_rows: emb.len() / D_EMB, emb,
-            w1: flat(&v["W1"]), b1: flat(&v["b1"]),
-            wc: flat(&v["Wc"]), bc: flat(&v["bc"]),
-            wv1: flat(&v["Wv1"]), bv1: flat(&v["bv1"]),
+            w1: Mat::new(&flat(&v["W1"]), H_TOK), b1: flat(&v["b1"]),
+            wc: Mat::new(&flat(&v["Wc"]), H_CTX), bc: flat(&v["bc"]),
+            wv1: Mat::new(&flat(&v["Wv1"]), H_MID), bv1: flat(&v["bv1"]),
             wv2: flat(&v["wv2"]), bv2: flat(&v["bv2"]),
-            wk: flat(&v["Wk"]), bk: flat(&v["bk"]),
-            wo1: flat(&v["Wo1"]), bo1: flat(&v["bo1"]),
+            wk: Mat::new(&flat(&v["Wk"]), MAXK + 1), bk: flat(&v["bk"]),
+            wo1: Mat::new(&flat(&v["Wo1"]), H_MID), bo1: flat(&v["bo1"]),
             wo2: flat(&v["wo2"]), bo2: flat(&v["bo2"]),
         }
     }
 }
 
-fn matvec(w: &[f32], rows: usize, cols: usize, x: &[f32], b: &[f32]) -> Vec<f32> {
-    let mut out = vec![0f32; rows];
-    for r in 0..rows {
-        let mut s = b[r];
-        let base = r * cols;
-        for c in 0..cols {
-            s += w[base + c] * x[c];
+/// 重み行列。行ごとの内積ではなく列ごとの足し込みで掛けるため、転置して持つ。
+/// 各出力の足す順番（バイアス → 列0 → 列1 …）は行ごとの内積と同じなので、丸めまで含めて結果は変わらず、
+/// 行方向に並べて計算できるぶん速い。
+pub struct Mat {
+    t: Vec<f32>, // cols × rows
+    rows: usize,
+}
+
+impl Mat {
+    fn new(w: &[f32], rows: usize) -> Mat {
+        let cols = if rows == 0 { 0 } else { w.len() / rows };
+        let mut t = vec![0f32; w.len()];
+        for r in 0..rows {
+            for c in 0..cols {
+                t[c * rows + r] = w[r * cols + c];
+            }
         }
-        out[r] = s;
+        Mat { t, rows }
     }
+    /// out += 列 from.. に対応する x の寄与（列の順に足す）
+    fn add(&self, from: usize, x: &[f32], out: &mut [f32]) {
+        #[cfg(target_arch = "x86_64")]
+        if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: 直前に AVX2 が使えることを確かめている
+            return unsafe { add_avx2(&self.t, self.rows, from, x, out) };
+        }
+        add_cols(&self.t, self.rows, from, x, out)
+    }
+}
+
+#[inline(always)]
+fn add_cols(t: &[f32], rows: usize, from: usize, x: &[f32], out: &mut [f32]) {
+    let out = &mut out[..rows];
+    for (c, &xv) in x.iter().enumerate() {
+        let col = &t[(from + c) * rows..(from + c + 1) * rows];
+        for (o, w) in out.iter_mut().zip(col) {
+            *o += w * xv;
+        }
+    }
+}
+
+/// 中身は add_cols と同じ（1命令で8個ずつ計算するようにコンパイルするだけ。積和の融合は使わない）
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn add_avx2(t: &[f32], rows: usize, from: usize, x: &[f32], out: &mut [f32]) {
+    add_cols(t, rows, from, x, out)
+}
+
+fn matvec(w: &Mat, x: &[f32], b: &[f32]) -> Vec<f32> {
+    let mut out = b[..w.rows].to_vec();
+    w.add(0, x, &mut out);
     out
 }
 
@@ -231,12 +272,12 @@ pub fn forward(w: &Weights, st: &EncState, op: &EncOpts) -> (Vec<f32>, f32, Vec<
     let mut zone_sum = [[0f32; H_TOK]; 10];
     let mut zone_cnt = [0usize; 10];
     for (i, &di) in st.tok_defn.iter().enumerate() {
-        let mut x = vec![0f32; D_EMB + 8];
+        let mut x = [0f32; D_EMB + 8];
         if di > 0 {
             x[..D_EMB].copy_from_slice(&w.emb[di as usize * D_EMB..(di as usize + 1) * D_EMB]);
         }
         x[D_EMB..].copy_from_slice(&st.tok_num[i]);
-        let mut h = matvec(&w.w1, H_TOK, D_EMB + 8, &x, &w.b1);
+        let mut h = matvec(&w.w1, &x, &w.b1);
         tanh(&mut h);
         let z = st.tok_zone[i] as usize;
         for j in 0..H_TOK {
@@ -253,24 +294,25 @@ pub fn forward(w: &Weights, st: &EncState, op: &EncOpts) -> (Vec<f32>, f32, Vec<
         }
     }
     ctx_in[10 * H_TOK..].copy_from_slice(&st.glob);
-    let mut ctx = matvec(&w.wc, H_CTX, 10 * H_TOK + 12, &ctx_in, &w.bc);
+    let mut ctx = matvec(&w.wc, &ctx_in, &w.bc);
     tanh(&mut ctx);
     // 価値
-    let mut hv = matvec(&w.wv1, H_MID, H_CTX, &ctx, &w.bv1);
+    let mut hv = matvec(&w.wv1, &ctx, &w.bv1);
     tanh(&mut hv);
     let value: f32 = hv.iter().zip(w.wv2.iter()).map(|(a, b)| a * b).sum::<f32>() + w.bv2[0];
     // 個数
-    let count_logits = matvec(&w.wk, MAXK + 1, H_CTX, &ctx, &w.bk);
+    let count_logits = matvec(&w.wk, &ctx, &w.bk);
     // 選択肢スコア
     let mut scores = Vec::with_capacity(op.opt_defn.len());
+    let shared = matvec(&w.wo1, &ctx, &w.bo1);   // 文脈の寄与はどの選択肢でも同じなので1回だけ計算する
     for (i, &di) in op.opt_defn.iter().enumerate() {
-        let mut ox = vec![0f32; H_CTX + D_EMB + 6];
-        ox[..H_CTX].copy_from_slice(&ctx);
+        let mut ox = [0f32; D_EMB + 6];
         if di > 0 {
-            ox[H_CTX..H_CTX + D_EMB].copy_from_slice(&w.emb[di as usize * D_EMB..(di as usize + 1) * D_EMB]);
+            ox[..D_EMB].copy_from_slice(&w.emb[di as usize * D_EMB..(di as usize + 1) * D_EMB]);
         }
-        ox[H_CTX + D_EMB..].copy_from_slice(&op.opt_num[i]);
-        let mut ho = matvec(&w.wo1, H_MID, H_CTX + D_EMB + 6, &ox, &w.bo1);
+        ox[D_EMB..].copy_from_slice(&op.opt_num[i]);
+        let mut ho = shared.clone();
+        w.wo1.add(H_CTX, &ox, &mut ho);
         tanh(&mut ho);
         scores.push(ho.iter().zip(w.wo2.iter()).map(|(a, b)| a * b).sum::<f32>() + w.bo2[0]);
     }
