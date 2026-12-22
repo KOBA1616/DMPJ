@@ -5,11 +5,17 @@ mod model;
 mod rules;
 mod setup;
 mod state;
+mod vecenv;
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 use state::GameState;
+
+/// 小さな JSON の確保と解放が多いので、汎用の malloc より速い割り当て器を使う（結果には影響しない）
+#[cfg(feature = "fast-alloc")]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[pyclass(name = "State")]
 #[derive(Clone)]
@@ -160,6 +166,40 @@ impl BatchRng {
     }
 }
 
+/// 一括実行で使うスレッド数。環境変数 DMSIM_THREADS（既定 1、0 は使える全コア）。
+pub(crate) fn batch_threads() -> usize {
+    match std::env::var("DMSIM_THREADS").ok().and_then(|v| v.trim().parse::<usize>().ok()) {
+        Some(0) => std::thread::available_parallelism().map_or(1, |n| n.get()),
+        Some(n) => n,
+        None => 1,
+    }
+}
+
+/// 0..n の局を複数スレッドで進め、結果を局の番号順に返す。局ごとの乱数の種は番号だけで決まるので、
+/// スレッド数を変えても結果は同じ。長さの違う局が片寄らないよう、空いたスレッドが次の番号を取る。
+fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    let threads = batch_threads().min(n).max(1);
+    if threads == 1 {
+        return (0..n).map(f).collect();
+    }
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut parts: Vec<(usize, T)> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..threads).map(|_| sc.spawn(|| {
+            let mut out = vec![];
+            loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                if i >= n {
+                    return out;
+                }
+                out.push((i, f(i)));
+            }
+        })).collect();
+        hs.into_iter().flat_map(|h| h.join().expect("batch worker")).collect()
+    });
+    parts.sort_by_key(|x| x.0);
+    parts.into_iter().map(|x| x.1).collect()
+}
+
 /// 組み込み方策で1つの決定に答える。policy: "first"（最小数を先頭から）| "random"（一様乱択、Python の random_policy と同じ分布）
 pub(crate) fn batch_answer(d: &serde_json::Value, policy: &str, rng: &mut BatchRng) -> Vec<i64> {
     let n = d["options"].as_array().map_or(0, |a| a.len()) as i64;
@@ -181,6 +221,7 @@ pub(crate) fn batch_answer(d: &serde_json::Value, policy: &str, rng: &mut BatchR
 
 /// 複数局を Rust 内部で一括実行する（Phase 3: バッチ並行API）。
 /// rules_json は1回だけパースし、局ごとに状態だけ差し替える。決定ごとの Python 往復は無い。
+/// 環境変数 DMSIM_THREADS で並べる数を選べる（結果は変わらない）。run_batch_model / run_batch2 も同じ。
 /// 戻り: JSON 配列。各要素は {winner, turn, decisions} または {error}。
 #[pyfunction]
 fn run_batch(py: Python<'_>, rules_json: &str, states_json: &str, policy: &str, seed: u64) -> PyResult<String> {
@@ -191,8 +232,8 @@ fn run_batch(py: Python<'_>, rules_json: &str, states_json: &str, policy: &str, 
         let r: rules::Rules = serde_json::from_str(&rules_s).map_err(|e| e.to_string())?;
         let rules = std::sync::Arc::new(r);
         let states: Vec<String> = serde_json::from_str(&states_s).map_err(|e| e.to_string())?;
-        let mut results: Vec<serde_json::Value> = Vec::with_capacity(states.len());
-        for (i, sj) in states.iter().enumerate() {
+        let results: Vec<serde_json::Value> = par_map(states.len(), |i| {
+            let sj = &states[i];
             let mut rng = BatchRng((seed ^ (i as u64).wrapping_mul(0x9E3779B97F4A7C15)) | 1);
             let one = (|| -> Result<serde_json::Value, engine::EngErr> {
                 let s: GameState = serde_json::from_str(sj).map_err(|e| engine::EngErr::Illegal(e.to_string()))?;
@@ -213,14 +254,25 @@ fn run_batch(py: Python<'_>, rules_json: &str, states_json: &str, policy: &str, 
                     "decisions": decisions,
                 }))
             })();
-            results.push(match one {
+            match one {
                 Ok(v) => v,
                 Err(e) => serde_json::json!({"error": format!("{e:?}")}),
-            });
-        }
+            }
+        });
         Ok(serde_json::Value::Array(results).to_string())
     });
     out.map_err(PyValueError::new_err)
+}
+
+/// 局ごとのメタ情報と軌跡を、局の番号順に1本へつなぐ
+fn join_games(games: Vec<(serde_json::Value, Vec<u8>)>) -> (String, Vec<u8>) {
+    let mut buf = Vec::with_capacity(games.iter().map(|g| g.1.len()).sum());
+    let mut meta = Vec::with_capacity(games.len());
+    for (m, b) in games {
+        meta.push(m);
+        buf.extend_from_slice(&b);
+    }
+    (serde_json::Value::Array(meta).to_string(), buf)
 }
 
 /// Phase 7: エンコードのパリティ確認用（1局面分の特徴を JSON で返す）。
@@ -262,21 +314,21 @@ fn run_batch_model(py: Python<'_>, rules_json: &str, states_json: &str, weights_
         let wv: serde_json::Value = serde_json::from_str(&weights_s).map_err(|e| e.to_string())?;
         let w = model::Weights::from_json(&wv);
         let states: Vec<String> = serde_json::from_str(&states_s).map_err(|e| e.to_string())?;
-        let mut results: Vec<serde_json::Value> = Vec::with_capacity(states.len());
-        let mut buf: Vec<u8> = Vec::new();
-        for (i, sj) in states.iter().enumerate() {
+        let games: Vec<(serde_json::Value, Vec<u8>)> = par_map(states.len(), |i| {
+            let sj = &states[i];
+            let mut buf: Vec<u8> = Vec::new();
             let one = (|| -> Result<serde_json::Value, engine::EngErr> {
                 let s: GameState = serde_json::from_str(sj).map_err(|e| engine::EngErr::Illegal(e.to_string()))?;
                 let mut e = engine::Engine::new(s, rules.clone())?;
                 Ok(model::run_game_model(&mut e, &w, &vocab,
                     seed ^ (i as u64).wrapping_mul(0x9E3779B97F4A7C15), &mut buf))
             })();
-            results.push(match one {
+            (match one {
                 Ok(v) => v,
                 Err(e) => serde_json::json!({"error": format!("{e:?}"), "traj": []}),
-            });
-        }
-        Ok((serde_json::Value::Array(results).to_string(), buf))
+            }, buf)
+        });
+        Ok(join_games(games))
     });
     let (meta, buf) = out.map_err(PyValueError::new_err)?;
     let mut all = Vec::with_capacity(4 + meta.len() + buf.len());
@@ -316,9 +368,9 @@ fn run_batch2(py: Python<'_>, rules_json: &str, states_json: &str, seats_json: &
         }
         let seats_v: Vec<Vec<serde_json::Value>> = serde_json::from_str(&seats_s).map_err(|e| e.to_string())?;
         let states: Vec<String> = serde_json::from_str(&states_s).map_err(|e| e.to_string())?;
-        let mut results: Vec<serde_json::Value> = Vec::with_capacity(states.len());
-        let mut buf: Vec<u8> = Vec::new();
-        for (i, sj) in states.iter().enumerate() {
+        let games: Vec<(serde_json::Value, Vec<u8>)> = par_map(states.len(), |i| {
+            let sj = &states[i];
+            let mut buf: Vec<u8> = Vec::new();
             let one = (|| -> Result<serde_json::Value, engine::EngErr> {
                 let s: GameState = serde_json::from_str(sj).map_err(|e| engine::EngErr::Illegal(e.to_string()))?;
                 let mut e = engine::Engine::new(s, rules.clone())?;
@@ -337,12 +389,12 @@ fn run_batch2(py: Python<'_>, rules_json: &str, states_json: &str, seats_json: &
                     seed ^ (i as u64).wrapping_mul(0x9E3779B97F4A7C15),
                     if observe { Some(zones.as_slice()) } else { None }, &mut buf))
             })();
-            results.push(match one {
+            (match one {
                 Ok(v) => v,
                 Err(e) => serde_json::json!({"error": format!("{e:?}"), "traj": []}),
-            });
-        }
-        Ok((serde_json::Value::Array(results).to_string(), buf))
+            }, buf)
+        });
+        Ok(join_games(games))
     });
     let (meta, buf) = out.map_err(PyValueError::new_err)?;
     let mut all = Vec::with_capacity(4 + meta.len() + buf.len());
@@ -356,6 +408,7 @@ fn run_batch2(py: Python<'_>, rules_json: &str, states_json: &str, seats_json: &
 fn dmcore(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyState>()?;
     m.add_class::<PyEngine>()?;
+    m.add_class::<vecenv::VecEnv>()?;
     m.add_function(wrap_pyfunction!(run_batch, m)?)?;
     m.add_function(wrap_pyfunction!(run_batch2, m)?)?;
     m.add_function(wrap_pyfunction!(encode_state_features, m)?)?;

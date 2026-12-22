@@ -5,7 +5,7 @@
 use crate::rules::Rules;
 use crate::state::GameState;
 use serde_json::{json, Map, Value};
-use std::collections::BTreeMap;
+use std::borrow::Cow;
 use std::sync::Arc;
 
 #[derive(Debug)]
@@ -41,6 +41,8 @@ pub struct Engine {
     pub static_depth: SDepth,
     /// 特性を計算中の札（Python の _chars_busy。-1 は無し）。その札の常在型の条件が自身をフィルタで見る時は印刷の特性で見る
     pub chars_busy: SBusy,
+    /// 直前に出した判断の選択肢（answer が渡し、同じ手続きの再入で使う。状態ではないので digest には入らない）
+    last_opts: Option<Vec<Value>>,
 }
 
 pub struct SBusy(std::sync::atomic::AtomicI64);
@@ -69,7 +71,7 @@ impl Engine {
                 None => return Err(EngErr::Illegal(format!("unknown card {}", c.defn))),
             }
         }
-        Ok(Engine { s, rules, log: vec![], step_limit: 20000, turn_limit: 80, static_depth: SDepth::default(), chars_busy: SBusy::default() })
+        Ok(Engine { s, rules, log: vec![], step_limit: 20000, turn_limit: 80, static_depth: SDepth::default(), chars_busy: SBusy::default(), last_opts: None })
     }
 
     // ---- 基本の読み取り ----
@@ -125,7 +127,7 @@ impl Engine {
         if f["zone"].as_str() != Some(c.zone.as_str()) {
             return false;
         }
-        if f["owner"] != json!("any") && f["owner"].as_i64() != Some(c.controller) {
+        if f["owner"] != "any" && f["owner"].as_i64() != Some(c.controller) {
             return false;
         }
         // Python は base=True（印刷の特性）で照合する
@@ -211,16 +213,17 @@ impl Engine {
     fn attack_creature_allows(&self, cid: i64) -> Vec<Value> {
         let mut v: Vec<Value> = if self.s.cards[cid as usize].zone == "bz" { self.def(cid).allow_x.clone() } else { vec![] };
         v.extend(self.ce_allow_dicts(cid));
-        v.into_iter().filter(|e| e["action"] == json!("attack_creature")).collect()
+        v.into_iter().filter(|e| e["action"] == "attack_creature").collect()
     }
     fn permits_face(&self, cid: i64, action: &str, face: Option<i64>) -> bool {
-        if face.is_none() && !self.s.continuous.is_empty() && self.ce_lists(cid, "deny").iter().any(|x| x == action) {
-            return false;   // 101.2:「できない」は「できる」に勝つ
-        }
-        if face.is_none() && self.rules.has_mods_out() && self.out_lists(cid, "deny").iter().any(|x| x == action) {
-            return false;   // 他の札に及ぶ常在型の禁止
-        }
-        if face.is_none() && self.kw_lists(cid, "deny").iter().any(|x| x == action) {
+        // 付与（継続的効果・他の札に及ぶ常在型・付与されたキーワード）は1回だけ集めて、禁止と許可の両方で使う
+        let has_ce = face.is_none() && !self.s.continuous.is_empty();
+        let outs = if face.is_none() { self.out_mods(cid) } else { vec![] };
+        let gk = if face.is_none() { self.granted_kw_with(cid, &outs) } else { vec![] };
+        let in_outs = |key: &str| outs.iter().any(|m| m.get(key).and_then(|v| v.as_array()).map_or(false, |l| l.iter().any(|x| x == action)));
+        let in_gk = |key: &str| !gk.is_empty() && Self::kw_entries(&gk, key).iter().any(|x| x == action);
+        // 101.2:「できない」は「できる」に勝つ
+        if (has_ce && self.ce_lists(cid, "deny").iter().any(|x| x == action)) || in_outs("deny") || in_gk("deny") {
             return false;
         }
         if self.s.cards[cid as usize].zone == "shield" {
@@ -252,13 +255,7 @@ impl Engine {
                 return true;
             }
         }
-        if face.is_none() && !self.s.continuous.is_empty() && self.ce_lists(cid, "allow").iter().any(|x| x == action) {
-            return true;
-        }
-        if face.is_none() && self.rules.has_mods_out() && self.out_lists(cid, "allow").iter().any(|x| x == action) {
-            return true;
-        }
-        if face.is_none() && self.kw_lists(cid, "allow").iter().any(|x| x == action) {
+        if (has_ce && self.ce_lists(cid, "allow").iter().any(|x| x == action)) || in_outs("allow") || in_gk("allow") {
             return true;
         }
         *self.rules.actions.get(action).unwrap_or(&false)
@@ -273,7 +270,14 @@ impl Engine {
     }
     /// 継続的効果・常在型で与えられたキーワード（印刷のキーワードに無いもの、名前順）。Python の chars の granted
     fn granted_kw(&self, cid: i64) -> Vec<String> {
+        self.granted_kw_with(cid, &self.out_mods(cid))
+    }
+    /// out_mods を計算済みの時の版
+    fn granted_kw_with(&self, cid: i64, outs: &[&Value]) -> Vec<String> {
         let mut out: Vec<String> = vec![];
+        if outs.is_empty() && self.s.continuous.is_empty() {
+            return out;
+        }
         let d = self.def(cid);
         for ce in &self.s.continuous {
             if let Some(l) = ce["mod"].get("grant").and_then(|v| v.as_array()) {
@@ -282,7 +286,7 @@ impl Engine {
                 }
             }
         }
-        for m in self.out_mods(cid) {
+        for m in outs {
             if let Some(l) = m.get("grant").and_then(|v| v.as_array()) {
                 out.extend(l.iter().filter_map(|x| x.as_str()).filter(|x| !d.keywords.iter().any(|k| k == x)).map(String::from));
             }
@@ -293,12 +297,11 @@ impl Engine {
     }
     /// 常在型の mod（Python の _chars_calc の mods のうち、条件つきの自分への付与と他の札に及ぶもの）。
     /// 自分への形は自身がバトルゾーンにある時だけ、他へ及ぶ形はバトルゾーンの発生源から affects で当たる札に働く
-    fn out_mods(&self, cid: i64) -> Vec<Value> {
-        let mut out: Vec<Value> = vec![];
+    fn out_mods(&self, cid: i64) -> Vec<&Value> {
+        let mut out: Vec<&Value> = vec![];
         if !self.rules.has_mods_out() {
             return out;
         }
-        let zone = self.s.cards[cid as usize].zone.clone();
         let eval = |m: &Value, ctrl: i64, sref: &Value| -> bool {
             match m.get("if") {
                 None => true,
@@ -310,16 +313,20 @@ impl Engine {
                 }
             }
         };
-        if zone == "bz" {
+        if self.s.cards[cid as usize].zone == "bz" && !self.def(cid).mods_out.is_empty() {
             let me = self.refv(cid);
             let ctrl = self.s.cards[cid as usize].controller;
             for m in &self.def(cid).mods_out {
-                if m["affects"] == json!("self") && eval(m, ctrl, &me) {
-                    out.push(m["mod"].clone());
+                if m["affects"] == "self" && eval(m, ctrl, &me) {
+                    out.push(&m["mod"]);
                 }
             }
         }
-        for src in self.bz_tops(None) {
+        for &src in &self.s.zones["bz"][0] {
+            let k = &self.s.cards[src as usize];
+            if k.top_of >= 0 || k.link != 0 {
+                continue;   // bz_tops と同じ絞り込み
+            }
             let sd = self.def(src);
             if sd.mods_out.is_empty() {
                 continue;
@@ -330,15 +337,11 @@ impl Engine {
                 if !m["affects"].is_object() {
                     continue;
                 }
-                let mut aff = m["affects"].clone();
-                if aff.get("owner").is_none() {
-                    aff["owner"] = json!("any");   // owner 省略は持ち主を問わない（Python の _subject_match）
-                }
                 self.static_depth.set(self.static_depth.get() + 2);   // Python は base=True（印刷の特性）で照合する
-                let hit = self.subject_match(&aff, cid, ctrl, &sref);
+                let hit = self.subject_match_o(&m["affects"], cid, ctrl, &sref, "any");   // owner 省略は持ち主を問わない（Python の _subject_match）
                 self.static_depth.set(self.static_depth.get() - 2);
                 if hit && eval(m, ctrl, &sref) {
-                    out.push(m["mod"].clone());
+                    out.push(&m["mod"]);
                 }
             }
         }
@@ -362,7 +365,7 @@ impl Engine {
         pay.max(cmin) - base
     }
     fn player_rush(&self, cid: i64) -> bool {
-        self.out_mods(cid).iter().any(|m| m.get("player_rush") == Some(&json!(true)))
+        self.out_mods(cid).iter().any(|m| m.get("player_rush").map_or(false, |v| v == true))
     }
     /// 与えられたブレイカーのブレイク数（バトルゾーンにある間だけ働く）
     fn granted_breaks(&self, cid: i64) -> Vec<i64> {
@@ -411,7 +414,7 @@ impl Engine {
         for j in 0..n {
             let (applying, m) = {
                 let t = &self.s.tasks[j];
-                if t["t"] != json!("event") {
+                if t["t"] != "event" {
                     continue;
                 }
                 (t["applying"].as_bool().unwrap_or(false), t["instead"].as_array().map_or(0, |a| a.len()))
@@ -430,7 +433,7 @@ impl Engine {
                 let mut found = None;
                 for slot in (j + 1)..self.s.tasks.len() {
                     let cand = &self.s.tasks[slot];
-                    if !used.contains(&slot) && cand["t"] == json!("effect") && cand["ops"] == ops && cand["env"]["self"] == selfref {
+                    if !used.contains(&slot) && cand["t"] == "effect" && cand["ops"] == ops && cand["env"]["self"] == selfref {
                         found = Some(slot);
                         break;
                     }
@@ -464,7 +467,7 @@ impl Engine {
             }
             let tt = self.s.tasks.last().unwrap()["t"].as_str().unwrap_or("").to_string();
             let cp = self.s.tasks.last().unwrap().get("cp").and_then(|v| v.as_bool()).unwrap_or(false);
-            if cp && self.s.pending.iter().any(|p| p["win"] == json!(0)) {
+            if cp && self.s.pending.iter().any(|p| p["win"] == 0) {
                 self.s.tasks.push(json!({"t": "resolve_pending", "win": 0, "only_st": false}));
                 continue;
             }
@@ -507,7 +510,7 @@ impl Engine {
                 "capture" => {
                     // 置換効果が起こすイベントを、適用待ちの束（直近の適用中の event タスク）に加える
                     let t = self.s.tasks.pop().unwrap();
-                    let host = self.s.tasks.iter_mut().rev().find(|x| x["t"] == json!("event") && x["applying"].as_bool().unwrap_or(false));
+                    let host = self.s.tasks.iter_mut().rev().find(|x| x["t"] == "event" && x["applying"].as_bool().unwrap_or(false));
                     match host {
                         Some(h) => h["captured"].as_array_mut().unwrap().extend(t["evs"].as_array().unwrap().iter().cloned()),
                         None => return uns("capture without host"),
@@ -563,7 +566,7 @@ impl Engine {
                         self.s.cards[cid as usize].tapped = t["tapped"].as_bool().unwrap_or(false);
                         let new = self.refv(cid);
                         for t_ in self.s.tasks.iter_mut() {
-                            if t_["t"] == json!("attack") && t_["attacker"] == t["out"] {
+                            if t_["t"] == "attack" && t_["attacker"] == t["out"] {
                                 t_["attacker"] = new.clone();   // 攻撃中なら攻撃クリーチャーを入れ替える（701.26a）
                             }
                         }
@@ -621,7 +624,7 @@ impl Engine {
 
     pub fn answer(&mut self, choice: Vec<i64>) -> R<()> {
         let d = match &self.s.waiting {
-            Some(d) => d.clone(),
+            Some(d) => d,
             None => return Err(EngErr::Illegal("no decision pending".into())),
         };
         let n = d["options"].as_array().map_or(0, |a| a.len()) as i64;
@@ -635,10 +638,19 @@ impl Engine {
             return Err(EngErr::Illegal(format!("bad choice {:?} for {}", choice, d["kind"])));
         }
         let keys: Vec<Value> = choice.iter().map(|&i| d["options"][i as usize]["key"].clone()).collect();
-        self.s.tasks.last_mut().unwrap()["answer"] = json!(choice);
-        self.s.waiting = None;
         self.log.push(json!({"p": d["player"], "kind": d["kind"], "choice": choice, "keys": keys}));
+        self.s.tasks.last_mut().unwrap()["answer"] = json!(choice);
+        self.last_opts = match self.s.waiting.take() {
+            Some(Value::Object(mut o)) => match o.remove("options") { Some(Value::Array(a)) => Some(a), _ => None },
+            _ => None,
+        };
         Ok(())
+    }
+
+    /// 答えが届いた直後の再入なら、出した時の選択肢をそのまま返す（局面は変わっていないので列挙し直しても同じ）
+    fn answered_opts(&mut self) -> Option<Vec<Value>> {
+        let o = self.last_opts.take();
+        if self.s.tasks.last().map_or(false, |t| t.get("answer").is_some()) { o } else { None }
     }
 
     fn ask(&mut self, player: i64, kind: &str, options: Vec<Value>, mn: usize, mx: usize) -> Ask {
@@ -668,7 +680,7 @@ impl Engine {
         let evs: Vec<Value> = evs
             .into_iter()
             .map(|mut e| {
-                if e["ev"] == json!("move") || e["ev"] == json!("tap") || e["ev"] == json!("untap") {
+                if e["ev"] == "move" || e["ev"] == "tap" || e["ev"] == "untap" {
                     if let Some(y) = you {
                         if e.get("by").is_none() {
                             e["by"] = json!(y);
@@ -858,7 +870,7 @@ impl Engine {
         let subs: Vec<Value> = match ex.as_array() { Some(a) => a.clone(), None => vec![ex.clone()] };
         let mut out_ids: Vec<i64> = vec![];
         for sub in &subs {
-            if sub.get("ref") == Some(&json!("self")) && sub.as_object().map_or(false, |o| o.len() == 1) {
+            if sub.get("ref").map_or(false, |v| v == "self") && sub.as_object().map_or(false, |o| o.len() == 1) {
                 let me = &env["self"];
                 if self.alive(me) { out_ids.push(me[0].as_i64().unwrap()); }
             } else {
@@ -1008,7 +1020,7 @@ impl Engine {
         let obj = sel.as_object().unwrap();
         let you = env["you"].as_i64().unwrap();
         if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
-            if obj.keys().all(|k| k == "exlife_of" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
+            if obj.keys().all(|k| k == "exlife_of" || k == "count") && sel.get("count").map_or(true, |c| c == 1) {
                 let l = self.exlife_cands(n, env);
                 if l.len() > 1 {
                     return uns("exlife_of choose");
@@ -1016,7 +1028,7 @@ impl Engine {
                 return Ok(Ok(l));
             }
         }
-        if sel.get("ref") == Some(&json!("self")) && obj.keys().all(|k| k == "ref" || k == "count") && sel.get("count").map_or(true, |c| c == &json!(1)) {
+        if sel.get("ref").map_or(false, |v| v == "self") && obj.keys().all(|k| k == "ref" || k == "count") && sel.get("count").map_or(true, |c| c == 1) {
             let me = env["self"].clone();
             return Ok(Ok(if self.alive(&me) { vec![me[0].as_i64().unwrap()] } else { vec![] }));
         }
@@ -1034,7 +1046,7 @@ impl Engine {
         let mut lst: Vec<i64>;
         if let Some(u) = sel.get("under_of") {
             // 「このクリーチャーの下にあるカード」（メテオバーン）
-            if u != &json!("self") {
+            if u != "self" {
                 return uns("under_of");
             }
             let me = env["self"].clone();
@@ -1104,7 +1116,7 @@ impl Engine {
         if n.min(lst.len()) == 0 {
             return Ok(Ok(vec![]));
         }
-        let random = sel.get("chooser") == Some(&json!("random"));   // 「見ないで選ぶ」: 効果の使用者が無作為に選ぶ
+        let random = sel.get("chooser").map_or(false, |v| v == "random");   // 「見ないで選ぶ」: 効果の使用者が無作為に選ぶ
         let chooser = match sel.get("chooser").and_then(|v| v.as_str()).unwrap_or("you") {
             "you" | "random" => you,
             "opp" => 1 - you,
@@ -1414,7 +1426,7 @@ impl Engine {
         };
         self.step_done();
         let o = &opts[ans[0]];
-        if o["key"] != json!("pass") {
+        if o["key"] != "pass" {
             let cid = o["cid"].as_i64().unwrap();
             let t = self.ev_task(vec![json!({"ev": "move", "subject": self.refv(cid), "to": "mana", "reason": "charge"})]);
             self.push(vec![t]);
@@ -1424,14 +1436,20 @@ impl Engine {
 
     fn st_main(&mut self) -> R<Option<Value>> {
         let a = self.s.active;
-        let mut opts = self.play_options(a);
-        opts.extend(self.hyper_options(a));   // ハイパー化（十字ギア・ビビッドローの選択肢は plain では出ない）
-        opts.push(json!({"key": "pass"}));
+        let opts = match self.answered_opts() {
+            Some(o) => o,
+            None => {
+                let mut opts = self.play_options(a);
+                opts.extend(self.hyper_options(a));   // ハイパー化（十字ギア・ビビッドローの選択肢は plain では出ない）
+                opts.push(json!({"key": "pass"}));
+                opts
+            }
+        };
         let ans = match self.ask(a, "main", opts.clone(), 1, 1) {
             Ask::Decision(d) => return Ok(Some(d)),
             Ask::Answer(x) => x,
         };
-        if opts[ans[0]]["key"] == json!("pass") {
+        if opts[ans[0]]["key"] == "pass" {
             self.step_done();
             return Ok(None);
         }
@@ -1826,8 +1844,8 @@ impl Engine {
         !self.mana_choices_f(cid, p, face, None, 1).is_empty()
     }
 
-    fn st_attack(&mut self) -> R<Option<Value>> {
-        let a = self.s.active;
+    /// 攻撃の選択肢（最後はパス）
+    fn attack_options(&self, a: i64) -> Vec<Value> {
         let turn = self.s.turn;
         let mut opts: Vec<Value> = vec![];
         for c in self.bz_tops(Some(a)) {
@@ -1841,7 +1859,7 @@ impl Engine {
                     let allows = self.attack_creature_allows(c);
                     let dfn = k.defn.clone();
                     for tc in self.bz_tops(Some(1 - a)) {
-                        let ok = self.s.cards[tc as usize].tapped || allows.iter().any(|e| e["other"].get("tapped") == Some(&json!(false)) && self.filter_ok(tc, &e["other"]).unwrap_or(false));
+                        let ok = self.s.cards[tc as usize].tapped || allows.iter().any(|e| e["other"].get("tapped").map_or(false, |v| v == false) && self.filter_ok(tc, &e["other"]).unwrap_or(false));
                         if ok && self.permits(c, "attack_creature") && self.permits_vs(tc, "be_attacked", c) {
                             opts.push(json!({"key": format!("attack:{}:{}", dfn, self.s.cards[tc as usize].defn), "cid": c, "target": self.refv(tc)}));
                         }
@@ -1863,19 +1881,25 @@ impl Engine {
             }
             let allows = self.attack_creature_allows(c);
             for tc in self.bz_tops(Some(1 - a)) {
-                let ok = self.s.cards[tc as usize].tapped || allows.iter().any(|e| e["other"].get("tapped") == Some(&json!(false)) && self.filter_ok(tc, &e["other"]).unwrap_or(false));
+                let ok = self.s.cards[tc as usize].tapped || allows.iter().any(|e| e["other"].get("tapped").map_or(false, |v| v == false) && self.filter_ok(tc, &e["other"]).unwrap_or(false));
                 if ok && self.permits(c, "attack_creature") && self.permits_vs(tc, "be_attacked", c) {
                     opts.push(json!({"key": format!("attack:{}:{}", dfn, self.s.cards[tc as usize].defn), "cid": c, "target": self.refv(tc)}));
                 }
             }
         }
         opts.push(json!({"key": "pass"}));
+        opts
+    }
+
+    fn st_attack(&mut self) -> R<Option<Value>> {
+        let a = self.s.active;
+        let opts = match self.answered_opts() { Some(o) => o, None => self.attack_options(a) };
         let ans = match self.ask(a, "attack", opts.clone(), 1, 1) {
             Ask::Decision(d) => return Ok(Some(d)),
             Ask::Answer(x) => x,
         };
         let o = opts[ans[0]].clone();
-        if o["key"] == json!("pass") {
+        if o["key"] == "pass" {
             self.step_done();
             return Ok(None);
         }
@@ -1922,7 +1946,7 @@ impl Engine {
             let env = json!({"you": player, "self": self.refv(cid), "event": ctx.clone(), "vars": {}});
             for (i, ab, face) in abil.iter() {
                 let i = *i;
-                if ab["kind"] != json!("declare") || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("hand") != "hand" {
+                if ab["kind"] != "declare" || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("hand") != "hand" {
                     continue;
                 }
                 if !self.when_match(&ab["when"], &ctx, cid, player) {
@@ -2017,7 +2041,7 @@ impl Engine {
             }
             return Ok(None);
         }
-        if ph < 5 && (!self.alive(&att) || (target != json!("player") && !self.alive(&target))) {
+        if ph < 5 && (!self.alive(&att) || (target != "player" && !self.alive(&target))) {
             self.tset("phase", json!(5));
             return Ok(None);
         }
@@ -2033,11 +2057,11 @@ impl Engine {
                     && json!([c, self.s.cards[c as usize].gen]) != target
             }).collect();
             let atk_flags = self.chars_json(attc);
-            if target != json!("player") && atk_flags["unblockable_vs_creatures"] == json!(true) {
+            if target != "player" && atk_flags["unblockable_vs_creatures"] == true {
                 blockers.clear();   // 第428弾: クリーチャーを攻撃するときブロックされない（ガードマンは残す）
             }
-            let forced = !blockers.is_empty() && atk_flags["must_be_blocked"] == json!(true);   // 第426弾: 可能ならブロックされる
-            let guards: Vec<i64> = if target == json!("player") { vec![] } else {
+            let forced = !blockers.is_empty() && atk_flags["must_be_blocked"] == true;   // 第426弾: 可能ならブロックされる
+            let guards: Vec<i64> = if target == "player" { vec![] } else {
                 self.bz_tops(Some(1 - a)).into_iter().filter(|&c| {
                     !self.s.cards[c as usize].tapped && json!([c, self.s.cards[c as usize].gen]) != target && self.permits(c, "guardman")
                 }).collect()
@@ -2055,7 +2079,7 @@ impl Engine {
             };
             self.tset("phase", json!(3));
             let o = opts[ans[0]].clone();
-            if o["key"] != json!("no_block") {
+            if o["key"] != "no_block" {
                 let c = o["cid"].as_i64().unwrap();
                 let was_tapped = self.s.cards[c as usize].tapped;
                 let r = self.refv(c);
@@ -2083,7 +2107,7 @@ impl Engine {
         }
         if ph == 3 {
             self.tset("phase", json!(4));
-            if target != json!("player") {
+            if target != "player" {
                 if self.s.tasks.last().unwrap().get("subbed").is_none() {
                     self.tset("subbed", json!([]));
                 }
@@ -2099,7 +2123,7 @@ impl Engine {
             // ブロックされなかった時（第229弾。Python combat.py と同じ）: ブレイクの前に attack_unblocked を発火する
             let blocked = self.s.tasks.last().unwrap().get("blocked").and_then(|v| v.as_bool()).unwrap_or(false);
             let through = self.s.tasks.last().unwrap().get("through_fired").and_then(|v| v.as_bool()).unwrap_or(false);
-            if target == json!("player") && !blocked && !through {
+            if target == "player" && !blocked && !through {
                 self.tset("through_fired", json!(true));
                 let e = self.ev_task(vec![json!({"ev": "attack_unblocked", "subject": att, "target": "player", "controller": a})]);
                 self.push(vec![e]);
@@ -2107,7 +2131,7 @@ impl Engine {
             }
             // 509 ダイレクトアタック: 複数のブレイカー能力ならどれを使うか選ぶ
             let mut n = 1;
-            if target == json!("player") && !self.zl("shield", 1 - a).is_empty() {
+            if target == "player" && !self.zl("shield", 1 - a).is_empty() {
                 let counts = self.break_opts(att[0].as_i64().unwrap());
                 let opts: Vec<Value> = counts.iter().map(|n| json!({"key": format!("breaks:{}", n)})).collect();
                 let ans = match self.ask(a, "choose_breaker", opts, 1, 1) {
@@ -2117,7 +2141,7 @@ impl Engine {
                 n = counts[ans[0]];
             }
             self.tset("phase", json!(5));
-            if target == json!("player") {
+            if target == "player" {
                 if !self.zl("shield", 1 - a).is_empty() {
                     if n > 0 {
                         self.push(vec![json!({"t": "break", "victim": 1 - a, "by": a, "count": n, "phase": 0, "in_effect": false, "breaker": att})]);
@@ -2149,11 +2173,11 @@ impl Engine {
             (t["win"].clone(), t["only_st"].as_bool().unwrap_or(false))
         };
         let here: Vec<Value> = self.s.pending.iter().filter(|p| p["win"] == win).cloned().collect();
-        if here.iter().any(|p| p["kind"] != json!("normal") && p["kind"] != json!("strigger") && p["kind"] != json!("delayed")) {
+        if here.iter().any(|p| p["kind"] != "normal" && p["kind"] != "strigger" && p["kind"] != "delayed") {
             return uns("pending kind");
         }
         let active = self.s.active;
-        let st: Vec<Value> = here.iter().filter(|p| p["kind"] == json!("strigger")).cloned().collect();
+        let st: Vec<Value> = here.iter().filter(|p| p["kind"] == "strigger").cloned().collect();
         let pool: Vec<Value> = if !st.is_empty() {
             let mine: Vec<Value> = st.iter().filter(|p| p["controller"] == json!(active)).cloned().collect();
             if mine.is_empty() { st } else { mine }
@@ -2179,7 +2203,7 @@ impl Engine {
         let pid = opts[ans[0]]["pid"].clone();
         let idx = self.s.pending.iter().position(|p| p["pid"] == pid).unwrap();
         let p = self.s.pending.remove(idx);
-        if p["kind"] == json!("strigger") {
+        if p["kind"] == "strigger" {
             if self.alive(&p["src"]) {
                 let c = p["src"][0].as_i64().unwrap();
                 let gen = self.s.cards[c as usize].gen;
@@ -2191,7 +2215,7 @@ impl Engine {
             }
             return Ok(None);
         }
-        if p["kind"] == json!("delayed") {
+        if p["kind"] == "delayed" {
             // 遅延誘発（603.6）: 効果だけを持つ。条件は無い
             let eff = p["effect"].clone();
             self.push(vec![json!({"t": "effect", "ops": eff, "pc": 0, "env": p["env"], "os": {}})]);
@@ -2465,11 +2489,11 @@ impl Engine {
                     Ok(c) => c,
                     Err(d) => return Ok(Some(d)),
                 };
-                let is_cip = |ab: &Value| ab["kind"] == json!("trigger") && ab["when"]["event"] == json!("move")
-                    && ab["when"]["to"] == json!("bz") && ab["when"]["subject"] == json!("self");
+                let is_cip = |ab: &Value| ab["kind"] == "trigger" && ab["when"]["event"] == "move"
+                    && ab["when"]["to"] == "bz" && ab["when"]["subject"] == "self";
                 fn uses_cip(x: &Value) -> bool {
                     match x {
-                        Value::Object(m) => m.get("op") == Some(&json!("use_cip")) || m.values().any(uses_cip),
+                        Value::Object(m) => m.get("op").map_or(false, |v| v == "use_cip") || m.values().any(uses_cip),
                         Value::Array(a) => a.iter().any(uses_cip),
                         _ => false,
                     }
@@ -2486,7 +2510,7 @@ impl Engine {
                         }
                     }
                     for (i, ab) in self.def(c).abil.iter().enumerate() {
-                        if ["sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive"].iter().any(|g| ab.get(*g).map_or(false, |v| !v.is_null() && v != &json!(false))) {
+                        if ["sst", "stp", "dswitch", "sforce", "accel", "fort_e", "odrive"].iter().any(|g| ab.get(*g).map_or(false, |v| !v.is_null() && v != false)) {
                             return uns("gated ability");
                         }
                         if is_cip(ab) && !uses_cip(&ab["effect"]) {
@@ -2529,7 +2553,7 @@ impl Engine {
                 if env.get("capture").is_some() {
                     let ops = self.s.tasks.last().unwrap()["ops"].clone();
                     for t in self.s.tasks.iter_mut().rev() {
-                        if t["t"] == json!("event") && t["applying"].as_bool().unwrap_or(false) {
+                        if t["t"] == "event" && t["applying"].as_bool().unwrap_or(false) {
                             for e in t["instead"].as_array_mut().unwrap() {
                                 if e["ops"] == ops && e["env"] == env && e["pc"] == json!(pc) {
                                     e["pc"] = json!(pc + 1);
@@ -2839,9 +2863,10 @@ impl Engine {
         let win = self.s.windows.last().copied().unwrap_or(0);
         // 発生源（Python 版 _collect_triggers と同じ並び）: バトルゾーン → 他のゾーンで働く誘発の札 → 離れたカード自身（LKI）
         let mut sources: Vec<(i64, Option<Value>)> = self.bz_tops(None).into_iter().map(|c| (c, None)).collect();
-        for z in self.rules.zt_zones.clone() {
+        let rules = self.rules.clone();   // 定義は Arc の共有のまま借りて読む（能力の JSON を複製しない）
+        for z in &rules.zt_zones {
             for p in 0..2i64 {
-                for &c in self.zl(&z, p).clone().iter() {
+                for &c in self.zl(z, p) {
                     if self.def(c).zt {
                         sources.push((c, None));
                     }
@@ -2858,7 +2883,14 @@ impl Engine {
                 sources.push((subj, Some(l.clone())));
             }
         }
+        // mod.gain などで誘発型能力を得ている札があり得るか（無ければ付与の走査を丸ごと省く）
+        let any_gain = self.any_gain();
+        let ev_kind = rec["ev"].as_str().unwrap_or("").to_string();
         for (src, lsrc) in sources {
+            if lsrc.is_none() && !(any_gain && self.s.cards[src as usize].zone == "bz")
+                && !rules.cards[&self.s.cards[src as usize].defn].has_trigger_on(&ev_kind) {
+                continue;   // この出来事で誘発する能力を定義に持たず、付与でも得ていない
+            }
             let (defn, zone, ctrl, sref, face) = match &lsrc {
                 Some(l) => (l["defn"].as_str().unwrap().to_string(), l["zone"].as_str().unwrap().to_string(),
                             l["controller"].as_i64().unwrap(), l["ref"].clone(), l["face"].as_i64().unwrap_or(-1)),
@@ -2868,25 +2900,25 @@ impl Engine {
                 }
             };
             // Python の _trigger_abs: 面が決まっていればその面、面未定のツインパクトは各面の能力を面つきで
-            let mut abs: Vec<(i64, Value, Option<i64>, bool)> = {
-                let d = &self.rules.cards[&defn];
+            let mut abs: Vec<(i64, Cow<Value>, Option<i64>, bool)> = {
+                let d = &rules.cards[&defn];
                 if d.faces.is_empty() {
-                    d.abil.iter().cloned().enumerate().map(|(i, a)| (i as i64, a, None, false)).collect()
+                    d.abil.iter().enumerate().map(|(i, a)| (i as i64, Cow::Borrowed(a), None, false)).collect()
                 } else if face >= 0 {
-                    d.faces[face as usize].abil.iter().cloned().enumerate().map(|(i, a)| (i as i64, a, Some(face), false)).collect()
+                    d.faces[face as usize].abil.iter().enumerate().map(|(i, a)| (i as i64, Cow::Borrowed(a), Some(face), false)).collect()
                 } else {
-                    d.faces.iter().enumerate().flat_map(|(fi, f)| f.abil.iter().cloned().enumerate().map(move |(i, a)| (i as i64, a, Some(fi as i64), false))).collect()
+                    d.faces.iter().enumerate().flat_map(|(fi, f)| f.abil.iter().enumerate().map(move |(i, a)| (i as i64, Cow::Borrowed(a), Some(fi as i64), false))).collect()
                 }
             };
-            if lsrc.is_none() && zone == "bz" {
+            if any_gain && lsrc.is_none() && zone == "bz" {
                 // mod.gain で得た誘発型能力（Python の abilities() と同じ負の添字。inline で持たせる）
                 let gface = if self.rules.cards[&defn].faces.is_empty() { None } else if face >= 0 { Some(face) } else { None };
                 for (ni, gab) in self.granted_triggers(src, ctrl, &sref) {
-                    abs.push((ni, gab, gface, true));
+                    abs.push((ni, Cow::Owned(gab), gface, true));
                 }
             }
             for (i, ab, ab_face, inline) in abs {
-                if ab["kind"] != json!("trigger") || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("bz") != zone {
+                if ab["kind"] != "trigger" || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("bz") != zone {
                     continue;
                 }
                 if !self.when_match(&ab["when"], rec, src, ctrl) {
@@ -2927,17 +2959,17 @@ impl Engine {
                     p["face"] = json!(f);
                 }
                 if inline {
-                    p["inline"] = ab.clone();   // 継続的効果で得た能力は能力そのものを持たせる（Python と同じ）
+                    p["inline"] = ab.as_ref().clone();   // 継続的効果で得た能力は能力そのものを持たせる（Python と同じ）
                 }
                 self.s.pending.push(p);
                 // 第270弾（Python と同じ）: 自身の出た時能力が誘発したことを trigger イベントとして発表する
                 let w = &ab["when"];
-                let subj_ok = w.get("subject").map_or(true, |v| v.is_null() || v == &json!("self"));
-                if lsrc.is_none() && w["event"] == json!("move") && w["to"] == json!("bz") && subj_ok
+                let subj_ok = w.get("subject").map_or(true, |v| v.is_null() || v == "self");
+                if lsrc.is_none() && w["event"] == "move" && w["to"] == "bz" && subj_ok
                     && rec.get("subject").map_or(false, |v| !v.is_null())
                     && src == rec["subject"][0].as_i64().unwrap_or(-1) {
                     let mut trig = json!({"ev": "trigger", "subject": sref, "controller": ctrl,
-                        "player": ctrl, "defn": defn, "ab": i, "ability": ab,
+                        "player": ctrl, "defn": defn, "ab": i, "ability": ab.as_ref(),
                         "from": rec.get("from").cloned().unwrap_or(Value::Null), "to": "bz",
                         "reason": rec.get("reason").cloned().unwrap_or(Value::Null)});
                     if let Some(f) = ab_face {
@@ -2966,6 +2998,10 @@ impl Engine {
 
     /// affects セレクタが対象カードに当たるか（Python の _subject_match、base=印刷特性）
     fn subject_match(&self, aff: &Value, cid: i64, you: i64, selfref: &Value) -> bool {
+        self.subject_match_o(aff, cid, you, selfref, "you")
+    }
+    /// owner を省いた時の扱い（default_owner）を指定する版
+    fn subject_match_o(&self, aff: &Value, cid: i64, you: i64, selfref: &Value, default_owner: &str) -> bool {
         if aff.get("other").and_then(|v| v.as_bool()).unwrap_or(false)
             && selfref.get(0).and_then(|v| v.as_i64()) == Some(cid) {
             return false;   // other: 発生源自身は対象外（Python と同じ）
@@ -2975,7 +3011,7 @@ impl Engine {
         if c.zone != zone {
             return false;
         }
-        match aff.get("owner").and_then(|v| v.as_str()).unwrap_or("you") {
+        match aff.get("owner").map_or(default_owner, |v| v.as_str().unwrap_or("you")) {
             "you" => if c.controller != you { return false; },
             "opp" => if c.controller == you { return false; },
             _ => {}
@@ -2990,26 +3026,31 @@ impl Engine {
         true
     }
 
+    /// 能力を与える効果（継続的効果の gain / add_from、バトルゾーン・シールドゾーンの札の常在型 gain）が今あるか。
+    /// false なら granted_triggers は必ず空
+    fn any_gain(&self) -> bool {
+        self.s.continuous.iter().any(|ce| ce["mod"].get("gain").is_some() || ce.get("add_from").map_or(false, |v| !v.is_null()))
+            || self.s.zones["bz"].iter().chain(self.s.zones["shield"].iter()).flatten().any(|&c| self.def(c).has_gain())
+    }
+
     /// mod.gain で得た誘発型能力の一覧（Python の abilities(cid, "trigger") の負の添字つき部分と同じ並び・番号）
     fn granted_triggers(&self, cid: i64, ctrl: i64, sref: &Value) -> Vec<(i64, Value)> {
         let mut out: Vec<(i64, Value)> = vec![];
         let mut k: i64 = 0;
         // 継続的効果（期間つき）の gain と add_from（ダイナモ）
-        let cont = self.s.continuous.clone();
-        for ce in &cont {
+        for ce in &self.s.continuous {
             if let Some(gain) = ce["mod"].get("gain").and_then(|v| v.as_array()) {
                 for ab in gain {
                     k += 1;
-                    if ab["kind"] == json!("trigger") && self.ce_applies(ce, cid) {
+                    if ab["kind"] == "trigger" && self.ce_applies(ce, cid) {
                         out.push((-k, ab.clone()));
                     }
                 }
             }
             if let Some(src) = ce.get("add_from") {
                 if !src.is_null() && src[0].as_i64().unwrap_or(cid) != cid && self.alive(src) && self.ce_applies(ce, cid) {
-                    let sd = self.def(src[0].as_i64().unwrap()).abil.clone();
-                    for ab in &sd {
-                        if ab.get("keyword").and_then(|v| v.as_str()) != Some("dynamo") && ab["kind"] == json!("trigger") {
+                    for ab in &self.def(src[0].as_i64().unwrap()).abil {
+                        if ab.get("keyword").and_then(|v| v.as_str()) != Some("dynamo") && ab["kind"] == "trigger" {
                             k += 1;
                             out.push((-k, ab.clone()));
                         }
@@ -3018,15 +3059,13 @@ impl Engine {
             }
         }
         // 自分自身への常在型の gain（第240弾）
-        let mydef = self.def(cid).abil.clone();
-        let env_self = json!({"you": ctrl, "self": sref, "vars": {}});
-        for ab in &mydef {
-            if ab["kind"] == json!("static") && ab.get("affects").and_then(|v| v.as_str()) == Some("self") {
+        for ab in &self.def(cid).abil {
+            if ab["kind"] == "static" && ab.get("affects").and_then(|v| v.as_str()) == Some("self") {
                 if let Some(gain) = ab["mod"].get("gain").and_then(|v| v.as_array()) {
-                    let ok = match ab.get("if") { None => true, Some(c) => self.eval_cond(c, &env_self).unwrap_or(false) };
+                    let ok = match ab.get("if") { None => true, Some(c) => self.eval_cond(c, &json!({"you": ctrl, "self": sref, "vars": {}})).unwrap_or(false) };
                     if ok {
                         for gab in gain {
-                            if gab["kind"] == json!("trigger") {
+                            if gab["kind"] == "trigger" {
                                 k += 1;
                                 out.push((-k, gab.clone()));
                             }
@@ -3036,16 +3075,13 @@ impl Engine {
             }
         }
         // バトルゾーンの発生源からの gain
-        let bzs: Vec<i64> = self.s.zones["bz"][0].clone();
-        for gsrc in bzs {
-            if self.s.cards[gsrc as usize].top_of >= 0 {
+        for &gsrc in &self.s.zones["bz"][0] {
+            if self.s.cards[gsrc as usize].top_of >= 0 || !self.def(gsrc).has_gain() {
                 continue;
             }
-            let gd = self.def(gsrc).abil.clone();
             let gctrl = self.s.cards[gsrc as usize].controller;
-            let gref = self.refv(gsrc);
-            for ab in &gd {
-                if ab["kind"] != json!("static") || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("bz") != "bz" {
+            for ab in &self.def(gsrc).abil {
+                if ab["kind"] != "static" || ab.get("zone").and_then(|v| v.as_str()).unwrap_or("bz") != "bz" {
                     continue;
                 }
                 let gain = match ab["mod"].get("gain").and_then(|v| v.as_array()) { Some(g) => g, None => continue };
@@ -3056,12 +3092,13 @@ impl Engine {
                 if aff.get("zone").and_then(|v| v.as_str()).unwrap_or("bz") != "bz" {
                     continue;
                 }
+                let gref = self.refv(gsrc);
                 let env = json!({"you": gctrl, "self": gref, "vars": {}});
                 let ok = self.subject_match(aff, cid, gctrl, &gref)
                     && match ab.get("if") { None => true, Some(c) => self.eval_cond(c, &env).unwrap_or(false) };
                 if ok {
                     for gab in gain {
-                        if gab["kind"] == json!("trigger") {
+                        if gab["kind"] == "trigger" {
                             k += 1;
                             out.push((-k, gab.clone()));
                         }
@@ -3071,13 +3108,13 @@ impl Engine {
         }
         // シールドゾーンの発生源からの gain（zone: shield の常在型だけ）
         for p in 0..2usize {
-            let shs: Vec<i64> = self.s.zones["shield"][p].clone();
-            for gsrc in shs {
-                let gd = self.def(gsrc).abil.clone();
+            for &gsrc in &self.s.zones["shield"][p] {
+                if !self.def(gsrc).has_gain() {
+                    continue;
+                }
                 let gctrl = self.s.cards[gsrc as usize].controller;
-                let gref = self.refv(gsrc);
-                for ab in &gd {
-                    if ab["kind"] != json!("static") || ab.get("zone").and_then(|v| v.as_str()) != Some("shield") {
+                for ab in &self.def(gsrc).abil {
+                    if ab["kind"] != "static" || ab.get("zone").and_then(|v| v.as_str()) != Some("shield") {
                         continue;
                     }
                     let gain = match ab["mod"].get("gain").and_then(|v| v.as_array()) { Some(g) => g, None => continue };
@@ -3088,12 +3125,13 @@ impl Engine {
                     if aff.get("zone").and_then(|v| v.as_str()).unwrap_or("bz") != "bz" {
                         continue;
                     }
+                    let gref = self.refv(gsrc);
                     let env = json!({"you": gctrl, "self": gref, "vars": {}});
                     let ok = self.subject_match(aff, cid, gctrl, &gref)
                         && match ab.get("if") { None => true, Some(c) => self.eval_cond(c, &env).unwrap_or(false) };
                     if ok {
                         for gab in gain {
-                            if gab["kind"] == json!("trigger") {
+                            if gab["kind"] == "trigger" {
                                 k += 1;
                                 out.push((-k, gab.clone()));
                             }
@@ -3126,13 +3164,13 @@ impl Engine {
                 }
             }
         }
-        if rec["ev"] == json!("move") && rec.get("from") == Some(&json!("bz")) && rec.get("to") == Some(&json!("bz"))
+        if rec["ev"] == "move" && rec.get("from").map_or(false, |v| v == "bz") && rec.get("to").map_or(false, |v| v == "bz")
             && w.get("from").is_some() && w.get("to").is_none() {
             return false;
         }
         if let Some(tw) = w.get("target").and_then(|v| v.as_str()) {
             // 攻撃先: player（シールドも含む）か creature（Python の _match_when と同じ）
-            if (rec.get("target") == Some(&json!("player"))) != (tw == "player") {
+            if (rec.get("target").map_or(false, |v| v == "player")) != (tw == "player") {
                 return false;
             }
         }
@@ -3365,7 +3403,7 @@ impl Engine {
         let has_f = pw.get("opponent_filter").is_some();
         let mut hit = false;
         for t in &self.s.tasks {
-            if t["t"] != json!("attack") {
+            if t["t"] != "attack" {
                 continue;
             }
             if when == "not_attacking" {
@@ -3387,7 +3425,7 @@ impl Engine {
                 }
                 t["attacker"].as_array().and_then(|a| a[0].as_i64())
             } else {
-                if !(t.get("blocked").map_or(false, |b| b == &json!(true)) && t["target"] == *me) {
+                if !(t.get("blocked").map_or(false, |b| b == true) && t["target"] == *me) {
                     continue;
                 }
                 t["attacker"].as_array().and_then(|a| a[0].as_i64())
@@ -3408,7 +3446,7 @@ impl Engine {
     fn battle_bonus(&self, cid: i64, attacking: bool, opp: i64) -> i64 {
         let mut t = 0;
         for bp in &self.def(cid).battle_power {
-            if bp.get("only").map_or(false, |o| o == &json!("attacking")) && !attacking {
+            if bp.get("only").map_or(false, |o| o == "attacking") && !attacking {
                 continue;
             }
             if bp.get("opponent_filter").is_some() && !self.opp_ok(&bp["opponent_filter"], Some(opp)) {
@@ -3425,8 +3463,8 @@ impl Engine {
             || d.battle_ind_filters.iter().any(|f| self.opp_ok(f, Some(opp)))
             || (d.battle_ind_blocking
                 && self.s.tasks.iter().any(|t| {
-                    t["t"] == json!("attack")
-                        && t.get("blocked").map_or(false, |b| b == &json!(true))
+                    t["t"] == "attack"
+                        && t.get("blocked").map_or(false, |b| b == true)
                         && t["target"] == self.refv(cid)
                 }))
     }
@@ -3731,7 +3769,6 @@ impl Engine {
     fn mana_choices_f(&self, cid: i64, p: i64, face: Option<i64>, cost: Option<i64>, limit: usize) -> Vec<Vec<i64>> {
         let d = self.fdef(cid, face);
         let eff = (cost.unwrap_or(d.cost) + self.pay_delta(cid, d.cost)).max(0);   // 継続的な増減（mod cost）
-        let need: Vec<String> = d.civs.clone();
         if eff == 0 && (d.cost == 0 || d.civs.is_empty()) {   // 元からコスト0の札は支払いなし（第292弾）。軽減で0になった札は文明の支払いが要る（112.2b）
             return vec![vec![]];
         }
@@ -3740,100 +3777,91 @@ impl Engine {
         if (untapped.len() as i64) < d.civs.len() as i64 || total_mana < eff {
             return vec![];
         }
-        let mut groups: BTreeMap<(String, bool, Vec<String>), Vec<i64>> = BTreeMap::new();
-        let mut order: Vec<(String, bool, Vec<String>)> = vec![];
+        // 同じ札（定義・裏向き・文明が同じ）を1つの山にまとめる。山はマナゾーンでの初出順（Python 版の pools と同じ。第212弾で並べ替えをやめた）
+        struct Pile<'a> {
+            defn: &'a str,
+            face_down: bool,
+            civs: &'a [String],
+            mana: i64,
+            cids: Vec<i64>,
+        }
+        let mut piles: Vec<Pile> = vec![];
         for &c in &untapped {
             let k = &self.s.cards[c as usize];
-            let civkey: Vec<String> = if k.face_down {
-                vec![]
-            } else {
-                let mut v = self.def(c).civs.clone();
-                v.sort();
-                v
-            };
-            let key = (k.defn.clone(), k.face_down, civkey);
-            if !groups.contains_key(&key) {
-                order.push(key.clone());
+            let civs: &[String] = if k.face_down { &[] } else { &self.def(c).civs };
+            // 文明は集合として比べる（並びが違っても同じ山）
+            let same = |x: &Pile| x.defn == k.defn && x.face_down == k.face_down
+                && x.civs.len() == civs.len() && (x.civs == civs || { let (mut a, mut b) = (x.civs.to_vec(), civs.to_vec()); a.sort(); b.sort(); a == b });
+            match piles.iter_mut().find(|x| same(x)) {
+                Some(x) => x.cids.push(c),
+                None => piles.push(Pile { defn: &k.defn, face_down: k.face_down, civs, mana: self.rules.cards[&k.defn].mana, cids: vec![c] }),
             }
-            groups.entry(key).or_default().push(c);
         }
-        // 山はマナゾーンでの初出順（Python 版の pools と同じ。第212弾で並べ替えをやめた）
-        let names: Vec<&(String, bool, Vec<String>)> = order.iter().collect();
-        let mana: Vec<i64> = names.iter().map(|n| self.rules.cards[&n.0].mana).collect();
+        let need: &[String] = &d.civs;
         let mut out: Vec<Vec<i64>> = vec![];
 
-        fn civ_ok(names: &[&(String, bool, Vec<String>)], cnt: &[i64], need: &[String]) -> bool {
-            let mut civsets: Vec<&Vec<String>> = vec![];
-            for (n, &k) in names.iter().zip(cnt.iter()) {
-                for _ in 0..k {
-                    civsets.push(&n.2);
-                }
+        /// 選んだ札で必要な文明を1枚ずつ賄えるか
+        fn civ_ok(piles: &[Pile], cnt: &[i64], need: &[String]) -> bool {
+            if need.is_empty() {
+                return true;
             }
-            fn rec(j: usize, need: &[String], civsets: &[&Vec<String>], used: &mut Vec<bool>) -> bool {
+            fn rec(j: usize, need: &[String], piles: &[Pile], left: &mut [i64]) -> bool {
                 if j == need.len() {
                     return true;
                 }
-                for i in 0..civsets.len() {
-                    if !used[i] && civsets[i].contains(&need[j]) {
-                        used[i] = true;
-                        if rec(j + 1, need, civsets, used) {
+                for i in 0..piles.len() {
+                    if left[i] > 0 && piles[i].civs.contains(&need[j]) {
+                        left[i] -= 1;
+                        if rec(j + 1, need, piles, left) {
                             return true;
                         }
-                        used[i] = false;
+                        left[i] += 1;
                     }
                 }
                 false
             }
-            let mut used = vec![false; civsets.len()];
-            rec(0, need, &civsets, &mut used)
+            rec(0, need, piles, &mut cnt.to_vec())
+        }
+        fn take(piles: &[Pile], cnt: &[i64]) -> Vec<i64> {
+            piles.iter().zip(cnt).flat_map(|(x, &k)| x.cids.iter().take(k as usize).copied()).collect()
         }
 
         #[allow(clippy::too_many_arguments)]
-        fn dfs(i: usize, cnt: &mut Vec<i64>, total: i64, zeros: i64, eff: i64, names: &[&(String, bool, Vec<String>)], mana: &[i64],
-               groups: &BTreeMap<(String, bool, Vec<String>), Vec<i64>>, need: &[String], limit: usize, out: &mut Vec<Vec<i64>>) {
+        fn dfs(i: usize, cnt: &mut Vec<i64>, total: i64, zeros: i64, eff: i64, piles: &[Pile], need: &[String], limit: usize, out: &mut Vec<Vec<i64>>) {
             if out.len() >= limit {
                 return;
             }
-            if i == names.len() {
-                if total == eff && civ_ok(names, cnt, need) {
-                    let mut v = vec![];
-                    for (n, &k) in names.iter().zip(cnt.iter()) {
-                        v.extend(groups[*n].iter().take(k as usize).copied());
-                    }
-                    out.push(v);
+            if i == piles.len() {
+                if total == eff && civ_ok(piles, cnt, need) {
+                    out.push(take(piles, cnt));
                 }
                 return;
             }
-            let cap = groups[names[i]].len() as i64;
-            let bound = if mana[i] != 0 { (eff - total).div_euclid(mana[i]) } else { need.len() as i64 - zeros };
-            let mut k = cap.min(bound);
+            let m = piles[i].mana;
+            let bound = if m != 0 { (eff - total).div_euclid(m) } else { need.len() as i64 - zeros };
+            let mut k = (piles[i].cids.len() as i64).min(bound);
             while k >= 0 {
                 cnt.push(k);
-                dfs(i + 1, cnt, total + k * mana[i], zeros + if mana[i] == 0 { k } else { 0 }, eff, names, mana, groups, need, limit, out);
+                dfs(i + 1, cnt, total + k * m, zeros + if m == 0 { k } else { 0 }, eff, piles, need, limit, out);
                 cnt.pop();
                 k -= 1;
             }
         }
 
-        fn floor_dfs(i: usize, cnt: &mut Vec<i64>, left: i64, names: &[&(String, bool, Vec<String>)],
-                     groups: &BTreeMap<(String, bool, Vec<String>), Vec<i64>>, need: &[String], limit: usize, out: &mut Vec<Vec<i64>>) {
+        fn floor_dfs(i: usize, cnt: &mut Vec<i64>, left: i64, piles: &[Pile], need: &[String], limit: usize, out: &mut Vec<Vec<i64>>) {
             if out.len() >= limit {
                 return;
             }
-            if i == names.len() {
-                if left == 0 && civ_ok(names, cnt, need) {
-                    let mut v = vec![];
-                    for (n, &k) in names.iter().zip(cnt.iter()) {
-                        v.extend(groups[*n].iter().take(k as usize).copied());
-                    }
-                    out.push(v);
+            if i == piles.len() {
+                if left == 0 && civ_ok(piles, cnt, need) {
+                    out.push(take(piles, cnt));
                 }
                 return;
             }
-            let mut k = (groups[names[i]].len() as i64).min(left);
+            let mut k = (piles[i].cids.len() as i64).min(left);
             while k >= 0 {
                 cnt.push(k);
-                floor_dfs(i + 1, cnt, left - k, names, groups, need, limit, out);
+                floor_dfs(i + 1, cnt, left - k, piles, need, limit, out);
                 cnt.pop();
                 k -= 1;
             }
@@ -3841,9 +3869,9 @@ impl Engine {
 
         let mut cnt = vec![];
         if (eff as usize) < need.len() {
-            floor_dfs(0, &mut cnt, need.len() as i64, &names, &groups, &need, limit, &mut out);
+            floor_dfs(0, &mut cnt, need.len() as i64, &piles, need, limit, &mut out);
         } else {
-            dfs(0, &mut cnt, 0, 0, eff, &names, &mana, &groups, &need, limit, &mut out);
+            dfs(0, &mut cnt, 0, 0, eff, &piles, need, limit, &mut out);
         }
         out
     }
@@ -3918,14 +3946,14 @@ impl Engine {
 
     /// 適用前のイベントを、置換の照合用レコードにする（Python 版 _record_for の move の部分）
     fn record_for(&self, ev: &Value) -> Option<Value> {
-        if ev["ev"] == json!("draw") {
+        if ev["ev"] == "draw" {
             let mut rec = json!({"ev": "draw", "player": ev["player"]});
             if ev.get("turn_draw").and_then(|v| v.as_bool()).unwrap_or(false) {
                 rec["turn_draw"] = json!(true);
             }
             return Some(rec);
         }
-        if ev["ev"] != json!("move") || !self.alive(&ev["subject"]) {
+        if ev["ev"] != "move" || !self.alive(&ev["subject"]) {
             return None;
         }
         let cid = ev["subject"][0].as_i64().unwrap();
@@ -3967,7 +3995,7 @@ impl Engine {
         }
         if ev.get("unpaid").and_then(|v| v.as_bool()).unwrap_or(false) {
             rec["unpaid"] = json!(true);
-        } else if ev["to"] == json!("bz") && ev["reason"].as_str() != Some("summon") && rec["from"].as_str() != Some("bz") {
+        } else if ev["to"] == "bz" && ev["reason"].as_str() != Some("summon") && rec["from"].as_str() != Some("bz") {
             rec["unpaid"] = json!(true);   // 第257弾（Python と同じ）
         }
         if !c.under.is_empty()
@@ -3990,10 +4018,6 @@ impl Engine {
 
     /// プレイヤー p の置換効果の選択（Python 版 _replacement）。Ok(None): 置換なし / Ok(Some(task)): 置換後に実行する効果 / Err: 決定待ち
     fn replacement(&mut self, ev: &Value, p: i64) -> R<Result<Option<Value>, Value>> {
-        let rec = match self.record_for(ev) {
-            Some(r) => r,
-            None => return Ok(Ok(None)),
-        };
         let mut srcs = self.bz_tops(Some(p));
         if let Some(subj) = ev.get("subject").filter(|v| !v.is_null()) {
             if self.alive(subj) {
@@ -4003,18 +4027,25 @@ impl Engine {
                 }
             }
         }
-        for &x in self.zl("shield", p).clone().iter() {
+        for &x in self.zl("shield", p) {
             if !srcs.contains(&x) {
                 srcs.push(x);
             }
         }
+        srcs.retain(|&c| self.def(c).has_replace());
+        if srcs.is_empty() {
+            return Ok(Ok(None));   // 置換型の能力を持つ札が無い
+        }
+        let rec = match self.record_for(ev) {
+            Some(r) => r,
+            None => return Ok(Ok(None)),
+        };
         let mut cands: Vec<(i64, usize, Value)> = vec![];
         for src in srcs {
             let zone = self.s.cards[src as usize].zone.clone();
             let ctrl = self.s.cards[src as usize].controller;
-            let abil = self.def(src).abil.clone();
-            for (i, ab) in abil.iter().enumerate() {
-                if ab["kind"] != json!("replace") {
+            for (i, ab) in self.def(src).abil.iter().enumerate() {
+                if ab["kind"] != "replace" {
                     continue;
                 }
                 if zone != "bz" && ab.get("zone").and_then(|v| v.as_str()) != Some(zone.as_str()) {
@@ -4062,7 +4093,7 @@ impl Engine {
             records.extend(self.apply_one(ev)?);
         }
         for r in &records {
-            if r["ev"] == json!("break") {
+            if r["ev"] == "break" {
                 let k = format!("broken:{}", r["player"].as_i64().unwrap());
                 let n = self.s.turn_counters.get(&k).and_then(|v| v.as_i64()).unwrap_or(0) + r.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
                 self.s.turn_counters.insert(k, json!(n));
@@ -4146,7 +4177,7 @@ impl Engine {
                     if frm == "bz" && to != "bz" {
                         if !has_host {   // 下にあったカードはクリーチャーとして離れた数に入れない
                             self.hist_bump("leave", ctrl, 1);
-                            if to == "graveyard" && rec["reason"] == json!("destroy") {
+                            if to == "graveyard" && rec["reason"] == "destroy" {
                                 self.hist_bump("destroyed", ctrl, 1);
                                 // 第764弾（Python と同じ）: 破壊された cid リストも残す（filter destroyed_this_turn 用）
                                 self.push_list(format!("destroyed:{}", ctrl), rec["subject"][0].as_i64().unwrap());
@@ -4162,7 +4193,7 @@ impl Engine {
                         self.hist_bump("graveyard_put", ctrl, 1);
                         self.push_list(format!("grave_put:{}", ctrl), rec["subject"][0].as_i64().unwrap());
                     }
-                    if to == "graveyard" && rec["reason"] == json!("discard") {
+                    if to == "graveyard" && rec["reason"] == "discard" {
                         self.hist_bump("discard", ctrl, 1);
                         self.hist_bump_from("discard", frm, ctrl);
                     }
@@ -4289,7 +4320,7 @@ impl Engine {
                 let mut rec = json!({"ev": kind, "subject": ev["subject"], "controller": c.controller});
                 for k in ["via", "by", "cause", "cause_defn", "cause_kind"] {
                     if let Some(v) = ev.get(k) {
-                        if !v.is_null() && !(k == "via" && v == &json!(false)) {
+                        if !v.is_null() && !(k == "via" && v == false) {
                             rec[k] = v.clone();
                         }
                     }
@@ -4600,11 +4631,11 @@ impl Engine {
             }
         }
         for t_ in self.s.tasks.iter_mut() {   // 攻撃中のクリーチャーが進化しても攻撃は続く（801.2a）
-            if t_["t"] == json!("attack") && t_["attacker"] == old {
+            if t_["t"] == "attack" && t_["attacker"] == old {
                 t_["attacker"] = new.clone();
             }
             // 第656弾（Python と同じ）: 防御側（攻撃先）が進化しても攻撃は続く
-            if t_["t"] == json!("attack") && t_["target"] == old {
+            if t_["t"] == "attack" && t_["target"] == old {
                 t_["target"] = new.clone();
             }
         }

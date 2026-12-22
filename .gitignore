@@ -8,3 +8,6 @@ __pycache__/
 logs/
 data/eval/ruler_control_stamp.json
 runs/
+
+# Kaggle へ持ち込む一式（tools/kaggle_pack.py の出力）
+/dist/
