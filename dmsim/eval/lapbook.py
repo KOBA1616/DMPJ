@@ -5,6 +5,7 @@
 カード名は手で書かない。M' を作れない入口は理由（reason）を残す。結果は JSON で保存・読み込みできる。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import re
@@ -47,27 +48,53 @@ def load_file(path) -> list[LapBook]:
         return [load(d) for d in json.load(f)]
 
 
-def cards_of(book: LapBook, known) -> set[str]:
-    """周と M' に出てくる札の id（known = カードデータの id の集合）。周に入る前の手（lead）は、無くても周は回せるので数えない。"""
-    txt = json.dumps([[m.tag, m.steps, m.board] for m in book.moves] + [asdict(g) for g in book.goals], ensure_ascii=False)
-    return {t for t in re.split(r'[":,\[\]\s]+', txt) if t in known}
+def _ids(x, known) -> set[str]:
+    return {t for t in re.split(r'[":,|{}\[\]\s]+', json.dumps(x, ensure_ascii=False)) if t in known}
 
 
-def for_deck(known, deck, book_dir=None) -> LapBook | None:
-    """保存済みの本（data/loops/lapbook）のうち、周と M' の札がすべてデッキに入っている物。複数あれば合わせる。無ければ None（従来の方式で戦う）。"""
-    have, hit = set(deck), []
-    for f in sorted(Path(book_dir or BOOK_DIR).glob("*.json")):
-        hit += [b for b in load_file(f) if b.moves and b.goals and cards_of(b, known) <= have]
-    if len(hit) < 2:
-        return hit[0] if hit else None
-    return LapBook("+".join(b.entry for b in hit), LM.dedupe([m for b in hit for m in b.moves]), merge([g for b in hit for g in b.goals]))
+def loop_cards(book: LapBook, known) -> set[str]:
+    """周そのものに出てくる札の id。周に入る前の手（lead）は、別の道で周に入れるので数えない。"""
+    return _ids([[m.tag, m.steps, m.board] for m in book.moves], known)
 
 
-def resolve(laps, known, deck) -> LapBook | None:
-    """測定の laps の読み方: "auto"=デッキに合う本を自動で使う、"off"・None=使わない、それ以外は JSON のパス。"""
+def goal_cards(book: LapBook, known) -> set[str]:
+    return _ids([[g.hand, g.graveyard, g.board] for g in book.goals], known)
+
+
+def fits(book: LapBook, entry: str, spec: dict, known, deck) -> bool:
+    """この本を入口 entry（spec は入口の定義）から使ってよいか。周と M' の札がすべてデッキにあり、同じ入口か、同じ周の札を使う入口であること。
+    M' に札の名前が無い本（「山札が何枚以下」だけ等）は、その入口の M が揃っていることを前提にした条件なので、同じ入口だけで使う。"""
+    loop, goal = loop_cards(book, known), goal_cards(book, known)
+    if not (book.moves and book.goals and loop | goal <= set(deck)):
+        return False
+    if book.entry == entry:
+        return True
+    src = spec.get("source") or {}
+    return bool(loop and goal) and loop <= _ids([spec.get("minimal"), src.get("core"), src.get("board")], known)
+
+
+def for_entries(known, deck, entries: dict[str, dict], book_dir=None) -> dict[str, LapBook]:
+    """入口ごとに使う本 {入口名: 本}。entries は {入口名: 入口の定義}。合う本が無い入口は入れない（従来の方式で戦う）。同じ入口の本を優先する。"""
+    books = [b for f in sorted(Path(book_dir or BOOK_DIR).glob("*.json")) for b in load_file(f)]
+    out = {}
+    for name, spec in entries.items():
+        hit = [b for b in books if fits(b, name, spec, known, deck)]
+        if hit:
+            out[name] = next((b for b in hit if b.entry == name), hit[0])
+    return out
+
+
+def resolve(laps, known, deck, entries: dict[str, dict]) -> dict[str, LapBook]:
+    """測定の laps の読み方: "auto"=入口に合う保存済みの本を使う、"off"・None=使わない、それ以外は JSON のパス（全入口でその本を使う）。"""
     if laps in (None, "off"):
-        return None
-    return for_deck(known, deck) if laps == "auto" else load_file(laps)[0]
+        return {}
+    return for_entries(known, deck, entries) if laps == "auto" else {n: load_file(laps)[0] for n in entries}
+
+
+def digest(books: dict[str, LapBook]) -> str:
+    """使う本の中身の指紋（測定条件に入れて、本を変えた結果と混ざらないようにする）。"""
+    return hashlib.md5(json.dumps({n: {k: v for k, v in b.dump().items() if k != "info"} for n, b in sorted(books.items())},
+                                  ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
 
 
 def shrink(e, agent, me: int = 0, tap_first: bool = False) -> LM.WinBoard | None:

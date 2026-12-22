@@ -216,8 +216,9 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     count_only: True なら測らず、保存済みの局数と未測定の局数 {done, pending, basis_hash} だけ返す（測る順を決めるため）。
     start_moves: 0（既定、無効）以外なら、M の到達に「同じターンのうちに証明書の起点まで進み、最初の start_moves 手（負なら最初の周の全部）を打てる」を足す
     （次の手を打てる余力、2026-12-16。eval.goal.entry_goals）。start_soft>0 なら判定には足さず、打てない局面の導きの点だけを (1-start_soft) 倍する。
-    laps（既定 "auto"、2026-12-22）: 周のまとめ手。finish="fair"（hybrid の公平探索への引き継ぎは含まない）で、M' まで周を回す（search.lapmove）。"auto" は、周と M' の札がすべてデッキに入っている
-    保存済みの本（data/loops/lapbook、eval.lapbook.for_deck）を使い、無ければ従来どおり（basis_hash も従来と同じ）。"off"・None は使わない。パスを渡すとその本を使う。行の lap に周数・止めた理由・M' に着いたかを残す。
+    laps（既定 "auto"、2026-12-22 ユーザー承認）: 周のまとめ手。finish="fair" の時に、M' まで周を回す（search.lapmove）。"auto" は着いた入口に合う保存済みの本
+    （data/loops/lapbook、eval.lapbook.fits: 周と M' の札がすべてデッキにあり、同じ入口か同じ周の札を使う入口）を使い、無ければ従来の方式（basis_hash も従来と同じ）。
+    "off"・None は使わない。パスを渡すと全入口でその本を使う。行の lap に周数・止めた理由・M' に着いたかを残す。
     m_ready: True（既定、2026-12-22）なら、盤面で M に着いた局のうち、締め切り（自分の max_own_turn）までに実際に周を始められる局（周の起点の手が合法手に出る、
     起点の効果の解決中、またはパスした次の自分のターンに出る。reach_bound.loop_ready）だけを M 到達（m_turn）に数える。m_turn は始められる自分のターン。
     盤面だけで着いたターンは m_board_turn、判定は m_ready（now|in_lap|next|no_origin|no_cert）に残す。勝ち切りは始められない局も同じ局面から続けて測る（キル率は判定に依らない）。
@@ -258,12 +259,12 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         basis["m_ready"] = True
     if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
         basis["fair_opts"] = dict(sorted(fair_opts.items()))
-    lap_book = None
+    lap_books: dict = {}   # 入口名 → 周のまとめ手の本
     if "fair" in finishes and target == "m":
         from . import lapbook as LB
-        lap_book = LB.resolve(laps, rules.cards, deck)
-    if lap_book is not None:
-        basis["laps"] = __import__("hashlib").md5(json.dumps({k: v for k, v in lap_book.dump().items() if k != "info"}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+        lap_books = LB.resolve(laps, rules.cards, deck, {n: json.loads((L.load(x) if isinstance(x, str) else x).to_json()) for n, x in zip(labels, entries)})
+    if lap_books:   # 本を使う測定は別の基準（使わない組は従来と同じ指紋）
+        basis["laps"] = LB.digest(lap_books)
     for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
         if v_:
             basis[k_] = True
@@ -318,6 +319,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                 try:
                     if lap_hint:   # 診断: 試し方ごとに回った周の数（従来の laps・lap_variant は最後に試した方だけを残すので、全部 0 に見える）
                         out_["lap_tries"] = [_n for _st, _n in (starts or [])]
+                    lap_book = lap_books.get(labels[i]) if labels else None
                     for _k, (_st, _n) in enumerate((starts or []) + [(eng, 0)]):   # 最後は周の先回しなし（従来）
                         lap_st: list = []
                         _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp, laps=lap_book, lap_stats=lap_st)

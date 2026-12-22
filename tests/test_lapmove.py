@@ -1,4 +1,5 @@
 """周のまとめ手（search/lapmove.py・eval/lapbook.py）: 周の発見、山札を見ないこと、M' の確率、既定オフ。"""
+import json
 import random
 from pathlib import Path
 
@@ -73,11 +74,35 @@ def test_prob_uses_pool(start):
     assert ps[1] == pytest.approx(LM.pools(s, 0)[0].prob_at_least([want], 1))
 
 
-def test_book_roundtrip_and_default_off():
+def test_book_roundtrip_and_search_layer_needs_book():
     b = LB.load_file(BOOK)[0]
     assert b.moves and b.goals and LB.load(b.dump()).dump() == b.dump()
     from dmsim.search.api import FairTurnSearch
     assert FairTurnSearch(0).laps is None and FairTurnSearch(0)._lap_agent() is None
+
+
+def test_default_uses_book_only_for_matching_entries(rules):
+    from dmsim.cards.decks import load_deck
+    from dmsim.eval import api, loop_entry as L
+    spec = lambda *ns: {n: json.loads(L.load(n).to_json()) for n in ns}   # noqa: E731
+    deck = load_deck("data/decks/saga_user_v1.yaml")
+    got = LB.resolve("auto", rules.cards, deck, spec("auto/saga_user_v1_m", "saga"))
+    assert {k: b.entry for k, b in got.items()} == {"auto/saga_user_v1_m": "auto/saga_user_v1_m", "saga": "auto/saga_user_v1_m"}
+    assert LB.resolve("off", rules.cards, deck, spec("saga")) == {} == LB.resolve(None, rules.cards, deck, spec("saga"))
+    # M' を作れなかった入口は、似た札のデッキでも従来の方式のまま（M' が札の名前を持たない本は、同じ入口だけで使う）
+    for d in ("jashin_abyss_user1", "jashin_abyss_user2"):
+        assert LB.resolve("auto", rules.cards, load_deck(f"data/decks/{d}.yaml"), spec("auto/jashin_part_a", "auto/jashin_part_a_w1", "auto/jashin_part_a_w2")) == {}
+    # 札が足りないデッキでは使わない
+    assert LB.resolve("auto", rules.cards, [c for c in deck if c != "dm22ex1-007"], spec("saga")) == {}
+    assert api.KillSettings().kwargs()["laps"] == "auto"
+
+
+def test_basis_changes_only_when_book_is_used(rules):
+    from dmsim.cards.decks import load_deck
+    from dmsim.eval import api
+    h = lambda d, e, **kw: api.measure_kill(rules, load_deck(f"data/decks/{d}.yaml"), [e], [300], info="fair", count_only=True, **kw)["basis_hash"]   # noqa: E731
+    assert h("saga_user_v1", "saga") != h("saga_user_v1", "saga", laps="off")
+    assert h("jashin_abyss_user1", "auto/jashin_part_a_w1") == h("jashin_abyss_user1", "auto/jashin_part_a_w1", laps="off")
 
 
 def test_merge_drops_unreliable_goal():
