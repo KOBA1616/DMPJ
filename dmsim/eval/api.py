@@ -203,7 +203,7 @@ def _reach_end(eng, goal, labels) -> dict:
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
                  target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
-                 start_moves: int = 0, start_soft: float = 0.0, m_ready: bool = True, laps: str | None = None) -> dict:
+                 start_moves: int = 0, start_soft: float = 0.0, m_ready: bool = True, laps: str | None = "auto") -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
@@ -216,7 +216,8 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     count_only: True なら測らず、保存済みの局数と未測定の局数 {done, pending, basis_hash} だけ返す（測る順を決めるため）。
     start_moves: 0（既定、無効）以外なら、M の到達に「同じターンのうちに証明書の起点まで進み、最初の start_moves 手（負なら最初の周の全部）を打てる」を足す
     （次の手を打てる余力、2026-12-16。eval.goal.entry_goals）。start_soft>0 なら判定には足さず、打てない局面の導きの点だけを (1-start_soft) 倍する。
-    laps（既定 None）: 周のまとめ手の本（eval.lapbook の JSON）。finish="fair" の時だけ使い、M' まで周を回す（search.lapmove）。行の lap に周数・止めた理由・M' に着いたかを残す。
+    laps（既定 "auto"、2026-12-22）: 周のまとめ手。finish="fair"（hybrid の公平探索への引き継ぎは含まない）で、M' まで周を回す（search.lapmove）。"auto" は、周と M' の札がすべてデッキに入っている
+    保存済みの本（data/loops/lapbook、eval.lapbook.for_deck）を使い、無ければ従来どおり（basis_hash も従来と同じ）。"off"・None は使わない。パスを渡すとその本を使う。行の lap に周数・止めた理由・M' に着いたかを残す。
     m_ready: True（既定、2026-12-22）なら、盤面で M に着いた局のうち、締め切り（自分の max_own_turn）までに実際に周を始められる局（周の起点の手が合法手に出る、
     起点の効果の解決中、またはパスした次の自分のターンに出る。reach_bound.loop_ready）だけを M 到達（m_turn）に数える。m_turn は始められる自分のターン。
     盤面だけで着いたターンは m_board_turn、判定は m_ready（now|in_lap|next|no_origin|no_cert）に残す。勝ち切りは始められない局も同じ局面から続けて測る（キル率は判定に依らない）。
@@ -258,9 +259,10 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
         basis["fair_opts"] = dict(sorted(fair_opts.items()))
     lap_book = None
-    if laps:
+    if "fair" in finishes and target == "m":
         from . import lapbook as LB
-        lap_book = LB.load_file(laps)[0]
+        lap_book = LB.resolve(laps, rules.cards, deck)
+    if lap_book is not None:
         basis["laps"] = __import__("hashlib").md5(json.dumps({k: v for k, v in lap_book.dump().items() if k != "info"}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
     for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
         if v_:
@@ -469,10 +471,11 @@ class KillSettings:
     start_moves: int = 0
     start_soft: float = 0.0
     m_ready: bool = True
+    laps: str | None = "auto"
     version: int = API_VERSION
 
     def kwargs(self) -> dict:
-        kw = {k: getattr(self, k) for k in ("info", "opp_level", "max_own_turn", "width", "target", "origin", "budget", "m_alts", "settled", "n_det", "fair_opts", "workers", "save", "start_moves", "start_soft", "m_ready")}
+        kw = {k: getattr(self, k) for k in ("info", "opp_level", "max_own_turn", "width", "target", "origin", "budget", "m_alts", "settled", "n_det", "fair_opts", "workers", "save", "start_moves", "start_soft", "m_ready", "laps")}
         kw["finish"] = list(self.finish) if self.finish else None
         kw["ref_seeds"] = tuple(self.ref_seeds)
         return kw

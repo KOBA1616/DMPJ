@@ -46,7 +46,7 @@ def main(argv=None):
     ap.add_argument("--save", default="kill")
     ap.add_argument("--start-moves", type=int, default=0, help="M の到達に、同じターンに証明書の起点から最初のN手を打てることを足す(0=無効、負=最初の周の全部)")
     ap.add_argument("--start-soft", type=float, default=0.0, help=">0 なら判定に足さず、打てない局面の導きの点だけ (1-x) 倍する")
-    ap.add_argument("--laps", default=None, help="周のまとめ手の本（tools/lap_book.py が作る JSON）。fair の勝ち切りで M' まで周を回す（既定オフ）")
+    ap.add_argument("--laps", default="auto", help="周のまとめ手（fair の勝ち切り）。auto=デッキに合う保存済みの本（data/loops/lapbook）を使う（既定）、off=使わない、または本の JSON のパス")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(ROOT / "tests"))
     from _conv_cache import full_rules

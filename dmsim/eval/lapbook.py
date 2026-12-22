@@ -7,13 +7,16 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
 
 from ..engine.view import state_of
 from ..search.api import lapmove as LM
 
 FILLER = "T001"
+BOOK_DIR = Path(__file__).resolve().parents[2] / "data" / "loops" / "lapbook"
 
 
 @dataclass
@@ -42,6 +45,29 @@ def load(d: dict) -> LapBook:
 def load_file(path) -> list[LapBook]:
     with open(path, encoding="utf-8") as f:
         return [load(d) for d in json.load(f)]
+
+
+def cards_of(book: LapBook, known) -> set[str]:
+    """周と M' に出てくる札の id（known = カードデータの id の集合）。周に入る前の手（lead）は、無くても周は回せるので数えない。"""
+    txt = json.dumps([[m.tag, m.steps, m.board] for m in book.moves] + [asdict(g) for g in book.goals], ensure_ascii=False)
+    return {t for t in re.split(r'[":,\[\]\s]+', txt) if t in known}
+
+
+def for_deck(known, deck, book_dir=None) -> LapBook | None:
+    """保存済みの本（data/loops/lapbook）のうち、周と M' の札がすべてデッキに入っている物。複数あれば合わせる。無ければ None（従来の方式で戦う）。"""
+    have, hit = set(deck), []
+    for f in sorted(Path(book_dir or BOOK_DIR).glob("*.json")):
+        hit += [b for b in load_file(f) if b.moves and b.goals and cards_of(b, known) <= have]
+    if len(hit) < 2:
+        return hit[0] if hit else None
+    return LapBook("+".join(b.entry for b in hit), LM.dedupe([m for b in hit for m in b.moves]), merge([g for b in hit for g in b.goals]))
+
+
+def resolve(laps, known, deck) -> LapBook | None:
+    """測定の laps の読み方: "auto"=デッキに合う本を自動で使う、"off"・None=使わない、それ以外は JSON のパス。"""
+    if laps in (None, "off"):
+        return None
+    return for_deck(known, deck) if laps == "auto" else load_file(laps)[0]
 
 
 def shrink(e, agent, me: int = 0, tap_first: bool = False) -> LM.WinBoard | None:
