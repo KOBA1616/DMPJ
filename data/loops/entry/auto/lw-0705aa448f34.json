@@ -1,0 +1,136 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dmrp10-053"
+   },
+   "n": 2,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ 0705aa448f34（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 23,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [],
+    "graveyard": [],
+    "hand": [
+     "dmrp10-053",
+     "dmrp10-053",
+     "dm22ex1-007",
+     "dm26ex2-071",
+     "dmrp03-036"
+    ],
+    "mana": [
+     "dmrp03-036",
+     "dmrp10-053",
+     "dmrp03-036",
+     "dm26ex2-071",
+     "dm22rp2x-tf1",
+     "dm22rp2x-tf1",
+     "dm26ex2-071",
+     "dm22rp2x-tf1"
+    ],
+    "shield": [
+     "dm23ex3-035",
+     "dm26ex2-071",
+     "dmrp10-053",
+     "dmex10-020",
+     "dm22ex1-007"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dm22ex1-007": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm22ex1-025": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm22rp2x-tf1": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm23ex3-035": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dm26ex2-071": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   },
+   {
+    "any": [
+     {
+      "dmrp03-036": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-0705aa448f34.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=11 資源変化=loop_deck_out,resource_mana,resource_board,resource_hand,loop_break,loop_discard 合成手の証明書: finite、1周（見積り 11）、山札の差分Δ [-2]、最小盤面M {'bz': [], 'graveyard': [], 'hand': ['dmrp10-053', 'dmrp10-053']}、起点 play:dmrp10-053:1、seed 1"
+ }
+}
