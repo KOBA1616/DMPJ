@@ -2,7 +2,24 @@
 //! 段階1では「plain」なカード（能力・キーワード・特殊な札の仕組みを一切持たないクリーチャー）だけを動かす。
 //! plain でないカードが対戦に入っていたら、open の時点で Unsupported を返す（落とさず、移植の進み具合として数える）。
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+
+/// 短い文字列の鍵（カードID・行動名）を引くための軽いハッシュ（FxHash と同じ混ぜ方）。鍵は自前のデータだけなので衝突攻撃は考えない
+#[derive(Default, Clone)]
+pub struct FastHasher(u64);
+impl Hasher for FastHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        for ch in bytes.chunks(8) {
+            let mut b = [0u8; 8];
+            b[..ch.len()].copy_from_slice(ch);
+            self.0 = (self.0.rotate_left(5) ^ u64::from_le_bytes(b)).wrapping_mul(0x517c_c1b7_2722_0a95);
+        }
+    }
+    fn finish(&self) -> u64 {
+        self.0 ^ (self.0 >> 32)
+    }
+}
+pub type HashMap<K, V> = std::collections::HashMap<K, V, BuildHasherDefault<FastHasher>>;
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct CardDef {
@@ -77,6 +94,47 @@ pub struct CardDef {
     pub evolve_any: bool,
     #[serde(default)]
     pub cost_reduce_per_evo: i64,                // ツインパクトの面（0: クリーチャー側, 1: 呪文側。810）
+    #[serde(skip)]
+    index: std::sync::OnceLock<AbilIndex>,       // 能力の種類の索引（最初に使う時に作る）
+}
+
+/// 定義の能力リストから作る索引（対局中は変わらない）。候補から外すためだけに使い、当たるかどうかの判定は従来どおり能力の JSON で行う
+#[derive(Clone, Debug, Default)]
+struct AbilIndex {
+    trigger_events: Vec<String>,   // 誘発型能力の when.event（各面の能力も含む）
+    gain: bool,                    // 常在型の mod.gain を持つ
+    replace: bool,                 // 置換型を持つ
+}
+
+impl CardDef {
+    fn index(&self) -> &AbilIndex {
+        self.index.get_or_init(|| {
+            let mut ix = AbilIndex::default();
+            for ab in self.abil.iter().chain(self.faces.iter().flat_map(|f| f.abil.iter())) {
+                match ab["kind"].as_str().unwrap_or("") {
+                    "trigger" => {
+                        let e = ab["when"]["event"].as_str().unwrap_or("").to_string();
+                        if !ix.trigger_events.contains(&e) {
+                            ix.trigger_events.push(e);
+                        }
+                    }
+                    "static" => ix.gain |= ab["mod"].get("gain").is_some(),
+                    "replace" => ix.replace = true,
+                    _ => {}
+                }
+            }
+            ix
+        })
+    }
+    pub fn has_trigger_on(&self, event: &str) -> bool {
+        self.index().trigger_events.iter().any(|e| e == event)
+    }
+    pub fn has_gain(&self) -> bool {
+        self.index().gain
+    }
+    pub fn has_replace(&self) -> bool {
+        self.index().replace
+    }
 }
 
 #[derive(Deserialize, Clone, Debug)]
