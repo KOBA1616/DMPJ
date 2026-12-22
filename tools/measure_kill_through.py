@@ -44,6 +44,7 @@ def main(argv=None):
     ap.add_argument("--save", default="kill")
     ap.add_argument("--start-moves", type=int, default=0, help="M の到達に、同じターンに証明書の起点から最初のN手を打てることを足す(0=無効、負=最初の周の全部)")
     ap.add_argument("--start-soft", type=float, default=0.0, help=">0 なら判定に足さず、打てない局面の導きの点だけ (1-x) 倍する")
+    ap.add_argument("--laps", default=None, help="周のまとめ手の本（tools/lap_book.py が作る JSON）。fair の勝ち切りで M' まで周を回す（既定オフ）")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(ROOT / "tests"))
     from _conv_cache import full_rules
@@ -53,7 +54,7 @@ def main(argv=None):
     r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
                      info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget, trace=a.trace, lap_hint=a.lap_hint, loop_more=a.loop_more, want_core=a.want_core, m_alts=a.m_alts, settled=not a.unsettled,
                      **({"n_det": a.n_det} if a.n_det is not None else {}), fair_opts={k: v for k, v in (("width", a.fair_width), ("horizon", a.fair_horizon), ("vote", a.fair_vote)) if v is not None} or None,
-                     certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}", start_moves=a.start_moves, start_soft=a.start_soft)
+                     certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}", start_moves=a.start_moves, start_soft=a.start_soft, laps=a.laps)
     print(json.dumps({"deck": a.deck, "path": r.get("path"), **r["summary"]}, ensure_ascii=False))
     return 0
 

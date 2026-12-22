@@ -1,0 +1,130 @@
+[
+ {
+  "entry": "auto/saga_user_v1_m",
+  "moves": [
+   {
+    "tag": [
+     "choose_cards",
+     "effect",
+     "dm22ex2-021",
+     1,
+     3
+    ],
+    "steps": [
+     [
+      "choose_cards",
+      [
+       "hand:*"
+      ]
+     ],
+     [
+      "yes_no",
+      [
+       "yes"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "graveyard:dm22ex2-021:0"
+      ]
+     ]
+    ],
+    "board": [
+     [
+      "dm22ex2-021",
+      1
+     ]
+    ],
+    "deck_cost": 1,
+    "source": "discover",
+    "lead": []
+   }
+  ],
+  "goals": [
+   {
+    "hand": [
+     [
+      "dm22ex1-007",
+      1
+     ]
+    ],
+    "graveyard": [
+     [
+      "dmrp03-s03",
+      1
+     ]
+    ],
+    "grave_creatures": 9,
+    "deck_max": 1,
+    "deck_min": 1,
+    "untapped": 2,
+    "board": [],
+    "rate": 0.7
+   },
+   {
+    "hand": [
+     [
+      "dm22ex1-007",
+      1
+     ],
+     [
+      "dmex10-020",
+      1
+     ]
+    ],
+    "graveyard": [
+     [
+      "dm22ex1-025",
+      1
+     ],
+     [
+      "dmrp03-s03",
+      1
+     ]
+    ],
+    "grave_creatures": 8,
+    "deck_max": 2,
+    "deck_min": 2,
+    "untapped": 2,
+    "board": [],
+    "rate": 1.0
+   },
+   {
+    "hand": [
+     [
+      "dm22ex1-007",
+      1
+     ],
+     [
+      "dmex10-020",
+      1
+     ]
+    ],
+    "graveyard": [
+     [
+      "dm22ex1-025",
+      1
+     ],
+     [
+      "dmrp03-s03",
+      1
+     ]
+    ],
+    "grave_creatures": 10,
+    "deck_max": 2,
+    "deck_min": 2,
+    "untapped": 0,
+    "board": [],
+    "rate": 1.0
+   }
+  ],
+  "reason": null,
+  "info": {
+   "points": 76,
+   "won_points": 15,
+   "starts": 9,
+   "laps": 159
+  }
+ }
+]

@@ -7,6 +7,7 @@ CHEAT を levels に入れても上限値として report に載るだけ。V（
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
@@ -202,7 +203,7 @@ def _reach_end(eng, goal, labels) -> dict:
 def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level: int = 1, max_own_turn: int = 4, width: int = 300,
                  target: str = "m", finish: str | None = None, origin: str = "opening", budget: int = 6000, m_alts: int = 8, settled: bool = True, win_deck_progress: bool = False, trace: int = 0, lap_hint: bool = False, loop_more: bool = False, want_core: bool = False, certs: dict | None = None, ref_seeds=range(1, 6), n_det: int = 1, fair_opts: dict | None = None,
                  workers: int | None = None, save: str | None = None, seconds: float | None = None, resume: bool = True, count_only: bool = False,
-                 start_moves: int = 0, start_soft: float = 0.0) -> dict:
+                 start_moves: int = 0, start_soft: float = 0.0, laps: str | None = None) -> dict:
     """通常の開幕から、同じ局で自分の max_own_turn ターン以内に勝つ率（通しキル率）を局ごとに測る。到達×勝ち切りの積ではない。
     entries: 入口名（または LoopSpec）の並び。どれかの M に届いた局は、届いた入口の手順（証明書と台本）で M から続けて勝ち切りを測る。
     info: "cheat"（山札の真の順を見る探索。デッキの上限）か "fair"（山札を見ない決定化探索）。target: "m"（M を経由）か "win"（M を経由せず勝ちを直接目標、cheat のみ）。
@@ -215,6 +216,7 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
     count_only: True なら測らず、保存済みの局数と未測定の局数 {done, pending, basis_hash} だけ返す（測る順を決めるため）。
     start_moves: 0（既定、無効）以外なら、M の到達に「同じターンのうちに証明書の起点まで進み、最初の start_moves 手（負なら最初の周の全部）を打てる」を足す
     （次の手を打てる余力、2026-12-16。eval.goal.entry_goals）。start_soft>0 なら判定には足さず、打てない局面の導きの点だけを (1-start_soft) 倍する。
+    laps（既定 None）: 周のまとめ手の本（eval.lapbook の JSON）。finish="fair" の時だけ使い、M' まで周を回す（search.lapmove）。行の lap に周数・止めた理由・M' に着いたかを残す。
     resume: save があり同じ条件(basis_hash)のファイルが既にあれば、その局は測り直さず続きから測る。
     cause: won / no_reach / no_script / 手順実行器の cause（loop_replay・win_step・need_card・opp・over_turn…）。save を渡すと data/results/<save>-<basis_hash>.jsonl に保存する。"""
     from ..base.parallel import map_ordered
@@ -248,6 +250,11 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
             basis["start_soft"] = start_soft
     if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
         basis["fair_opts"] = dict(sorted(fair_opts.items()))
+    lap_book = None
+    if laps:
+        from . import lapbook as LB
+        lap_book = LB.load_file(laps)[0]
+        basis["laps"] = __import__("hashlib").md5(json.dumps({k: v for k, v in lap_book.dump().items() if k != "info"}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
     for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
         if v_:
             basis[k_] = True
@@ -302,7 +309,10 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
                     if lap_hint:   # 診断: 試し方ごとに回った周の数（従来の laps・lap_variant は最後に試した方だけを残すので、全部 0 に見える）
                         out_["lap_tries"] = [_n for _st, _n in (starts or [])]
                     for _k, (_st, _n) in enumerate((starts or []) + [(eng, 0)]):   # 最後は周の先回しなし（従来）
-                        _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp)
+                        lap_st: list = []
+                        _r, fe = fair_game(rules, deck, [], sd, fp_, max_own_turn, budget, start=_st.clone(), opp=opp, laps=lap_book, lap_stats=lap_st)
+                        if lap_book is not None:
+                            out_["lap"] = [{"laps": x.laps, "tries": x.tries, "broken": x.broken, "stops": x.stops, "mprime": x.mprime} for x in lap_st if x.stops]
                         out_["laps"], out_["lap_variant"] = _n, _k
                         if (fe.s.result or {}).get("winner") == 0:
                             break

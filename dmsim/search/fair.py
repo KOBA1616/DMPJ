@@ -30,13 +30,15 @@ def _loop_sig(lp: dict) -> tuple:
 
 class FairTurnSearch:
     def __init__(self, me: int, budget: int = 200, n_det: int = 8, seed: int = 0, weights=None,
-                 opp_policy=charge_only_policy, known=(), value_fn=None, lookahead: int = 0):
+                 opp_policy=charge_only_policy, known=(), value_fn=None, lookahead: int = 0, laps=None):
         self.me, self.budget, self.n_det, self.seed = me, budget, n_det, seed
         self.weights, self.opp_policy, self.known = weights, opp_policy, set(known)
         self.value_fn = value_fn            # 葉の評価の差し替え f(eng, me)。leaf_parts.make_value_fn など
         if lookahead > 0:                   # 複数ターン探索: 葉を次の自分のターンの小探索で評価する（search/multiturn.py）
             from .multiturn import make_lookahead_value_fn
             self.value_fn = make_lookahead_value_fn(value_fn, lookahead, opp_policy, weights)
+        self.laps = laps                    # 周のまとめ手（search.lapmove の LapBook 相当: moves・goals を持つ物）。None（既定）は従来どおり
+        self.lap_stats: list = []
         self.nodes = 0
         self.loops: list[dict] = []         # 決定化の探索で試したループの候補（記録のみ。手の選び方には使わない）
         self.chosen: list[dict] = []        # 採った手に投票した決定化の探索が、その手順で使ったループ（証明書）
@@ -81,11 +83,23 @@ class FairTurnSearch:
                 seen.add(_loop_sig(lp))
                 self.chosen.append(dict(lp, evidence="determinized", decision=k))
 
+    def _lap_agent(self):
+        if self.laps is None or not self.laps.moves or not self.laps.goals:
+            return None
+        from .lapmove import LapAgent
+        a = LapAgent(self.me, self.laps.moves, self.laps.goals, self.opp_policy, seed=self.seed, worlds=max(3, self.n_det))
+        self.lap_stats.append(a.stats)
+        return a
+
     def run(self, eng: Engine) -> Engine:
         """eng（自分の決定待ち）から自分のターンを最後まで進めた Engine を返す。eng は変更しない。"""
         eng = eng.clone()
         k = 0
+        agent = self._lap_agent()
         while (d := _own_decision(eng, self.me, self.opp_policy)) is not None:
+            if agent is not None and agent.may_start(eng, d) and agent.advance_to_win(eng) is not None:
+                k += 1
+                continue                            # まとめ手で進んだ（勝った・M' に届かず止めた）。続きは進んだ局面から
             self._plans = {}
             votes = self._vote(eng, d, k)
             avail = [o["key"] for o in d["options"]]
