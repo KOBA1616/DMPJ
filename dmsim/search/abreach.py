@@ -243,7 +243,9 @@ def _chance_branches(eng: Engine, me: int, k: int, known=()) -> list:
         return [(None, 1.0)]
     cnt = Counter(s.cards[c].defn for c in cids)
     n = len(cids)
-    return [(t, c / n) for t, c in cnt.most_common(k)]
+    # 同じ枚数の種類は定義IDの順にする。Counter の並び（= 真の山札の上からの順）のままだと、真の次の1枚が先頭の世界に入りやすくなり、
+    # 見えない札を手の選択に使ってしまう（2026-12-22 に発見。真の1枚が分岐に入る割合が、本来の34%でなく67%だった）
+    return [(t, c / n) for t, c in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[:k]]
 
 
 def _put_on_top(st, me: int, defn: str, known=()) -> None:

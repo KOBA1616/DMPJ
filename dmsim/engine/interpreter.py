@@ -191,7 +191,7 @@ def h_put_under(eng, t):
     top = t["onto"][0]
     if s.cards[top].zone == "shield":
         eng._raw_move(t["cid"], "shield", controller=s.cards[top].controller)
-        eng.zlist("shield", c.owner).remove(t["cid"])     # 束の下のカードはシールドの数に数えない（113.2）
+        eng.mut_zlist("shield", c.owner).remove(t["cid"])     # 束の下のカードはシールドの数に数えない（113.2）
     else:
         eng._raw_move(t["cid"], "bz", controller=s.cards[top].controller)
         c.entered_turn = -1

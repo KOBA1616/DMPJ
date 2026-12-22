@@ -1589,7 +1589,7 @@ class Engine(SelectorMixin, EventMixin, InterpreterMixin, TurnMixin, CombatMixin
         if zone == "deck" and any(not self.permits(c, "shuffle_deck") for c in self.s.zones["deck"][p]):
             return   # 第850弾: 山札の順序を変えられない
         self.note_public("shuffle", player=p, zone=zone)
-        lst = self.s.zones[zone][p]
+        lst = self.mut_zlist(zone, p)   # clone と共有している並びを直接入れ替えると、探索の中の切り直しが元の局面の山札まで変える
         for i in range(len(lst) - 1, 0, -1):
             j = rng_below(self.s, i + 1)
             lst[i], lst[j] = lst[j], lst[i]
