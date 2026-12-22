@@ -63,10 +63,16 @@ def reach_target(eng: Engine, target: dict, me: int = 0, width: int = 300, max_d
     """goal: 札の定義IDの枚数では書けない目標（型・文明での数え方）用の口。goal.met(eng)->bool と goal.fraction(eng)->float を持つ物を渡すと target の代わりに使う（target は {} でよい）。
 reserve>0 かつ reserve_target: 幅のうち reserve 枠を「計画の次の段 reserve_target の充足率が高い局面」に予約する（点数に足さず、枝刈りで残す）。"""
     w = w or Weights()
+    plain = prio is None and opp_policy in (None, charge_only_policy) and not reserve and not collect and goal is not None and not target
     prio = prio or priority
     ts = _Settler(me, opp_policy or charge_only_policy, max_turn)
     from ..engine import rustcore
     layer = [rustcore.maybe_rust(eng).clone()]   # 全札が Rust で動く局は Rust で探す（既定で有効。DMSIM_RUST=0 で無効。結果は Python と同じ）
+    if plain:   # 素の設定なら Rust の中だけで回せる（既定は無効。結果は同じ。rust_beam を参照）
+        from . import rust_beam
+        r = rust_beam.reach(layer[0], goal, me, width, max_depth, max_turn, w, settled, max_cands, best_out)
+        if r is not None:
+            return ReachResult(r[0], r[1], r[2], r[3], r[4])
     seen: set = set()
     nodes, best = 0, 0.0
     found: list = []   # collect>0 の時: 目標を満たした局面を同じ層の分だけ集める（先頭が結果、全部が alts_out へ。到達後の勝ち切りを複数の到達局面で試すため）

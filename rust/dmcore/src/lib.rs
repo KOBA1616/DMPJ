@@ -5,6 +5,7 @@ mod model;
 mod rules;
 mod setup;
 mod state;
+mod search;
 mod vecenv;
 
 use pyo3::exceptions::PyValueError;
@@ -144,6 +145,12 @@ impl PyEngine {
     fn skel_raw(&self) -> String {
         self.e.skel_raw().to_string()
     }
+    /// M への到達探索（層ごとの幅固定ビーム）。引数と戻りは search::reach_beam を参照。未移植の語彙に当たったら例外（呼び出し側が Python でやり直す）
+    fn reach_beam(&self, py: Python<'_>, spec: &str) -> PyResult<(bool, i64, f64, Option<(PyEngine, String)>, Option<(f64, PyEngine, String)>)> {
+        let spec: search::Spec = serde_json::from_str(spec).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let r = py.allow_threads(|| search::reach_beam(&self.e, &spec)).map_err(conv)?;
+        Ok((r.reached, r.nodes, r.best_fraction, r.fin.map(|(e, l)| (PyEngine { e }, l)), r.best.map(|(s, e, l)| (s, PyEngine { e }, l))))
+    }
     fn log(&self) -> String {
         serde_json::Value::Array(self.e.log.clone()).to_string()
     }
@@ -177,7 +184,7 @@ pub(crate) fn batch_threads() -> usize {
 
 /// 0..n の局を複数スレッドで進め、結果を局の番号順に返す。局ごとの乱数の種は番号だけで決まるので、
 /// スレッド数を変えても結果は同じ。長さの違う局が片寄らないよう、空いたスレッドが次の番号を取る。
-fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
+pub(crate) fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
     let threads = batch_threads().min(n).max(1);
     if threads == 1 {
         return (0..n).map(f).collect();

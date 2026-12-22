@@ -383,7 +383,7 @@ impl Engine {
         }
         v
     }
-    fn bz_tops(&self, controller: Option<i64>) -> Vec<i64> {
+    pub(crate) fn bz_tops(&self, controller: Option<i64>) -> Vec<i64> {
         self.s.zones["bz"][0]
             .iter()
             .copied()
@@ -396,7 +396,7 @@ impl Engine {
     fn refv(&self, cid: i64) -> Value {
         json!([cid, self.s.cards[cid as usize].gen])
     }
-    fn alive(&self, r: &Value) -> bool {
+    pub(crate) fn alive(&self, r: &Value) -> bool {
         match r.as_array() {
             Some(a) if a.len() == 2 => {
                 let cid = a[0].as_i64().unwrap_or(-1);
@@ -456,11 +456,15 @@ impl Engine {
     }
 
     pub fn advance(&mut self) -> R<Option<Value>> {
+        Ok(if self.run_to_decision()? { self.s.waiting.clone() } else { None })
+    }
+
+    /// 次の判断が出る（true。中身は s.waiting）か終局（false）まで進める。advance と同じ進行で、判断の写しを作らない
+    pub fn run_to_decision(&mut self) -> R<bool> {
         while self.s.result.is_none() {
             if self.s.waiting.is_some() {
-                let w = self.s.waiting.clone();
                 self.sync_instead();
-                return Ok(w);
+                return Ok(true);
             }
             if self.s.tasks.is_empty() {
                 return Err(EngErr::Illegal("task stack empty".into()));
@@ -609,9 +613,9 @@ impl Engine {
                 other => return uns(format!("task {}", other)),
             };
             if let Some(d) = d {
-                self.s.waiting = Some(d.clone());
+                self.s.waiting = Some(d);
                 self.sync_instead();
-                return Ok(Some(d));
+                return Ok(true);
             }
             self.s.steps_this_turn += 1;
             if self.s.steps_this_turn > self.step_limit {
@@ -619,7 +623,7 @@ impl Engine {
             }
         }
         self.sync_instead();
-        Ok(None)
+        Ok(false)
     }
 
     pub fn answer(&mut self, choice: Vec<i64>) -> R<()> {
