@@ -1,0 +1,514 @@
+[
+ {
+  "entry": "auto/akashic_hd2_cert",
+  "kind": "entries",
+  "origin": "play:dm23bd7-035:1:free",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.09
+ },
+ {
+  "entry": "auto/akashic_hd2_h_cert",
+  "kind": "entries",
+  "origin": "play:dm23bd7-035:1:free",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/jashin_ore_deckout",
+  "kind": "entries",
+  "origin": "dm25sd1-001",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/jashin_part_a_w1",
+  "kind": "entries",
+  "origin": "dm25sd1-001",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/jashin_part_a_w2",
+  "kind": "entries",
+  "origin": "dm25sd1-001",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-1790fc2067e6",
+  "kind": "entries",
+  "origin": "attack:dmrp03-s03:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-6b49fd7204e4",
+  "kind": "entries",
+  "origin": "attack:dmrp03-s03:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/saga_cert",
+  "kind": "entries",
+  "origin": "play:dm22ex2-021",
+  "why": "now",
+  "why_tapped": "next",
+  "secs": 0.05
+ },
+ {
+  "entry": "auto/saga_user_v1_cert",
+  "kind": "entries",
+  "origin": "play:dm22ex2-021",
+  "why": "now",
+  "why_tapped": "next",
+  "secs": 0.02
+ },
+ {
+  "entry": "auto/akashic_cert",
+  "kind": "rejected",
+  "origin": "play:dm23bd7-035:1:free",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/akashic_h_cert",
+  "kind": "rejected",
+  "origin": "play:dm23bd7-035:1:free",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/jashin_cycle_abyss",
+  "kind": "rejected",
+  "origin": "dm25sd1-001",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/jashin_part_a",
+  "kind": "rejected",
+  "origin": "dm25sd1-001",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-00078fad9511",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-04dfb41fa53a",
+  "kind": "rejected",
+  "origin": "attack:dm25rp4-066:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": null,
+  "kind": "rejected",
+  "origin": "attack:dm22ex1-025:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/None.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-0663a6322cc4",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-1b9b2c2dd285",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-1c89946a2f6e",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-1c89946a2f6e.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-1d5e97df3cec",
+  "kind": "rejected",
+  "origin": "attack:dm24ex1-043:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-1d5e97df3cec.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-1d72ae6151e3",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-1f5ea88c3ac2",
+  "kind": "rejected",
+  "origin": "attack:dm25rp4-066:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-23c6831a9911",
+  "kind": "rejected",
+  "origin": "attack:dm10-076:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-24ed0cddad95",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-2513f8579af2",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-2513f8579af2.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-3b1fefb6f7a7",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-471cd2ec4608",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-508714569bfb",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-51202d238320",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-5d9223189612",
+  "kind": "rejected",
+  "origin": "play:dm25sd1-001",
+  "why": "now",
+  "why_tapped": "next",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-5e9fd9f5e578",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-5e9fd9f5e578.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-693a7be7cf6e",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-6d9453febaea",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-6d9453febaea.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-710f0bfe789d",
+  "kind": "rejected",
+  "origin": "play:dm25ex3-044",
+  "why": "now",
+  "why_tapped": "next",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-7567f2bf292e",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-7567f2bf292e.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-7ebd8024a220",
+  "kind": "rejected",
+  "origin": "attack:dm24ex1-038:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-83692b30a61b",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-83692b30a61b.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-88e1b2ede2ee",
+  "kind": "rejected",
+  "origin": "play:dm23rp4-017",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-88e1b2ede2ee.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-899186f17758",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-9f3460f751d4",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-a28546a5fd04",
+  "kind": "rejected",
+  "origin": "attack:dm22ex1-025:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-b5376d8c4d64",
+  "kind": "rejected",
+  "origin": "play:dm23rp4-017",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-b5376d8c4d64.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-c0a611f9c99f",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-c0cdf52b53bb",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-c48ee3efb34b",
+  "kind": "rejected",
+  "origin": "attack:dm25rp4-066:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-ca4c4bcf93d4",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-ca4c4bcf93d4.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-cfba5b95ebfd",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-cfba5b95ebfd.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-d95c04c1c12e",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-d95c04c1c12e.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-dd00e0098808",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-dd00e0098808.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-df186facffee",
+  "kind": "rejected",
+  "origin": "play:dm25sd1-001",
+  "why": "now",
+  "why_tapped": "next",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-e31c39034251",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-e31c39034251.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-e4027f9fbf19",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-e4027f9fbf19.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-e7b1038bba15",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-e80f947d180a",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-e89fda5df917",
+  "kind": "rejected",
+  "origin": "attack:dm22ex1-025:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-e89fda5df917.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-ea1bae047246",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-f1540df6e1e7",
+  "kind": "rejected",
+  "origin": "attack:dm22ex1-025:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-f4b3219c4e14",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-f4b3219c4e14.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-f6401001d62a",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-f6401001d62a.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/lw-f6fea00b60d6",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-f98a22db9bc0",
+  "kind": "rejected",
+  "origin": "attack:dm01-090:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-f9fc6f41f804",
+  "kind": "rejected",
+  "origin": "attack:dm24ex1-038:player",
+  "why": "now",
+  "why_tapped": "now",
+  "secs": 0.01
+ },
+ {
+  "entry": "auto/lw-feab507ab03b",
+  "kind": "rejected",
+  "origin": "attack:dm01-083:player",
+  "why": "error:FileNotFoundError",
+  "error": "[Errno 2] No such file or directory: 'data/loops/entry/auto/lw-feab507ab03b.json'",
+  "secs": 0.0
+ },
+ {
+  "entry": "auto/saga_user_v1_m",
+  "kind": "rejected",
+  "origin": "play:dm22ex2-021",
+  "why": "now",
+  "why_tapped": "next",
+  "secs": 0.01
+ }
+]
