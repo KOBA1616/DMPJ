@@ -357,12 +357,20 @@ class TurnSearch:
             eng.answer(self.opp_policy(eng, d))
 
     deck_floor: int | None = None   # クラス既定（__init__ を通さない生成でも無効になるように）
+    rollout_repeat = 3     # 貪欲な先読みで、骨格もカウンタも同じ局面にこの回数来たら、進まない繰り返しとみなして rollout_cap と同じ結果で打ち切る（0 は無効）
     rollout_cap = 2000     # 貪欲な先読みの最大の決定数。通常は数手で終わる（実測 5 手以下）。超えたら終わらない繰り返しとみなす
 
     def _rollout(self, eng: Engine) -> Engine:
         n = 0
+        met: dict = {}
         while (d := self._settle(eng)) is not None:
             n += 1
+            if self.rollout_repeat and n > 30:       # 普通の先読みは数手で終わるので、長くなった時だけ調べる
+                h, ctr = abstract(eng, "in_turn")
+                k = (h, tuple(sorted(ctr.items())))
+                met[k] = met.get(k, 0) + 1
+                if met[k] >= self.rollout_repeat:
+                    n = self.rollout_cap + 1
             if self._below_floor(eng):
                 eng.s.result = {"winner": None, "reason": "deck_floor", "turn": eng.s.turn}
                 break

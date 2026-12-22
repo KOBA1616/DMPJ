@@ -75,6 +75,8 @@ class DistTurnSearch(TurnSearch):
         val = wt = 0.0
         head, ptot = None, sum(p for p, _, _ in outs)
         for p, child, _ in outs:
+            if self.left <= 0 and head is not None:
+                break                          # 予算切れ: 残りの枝は打ち切りの先読みを重ねず、調べた枝だけで平均する
             rest = self._share(max(1.0, ptot / p))
             ptot -= p
             r = self._search(child, det.fork())
