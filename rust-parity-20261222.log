@@ -1,0 +1,1284 @@
+DMPJ Rust/Python parity check 2026-12-22
+Request: build Rust on latest main and PR 943 branch, run Rust/Python parity tests and python tools/must_tests.py on both, investigate failures (no code changes), push full log to muse/rust-parity-20261222, reply by email in <=5 lines.
+main: 6bbde466e3a827e081b6c6a27e5504a9a87026ff (Merge pull request #949)
+PR 943 head: 3dedb6ba4f9e22178d91079185d6bf9d1611d88c (claude/project-thread-4r5enx, base 52b9eff; main is 22 commits ahead of base)
+Environment: cargo/rustc 1.100, maturin 1.16, Python 3.12.3, pytest 9.2.0. Builds: main ok, PR943 ok, dmcore importable on both.
+Parity tests (tests/test_rust*.py, full seeds, repo default -m "not slow"):
+  main: 1706 passed, 0 failed (chunked fresh-process rerun; see below)
+  PR943: 1709 passed, 0 failed (chunked fresh-process rerun; includes test_rust_vecenv.py)
+must_tests.py:
+  main: 274 passed, rust_sync --check ok, Rust present (first 2 seeds per test), exit 0
+  PR943: auto full-rust (rust/ touched); single process OOM-killed (exit -9) at about 25% (476 tests, all dots, no failures), rust_sync --check ok, exit 1.
+         Constituents verified separately: Python-side must files 106 passed; connect+engine+rustcore full seeds are included in the 1709/1709 chunked parity pass.
+Memory note: single-process parity was Killed (137) on main at 21% and stopped on PR943 at about 19% (RSS about 2.6GB) before OOM; test-process RSS grows with test count on both branches in this environment (main must_tests peaked about 3.98GB). Parity was therefore rerun in 100-test fresh-process chunks (chunk4 of each branch, OOM-killed at 100, rerun as 25-test subchunks; all passed). A service restart also interrupted chunk runners once; remaining chunks were resumed. No test failures were observed in any run; the only non-zero exits were OOM kills (-9/137).
+
+================ log-main.txt ================
+===== main =====
+date: 2026-12-22T11:16:11+00:00
+repo: /home/hatch/workspace/rust-parity-20261222/main
+branch: main
+HEAD: 6bbde466e3a827e081b6c6a27e5504a9a87026ff
+subject: Merge pull request #949 from KOBA1616/claude/project-thread-iafq4h
+git status:
+## main...origin/main
+python: Python 3.12.3 (/home/hatch/workspace/rust-parity-20261222/bin/python)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+maturin: maturin 1.16.0
+pytest: pytest 9.2.0
+
+$ /home/hatch/workspace/.pylibs/bin/maturin build --release -m rust/dmcore/Cargo.toml -o /home/hatch/workspace/rust-parity-20261222/wheels-main
+start: 2026-12-22T11:16:12+00:00
+🐍 Found CPython 3.12 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.9 support
+warning: method `mana_choices` is never used
+    --> src/engine.rs:3728:12
+     |
+  63 | impl Engine {
+     | ----------- method in this implementation
+...
+3728 |     pub fn mana_choices(&self, cid: i64, p: i64, cost: Option<i64>, limit: usize) -> Vec<Vec<i64>> {
+     |            ^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `emb_rows` is never read
+  --> src/model.rs:25:28
+   |
+24 | pub struct Weights {
+   |            ------- field in this struct
+25 |     pub emb: Vec<f32>, pub emb_rows: usize,
+   |                            ^^^^^^^^
+
+warning: `dmcore` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.16s
+📦 Built wheel for abi3 Python ≥ 3.9 to /home/hatch/workspace/rust-parity-20261222/wheels-main/dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+exit_code: 0  duration_sec: 2  end: 2026-12-22T11:16:14+00:00
+total 852K
+-rw-rw---- 1 root root 852K Dec 22 11:16 dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+
+$ python -m pip install --target /home/hatch/workspace/rust-parity-20261222/pylibs-main --force-reinstall --no-deps /home/hatch/workspace/rust-parity-20261222/wheels-main/dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+start: 2026-12-22T11:16:14+00:00
+Processing /home/hatch/workspace/rust-parity-20261222/wheels-main/dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: dmcore
+Successfully installed dmcore-0.0.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+exit_code: 0  duration_sec: 0  end: 2026-12-22T11:16:14+00:00
+
+$ python -c import dmcore; print('dmcore:', dmcore.__file__); from dmsim.engine import rustcore; print('rustcore.available():', rustcore.available())
+start: 2026-12-22T11:16:14+00:00
+dmcore: /home/hatch/workspace/rust-parity-20261222/pylibs-main/dmcore/__init__.py
+rustcore.available(): True
+exit_code: 0  duration_sec: 1  end: 2026-12-22T11:16:15+00:00
+
+--- parity tests: tests/test_rust*.py (full, repo default -m 'not slow') ---
+tests/test_rust_connect.py
+tests/test_rust_engine.py
+tests/test_rust_jashin.py
+tests/test_rust_model.py
+tests/test_rust_schema_sync.py
+tests/test_rust_weights_shape.py
+tests/test_rustcore.py
+
+$ python -m pytest tests/test_rust_connect.py tests/test_rust_engine.py tests/test_rust_jashin.py tests/test_rust_model.py tests/test_rust_schema_sync.py tests/test_rust_weights_shape.py tests/test_rustcore.py -p no:cacheprovider
+start: 2026-12-22T11:16:15+00:00
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+../run_branch.sh: line 23:  4917 Killed                  "$@"
+exit_code: 137  duration_sec: 1960  end: 2026-12-22T11:48:55+00:00
+PARITY_RC=137
+
+--- must_tests ---
+
+$ python tools/must_tests.py
+start: 2026-12-22T11:48:55+00:00
+$ /home/hatch/workspace/rust-parity-20261222/bin/python -m pytest tests/test_layers.py tests/test_registry.py tests/test_engine.py tests/test_engine_api.py tests/test_card_types.py tests/test_cardid.py tests/test_real_cards.py tests/test_scorecard.py tests/test_rust_schema_sync.py tests/test_rust_connect.py tests/test_rust_engine.py tests/test_rustcore.py --rust-seeds=2
+終了コード 0 / 16 行 / 1468.7 秒 / 全文: logs/quiet/20261222-114856.log
+--- 末尾 15 行 ---
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+..........................................................               [100%]
+============================= slowest 10 durations =============================
+423.13s call     tests/test_rust_connect.py::test_new_saga_base_match[4]
+397.31s call     tests/test_rust_connect.py::test_new_saga_base_match[9]
+177.03s call     tests/test_rust_connect.py::test_new_saga_base_match[5]
+27.16s call     tests/test_registry.py::test_resource_knight
+24.44s call     tests/test_engine.py::test_replay_is_deterministic
+9.38s call     tests/test_registry.py::test_known_loop_names_from_registry
+8.69s call     tests/test_rust_connect.py::test_fallback_to_python
+8.04s call     tests/test_rust_engine.py::test_battle_mods_match[1-battle_ind]
+7.26s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_opp]
+6.90s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_block_opp]
+274 passed, 1412 deselected in 1443.47s (0:24:03)
+
+必須テスト: pytest ok / rust_sync --check ok / Rust 有り（各テスト先頭2 seed）
+exit_code: 0  duration_sec: 1470  end: 2026-12-22T12:13:25+00:00
+MUST_RC=0
+
+--- must_tests inner full log: logs/quiet/20261222-114856.log ---
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+..........................................................               [100%]
+============================= slowest 10 durations =============================
+423.13s call     tests/test_rust_connect.py::test_new_saga_base_match[4]
+397.31s call     tests/test_rust_connect.py::test_new_saga_base_match[9]
+177.03s call     tests/test_rust_connect.py::test_new_saga_base_match[5]
+27.16s call     tests/test_registry.py::test_resource_knight
+24.44s call     tests/test_engine.py::test_replay_is_deterministic
+9.38s call     tests/test_registry.py::test_known_loop_names_from_registry
+8.69s call     tests/test_rust_connect.py::test_fallback_to_python
+8.04s call     tests/test_rust_engine.py::test_battle_mods_match[1-battle_ind]
+7.26s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_opp]
+6.90s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_block_opp]
+274 passed, 1412 deselected in 1443.47s (0:24:03)
+
+===== main summary: build_rc=0 parity_rc=137 must_rc=0 end=2026-12-22T12:13:25+00:00 =====
+
+
+================ log-main-chunks.txt ================
+===== parity chunked rerun: main =====
+date: 2026-12-22T12:18:50+0000 repo: /home/hatch/workspace/rust-parity-20261222/main chunk_size: 100
+files: ['tests/test_rust_connect.py', 'tests/test_rust_engine.py', 'tests/test_rust_jashin.py', 'tests/test_rust_model.py', 'tests/test_rust_schema_sync.py', 'tests/test_rust_weights_shape.py', 'tests/test_rustcore.py']
+_v1-28]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-29]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-30]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-31]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-32]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-33]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-34]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-36]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-37]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+tests/test_rust_model.py::test_encode_parity
+tests/test_rust_model.py::test_run_batch_model_collects
+tests/test_rust_schema_sync.py::test_card_fields_match
+tests/test_rust_schema_sync.py::test_state_fields_match
+tests/test_rust_schema_sync.py::test_rust_fields_are_alphabetical
+tests/test_rust_weights_shape.py::test_wide_params_are_trimmed_and_valid
+tests/test_rust_weights_shape.py::test_bad_shape_raises
+tests/test_rustcore.py::test_new_game_matches_python[0-1]
+tests/test_rustcore.py::test_new_game_matches_python[0-2]
+tests/test_rustcore.py::test_new_game_matches_python[0-3]
+tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+tests/test_rustcore.py::test_new_game_matches_python[1-1]
+tests/test_rustcore.py::test_new_game_matches_python[1-2]
+tests/test_rustcore.py::test_new_game_matches_python[1-3]
+tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+tests/test_rustcore.py::test_json_roundtrip_and_clone
+tests/test_rustcore.py::test_rng_matches_python
+
+1706 tests collected in 2.72s
+  collect_exit: 0
+collected_nodes: 1706
+
+--- chunk 1/18: 100 tests, first=tests/test_rust_connect.py::test_random_games_match[0] last=tests/test_rust_engine.py::test_full_game_matches[16-random:1] start=12:18:53 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+619.24s call     tests/test_rust_connect.py::test_new_saga_base_match[9]
+425.24s call     tests/test_rust_connect.py::test_new_saga_base_match[4]
+244.45s call     tests/test_rust_connect.py::test_new_saga_base_match[5]
+19.08s call     tests/test_rust_connect.py::test_fallback_to_python
+4.82s call     tests/test_rust_engine.py::test_full_game_matches[9-random:3]
+4.64s call     tests/test_rust_engine.py::test_full_game_matches[14-random:1]
+4.43s call     tests/test_rust_engine.py::test_full_game_matches[7-random:2]
+4.32s call     tests/test_rust_engine.py::test_full_game_matches[2-random:3]
+4.20s call     tests/test_rust_engine.py::test_full_game_matches[11-random:1]
+4.06s call     tests/test_rust_engine.py::test_full_game_matches[7-random:3]
+100 passed in 1490.92s (0:24:50)
+--- chunk 1 exit_code=0 duration_sec=1495 end=12:43:48 ---
+
+--- chunk 2/18: 100 tests, first=tests/test_rust_engine.py::test_full_game_matches[16-random:2] last=tests/test_rust_engine.py::test_select_move_cards_match[12] start=12:43:48 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+11.29s call     tests/test_rust_engine.py::test_real_cards_match[17]
+9.78s call     tests/test_rust_engine.py::test_real_cards_match[21]
+9.53s call     tests/test_rust_engine.py::test_trigger_cards_match[10]
+8.51s call     tests/test_rust_engine.py::test_real_cards_match[5]
+8.40s call     tests/test_rust_engine.py::test_trigger_cards_match[11]
+8.28s call     tests/test_rust_engine.py::test_real_cards_match[11]
+7.80s call     tests/test_rust_engine.py::test_trigger_cards_match[18]
+7.49s call     tests/test_rust_engine.py::test_trigger_cards_match[24]
+7.40s call     tests/test_rust_engine.py::test_real_cards_match[35]
+7.19s call     tests/test_rust_engine.py::test_select_move_cards_match[3]
+100 passed in 457.38s (0:07:37)
+--- chunk 2 exit_code=0 duration_sec=465 end=12:51:32 ---
+
+--- chunk 3/18: 100 tests, first=tests/test_rust_engine.py::test_select_move_cards_match[13] last=tests/test_rust_engine.py::test_spell_decks_match[39] start=12:51:32 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+8.81s setup    tests/test_rust_engine.py::test_select_move_cards_match[13]
+8.10s call     tests/test_rust_engine.py::test_select_move_cards_match[17]
+7.47s call     tests/test_rust_engine.py::test_select_move_cards_match[13]
+7.39s call     tests/test_rust_engine.py::test_s_trigger_creatures_match[3]
+7.15s call     tests/test_rust_engine.py::test_select_move_cards_match[23]
+6.62s call     tests/test_rust_engine.py::test_select_move_cards_match[15]
+6.53s call     tests/test_rust_engine.py::test_select_move_cards_match[28]
+6.39s call     tests/test_rust_engine.py::test_select_move_cards_match[14]
+6.29s call     tests/test_rust_engine.py::test_s_trigger_creatures_match[9]
+6.29s call     tests/test_rust_engine.py::test_spell_decks_match[38]
+100 passed in 421.61s (0:07:01)
+--- chunk 3 exit_code=0 duration_sec=428 end=12:58:40 ---
+
+--- chunk 4/18: 100 tests, first=tests/test_rust_engine.py::test_spell_decks_match[40] last=tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind] start=12:58:40 ---
+...................................................--- chunk 4 exit_code=-9 duration_sec=512 end=13:07:13 ---
+
+--- chunk 5/18: 100 tests, first=tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind_opp] last=tests/test_rust_engine.py::test_modal_modify_cards_match[23] start=13:07:13 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+15.80s call     tests/test_rust_engine.py::test_battle_mods_match[8-power_when_not_attacking]
+14.27s call     tests/test_rust_engine.py::test_battle_mods_match[8-power_when_block_opp]
+13.22s call     tests/test_rust_engine.py::test_battle_mods_match[7-battle_power_atk_opp]
+13.10s call     tests/test_rust_engine.py::test_battle_mods_match[8-battle_ind]
+13.01s call     tests/test_rust_engine.py::test_battle_mods_match[8-battle_ind_opp]
+13.01s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_not_attacking]
+12.99s call     tests/test_rust_engine.py::test_battle_mods_match[8-battle_power_atk_opp]
+12.89s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_opp]
+12.60s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_blocking]
+12.42s setup    tests/test_rust_engine.py::test_observer_trigger_cards_match[1]
+100 passed in 525.44s (0:08:45)
+--- chunk 5 exit_code=0 duration_sec=549 end=13:16:21 ---
+
+--- chunk 6/18: 100 tests, first=tests/test_rust_engine.py::test_modal_modify_cards_match[24] last=tests/test_rust_engine.py::test_tamaseed_cards_match[3] start=13:16:21 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+6.41s call     tests/test_rust_engine.py::test_tamaseed_cards_match[3]
+5.28s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[18]
+5.01s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[26]
+4.71s call     tests/test_rust_engine.py::test_tamaseed_cards_match[1]
+4.69s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[21]
+4.17s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[27]
+3.98s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[11]
+3.92s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[2]
+3.92s setup    tests/test_rust_engine.py::test_modal_modify_cards_match[24]
+3.79s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[23]
+100 passed in 221.15s (0:03:41)
+--- chunk 6 exit_code=0 duration_sec=224 end=13:20:05 ---
+
+--- chunk 7/18: 100 tests, first=tests/test_rust_engine.py::test_tamaseed_cards_match[4] last=tests/test_rust_engine.py::test_replace_subject_ref_cards_match[13] start=13:20:05 ---
+..................................
+[operator note 2026-12-22T13:24:39+00:00] service restart killed chunk runners mid-chunk (main chunk7, pr943 chunk9). Resuming remaining chunks; chunk4 both branches to be rerun separately in smaller subchunks.
+===== parity chunked rerun: main =====
+date: 2026-12-22T13:24:39+0000 repo: /home/hatch/workspace/rust-parity-20261222/main chunk_size: 100
+files: ['tests/test_rust_connect.py', 'tests/test_rust_engine.py', 'tests/test_rust_jashin.py', 'tests/test_rust_model.py', 'tests/test_rust_schema_sync.py', 'tests/test_rust_weights_shape.py', 'tests/test_rustcore.py']
+_v1-28]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-29]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-30]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-31]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-32]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-33]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-34]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-36]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-37]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+tests/test_rust_model.py::test_encode_parity
+tests/test_rust_model.py::test_run_batch_model_collects
+tests/test_rust_schema_sync.py::test_card_fields_match
+tests/test_rust_schema_sync.py::test_state_fields_match
+tests/test_rust_schema_sync.py::test_rust_fields_are_alphabetical
+tests/test_rust_weights_shape.py::test_wide_params_are_trimmed_and_valid
+tests/test_rust_weights_shape.py::test_bad_shape_raises
+tests/test_rustcore.py::test_new_game_matches_python[0-1]
+tests/test_rustcore.py::test_new_game_matches_python[0-2]
+tests/test_rustcore.py::test_new_game_matches_python[0-3]
+tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+tests/test_rustcore.py::test_new_game_matches_python[1-1]
+tests/test_rustcore.py::test_new_game_matches_python[1-2]
+tests/test_rustcore.py::test_new_game_matches_python[1-3]
+tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+tests/test_rustcore.py::test_json_roundtrip_and_clone
+tests/test_rustcore.py::test_rng_matches_python
+
+1706 tests collected in 5.96s
+  collect_exit: 0
+collected_nodes: 1706
+chunk_spec: 7-18 wanted: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+
+--- chunk 7/18: 100 tests, first=tests/test_rust_engine.py::test_tamaseed_cards_match[4] last=tests/test_rust_engine.py::test_replace_subject_ref_cards_match[13] start=13:24:47 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+11.52s call     tests/test_rust_engine.py::test_tamaseed_cards_match[16]
+11.06s call     tests/test_rust_engine.py::test_tamaseed_cards_match[23]
+10.19s call     tests/test_rust_engine.py::test_tamaseed_cards_match[26]
+9.88s call     tests/test_rust_engine.py::test_modify_forms_cards_match[27]
+9.58s call     tests/test_rust_engine.py::test_tamaseed_cards_match[4]
+9.51s call     tests/test_rust_engine.py::test_tamaseed_cards_match[21]
+9.19s call     tests/test_rust_engine.py::test_tamaseed_cards_match[15]
+9.00s call     tests/test_rust_engine.py::test_tamaseed_cards_match[25]
+8.90s call     tests/test_rust_engine.py::test_modify_forms_cards_match[12]
+8.47s call     tests/test_rust_engine.py::test_tamaseed_cards_match[30]
+100 passed in 513.11s (0:08:33)
+--- chunk 7 exit_code=0 duration_sec=517 end=13:33:24 ---
+
+--- chunk 8/18: 100 tests, first=tests/test_rust_engine.py::test_replace_subject_ref_cards_match[14] last=tests/test_rust_engine.py::test_declare_cards_match[3] start=13:33:24 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+12.48s call     tests/test_rust_engine.py::test_g_strike_cards_match[22]
+11.72s call     tests/test_rust_engine.py::test_g_strike_cards_match[25]
+11.59s call     tests/test_rust_engine.py::test_exlife_cards_match[5]
+10.42s call     tests/test_rust_engine.py::test_g_strike_cards_match[19]
+10.40s call     tests/test_rust_engine.py::test_untap_deny_cards_match[6]
+10.31s call     tests/test_rust_engine.py::test_replace_subject_ref_cards_match[20]
+9.79s call     tests/test_rust_engine.py::test_untap_deny_cards_match[9]
+9.39s call     tests/test_rust_engine.py::test_g_strike_cards_match[30]
+9.38s call     tests/test_rust_engine.py::test_replace_subject_ref_cards_match[14]
+9.21s call     tests/test_rust_engine.py::test_exlife_cards_match[23]
+100 passed in 580.37s (0:09:40)
+--- chunk 8 exit_code=0 duration_sec=584 end=13:43:08 ---
+
+--- chunk 9/18: 100 tests, first=tests/test_rust_engine.py::test_declare_cards_match[4] last=tests/test_rust_engine.py::test_order_choose_cards_match[13] start=13:43:08 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+10.30s call     tests/test_rust_engine.py::test_declare_cards_match[20]
+6.17s call     tests/test_rust_engine.py::test_declare_cards_match[8]
+6.01s call     tests/test_rust_engine.py::test_declare_cards_match[15]
+5.91s setup    tests/test_rust_engine.py::test_declare_cards_match[4]
+5.00s call     tests/test_rust_engine.py::test_declare_cards_match[12]
+4.83s call     tests/test_rust_engine.py::test_declare_cards_match[23]
+4.80s call     tests/test_rust_engine.py::test_declare_cards_match[17]
+4.59s call     tests/test_rust_engine.py::test_declare_cards_match[4]
+4.45s call     tests/test_rust_engine.py::test_declare_swap_invade_match[11]
+4.42s call     tests/test_rust_engine.py::test_declare_cards_match[21]
+100 passed in 280.70s (0:04:40)
+--- chunk 9 exit_code=0 duration_sec=284 end=13:47:52 ---
+
+--- chunk 10/18: 100 tests, first=tests/test_rust_engine.py::test_order_choose_cards_match[14] last=tests/test_rust_engine.py::test_name_filter_cards_match[3] start=13:47:52 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.24s call     tests/test_rust_engine.py::test_play_free_var_cards_match[27]
+3.68s call     tests/test_rust_engine.py::test_play_free_var_cards_match[12]
+3.34s call     tests/test_rust_engine.py::test_play_free_var_cards_match[9]
+3.25s setup    tests/test_rust_engine.py::test_order_choose_cards_match[14]
+3.24s call     tests/test_rust_engine.py::test_force_battle_cards_match[28]
+3.15s call     tests/test_rust_engine.py::test_force_battle_cards_match[15]
+3.15s call     tests/test_rust_engine.py::test_force_battle_cards_match[7]
+3.12s call     tests/test_rust_engine.py::test_play_free_var_cards_match[19]
+3.11s call     tests/test_rust_engine.py::test_force_battle_cards_match[30]
+3.08s call     tests/test_rust_engine.py::test_force_battle_cards_match[8]
+100 passed in 204.33s (0:03:24)
+--- chunk 10 exit_code=0 duration_sec=206 end=13:51:18 ---
+
+--- chunk 11/18: 100 tests, first=tests/test_rust_engine.py::test_name_filter_cards_match[4] last=tests/test_rust_engine.py::test_select_exclude_cards_match[13] start=13:51:18 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+3.42s call     tests/test_rust_engine.py::test_cost_expr_filter_cards_match[28]
+3.20s call     tests/test_rust_engine.py::test_play_free_mana_cards_match[3]
+3.20s call     tests/test_rust_engine.py::test_name_filter_cards_match[20]
+3.17s call     tests/test_rust_engine.py::test_play_free_mana_cards_match[13]
+3.06s call     tests/test_rust_engine.py::test_name_filter_cards_match[6]
+3.01s call     tests/test_rust_engine.py::test_name_filter_cards_match[27]
+2.95s call     tests/test_rust_engine.py::test_name_filter_cards_match[10]
+2.90s call     tests/test_rust_engine.py::test_cost_expr_filter_cards_match[30]
+2.87s setup    tests/test_rust_engine.py::test_name_filter_cards_match[4]
+2.86s call     tests/test_rust_engine.py::test_name_filter_cards_match[4]
+100 passed in 197.91s (0:03:17)
+--- chunk 11 exit_code=0 duration_sec=199 end=13:54:38 ---
+
+--- chunk 12/18: 100 tests, first=tests/test_rust_engine.py::test_select_exclude_cards_match[14] last=tests/test_rust_engine.py::test_trigger_subject_other_cards_match[23] start=13:54:38 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.68s call     tests/test_rust_engine.py::test_last_burst_cards_match[17]
+4.56s call     tests/test_rust_engine.py::test_trigger_subject_ref_cards_match[13]
+3.83s call     tests/test_rust_engine.py::test_trigger_subject_ref_cards_match[12]
+3.63s call     tests/test_rust_engine.py::test_last_burst_cards_match[18]
+3.59s call     tests/test_rust_engine.py::test_trigger_subject_ref_cards_match[3]
+3.35s call     tests/test_rust_engine.py::test_last_burst_cards_match[22]
+3.22s call     tests/test_rust_engine.py::test_last_burst_cards_match[14]
+3.08s call     tests/test_rust_engine.py::test_last_burst_cards_match[27]
+2.98s call     tests/test_rust_engine.py::test_select_exclude_cards_match[30]
+2.96s call     tests/test_rust_engine.py::test_last_burst_cards_match[5]
+100 passed in 222.78s (0:03:42)
+--- chunk 12 exit_code=0 duration_sec=224 end=13:58:22 ---
+
+--- chunk 13/18: 100 tests, first=tests/test_rust_engine.py::test_trigger_subject_other_cards_match[24] last=tests/test_rust_engine.py::test_strigger_off_cards_match[3] start=13:58:22 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.49s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[15]
+4.34s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[6]
+3.66s call     tests/test_rust_engine.py::test_trigger_subject_other_cards_match[24]
+3.62s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[30]
+3.58s call     tests/test_rust_engine.py::test_trigger_put_into_zone_cards_match[18]
+3.58s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[11]
+3.34s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[2]
+3.28s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[17]
+3.24s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[27]
+3.19s setup    tests/test_rust_engine.py::test_trigger_subject_other_cards_match[24]
+100 passed in 215.01s (0:03:35)
+--- chunk 13 exit_code=0 duration_sec=217 end=14:01:59 ---
+
+--- chunk 14/18: 100 tests, first=tests/test_rust_engine.py::test_strigger_off_cards_match[4] last=tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[13] start=14:01:59 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+7.22s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[15]
+4.95s call     tests/test_rust_engine.py::test_multi_zone_select_cards_match[20]
+4.65s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[2]
+4.31s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[11]
+4.30s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[5]
+4.29s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[12]
+4.22s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[21]
+4.20s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[1]
+4.19s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[14]
+4.12s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[10]
+100 passed in 234.04s (0:03:54)
+--- chunk 14 exit_code=0 duration_sec=236 end=14:05:55 ---
+
+--- chunk 15/18: 100 tests, first=tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[14] last=tests/test_rust_engine.py::test_modify_ref_count_cards_match[23] start=14:05:55 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.58s call     tests/test_rust_engine.py::test_trigger_tap_cards_match[1]
+3.93s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[17]
+3.41s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[14]
+3.33s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[22]
+3.21s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[24]
+3.03s call     tests/test_rust_engine.py::test_modify_ref_count_cards_match[23]
+2.89s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[27]
+2.84s call     tests/test_rust_engine.py::test_modify_ref_count_cards_match[15]
+2.77s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[30]
+2.76s setup    tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[14]
+100 passed in 180.02s (0:03:00)
+--- chunk 15 exit_code=0 duration_sec=182 end=14:08:57 ---
+
+--- chunk 16/18: 100 tests, first=tests/test_rust_engine.py::test_modify_ref_count_cards_match[24] last=tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-33] start=14:08:57 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+6.32s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[4]
+4.81s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[17]
+4.72s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[8]
+4.59s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[28]
+4.59s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[3]
+4.37s setup    tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-1]
+4.32s call     tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-6]
+4.29s call     tests/test_rust_engine.py::test_tap_no_untap_next_cards_match[24]
+3.96s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[22]
+3.88s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[12]
+100 passed in 238.41s (0:03:58)
+--- chunk 16 exit_code=0 duration_sec=241 end=14:12:58 ---
+
+--- chunk 17/18: 100 tests, first=tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-34] last=tests/test_rustcore.py::test_new_game_matches_python[1-1] start=14:12:58 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+11.01s call     tests/test_rust_model.py::test_encode_parity
+6.73s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-26]
+5.11s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+5.09s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-13]
+4.15s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+4.06s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+4.04s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+4.00s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-19]
+3.80s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-30]
+3.75s call     tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-39]
+100 passed in 203.51s (0:03:23)
+--- chunk 17 exit_code=0 duration_sec=208 end=14:16:26 ---
+
+--- chunk 18/18: 6 tests, first=tests/test_rustcore.py::test_new_game_matches_python[1-2] last=tests/test_rustcore.py::test_rng_matches_python start=14:16:26 ---
+......                                                                   [100%]
+============================= slowest 10 durations =============================
+0.14s setup    tests/test_rustcore.py::test_new_game_matches_python[1-2]
+0.03s setup    tests/test_rustcore.py::test_rng_matches_python
+0.02s call     tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+0.01s call     tests/test_rustcore.py::test_json_roundtrip_and_clone
+0.01s call     tests/test_rustcore.py::test_new_game_matches_python[1-2]
+0.01s call     tests/test_rustcore.py::test_new_game_matches_python[1-3]
+0.01s call     tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+0.01s call     tests/test_rustcore.py::test_rng_matches_python
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+6 passed in 0.74s
+--- chunk 18 exit_code=0 duration_sec=1 end=14:16:27 ---
+
+===== parity chunked summary: main chunks: 18 nodes: 1706 chunk_exit_codes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] =====
+
+[operator note 2026-12-22T14:16:44+00:00] rerun main chunk4 (nodes 301-400) as 25-test subchunks 13-16 after OOM kill.
+===== parity chunked rerun: main =====
+date: 2026-12-22T14:16:44+0000 repo: /home/hatch/workspace/rust-parity-20261222/main chunk_size: 25
+files: ['tests/test_rust_connect.py', 'tests/test_rust_engine.py', 'tests/test_rust_jashin.py', 'tests/test_rust_model.py', 'tests/test_rust_schema_sync.py', 'tests/test_rust_weights_shape.py', 'tests/test_rustcore.py']
+_v1-28]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-29]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-30]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-31]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-32]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-33]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-34]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-36]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-37]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+tests/test_rust_model.py::test_encode_parity
+tests/test_rust_model.py::test_run_batch_model_collects
+tests/test_rust_schema_sync.py::test_card_fields_match
+tests/test_rust_schema_sync.py::test_state_fields_match
+tests/test_rust_schema_sync.py::test_rust_fields_are_alphabetical
+tests/test_rust_weights_shape.py::test_wide_params_are_trimmed_and_valid
+tests/test_rust_weights_shape.py::test_bad_shape_raises
+tests/test_rustcore.py::test_new_game_matches_python[0-1]
+tests/test_rustcore.py::test_new_game_matches_python[0-2]
+tests/test_rustcore.py::test_new_game_matches_python[0-3]
+tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+tests/test_rustcore.py::test_new_game_matches_python[1-1]
+tests/test_rustcore.py::test_new_game_matches_python[1-2]
+tests/test_rustcore.py::test_new_game_matches_python[1-3]
+tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+tests/test_rustcore.py::test_json_roundtrip_and_clone
+tests/test_rustcore.py::test_rng_matches_python
+
+1706 tests collected in 2.69s
+  collect_exit: 0
+collected_nodes: 1706
+chunk_spec: 13-16 wanted: [13, 14, 15, 16]
+
+--- chunk 13/69: 25 tests, first=tests/test_rust_engine.py::test_spell_decks_match[40] last=tests/test_rust_engine.py::test_attacker_flag_mods_match[2-unblockable_vs_creatures] start=14:16:47 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+9.25s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[2-must_be_blocked]
+5.94s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[1-unblockable_vs_creatures]
+5.49s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[1-must_be_blocked]
+5.33s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[2-unblockable_vs_creatures]
+4.10s call     tests/test_rust_engine.py::test_spell_decks_match[40]
+3.84s call     tests/test_rust_engine.py::test_spell_decks_match[46]
+3.31s call     tests/test_rust_engine.py::test_spell_decks_match[60]
+3.18s setup    tests/test_rust_engine.py::test_spell_decks_match[40]
+2.97s call     tests/test_rust_engine.py::test_spell_decks_match[57]
+2.88s call     tests/test_rust_engine.py::test_spell_decks_match[56]
+25 passed in 83.90s (0:01:23)
+--- chunk 13 exit_code=0 duration_sec=90 end=14:18:17 ---
+
+--- chunk 14/69: 25 tests, first=tests/test_rust_engine.py::test_attacker_flag_mods_match[3-must_be_blocked] last=tests/test_rust_engine.py::test_battle_mods_match[1-power_when_attacking] start=14:18:17 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+6.66s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[12-unblockable_vs_creatures]
+6.30s call     tests/test_rust_engine.py::test_battle_mods_match[1-battle_power]
+6.00s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[5-unblockable_vs_creatures]
+5.83s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[5-must_be_blocked]
+5.75s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[4-must_be_blocked]
+5.73s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[6-must_be_blocked]
+5.61s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[3-unblockable_vs_creatures]
+5.56s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[11-unblockable_vs_creatures]
+5.49s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[10-unblockable_vs_creatures]
+5.15s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[4-unblockable_vs_creatures]
+25 passed in 115.31s (0:01:55)
+--- chunk 14 exit_code=0 duration_sec=135 end=14:20:31 ---
+
+--- chunk 15/69: 25 tests, first=tests/test_rust_engine.py::test_battle_mods_match[1-power_when_block_opp] last=tests/test_rust_engine.py::test_battle_mods_match[4-battle_power] start=14:20:31 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+6.61s call     tests/test_rust_engine.py::test_battle_mods_match[4-battle_ind]
+6.21s call     tests/test_rust_engine.py::test_battle_mods_match[3-power_when_attacking]
+6.12s call     tests/test_rust_engine.py::test_battle_mods_match[3-power_when_blocking]
+6.01s call     tests/test_rust_engine.py::test_battle_mods_match[3-battle_ind]
+5.56s call     tests/test_rust_engine.py::test_battle_mods_match[3-battle_power]
+5.21s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_not_attacking]
+4.87s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_attacking]
+4.78s call     tests/test_rust_engine.py::test_battle_mods_match[2-battle_power_atk_opp]
+4.78s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_block_opp]
+4.66s call     tests/test_rust_engine.py::test_battle_mods_match[2-battle_power]
+25 passed in 108.06s (0:01:48)
+--- chunk 15 exit_code=0 duration_sec=127 end=14:22:38 ---
+
+--- chunk 16/69: 25 tests, first=tests/test_rust_engine.py::test_battle_mods_match[4-battle_power_atk_opp] last=tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind] start=14:22:38 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+6.17s call     tests/test_rust_engine.py::test_battle_mods_match[6-power_when_not_attacking]
+5.74s call     tests/test_rust_engine.py::test_battle_mods_match[6-power_when_attacking]
+5.66s call     tests/test_rust_engine.py::test_battle_mods_match[6-battle_power]
+5.34s call     tests/test_rust_engine.py::test_battle_mods_match[6-battle_ind]
+4.96s call     tests/test_rust_engine.py::test_battle_mods_match[5-power_when_not_attacking]
+4.52s call     tests/test_rust_engine.py::test_battle_mods_match[5-power_when_block_opp]
+4.48s call     tests/test_rust_engine.py::test_battle_mods_match[5-battle_power]
+4.39s call     tests/test_rust_engine.py::test_battle_mods_match[4-power_when_block_opp]
+4.39s call     tests/test_rust_engine.py::test_battle_mods_match[5-battle_power_atk_opp]
+4.31s call     tests/test_rust_engine.py::test_battle_mods_match[4-power_when_opp]
+25 passed in 99.97s (0:01:39)
+--- chunk 16 exit_code=0 duration_sec=119 end=14:24:37 ---
+
+===== parity chunked summary: main chunks: 69 nodes: 1706 chunk_exit_codes: [0, 0, 0, 0] =====
+
+
+================ log-pr943.txt ================
+===== pr943 =====
+date: 2026-12-22T11:23:18+00:00
+repo: /home/hatch/workspace/rust-parity-20261222/pr943
+branch: claude/project-thread-4r5enx
+HEAD: 3dedb6ba4f9e22178d91079185d6bf9d1611d88c
+subject: docs: Kaggleの週の枠を公式ページで確認して直す
+git status:
+## claude/project-thread-4r5enx...origin/claude/project-thread-4r5enx
+python: Python 3.12.3 (/home/hatch/workspace/rust-parity-20261222/bin/python)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+maturin: maturin 1.16.0
+pytest: pytest 9.2.0
+
+$ /home/hatch/workspace/.pylibs/bin/maturin build --release -m rust/dmcore/Cargo.toml -o /home/hatch/workspace/rust-parity-20261222/wheels-pr943
+start: 2026-12-22T11:23:25+00:00
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded shlex v2.0.1
+  Downloaded mimalloc v0.1.52
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded cc v1.15.0
+  Downloaded libmimalloc-sys v0.1.49
+🐍 Found CPython 3.12 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.9 support
+   Compiling target-lexicon v0.13.5
+   Compiling once_cell v1.21.4
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.25.1
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling find-msvc-tools v0.1.18
+   Compiling typenum v1.20.1
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling pyo3-ffi v0.25.1
+   Compiling pyo3-macros-backend v0.25.1
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling memoffset v0.9.1
+   Compiling libmimalloc-sys v0.1.49
+   Compiling syn v2.0.119
+   Compiling zmij v1.0.23
+   Compiling heck v0.5.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling pyo3 v0.25.1
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling subtle v2.6.1
+   Compiling serde_json v1.0.154
+   Compiling digest v0.10.7
+   Compiling pyo3-macros v0.25.1
+   Compiling serde_derive v1.0.229
+   Compiling indoc v2.0.8
+   Compiling itoa v1.0.19
+   Compiling unindent v0.2.4
+   Compiling memchr v2.8.3
+   Compiling mimalloc v0.1.52
+   Compiling blake2 v0.10.6
+   Compiling dmcore v0.0.1 (/home/hatch/workspace/rust-parity-20261222/pr943/rust/dmcore)
+warning: method `mana_choices` is never used
+    --> src/engine.rs:3766:12
+     |
+  65 | impl Engine {
+     | ----------- method in this implementation
+...
+3766 |     pub fn mana_choices(&self, cid: i64, p: i64, cost: Option<i64>, limit: usize) -> Vec<Vec<i64>> {
+     |            ^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `emb_rows` is never read
+  --> src/model.rs:25:28
+   |
+24 | pub struct Weights {
+   |            ------- field in this struct
+25 |     pub emb: Vec<f32>, pub emb_rows: usize,
+   |                            ^^^^^^^^
+
+warning: `dmcore` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 51s
+📦 Built wheel for abi3 Python ≥ 3.9 to /home/hatch/workspace/rust-parity-20261222/wheels-pr943/dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+exit_code: 0  duration_sec: 120  end: 2026-12-22T11:25:25+00:00
+total 984K
+-rw-rw---- 1 root root 982K Dec 22 11:25 dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+
+$ python -m pip install --target /home/hatch/workspace/rust-parity-20261222/pylibs-pr943 --force-reinstall --no-deps /home/hatch/workspace/rust-parity-20261222/wheels-pr943/dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+start: 2026-12-22T11:25:25+00:00
+Processing /home/hatch/workspace/rust-parity-20261222/wheels-pr943/dmcore-0.0.1-cp39-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: dmcore
+Successfully installed dmcore-0.0.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+exit_code: 0  duration_sec: 1  end: 2026-12-22T11:25:26+00:00
+
+$ python -c import dmcore; print('dmcore:', dmcore.__file__); from dmsim.engine import rustcore; print('rustcore.available():', rustcore.available())
+start: 2026-12-22T11:25:26+00:00
+dmcore: /home/hatch/workspace/rust-parity-20261222/pylibs-pr943/dmcore/__init__.py
+rustcore.available(): True
+exit_code: 0  duration_sec: 1  end: 2026-12-22T11:25:27+00:00
+
+--- parity tests: tests/test_rust*.py (full, repo default -m 'not slow') ---
+tests/test_rust_connect.py
+tests/test_rust_engine.py
+tests/test_rust_jashin.py
+tests/test_rust_model.py
+tests/test_rust_schema_sync.py
+tests/test_rust_vecenv.py
+tests/test_rust_weights_shape.py
+tests/test_rustcore.py
+
+$ python -m pytest tests/test_rust_connect.py tests/test_rust_engine.py tests/test_rust_jashin.py tests/test_rust_model.py tests/test_rust_schema_sync.py tests/test_rust_vecenv.py tests/test_rust_weights_shape.py tests/test_rustcore.py -p no:cacheprovider
+start: 2026-12-22T11:25:27+00:00
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+...................................................
+[operator note 2026-12-22T12:02Z] Parity pytest stopped manually (SIGTERM) at about 19% because RSS reached about 2.6GB and system available memory fell to about 262MB (OOM imminent). Main parity had already been Killed (137) at 21%. Parity will be rerun in fresh-process chunks to bound memory; this log section is superseded by the chunked rerun log.
+
+
+================ log-pr943-chunks.txt ================
+===== parity chunked rerun: pr943 =====
+date: 2026-12-22T12:13:52+0000 repo: /home/hatch/workspace/rust-parity-20261222/pr943 chunk_size: 100
+files: ['tests/test_rust_connect.py', 'tests/test_rust_engine.py', 'tests/test_rust_jashin.py', 'tests/test_rust_model.py', 'tests/test_rust_schema_sync.py', 'tests/test_rust_vecenv.py', 'tests/test_rust_weights_shape.py', 'tests/test_rustcore.py']
+er_v1-31]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-32]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-33]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-34]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-36]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-37]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+tests/test_rust_model.py::test_encode_parity
+tests/test_rust_model.py::test_run_batch_model_collects
+tests/test_rust_schema_sync.py::test_card_fields_match
+tests/test_rust_schema_sync.py::test_state_fields_match
+tests/test_rust_schema_sync.py::test_rust_fields_are_alphabetical
+tests/test_rust_vecenv.py::test_same_games_for_any_slots_and_threads
+tests/test_rust_vecenv.py::test_matches_step_by_step_engine_and_encoding
+tests/test_rust_vecenv.py::test_bad_state_does_not_block_queue
+tests/test_rust_weights_shape.py::test_wide_params_are_trimmed_and_valid
+tests/test_rust_weights_shape.py::test_bad_shape_raises
+tests/test_rustcore.py::test_new_game_matches_python[0-1]
+tests/test_rustcore.py::test_new_game_matches_python[0-2]
+tests/test_rustcore.py::test_new_game_matches_python[0-3]
+tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+tests/test_rustcore.py::test_new_game_matches_python[1-1]
+tests/test_rustcore.py::test_new_game_matches_python[1-2]
+tests/test_rustcore.py::test_new_game_matches_python[1-3]
+tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+tests/test_rustcore.py::test_json_roundtrip_and_clone
+tests/test_rustcore.py::test_rng_matches_python
+
+1709 tests collected in 2.38s
+  collect_exit: 0
+collected_nodes: 1709
+
+--- chunk 1/18: 100 tests, first=tests/test_rust_connect.py::test_random_games_match[0] last=tests/test_rust_engine.py::test_full_game_matches[16-random:1] start=12:13:55 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+552.34s call     tests/test_rust_connect.py::test_new_saga_base_match[9]
+307.60s call     tests/test_rust_connect.py::test_new_saga_base_match[4]
+247.52s call     tests/test_rust_connect.py::test_new_saga_base_match[5]
+12.59s call     tests/test_rust_connect.py::test_fallback_to_python
+3.96s setup    tests/test_rust_engine.py::test_passive_game_matches_to_deckout[0-1]
+3.09s call     tests/test_rust_engine.py::test_full_game_matches[4-random:3]
+2.91s call     tests/test_rust_engine.py::test_full_game_matches[2-random:3]
+2.91s call     tests/test_rust_engine.py::test_full_game_matches[9-random:3]
+2.71s call     tests/test_rust_engine.py::test_full_game_matches[7-random:2]
+2.47s call     tests/test_rust_engine.py::test_full_game_matches[5-first]
+100 passed in 1241.55s (0:20:41)
+--- chunk 1 exit_code=0 duration_sec=1245 end=12:34:40 ---
+
+--- chunk 2/18: 100 tests, first=tests/test_rust_engine.py::test_full_game_matches[16-random:2] last=tests/test_rust_engine.py::test_select_move_cards_match[12] start=12:34:40 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.32s call     tests/test_rust_engine.py::test_trigger_cards_match[18]
+3.56s call     tests/test_rust_engine.py::test_real_cards_match[11]
+3.28s call     tests/test_rust_engine.py::test_trigger_cards_match[24]
+3.27s setup    tests/test_rust_engine.py::test_full_game_matches[16-random:2]
+3.24s call     tests/test_rust_engine.py::test_trigger_cards_match[28]
+3.12s call     tests/test_rust_engine.py::test_real_cards_match[35]
+2.98s call     tests/test_rust_engine.py::test_full_game_matches[16-random:2]
+2.94s call     tests/test_rust_engine.py::test_trigger_cards_match[19]
+2.83s call     tests/test_rust_engine.py::test_real_cards_match[13]
+2.80s call     tests/test_rust_engine.py::test_real_cards_match[16]
+100 passed in 196.66s (0:03:16)
+--- chunk 2 exit_code=0 duration_sec=201 end=12:38:01 ---
+
+--- chunk 3/18: 100 tests, first=tests/test_rust_engine.py::test_select_move_cards_match[13] last=tests/test_rust_engine.py::test_spell_decks_match[39] start=12:38:01 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+6.31s call     tests/test_rust_engine.py::test_s_trigger_creatures_match[3]
+5.52s call     tests/test_rust_engine.py::test_select_move_cards_match[17]
+5.17s call     tests/test_rust_engine.py::test_spell_decks_match[15]
+5.10s call     tests/test_rust_engine.py::test_spell_decks_match[38]
+4.83s call     tests/test_rust_engine.py::test_spell_decks_match[4]
+4.77s call     tests/test_rust_engine.py::test_spell_decks_match[32]
+4.76s call     tests/test_rust_engine.py::test_select_move_cards_match[13]
+4.67s call     tests/test_rust_engine.py::test_s_trigger_creatures_match[9]
+4.46s call     tests/test_rust_engine.py::test_select_move_cards_match[23]
+4.40s call     tests/test_rust_engine.py::test_s_trigger_creatures_match[2]
+100 passed in 333.60s (0:05:33)
+--- chunk 3 exit_code=0 duration_sec=337 end=12:43:37 ---
+
+--- chunk 4/18: 100 tests, first=tests/test_rust_engine.py::test_spell_decks_match[40] last=tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind] start=12:43:37 ---
+...............................................--- chunk 4 exit_code=-9 duration_sec=510 end=12:52:08 ---
+
+--- chunk 5/18: 100 tests, first=tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind_opp] last=tests/test_rust_engine.py::test_modal_modify_cards_match[23] start=12:52:08 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+15.32s call     tests/test_rust_engine.py::test_battle_mods_match[8-battle_ind]
+14.88s call     tests/test_rust_engine.py::test_battle_mods_match[7-battle_power_atk_opp]
+13.79s call     tests/test_rust_engine.py::test_battle_mods_match[7-battle_power]
+13.10s call     tests/test_rust_engine.py::test_battle_mods_match[8-battle_ind_opp]
+13.09s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_opp]
+13.08s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_not_attacking]
+12.21s call     tests/test_rust_engine.py::test_battle_mods_match[8-power_when_block_opp]
+12.18s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_block_opp]
+12.01s call     tests/test_rust_engine.py::test_battle_mods_match[7-power_when_attacking]
+11.73s call     tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind_opp]
+100 passed in 502.70s (0:08:22)
+--- chunk 5 exit_code=0 duration_sec=547 end=13:01:15 ---
+
+--- chunk 6/18: 100 tests, first=tests/test_rust_engine.py::test_modal_modify_cards_match[24] last=tests/test_rust_engine.py::test_tamaseed_cards_match[3] start=13:01:15 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+8.29s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[2]
+7.22s call     tests/test_rust_engine.py::test_tamaseed_cards_match[3]
+6.99s call     tests/test_rust_engine.py::test_use_cip_cards_match[27]
+6.81s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[18]
+6.68s setup    tests/test_rust_engine.py::test_modal_modify_cards_match[24]
+6.31s call     tests/test_rust_engine.py::test_modal_modify_cards_match[24]
+6.30s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[21]
+6.20s call     tests/test_rust_engine.py::test_use_cip_cards_match[9]
+6.09s call     tests/test_rust_engine.py::test_leave_replace_and_expr_filter_match[26]
+5.90s call     tests/test_rust_engine.py::test_tamaseed_cards_match[1]
+100 passed in 405.03s (0:06:45)
+--- chunk 6 exit_code=0 duration_sec=410 end=13:08:05 ---
+
+--- chunk 7/18: 100 tests, first=tests/test_rust_engine.py::test_tamaseed_cards_match[4] last=tests/test_rust_engine.py::test_replace_subject_ref_cards_match[13] start=13:08:05 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+9.67s call     tests/test_rust_engine.py::test_tamaseed_cards_match[4]
+9.59s call     tests/test_rust_engine.py::test_tamaseed_cards_match[23]
+9.48s call     tests/test_rust_engine.py::test_tamaseed_cards_match[26]
+8.62s call     tests/test_rust_engine.py::test_tamaseed_cards_match[16]
+7.90s call     tests/test_rust_engine.py::test_tamaseed_cards_match[21]
+7.42s call     tests/test_rust_engine.py::test_tamaseed_cards_match[15]
+6.91s call     tests/test_rust_engine.py::test_tamaseed_cards_match[25]
+6.79s call     tests/test_rust_engine.py::test_tamaseed_cards_match[30]
+6.61s call     tests/test_rust_engine.py::test_tamaseed_cards_match[10]
+6.30s call     tests/test_rust_engine.py::test_tamaseed_cards_match[19]
+100 passed in 414.12s (0:06:54)
+--- chunk 7 exit_code=0 duration_sec=417 end=13:15:02 ---
+
+--- chunk 8/18: 100 tests, first=tests/test_rust_engine.py::test_replace_subject_ref_cards_match[14] last=tests/test_rust_engine.py::test_declare_cards_match[3] start=13:15:02 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+7.80s call     tests/test_rust_engine.py::test_g_strike_cards_match[22]
+7.49s call     tests/test_rust_engine.py::test_replace_subject_ref_cards_match[20]
+7.34s call     tests/test_rust_engine.py::test_g_strike_cards_match[25]
+7.10s call     tests/test_rust_engine.py::test_g_strike_cards_match[19]
+6.11s call     tests/test_rust_engine.py::test_replace_subject_ref_cards_match[14]
+6.00s call     tests/test_rust_engine.py::test_replace_subject_ref_cards_match[21]
+5.37s call     tests/test_rust_engine.py::test_g_strike_cards_match[30]
+4.79s call     tests/test_rust_engine.py::test_g_strike_cards_match[23]
+4.77s call     tests/test_rust_engine.py::test_untap_deny_cards_match[9]
+4.51s call     tests/test_rust_engine.py::test_untap_deny_cards_match[6]
+100 passed in 293.10s (0:04:53)
+--- chunk 8 exit_code=0 duration_sec=296 end=13:19:58 ---
+
+--- chunk 9/18: 100 tests, first=tests/test_rust_engine.py::test_declare_cards_match[4] last=tests/test_rust_engine.py::test_order_choose_cards_match[13] start=13:19:58 ---
+...............................................
+[operator note 2026-12-22T13:24:39+00:00] service restart killed chunk runners mid-chunk (pr943 chunk9, main chunk7). Resuming remaining chunks; chunk4 both branches to be rerun separately in smaller subchunks.
+===== parity chunked rerun: pr943 =====
+date: 2026-12-22T13:24:39+0000 repo: /home/hatch/workspace/rust-parity-20261222/pr943 chunk_size: 100
+files: ['tests/test_rust_connect.py', 'tests/test_rust_engine.py', 'tests/test_rust_jashin.py', 'tests/test_rust_model.py', 'tests/test_rust_schema_sync.py', 'tests/test_rust_vecenv.py', 'tests/test_rust_weights_shape.py', 'tests/test_rustcore.py']
+er_v1-31]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-32]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-33]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-34]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-36]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-37]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+tests/test_rust_model.py::test_encode_parity
+tests/test_rust_model.py::test_run_batch_model_collects
+tests/test_rust_schema_sync.py::test_card_fields_match
+tests/test_rust_schema_sync.py::test_state_fields_match
+tests/test_rust_schema_sync.py::test_rust_fields_are_alphabetical
+tests/test_rust_vecenv.py::test_same_games_for_any_slots_and_threads
+tests/test_rust_vecenv.py::test_matches_step_by_step_engine_and_encoding
+tests/test_rust_vecenv.py::test_bad_state_does_not_block_queue
+tests/test_rust_weights_shape.py::test_wide_params_are_trimmed_and_valid
+tests/test_rust_weights_shape.py::test_bad_shape_raises
+tests/test_rustcore.py::test_new_game_matches_python[0-1]
+tests/test_rustcore.py::test_new_game_matches_python[0-2]
+tests/test_rustcore.py::test_new_game_matches_python[0-3]
+tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+tests/test_rustcore.py::test_new_game_matches_python[1-1]
+tests/test_rustcore.py::test_new_game_matches_python[1-2]
+tests/test_rustcore.py::test_new_game_matches_python[1-3]
+tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+tests/test_rustcore.py::test_json_roundtrip_and_clone
+tests/test_rustcore.py::test_rng_matches_python
+
+1709 tests collected in 6.02s
+  collect_exit: 0
+collected_nodes: 1709
+chunk_spec: 9-18 wanted: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+
+--- chunk 9/18: 100 tests, first=tests/test_rust_engine.py::test_declare_cards_match[4] last=tests/test_rust_engine.py::test_order_choose_cards_match[13] start=13:24:47 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+9.20s call     tests/test_rust_engine.py::test_declare_cards_match[20]
+8.43s call     tests/test_rust_engine.py::test_modify_keyword_deny_cards_match[20]
+8.30s call     tests/test_rust_engine.py::test_modify_keyword_deny_cards_match[30]
+7.90s call     tests/test_rust_engine.py::test_declare_swap_invade_match[11]
+7.70s call     tests/test_rust_engine.py::test_declare_swap_invade_match[17]
+7.40s call     tests/test_rust_engine.py::test_declare_swap_invade_match[18]
+7.30s call     tests/test_rust_engine.py::test_modify_keyword_deny_cards_match[5]
+7.28s setup    tests/test_rust_engine.py::test_declare_cards_match[4]
+7.27s call     tests/test_rust_engine.py::test_modify_keyword_deny_cards_match[10]
+6.50s call     tests/test_rust_engine.py::test_modify_keyword_deny_cards_match[3]
+100 passed in 461.67s (0:07:41)
+--- chunk 9 exit_code=0 duration_sec=465 end=13:32:32 ---
+
+--- chunk 10/18: 100 tests, first=tests/test_rust_engine.py::test_order_choose_cards_match[14] last=tests/test_rust_engine.py::test_name_filter_cards_match[3] start=13:32:32 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+8.91s call     tests/test_rust_engine.py::test_play_free_var_cards_match[27]
+7.90s setup    tests/test_rust_engine.py::test_order_choose_cards_match[14]
+7.90s call     tests/test_rust_engine.py::test_play_free_var_cards_match[12]
+7.10s call     tests/test_rust_engine.py::test_force_battle_cards_match[1]
+6.98s call     tests/test_rust_engine.py::test_force_battle_cards_match[7]
+6.91s call     tests/test_rust_engine.py::test_force_battle_cards_match[8]
+6.82s call     tests/test_rust_engine.py::test_force_battle_cards_match[28]
+6.70s call     tests/test_rust_engine.py::test_play_free_var_cards_match[19]
+6.69s call     tests/test_rust_engine.py::test_play_free_var_cards_match[5]
+6.49s call     tests/test_rust_engine.py::test_force_battle_cards_match[15]
+100 passed in 437.01s (0:07:17)
+--- chunk 10 exit_code=0 duration_sec=442 end=13:39:54 ---
+
+--- chunk 11/18: 100 tests, first=tests/test_rust_engine.py::test_name_filter_cards_match[4] last=tests/test_rust_engine.py::test_select_exclude_cards_match[13] start=13:39:54 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+7.59s call     tests/test_rust_engine.py::test_cost_expr_filter_cards_match[28]
+6.38s call     tests/test_rust_engine.py::test_name_filter_cards_match[20]
+6.30s call     tests/test_rust_engine.py::test_name_filter_cards_match[6]
+6.21s setup    tests/test_rust_engine.py::test_name_filter_cards_match[4]
+6.17s call     tests/test_rust_engine.py::test_play_free_mana_cards_match[3]
+5.96s call     tests/test_rust_engine.py::test_name_filter_cards_match[10]
+5.70s call     tests/test_rust_engine.py::test_cost_expr_filter_cards_match[30]
+5.69s call     tests/test_rust_engine.py::test_name_filter_cards_match[16]
+5.62s call     tests/test_rust_engine.py::test_name_filter_cards_match[27]
+5.61s call     tests/test_rust_engine.py::test_cost_expr_filter_cards_match[24]
+100 passed in 354.48s (0:05:54)
+--- chunk 11 exit_code=0 duration_sec=358 end=13:45:52 ---
+
+--- chunk 12/18: 100 tests, first=tests/test_rust_engine.py::test_select_exclude_cards_match[14] last=tests/test_rust_engine.py::test_trigger_subject_other_cards_match[23] start=13:45:52 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.62s call     tests/test_rust_engine.py::test_last_burst_cards_match[17]
+4.04s call     tests/test_rust_engine.py::test_trigger_subject_ref_cards_match[13]
+3.79s call     tests/test_rust_engine.py::test_trigger_subject_ref_cards_match[3]
+3.74s call     tests/test_rust_engine.py::test_trigger_subject_ref_cards_match[12]
+3.50s call     tests/test_rust_engine.py::test_last_burst_cards_match[18]
+3.24s call     tests/test_rust_engine.py::test_last_burst_cards_match[7]
+3.24s setup    tests/test_rust_engine.py::test_select_exclude_cards_match[14]
+3.20s call     tests/test_rust_engine.py::test_last_burst_cards_match[14]
+3.19s call     tests/test_rust_engine.py::test_last_burst_cards_match[5]
+3.16s call     tests/test_rust_engine.py::test_last_burst_cards_match[27]
+100 passed in 224.84s (0:03:44)
+--- chunk 12 exit_code=0 duration_sec=227 end=13:49:38 ---
+
+--- chunk 13/18: 100 tests, first=tests/test_rust_engine.py::test_trigger_subject_other_cards_match[24] last=tests/test_rust_engine.py::test_strigger_off_cards_match[3] start=13:49:38 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+4.14s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[6]
+4.10s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[15]
+3.60s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[11]
+3.52s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[2]
+3.31s call     tests/test_rust_engine.py::test_trigger_put_into_zone_cards_match[18]
+3.28s call     tests/test_rust_engine.py::test_trigger_subject_other_cards_match[24]
+3.15s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[30]
+3.13s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[13]
+3.08s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[17]
+3.00s call     tests/test_rust_engine.py::test_modify_breaks_cards_match[27]
+100 passed in 208.46s (0:03:28)
+--- chunk 13 exit_code=0 duration_sec=210 end=13:53:09 ---
+
+--- chunk 14/18: 100 tests, first=tests/test_rust_engine.py::test_strigger_off_cards_match[4] last=tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[13] start=13:53:09 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+7.09s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[15]
+4.80s call     tests/test_rust_engine.py::test_multi_zone_select_cards_match[20]
+4.41s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[2]
+4.16s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[5]
+4.15s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[1]
+4.12s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[10]
+4.03s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[11]
+3.93s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[14]
+3.85s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[12]
+3.80s call     tests/test_rust_engine.py::test_face_up_shield_cards_match[28]
+100 passed in 222.59s (0:03:42)
+--- chunk 14 exit_code=0 duration_sec=224 end=13:56:53 ---
+
+--- chunk 15/18: 100 tests, first=tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[14] last=tests/test_rust_engine.py::test_modify_ref_count_cards_match[23] start=13:56:53 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+3.89s call     tests/test_rust_engine.py::test_trigger_tap_cards_match[1]
+3.65s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[17]
+3.60s call     tests/test_rust_engine.py::test_modify_ref_count_cards_match[15]
+3.47s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[14]
+3.41s call     tests/test_rust_engine.py::test_trigger_left_bz_subject_cards_match[22]
+3.16s call     tests/test_rust_engine.py::test_modify_ref_count_cards_match[1]
+3.10s call     tests/test_rust_engine.py::test_repeat_expr_cards_match[23]
+3.09s call     tests/test_rust_engine.py::test_modify_ref_count_cards_match[4]
+3.03s call     tests/test_rust_engine.py::test_trigger_tap_cards_match[23]
+3.00s call     tests/test_rust_engine.py::test_repeat_expr_cards_match[20]
+100 passed in 198.24s (0:03:18)
+--- chunk 15 exit_code=0 duration_sec=200 end=14:00:13 ---
+
+--- chunk 16/18: 100 tests, first=tests/test_rust_engine.py::test_modify_ref_count_cards_match[24] last=tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-33] start=14:00:13 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+6.05s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[4]
+4.70s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[8]
+4.69s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[17]
+4.36s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[3]
+4.10s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[28]
+3.92s call     tests/test_rust_engine.py::test_static_others_deny_allow_grant_match[22]
+3.82s call     tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-6]
+3.66s setup    tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-1]
+3.62s call     tests/test_rust_engine.py::test_tap_no_untap_next_cards_match[24]
+3.54s call     tests/test_rust_engine.py::test_modify_ref_count_cards_match[24]
+100 passed in 220.03s (0:03:40)
+--- chunk 16 exit_code=0 duration_sec=223 end=14:03:55 ---
+
+--- chunk 17/18: 100 tests, first=tests/test_rust_jashin.py::test_jashin_deck_matches[jashin_abyss_user1-34] last=tests/test_rustcore.py::test_new_game_matches_python[0-3] start=14:03:55 ---
+........................................................................ [ 72%]
+............................                                             [100%]
+============================= slowest 10 durations =============================
+9.68s call     tests/test_rust_model.py::test_encode_parity
+6.69s setup    tests/test_rustcore.py::test_new_game_matches_python[0-1]
+6.53s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-26]
+5.30s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+4.67s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-13]
+4.28s setup    tests/test_rust_vecenv.py::test_same_games_for_any_slots_and_threads
+4.00s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+3.91s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+3.77s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+3.63s call     tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-30]
+100 passed in 200.77s (0:03:20)
+--- chunk 17 exit_code=0 duration_sec=208 end=14:07:23 ---
+
+--- chunk 18/18: 9 tests, first=tests/test_rustcore.py::test_new_game_matches_python[0-12345] last=tests/test_rustcore.py::test_rng_matches_python start=14:07:23 ---
+.........                                                                [100%]
+============================= slowest 10 durations =============================
+0.16s setup    tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+0.04s call     tests/test_rustcore.py::test_new_game_matches_python[1-1]
+0.03s call     tests/test_rustcore.py::test_rng_matches_python
+0.03s call     tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+0.02s call     tests/test_rustcore.py::test_json_roundtrip_and_clone
+0.02s call     tests/test_rustcore.py::test_new_game_matches_python[1-2]
+0.02s call     tests/test_rustcore.py::test_new_game_matches_python[1-3]
+0.02s call     tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+0.01s call     tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+0.01s call     tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+9 passed in 0.90s
+--- chunk 18 exit_code=0 duration_sec=2 end=14:07:25 ---
+
+===== parity chunked summary: pr943 chunks: 18 nodes: 1709 chunk_exit_codes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] =====
+
+[operator note 2026-12-22T14:08:46+00:00] rerun pr943 chunk4 (nodes 301-400) as 25-test subchunks 13-16 after OOM kill.
+===== parity chunked rerun: pr943 =====
+date: 2026-12-22T14:08:46+0000 repo: /home/hatch/workspace/rust-parity-20261222/pr943 chunk_size: 25
+files: ['tests/test_rust_connect.py', 'tests/test_rust_engine.py', 'tests/test_rust_jashin.py', 'tests/test_rust_model.py', 'tests/test_rust_schema_sync.py', 'tests/test_rust_vecenv.py', 'tests/test_rust_weights_shape.py', 'tests/test_rustcore.py']
+er_v1-31]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-32]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-33]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-34]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-35]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-36]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-37]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-38]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-39]
+tests/test_rust_jashin.py::test_jashin_deck_matches[saga_user_v1-40]
+tests/test_rust_model.py::test_encode_parity
+tests/test_rust_model.py::test_run_batch_model_collects
+tests/test_rust_schema_sync.py::test_card_fields_match
+tests/test_rust_schema_sync.py::test_state_fields_match
+tests/test_rust_schema_sync.py::test_rust_fields_are_alphabetical
+tests/test_rust_vecenv.py::test_same_games_for_any_slots_and_threads
+tests/test_rust_vecenv.py::test_matches_step_by_step_engine_and_encoding
+tests/test_rust_vecenv.py::test_bad_state_does_not_block_queue
+tests/test_rust_weights_shape.py::test_wide_params_are_trimmed_and_valid
+tests/test_rust_weights_shape.py::test_bad_shape_raises
+tests/test_rustcore.py::test_new_game_matches_python[0-1]
+tests/test_rustcore.py::test_new_game_matches_python[0-2]
+tests/test_rustcore.py::test_new_game_matches_python[0-3]
+tests/test_rustcore.py::test_new_game_matches_python[0-12345]
+tests/test_rustcore.py::test_new_game_matches_python[0-9223372036854775813]
+tests/test_rustcore.py::test_new_game_matches_python[1-1]
+tests/test_rustcore.py::test_new_game_matches_python[1-2]
+tests/test_rustcore.py::test_new_game_matches_python[1-3]
+tests/test_rustcore.py::test_new_game_matches_python[1-12345]
+tests/test_rustcore.py::test_new_game_matches_python[1-9223372036854775813]
+tests/test_rustcore.py::test_json_roundtrip_and_clone
+tests/test_rustcore.py::test_rng_matches_python
+
+1709 tests collected in 2.98s
+  collect_exit: 0
+collected_nodes: 1709
+chunk_spec: 13-16 wanted: [13, 14, 15, 16]
+
+--- chunk 13/69: 25 tests, first=tests/test_rust_engine.py::test_spell_decks_match[40] last=tests/test_rust_engine.py::test_attacker_flag_mods_match[2-unblockable_vs_creatures] start=14:08:50 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+6.04s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[1-unblockable_vs_creatures]
+5.54s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[1-must_be_blocked]
+5.49s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[2-must_be_blocked]
+5.46s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[2-unblockable_vs_creatures]
+4.09s call     tests/test_rust_engine.py::test_spell_decks_match[40]
+3.70s call     tests/test_rust_engine.py::test_spell_decks_match[46]
+3.07s call     tests/test_rust_engine.py::test_spell_decks_match[60]
+3.01s setup    tests/test_rust_engine.py::test_spell_decks_match[40]
+2.88s call     tests/test_rust_engine.py::test_spell_decks_match[50]
+2.82s call     tests/test_rust_engine.py::test_spell_decks_match[56]
+25 passed in 78.68s (0:01:18)
+--- chunk 13 exit_code=0 duration_sec=84 end=14:10:14 ---
+
+--- chunk 14/69: 25 tests, first=tests/test_rust_engine.py::test_attacker_flag_mods_match[3-must_be_blocked] last=tests/test_rust_engine.py::test_battle_mods_match[1-power_when_attacking] start=14:10:14 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+10.41s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[12-unblockable_vs_creatures]
+9.69s call     tests/test_rust_engine.py::test_battle_mods_match[1-battle_power]
+8.34s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[11-unblockable_vs_creatures]
+7.80s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[10-unblockable_vs_creatures]
+7.66s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[9-unblockable_vs_creatures]
+7.25s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[8-unblockable_vs_creatures]
+6.57s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[7-unblockable_vs_creatures]
+6.20s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[7-must_be_blocked]
+5.96s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[6-must_be_blocked]
+5.93s call     tests/test_rust_engine.py::test_attacker_flag_mods_match[5-unblockable_vs_creatures]
+25 passed in 151.54s (0:02:31)
+--- chunk 14 exit_code=0 duration_sec=180 end=14:13:14 ---
+
+--- chunk 15/69: 25 tests, first=tests/test_rust_engine.py::test_battle_mods_match[1-power_when_block_opp] last=tests/test_rust_engine.py::test_battle_mods_match[4-battle_power] start=14:13:14 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+9.09s call     tests/test_rust_engine.py::test_battle_mods_match[4-battle_ind]
+8.56s call     tests/test_rust_engine.py::test_battle_mods_match[3-power_when_blocking]
+8.43s call     tests/test_rust_engine.py::test_battle_mods_match[3-power_when_attacking]
+8.41s call     tests/test_rust_engine.py::test_battle_mods_match[3-battle_ind]
+7.71s call     tests/test_rust_engine.py::test_battle_mods_match[3-battle_power]
+6.92s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_attacking]
+6.91s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_not_attacking]
+6.85s call     tests/test_rust_engine.py::test_battle_mods_match[2-power_when_block_opp]
+6.78s call     tests/test_rust_engine.py::test_battle_mods_match[2-battle_power_atk_opp]
+6.66s call     tests/test_rust_engine.py::test_battle_mods_match[1-power_when_not_attacking]
+25 passed in 151.68s (0:02:31)
+--- chunk 15 exit_code=0 duration_sec=177 end=14:16:11 ---
+
+--- chunk 16/69: 25 tests, first=tests/test_rust_engine.py::test_battle_mods_match[4-battle_power_atk_opp] last=tests/test_rust_engine.py::test_battle_mods_match[7-battle_ind] start=14:16:11 ---
+.........................                                                [100%]
+============================= slowest 10 durations =============================
+12.36s call     tests/test_rust_engine.py::test_battle_mods_match[6-power_when_attacking]
+8.79s call     tests/test_rust_engine.py::test_battle_mods_match[6-power_when_not_attacking]
+8.59s call     tests/test_rust_engine.py::test_battle_mods_match[6-battle_power]
+8.13s call     tests/test_rust_engine.py::test_battle_mods_match[6-battle_ind]
+7.15s call     tests/test_rust_engine.py::test_battle_mods_match[5-power_when_not_attacking]
+6.61s call     tests/test_rust_engine.py::test_battle_mods_match[5-battle_power]
+6.40s call     tests/test_rust_engine.py::test_battle_mods_match[5-power_when_block_opp]
+6.09s call     tests/test_rust_engine.py::test_battle_mods_match[5-battle_ind_opp]
+6.07s call     tests/test_rust_engine.py::test_battle_mods_match[5-battle_power_atk_opp]
+5.63s call     tests/test_rust_engine.py::test_battle_mods_match[4-power_when_block_opp]
+25 passed in 142.02s (0:02:22)
+--- chunk 16 exit_code=0 duration_sec=169 end=14:19:01 ---
+
+===== parity chunked summary: pr943 chunks: 69 nodes: 1709 chunk_exit_codes: [0, 0, 0, 0] =====
+
+
+================ log-pr943-must.txt ================
+===== must_tests: pr943 =====
+date: 2026-12-22T14:26:02+00:00 HEAD: 3dedb6ba4f9e22178d91079185d6bf9d1611d88c branch: claude/project-thread-4r5enx
+$ python tools/must_tests.py
+$ /home/hatch/workspace/rust-parity-20261222/bin/python -m pytest tests/test_layers.py tests/test_registry.py tests/test_engine.py tests/test_engine_api.py tests/test_card_types.py tests/test_cardid.py tests/test_real_cards.py tests/test_scorecard.py tests/test_rust_schema_sync.py tests/test_rust_connect.py tests/test_rust_engine.py tests/test_rustcore.py
+終了コード -9 / 7 行 / 1625.2 秒 / 全文: logs/quiet/20261222-142603.log
+--- 末尾 7 行 ---
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+............................................
+
+必須テスト: pytest NG / rust_sync --check ok / Rust 有り（全数）
+MUST_RC=1 duration_sec=1627 end=2026-12-22T14:53:09+00:00
+
+--- must_tests inner full log: logs/quiet/20261222-142603.log ---
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+............................................===== must_tests summary: pr943 rc=1 =====
+
+[operator note] must_tests single process was OOM-killed (exit -9) at about 25% (476 tests, all dots, no failures) with RSS about 3.85GB shortly before; rust_sync --check ok. Same memory growth killed main parity single-process at 21%. Constituent coverage: connect+engine+rustcore full seeds already passed in chunked parity (1709/1709). Python-side must files are run separately below.
+........................................................................ [ 67%]
+..................................                                       [100%]
+============================= slowest 10 durations =============================
+19.70s call     tests/test_registry.py::test_resource_knight
+16.92s call     tests/test_engine.py::test_replay_is_deterministic
+6.86s call     tests/test_registry.py::test_known_loop_names_from_registry
+3.64s setup    tests/test_card_types.py::test_permanent_card_is_played_to_battle_zone[S001]
+3.61s setup    tests/test_card_types.py::test_permanent_card_is_played_to_battle_zone[F001]
+3.52s setup    tests/test_card_types.py::test_tamaseed_enter_trigger
+3.47s setup    tests/test_card_types.py::test_tamaseed_is_not_a_creature_target_for_creature_effects
+3.42s setup    tests/test_card_types.py::test_permanent_card_is_played_to_battle_zone[G001]
+3.31s setup    tests/test_card_types.py::test_shinka_rise_lets_evolution_go_on_tamaseed_only_with_keyword
+2.97s call     tests/test_registry.py::test_registry_file_matches_candidates
+106 passed, 1 deselected in 108.37s (0:01:48)
+py_must_exit=0
+
