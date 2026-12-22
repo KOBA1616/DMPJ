@@ -88,6 +88,9 @@ def summarize_kill(rows: list[dict], max_own_turn: int = 4) -> dict:
     out = {"n": n, "reach": reach, "reach_rate": round(rp, 4), "reach_ci": [round(rlo, 4), round(rhi, 4)],
            "kill": win, "kill_rate": round(p, 4), "kill_ci": [round(lo, 4), round(hi, 4)],
            "causes": dict(Counter(r.get("cause") for r in rows))}
+    if any("m_board_turn" in r for r in rows):   # m_ready（2026-12-22）: 盤面だけで着いた局の数と、始められなかった理由の内訳も残す
+        out["reach_board"] = sum(r.get("m_board_turn") is not None or r.get("m_turn") is not None for r in rows)
+        out["m_ready"] = dict(Counter(r.get("m_ready") for r in rows if r.get("m_board_turn") is not None))
     names = list(next((r["by_finish"] for r in rows if r.get("by_finish")), {}))   # 到達後の方式を複数比べた時: 方式ごとの率と、良いほう（同点は先に挙げた方式）
     if names:
         by = {}

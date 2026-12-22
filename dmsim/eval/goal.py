@@ -40,9 +40,15 @@ def entry_goals(items: Sequence, *, start_moves: int = 0, certs: dict | None = N
     lss = [L.load(x) if isinstance(x, str) else x for x in items]
     if not start_moves:
         return lss, AnyGoal([MinimalGoal(ls) for ls in lss])
-    certs = dict(certs or {})
     names = [x if isinstance(x, str) else x.name for x in items]
-    if any(not certs.get(n) for n in names):   # 登録簿（entries → rejected の順）で入口名が同じ行の証明書を引く（discovery.killrate.auto_entries と同じ引き方の簡易版。S5 を import しない）
+    certs = entry_certs(names, certs)
+    return lss, AnyGoal([MinimalGoal(ls, start_moves=start_moves, cert=certs.get(n), soft=soft) for ls, n in zip(lss, names)])
+
+
+def entry_certs(names: Sequence[str], certs: dict | None = None) -> dict:
+    """入口名 → 証明書。certs に無い入口は登録簿（entries → rejected の順）で入口名が同じ行の証明書（moves のあるもの）を引く。"""
+    certs = {k: v for k, v in (certs or {}).items() if v and v.get("moves")}   # 手の記録の無い証明書は無いものとして登録簿で引き直す
+    if any(not certs.get(n) for n in names):   # discovery.killrate.auto_entries と同じ引き方の簡易版（S5 を import しない）
         from ..base import registry
         reg = registry.load()
         for kind in ("entries", "rejected"):
@@ -51,4 +57,4 @@ def entry_goals(items: Sequence, *, start_moves: int = 0, certs: dict | None = N
                 c = row.get("certificate") or None
                 if n in names and not certs.get(n) and c and c.get("moves"):
                     certs[n] = c
-    return lss, AnyGoal([MinimalGoal(ls, start_moves=start_moves, cert=certs.get(n), soft=soft) for ls, n in zip(lss, names)])
+    return certs
