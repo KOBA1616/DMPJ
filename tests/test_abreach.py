@@ -62,3 +62,20 @@ def test_fair_reach_chance_and_widths(rules):
 
     assert fair_reach(_game(rules), G(), "beam", chance_k=2, width=4, max_turn=6)["reached"]
     assert fair_reach(_game(rules), G(), "beam", widths=(2, 8), max_turn=6, max_cands=3)["reached"]
+
+
+def test_fair_reach_commit_eval(rules):
+    """commit_eval: マナに置く/置かない（charge:T001 と pass）を、候補ごとに分布方式の分岐で続けて評価し、届く方（置く）を選ぶ。"""
+    from dmsim.search.abreach import fair_reach
+
+    class G:
+        def met(self, e):
+            from dmsim.engine.view import zone_counts
+            return zone_counts(e, 0, "mana").get("T001", 0) >= 2
+
+        def fraction(self, e):
+            from dmsim.engine.view import zone_counts
+            return min(zone_counts(e, 0, "mana").get("T001", 0), 2) / 2
+
+    r = fair_reach(_game(rules), G(), "beam", chance_k=2, width=4, max_turn=4, commit_eval=2)
+    assert r["reached"] and r["turn"] <= 3
