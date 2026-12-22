@@ -4,7 +4,7 @@
 use blake2::digest::{Update, VariableOutput};
 use blake2::Blake2bVar;
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
+use crate::val::{Map, Value};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -72,17 +72,17 @@ pub struct GameState {
     pub cards: Vec<Card>,
     pub continuous: Vec<Value>,
     pub deck_emptied: Vec<i64>,
-    pub declares: Map<String, Value>,
+    pub declares: Map,
     pub delayed: Vec<Value>,
     pub enter_limits: Vec<Value>,
     pub ev_seq: i64,
     pub extra_turn: bool,
     pub extra_turns: Vec<i64>,
     pub first_player: i64,
-    pub game_counters: Map<String, Value>,
+    pub game_counters: Map,
     pub hold: Vec<i64>,
     pub pending: Vec<Value>,
-    pub prev_counters: Map<String, Value>,
+    pub prev_counters: Map,
     pub r#pub: Vec<Value>,
     pub result: Option<Value>,
     pub rng: u64,
@@ -96,7 +96,7 @@ pub struct GameState {
     pub tasks: Vec<Value>,
     pub trace: Option<Vec<Value>>,
     pub turn: i64,
-    pub turn_counters: Map<String, Value>,
+    pub turn_counters: Map,
     pub untap_caps: Vec<Value>,
     pub waiting: Option<Value>,
     pub windows: Vec<i64>,

@@ -41,11 +41,11 @@ pub struct CardDef {
     #[serde(default)]
     pub over_hyper: bool,                   // OVERハイパー化（2体タップ）
     #[serde(default)]
-    pub mods_out: Vec<serde_json::Value>,   // 常在型の mod 一覧 {affects, if?, mod}（自分への条件つき付与と、他の札に及ぶ player_rush・付与・コスト増減）
+    pub mods_out: Vec<crate::val::Value>,   // 常在型の mod 一覧 {affects, if?, mod}（自分への条件つき付与と、他の札に及ぶ player_rush・付与・コスト増減）
     #[serde(default)]
     pub keywords: Vec<String>,
     #[serde(default)]
-    pub abil: Vec<serde_json::Value>,
+    pub abil: Vec<crate::val::Value>,
     #[serde(default)]
     pub allow: Vec<String>,
     #[serde(default)]
@@ -55,29 +55,29 @@ pub struct CardDef {
     #[serde(default)]
     pub shield_allow: Vec<String>,
     #[serde(default)]
-    pub allow_x: Vec<serde_json::Value>,   // 辞書形の allow（無条件の禁止があって効かないもの。特性に並べるだけ）
+    pub allow_x: Vec<crate::val::Value>,   // 辞書形の allow（無条件の禁止があって効かないもの。特性に並べるだけ）
     #[serde(default)]
-    pub deny_x: Vec<serde_json::Value>,   // 相手側のカードで決まる禁止 {action, other}
+    pub deny_x: Vec<crate::val::Value>,   // 相手側のカードで決まる禁止 {action, other}
     #[serde(default)]
-    pub power_when: Vec<serde_json::Value>,   // {amount, when, opponent_filter?}
+    pub power_when: Vec<crate::val::Value>,   // {amount, when, opponent_filter?}
     #[serde(default)]
-    pub battle_power: Vec<serde_json::Value>, // {amount, only?, opponent_filter?}
+    pub battle_power: Vec<crate::val::Value>, // {amount, only?, opponent_filter?}
     #[serde(default)]
     pub battle_ind: bool,
     #[serde(default)]
     pub battle_ind_blocking: bool,
     #[serde(default)]
-    pub battle_ind_filters: Vec<serde_json::Value>,
+    pub battle_ind_filters: Vec<crate::val::Value>,
     #[serde(default)]
     pub flags: Vec<String>,   // 自身の真偽の特性（must_be_blocked / unblockable_vs_creatures）
     #[serde(default)]
-    pub power_if: Vec<(serde_json::Value, i64)>,   // 条件つきのパワー修整（条件, 修整値）
+    pub power_if: Vec<(crate::val::Value, i64)>,   // 条件つきのパワー修整（条件, 修整値）
     #[serde(default)]
-    pub deny_if: Vec<(serde_json::Value, Vec<String>)>,   // 条件つきの自分への禁止（条件, 禁止する行動）
+    pub deny_if: Vec<(crate::val::Value, Vec<String>)>,   // 条件つきの自分への禁止（条件, 禁止する行動）
     #[serde(default)]
-    pub shield_allow_if: Vec<serde_json::Value>,   // シールドゾーンで条件を満たす間だけ S・トリガーを得る条件（grant: s_trigger の if）
+    pub shield_allow_if: Vec<crate::val::Value>,   // シールドゾーンで条件を満たす間だけ S・トリガーを得る条件（grant: s_trigger の if）
     #[serde(default)]
-    pub spell: Vec<serde_json::Value>,      // 呪文の効果（plain な呪文だけ。Python の CardDef.spell）
+    pub spell: Vec<crate::val::Value>,      // 呪文の効果（plain な呪文だけ。Python の CardDef.spell）
     #[serde(default)]
     pub zt: bool,                           // バトルゾーン以外で働く誘発型能力を持つ（Python の zone_trigger_defs）
     #[serde(default = "default_resolve_to")]
@@ -85,7 +85,7 @@ pub struct CardDef {
     #[serde(default)]
     pub faces: Vec<CardDef>,
     #[serde(default)]
-    pub evolve_from: Option<serde_json::Value>,   // 進化元の条件（zone を除く filter）。進化でなければ None
+    pub evolve_from: Option<crate::val::Value>,   // 進化元の条件（zone を除く filter）。進化でなければ None
     #[serde(default)]
     pub evolve_zone: String,
     #[serde(default)]

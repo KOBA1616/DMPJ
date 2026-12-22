@@ -6,6 +6,8 @@ mod rules;
 mod setup;
 mod state;
 mod search;
+#[macro_use]
+mod val;
 mod vecenv;
 
 use pyo3::exceptions::PyValueError;
@@ -152,7 +154,7 @@ impl PyEngine {
         Ok((r.reached, r.nodes, r.best_fraction, r.fin.map(|(e, l)| (PyEngine { e }, l)), r.best.map(|(s, e, l)| (s, PyEngine { e }, l))))
     }
     fn log(&self) -> String {
-        serde_json::Value::Array(self.e.log.clone()).to_string()
+        crate::val::Value::Array(self.e.log.clone()).to_string()
     }
 }
 
@@ -208,7 +210,7 @@ pub(crate) fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T
 }
 
 /// 組み込み方策で1つの決定に答える。policy: "first"（最小数を先頭から）| "random"（一様乱択、Python の random_policy と同じ分布）
-pub(crate) fn batch_answer(d: &serde_json::Value, policy: &str, rng: &mut BatchRng) -> Vec<i64> {
+pub(crate) fn batch_answer(d: &crate::val::Value, policy: &str, rng: &mut BatchRng) -> Vec<i64> {
     let n = d["options"].as_array().map_or(0, |a| a.len()) as i64;
     let min = d["min"].as_i64().unwrap_or(1).clamp(0, n);
     let max = d["max"].as_i64().unwrap_or(min).clamp(min, n);
@@ -239,10 +241,10 @@ fn run_batch(py: Python<'_>, rules_json: &str, states_json: &str, policy: &str, 
         let r: rules::Rules = serde_json::from_str(&rules_s).map_err(|e| e.to_string())?;
         let rules = std::sync::Arc::new(r);
         let states: Vec<String> = serde_json::from_str(&states_s).map_err(|e| e.to_string())?;
-        let results: Vec<serde_json::Value> = par_map(states.len(), |i| {
+        let results: Vec<crate::val::Value> = par_map(states.len(), |i| {
             let sj = &states[i];
             let mut rng = BatchRng((seed ^ (i as u64).wrapping_mul(0x9E3779B97F4A7C15)) | 1);
-            let one = (|| -> Result<serde_json::Value, engine::EngErr> {
+            let one = (|| -> Result<crate::val::Value, engine::EngErr> {
                 let s: GameState = serde_json::from_str(sj).map_err(|e| engine::EngErr::Illegal(e.to_string()))?;
                 let mut e = engine::Engine::new(s, rules.clone())?;
                 let mut decisions: i64 = 0;
@@ -254,8 +256,8 @@ fn run_batch(py: Python<'_>, rules_json: &str, states_json: &str, policy: &str, 
                     e.answer(ans)?;
                     decisions += 1;
                 }
-                let res = e.s.result.clone().unwrap_or(serde_json::Value::Null);
-                Ok(serde_json::json!({
+                let res = e.s.result.clone().unwrap_or(crate::val::Value::Null);
+                Ok(json!({
                     "winner": res["winner"].clone(),
                     "turn": res["turn"].clone(),
                     "decisions": decisions,
@@ -263,23 +265,23 @@ fn run_batch(py: Python<'_>, rules_json: &str, states_json: &str, policy: &str, 
             })();
             match one {
                 Ok(v) => v,
-                Err(e) => serde_json::json!({"error": format!("{e:?}")}),
+                Err(e) => json!({"error": format!("{e:?}")}),
             }
         });
-        Ok(serde_json::Value::Array(results).to_string())
+        Ok(crate::val::Value::Array(results).to_string())
     });
     out.map_err(PyValueError::new_err)
 }
 
 /// 局ごとのメタ情報と軌跡を、局の番号順に1本へつなぐ
-fn join_games(games: Vec<(serde_json::Value, Vec<u8>)>) -> (String, Vec<u8>) {
+fn join_games(games: Vec<(crate::val::Value, Vec<u8>)>) -> (String, Vec<u8>) {
     let mut buf = Vec::with_capacity(games.iter().map(|g| g.1.len()).sum());
     let mut meta = Vec::with_capacity(games.len());
     for (m, b) in games {
         meta.push(m);
         buf.extend_from_slice(&b);
     }
-    (serde_json::Value::Array(meta).to_string(), buf)
+    (crate::val::Value::Array(meta).to_string(), buf)
 }
 
 /// Phase 7: エンコードのパリティ確認用（1局面分の特徴を JSON で返す）。
@@ -297,7 +299,7 @@ fn encode_state_features(rules_json: &str, state_json: &str, player: i64, vocab_
 fn encode_options_features(rules_json: &str, state_json: &str, decision_json: &str, vocab_json: &str) -> PyResult<String> {
     let r: rules::Rules = serde_json::from_str(rules_json).map_err(|e| PyValueError::new_err(e.to_string()))?;
     let s: GameState = serde_json::from_str(state_json).map_err(|e| PyValueError::new_err(e.to_string()))?;
-    let d: serde_json::Value = serde_json::from_str(decision_json).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let d: crate::val::Value = serde_json::from_str(decision_json).map_err(|e| PyValueError::new_err(e.to_string()))?;
     let defns: Vec<String> = serde_json::from_str(vocab_json).map_err(|e| PyValueError::new_err(e.to_string()))?;
     let vocab = model::Vocab::build(&r, &defns);
     Ok(model::opts_json(&model::encode_options(&s, &d, &vocab)).to_string())
@@ -318,13 +320,13 @@ fn run_batch_model(py: Python<'_>, rules_json: &str, states_json: &str, weights_
         let rules = std::sync::Arc::new(r);
         let defns: Vec<String> = serde_json::from_str(&vocab_s).map_err(|e| e.to_string())?;
         let vocab = model::Vocab::build(&rules, &defns);
-        let wv: serde_json::Value = serde_json::from_str(&weights_s).map_err(|e| e.to_string())?;
+        let wv: crate::val::Value = serde_json::from_str(&weights_s).map_err(|e| e.to_string())?;
         let w = model::Weights::from_json(&wv);
         let states: Vec<String> = serde_json::from_str(&states_s).map_err(|e| e.to_string())?;
-        let games: Vec<(serde_json::Value, Vec<u8>)> = par_map(states.len(), |i| {
+        let games: Vec<(crate::val::Value, Vec<u8>)> = par_map(states.len(), |i| {
             let sj = &states[i];
             let mut buf: Vec<u8> = Vec::new();
-            let one = (|| -> Result<serde_json::Value, engine::EngErr> {
+            let one = (|| -> Result<crate::val::Value, engine::EngErr> {
                 let s: GameState = serde_json::from_str(sj).map_err(|e| engine::EngErr::Illegal(e.to_string()))?;
                 let mut e = engine::Engine::new(s, rules.clone())?;
                 Ok(model::run_game_model(&mut e, &w, &vocab,
@@ -332,7 +334,7 @@ fn run_batch_model(py: Python<'_>, rules_json: &str, states_json: &str, weights_
             })();
             (match one {
                 Ok(v) => v,
-                Err(e) => serde_json::json!({"error": format!("{e:?}"), "traj": []}),
+                Err(e) => json!({"error": format!("{e:?}"), "traj": []}),
             }, buf)
         });
         Ok(join_games(games))
@@ -370,15 +372,15 @@ fn run_batch2(py: Python<'_>, rules_json: &str, states_json: &str, seats_json: &
         let model_strs: Vec<String> = serde_json::from_str(&models_s).map_err(|e| e.to_string())?;
         let mut weights: Vec<model::Weights> = Vec::with_capacity(model_strs.len());
         for ms in &model_strs {
-            let wv: serde_json::Value = serde_json::from_str(ms).map_err(|e| e.to_string())?;
+            let wv: crate::val::Value = serde_json::from_str(ms).map_err(|e| e.to_string())?;
             weights.push(model::Weights::from_json(&wv));
         }
-        let seats_v: Vec<Vec<serde_json::Value>> = serde_json::from_str(&seats_s).map_err(|e| e.to_string())?;
+        let seats_v: Vec<Vec<crate::val::Value>> = serde_json::from_str(&seats_s).map_err(|e| e.to_string())?;
         let states: Vec<String> = serde_json::from_str(&states_s).map_err(|e| e.to_string())?;
-        let games: Vec<(serde_json::Value, Vec<u8>)> = par_map(states.len(), |i| {
+        let games: Vec<(crate::val::Value, Vec<u8>)> = par_map(states.len(), |i| {
             let sj = &states[i];
             let mut buf: Vec<u8> = Vec::new();
-            let one = (|| -> Result<serde_json::Value, engine::EngErr> {
+            let one = (|| -> Result<crate::val::Value, engine::EngErr> {
                 let s: GameState = serde_json::from_str(sj).map_err(|e| engine::EngErr::Illegal(e.to_string()))?;
                 let mut e = engine::Engine::new(s, rules.clone())?;
                 if seats_v[i].len() != 2 {
@@ -398,7 +400,7 @@ fn run_batch2(py: Python<'_>, rules_json: &str, states_json: &str, seats_json: &
             })();
             (match one {
                 Ok(v) => v,
-                Err(e) => serde_json::json!({"error": format!("{e:?}"), "traj": []}),
+                Err(e) => json!({"error": format!("{e:?}"), "traj": []}),
             }, buf)
         });
         Ok(join_games(games))

@@ -4,7 +4,8 @@
 //! 未移植の処理に当たったら Err(Unsupported) を返す。
 use crate::rules::Rules;
 use crate::state::GameState;
-use serde_json::{json, Map, Value};
+use crate::json;
+use crate::val::{Map, Value};
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -645,7 +646,7 @@ impl Engine {
         self.log.push(json!({"p": d["player"], "kind": d["kind"], "choice": choice, "keys": keys}));
         self.s.tasks.last_mut().unwrap()["answer"] = json!(choice);
         self.last_opts = match self.s.waiting.take() {
-            Some(Value::Object(mut o)) => match o.remove("options") { Some(Value::Array(a)) => Some(a), _ => None },
+            Some(mut d) => match d.as_object_mut().and_then(|o| o.remove("options")) { Some(Value::Arr(a)) => Some(std::sync::Arc::unwrap_or_clone(a)), _ => None },
             _ => None,
         };
         Ok(())
@@ -744,12 +745,12 @@ impl Engine {
             None => return uns("cands sel"),
         };
         if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
-            if obj.keys().all(|k| k == "exlife_of" || k == "count") {
+            if obj.keys().all(|k| *k == "exlife_of" || *k == "count") {
                 return Ok(self.exlife_cands(n, env));
             }
         }
         for k in obj.keys() {
-            if !["zone", "owner", "from_top", "filter", "ref", "other", "exclude"].contains(&k.as_str()) {
+            if !["zone", "owner", "from_top", "filter", "ref", "other", "exclude"].contains(&*k) {
                 return uns(format!("cands key {}", k));
             }
         }
@@ -800,8 +801,8 @@ impl Engine {
     /// from_top は単一ゾーンならそのプレイヤーの並び全体に、複数ゾーンなら山札だけに効く（「手札または山札の上1枚」）
     fn zone_cands(&self, sel: &Value, players: &[i64]) -> R<Vec<i64>> {
         let zs: Vec<String> = match &sel["zone"] {
-            Value::String(z) => vec![z.clone()],
-            Value::Array(a) => a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
+            Value::Str(z) => vec![z.as_str().to_string()],
+            Value::Arr(a) => a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
             _ => return uns("cands zone"),
         };
         for z in &zs {
@@ -839,8 +840,8 @@ impl Engine {
     fn filter_ok_chars(ch: &Value, f: &Value) -> bool {
         let strs = |v: &Value| -> Vec<String> {
             match v {
-                Value::String(x) => vec![x.clone()],
-                Value::Array(a) => a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
+                Value::Str(x) => vec![x.as_str().to_string()],
+                Value::Arr(a) => a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
                 _ => vec![],
             }
         };
@@ -848,7 +849,7 @@ impl Engine {
         let civs = strs(&ch["civs"]);
         let races = strs(&ch["races"]);
         for (k, v) in f.as_object().into_iter().flatten() {
-            let ok = match k.as_str() {
+            let ok = match *k {
                 "types" => strs(v).iter().any(|x| types.contains(x)),
                 "not_types" => !strs(v).iter().any(|x| types.contains(x)),
                 "civs" => strs(v).iter().any(|x| civs.contains(x)),
@@ -890,7 +891,7 @@ impl Engine {
         if !o.values().any(|v| v.is_object()) {
             return Ok(f.clone());
         }
-        let mut out = serde_json::Map::new();
+        let mut out = crate::val::Map::new();
         for (k, v) in o {
             out.insert(k.clone(), if v.is_object() { json!(self.eval_num(v, env)?) } else { v.clone() });
         }
@@ -947,7 +948,7 @@ impl Engine {
             _ => return uns("cond shape"),
         };
         let (k, v) = o.iter().next().unwrap();
-        match k.as_str() {
+        match *k {
             "exists" => Ok(!self.candidates_ro(v, env)?.is_empty()),
             "cmp" => {
                 let a = v.as_array().filter(|a| a.len() == 3);
@@ -984,7 +985,7 @@ impl Engine {
                 for x in l {
                     rs.push(self.eval_cond(x, env)?);
                 }
-                Ok(if k == "all" { rs.iter().all(|&b| b) } else { rs.iter().any(|&b| b) })
+                Ok(if *k == "all" { rs.iter().all(|&b| b) } else { rs.iter().any(|&b| b) })
             }
             "is_turn" => {
                 let you = env["you"].as_i64().unwrap();
@@ -1024,7 +1025,7 @@ impl Engine {
         let obj = sel.as_object().unwrap();
         let you = env["you"].as_i64().unwrap();
         if let Some(n) = obj.get("exlife_of").and_then(|v| v.as_str()) {
-            if obj.keys().all(|k| k == "exlife_of" || k == "count") && sel.get("count").map_or(true, |c| c == 1) {
+            if obj.keys().all(|k| *k == "exlife_of" || *k == "count") && sel.get("count").map_or(true, |c| c == 1) {
                 let l = self.exlife_cands(n, env);
                 if l.len() > 1 {
                     return uns("exlife_of choose");
@@ -1032,12 +1033,12 @@ impl Engine {
                 return Ok(Ok(l));
             }
         }
-        if sel.get("ref").map_or(false, |v| v == "self") && obj.keys().all(|k| k == "ref" || k == "count") && sel.get("count").map_or(true, |c| c == 1) {
+        if sel.get("ref").map_or(false, |v| v == "self") && obj.keys().all(|k| *k == "ref" || *k == "count") && sel.get("count").map_or(true, |c| c == 1) {
             let me = env["self"].clone();
             return Ok(Ok(if self.alive(&me) { vec![me[0].as_i64().unwrap()] } else { vec![] }));
         }
         for k in obj.keys() {
-            if !["zone", "owner", "count", "from_top", "filter", "chooser", "look", "ref", "up_to", "other", "under_of", "exclude"].contains(&k.as_str()) {
+            if !["zone", "owner", "count", "from_top", "filter", "chooser", "look", "ref", "up_to", "other", "under_of", "exclude"].contains(&*k) {
                 return uns(format!("selector key {}", k));
             }
         }
@@ -1192,13 +1193,13 @@ impl Engine {
         let c = &self.s.cards[cid as usize];
         let sl = |v: &Value| -> Vec<String> {
             match v {
-                Value::String(x) => vec![x.clone()],
-                Value::Array(a) => a.iter().filter_map(|x| x.as_str().map(|y| y.to_string())).collect(),
+                Value::Str(x) => vec![x.as_str().to_string()],
+                Value::Arr(a) => a.iter().filter_map(|x| x.as_str().map(|y| y.to_string())).collect(),
                 _ => vec![],
             }
         };
         for (k, v) in f.as_object().unwrap() {
-            let ok = match k.as_str() {
+            let ok = match *k {
                 "types" => { let et = self.eff_types(cid); sl(v).iter().any(|t| et.contains(t)) },
                 "not_types" => { let et = self.eff_types(cid); !sl(v).iter().any(|t| et.contains(t)) },
                 "civs" => sl(v).iter().any(|t| d.civs.contains(t)),
@@ -1238,7 +1239,7 @@ impl Engine {
                     Some("bad") => d.abil.iter().any(|ab| ab.get("mod").and_then(|m| m.get("opt_reduce")).and_then(|o| o.get("then")).and_then(|t| t.as_str()) == Some("destroy")),
                     // knight_magic（第740弾）: 呪文本体（ツインパクトは呪文面）に if＋may 再実行イディオムがあるか（Python 版 _pattern_of と同判定）
                     Some("knight_magic") => {
-                        let has_km = |ops: &Vec<serde_json::Value>| ops.iter().any(|o| {
+                        let has_km = |ops: &Vec<crate::val::Value>| ops.iter().any(|o| {
                             o.get("op").and_then(|x| x.as_str()) == Some("if")
                                 && o.get("cond").and_then(|c| c.get("exists")).map(|ex| {
                                     ex.get("zone").and_then(|x| x.as_str()) == Some("bz")
@@ -1907,7 +1908,7 @@ impl Engine {
             self.step_done();
             return Ok(None);
         }
-        self.s.turn_counters.insert("attacked".into(), json!(true));
+        self.s.turn_counters.insert("attacked", json!(true));
         let att = self.refv(o["cid"].as_i64().unwrap());
         self.push(vec![json!({"t": "attack", "attacker": att, "target": o["target"], "phase": 0, "cp": true})]);
         Ok(None)
@@ -2024,9 +2025,9 @@ impl Engine {
             let nd = self.s.turn_counters.get(&kd).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
             self.s.turn_counters.insert(kd, json!(nd));   // 攻撃回数の制限用（第254弾。Python combat.py と同じ）
             let n = self.s.turn_counters.get("attack_no").and_then(|v| v.as_i64()).unwrap_or(0) + 1;
-            self.s.turn_counters.insert("attack_no".into(), json!(n));
+            self.s.turn_counters.insert("attack_no", json!(n));
             self.tset("ano", json!(n));
-            self.s.turn_counters.insert("current_attack".into(), json!(n));
+            self.s.turn_counters.insert("current_attack", json!(n));
             let rec = json!({"ev": "attack", "subject": att, "target": target, "controller": a});
             let e = self.ev_task(vec![rec.clone()]);
             self.push(vec![e, Self::decl(a, "attack", &rec)]);
@@ -2346,7 +2347,7 @@ impl Engine {
             }
             "break" => {
                 // 効果でブレイクする（Python op_break）。player は被害者（既定 opp）、chooser はシールドを選ぶ側、st_first は S・トリガーを先に解決
-                if op.as_object().unwrap().keys().any(|k| !["op", "player", "count", "st_first", "chooser"].contains(&k.as_str())) {
+                if op.as_object().unwrap().keys().any(|k| !["op", "player", "count", "st_first", "chooser"].contains(&*k)) {
                     return uns("break options");
                 }
                 let you = env["you"].as_i64().unwrap();
@@ -2497,8 +2498,8 @@ impl Engine {
                     && ab["when"]["to"] == "bz" && ab["when"]["subject"] == "self";
                 fn uses_cip(x: &Value) -> bool {
                     match x {
-                        Value::Object(m) => m.get("op").map_or(false, |v| v == "use_cip") || m.values().any(uses_cip),
-                        Value::Array(a) => a.iter().any(uses_cip),
+                        Value::Obj(m) => m.get("op").map_or(false, |v| v == "use_cip") || m.values().any(uses_cip),
+                        Value::Arr(a) => a.iter().any(uses_cip),
                         _ => false,
                     }
                 }
@@ -2590,7 +2591,7 @@ impl Engine {
                 deferred = true;
             }
             "if" => {
-                if op.as_object().unwrap().keys().any(|k| !["op", "cond", "then", "else"].contains(&k.as_str())) {
+                if op.as_object().unwrap().keys().any(|k| !["op", "cond", "then", "else"].contains(&*k)) {
                     return uns("if options");
                 }
                 let br = if self.eval_cond(&op["cond"], &env)? { op.get("then") } else { op.get("else") };
@@ -2943,7 +2944,7 @@ impl Engine {
                     let eid = rec["_eid"].clone();
                     // Python は seen をリストで持つ（アバレチェーン2度目対応）。形を合わせる
                     let seen_list: Vec<Value> = match self.s.turn_counters.get(&key) {
-                        Some(Value::Array(a)) => a.clone(),
+                        Some(Value::Arr(a)) => (**a).clone(),
                         Some(v) => vec![v.clone()],
                         None => vec![],
                     };
@@ -3328,7 +3329,7 @@ impl Engine {
         }).collect();
         let tasks: Vec<Value> = self.s.tasks.iter().map(|t| json!([t["t"], t.get("phase").cloned().unwrap_or(Value::Null),
             t.get("pc").cloned().unwrap_or(Value::Null), t.get("i").cloned().unwrap_or(Value::Null), t.get("sub").cloned().unwrap_or(Value::Null)])).collect();
-        let mut zones = serde_json::Map::new();
+        let mut zones = crate::val::Map::new();
         for (z, zd) in &self.rules.zones {
             if zd.shared || z == "hold" {
                 continue;
@@ -3531,7 +3532,7 @@ impl Engine {
         let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
             "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": [], "grant_tap_reduce": []});
         for (k, v) in extra.as_object().unwrap() {
-            chars[k.as_str()] = v.clone();
+            chars[*k] = v.clone();
         }
         chars
     }
@@ -4174,7 +4175,7 @@ impl Engine {
                             let d = self.def(c);
                             let snap = json!({"cost": d.cost, "types": d.types, "civs": d.civs});
                             let k = format!("hist:used:{}", rc);
-                            let e = self.s.turn_counters.entry(k).or_insert(json!([]));
+                            let e = self.s.turn_counters.entry_or(&k, json!([]));
                             e.as_array_mut().unwrap().push(snap);
                         }
                     }
@@ -4248,13 +4249,13 @@ impl Engine {
                         let d = self.def(c);
                         let snap = json!({"cost": d.cost, "types": d.types, "civs": d.civs});
                         let k = format!("hist:used:{}", p);
-                        let e = self.s.turn_counters.entry(k).or_insert(json!([]));
+                        let e = self.s.turn_counters.entry_or(&k, json!([]));
                         e.as_array_mut().unwrap().push(snap);
                     }
                     if rec.get("unpaid").and_then(|v| v.as_bool()) == Some(true) {   // 第835弾: マナをタップせずに唱えた呪文の履歴
                         self.hist_bump("cast_unpaid", p, 1);
                         if let Some(c) = rec["subject"][0].as_i64() {
-                            let e = self.s.turn_counters.entry(format!("cast_unpaid:{}", p)).or_insert(json!([]));
+                            let e = self.s.turn_counters.entry_or(&format!("cast_unpaid:{}", p), json!([]));
                             e.as_array_mut().unwrap().push(json!(c));
                         }
                     }

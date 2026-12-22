@@ -1,7 +1,8 @@
 //! 対戦の準備（Python 版 Engine.new_game と同じ手順）。
 use crate::state::{Card, GameState};
 use serde::Deserialize;
-use serde_json::{json, Map, Value};
+use crate::json;
+use crate::val::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
 /// Python 側（dmsim/engine/rustcore.py）がルール・カード定義から作る、準備に必要な情報。

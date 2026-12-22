@@ -6,7 +6,7 @@ use crate::engine::{EngErr, Engine};
 use blake2::digest::{Update, VariableOutput};
 use blake2::Blake2bVar;
 use serde::Deserialize;
-use serde_json::Value;
+use crate::val::Value;
 use std::collections::HashSet;
 use std::sync::Arc;
 
