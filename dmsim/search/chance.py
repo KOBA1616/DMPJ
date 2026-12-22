@@ -21,7 +21,7 @@ from ..belief.pool import hidden_cids, pools
 JOINT_MAX = 6
 # 公平探索（M への到達・勝ち切り）で見えない札をどう扱うかの既定。"dist"=確率分布方式（ここ）/ "vote"=従来（決定化ごとの多数決）。
 # 比べる相手と切り戻しのために残す。環境変数 DMSIM_FAIR_MODE で切り替える
-FAIR_MODE = os.environ.get("DMSIM_FAIR_MODE", "vote")
+FAIR_MODE = os.environ.get("DMSIM_FAIR_MODE", "dist")
 
 
 def _ids(eng: Engine, z: str, p: int) -> list:

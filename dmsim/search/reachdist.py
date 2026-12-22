@@ -20,6 +20,7 @@ from .reachsearch import GOAL_W, QUIET_KINDS
 from .turn import candidates, charge_only_policy
 
 SPEED_W = 0.02      # 1ターン早く届くごとの上乗せ
+LATE = 0.3          # 締め切りのターンに着く到達の値（worth）。測定で勝てた割合は、1ターン前までに着いた局の約4分の1だった（docs §5.2）
 TIE_W = 0.002       # 見積もりが同じ局面の順を、従来の点数（priority）で付けるための小さな重み
 # 残りの自分ターン k ごとの (a, b)。測定対象でない8デッキ×16局（seed 1000〜1015、決定化1×180）で、自分のターンの始めの充足率と
 # その局が届いたかをロジスティック回帰した値（2026-12-22、docs/dcg-ai-survey-20261222.md §5）。デッキ別の値は持たない
@@ -32,6 +33,12 @@ def later(frac: float, k: int) -> float:
         return 0.0
     a, b = LATER[min(k, len(LATER) - 1)]
     return 1.0 / (1.0 + math.exp(-(a - b * (1.0 - frac))))
+
+
+def worth(k: int, late: float) -> float:
+    """自分のターンが k 回残った状態で M に着くことの値。残りが無い（締め切りのターンに着く）到達は late、1回以上残れば 1。
+    M に着いてから勝つまでには、周を回すマナと手番が要る。着いた局のうち勝てる割合は、着くのが早いほど高い。"""
+    return 1.0 if k > 0 else late
 
 
 def own_left(eng, me: int, last: int) -> int:
@@ -62,8 +69,9 @@ def _key(cur, d, me: int, pins: frozenset) -> bytes:
 
 
 def search(root: Engine, goal, me: int, width: int, hz: int, branches: int, rnd: random.Random, opp_policy, known=(), max_cands: int = 6,
-           last: int | None = None, max_depth: int = 80) -> dict:
-    """root（自分の決定待ち、決定化済み）からの木。{"edges": [(手, 期待値)] 良い順, "plan": 最良の手の先の手順, "nodes"}。"""
+           last: int | None = None, max_depth: int = 80, late: float = 1.0) -> dict:
+    """root（自分の決定待ち、決定化済み）からの木。{"edges": [(手, 期待値)] 良い順, "plan": 最良の手の先の手順, "nodes"}。
+    late: 締め切りのターンに着く到達の値（worth）。1.0 は早い到達と同じ値。"""
     w, ts = Weights(), _Settler(me, opp_policy, hz)
     last = hz if last is None else last        # 締め切りの通しターン（hz は先読みの範囲）
     N = [_N(None, 0.0, ())]
@@ -113,14 +121,16 @@ def search(root: Engine, goal, me: int, width: int, hz: int, branches: int, rnd:
                     kids.append((p, len(N)))
                     N.append(node)
                     if goal.met(child) and turn_of(child) <= hz:
-                        node.h = node.v = 1.0 + SPEED_W * (hz - turn_of(child))
-                        node.sure = True
+                        g = worth(own_left(child, me, last), late)
+                        node.h = node.v = g + SPEED_W * (hz - turn_of(child))
+                        node.sure = g >= 1.0          # 値の低い到達では打ち切らず、もっと早い到達を探し続ける
                         continue
                     if result_of(child) is not None:
                         continue
                     pr, fr = priority(child, me, w), goal.fraction(child)
                     sc = pr + GOAL_W * fr
-                    node.h = node.v = later(fr, own_left(child, me, last)) + TIE_W * (fr + math.tanh(pr / GOAL_W))
+                    lk = own_left(child, me, last)
+                    node.h = node.v = later(fr, lk) * (worth(lk - 1, late) + worth(1, late)) / 2 + TIE_W * (fr + math.tanh(pr / GOAL_W))
                     if cd is not None:
                         light(child)
                         nxt.push(sc, len(N) - 1, (len(N) - 1, child))
@@ -152,8 +162,8 @@ def search(root: Engine, goal, me: int, width: int, hz: int, branches: int, rnd:
     return {"edges": [(ch, v) for ch, v, _ in edges], "plan": plan, "nodes": used, "cut": cut}
 
 
-def fair_reach_dist(eng: Engine, goal, me: int = 0, width: int = 60, horizon: int = 2, branches: int = 3, max_turn: int = 8, seed: int = 0,
-                    opp_policy=None, known=(), max_cands: int = 6, commit: bool = True) -> dict:
+def fair_reach_dist(eng: Engine, goal, me: int = 0, width: int = 30, horizon: int = 1, branches: int = 3, max_turn: int = 8, seed: int = 0,
+                    opp_policy=None, known=(), max_cands: int = 6, commit: bool = True, late: float = LATE) -> dict:
     """公平版の M 到達（分布方式）。戻り値は abreach.fair_reach と同じ {"reached", "turn", "nodes", "engine"/"last"} に searches・kept を足した物。
     commit: 見えない札が新しく見えるまでは、前の探索で見つけた手順を続ける（引き直しで計画がぶれるのを防ぎ、探索の回数を減らす）。"""
     opp_policy = opp_policy or charge_only_policy
@@ -183,7 +193,7 @@ def fair_reach_dist(eng: Engine, goal, me: int = 0, width: int = 60, horizon: in
             eng.answer(cs[0])
             continue
         r = search(e, goal, me, width, min(turn_of(eng) + horizon, max_turn), branches, random.Random(seed * 7_368_787 + k), opp_policy, known, max_cands,
-                   last=max_turn)
+                   last=max_turn, late=late)
         used += r["nodes"]
         searches += 1
         plan, plan_hid = [list(x) for x in r["plan"][1:]], hid

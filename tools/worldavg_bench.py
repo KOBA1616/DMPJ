@@ -1,6 +1,6 @@
 """公平な M 到達の、根の手の比べ方の比較（fair_reach の票 対 worldavg の平均）。同じ局・同じ入口で、到達と CPU 秒を1局1行で追記する（済んだ局は飛ばす）。
   python tools/run_quiet.py -- python tools/worldavg_bench.py --pairs saga_user_v1:saga --arms base,avg2c --seeds 24 --first-seed 300
-腕の書き方: base=票1×180（決定化）、voteN=票N×180、k3=PR #941 の既定、kKwWhH=次の1枚をK種・幅W・先読みH、distB[c][hH][wW]=分布方式（B 本に分ける）、avgN[c][hH][wW][f]=平均（N世界、c=手順の持ち越し、h=先読み、w=幅、f=半減なし）。"""
+腕の書き方: base=票1×180（決定化）、voteN=票N×180、k3=PR #941 の既定、kKwWhH=次の1枚をK種・幅W・先読みH、distB[c][hH][wW][eP]=分布方式（B 本に分ける、P=締め切りのターンに着く到達の値％）、avgN[c][hH][wW][f]=平均（N世界、c=手順の持ち越し、h=先読み、w=幅、f=半減なし）。"""
 import argparse, json, re, sys, time
 from multiprocessing import Pool
 from pathlib import Path
@@ -26,9 +26,9 @@ def arm_kw(arm):
     m = re.fullmatch(r"k(\d+)w(\d+)h(\d+)", arm)      # k3w120h1 = 2026-12-22 の既定（PR #946・#948）
     if m:
         return "vote", {"chance_k": int(m[1]), "width": int(m[2]), "horizon": int(m[3])}
-    m = re.fullmatch(r"dist(\d+)(c?)(?:h(\d+))?(?:w(\d+))?", arm)
+    m = re.fullmatch(r"dist(\d+)(c?)(?:h(\d+))?(?:w(\d+))?(?:e(\d+))?", arm)
     if m:
-        return "dist", {"branches": int(m[1]), "commit": bool(m[2]), "horizon": int(m[3] or 2), "width": int(m[4] or 60)}
+        return "dist", {"branches": int(m[1]), "commit": bool(m[2]), "horizon": int(m[3] or 2), "width": int(m[4] or 60), "late": int(m[5] or 100) / 100}
     m = re.fullmatch(r"avg(\d+)(c?)(?:h(\d+))?(?:w(\d+))?(f?)", arm)
     return "avg", {"worlds": int(m[1]), "commit": bool(m[2]), "horizon": int(m[3] or 2), "width": int(m[4] or 60), "halving": not m[5]}
 
