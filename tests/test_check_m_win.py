@@ -85,3 +85,22 @@ def test_reason_order():
     assert K.reason({**r, "need": {"untap": None, "mana": None, "turn1": None, "turn2": 6}}) == "turn2"
     assert K.reason({"win": 4, "base": {"turn300": None, "turn1500": 4}, "need": {}}) == "budget"
     assert K.reason({**r, "need": {}}) == "cards"
+
+
+def test_can_play_sees_phase_and_mana(rules):
+    """「次の手を今打てる」は、チャージの選択からでも先を見て、マナが足りない・手番が違う時は False。"""
+    ls = L.load("auto/saga_user_v1_m")
+    e, _opp, _deck = K.synth_state(rules, ls, 1, 4)   # ターンの頭: 未タップ3＋チャージ1
+    e.advance()
+    assert K.can_play(e, "main", "play:dm22ex2-021")
+    dry = e.clone()
+    for c in dry.zlist("mana", 0):
+        dry.s.mut_card(c).tapped = True
+    assert not K.can_play(K._redo(dry), "main", "play:dm22ex2-021")
+    assert not K.can_play(e, "main", "play:T001")
+
+
+def test_origin_cost_from_certificate(rules, certs):
+    assert EC.origin_cost(rules, certs["auto/saga_user_v1_cert"]) == 3
+    assert EC.origin_cost(rules, certs["auto/akashic_hd2_cert"]) == 0   # 無料で使う起点
+    assert EC.origin_cost(rules, certs["auto/jashin_part_a_w1"]) == 0   # 攻撃の起点

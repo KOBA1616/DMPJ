@@ -386,6 +386,35 @@ def locate_mprime(rules, deck, m_eng, win_eng, opp, *, T: int, n: int = 8, need:
     return best
 
 
+def next_move(eng, script) -> list | None:
+    """M' からの手順で、チャージとパスを除いた最初の自分の手 [種類, 選択肢の鍵]。この手を打てることも M' の条件にする（フェイズ・マナの文明・召喚酔いをまとめて見る）。"""
+    for a in script:
+        if a["p"] == 0 and a["kind"] in ("main", "attack") and a["keys"] and a["keys"] != ["pass"]:
+            return [a["kind"], a["keys"][0]]
+    return None
+
+
+def can_play(eng, kind: str, key: str | None) -> bool:
+    """今の手番のうちに、種類 kind の選択で key（None ならパス以外の何か）を選べるか。チャージの選択ならチャージしない場合とする場合を試す。"""
+    d = eng.clone().advance()
+    if d is None or d["player"] != 0 or eng.s.active != 0:
+        return False
+    ks = [o["key"] for o in d["options"]]
+    if d["kind"] == kind:
+        return key in ks if key is not None else any(k != "pass" for k in ks)
+    if d["kind"] == "charge" or (d["kind"] == "main" and kind == "attack"):
+        for i, k in enumerate(ks):
+            if d["kind"] == "main" and k != "pass":
+                continue
+            e = eng.clone()
+            e.advance()
+            e.answer([i])
+            d2 = e.advance()
+            if d2 is not None and d2["kind"] != "charge" and d2["player"] == 0 and can_play(e, kind, key):
+                return True
+    return False
+
+
 def blanked(eng, cid: int, blank: str = "T001"):
     e = eng.clone()
     e.s.mut_card(cid).defn = blank
@@ -470,14 +499,20 @@ class MPrimeGoal:
             yield min(sum(1 for c in e.zlist("mana", 0) if not tapped_of(e, c)), sp["untapped"]), sp["untapped"]
         if "deck_max" in sp:
             n = len(e.zlist("deck", 0))
-            yield (3 if n <= sp["deck_max"] else 3 * max(0.0, 1 - (n - sp["deck_max"]) / 30)), 3
+            yield (0 if n == 0 else 3 if n <= sp["deck_max"] else 3 * max(0.0, 1 - (n - sp["deck_max"]) / 30)), 3
         if "opp_shields" in sp:
             n = len(e.zlist("shield", 1))
             yield (3 if n <= sp["opp_shields"] else 3 * max(0.0, 1 - (n - sp["opp_shields"]) / 5)), 3
 
     def met(self, e) -> bool:
         from dmsim.search.api import own_turn
-        return own_turn(e, 0) <= self.sp["own_turn"] and all(a >= b for a, b in self._terms(e))
+        if own_turn(e, 0) > self.sp["own_turn"] or not all(a >= b for a, b in self._terms(e)):
+            return False
+        nx = self.sp.get("next")
+        if not nx:
+            return True
+        named = {c for v in self.sp["named"].values() for c in v}
+        return can_play(e, nx[0], nx[1] if any(x in named for x in nx[1].split(":")) else None)
 
     def fraction(self, e) -> float:
         t = list(self._terms(e))
@@ -519,7 +554,7 @@ def mprime_of(rules, deck, m, opp, *, T=4, budget=1500) -> dict:
     if mp is not None:
         row["step"], row["steps"] = mp[1], mp[2]
         row["at_mprime"] = snap(mp[0], rules)
-        row["mprime"] = shrink_mprime(rules, deck, mp[0], opp, T=t)
+        row["mprime"] = {**shrink_mprime(rules, deck, mp[0], opp, T=t), "next": next_move(mp[0], fe.log[len(m.log) + mp[1]:])}
     return row
 
 
