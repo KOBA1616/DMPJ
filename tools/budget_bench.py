@@ -1,5 +1,5 @@
 """探索の予算配分の比較（同じ局・同じ入口で、公平/山札可視の M 到達率と所要秒を出す）。
-  python tools/run_quiet.py -- python tools/budget_bench.py --deck jashin_abyss_user1 --entry auto/jashin_part_a_w1 --mode fair --chance-k 3 --width 60 --horizon 2 --seeds 24
+  python tools/run_quiet.py -- python tools/budget_bench.py --deck jashin_abyss_user1 --entry auto/jashin_part_a_w1 --mode fair --chance-k 3 --width 120 --horizon 1 --seeds 24
 mode=fair: fair_reach(分布の種類数 chance_k（0 なら決定化数 n_det）× 幅 width × 先読み horizon)。mode=cheat: reach_target(幅 width, 山札可視)。
 入口は MinimalGoal(fill_any)。自分の4T打ち切り。結果は logs/budget/<tag>.json に全行を保存する。"""
 import argparse, json, sys, time
@@ -37,7 +37,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--deck", required=True); ap.add_argument("--entry", required=True)
     ap.add_argument("--mode", default="fair"); ap.add_argument("--seeds", type=int, default=24); ap.add_argument("--first-seed", type=int, default=100)
-    ap.add_argument("--n-det", type=int, default=1); ap.add_argument("--width", type=int, default=60); ap.add_argument("--horizon", type=int, default=2)
+    ap.add_argument("--n-det", type=int, default=1); ap.add_argument("--width", type=int, default=120); ap.add_argument("--horizon", type=int, default=1)
     ap.add_argument("--strategy", default="beam"); ap.add_argument("--max-own-turn", type=int, default=4); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--chance-k", type=int, default=3, help="分布で持つ探索: 次に引く札の種類を多い順に k 種で分岐（既定3、fair_reach と同じ。0=決定化 n_det 本）")
     ap.add_argument("--widths", default="", help="段階的な拡幅。例 30,90,270（空=--width だけ）")
