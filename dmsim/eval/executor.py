@@ -84,6 +84,12 @@ def find_certificate(rules, ls, seed: int = 1, **find) -> dict | None:
     return None
 
 
+def _bz_n(e, p: int) -> int:
+    """p が持つ場の札の数（場は両者で共有のゾーンなので controller で分ける。重なった下の札は数えない）。"""
+    cs = e.s.cards
+    return sum(1 for c in e.zlist("bz", p) if cs[c].controller == p and cs[c].top_of < 0)
+
+
 def _default_answer(d) -> list[int]:
     """起点まで進める間の既定の答え。パスがあればパス、並べ替えは全部をそのままの順、それ以外は最小枚数を先頭から。"""
     ks = [o["key"] for o in d["options"]]
@@ -474,7 +480,7 @@ def execute(rules, ls, cert: dict, win_moves: list | None, seed: int, *, max_tur
         return out
     out["final"] = {   # 勝てなかった局の終局の様子（原因の分類用の診断。勝ち切りの判定には使わない）
         "own_turn": own_turn(cur, 0), "winner": (cur.s.result or {}).get("winner"),
-        "opp_shields": len(cur.zlist("shield", 1)), "opp_bz": len(cur.zlist("bz", 1)), "my_bz": len(cur.zlist("bz", 0)),
+        "opp_shields": len(cur.zlist("shield", 1)), "opp_bz": _bz_n(cur, 1), "my_bz": _bz_n(cur, 0),
         "script_left": [len(scripts[t]) - ptr[t] for t in range(len(scripts))] if win_moves is not None else None,
         "approx": out.get("approx", 0), "skipped": len(out.get("skipped", [])), "passes": out.get("passes", 0), "finish_attacks": out.get("finish_attacks", 0)}
     if out["cause"] is None:
