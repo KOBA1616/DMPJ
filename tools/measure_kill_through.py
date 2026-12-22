@@ -38,6 +38,8 @@ def main(argv=None):
     ap.add_argument("--fair-width", type=int, default=None, help="info=fair の到達探索の幅（既定は fair_reach の既定）")
     ap.add_argument("--fair-horizon", type=int, default=None, help="info=fair の到達探索の先読みターン（既定 2）")
     ap.add_argument("--fair-vote", default=None, help="info=fair の多数決の重み count|reached|speed（既定 count）")
+    ap.add_argument("--fair-max-cands", type=int, default=None, help="info=fair の到達探索で1局面に試す手の上限（既定は fair_reach の既定）")
+    ap.add_argument("--fair-chance-k", type=int, default=None, help="info=fair の到達探索の分布分岐（次に引く札の種類数、0=決定化。既定は fair_reach の既定）")
     ap.add_argument("--opp", type=int, default=1)
     ap.add_argument("--max-own-turn", type=int, default=4)
     ap.add_argument("--workers", type=int, default=None)
@@ -53,7 +55,7 @@ def main(argv=None):
     entries = [e for e in a.entries.split(",") if e] if a.target == "m" else []
     r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
                      info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget, trace=a.trace, lap_hint=a.lap_hint, loop_more=a.loop_more, want_core=a.want_core, m_alts=a.m_alts, settled=not a.unsettled,
-                     **({"n_det": a.n_det} if a.n_det is not None else {}), fair_opts={k: v for k, v in (("width", a.fair_width), ("horizon", a.fair_horizon), ("vote", a.fair_vote)) if v is not None} or None,
+                     **({"n_det": a.n_det} if a.n_det is not None else {}), fair_opts={k: v for k, v in (("width", a.fair_width), ("horizon", a.fair_horizon), ("vote", a.fair_vote), ("max_cands", a.fair_max_cands), ("chance_k", a.fair_chance_k)) if v is not None} or None,
                      certs=reg, workers=a.workers, save=f"{a.save}-{a.deck}", start_moves=a.start_moves, start_soft=a.start_soft, laps=a.laps)
     print(json.dumps({"deck": a.deck, "path": r.get("path"), **r["summary"]}, ensure_ascii=False))
     return 0
