@@ -1,7 +1,7 @@
 {
- "time": "2026-12-15T15:54:59+0000",
- "head": "abe4fa65",
- "games": 3,
+ "time": "2026-12-22T18:46:26+0000",
+ "head": "f389ea74",
+ "games": 1,
  "errors": 0,
  "regression": {
   "akashic": {
@@ -19,6 +19,10 @@
   },
   "akashic_hd2_h": {
    "skipped": "no_certificate"
+  },
+  "akashic_hd2_h_cert": {
+   "ok": true,
+   "detail": "証明書を再生して 6/6 周が回帰（山札の差分 [0, 0, 0, 0, 0, "
   },
   "jashin_abyss_user1_attack": {
    "skipped": "no_certificate"
@@ -41,6 +45,14 @@
   "knight_dmc": {
    "skipped": "no_certificate"
   },
+  "lw-1790fc2067e6": {
+   "ok": true,
+   "detail": "証明書を再生して 3/1 周が回帰（山札の差分 [-3, -3, -3]）"
+  },
+  "lw-6b49fd7204e4": {
+   "ok": true,
+   "detail": "証明書を再生して 4/1 周が回帰（山札の差分 [-3, -3, -3, -3]"
+  },
   "saga": {
    "skipped": "no_certificate"
   },
@@ -58,17 +70,12 @@
  },
  "regression_failed": [],
  "stages": {
-  "registered": 4,
-  "none": 1
+  "none": 2,
+  "registered": 1
  },
- "skipped": {
-  "registered": 2
- },
+ "skipped": {},
  "registered": [
-  "lw-a28546a5fd04",
-  "lw-f1540df6e1e7",
-  "lw-1790fc2067e6",
-  "lw-6b49fd7204e4"
+  "lw-2560fbdd44d1"
  ],
  "adopted": [],
  "adopted_by_basis": {
@@ -76,7 +83,7 @@
   "fair": []
  },
  "certified": [],
- "seconds": 900.8,
+ "seconds": 1509.4,
  "config": {
   "decks": [
    "data/decks/saga_user_v1.yaml",
@@ -85,9 +92,12 @@
    "data/decks/akashic.yaml",
    "data/decks/akashic_focus.yaml",
    "data/decks/auto/akashic_cert.yaml",
+   "data/decks/auto/akashic_h_cert.yaml",
    "data/decks/auto/akashic_hd2_cert.yaml",
+   "data/decks/auto/akashic_hd2_h_cert.yaml",
    "data/decks/auto/autodeck_auto_jashin_part_a_w1_all.yaml",
    "data/decks/auto/autodeck_saga_v1_draw_mill.yaml",
+   "data/decks/auto/jashin_abyss_cert.yaml",
    "data/decks/auto/jashin_abyss_user1_cert.yaml",
    "data/decks/auto/jashin_abyss_user2_cert.yaml",
    "data/decks/auto/jashin_cycle_abyss.yaml",
@@ -142,9 +152,9 @@
    "data/decks/saga_legacy.yaml"
   ],
   "games_per_deck": 4,
-  "seed": 20261215,
-  "seconds": 600.0,
-  "total_seconds": 1499.940791130066,
+  "seed": 20261222,
+  "seconds": 300,
+  "total_seconds": 1499.7436101436615,
   "tail": 3,
   "max_decisions": 20000,
   "killrate_decks": [
@@ -188,189 +198,20 @@
   "budget": 200,
   "n_det": 4
  },
- "partial_phases": [],
- "killrate": {
-  "time": "2026-12-15T16:10:11+0000",
-  "target": 0.15,
-  "measured": 2,
-  "errors": 0,
-  "definition": "through",
-  "best": {
-   "entry": "auto/lw-1790fc2067e6,auto/lw-6b49fd7204e4,auto/lw-a28546a5fd04,auto/lw-f1540df6e1e7,auto/saga_user_v1_cert,auto/saga_user_v1_m,saga",
-   "deck": "data/decks/saga_user_v1.yaml",
-   "kill_estimate": 0.4167,
-   "entry_reach": 0.5417,
-   "finish_within": 0.7692
-  },
-  "meets_target": true,
-  "rows": [
-   {
-    "entry": "auto/lw-1790fc2067e6,auto/lw-6b49fd7204e4,auto/lw-a28546a5fd04,auto/lw-f1540df6e1e7,auto/saga_user_v1_cert,auto/saga_user_v1_m,saga",
-    "deck": "data/decks/saga_user_v1.yaml",
-    "games": 24,
-    "entry_reach": 0.5417,
-    "kill_estimate": 0.4167,
-    "kill_ci": [
-     0.2447,
-     0.6117
-    ],
-    "finish_within": 0.7692,
-    "causes": {
-     "no_reach": 11,
-     "opp": 10,
-     "win_step": 3
-    },
-    "definition": "through",
-    "basis_hash": "8c037be7f3",
-    "finish_best": "direct",
-    "by_finish": {
-     "script": {
-      "kill": 0,
-      "kill_rate": 0.0,
-      "kill_ci": [
-       0.0,
-       0.138
-      ]
-     },
-     "direct": {
-      "kill": 10,
-      "kill_rate": 0.4167,
-      "kill_ci": [
-       0.2447,
-       0.6117
-      ]
-     },
-     "hybrid": {
-      "kill": 0,
-      "kill_rate": 0.0,
-      "kill_ci": [
-       0.0,
-       0.138
-      ]
-     }
-    },
-    "meets_target": true
-   },
-   {
-    "entry": "auto/jashin_part_a,auto/jashin_part_a_w1,auto/jashin_part_a_w2,auto/lw-04dfb41fa53a,auto/lw-1f5ea88c3ac2,auto/lw-5d9223189612,auto/lw-710f0bfe789d,auto/lw-c48ee3efb34b,auto/lw-df186facffee",
-    "deck": "data/decks/jashin_abyss_user1.yaml",
-    "games": 24,
-    "entry_reach": 0.5417,
-    "kill_estimate": 0.0417,
-    "kill_ci": [
-     0.0074,
-     0.2024
-    ],
-    "finish_within": 0.0769,
-    "causes": {
-     "no_reach": 11,
-     "opp": 11,
-     "won": 1,
-     "win_step": 1
-    },
-    "definition": "through",
-    "basis_hash": "7c1d3fe203",
-    "finish_best": "script",
-    "by_finish": {
-     "script": {
-      "kill": 1,
-      "kill_rate": 0.0417,
-      "kill_ci": [
-       0.0074,
-       0.2024
-      ]
-     },
-     "direct": {
-      "kill": 1,
-      "kill_rate": 0.0417,
-      "kill_ci": [
-       0.0074,
-       0.2024
-      ]
-     },
-     "hybrid": {
-      "kill": 1,
-      "kill_rate": 0.0417,
-      "kill_ci": [
-       0.0074,
-       0.2024
-      ]
-     }
-    },
-    "meets_target": false
-   },
-   {
-    "entry": "auto/jashin_part_a,auto/jashin_part_a_w1,auto/jashin_part_a_w2,auto/lw-5d9223189612,auto/lw-df186facffee",
-    "deck": "data/decks/jashin_abyss_user2.yaml",
-    "skipped": "budget"
-   }
-  ],
-  "seconds": 910.9,
-  "attack": [
-   {
-    "id": "jashin_abyss_user1_attack",
-    "deck": "data/decks/jashin_abyss_user1.yaml",
-    "kill": 10,
-    "n": 24,
-    "kill_rate": 0.4167,
-    "kill_ci": [
-     0.2447,
-     0.6117
-    ],
-    "meets_target": true,
-    "registered": true
-   },
-   {
-    "id": "jashin_abyss_user2_attack",
-    "deck": "data/decks/jashin_abyss_user2.yaml",
-    "kill": 9,
-    "n": 24,
-    "kill_rate": 0.375,
-    "kill_ci": [
-     0.2116,
-     0.5729
-    ],
-    "meets_target": true,
-    "registered": true
-   },
-   {
-    "id": "saga_user_v1_attack",
-    "deck": "data/decks/saga_user_v1.yaml",
-    "kill": 1,
-    "n": 24,
-    "kill_rate": 0.0417,
-    "kill_ci": [
-     0.0074,
-     0.2024
-    ],
-    "meets_target": false,
-    "registered": true
-   }
-  ]
- },
- "certgap": {
-  "akashic_h": "error",
-  "akashic_hd2_h": "error",
-  "jashin_abyss": "error",
-  "jashin_abyss_user1": "error",
-  "jashin_abyss_user2": "error"
- },
+ "partial_phases": [
+  "certgap",
+  "killrate",
+  "rebuild"
+ ],
  "rust_sync": {
-  "status": "skipped"
+  "code": 0,
+  "status": "ok"
  },
  "entry_audit": {
   "audit_problems": [
    [
-    "akashic",
-    "旧定義(_v1)の入口を指している: data/loops/entry/akashic_v1.json（現行の入口へ置き換える）"
-   ],
-   [
-    "akashic_hd2",
-    "旧定義(_v1)の入口を指している: data/loops/entry/akashic_hd2_v1.json（現行の入口へ置き換える）"
-   ],
-   [
-    "saga",
-    "旧定義(_v1)の入口を指している: data/loops/entry/saga_v1.json（現行の入口へ置き換える）"
+    "saga_user_v1_attack",
+    "登録簿のidと入口のファイル名が違う: saga_user_v1_m"
    ]
   ],
   "missing_files": [
@@ -532,16 +373,24 @@
    ]
   ],
   "orphans": [
-   "data/loops/entry/akashic.json",
-   "data/loops/entry/akashic_hd2.json",
+   "data/loops/entry/akashic_hd2_v1.json",
+   "data/loops/entry/akashic_v1.json",
    "data/loops/entry/drill_lock.json",
    "data/loops/entry/jashin_abyss.json",
-   "data/loops/entry/saga.json"
+   "data/loops/entry/saga_v1.json"
   ],
   "reach": [],
   "skipped": [
    [
+    "akashic",
+    "予算切れ（翌日に続き）"
+   ],
+   [
     "akashic_h",
+    "予算切れ（翌日に続き）"
+   ],
+   [
+    "akashic_hd2",
     "予算切れ（翌日に続き）"
    ],
    [
@@ -550,6 +399,10 @@
    ],
    [
     "akashic_hd2_h",
+    "予算切れ（翌日に続き）"
+   ],
+   [
+    "akashic_hd2_h_cert",
     "予算切れ（翌日に続き）"
    ],
    [
@@ -573,6 +426,10 @@
     "予算切れ（翌日に続き）"
    ],
    [
+    "saga",
+    "予算切れ（翌日に続き）"
+   ],
+   [
     "saga_cert",
     "予算切れ（翌日に続き）"
    ],
@@ -586,26 +443,15 @@
    "width": 200,
    "max_own_turn": 4
   },
-  "seconds": 10
+  "seconds": 11
  },
  "files_to_commit": [
   "data/discovery/hunt_latest.json",
   "data/discovery/hunt_runs.jsonl",
   "data/registry/combos.yaml",
-  "data/decks/auto/lw-1790fc2067e6.yaml",
-  "data/decks/auto/lw-6b49fd7204e4.yaml",
-  "data/decks/auto/lw-a28546a5fd04.yaml",
-  "data/decks/auto/lw-f1540df6e1e7.yaml",
-  "data/discovery/killrate_daily.jsonl",
-  "data/discovery/killrate_runs.jsonl",
-  "data/loops/entry/auto/lw-1790fc2067e6.json",
-  "data/loops/entry/auto/lw-6b49fd7204e4.json",
-  "data/loops/entry/auto/lw-a28546a5fd04.json",
-  "data/loops/entry/auto/lw-f1540df6e1e7.json",
-  "data/loops/route/lw-1790fc2067e6_chain.yaml",
-  "data/loops/route/lw-6b49fd7204e4_chain.yaml",
-  "data/loops/route/lw-a28546a5fd04_chain.yaml",
-  "data/loops/route/lw-f1540df6e1e7_chain.yaml"
+  "data/decks/auto/lw-2560fbdd44d1.yaml",
+  "data/loops/entry/auto/lw-2560fbdd44d1.json",
+  "data/loops/route/lw-2560fbdd44d1_chain.yaml"
  ],
  "new_missing_files": []
 }
