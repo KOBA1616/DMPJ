@@ -21,6 +21,11 @@ impl Hasher for FastHasher {
 }
 pub type HashMap<K, V> = std::collections::HashMap<K, V, BuildHasherDefault<FastHasher>>;
 
+fn arc_cards<'de, D: serde::Deserializer<'de>>(d: D) -> Result<HashMap<String, std::sync::Arc<CardDef>>, D::Error> {
+    let m: HashMap<String, CardDef> = Deserialize::deserialize(d)?;
+    Ok(m.into_iter().map(|(k, v)| (k, std::sync::Arc::new(v))).collect())
+}
+
 #[derive(Deserialize, Clone, Debug)]
 pub struct CardDef {
     pub name: String,
@@ -149,7 +154,8 @@ pub struct Rules {
     pub actions: HashMap<String, bool>, // 各 action の既定（permits の既定値）
     pub zones: Vec<(String, ZoneDef)>,
     pub steps: Vec<String>,
-    pub cards: HashMap<String, CardDef>,
+    #[serde(deserialize_with = "arc_cards")]
+    pub cards: HashMap<String, std::sync::Arc<CardDef>>,
     #[serde(default)]
     pub zt_zones: Vec<String>,              // zone_trigger_defs の全ゾーン（並びは Python と同じ sorted）
     #[serde(skip)]

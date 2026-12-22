@@ -35,6 +35,7 @@ impl Clone for SDepth {
 pub struct Engine {
     pub s: GameState,
     pub rules: Arc<Rules>,
+    defs: Arc<[Arc<crate::rules::CardDef>]>, // 札の番号ごとの定義（対局の間、札の定義名は変わらない）
     pub log: Vec<Value>,
     pub step_limit: i64,
     pub turn_limit: i64,
@@ -65,14 +66,15 @@ enum Ask {
 
 impl Engine {
     pub fn new(s: GameState, rules: Arc<Rules>) -> R<Engine> {
+        let mut defs = Vec::with_capacity(s.cards.len());
         for c in &s.cards {
             match rules.cards.get(&c.defn) {
-                Some(d) if d.plain => {}
+                Some(d) if d.plain => defs.push(d.clone()),
                 Some(_) => return uns(format!("card {} (plain でない)", c.defn)),
                 None => return Err(EngErr::Illegal(format!("unknown card {}", c.defn))),
             }
         }
-        Ok(Engine { s, rules, log: vec![], step_limit: 20000, turn_limit: 80, static_depth: SDepth::default(), chars_busy: SBusy::default(), last_opts: None })
+        Ok(Engine { s, rules, defs: defs.into(), log: vec![], step_limit: 20000, turn_limit: 80, static_depth: SDepth::default(), chars_busy: SBusy::default(), last_opts: None })
     }
 
     // ---- 基本の読み取り ----
@@ -85,14 +87,14 @@ impl Engine {
     /// 今使っている面の定義（Python の fdef(cid)。ツインパクトはバトルゾーン・保留中は面、他のゾーンでは両面を合わせた定義）
     fn def(&self, cid: i64) -> &crate::rules::CardDef {
         let c = &self.s.cards[cid as usize];
-        let d = &self.rules.cards[&c.defn];
+        let d = &self.defs[cid as usize];
         if c.face >= 0 && !d.faces.is_empty() { &d.faces[c.face as usize] } else { d }
     }
     /// 面を指定した定義（Python の fdef(cid, face)）
     fn fdef(&self, cid: i64, face: Option<i64>) -> &crate::rules::CardDef {
         match face {
             Some(f) => {
-                let d = &self.rules.cards[&self.s.cards[cid as usize].defn];
+                let d = &self.defs[cid as usize];
                 if d.faces.is_empty() { d } else { &d.faces[f as usize] }
             }
             None => self.def(cid),
@@ -100,7 +102,7 @@ impl Engine {
     }
     /// 面の一覧（面を持たない札は [None]）
     fn face_list(&self, cid: i64) -> Vec<Option<i64>> {
-        let n = self.rules.cards[&self.s.cards[cid as usize].defn].faces.len();
+        let n = self.defs[cid as usize].faces.len();
         if n == 0 { vec![None] } else { (0..n as i64).map(Some).collect() }
     }
     /// 101.2: 禁止 → 許可 → 既定値。自分自身への常在型はバトルゾーンにある間だけ働く
@@ -1643,7 +1645,7 @@ impl Engine {
         let owner = self.s.cards[cid as usize].owner as usize;
         let sh = self.shared(&from_zone);
         {
-            let lst = self.s.zones.get_mut(&from_zone).unwrap();
+            let lst = self.s.zones.get_mut(from_zone.as_str()).unwrap();
             let idx = if sh { 0 } else { owner };
             if let Some(pos) = lst[idx].iter().position(|&x| x == cid) {
                 lst[idx].remove(pos);
@@ -2468,7 +2470,7 @@ impl Engine {
                     if let Some(sr) = env.get("self").filter(|v| !v.is_null()) {
                         t["via_card"] = sr.clone();   // 第902弾（Python と同じ）: 能力で無料で唱えた経路の印
                     }
-                    let faces = &self.rules.cards[&self.s.cards[c as usize].defn].faces;
+                    let faces = &self.defs[c as usize].faces;
                     if !faces.is_empty() {
                         let mut f = 0;
                         if want.iter().any(|x| x == "spell") && !want.iter().any(|x| x == "creature") {
@@ -2893,7 +2895,7 @@ impl Engine {
         let ev_kind = rec["ev"].as_str().unwrap_or("").to_string();
         for (src, lsrc) in sources {
             if lsrc.is_none() && !(any_gain && self.s.cards[src as usize].zone == "bz")
-                && !rules.cards[&self.s.cards[src as usize].defn].has_trigger_on(&ev_kind) {
+                && !self.defs[src as usize].has_trigger_on(&ev_kind) {
                 continue;   // この出来事で誘発する能力を定義に持たず、付与でも得ていない
             }
             let (defn, zone, ctrl, sref, face) = match &lsrc {
@@ -3285,7 +3287,7 @@ impl Engine {
         let mut breaks = 0;
         for &c in &mine {
             if self.is_creature_now(c) {
-                breaks += self.chars_json(c)["breaks"].as_i64().unwrap_or(1);
+                breaks += self.def(c).breaks.iter().copied().chain(self.granted_breaks(c)).max().unwrap_or(1).max(1);   // 特性の breaks だけを求める
             }
         }
         vec![self.zl("shield", opp).len() as i64, breaks, self.zl("deck", me).len() as i64, self.zl("mana", me).len() as i64,
@@ -3521,20 +3523,47 @@ impl Engine {
         kw.extend(gk);
         kw.sort();
         kw.dedup();
-        let mut chars = json!({"power": power, "cost": d.cost, "civs": d.civs, "types": self.eff_types(cid), "races": d.races, "keywords": kw,
-            "name": d.name, "names": [d.name], "allow": (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x))).chain(self.ce_allow_dicts(cid)).chain(self.kw_lists(cid, "allow").into_iter().map(|x| json!(x))).collect::<Vec<_>>(), "deny": deny, "require": [], "breaks": breaks, "break_opts": bo,
-            "breaks_add": 0, "pay_cost": d.cost + self.pay_delta(cid, d.cost), "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
-            "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": in_bz && d.flags.iter().any(|f| f == "must_be_blocked"), "unblockable_vs_creatures": in_bz && d.flags.iter().any(|f| f == "unblockable_vs_creatures"), "must_be_chosen": false, "must_attack_creature": false,
-            "must_attack_creature_first": false, "battle_indestructible": in_bz && d.battle_ind, "battle_indestructible_blocking": in_bz && d.battle_ind_blocking, "battle_indestructible_filters": if in_bz { d.battle_ind_filters.clone() } else { vec![] },
-            "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "ignore_cannot_attack": null, "s_back": null,
-            "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": self.player_rush(cid)});
-        // json! の再帰上限を避けて追加の欄を足す（Python core.py の chars と同じ既定値。第877・887・815弾ほか）
-        let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
-            "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": [], "grant_tap_reduce": []});
-        for (k, v) in extra.as_object().unwrap() {
-            chars[*k] = v.clone();
-        }
-        chars
+        // 欄の大半は決まった既定値なので、ひな形を写して変わる欄だけ書く（json! で毎回組み立てるより速い。中身は Python core.py の chars と同じ）
+        static BASE: std::sync::OnceLock<Map> = std::sync::OnceLock::new();
+        let mut m = BASE.get_or_init(|| {
+            let mut b = json!({"power": 0, "cost": 0, "civs": null, "types": null, "races": null, "keywords": null, "name": null, "names": null, "allow": null, "deny": null,
+                "require": [], "breaks": 1, "break_opts": null, "breaks_add": 0, "pay_cost": 0, "sac_reduce": 0, "sac_gated": [], "opt_reduce": null, "cost_may": [], "no_leave": [], "cross_reduce": [],
+                "must_be_attacked": false, "must_be_attacked_first": false, "must_be_blocked": false, "unblockable_vs_creatures": false, "must_be_chosen": false, "must_attack_creature": false,
+                "must_attack_creature_first": false, "battle_indestructible": false, "battle_indestructible_blocking": false, "battle_indestructible_filters": [],
+                "win_all_battles": false, "indestructible": false, "crystal_soul": 0, "mana_number": null, "ignore_cannot_attack": null, "s_back": null,
+                "evo_reduce": 0, "evo_reduce_min": 0, "evo_gated": [], "player_rush": false});
+            // 追加の欄（第877・887・815弾ほか）
+            let extra = json!({"must_be_chosen_max_bundle": false, "negate_cost_reduction": false, "reveal_hand": false, "mana_producer": false,
+                "enters_untapped": false, "grant_alt_cost": [], "ignore_effects_from": null, "battle_by_cost": false, "declared_cost_reduce": [], "grant_tap_reduce": []});
+            for (k, v) in extra.as_object().unwrap() {
+                b[*k] = v.clone();
+            }
+            b.as_object().unwrap().clone()
+        }).clone();
+        let flag = |f: &str| json!(in_bz && d.flags.iter().any(|x| x == f));
+        let name = json!(d.name);
+        let allow: Vec<Value> = (if in_bz { d.allow_x.clone() } else { vec![] }).into_iter().chain(allow.iter().map(|x| json!(x)))
+            .chain(self.ce_allow_dicts(cid)).chain(self.kw_lists(cid, "allow").into_iter().map(|x| json!(x))).collect();
+        m.put("power", json!(power));
+        m.put("cost", json!(d.cost));
+        m.put("civs", json!(d.civs));
+        m.put("types", json!(self.eff_types(cid)));
+        m.put("races", json!(d.races));
+        m.put("keywords", json!(kw));
+        m.put("names", json!([name]));
+        m.put("name", name);
+        m.put("allow", Value::Array(allow));
+        m.put("deny", Value::Array(deny));
+        m.put("breaks", json!(breaks));
+        m.put("break_opts", json!(bo));
+        m.put("pay_cost", json!(d.cost + self.pay_delta(cid, d.cost)));
+        m.put("must_be_blocked", flag("must_be_blocked"));
+        m.put("unblockable_vs_creatures", flag("unblockable_vs_creatures"));
+        m.put("battle_indestructible", json!(in_bz && d.battle_ind));
+        m.put("battle_indestructible_blocking", json!(in_bz && d.battle_ind_blocking));
+        m.put("battle_indestructible_filters", json!(if in_bz { d.battle_ind_filters.clone() } else { vec![] }));
+        m.put("player_rush", json!(self.player_rush(cid)));
+        Value::Object(m)
     }
 
     fn game_lose(&mut self, loser: i64, reason: &str) {
@@ -3607,7 +3636,7 @@ impl Engine {
         let c = &self.s.cards[cid as usize];
         let hidden = c.zone == "shield" || c.zone == "deck";
         let k = key.unwrap_or_else(|| if hidden { c.zone.clone() } else { format!("{}:{}:{}", c.zone, c.defn, c.tapped as i32) });
-        json!({"cid": cid, "key": k, "name": if hidden { "?".to_string() } else { self.rules.cards[&self.s.cards[cid as usize].defn].name.clone() }})
+        json!({"cid": cid, "key": k, "name": if hidden { "?".to_string() } else { self.defs[cid as usize].name.clone() }})
     }
 
     /// ブレイク（509.3〜509.5）。置換・S・トリガー・S・バックは能力を持つカードだけなので plain では空振り
@@ -4661,7 +4690,7 @@ impl Engine {
         if from == "hold" {
             self.s.hold.retain(|&x| x != cid);
         } else {
-            let lst = self.s.zones.get_mut(&from).unwrap();
+            let lst = self.s.zones.get_mut(from.as_str()).unwrap();
             if let Some(pos) = lst[idx].iter().position(|&x| x == cid) {
                 lst[idx].remove(pos);
             }
@@ -4669,8 +4698,8 @@ impl Engine {
         if from != "hold" && !(to == "deck" && from == "deck") {
             self.note_deck(cid);
         }
-        let multi = self.rules.cards[&self.s.cards[cid as usize].defn].civs.len() > 1;
-        let twin = !self.rules.cards[&self.s.cards[cid as usize].defn].faces.is_empty();
+        let multi = self.defs[cid as usize].civs.len() > 1;
+        let twin = !self.defs[cid as usize].faces.is_empty();
         let public = self.rules.zone(to).public;
         {
             let turn = self.s.turn;

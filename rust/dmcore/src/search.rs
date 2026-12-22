@@ -238,9 +238,9 @@ impl Node {
             }
             for p in 0..2usize {
                 if sp.counter_zones.contains(z) {
-                    b.push_str(&s.zones[z][p].len().to_string());
+                    b.push_str(&s.zones[z.as_str()][p].len().to_string());
                 } else {
-                    b.push_str(&names(&s.zones[z][p]));
+                    b.push_str(&names(&s.zones[z.as_str()][p]));
                 }
                 b.push('\u{2}');
             }

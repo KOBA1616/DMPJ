@@ -418,7 +418,7 @@ fn zone_digest(s: &GameState, order: &[String], vocab: &Vocab) -> Value {
     for p in 0..2usize {
         let mut zones = Vec::with_capacity(order.len());
         for z in order {
-            let cids: &[i64] = s.zones.get(z).and_then(|c| c.get(p)).map(|v| v.as_slice()).unwrap_or(&[]);
+            let cids: &[i64] = s.zones.get(z.as_str()).and_then(|c| c.get(p)).map(|v| v.as_slice()).unwrap_or(&[]);
             zones.push(Value::Array(cids.iter().map(|&cid| {
                 json!(vocab.idx(&s.cards[cid as usize].defn) as i64 - 1)
             }).collect::<Vec<_>>()));

@@ -85,11 +85,14 @@ impl Map {
     }
     #[inline]
     fn pos(&self, k: &str) -> Option<usize> {
+        if self.v.len() > 16 {
+            return self.v.binary_search_by(|x| x.0.cmp(k)).ok();
+        }
         self.v.iter().position(|x| same(x.0, k))
     }
     #[inline]
     pub fn get(&self, k: &str) -> Option<&Value> {
-        self.v.iter().find(|x| same(x.0, k)).map(|x| &x.1)
+        self.pos(k).map(|i| &self.v[i].1)
     }
     pub fn get_mut(&mut self, k: &str) -> Option<&mut Value> {
         self.pos(k).map(|i| &mut self.v[i].1)
@@ -98,6 +101,15 @@ impl Map {
         self.pos(k).is_some()
     }
     pub fn put(&mut self, k: Key, x: Value) -> Option<Value> {
+        if self.v.len() > 16 {
+            return match self.v.binary_search_by(|e| e.0.cmp(k)) {
+                Ok(i) => Some(std::mem::replace(&mut self.v[i].1, x)),
+                Err(i) => {
+                    self.v.insert(i, (k, x));
+                    None
+                }
+            };
+        }
         // 後ろから場所を探す（書いた順がほぼ昇順のことが多い）
         let mut i = self.v.len();
         while i > 0 {
@@ -452,6 +464,57 @@ impl fmt::Debug for Value {
 impl fmt::Debug for Map {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.write_str(&serde_json::to_string(self).map_err(|_| fmt::Error)?)
+    }
+}
+
+/// 書き換える時だけ中身を写す共有の箱。読み書きは中身と同じ書き方でできる
+#[derive(Clone, Debug, PartialEq)]
+pub struct Sh<T>(Arc<T>);
+impl<T> Sh<T> {
+    pub fn new(x: T) -> Sh<T> {
+        Sh(Arc::new(x))
+    }
+}
+impl<T> std::ops::Deref for Sh<T> {
+    type Target = T;
+    #[inline]
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+impl<T: Clone> std::ops::DerefMut for Sh<T> {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut T {
+        Arc::make_mut(&mut self.0)
+    }
+}
+impl<T: Serialize> Serialize for Sh<T> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        (**self).serialize(s)
+    }
+}
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Sh<T> {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Sh<T>, D::Error> {
+        T::deserialize(d).map(Sh::new)
+    }
+}
+
+/// 使い回しの鍵を持つ BTreeMap 用の鍵
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Name(pub Key);
+impl std::borrow::Borrow<str> for Name {
+    fn borrow(&self) -> &str {
+        self.0
+    }
+}
+impl Serialize for Name {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.0)
+    }
+}
+impl<'de> Deserialize<'de> for Name {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Name, D::Error> {
+        String::deserialize(d).map(|s| Name(intern(&s)))
     }
 }
 

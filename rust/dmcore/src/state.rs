@@ -4,7 +4,7 @@
 use blake2::digest::{Update, VariableOutput};
 use blake2::Blake2bVar;
 use serde::{Deserialize, Serialize};
-use crate::val::{Map, Value};
+use crate::val::{Map, Name, Sh, Value};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -69,7 +69,7 @@ impl Card {
 pub struct GameState {
     pub action_limits: Vec<Value>,
     pub active: i64,
-    pub cards: Vec<Card>,
+    pub cards: Vec<Sh<Card>>, // 局面の複製で共有し、書き換えた札だけ写す
     pub continuous: Vec<Value>,
     pub deck_emptied: Vec<i64>,
     pub declares: Map,
@@ -100,7 +100,7 @@ pub struct GameState {
     pub untap_caps: Vec<Value>,
     pub waiting: Option<Value>,
     pub windows: Vec<i64>,
-    pub zones: BTreeMap<String, Vec<Vec<i64>>>,
+    pub zones: BTreeMap<Name, Sh<Vec<Vec<i64>>>>,
 }
 
 impl GameState {
