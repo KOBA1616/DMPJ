@@ -21958,6 +21958,302 @@ rejected:
     commit: 84365b64
     measured_at: '2026-12-07'
   failed_at: stage1_cert
+- id: lw-2560fbdd44d1
+  name: 対戦ログ 2560fbdd44d1
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm22ex2-021
+    name: 絶望神サガ
+    role: 部品
+    part: loop
+  - id: dm23ex3-035
+    name: 戦攻のシダン アカダシ／「いいダシがとれそうだ」
+    role: 部品
+    part: loop
+  - id: dmrp03-036
+    name: 一なる部隊 イワシン
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-2560fbdd44d1.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-2560fbdd44d1_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=8 資源変化=loop_deck_out,resource_mana,resource_board,loop_break,loop_discard 合成手の証明書: finite、5周（見積り 5）、山札の差分Δ [-3, -3, -3, -3, -3]、最小盤面M {''bz'': [''dm22ex2-021'', ''dm23ex3-035'',
+    ''dmrp03-036''], ''graveyard'': [''dm22ex1-025'', ''dm22ex2-021''], ''hand'': [''dmex10-020'']}、起点 play:dm22ex2-021、seed 1'
+  certificate:
+    kind: finite
+    origin: play:dm22ex2-021
+    seed: 1
+    M:
+      bz:
+      - dm22ex2-021
+      - dm23ex3-035
+      - dmrp03-036
+      graveyard:
+      - dm22ex1-025
+      - dm22ex2-021
+      hand:
+      - dmex10-020
+    laps: 5
+    est_laps: 5
+    deltas:
+    - -3
+    - -3
+    - -3
+    - -3
+    - -3
+    decks:
+    - 19
+    - 1
+    moves:
+    - - - pay_mana
+        - - mana:dm22ex1-025,dm26ex2-071,dmex10-020
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - order_pending
+        - - pending:normal:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp10-053:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - graveyard:dm22ex1-025:0
+      - - choose_cards
+        - - deck:dm22rp2x-tf1:0
+      - - order_cards
+        - - deck:dm26ex2-071:0
+          - deck:dm26ex2-071:0
+          - deck:dm23ex3-035:0
+          - deck:dm23ex3-035:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - choose_cards
+        - - graveyard:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-s03:0
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dmrp03-036:0
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22rp2x-tf1:0
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm22ex1-007:0
+      - - yes_no
+        - - 'yes'
+      - - order_pending
+        - - pending:normal:dm22ex2-021:0
+      - - choose_cards
+        - - hand:dm26ex2-071:0
+      - - yes_no
+        - - 'no'
+      - - yes_no
+        - - 'yes'
+      - - choose_cards
+        - - hand:dm22ex1-025:0
+    inner: true
+  digest: 79e78d6442f7b66f
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-2560fbdd44d1.json（対戦ログ 2560fbdd44d1（入口））
+  - name: stage1_cert
+    ok: true
+    detail: 証明書を再生して 5/1 周が回帰（山札の差分 [-3, -3, -3, -3, -3]）
+  - name: stage2_cert
+    ok: false
+    detail: 証明書の周の後から勝てない（[(0, None)]）
+  - name: ruler
+    ok: false
+    detail: '段1 8/8・段2 3/8（基準 0.8）勝ち方 {''None'': 3, ''beat'': 2, ''loop'': 3}'
+  measured:
+    stage1_cert:
+      ok: true
+      laps: 5
+      deltas:
+      - -3
+      - -3
+      - -3
+      - -3
+      - -3
+      origin: play:dm22ex2-021
+      detail: 証明書を再生して 5/1 周が回帰（山札の差分 [-3, -3, -3, -3, -3]）
+    stage2_cert:
+      ok: false
+      rows:
+      - laps: 0
+        kind: null
+        turn: null
+        win: false
+        lost: deck_out
+        error: null
+        loops: 2
+      beat_laps: []
+      base_win: false
+      entry_turn: 3
+      est_turn: null
+      detail: 証明書の周の後から勝てない（[(0, None)]）
+    seeds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    max_turn: 2
+    budget: 1500
+    stage1: 8/8
+    stage2: 3/8
+    stage2_rate: 0.375
+    via:
+      None: 3
+      beat: 2
+      loop: 3
+    win_turns:
+    - 1
+    - 2
+    threshold: 0.8
+    rows:
+    - seed: 1
+      start: 574652ba9543
+      stage1: true
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 2
+      start: 73b95d181fbf
+      stage1: true
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 3
+      start: bcd184017f08
+      stage1: true
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 4
+      start: 2da69e8a09d7
+      stage1: true
+      stage2: false
+      via: null
+      win_turn: null
+    - seed: 5
+      start: ef853bdf9771
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+    - seed: 6
+      start: 051f9cc6a611
+      stage1: true
+      stage2: false
+      via: beat
+      win_turn: 2
+    - seed: 7
+      start: daded8c1c8f0
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 2
+    - seed: 8
+      start: 1fec3ceca5ca
+      stage1: true
+      stage2: true
+      via: loop
+      win_turn: 1
+  version:
+    fingerprint: 5252aea9d1a2ef56
+    commit: f389ea74
+    measured_at: '2026-12-22'
+  failed_at: stage2_cert
 - id: lw-3b1fefb6f7a7
   name: 対戦ログ 3b1fefb6f7a7
   split: discovered
