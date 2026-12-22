@@ -6,6 +6,9 @@ decks:
   - name: saga_user_v1
     path: data/decks/saga_user_v1.yaml
     note: ユーザー指定のサガ。勝ち手順は 2Tにエマージェンシー・タイフーン → サガ2枚で M → 引いて捨てるループで M' → 同ターンにドラゲリオン・イワシン・シャコガイル
+    entry_replace:   # 到達の目標にする入口の入れ替え {自動で選ばれる入口: 使う入口}（2026-12-22 koba 承認。docs/m-win-check-20261222.md の C'）
+      auto/saga_user_v1_m: saga      # 11/14 のユーザー定義（墓地のクリーチャー2体・サガ2枚・マナ3枚）
+      auto/saga_user_v1_cert: saga
   - name: jashin_abyss_user1
     path: data/decks/jashin_abyss_user1.yaml
     note: ユーザー指定のジャシン帝（元リスト）
