@@ -19,9 +19,11 @@ from ..engine.view import inject_state, state_of, zone_of
 from ..belief.pool import hidden_cids, pools
 
 JOINT_MAX = 6
-# 公平探索（M への到達・勝ち切り）で見えない札をどう扱うかの既定。"dist"=確率分布方式（ここ）/ "vote"=従来（決定化ごとの多数決）。
-# 比べる相手と切り戻しのために残す。環境変数 DMSIM_FAIR_MODE で切り替える
+# 公平探索で見えない札をどう扱うかの既定。どちらも比べる相手と切り戻しのために選べる形で残す（docs/dcg-ai-survey-20261222.md §5）
+# 勝ち切り（FairTurnSearch）: "dist"=確率分布方式（ここ）/ "vote"=従来（決定化ごとの多数決）。環境変数 DMSIM_FAIR_MODE
 FAIR_MODE = os.environ.get("DMSIM_FAIR_MODE", "dist")
+# M への到達（fair_reach）: "next"=次に引く1枚だけを種類の確率で分ける / "dist"=引く・めくる・盾から来る札を全部分ける（reachdist）。環境変数 DMSIM_REACH_MODE
+REACH_MODE = os.environ.get("DMSIM_REACH_MODE", "next")
 
 
 def _ids(eng: Engine, z: str, p: int) -> list:

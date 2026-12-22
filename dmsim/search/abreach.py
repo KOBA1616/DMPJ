@@ -140,7 +140,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
     widths（試作・既定オフ）: 段階的な拡幅。決定ごとに幅を小さい順に試し、届いた幅で止める（届かなければ最後の幅の結果で投票）。
     max_cands: 1局面で試す手の上限（reach_target に渡す）。
     mode: "vote"（ここ。決定化または次の1枚だけの分布）/ "dist"（reachdist.fair_reach_dist。引く・めくる・盾から来る札を全部その場で分ける分布方式。
-      width（None なら dist の既定）・horizon・max_cands・chance_k（枝の数）を渡し、n_det・vote・widths は使わない）。None は chance.FAIR_MODE（strategy="ab"、chance_k=0（決定化）、widths を指定した呼び出しは vote のまま）。
+      width（None なら dist の既定）・horizon・max_cands・chance_k（枝の数）を渡し、n_det・vote・widths は使わない）。None は chance.REACH_MODE（strategy="ab"、chance_k=0（決定化）、widths を指定した呼び出しは vote のまま）。
     commit_eval=N（試作・既定オフ、2026-12-22）: 取り消せない選択点（種類が commit_kinds、既定はマナに置く札と出す札）で選択肢が2つ以上なら、
       投票の代わりに、候補の上位 N 手のそれぞれを、分布方式と同じ分岐（次に引く札の種類ごと、確率は見えない札の分布 = _chance_branches、
       belief.pool.Pool.draw_dist と同じ数え方）で打ってから到達探索（幅 commit_width、既定 width）を続け、種類の確率で重みづけた期待値
@@ -154,7 +154,7 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
         dist_kw = {}
     else:
         dist_kw = {"width": width}
-    if strategy == "beam" and (mode == "dist" or (mode is None and chance.FAIR_MODE == "dist" and chance_k > 0 and not widths and not commit_eval)):
+    if strategy == "beam" and (mode == "dist" or (mode is None and chance.REACH_MODE == "dist" and chance_k > 0 and not widths and not commit_eval)):
         from .reachdist import fair_reach_dist
         return fair_reach_dist(eng, goal, me, **dist_kw, horizon=horizon, branches=chance_k or 3, max_turn=max_turn, seed=seed,
                                opp_policy=opp_policy, known=known, max_cands=max_cands)
