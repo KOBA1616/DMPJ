@@ -25,7 +25,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 from tests.test_vocab_pilot913 import SOULS_6, TEXT_2012, _attack_trigger  # noqa: E402
 
 TABLES = load_tables()
@@ -80,7 +80,7 @@ def test_pilot913_cards_form_matches_proto():
 def test_pilot913_cards_registered():
     """2026-12-14 の形式内移植（5e5af29e）で登録済み。converted にあり、rejects に無い（登録前の確認から更新）。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     assert any(c["id"] == "dm39-005" for c in conv["cards"])
     rows = [json.loads(l) for l in
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]

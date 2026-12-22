@@ -32,7 +32,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -104,6 +104,6 @@ def test_pilot897_cards_still_rejected():
     assert not any(r["id"] == "dm25ex3-rp4002" for r in rows)
     assert not any(r["id"] == "dm25rp4-002" for r in rows)
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     entry = next(c for c in conv["cards"] if c["id"] == "dm25ex3-rp4002")
     assert entry["source"].get("aliases") == ["dm25rp4-002"]

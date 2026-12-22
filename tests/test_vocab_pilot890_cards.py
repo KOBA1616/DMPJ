@@ -13,7 +13,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -75,7 +75,7 @@ def test_pilot890_cards_registered():
     """登録後: dm23bd7-008 は converted にあり、rejects に無い（ラウンド808）。
     alias promoy23-096 が source に自動付与される。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     reg = [c for c in conv["cards"] if c["id"] == "dm23bd7-008"]
     assert len(reg) == 1
     assert reg[0]["spell"] == FORM_890["spell"]

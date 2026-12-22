@@ -28,7 +28,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 from tests.test_vocab_pilot912 import TEXT_KM1, _grant_static, _kirifudash, _revo  # noqa: E402
 
 TABLES = load_tables()
@@ -81,7 +81,7 @@ def test_pilot912_cards_form_matches_proto():
 def test_pilot912_cards_registered():
     """ラウンド830で登録後: converted にあり、rejects にない。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     assert any(c["id"] == "dmrp16-km1" for c in conv["cards"])
     rows = [json.loads(l) for l in
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]

@@ -11,11 +11,12 @@ _cache: dict = {}
 def _sig(path: Path):
     path = Path(path)
     files = sorted(path.glob("*.yaml")) if path.is_dir() else [path]
-    return tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in files if f.exists())
+    return tuple((str(f.resolve()), f.stat().st_mtime_ns, f.stat().st_size) for f in files if f.exists())
 
 
 def _entry(path):
-    key = str(path)
+    # 相対パスと絶対パスで同じファイルを二度パースしないよう正規化する
+    key = str(Path(path).resolve())
     sig = _sig(path)
     ent = _cache.get(key)
     if ent is None or ent[0] != sig:
