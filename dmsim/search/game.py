@@ -169,10 +169,11 @@ def play_game(rules, deck: list[str], opp_deck: list[str], seed: int, *, first_p
 
 def fair_game(rules, deck, opp_deck, seed, first_player, max_turn, budget, start=None, opp=None,
               n_det: int = 8, lookahead: int = 0, *, lock_judge: LockJudge | None = None, lock_rounds: int = 0,
-              pattern_loops: bool = True):
+              pattern_loops: bool = True, laps=None, lap_stats: list | None = None):
     """FAIR の1局（FairTurnSearch の1人回し）。(GameResult, Engine) を返す。
     ループの記録（P2 案 F）: 採った手に投票した決定化の探索が使った証明書のループ（evidence=determinized）と、
     それが無いターンは実際に指した手順のパターン検出（evidence=executed）を GameResult.loops に残す。手順・勝敗は変えない。
+    laps（既定 None）: 周のまとめ手（search.lapmove）の周と M'。渡すと、M' に届く見込みがある時に周を回して M' を目指す。lap_stats に記録を足す。
     ロック判定は既定でしない（lock_rounds=0）。lock_rounds>0 なら lock_judge（省略時は登録済みの既定）で確かめる。"""
     from .fair import FairTurnSearch
     me = 0
@@ -191,9 +192,11 @@ def fair_game(rules, deck, opp_deck, seed, first_player, max_turn, budget, start
 
         def take_turn(eng, ot):
             before, at = eng, len(eng.log)
-            fs = FairTurnSearch(me, budget, n_det, seed * 7919 + ot, opp_policy=opp_pol, lookahead=lookahead)
+            fs = FairTurnSearch(me, budget, n_det, seed * 7919 + ot, opp_policy=opp_pol, lookahead=lookahead, laps=laps)
             eng = fs.run(eng)
             res.nodes += fs.nodes
+            if lap_stats is not None:
+                lap_stats.extend(fs.lap_stats)
             record_turn_loops(res, before, eng, at, fs.chosen, fs.loops, ot, me, pattern_loops)
             return eng, check_lock(res, eng, ot, me, judge, lock_rounds)
 
