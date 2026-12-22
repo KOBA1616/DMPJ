@@ -26,6 +26,7 @@ from .leaf_eval import Weights
 from .turn import TurnSearch, candidates, charge_only_policy  # noqa: F401
 
 DECK_FLOOR = 1          # 自分の山札をこの枚数より減らす周は回さない（0 枚から引くと負け）
+OPEN_ZONES = ("hand", "graveyard", "bz", "mana")   # 自分の札の中身が見えるゾーン
 MAIN_KINDS = ("charge", "main", "attack")
 
 
@@ -377,10 +378,14 @@ class LapAgent:
         return self._spare_order(e, d, goal)[: d["min"]] if d["min"] else []
 
     def _spare_order(self, e, d, goal) -> list[int]:
-        """札を選ぶ決定の並び: M' に名前で要る札を後ろに回す。"""
+        """札を選ぶ決定の並び: M' に名前で要る札を後ろに回す。見えている札だけを見る（盾などの裏向きの札は名前を見ずに先頭から）。"""
         want = {c for c, _ in goal.hand + goal.graveyard} if goal else set()
         s = state_of(e)
-        return sorted(range(len(d["options"])), key=lambda i: "cid" in d["options"][i] and s.cards[d["options"][i]["cid"]].defn in want)
+
+        def wanted(o) -> bool:
+            c = s.cards[o["cid"]] if "cid" in o else None
+            return c is not None and c.zone in OPEN_ZONES and c.defn in want
+        return sorted(range(len(d["options"])), key=lambda i: wanted(d["options"][i]))
 
     # -- 1周
     def lap(self, e, mv: LapMove, goal, first: int | None = None, limit: int = 60, steps: tuple | None = None) -> str:

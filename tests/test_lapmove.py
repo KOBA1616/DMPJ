@@ -102,3 +102,14 @@ def test_random_discard_is_reproducible(start):
         a.run_laps(x, mv)
         logs.append([(d["kind"], tuple(d["keys"])) for d in x.log])
     assert logs[0] == logs[1]
+
+
+def test_spare_order_does_not_read_shields(start):
+    """裏向きの盾を選ぶ決定では、中身（M' に要る札か）で並びが変わらない。"""
+    e, opp = start
+    s = state_of(e)
+    ids = s.zones["shield"][0]
+    goal = LM.WinBoard(graveyard=((s.cards[ids[0]].defn, 1),))
+    a = LM.LapAgent(0, [], [goal], opp.policy)
+    d = {"options": [{"cid": c, "key": "shield"} for c in ids]}
+    assert a._spare_order(e, d, goal) == list(range(len(ids)))
