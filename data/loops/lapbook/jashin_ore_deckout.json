@@ -1,0 +1,187 @@
+[
+ {
+  "entry": "auto/jashin_ore_deckout",
+  "moves": [
+   {
+    "tag": [
+     "attack"
+    ],
+    "steps": [
+     [
+      "attack",
+      [
+       "attack:dm25sd1-001:player"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm25sd1-001:2"
+      ]
+     ],
+     [
+      "yes_no",
+      [
+       "yes"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "graveyard:dm26ex2-pr004:0"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm25sd1-003:2"
+      ]
+     ],
+     [
+      "yes_no",
+      [
+       "no"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm20-013:0"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "bz:dm25sd1-001:1"
+      ]
+     ],
+     [
+      "choose_replacement",
+      [
+       "decline"
+      ]
+     ],
+     [
+      "choose_mode",
+      [
+       "mode:2"
+      ]
+     ],
+     [
+      "choose_mode",
+      [
+       "mode:2"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "graveyard:dm25rp4-066:0"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "graveyard:dm25sd1-001:0"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm20-013:0"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "bz:dm26ex2-pr004:0"
+      ]
+     ],
+     [
+      "choose_replacement",
+      [
+       "replace:dm26ex2-pr004:3"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "bz:dm25rp4-066:0"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm25rp4-066:0"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm20-013:0"
+      ]
+     ],
+     [
+      "choose_cards",
+      [
+       "bz:dm26ex2-pr004:0"
+      ]
+     ],
+     [
+      "choose_replacement",
+      [
+       "decline"
+      ]
+     ],
+     [
+      "order_pending",
+      [
+       "pending:normal:dm25sd1-001:1"
+      ]
+     ]
+    ],
+    "board": [
+     [
+      "dm20-013",
+      1
+     ],
+     [
+      "dm25sd1-001",
+      1
+     ],
+     [
+      "dm25sd1-003",
+      1
+     ],
+     [
+      "dm26ex1-018",
+      1
+     ]
+    ],
+    "deck_cost": 1,
+    "source": "record",
+    "lead": []
+   }
+  ],
+  "goals": [
+   {
+    "hand": [],
+    "graveyard": [],
+    "grave_creatures": 0,
+    "deck_max": 14,
+    "deck_min": 1,
+    "untapped": 0,
+    "board": [],
+    "by_lap": false,
+    "rate": 1.0
+   }
+  ],
+  "reason": null,
+  "info": {
+   "points": 36,
+   "won_points": 36,
+   "starts": 4,
+   "laps": 52
+  }
+ }
+]

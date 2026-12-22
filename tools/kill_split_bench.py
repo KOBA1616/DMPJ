@@ -74,12 +74,9 @@ def one(a):
                 if rd["turn"] is not None:
                     row["real"] = True
                     break
-        laps = None
-        try:
-            from dmsim.eval import lapbook as LB
-            laps = LB.resolve("auto", rules.cards, dk)
-        except ImportError:
-            pass
+        from dmsim.eval import lapbook as LB
+        met = next(n for g, n in zip(goal.goals, ents) if g.met(eng))
+        laps = LB.resolve("auto", rules.cards, dk, {met: json.loads(L.load(met).to_json())}).get(met)
         row["laps"] = laps is not None
         for m in modes.split(","):
             row["fin"][m] = finish(deck, eng, m, sd, budget, n_det, opp, laps)

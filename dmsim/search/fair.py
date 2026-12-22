@@ -152,7 +152,7 @@ class DistTurnSearch(TurnSearch):
 class FairTurnSearch:
     def __init__(self, me: int, budget: int = 200, n_det: int = 8, seed: int = 0, weights=None,
                  opp_policy=charge_only_policy, known=(), value_fn=None, lookahead: int = 0,
-                 mode: str | None = None, branches: int = 3, commit: bool = True):
+                 mode: str | None = None, branches: int = 3, commit: bool = True, laps=None):
         """mode: "vote"（決定化 n_det 個の多数決）/ "dist"（分布方式。1手の予算は同じ総量 budget×n_det）。None は chance.FAIR_MODE。
         commit（dist だけ）: 見えない札が新しく見えるまで、前の探索で見つけた手順を続ける。"""
         self.mode, self.branches, self.commit = mode or chance.FAIR_MODE, branches, commit
@@ -163,6 +163,8 @@ class FairTurnSearch:
         if lookahead > 0:                   # 複数ターン探索: 葉を次の自分のターンの小探索で評価する（search/multiturn.py）
             from .multiturn import make_lookahead_value_fn
             self.value_fn = make_lookahead_value_fn(value_fn, lookahead, opp_policy, weights)
+        self.laps = laps                    # 周のまとめ手（search.lapmove の LapBook 相当: moves・goals を持つ物）。None（既定）は従来どおり
+        self.lap_stats: list = []
         self.nodes = 0
         self.loops: list[dict] = []         # 決定化の探索で試したループの候補（記録のみ。手の選び方には使わない）
         self.chosen: list[dict] = []        # 採った手に投票した決定化の探索が、その手順で使ったループ（証明書）
@@ -207,13 +209,25 @@ class FairTurnSearch:
                 seen.add(_loop_sig(lp))
                 self.chosen.append(dict(lp, evidence="determinized", decision=k))
 
+    def _lap_agent(self):
+        if self.laps is None or not self.laps.moves or not self.laps.goals:
+            return None
+        from .lapmove import LapAgent
+        a = LapAgent(self.me, self.laps.moves, self.laps.goals, self.opp_policy, seed=self.seed, worlds=max(3, self.n_det))
+        self.lap_stats.append(a.stats)
+        return a
+
     def run(self, eng: Engine) -> Engine:
         """eng（自分の決定待ち）から自分のターンを最後まで進めた Engine を返す。eng は変更しない。"""
         if self.mode == "dist":
             return self._run_dist(eng)
         eng = eng.clone()
         k = 0
+        agent = self._lap_agent()
         while (d := _own_decision(eng, self.me, self.opp_policy)) is not None:
+            if agent is not None and agent.may_start(eng, d) and agent.advance_to_win(eng) is not None:
+                k += 1
+                continue                            # まとめ手で進んだ（勝った・M' に届かず止めた）。続きは進んだ局面から
             self._plans = {}
             votes = self._vote(eng, d, k)
             avail = [o["key"] for o in d["options"]]
@@ -232,8 +246,12 @@ class FairTurnSearch:
         w = self.weights or Weights()
         plan: list = []
         plan_hid = None
+        agent = self._lap_agent()
         while (d := _own_decision(eng, self.me, self.opp_policy)) is not None:
             k += 1
+            if agent is not None and agent.may_start(eng, d) and agent.advance_to_win(eng) is not None:
+                plan = []
+                continue                            # まとめ手で進んだ。続きは進んだ局面から
             hid = tuple(tuple(x) for x in hidden_cids(state_of(eng), self.me, self.known).values())
             avail = {o["key"] for o in d["options"]}
             if self.commit and plan and hid == plan_hid and all(x in avail for x in plan[0]):
