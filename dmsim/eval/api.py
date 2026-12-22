@@ -135,7 +135,7 @@ class MeasureSettings:
     opp_level: int = 1
     route_opts: dict | None = None
     workers: int | None = None
-    entry_search: dict | None = None   # 入口到達を公平な多ターン探索(fair_reach)で測る設定(例 {} は既定: 幅60・決定化3)。None は従来のターン内探索
+    entry_search: dict | None = None   # 入口到達を公平な多ターン探索(fair_reach)で測る設定(例 {} は fair_reach の既定: 分布3種×幅120・先読み1)。None は従来のターン内探索
 
     def as_dict(self) -> dict:
         return {"max_turn": self.max_turn, "budget": self.budget, "n_det": self.n_det, "opp_level": self.opp_level,
