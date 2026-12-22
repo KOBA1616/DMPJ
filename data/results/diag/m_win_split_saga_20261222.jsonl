@@ -1,0 +1,120 @@
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 108, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 12.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 108, "mprime": true, "win": 4, "reached": true, "m_turn": 3, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "charge", "deck": 2, "hand": ["dm22ex1-007", "dm22ex1-025", "dmex10-020", "dmrp03-s03"], "bz": ["dm22ex1-025", "dm22ex1-025", "dm22ex1-025", "dmrp10-053"], "graveyard": ["dm22ex1-007", "dm22ex2-021", "dm22ex2-021", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dm26ex2-071", "dm26ex2-071", "dmex10-020", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp10-053", "dmrp10-053"], "mana": 3, "untapped": 3, "opp_shields": 5}, "sec": 39.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 108, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 8.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 109, "mprime": false, "win": null, "reached": false, "sec": 15.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 109, "mprime": true, "win": 4, "reached": true, "m_turn": 3, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "charge", "deck": 2, "hand": ["dm22ex1-007", "dm22ex1-007", "dm22ex1-025", "dm22ex2-021", "dm26ex2-071", "dm26ex2-071"], "bz": ["dm22ex1-025", "dm22ex1-025"], "graveyard": ["dm22ex1-007", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dmex10-020", "dmex10-020", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp03-s03", "dmrp03-s03", "dmrp10-053", "dmrp10-053", "dmrp10-053"], "mana": 3, "untapped": 3, "opp_shields": 5}, "sec": 54.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 109, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 12.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 110, "mprime": false, "win": null, "reached": false, "sec": 17.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 110, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 37.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 110, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 10.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 111, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 61.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 111, "mprime": false, "win": null, "reached": false, "sec": 8.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 111, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 10.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 112, "mprime": false, "win": null, "reached": false, "sec": 48.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 112, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 19.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 112, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 9.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 113, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 8.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 113, "mprime": false, "win": null, "reached": false, "sec": 6.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 113, "mprime": true, "win": 4, "reached": true, "m_turn": null, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "main", "deck": 2, "hand": ["dm22ex1-007", "dm22ex1-007", "dm22ex2-021", "dm26ex2-071"], "bz": ["dm22ex1-025", "dm22ex1-025", "dm22rp2x-tf1"], "graveyard": ["dm22ex1-007", "dm22ex1-007", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dm26ex2-071", "dmex10-020", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp03-s03", "dmrp10-053", "dmrp10-053", "dmrp10-053", "dmrp10-053"], "mana": 5, "untapped": 2, "opp_shields": 5}, "sec": 51.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 114, "mprime": false, "win": null, "reached": false, "sec": 13.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 114, "mprime": false, "win": null, "reached": false, "sec": 10.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 114, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 10.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 115, "mprime": false, "win": null, "reached": false, "sec": 9.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 115, "mprime": false, "win": null, "reached": false, "sec": 8.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 115, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 9.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 116, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 67.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 116, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 75.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 116, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 9.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 117, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 50.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 117, "mprime": true, "win": 4, "reached": true, "m_turn": 3, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "main", "deck": 2, "hand": ["dm22ex1-007", "dm22ex1-025", "dm26ex2-071", "dmrp03-s03"], "bz": ["dm22ex1-025", "dm22ex1-025", "dm22ex2-021"], "graveyard": ["dm22ex1-007", "dm22ex1-007", "dm22ex2-021", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dm26ex2-071", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp03-s03", "dmrp03-s03", "dmrp10-053", "dmrp10-053", "dmrp10-053", "dmrp10-053"], "mana": 4, "untapped": 1, "opp_shields": 5}, "sec": 44.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 117, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 7.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 118, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 23.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 118, "mprime": false, "win": null, "reached": false, "sec": 6.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 118, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 8.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 119, "mprime": false, "win": null, "reached": false, "sec": 12.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 119, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 8.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 119, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 13.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 120, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 68.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 120, "mprime": true, "win": 4, "reached": true, "m_turn": 3, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "main", "deck": 2, "hand": ["dm22ex1-007", "dm22ex2-021", "dm26ex2-071"], "bz": ["dm22ex1-025", "dm22ex1-025", "dm22ex2-021"], "graveyard": ["dm22ex1-007", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dm26ex2-071", "dmex10-020", "dmex10-020", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp03-s03", "dmrp10-053", "dmrp10-053", "dmrp10-053"], "mana": 4, "untapped": 1, "opp_shields": 5}, "sec": 48.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 120, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 8.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 121, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 12.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 121, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 74.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 121, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 11.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 122, "mprime": false, "win": null, "reached": false, "sec": 12.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 122, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 56.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 122, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 11.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 123, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 10.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 123, "mprime": false, "win": null, "reached": false, "sec": 8.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 123, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 11.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 124, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 11.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 124, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 6.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 124, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 10.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 125, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 90.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 125, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 56.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 125, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 20.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 126, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 56.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 126, "mprime": false, "win": null, "reached": false, "sec": 60.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 126, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 9.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 127, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 52.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 127, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 122.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 127, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 19.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 128, "mprime": false, "win": null, "reached": false, "sec": 75.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 128, "mprime": false, "win": null, "reached": false, "sec": 10.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 128, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 16.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 129, "mprime": false, "win": null, "reached": false, "sec": 21.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 129, "mprime": true, "win": 4, "reached": true, "m_turn": 3, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "charge", "deck": 2, "hand": ["dm22ex1-007", "dm22ex1-007", "dm22ex2-021", "dm26ex2-071", "dmrp03-s03", "dmrp03-s03"], "bz": ["dm22ex1-025", "dm22ex1-025", "dm22ex1-025", "dm22ex1-025"], "graveyard": ["dm22ex2-021", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dm26ex2-071", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp03-s03", "dmrp10-053", "dmrp10-053"], "mana": 4, "untapped": 4, "opp_shields": 5}, "sec": 77.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 129, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 69.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 130, "mprime": false, "win": null, "reached": false, "sec": 26.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 130, "mprime": false, "win": null, "reached": false, "sec": 14.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 130, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 13.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 131, "mprime": false, "win": null, "reached": false, "sec": 29.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 131, "mprime": false, "win": null, "reached": false, "sec": 7.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 131, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 19.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 132, "mprime": false, "win": null, "reached": false, "sec": 16.7}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 132, "mprime": false, "win": null, "reached": false, "sec": 17.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 132, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 17.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 133, "mprime": false, "win": null, "reached": false, "sec": 14.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 133, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 12.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 133, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 27.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 134, "mprime": false, "win": null, "reached": false, "sec": 20.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 134, "mprime": false, "win": null, "reached": false, "sec": 13.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 134, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 14.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 135, "mprime": false, "win": null, "reached": false, "sec": 12.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 135, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 93.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 135, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 8.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 136, "mprime": false, "win": null, "reached": false, "sec": 19.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 136, "mprime": false, "win": null, "reached": false, "sec": 12.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 136, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 17.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 137, "mprime": false, "win": null, "reached": false, "sec": 12.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 137, "mprime": false, "win": null, "reached": false, "sec": 16.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 137, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 15.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 138, "mprime": false, "win": null, "reached": false, "sec": 73.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 138, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 74.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 138, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 62.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 139, "mprime": false, "win": null, "reached": false, "sec": 19.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 139, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 94.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 139, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 72.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 140, "mprime": false, "win": null, "reached": false, "sec": 18.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 140, "mprime": false, "win": null, "reached": false, "sec": 16.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 140, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 15.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 141, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 79.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 141, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 54.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 141, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 9.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 142, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 10.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 142, "mprime": false, "win": null, "reached": true, "m_turn": 3, "sec": 47.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 142, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 26.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 143, "mprime": false, "win": null, "reached": false, "sec": 12.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 143, "mprime": true, "win": 4, "reached": true, "m_turn": 3, "mprime_turn": 4, "at_mprime": {"own_turn": 4, "decision": "charge", "deck": 2, "hand": ["dm22ex1-007", "dm22ex1-007", "dm22ex1-007", "dm26ex2-071", "dmrp03-s03"], "bz": ["dm22ex1-025", "dm22ex1-025", "dm22ex2-021"], "graveyard": ["dm22ex1-007", "dm22ex2-021", "dm22ex2-021", "dm22ex2-021", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm22rp2x-tf1", "dm23ex3-035", "dm23ex3-035", "dm23ex3-035", "dm26ex2-071", "dmex10-020", "dmex10-020", "dmrp03-036", "dmrp03-036", "dmrp03-036", "dmrp03-s03", "dmrp03-s03", "dmrp10-053", "dmrp10-053", "dmrp10-053", "dmrp10-053"], "mana": 3, "untapped": 3, "opp_shields": 5}, "sec": 43.5}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 143, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 46.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 144, "mprime": false, "win": null, "reached": false, "sec": 19.8}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 144, "mprime": false, "win": null, "reached": false, "sec": 20.1}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 144, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 13.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 145, "mprime": false, "win": null, "reached": true, "m_turn": 4, "sec": 47.4}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 145, "mprime": false, "win": null, "reached": false, "sec": 12.9}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 145, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 12.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 146, "mprime": false, "win": null, "reached": false, "sec": 18.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 146, "mprime": false, "win": null, "reached": false, "sec": 11.0}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 146, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 16.3}
+{"mode": "split", "deck": "saga_user_v1", "entry": "auto/saga_user_v1_m", "seed": 147, "mprime": false, "win": null, "reached": false, "sec": 24.2}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(trial)saga_user_v1_m2", "seed": 147, "mprime": false, "win": null, "reached": false, "sec": 12.6}
+{"mode": "split", "deck": "saga_user_v1", "entry": "(open)", "seed": 147, "mprime": false, "win": null, "reached": true, "m_turn": null, "sec": 16.2}
