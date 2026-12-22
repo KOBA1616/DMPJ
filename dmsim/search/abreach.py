@@ -152,6 +152,10 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
     from .reachsearch import reach_target
     opp_policy = opp_policy or charge_only_policy
     ts = _Settler(me, opp_policy, max_turn)
+    from . import rust_beam
+    if strategy == "beam" and rust_beam.enabled():   # 真の局面も最初から Rust で進める（判断ごとに包み直さない。結果は同じ）
+        from ..engine import rustcore
+        eng = rustcore.maybe_rust(eng)
     eng = eng.clone()
     used, k = 0, 0
     while True:

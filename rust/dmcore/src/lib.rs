@@ -186,7 +186,7 @@ pub(crate) fn batch_threads() -> usize {
 
 /// 0..n の局を複数スレッドで進め、結果を局の番号順に返す。局ごとの乱数の種は番号だけで決まるので、
 /// スレッド数を変えても結果は同じ。長さの違う局が片寄らないよう、空いたスレッドが次の番号を取る。
-pub(crate) fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
+fn par_map<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
     let threads = batch_threads().min(n).max(1);
     if threads == 1 {
         return (0..n).map(f).collect();

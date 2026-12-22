@@ -378,56 +378,43 @@ fn expand(cur: Arc<Node>, sp: &Spec) -> R<Vec<Child>> {
     Ok(out)
 }
 
-/// 層ごとの幅固定ビーム。DMSIM_THREADS 本で層の局面を並べて展開し、結果は元の順にまとめる（本数によらず同じ）
+/// 層ごとの幅固定ビーム。展開の順・同点の扱いは Python と同じ
 pub fn reach_beam(root: &Engine, sp: &Spec) -> R<Out> {
     let mut eng = root.clone();
     eng.log = vec![];
     let mut first = Node { eng, path: None, live: false };
     first.settle(sp)?;
-    let fin = |n: &Node, nodes: i64| Out { reached: true, nodes, best_fraction: 1.0, fin: Some((n.eng.clone(), log_json(&n.path))), best: None };
+    let pick = |b: Option<(f64, Arc<Node>)>| b.map(|(s, n)| (s, n.eng.clone(), log_json(&n.path)));
     if first.met(sp, first.goal(sp).0) {
-        return Ok(fin(&first, 0));
+        return Ok(Out { reached: true, nodes: 0, best_fraction: 1.0, fin: Some((first.eng, log_json(&first.path))), best: None });
     }
-    let threads = crate::batch_threads().max(1);
-    let chunk = if threads == 1 { 1 } else { threads * 4 };
     let (mut nodes, mut best_fr) = (0i64, 0f64);
     let mut best: Option<(f64, Arc<Node>)> = None;
     let mut seen: HashSet<[u8; 16]> = HashSet::new();
     let mut layer = vec![Arc::new(first)];
     for _ in 0..sp.max_depth {
         let mut nxt: Vec<(f64, Arc<Node>)> = vec![]; // 点数の降順（同点は作った順）で上位 width 件
-        let mut it = layer.into_iter().filter(|n| n.live);
-        loop {
-            let part: Vec<Arc<Node>> = it.by_ref().take(chunk).collect();
-            if part.is_empty() {
-                break;
+        for cur in layer.into_iter().filter(|n| n.live) {
+            if !seen.insert(cur.key(sp)) {
+                continue;
             }
-            let keys = crate::par_map(part.len(), |i| part[i].key(sp));
-            let todo: Vec<std::sync::Mutex<Option<Arc<Node>>>> = part.into_iter().zip(keys).filter(|(_, k)| seen.insert(*k))
-                .map(|(n, _)| std::sync::Mutex::new(Some(n))).collect();
-            for r in crate::par_map(todo.len(), |i| expand(todo[i].lock().unwrap().take().unwrap(), sp)) {
-                for c in r? {
-                    nodes += 1;
-                    match c {
-                        Child::Met(n) => return Ok(fin(&n, nodes)),
-                        Child::Over => {}
-                        Child::Open(n, sc, fr) => {
-                            best_fr = best_fr.max(fr);
-                            let better = best.as_ref().map_or(true, |b| sc > b.0);
-                            let at = nxt.partition_point(|x| x.0 >= sc);
-                            if at >= sp.width && !better {
-                                continue;
-                            }
-                            let n = Arc::new(n);
-                            if at < sp.width {
-                                nxt.insert(at, (sc, n.clone()));
-                                nxt.truncate(sp.width);
-                            }
-                            if better {
-                                best = Some((sc, n));
-                            }
-                        }
+            for c in expand(cur, sp)? {
+                nodes += 1;
+                let (n, sc) = match c {
+                    Child::Met(n) => return Ok(Out { reached: true, nodes, best_fraction: 1.0, fin: Some((n.eng, log_json(&n.path))), best: pick(best) }),
+                    Child::Over => continue,
+                    Child::Open(n, sc, fr) => {
+                        best_fr = best_fr.max(fr);
+                        (Arc::new(n), sc)
                     }
+                };
+                if best.as_ref().map_or(true, |b| sc > b.0) {
+                    best = Some((sc, n.clone()));
+                }
+                let at = nxt.partition_point(|x| x.0 >= sc);
+                if at < sp.width {
+                    nxt.insert(at, (sc, n));
+                    nxt.truncate(sp.width);
                 }
             }
         }
@@ -436,5 +423,5 @@ pub fn reach_beam(root: &Engine, sp: &Spec) -> R<Out> {
         }
         layer = nxt.into_iter().map(|x| x.1).collect();
     }
-    Ok(Out { reached: false, nodes, best_fraction: best_fr, fin: None, best: best.map(|(s, n)| (s, n.eng.clone(), log_json(&n.path))) })
+    Ok(Out { reached: false, nodes, best_fraction: best_fr, fin: None, best: pick(best) })
 }
