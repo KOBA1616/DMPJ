@@ -218,6 +218,22 @@ def _opening(rules, deck, sd, opp_level):
     return e, opp
 
 
+def ready_of(eng, entry: str, T: int) -> str | None:
+    """着いた M から締め切りまでに周の起点を打てるか（eval.reach_bound.loop_ready の理由。now / in_lap / next / no_origin / no_cert）。"""
+    from dmsim.discovery.killrate import auto_entries
+    from dmsim.eval import loop_entry as L
+    from dmsim.eval.reach_bound import loop_ready
+    from dmsim.play_api import global_turns
+    base = entry.partition("@")[0]
+    if ":" in base:
+        return None
+    cert = auto_entries().get(base) or (auto_entries().get(CERT_OF[base]) if base in CERT_OF else None)
+    return loop_ready(eng.clone(), cert, set(L.core_ids(L.load(base))), deadline_turn=global_turns(T))["why"]
+
+
+CERT_OF: dict = {}   # 登録簿に無い試験入口 → 証明書を借りる入口（--cert-of で渡す）
+
+
 def reach_row(rules, deck_name, deck, entry, goal, sd, *, T=4, opp_level=1, width=300, budgets=BUDGETS, widths=(100,), shuffles=8, need: bool = True) -> dict:
     from dmsim.play_api import global_turns
     from dmsim.search.api import own_turn, reach_target
@@ -235,6 +251,9 @@ def reach_row(rules, deck_name, deck, entry, goal, sd, *, T=4, opp_level=1, widt
     if r.reached:
         row["m_turn"] = own_turn(r.engine, 0)
         row["at_m"] = snap(r.engine, rules)
+        row["ready"] = ready_of(r.engine, entry, T)
+        if not budgets:   # 着いたかと始められるかだけ数える
+            return {**row, "win": None, "sec": round(time.time() - t0, 1)}
         row.update(probe(rules, deck, r.engine, opp, T=T, budgets=budgets, widths=widths, shuffles=shuffles, need=need))
     row["sec"] = round(time.time() - t0, 1)
     return row
@@ -244,6 +263,7 @@ def goal_maker(rules, name: str):
     """到達目標の名前 → seed を受けて目標を返す関数。
       ENTRY            … 入口の M そのまま
       ENTRY@mana=4     … M に「未タップのマナ4枚（ターンの頭ならチャージ分も数える）」を足す
+      ENTRY@mana=origin … 足すマナの枚数を、証明書の起点の手のコストにする
       ENTRY@parts=A|B+C … M に「A か B」と「C」が手札・場・墓地のどこかにあることを足す（mana と , で並べられる）
       mprime:FILE      … FILE（mode=mprime の行）で求めた M' のどれか。同じ seed の行から作った M' は使わない"""
     from dmsim.eval import goal as G
@@ -258,6 +278,10 @@ def goal_maker(rules, name: str):
     if not ext:
         return lambda sd: g
     kw = dict(x.split("=", 1) for x in ext.split(","))
+    if kw.get("mana") == "origin":
+        from dmsim.discovery.killrate import auto_entries
+        from dmsim.eval.entrycheck import origin_cost
+        kw["mana"] = origin_cost(rules, auto_entries().get(CERT_OF.get(base, base)))
     e = ExtraGoal(g, untapped=int(kw.get("mana", 0)), parts=[p.split("|") for p in kw["parts"].split("+")] if kw.get("parts") else ())
     return lambda sd: e
 
@@ -460,23 +484,6 @@ class MPrimeGoal:
         return sum(a for a, _ in t) / (sum(b for _, b in t) or 1)
 
 
-def _mana_in_last_turn(m_eng, fe) -> int:
-    """勝った手番に払ったマナの枚数（M に着いた後の手だけ。手順をたどり直して、勝ったターンの支払いを数える）。"""
-    from dmsim.eval.entrycheck import mana_needed
-    cur, last = m_eng.clone(), []
-    for a in fe.log[len(m_eng.log):]:
-        d = cur.advance()
-        if d is None or cur.s.result:
-            break
-        if cur.s.turn == fe.s.turn:
-            last.append(a)
-        try:
-            cur.answer_by_keys(list(a["keys"]))
-        except Exception:   # noqa: BLE001
-            break
-    return mana_needed(last)
-
-
 def mprime_row(rules, deck_name, deck, entry, goal, sd, *, T=4, opp_level=1, width=300, budget=1500) -> dict:
     """1局: M に着く → 勝ち筋を探す → M' を求めて縮める。"""
     from dmsim.play_api import global_turns
@@ -507,7 +514,6 @@ def mprime_of(rules, deck, m, opp, *, T=4, budget=1500) -> dict:
     if t is None:
         return row
     row["kind"] = (fe.s.result or {}).get("reason") or res.kind
-    row["mana_paid"] = _mana_in_last_turn(m, fe)
     mp = locate_mprime(rules, deck, m, fe, opp, T=t)
     row["mprime"] = None
     if mp is not None:
@@ -569,6 +575,8 @@ def summary(paths) -> list[dict]:
     for (d, e), rs in sorted(groups.items()):
         got = [r for r in rs if r["reached"]]
         g = {"deck": d, "entry": e, "games": len(rs), "reached": len(got), "win": sum(r.get("win") is not None for r in got)}
+        if got and got[0].get("ready"):
+            g["ready"] = dict(Counter(r["ready"] for r in got))
         if got and "base" in got[0]:
             g["reasons"] = dict(Counter(reason(r) for r in got))
             g["by_turn"] = {t: [sum(r["win"] is not None for r in got if r["m_turn"] == t), sum(r["m_turn"] == t for r in got)] for t in sorted({r["m_turn"] for r in got})}
@@ -589,9 +597,10 @@ def main(argv=None):
     ap.add_argument("--at", default="2,3,4", help="synth: M がそろう自分のターン")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--width", type=int, default=300)
-    ap.add_argument("--budgets", default=",".join(map(str, BUDGETS)))
+    ap.add_argument("--budgets", default=",".join(map(str, BUDGETS)), help="空にすると、勝ち探しをせず到達と始められるかだけを数える")
     ap.add_argument("--shuffles", type=int, default=8)
     ap.add_argument("--no-need", action="store_true", help="勝てない局の理由（何を足せば勝てるか）を調べない")
+    ap.add_argument("--cert-of", default="", help="登録簿に無い試験入口の証明書を借りる先（試験入口=入口 を , で並べる）")
     ap.add_argument("--mprime-file", default=None, help="split: M' を読む mprime の行のファイル")
     ap.add_argument("--mprime", action="store_true", help="synth: 点検の代わりに M' を求める")
     ap.add_argument("--open", action="store_true", help="reach: M を通らず開幕から直接勝ちを探す基準も測る")
@@ -607,7 +616,8 @@ def main(argv=None):
     from dmsim.cards.decks import load_deck
     from dmsim.eval import loop_entry as L
     rules = full_rules()
-    budgets = tuple(int(x) for x in a.budgets.split(","))
+    CERT_OF.update(x.split("=", 1) for x in a.cert_of.split(",") if x)
+    budgets = tuple(int(x) for x in a.budgets.split(",") if x)
     seeds = seeds_of(a.seeds)
     if a.mode in ("reach", "mprime", "split"):
         dn, entries = a.args[0], [x for x in ",".join(a.args[1:]).split(",") if x]

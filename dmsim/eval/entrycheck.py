@@ -3,7 +3,7 @@
 今の証明書の検証（search.compose.check_certificate）は「場の札の名前と墓地の札の種類が戻り、同じ起点の手をもう一度選べる」を見る。
 同じ札が2枚あれば、1枚使っても（1体攻撃しても）名前と起点は残るので、元に戻っていないのに1〜2周ぶん通る。
   lap_evidence … 起点の札の枚数より多く回ったか、2周目以降に M の札が減っていないかを見る（見かけのループを落とす）
-  mana_needed  … 勝ち筋の記録から、その手番に払ったマナの枚数を数える（M に無いマナの条件を導く）
+  origin_cost  … 証明書の起点の手に払うマナの枚数（M に無いマナの条件を導く）
   ExtraGoal    … M の条件に、未タップのマナ・勝ち手段の札が使える所にあることを足した到達目標（met / fraction。探索にそのまま渡せる）
 札の名前での分岐は持たない。"""
 from __future__ import annotations
@@ -65,9 +65,16 @@ def lap_evidence(rules, ls, cert: dict) -> dict:
     return {"ok": why is None, "laps": n, "copies": copies, "short": short, "why": why}
 
 
-def mana_needed(log: list, me: int = 0) -> int:
-    """自分の手順の記録 log（eng.log の一部）で払ったマナの枚数の合計。"""
-    return sum(len([x for x in k.split(":", 1)[1].split(",") if x]) for a in log if a["p"] == me and a["kind"] == "pay_mana" for k in a["keys"] if ":" in k)
+def origin_cost(rules, cert: dict | None) -> int:
+    """証明書の起点の手を打つのに払うマナの枚数（使う起点は札のコスト。攻撃の起点・無料で使う起点は0）。M に入っていないマナの条件を、証明書から自動で導く。"""
+    if not cert or not cert.get("origin"):
+        return 0
+    k = origin_key(cert["origin"]).split(":")
+    if k[0] != "play" or "free" in k[2:]:
+        return 0
+    d = rules.cards[k[1]]
+    face = next((int(x) for x in k[2:] if x.isdigit()), None)
+    return int(d.faces[face].cost if face is not None and d.faces else d.cost or 0)
 
 
 class ExtraGoal:
