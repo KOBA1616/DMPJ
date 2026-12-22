@@ -19,6 +19,7 @@ from .loop_first import discover_loops  # noqa: F401
 from .opponent import OppModel, PRESETS, RESIST_CONTROL, RESIST_TRIGGERS, resistance  # noqa: F401
 from .origins import auto_origins, origin_key  # noqa: F401
 from .prep import with_prep_bonus  # noqa: F401
+from .chance import FAIR_MODE  # noqa: F401
 from .abreach import fair_reach, reach_target_ab  # noqa: F401
 from .worldavg import fair_reach_avg  # noqa: F401
 from .reachdist import fair_reach_dist  # noqa: F401

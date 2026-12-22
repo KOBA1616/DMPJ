@@ -6,10 +6,9 @@
 
 mode="dist"（分布方式、docs/hidden-info-design.md の E3）: 決定化ごとの多数決の代わりに1つの探索（DistTurnSearch）を回し、引く・めくる・
 盾から来る札をその場ごとに確率で分けて、手を期待値で比べる。勝ちは 1e9 なので、まず勝つ確率、次に局面の評価を最大にする。
-既定は環境変数 DMSIM_FAIR_MODE（vote / dist）。"""
+既定は chance.FAIR_MODE（環境変数 DMSIM_FAIR_MODE で切り替え）。"""
 from __future__ import annotations
 
-import os
 import random
 from collections import Counter
 
@@ -21,8 +20,6 @@ from .turn import Detectors, TurnSearch, candidates, charge_only_policy, is_burn
 from .infoset import determinize
 from ..engine.view import active_of, inject_state, state_of
 from ..belief.pool import hidden_cids
-
-FAIR_MODE = os.environ.get("DMSIM_FAIR_MODE", "vote")
 
 
 def _own_decision(eng: Engine, me: int, opp_policy):
@@ -155,10 +152,10 @@ class DistTurnSearch(TurnSearch):
 class FairTurnSearch:
     def __init__(self, me: int, budget: int = 200, n_det: int = 8, seed: int = 0, weights=None,
                  opp_policy=charge_only_policy, known=(), value_fn=None, lookahead: int = 0,
-                 mode: str | None = None, branches: int = 3, commit: bool = False):
-        """mode: "vote"（決定化 n_det 個の多数決）/ "dist"（分布方式。1手の予算は同じ総量 budget×n_det）。None は FAIR_MODE。
+                 mode: str | None = None, branches: int = 3, commit: bool = True):
+        """mode: "vote"（決定化 n_det 個の多数決）/ "dist"（分布方式。1手の予算は同じ総量 budget×n_det）。None は chance.FAIR_MODE。
         commit（dist だけ）: 見えない札が新しく見えるまで、前の探索で見つけた手順を続ける。"""
-        self.mode, self.branches, self.commit = mode or FAIR_MODE, branches, commit
+        self.mode, self.branches, self.commit = mode or chance.FAIR_MODE, branches, commit
         self.searches = self.kept = 0
         self.me, self.budget, self.n_det, self.seed = me, budget, n_det, seed
         self.weights, self.opp_policy, self.known = weights, opp_policy, set(known)

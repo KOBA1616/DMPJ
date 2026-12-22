@@ -37,7 +37,7 @@ def one(a):
     e = Engine.new_game(rules, [load_deck(f"data/decks/{deck}.yaml"), ["T001"] * 40], sd, sd % 2)
     kind, kw = arm_kw(arm)
     t = time.process_time()
-    f = {"vote": lambda *x, **y: fair_reach(*x, "beam", **y), "avg": fair_reach_avg, "dist": fair_reach_dist}[kind]
+    f = {"vote": lambda *x, **y: fair_reach(*x, "beam", mode="vote", **y), "avg": fair_reach_avg, "dist": fair_reach_dist}[kind]
     r = f(e, goal, max_turn=global_turns(4), seed=sd, **kw)
     fin = r.get("engine") or r.get("last")
     return {"deck": deck, "entry": entry, "arm": arm, "seed": sd, "reached": r["reached"], "own_turn": own_turn(r["turn"], sd % 2 == 0) if r["reached"] else None,

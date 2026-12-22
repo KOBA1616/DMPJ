@@ -255,6 +255,9 @@ def measure_kill(rules, deck, entries, seeds, *, info: str = "cheat", opp_level:
         basis["m_ready"] = True
     if info == "fair" and fair_opts:   # 到達探索の設定を変えた測定は別の基準（既定のままなら従来と同じ指紋。続きからの測定で混ざらないように）
         basis["fair_opts"] = dict(sorted(fair_opts.items()))
+    from ..search.api import FAIR_MODE
+    if FAIR_MODE != "vote" and (info == "fair" or any(f in ("fair", "hybrid") for f in finishes)):   # 見えない札の扱い（分布方式）が違う測定を混ぜない
+        basis["fair_mode"] = FAIR_MODE
     for k_, v_ in (("lap_hint", lap_hint), ("loop_more", loop_more), ("want_core", want_core)):   # 実験の切り替えも、入れた時だけ基準に入れる
         if v_:
             basis[k_] = True

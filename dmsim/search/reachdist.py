@@ -153,7 +153,7 @@ def search(root: Engine, goal, me: int, width: int, hz: int, branches: int, rnd:
 
 
 def fair_reach_dist(eng: Engine, goal, me: int = 0, width: int = 60, horizon: int = 2, branches: int = 3, max_turn: int = 8, seed: int = 0,
-                    opp_policy=None, known=(), max_cands: int = 6, commit: bool = False) -> dict:
+                    opp_policy=None, known=(), max_cands: int = 6, commit: bool = True) -> dict:
     """公平版の M 到達（分布方式）。戻り値は abreach.fair_reach と同じ {"reached", "turn", "nodes", "engine"/"last"} に searches・kept を足した物。
     commit: 見えない札が新しく見えるまでは、前の探索で見つけた手順を続ける（引き直しで計画がぶれるのを防ぎ、探索の回数を減らす）。"""
     opp_policy = opp_policy or charge_only_policy

@@ -127,7 +127,7 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
 
 def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int = 60, horizon: int = 2,
                me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count",
-               chance_k: int = 3, widths: tuple = (), max_cands: int = 6) -> dict:
+               chance_k: int = 3, widths: tuple = (), max_cands: int = 6, mode: str | None = None) -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
@@ -137,7 +137,14 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
       自分の見えない札（山札+盾）の多重集合で多い順に chance_k 種を採り、その種類を一番上に置いた並びで探索し、票を確率で重みづける（同種はまとめる）。
     widths（試作・既定オフ）: 段階的な拡幅。決定ごとに幅を小さい順に試し、届いた幅で止める（届かなければ最後の幅の結果で投票）。
     max_cands: 1局面で試す手の上限（reach_target に渡す）。
+    mode: "vote"（ここ。決定化または次の1枚だけの分布）/ "dist"（reachdist.fair_reach_dist。引く・めくる・盾から来る札を全部その場で分ける分布方式。
+      width・horizon・max_cands・chance_k（枝の数）を渡し、n_det・vote・widths は使わない）。None は chance.FAIR_MODE（strategy="ab"、chance_k=0（決定化）、widths を指定した呼び出しは vote のまま）。
     戻り値 {"reached", "turn", "nodes"}。"""
+    from . import chance
+    if strategy == "beam" and (mode == "dist" or (mode is None and chance.FAIR_MODE == "dist" and chance_k > 0 and not widths)):
+        from .reachdist import fair_reach_dist
+        return fair_reach_dist(eng, goal, me, width=width, horizon=horizon, branches=chance_k or 3, max_turn=max_turn, seed=seed,
+                               opp_policy=opp_policy, known=known, max_cands=max_cands)
     from collections import Counter
     from ..engine.view import active_of, inject_state, state_of
     from .infoset import determinize
