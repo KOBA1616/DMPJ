@@ -20,7 +20,7 @@ from .reachsearch import GOAL_W, QUIET_KINDS
 from .turn import candidates, charge_only_policy
 
 SPEED_W = 0.02      # 1ターン早く届くごとの上乗せ
-LATE = 0.3          # 締め切りのターンに着く到達の値（worth）。測定で勝てた割合は、1ターン前までに着いた局の約4分の1だった（docs §5.2）
+LATE = 0.3          # 締め切りのターンに着く到達の値（worth）。測定で勝てた割合は、1ターン前までに着いた局の半分以下だった（docs §5.2）
 TIE_W = 0.002       # 見積もりが同じ局面の順を、従来の点数（priority）で付けるための小さな重み
 # 残りの自分ターン k ごとの (a, b)。測定対象でない8デッキ×16局（seed 1000〜1015、決定化1×180）で、自分のターンの始めの充足率と
 # その局が届いたかをロジスティック回帰した値（2026-12-22、docs/dcg-ai-survey-20261222.md §5）。デッキ別の値は持たない

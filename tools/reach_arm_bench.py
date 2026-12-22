@@ -1,6 +1,6 @@
-"""公平な M 到達の、根の手の比べ方の比較（fair_reach の票 対 worldavg の平均）。同じ局・同じ入口で、到達と CPU 秒を1局1行で追記する（済んだ局は飛ばす）。
-  python tools/run_quiet.py -- python tools/worldavg_bench.py --pairs saga_user_v1:saga --arms base,avg2c --seeds 24 --first-seed 300
-腕の書き方: base=票1×180（決定化）、voteN=票N×180、k3=PR #941 の既定、kKwWhH=次の1枚をK種・幅W・先読みH、distB[c][hH][wW][eP]=分布方式（B 本に分ける、P=締め切りのターンに着く到達の値％）、avgN[c][hH][wW][f]=平均（N世界、c=手順の持ち越し、h=先読み、w=幅、f=半減なし）。"""
+"""公平な M 到達の、根の手の比べ方の比較（次の1枚だけの分布・決定化の票 対 分布方式）。同じ局・同じ入口で、到達と CPU 秒を1局1行で追記する（済んだ局は飛ばす）。
+  python tools/run_quiet.py -- python tools/reach_arm_bench.py --pairs saga_user_v1:saga --arms base,k3w120h1,dist3c --seeds 24 --first-seed 300
+腕の書き方: base=票1×180（決定化）、voteN=票N×180、k3=PR #941 の既定、kKwWhH=次の1枚をK種・幅W・先読みH、distB[c][hH][wW][eP]=分布方式（B 本に分ける、P=締め切りのターンに着く到達の値％）。"""
 import argparse, json, re, sys, time
 from multiprocessing import Pool
 from pathlib import Path
@@ -11,9 +11,9 @@ from dmsim.engine import Engine
 from dmsim.eval import loop_entry as L
 from dmsim.eval.reach_bound import make_goal, own_turn
 from dmsim.play_api import global_turns
-from dmsim.search.api import fair_reach, fair_reach_avg, fair_reach_dist
+from dmsim.search.api import fair_reach, fair_reach_dist
 
-OUT = Path("logs/budget/worldavg.jsonl")
+OUT = Path("logs/budget/reacharm.jsonl")
 _R = {}
 
 
@@ -29,8 +29,7 @@ def arm_kw(arm):
     m = re.fullmatch(r"dist(\d+)(c?)(?:h(\d+))?(?:w(\d+))?(?:e(\d+))?", arm)
     if m:
         return "dist", {"branches": int(m[1]), "commit": bool(m[2]), "horizon": int(m[3] or 2), "width": int(m[4] or 60), "late": int(m[5] or 100) / 100}
-    m = re.fullmatch(r"avg(\d+)(c?)(?:h(\d+))?(?:w(\d+))?(f?)", arm)
-    return "avg", {"worlds": int(m[1]), "commit": bool(m[2]), "horizon": int(m[3] or 2), "width": int(m[4] or 60), "halving": not m[5]}
+    raise ValueError(f"知らない腕: {arm}")
 
 
 def one(a):
@@ -40,7 +39,7 @@ def one(a):
     e = Engine.new_game(rules, [load_deck(f"data/decks/{deck}.yaml"), ["T001"] * 40], sd, sd % 2)
     kind, kw = arm_kw(arm)
     t = time.process_time()
-    f = {"vote": lambda *x, **y: fair_reach(*x, "beam", mode="vote", **y), "avg": fair_reach_avg, "dist": fair_reach_dist}[kind]
+    f = {"vote": lambda *x, **y: fair_reach(*x, "beam", mode="vote", **y), "dist": fair_reach_dist}[kind]
     r = f(e, goal, max_turn=global_turns(4), seed=sd, **kw)
     fin = r.get("engine") or r.get("last")
     return {"deck": deck, "entry": entry, "arm": arm, "seed": sd, "reached": r["reached"], "own_turn": own_turn(r["turn"], sd % 2 == 0) if r["reached"] else None,

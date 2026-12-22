@@ -1,7 +1,7 @@
 """通しキルを、到達と勝ち切りに分けて同じ局で比べる（公平）。見かけのループを目標に入れず、周を始められる M だけを本物の到達に数える。
   python tools/run_quiet.py -- python tools/kill_split_bench.py --pairs saga_user_v1:saga --arms k3w120h1,dist3c --finish vote,dist3c --seeds 48 --first-seed 500
 1局ごとに、到達方式 arm で M まで進め、着いた局面から勝ち切り方式 finish をそれぞれ続ける（到達は1回だけ）。相手段階1、自分の4ターン目まで。
-到達方式の書き方は tools/worldavg_bench.py と同じ。結果は logs/budget/killsplit.jsonl に1局1行で追記し、済んだ局は飛ばす。"""
+到達方式の書き方は tools/reach_arm_bench.py と同じ。結果は logs/budget/killsplit.jsonl に1局1行で追記し、済んだ局は飛ばす。"""
 import argparse, json, re, signal, sys, time
 from multiprocessing import Pool
 from pathlib import Path
@@ -14,7 +14,7 @@ from dmsim.eval import goal as G, loop_entry as L
 from dmsim.eval.reach_bound import loop_ready
 from dmsim.play_api import global_turns
 from dmsim.search.api import FairTurnSearch, fair_reach, fair_reach_dist, own_turn, resistance, run_turns
-from worldavg_bench import arm_kw
+from reach_arm_bench import arm_kw
 
 OUT = Path("logs/budget/killsplit.jsonl")
 _R = {}
