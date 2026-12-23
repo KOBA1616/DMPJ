@@ -32,9 +32,19 @@ def known_from_pub(s, viewer: int) -> set[int]:
     return out
 
 
+def offered_cids(s, viewer: int) -> set[int]:
+    """viewer がいま答える決定の選択肢に、名前つきで出ている札の cid（「山札の上から5枚を見て1枚選ぶ」等で見ている札）。
+    エンジンは見えない札の名前を "?" にするので、名前があるものは viewer に見えている。"""
+    d = getattr(s, "waiting", None)
+    if not d or d.get("player") != viewer:
+        return set()
+    return {o["cid"] for o in d.get("options", ()) if o.get("cid") is not None and o.get("name") not in (None, "?")}
+
+
 def hidden_cids(s, viewer: int, known: Iterable[int] = ()) -> dict[int, list[int]]:
-    """持ち主 -> 見えない位置の cid 一覧（ゾーン順・先頭が上）。known に加え s.pub 由来の既知も除く。"""
-    kn = set(known) | known_from_pub(s, viewer)
+    """持ち主 -> 見えない位置の cid 一覧（ゾーン順・先頭が上）。known に加え、s.pub 由来の既知と、いま選択肢に見えている札も除く。
+    見えている札まで並べ直すと、仮の局面では選んだ札が別の札に化け、どの札を選ぶかを比べられない。"""
+    kn = set(known) | known_from_pub(s, viewer) | offered_cids(s, viewer)
     out: dict[int, list[int]] = {0: [], 1: []}
     for owner in (0, 1):
         zones = list(HIDDEN_ZONES) + (["hand"] if owner != viewer else [])

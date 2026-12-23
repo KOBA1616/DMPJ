@@ -333,6 +333,7 @@ class TurnSearch:
         # 1周目と同じ手を先に試す一般則（カード名は見ない）。None は REPEAT_FIRST
         self.repeat_first: bool | None = None   # 引いて捨てる型のループ検出（None は DRAW_DISCARD）
         self.macros: list | None = None       # 登録簿の手順（search.macro）。None は macro.active()（既定は無効で空）
+        self.blind_picks = False              # True なら、伏せた札どうしの選択（どの盾か等）を1つにまとめる。仮の局面で中身を見て選んだ勝ちを、本当の勝ちと数えないため（search.lapmove）
         self.collect: list | None = None      # ループ発見モード: 見つけたループ（局面の複製, 証明書）をここへ集めて、ストックはしない
 
     def _below_floor(self, eng: Engine) -> bool:
@@ -483,6 +484,9 @@ class TurnSearch:
             if best[0] >= WIN - 1000:
                 return best
         cands = candidates(eng, d, self.w, self.combo_cap)
+        if self.blind_picks and len(cands) > 1:
+            from .chance import merge_hidden
+            cands = merge_hidden(eng, d, cands)
         if self.w.lookahead and len(cands) > 1:
             cands = self._lookahead_order(eng, cands)
         if self._rf and len(cands) > 1:

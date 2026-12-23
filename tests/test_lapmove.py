@@ -138,3 +138,41 @@ def test_spare_order_does_not_read_shields(start):
     a = LM.LapAgent(0, [], [goal], opp.policy)
     d = {"options": [{"cid": c, "key": "shield"} for c in ids]}
     assert a._spare_order(e, d, goal) == list(range(len(ids)))
+
+
+class _Fake:
+    """win_votes の数え方だけを見るための局面。hid が見えない中身、手 safe はいつも、lucky は hid が 0 の時だけ勝つ。"""
+
+    def __init__(self, hid, move=None):
+        self.hid, self.move, self.log = hid, move, []
+
+    def answer_by_keys(self, keys):
+        self.move = keys[0]
+
+
+def test_win_votes_prefers_move_that_wins_in_most_worlds(monkeypatch):
+    """ある並びの時だけ勝てる手が先に多く見つかっても、並びによらず勝てる手を選ぶ。"""
+    a = LM.LapAgent(0, [], [], None, seed=1)
+    a.worlds = 5
+    seeds = iter(range(10_000))
+    monkeypatch.setattr(a, "_seed", lambda: next(seeds))
+    monkeypatch.setattr(LM, "world", lambda e, me, sd: _Fake(0 if sd % a.worlds < a.worlds - 2 else 1))
+    monkeypatch.setattr(LM, "own_decision", lambda w, me, opp: {"options": []})
+
+    def win_in(w, budget, base):
+        if w.move is None:
+            return [("lucky",), ("x",)] if w.hid == 0 else [("safe",), ("x",)]
+        return [(w.move,), ("x",)] if w.move == "safe" or w.hid == 0 else None      # 手順は打った手から始まる
+    monkeypatch.setattr(a, "_win_in", win_in)
+    won, plans = a.win_votes(_Fake(None))
+    assert won == a.worlds and {p[0] for p in plans} == {("safe",)}
+
+
+def test_drive_win_stops(monkeypatch):
+    """勝つ手順が進まない局面でも、手数の上限で止まる。"""
+    a = LM.LapAgent(0, [], [], None, seed=1)
+    e = _Fake(0)
+    monkeypatch.setattr(a, "_hidden", lambda _e: 0)
+    monkeypatch.setattr(LM, "own_decision", lambda w, me, opp: {"options": [{"key": "k"}]})
+    monkeypatch.setattr(a, "win_votes", lambda _e, *x, **y: (1, [[("k",)]]))
+    assert a.drive_win(e, [[("k",)]]) == "off"

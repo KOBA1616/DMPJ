@@ -110,3 +110,19 @@ def test_sample_keeps_multiset():
     p = Pool(1, (10, 11, 12, 13), (("A", 1), ("B", 3)))
     out = p.sample(random.Random(3))
     assert [c for c, _ in out] == [10, 11, 12, 13] and sorted(d for _, d in out) == ["A", "B", "B", "B"]
+
+
+def test_offered_cards_stay_known(rules):
+    """いま答える決定の選択肢に名前が見えている山札の札は、仮の局面でも中身が変わらない。名前が "?" の札は見えない札のまま。"""
+    from dmsim.belief import hidden_cids
+    e = _eng(rules)
+    s = e.s
+    a, b = s.zones["deck"][0][:2]
+    assert {a, b} <= set(hidden_cids(s, 0)[0])
+    s.waiting = {"player": 0, "kind": "choose_cards", "options": [
+        {"cid": a, "key": "deck:x:0", "name": "見える札"}, {"cid": b, "key": "deck:?:1", "name": "?"}]}
+    hid = set(hidden_cids(s, 0)[0])
+    assert a not in hid and b in hid
+    assert a in set(hidden_cids(s, 1)[0])          # 決定する本人だけに見えている
+    for seed in range(8):
+        assert determinize(s, 0, seed).cards[a].defn == s.cards[a].defn

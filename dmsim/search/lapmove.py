@@ -27,6 +27,8 @@ from .turn import TurnSearch, candidates, charge_only_policy  # noqa: F401
 
 DECK_FLOOR = 1          # 自分の山札をこの枚数より減らす周は回さない（0 枚から引くと負け）
 OPEN_ZONES = ("hand", "graveyard", "bz", "mana")   # 自分の札の中身が見えるゾーン
+FIRST_MOVES = 4      # 勝つ手順の最初の手が分かれた時に、比べ直す手の数の上限
+DRIVE_STEPS = 200    # 勝つ手順を進める手数の上限（普通は十数手）
 MAIN_KINDS = ("charge", "main", "attack")
 
 
@@ -521,21 +523,50 @@ class LapAgent:
         return best[1], best[2]
 
     # -- 勝つ手順
+    def _win_in(self, w, budget: int, base: int) -> list | None:
+        """仮の局面 w から勝てれば、base 手目より後の自分の選択のキーの列。伏せた盾などは中身で選び分けない（blind_picks）。"""
+        ts = TurnSearch(self.me, budget, opp_policy=self.opp_policy)
+        ts.burn_stock, ts.macros, ts.blind_picks = False, [], True
+        leaf, st = ts.run(w)
+        self.stats.nodes += st.nodes
+        r = result_of(leaf)
+        return [tuple(x["keys"]) for x in leaf.log[base:] if x["p"] == self.me] if r is not None and r.get("winner") == self.me else None
+
     def win_votes(self, e, budget: int | None = None, need: int = 1) -> tuple[int, list]:
-        """仮の局面 worlds 個で勝ちを探し、(勝てた数, 勝てた手順の並び) を返す。need 個に届かないと分かったら打ち切る。"""
-        won, plans, base = 0, [], len(e.log)
-        for i in range(self.worlds):
-            if won + self.worlds - i < need:
+        """仮の局面 worlds 個で勝ちを探し、(勝てた数, 勝てた手順の並び) を返す。need 個に届かないと分かったら打ち切る。
+        局面によって最初の手が違う時は、その手ごとに全部の仮の局面で勝てるかを数え直し、一番多く勝てる手の数と手順だけを返す
+        （たまたまその並びで勝てる手と、並びによらず勝てる手を区別する）。返る手順の最初の手は、どれも同じ。"""
+        budget, base = budget or self.win_budget, len(e.log)
+        seeds = [self._seed() for _ in range(self.worlds)]
+        plans: list = []
+        for i, sd in enumerate(seeds):
+            if len(plans) + self.worlds - i < need:
                 break
-            ts = TurnSearch(self.me, budget or self.win_budget, opp_policy=self.opp_policy)
-            ts.burn_stock, ts.macros = False, []
-            leaf, st = ts.run(world(e, self.me, self._seed()))
-            self.stats.nodes += st.nodes
-            r = result_of(leaf)
-            if r is not None and r.get("winner") == self.me:
-                won += 1
-                plans.append([tuple(x["keys"]) for x in leaf.log[base:] if x["p"] == self.me])
-        return won, plans
+            p = self._win_in(world(e, self.me, sd), budget, base)
+            if p:
+                plans.append(p)
+        firsts = Counter(p[0] for p in plans)
+        if len(firsts) < 2 or len(plans) < need:
+            return len(plans), plans
+        best: list = []
+        for keys, _n in firsts.most_common(FIRST_MOVES):
+            got = []
+            for i, sd in enumerate(seeds):
+                if len(got) + self.worlds - i <= len(best):
+                    break
+                w = world(e, self.me, sd)
+                if own_decision(w, self.me, self.opp_policy) is None:
+                    continue
+                try:
+                    w.answer_by_keys(list(keys))
+                except IllegalAnswer:
+                    continue
+                p = self._win_in(w, budget, base)
+                if p:
+                    got.append(p)
+            if len(got) > len(best):
+                best = got
+        return len(best), best
 
     def win_plan(self, e, budget: int | None = None, need: int | None = None) -> list | None:
         """need 個以上（既定は過半数）の仮の局面で勝てれば、その手順（自分の選択のキーの列）を返す。"""
@@ -547,29 +578,26 @@ class LapAgent:
         return pools(state_of(e), self.me)[self.me].n
 
     def drive_win(self, e, plans: list) -> str:
-        """勝つ手順を手順どおりに進める。見えない札がめくれて手順の前提が変わった時・選べない手が来た時は、
-        今見えている札で手順を作り直す（仮の局面で一番多く勝てる最初の手を採る）。戻り: end / off。"""
-        while True:
-            first = Counter(p[0] for p in plans if p).most_common(1)
-            plan = next((p for p in plans if first and p and p[0] == first[0][0]), None)
-            hid = self._hidden(e)
-            if plan is None:
-                return "off"
-            for keys in plan:
-                d = own_decision(e, self.me, self.opp_policy)
-                if d is None:
-                    return "end"
-                if self._hidden(e) != hid or not set(keys) <= {o["key"] for o in d["options"]}:
-                    break
-                try:
-                    e.answer_by_keys(list(keys))
-                except IllegalAnswer:
-                    break
-            if own_decision(e, self.me, self.opp_policy) is None:
+        """勝つ手順を1手ずつ進める。仮の局面ごとの手順が同じ間はそのまま進め、手が分かれた時・見えない札がめくれた時・選べない手が来た時は、
+        今見えている札で手順を作り直す（win_votes が一番多く勝てる手を選ぶ）。戻り: end / off。"""
+        hid, i = self._hidden(e), 0
+        for _ in range(DRIVE_STEPS):
+            d = own_decision(e, self.me, self.opp_policy)
+            if d is None:
                 return "end"
-            _won, plans = self.win_votes(e)
-            if not plans:
+            nxt = {p[i] if i < len(p) else None for p in plans}
+            keys = next(iter(nxt)) if len(nxt) == 1 else None
+            if keys is None or self._hidden(e) != hid or not set(keys) <= {o["key"] for o in d["options"]}:
+                _won, plans = self.win_votes(e)
+                if not plans:
+                    return "off"
+                hid, i, keys = self._hidden(e), 0, plans[0][0]
+            try:
+                e.answer_by_keys(list(keys))
+            except IllegalAnswer:
                 return "off"
+            i += 1
+        return "off"
 
     # -- 入口
     def draws_left(self, e, mv: LapMove) -> int:
