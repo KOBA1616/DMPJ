@@ -118,7 +118,7 @@ def load(path: Path = PATH) -> dict:
     p = Path(path)
     if not p.exists():
         return {"entries": [], "rejected": []}
-    d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    d = yaml.load(p.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}
     return {"entries": d.get("entries") or [], "rejected": d.get("rejected") or []}
 
 

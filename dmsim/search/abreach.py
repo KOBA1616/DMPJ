@@ -164,6 +164,10 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
     from .reachsearch import reach_target
     opp_policy = opp_policy or charge_only_policy
     ts = _Settler(me, opp_policy, max_turn)
+    from . import rust_beam
+    if strategy == "beam" and rust_beam.enabled():   # 真の局面も最初から Rust で進める（判断ごとに包み直さない。結果は同じ）
+        from ..engine import rustcore
+        eng = rustcore.maybe_rust(eng)
     eng = eng.clone()
     used, k = 0, 0
     while True:
@@ -255,7 +259,9 @@ def _chance_branches(eng: Engine, me: int, k: int, known=()) -> list:
         return [(None, 1.0)]
     cnt = Counter(s.cards[c].defn for c in cids)
     n = len(cids)
-    return [(t, c / n) for t, c in cnt.most_common(k)]
+    # 同じ枚数の種類は定義IDの順にする。Counter の並び（= 真の山札の上からの順）のままだと、真の次の1枚が先頭の世界に入りやすくなり、
+    # 見えない札を手の選択に使ってしまう（2026-12-22 に発見。真の1枚が分岐に入る割合が、本来の34%でなく67%だった）
+    return [(t, c / n) for t, c in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[:k]]
 
 
 def _put_on_top(st, me: int, defn: str, known=()) -> None:

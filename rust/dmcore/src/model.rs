@@ -7,7 +7,8 @@ use crate::engine::Engine;
 use crate::rules::Rules;
 use crate::state::GameState;
 use crate::BatchRng;
-use serde_json::{json, Value};
+use crate::json;
+use crate::val::Value;
 use std::collections::BTreeMap;
 
 pub const D_EMB: usize = 24;
@@ -32,10 +33,10 @@ pub struct Weights {
 
 fn flat(v: &Value) -> Vec<f32> {
     match v {
-        Value::Array(rows) if !rows.is_empty() && rows[0].is_array() => {
+        Value::Arr(rows) if !rows.is_empty() && rows[0].is_array() => {
             rows.iter().flat_map(|r| r.as_array().unwrap().iter().map(|x| x.as_f64().unwrap() as f32)).collect()
         }
-        Value::Array(xs) => xs.iter().map(|x| x.as_f64().unwrap() as f32).collect(),
+        Value::Arr(xs) => xs.iter().map(|x| x.as_f64().unwrap() as f32).collect(),
         _ => vec![],
     }
 }
@@ -417,7 +418,7 @@ fn zone_digest(s: &GameState, order: &[String], vocab: &Vocab) -> Value {
     for p in 0..2usize {
         let mut zones = Vec::with_capacity(order.len());
         for z in order {
-            let cids: &[i64] = s.zones.get(z).and_then(|c| c.get(p)).map(|v| v.as_slice()).unwrap_or(&[]);
+            let cids: &[i64] = s.zones.get(z.as_str()).and_then(|c| c.get(p)).map(|v| v.as_slice()).unwrap_or(&[]);
             zones.push(Value::Array(cids.iter().map(|&cid| {
                 json!(vocab.idx(&s.cards[cid as usize].defn) as i64 - 1)
             }).collect::<Vec<_>>()));

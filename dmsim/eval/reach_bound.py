@@ -49,6 +49,10 @@ class MinimalGoal:
         self._last = (key, ok)
         return ok
 
+    def beam_spec(self) -> dict | None:
+        """盤面の枚数だけで決まる目標なら、その中身（search.rust_beam が Rust のビームへ渡す）。証明書つきは None。"""
+        return {"preds": self.preds, "gy_total": self.gy_total} if type(self) is MinimalGoal and self.cert is None else None
+
     def met(self, eng) -> bool:
         return self._board(eng) and (self.soft > 0 or self.moves_ok(eng))
 

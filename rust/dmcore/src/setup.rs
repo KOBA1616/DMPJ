@@ -1,7 +1,8 @@
 //! 対戦の準備（Python 版 Engine.new_game と同じ手順）。
 use crate::state::{Card, GameState};
 use serde::Deserialize;
-use serde_json::{json, Map, Value};
+use crate::json;
+use crate::val::{intern, Map, Name, Sh, Value};
 use std::collections::{BTreeMap, HashMap};
 
 /// Python 側（dmsim/engine/rustcore.py）がルール・カード定義から作る、準備に必要な情報。
@@ -82,11 +83,11 @@ fn raw_move(s: &mut GameState, spec: &NewGameSpec, cid: i64, to: &str) {
 
 pub fn new_game(spec: &NewGameSpec) -> GameState {
     let mut cards = vec![];
-    let mut zones: BTreeMap<String, Vec<Vec<i64>>> = spec.zones.iter().map(|z| (z.clone(), vec![vec![], vec![]])).collect();
+    let mut zones: BTreeMap<Name, Sh<Vec<Vec<i64>>>> = spec.zones.iter().map(|z| (Name(intern(z)), Sh::new(vec![vec![], vec![]]))).collect();
     for (p, deck) in spec.decks.iter().enumerate() {
         for d in deck {
             let cid = cards.len() as i64;
-            cards.push(Card::new(cid, d, p as i64));
+            cards.push(Sh::new(Card::new(cid, d, p as i64)));
             zones.get_mut("deck").unwrap()[p].push(cid);
         }
     }
