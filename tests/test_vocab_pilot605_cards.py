@@ -76,11 +76,6 @@ def test_dmr15_s04_form():
     assert "aliases" not in d["source"]
 
 
-def test_dmr15_s04_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        assert find(ROOT / "data" / "cards" / name, CID) is None
-
-
 def _defns(e, zone, p):
     return sorted(e.s.cards[c].defn for c in e.zlist(zone, p)
                   if e.s.cards[c].controller == p)

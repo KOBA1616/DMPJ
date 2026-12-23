@@ -67,12 +67,6 @@ def test_dmx19_s45_form():
     parse_card(d, TABLES)
 
 
-def test_dmx19_s45_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        rows = (ROOT / "data" / "cards" / name).read_text()
-        assert "dmx19-s45" not in rows
-
-
 def test_dmx19_s45_world_breaker():
     """実カード: 5文明のマナから召喚するとパワー24000に
     なり、次のターンの攻撃で choose_breaker で

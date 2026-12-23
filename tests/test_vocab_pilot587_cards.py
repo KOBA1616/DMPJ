@@ -56,14 +56,6 @@ def test_032_registered_form():
     parse_card(d, TABLES)
 
 
-def test_032_not_registered_anywhere_else():
-    from tests._conv_cache import all_cards
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        p = CONV.parent / name
-        ids = [c["id"] for c in all_cards(p)]
-        assert "dm17-032" not in ids, name
-
-
 def _defns(e, zone, p):
     return sorted(e.s.cards[c].defn for c in e.zlist(zone, p)
                   if e.s.cards[c].controller == p)

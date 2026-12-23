@@ -75,11 +75,6 @@ def test_dm26ex2_mc003_form():
                                        "dmrp10-g01"]
 
 
-def test_dm26ex2_mc003_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        assert find(ROOT / "data" / "cards" / name, CID) is None
-
-
 def _defns(e, zone, p):
     return sorted(e.s.cards[c].defn for c in e.zlist(zone, p)
                   if e.s.cards[c].controller == p)

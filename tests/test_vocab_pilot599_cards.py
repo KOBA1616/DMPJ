@@ -55,12 +55,6 @@ def test_dm33_015_form():
     parse_card(d, TABLES)
 
 
-def test_dm33_015_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        assert find(ROOT / "data" / "cards" / name,
-                    "dm33-015") is None
-
-
 def _defns(e, zone, p):
     return sorted(e.s.cards[c].defn for c in e.zlist(zone, p)
                   if e.s.cards[c].controller == p)

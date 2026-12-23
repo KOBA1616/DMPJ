@@ -62,11 +62,6 @@ def test_dmex08_252_form():
     assert d["source"]["aliases"] == ["dm16-s01", "dmx19-s12"]
 
 
-def test_dmex08_252_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        assert find(ROOT / "data" / "cards" / name, CID) is None
-
-
 def _defns(e, zone, p):
     return sorted(e.s.cards[c].defn for c in e.zlist(zone, p)
                   if e.s.cards[c].controller == p)

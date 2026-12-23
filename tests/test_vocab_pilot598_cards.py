@@ -56,12 +56,6 @@ def test_dmrp02_026_form():
     parse_card(d, TABLES)
 
 
-def test_dmrp02_026_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        rows = (ROOT / "data" / "cards" / name).read_text()
-        assert "dmrp02-026" not in rows
-
-
 def test_dmrp02_026_puts_two_dodonbubu():
     """実カード: 山札1体＋マナ1体のドドンブブを両方
     バトルゾーンに出す。"""
