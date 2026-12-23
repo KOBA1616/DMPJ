@@ -366,9 +366,11 @@ fn expand(cur: Arc<Node>, sp: &Spec) -> R<Vec<Child>> {
         play(&mut c.eng, &mut c.path, ch)?;
         c.settle(sp)?;
         let (ok, fr) = c.goal(sp);
-        out.push(if c.met(sp, ok) {
-            Child::Met(c)
-        } else if c.eng.s.result.is_some() {
+        if c.met(sp, ok) {
+            out.push(Child::Met(c)); // 届いたら残りの候補は調べない（Python と同じ。後ろの候補が未移植の語彙に当たっても、結果を捨てずに済む）
+            return Ok(out);
+        }
+        out.push(if c.eng.s.result.is_some() {
             Child::Over
         } else {
             let sc = c.priority(sp) + sp.goal_w * fr;

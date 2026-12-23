@@ -22,6 +22,24 @@ def _state_defns(rules) -> set[str]:
     return _STATE[k][1]
 
 
+_FREE: dict = {}
+
+
+def _has_free(rules, defn: str) -> bool:
+    """無償で出す・唱える選択肢を作る語彙（G・ゼロ free_if、cast_free 許可、allow の free 指定）を持つ札か。
+    Python の順位づけは、マナに置く札を選ぶ時に、今無償で出せる札を後回しにする（turn.CHARGE_KEEP_FREE）。Rust 側にはこの項が無いので、
+    1枚でもあれば Python で探す。2026-12-23 時点で Rust が扱う札 6,217 種には1枚も無い（tests/test_rust_beam.py で確かめる）。"""
+    import dataclasses
+    d = rules.cards[defn]
+    if defn not in _FREE or _FREE[defn][0] is not d:
+        def walk(x):
+            if isinstance(x, dict):
+                return bool(x.get("free") or x.get("free_if")) or any(walk(v) for v in x.values())
+            return any(map(walk, x)) if isinstance(x, (list, tuple)) else x == "cast_free"
+        _FREE[defn] = (d, walk(dataclasses.asdict(d)))
+    return _FREE[defn][1]
+
+
 def _matches(rules, m: dict, defn: str) -> bool:   # eval.loop_entry.count と同じ条件
     d = rules.cards[defn]
     return not (("name" in m and m["name"] not in (defn, d.id)) or ("types" in m and not set(m["types"]) & set(d.types))
@@ -46,6 +64,10 @@ def reach(eng, goal, me: int, width: int, max_depth: int, max_turn: int, w, sett
     from .reachsearch import GOAL_W
     if not enabled() or type(eng) is not rustcore.RustEngine or eng._fb is not None or T.default_order_fn() is not None \
             or T.KEEP_HAND is not None or T.ROUTE_WANT is not None or T.DRAWOUT_ORDER() or not hasattr(eng._c, "reach_beam"):
+        return None
+    if me not in (0, 1) or max_depth < 1 or width < 1:    # Rust 側が想定しない入力
+        return None
+    if T.CHARGE_KEEP_FREE and any(_has_free(eng.rules, d) for d in {c.defn for c in eng.s.cards}):
         return None
     g = _goal_spec(eng, goal)
     if g is None:

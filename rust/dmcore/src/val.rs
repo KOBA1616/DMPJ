@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex};
 
 pub type Key = &'static str;
 
-/// 鍵の文字列を一度だけ確保して返す。種類は語彙・札の数で頭打ちになる
+/// 鍵の文字列を一度だけ確保して返す。種類は語彙と、札の番号を含む鍵（exec_gate:番号:世代 など）で、
+/// 1局の札の数と動いた回数で頭打ちになる（別の局も同じ鍵を使い回すので、局数には比例しない）
 pub fn intern(s: &str) -> Key {
     static ALL: Mutex<Option<HashSet<Key>>> = Mutex::new(None);
     thread_local!(static NEAR: RefCell<HashSet<Key>> = RefCell::new(HashSet::new()));

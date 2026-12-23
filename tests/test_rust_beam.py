@@ -78,17 +78,25 @@ def test_beam_matches_python(monkeypatch, r, deck, entry, seed):
 @needs_rust
 @pytest.mark.parametrize("deck,entry", CASES)
 def test_fair_reach_matches_python(monkeypatch, r, deck, entry):
-    out = []
-    for rust, beam in ((True, False), (True, True)):
-        _mode(monkeypatch, rust, beam)
-        x = fair_reach(_game(r, deck, 5), _goal(entry), "beam", width=12, max_turn=6, seed=5)
-        out.append((x["reached"], x["turn"], x["nodes"], _keys(x.get("engine") or x.get("last"))))
-    assert out[0] == out[1]
+    """Rust のビームが働くのは mode="vote"（次の1枚だけの分布と決定化）。既定の "dist" は reachdist が自前で木を広げるので通らない。"""
+    from dmsim.search import rust_beam
+    real, used = rust_beam.reach, []
+    monkeypatch.setattr(rust_beam, "reach", lambda *a: (used.append(real(*a)), used[-1])[1])
+    for kw in ({}, {"chance_k": 0, "n_det": 2}, {"widths": (4, 12)}, {"commit_eval": 2}):
+        out = []
+        for beam in (False, True):
+            _mode(monkeypatch, True, beam)
+            used.clear()
+            x = fair_reach(_game(r, deck, 5), _goal(entry), "beam", width=12, max_turn=6 if not kw else 2, seed=5, mode="vote", **kw)
+            out.append((x["reached"], x["turn"], x["nodes"], _keys(x.get("engine") or x.get("last"))))
+            assert used and all((u is not None) == beam for u in used)     # 本当に Rust の中で回った
+        assert out[0] == out[1], kw
 
 
 @pytest.mark.parametrize("beam", [pytest.param(True, marks=needs_rust), False])
+@pytest.mark.parametrize("mode", ["vote", "dist"])
 @pytest.mark.parametrize("deck,entry", CASES)
-def test_choice_ignores_hidden_cards(monkeypatch, r, deck, entry, beam):
+def test_choice_ignores_hidden_cards(monkeypatch, r, deck, entry, beam, mode):
     """見えない札の中身だけが違う2局面から、最初の自分の手・ノード数が同じ。"""
     _mode(monkeypatch, beam, beam)
     a = _game(r, deck, 6)
@@ -97,7 +105,7 @@ def test_choice_ignores_hidden_cards(monkeypatch, r, deck, entry, beam):
     assert _chance_branches(a, 0, 3) == _chance_branches(b, 0, 3)
     first = []
     for e in (a, b):
-        x = fair_reach(e, _goal(entry), "beam", width=8, max_turn=1, seed=3)
+        x = fair_reach(e, _goal(entry), "beam", width=8, max_turn=1, seed=3, mode=mode)
         first.append(next(l["keys"] for l in (x.get("engine") or x.get("last")).log if l["p"] == 0))
     assert first[0] == first[1]
 
@@ -113,3 +121,59 @@ def test_search_leaves_true_state(monkeypatch, r, beam):
             e.clone()._shuffle(0, z)
     RS.reach_target(e, {}, 0, width=8, max_turn=4, goal=_goal("auto/saga_user_v1_m"), best_out=[])
     assert json.loads(e.s.to_json()) == json.loads(before)
+
+
+@needs_rust
+def test_rust_cards_have_no_free_play(r):
+    """Rust で動く札に、無償で出す語彙を持つ物が無い（増えたら、その札の入る局は Python で探す。候補の順位づけが Rust 側に無いため）。"""
+    from dmsim.search.rust_beam import _has_free
+    assert [i for i, d in r.cards.items() if rustcore._is_plain(d) and _has_free(r, i)] == []
+    assert any(d.free_if and _has_free(r, i) for i, d in r.cards.items())   # 見分け自体は働いている
+
+
+@needs_rust
+def test_free_play_card_falls_back(monkeypatch, r):
+    from dmsim.search import rust_beam
+    _mode(monkeypatch, True, True)
+    e = rustcore.maybe_rust(_game(r, "saga_user_v1", 1))
+    from dmsim.search.turn import Weights
+    a = (e, _goal("auto/saga_user_v1_m"), 0, 4, 2, 2, Weights(), False, 6, [])
+    assert rust_beam.reach(*a) is not None
+    monkeypatch.setattr(rust_beam, "_has_free", lambda rules, d: True)
+    assert rust_beam.reach(*a) is None
+
+
+@needs_rust
+@pytest.mark.parametrize("kw", [{"settled": True}, {"me": 1}, {"max_cands": 3}, {"max_depth": 0}, {"width": 1}])
+def test_beam_options_match_python(monkeypatch, r, kw):
+    from dmsim.search.turn import Weights
+    out = []
+    for beam in (False, True):
+        _mode(monkeypatch, True, beam)
+        x = RS.reach_target(_game(r, "jashin_abyss_user1", 4), {}, **{"me": 0, "width": 10, "max_turn": 4, "best_out": [], **kw},
+                            goal=_goal("auto/jashin_part_a_w1"), w=Weights(mana=3.0, hand=0.5))
+        out.append((x.reached, x.nodes, x.best_fraction))
+    assert out[0] == out[1]
+
+
+@needs_rust
+@pytest.mark.parametrize("deck,entry,seed", [("jashin_abyss_user1", "auto/jashin_part_a_w1", 14), ("saga_user_v1", "auto/saga_user_v1_m", 2)])
+def test_reached_state_matches_python(monkeypatch, r, deck, entry, seed):
+    """届いた局面そのもの（全部の区域・乱数を含む要約）と手順が同じ。"""
+    out = []
+    for beam in (False, True):
+        _mode(monkeypatch, True, beam)
+        x = RS.reach_target(_game(r, deck, seed), {}, 0, width=60, max_turn=8, goal=_goal(entry), best_out=[])
+        assert x.reached
+        out.append((x.nodes, x.turn, x.engine.s.digest(), _keys(x.engine)))
+    assert out[0] == out[1]
+
+
+def test_beam_flag_without_rust(monkeypatch, r):
+    """Rust を使えない環境で DMSIM_RUST_BEAM=1 にしても、Python で同じ結果になる。"""
+    out = []
+    for beam in (False, True):
+        _mode(monkeypatch, False, beam)
+        x = RS.reach_target(_game(r, "jashin_abyss_user1", 1), {}, 0, width=6, max_turn=2, goal=_goal("auto/jashin_part_a_w1"), best_out=[])
+        out.append((x.reached, x.nodes, _keys(x.engine) if x.engine else None))
+    assert out[0] == out[1]
