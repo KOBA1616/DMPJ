@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("DMSIM_CHECK", "1")   # タスク・選択肢の形を毎回検査する（全体スイープ時だけ DMSIM_CHECK=0 で外せる。対象テストでは常に有効）
 os.environ["DMSIM_SKIP_CONVERTED"] = "1"   # 確認前の変換結果（converted.yaml、約1,600枚）はテストの対象にしない（全カードを回すテストが遅くなる）
 
-from dmsim.base.workspace import load_rules  # noqa: E402
+from tests._conv_cache import cached_rules  # noqa: E402
 from dmsim.engine import scenario  # noqa: E402
 
 
@@ -37,8 +37,10 @@ def _skip_converted_per_module(request):
 
 
 @pytest.fixture(scope="module")
-def rules():   # module スコープ: converted の要否（_skip_converted_per_module）がモジュールごとに違うため
-    return load_rules()
+def rules():
+    # converted の要否（_skip_converted_per_module でモジュールごとに設定し直す）ごとに
+    # 1プロセス1回だけ構築した Rules を使い回す（読み取り専用。_conv_cache.cached_rules）。
+    return cached_rules()
 
 
 def setup(rules, p0: dict, p1: dict | None = None, filler="T001", seed=1, deck_size=20, deck_left=None):

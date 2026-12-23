@@ -2,14 +2,13 @@
 import re
 from pathlib import Path
 
-import yaml
+from tests._conv_cache import all_cards
 
 CONV = Path(__file__).resolve().parents[1] / "data" / "cards" / "converted.yaml"
 
 
 def test_meteor_burn_keyword_only_on_leave_replacement_text():
-    d = yaml.load(CONV.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
-    cards = d if isinstance(d, list) else d.get("cards", d)
+    cards = all_cards(CONV)  # 読み直し回避: _conv_cache（1プロセス1回パース）
     bad = []
     for c in cards:
         if "meteor_burn" not in (c.get("keywords") or []):

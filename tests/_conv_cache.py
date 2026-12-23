@@ -1,9 +1,18 @@
 """テスト用: 変換データ（converted）の読み込みを1プロセス1回にする（ファイルの更新時刻・大きさが変われば読み直す）。
-返すのは毎回その札の深いコピーなので、テストが書き換えても他のテストに漏れない。"""
+find / all_cards が返すのは毎回その札の深いコピーなので、テストが書き換えても他のテストに漏れない。
+full_rules / cached_rules が返す Rules はプロセス内で共有する読み取り専用の物で、書き換えてはいけない
+（定義だけで決まる派生キャッシュが Rules に付くのは想定済み。書き換えたいテストは load_rules() の写しを使う）。"""
 import copy
+import os
+import sys
 from pathlib import Path
 
 from dmsim.cards import cardstore
+
+# `from _conv_cache import` と `from tests._conv_cache import` で別モジュールとして
+# 読み込まれるとキャッシュが二重になるため、両方の名前を同じモジュールに寄せる。
+sys.modules.setdefault("_conv_cache", sys.modules[__name__])
+sys.modules.setdefault("tests._conv_cache", sys.modules[__name__])
 
 _cache: dict = {}
 
@@ -47,14 +56,40 @@ def proto_card(cid):
     return find(str(PROTO), cid)
 
 
-def full_rules():
-    """converted.yaml 込みの Rules。conftest と他モジュールの setdefault が収集後に
-    DMSIM_SKIP_CONVERTED=1 を戻すため、import 時の pop だけでは全体実行で効かない。読む間だけ外して戻す。"""
-    import os
+_DATA = Path(__file__).parent.parent / "data"
+_rules_cache: dict = {}
+
+
+def _rules_key():
+    """Rules の中身を決める入力の署名。カード定義とルールテーブルの更新時刻・大きさと、
+    読み方を変える環境変数（converted を除くか、承認済みだけか）で分ける。"""
+    from dmsim.cards.cardfiles import card_files
+    files = card_files() + sorted((_DATA / "rules").glob("*.yaml"))
+    sig = tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in files if f.exists())
+    return (bool(os.environ.get("DMSIM_SKIP_CONVERTED")),
+            bool(os.environ.get("DMSIM_ONLY_APPROVED")), sig)
+
+
+def cached_rules():
+    """今の環境変数での Rules を1プロセス1回だけ構築して使い回す（読み取り専用・共有）。
+
+    load_rules() 自体も構築結果を pickle で保持するが、呼ぶたびに写しを作り直す
+    （converted 込みで約0.4秒）。モジュールごとに呼ぶテストが数百あるため、
+    ここでは同じ物を返す。書き換えるテストは load_rules() を直接使うこと。"""
     from dmsim.base.workspace import load_rules
+    key = _rules_key()
+    rules = _rules_cache.get(key)
+    if rules is None:
+        rules = _rules_cache[key] = load_rules()
+    return rules
+
+
+def full_rules():
+    """converted.yaml 込みの Rules（共有・読み取り専用）。conftest と他モジュールの setdefault が収集後に
+    DMSIM_SKIP_CONVERTED=1 を戻すため、import 時の pop だけでは全体実行で効かない。読む間だけ外して戻す。"""
     old = os.environ.pop("DMSIM_SKIP_CONVERTED", None)
     try:
-        return load_rules()
+        return cached_rules()
     finally:
         if old is not None:
             os.environ["DMSIM_SKIP_CONVERTED"] = old
