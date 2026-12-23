@@ -125,10 +125,10 @@ def reach_target_ab(eng: Engine, target: dict, me: int = 0, max_nodes: int = 200
     return ReachResult(False, nodes, None, None, best_fr)
 
 
-def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int = 120, horizon: int = 1,
+def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: int = 300, width: int | None = None, horizon: int = 1,
                me: int = 0, max_turn: int = 8, seed: int = 0, opp_policy=None, known=(), vote: str = "count",
                chance_k: int = 3, widths: tuple = (), max_cands: int = 6, commit_eval: int = 0, commit_kinds: tuple = ("charge", "main"),
-               commit_width: int | None = None) -> dict:
+               commit_width: int | None = None, mode: str | None = None) -> dict:
     """公平版（山札・盾・相手手札を見ない）の M 到達。自分の決定ごとに観測が同じ n_det 個の決定化で到達探索を回し、
     各探索が最良（届いた局面、無ければ点数最大の局面）へ向かう最初の自分の手を多数決で採る。判定は真の局面で goal.met。
     strategy: "ab"（reach_target_ab、予算 nodes）か "beam"（reach_target、幅 width、先読み horizon ターン）。
@@ -139,6 +139,8 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
       自分の見えない札（山札+盾）の多重集合で多い順に chance_k 種を採り、その種類を一番上に置いた並びで探索し、票を確率で重みづける（同種はまとめる）。
     widths（試作・既定オフ）: 段階的な拡幅。決定ごとに幅を小さい順に試し、届いた幅で止める（届かなければ最後の幅の結果で投票）。
     max_cands: 1局面で試す手の上限（reach_target に渡す）。
+    mode: "vote"（ここ。決定化または次の1枚だけの分布）/ "dist"（reachdist.fair_reach_dist。引く・めくる・盾から来る札を全部その場で分ける分布方式。
+      width（None なら dist の既定）・horizon・max_cands・chance_k（枝の数）を渡し、n_det・vote・widths は使わない）。None は chance.REACH_MODE（strategy="ab"、chance_k=0（決定化）、widths を指定した呼び出しは vote のまま）。
     commit_eval=N（試作・既定オフ、2026-12-22）: 取り消せない選択点（種類が commit_kinds、既定はマナに置く札と出す札）で選択肢が2つ以上なら、
       投票の代わりに、候補の上位 N 手のそれぞれを、分布方式と同じ分岐（次に引く札の種類ごと、確率は見えない札の分布 = _chance_branches、
       belief.pool.Pool.draw_dist と同じ数え方）で打ってから到達探索（幅 commit_width、既定 width）を続け、種類の確率で重みづけた期待値
@@ -146,6 +148,16 @@ def fair_reach(eng: Engine, goal, strategy: str = "ab", n_det: int = 1, nodes: i
       分岐ごとに仮の並び1つ（determinize）で代用している（chance_k=0 の時は決定化 n_det 本の等しい重み）。
       1つの世界でだけ良い手を選ぶ誤り（docs/fair-gap-20261222.md の型1）向け。札・デッキに依らない。
     戻り値 {"reached", "turn", "nodes"}。"""
+    from . import chance
+    if width is None:
+        width = 120        # vote の既定（PR #946）。dist の既定は fair_reach_dist が持つ
+        dist_kw = {}
+    else:
+        dist_kw = {"width": width}
+    if strategy == "beam" and (mode == "dist" or (mode is None and chance.REACH_MODE == "dist" and chance_k > 0 and not widths and not commit_eval)):
+        from .reachdist import fair_reach_dist
+        return fair_reach_dist(eng, goal, me, **dist_kw, horizon=horizon, branches=chance_k or 3, max_turn=max_turn, seed=seed,
+                               opp_policy=opp_policy, known=known, max_cands=max_cands)
     from collections import Counter
     from ..engine.view import active_of, inject_state, state_of
     from .infoset import determinize

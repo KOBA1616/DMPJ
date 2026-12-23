@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from dmsim.cards.decks import load_deck  # noqa: E402
-from dmsim.discovery.killrate import auto_entries  # noqa: E402
+from dmsim.discovery.autohunt import entry_replace  # noqa: E402
+from dmsim.discovery.killrate import auto_entries, replace_certs  # noqa: E402
 from dmsim.eval.api import measure_kill  # noqa: E402
 
 
@@ -51,7 +52,7 @@ def main(argv=None):
     sys.path.insert(0, str(ROOT / "tests"))
     from _conv_cache import full_rules
     rules = full_rules()
-    reg = {k: v for k, v in auto_entries().items() if v}
+    reg = {k: v for k, v in replace_certs(auto_entries(), entry_replace()).items() if v}
     entries = [e for e in a.entries.split(",") if e] if a.target == "m" else []
     r = measure_kill(rules, load_deck(str(ROOT / "data/decks" / f"{a.deck}.yaml")), entries, range(a.first_seed, a.first_seed + a.games),
                      info=a.info, opp_level=a.opp, max_own_turn=a.max_own_turn, width=a.width, target=a.target, finish=(a.finish.split(',') if a.finish and ',' in a.finish else a.finish), origin=a.origin, budget=a.budget, trace=a.trace, lap_hint=a.lap_hint, loop_more=a.loop_more, want_core=a.want_core, m_alts=a.m_alts, settled=not a.unsettled,

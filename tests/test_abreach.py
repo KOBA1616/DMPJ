@@ -60,8 +60,8 @@ def test_fair_reach_chance_and_widths(rules):
         def fraction(self, e):
             return 0.0
 
-    assert fair_reach(_game(rules), G(), "beam", chance_k=2, width=4, max_turn=6)["reached"]
-    assert fair_reach(_game(rules), G(), "beam", widths=(2, 8), max_turn=6, max_cands=3)["reached"]
+    assert fair_reach(_game(rules), G(), "beam", chance_k=2, width=4, max_turn=6, mode="vote")["reached"]
+    assert fair_reach(_game(rules), G(), "beam", widths=(2, 8), max_turn=6, max_cands=3, mode="vote")["reached"]
 
 
 def test_fair_reach_commit_eval(rules):

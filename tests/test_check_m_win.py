@@ -21,7 +21,7 @@ def rules():
 
 @pytest.fixture(scope="module")
 def certs():
-    return auto_entries()
+    return auto_entries(with_apparent=True)
 
 
 @pytest.mark.parametrize("name,why", [
@@ -104,3 +104,34 @@ def test_origin_cost_from_certificate(rules, certs):
     assert EC.origin_cost(rules, certs["auto/saga_user_v1_cert"]) == 3
     assert EC.origin_cost(rules, certs["auto/akashic_hd2_cert"]) == 0   # 無料で使う起点
     assert EC.origin_cost(rules, certs["auto/jashin_part_a_w1"]) == 0   # 攻撃の起点
+
+
+def test_static_lap_check_agrees_with_replay(rules, certs):
+    """軽い判定（M と証明書だけ）が、エンジンで再生する lap_evidence の copies と、証明書つきの全入口で一致する。"""
+    for n, c in certs.items():
+        if c:
+            ls = L.load(n)
+            assert EC.needs_more_laps(ls, c) is (EC.lap_evidence(rules, ls, c)["why"] == "copies"), n
+
+
+def test_apparent_loops_are_not_targets(certs):
+    from dmsim.base import registry
+    now = auto_entries()
+    dropped = set(certs) - set(now)
+    assert {"auto/lw-5d9223189612", "auto/lw-710f0bfe789d"} <= dropped
+    kept = {registry.entry_name(r) for r in registry.load()["entries"]} & set(certs)
+    assert kept and kept <= set(now)                     # 登録の行は1つも落ちない
+
+
+def test_entry_replace_for_target_decks():
+    from dmsim.discovery import autohunt as AH
+    from dmsim.discovery import killrate as KR
+    t = AH.entry_replace()
+    d = "data/decks/saga_user_v1.yaml"
+    auto = auto_entries()
+    es = [e for e, _ in KR.replace_pairs(KR.pairs(sorted(auto), {d: AH.load_deck(d)}), t)]
+    assert es.count("saga") == 1 and not {"auto/saga_user_v1_m", "auto/saga_user_v1_cert"} & set(es)
+    certs = KR.replace_certs(auto, t)
+    assert certs["saga"] == auto["auto/saga_user_v1_m"]   # 入れ替え先は元の入口の証明書を借りる
+    assert KR.replace_pairs([("a", "x"), ("b", "x"), ("a", "y")], {"x": {"a": "c", "b": "c"}}) == [("c", "x"), ("a", "y")]
+    assert AH.entry_replace(AH.REPO / "none.yaml") == {}

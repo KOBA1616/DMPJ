@@ -227,7 +227,7 @@ def ready_of(eng, entry: str, T: int) -> str | None:
     base = entry.partition("@")[0]
     if ":" in base:
         return None
-    cert = auto_entries().get(base) or (auto_entries().get(CERT_OF[base]) if base in CERT_OF else None)
+    cert = auto_entries(with_apparent=True).get(base) or (auto_entries(with_apparent=True).get(CERT_OF[base]) if base in CERT_OF else None)
     return loop_ready(eng.clone(), cert, set(L.core_ids(L.load(base))), deadline_turn=global_turns(T))["why"]
 
 
@@ -281,7 +281,7 @@ def goal_maker(rules, name: str):
     if kw.get("mana") == "origin":
         from dmsim.discovery.killrate import auto_entries
         from dmsim.eval.entrycheck import origin_cost
-        kw["mana"] = origin_cost(rules, auto_entries().get(CERT_OF.get(base, base)))
+        kw["mana"] = origin_cost(rules, auto_entries(with_apparent=True).get(CERT_OF.get(base, base)))
     e = ExtraGoal(g, untapped=int(kw.get("mana", 0)), parts=[p.split("|") for p in kw["parts"].split("+")] if kw.get("parts") else ())
     return lambda sd: e
 
