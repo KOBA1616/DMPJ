@@ -10,7 +10,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import full_rules  # noqa: E402
+from tests._conv_cache import full_rules, all_cards  # noqa: E402
 from tests.conftest import setup  # noqa: E402
 
 TABLES = load_tables()
@@ -113,7 +113,7 @@ def _run(rules):
 def test_pilot662_cards_parse():
     from dmsim.cards import cardstore
     import pathlib
-    cards = cardstore.read(pathlib.Path("data/cards/converted.yaml"))
+    cards = all_cards(pathlib.Path("data/cards/converted.yaml"))  # 読み直し回避: _conv_cache
     d = next(c for c in cards if c["id"] == "dm22-029")
     assert {k: v for k, v in d.items() if k != "source"} == FORM_017
     parse_card(d, TABLES)

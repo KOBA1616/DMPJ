@@ -18,7 +18,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -80,7 +80,7 @@ def test_pilot903_cards_form_matches_proto():
 def test_pilot903_cards_registered():
     """ラウンド821で登録済み。converted にあり、rejects に無い。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     reg = next(c for c in conv["cards"] if c["id"] == "dm25ex1-089")
     assert reg["text"] == TEXT_903
     assert reg["abilities"] == FORM_903_ABILITIES

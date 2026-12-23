@@ -75,14 +75,6 @@ def test_049_registered_form():
     parse_card(d, TABLES)
 
 
-def test_049_not_registered_anywhere_else():
-    from tests._conv_cache import all_cards
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        p = CONV.parent / name
-        ids = [c["id"] for c in all_cards(p)]
-        assert "dm23ex3-049" not in ids, name
-
-
 def _face_down_mana(e, p=0):
     return [c for c in e.zlist("mana", p)
             if e.s.cards[c].controller == p

@@ -21,7 +21,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -105,7 +105,7 @@ def test_pilot894_cards_forms_match_proto():
 def test_pilot894_cards_still_rejected():
     """ラウンド812で dmex07-m06 を登録済み。gaps は [mugon_gate_period] のみだった。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     assert any(c["id"] == "dmex07-m06" for c in conv["cards"])
     rows = [json.loads(l) for l in
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]

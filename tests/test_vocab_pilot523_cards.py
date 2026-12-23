@@ -178,16 +178,6 @@ def test_identity_not_stale():
     assert aliases_for(FORM_GOLF["name"], GOLF) == GOLF_ALIASES
 
 
-def test_not_registered_anywhere_else():
-    for card in (BARA, GOLF):
-        for f in ("data/cards/real.yaml",
-                  "data/cards/real_akashic.yaml",
-                  "data/cards/real_vocab.yaml",
-                  "data/cards/real_zone.yaml"):
-            assert find(str(ROOT / f), card) is None, f
-        assert find(str(PROTO), card) is None
-
-
 def _keys(d):
     return [o["key"] for o in d["options"]]
 

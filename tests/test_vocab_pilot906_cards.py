@@ -29,7 +29,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -100,7 +100,7 @@ def test_pilot906_cards_registered():
     付けていたが、これは離脱置換型だけのキーワードで、この札の「呪文の効果が実行される時」型は
     replace の abilities で書くので外した（2026-12-15）。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     reg = next(c for c in conv["cards"] if c["id"] == "dm19-s03")
     assert reg == FORM_906
     rows = [json.loads(l) for l in

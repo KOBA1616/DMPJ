@@ -18,7 +18,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -114,7 +114,7 @@ def test_pilot892_cards_registered():
     keep_selection_destroy_rest へ差し戻したが、2026-12-14 の形式内移植（5e5af29e）で登録された。
     どちらも converted にあり、rejects に無い。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     assert any(c["id"] == "dm25ex1-secchosp4" for c in conv["cards"])
     assert any(c["id"] == "dm25rp4-025" for c in conv["cards"])
     rows = [json.loads(l) for l in

@@ -73,12 +73,12 @@ def test_every_converted_top_level_field_is_known_to_the_audit():
 
     登録漏れだと、その欄だけで効果を表すカードが text_but_no_effect と誤判定される（2026-11 に5件発生）。"""
     from pathlib import Path
-    import yaml
     from dmsim.cards import dataaudit
+    from tests._conv_cache import all_cards
     known = set(dataaudit.BASIC_FIELDS) | set(dataaudit._STRUCT_FIELDS)
     root = Path(__file__).parent.parent / "data/cards"
     unknown = set()
     for name in ("converted.yaml",):
-        for c in yaml.safe_load(open(root / name))["cards"]:
+        for c in all_cards(root / name):  # 読み直し回避: _conv_cache
             unknown |= set(c) - known
     assert not unknown, sorted(unknown)

@@ -18,7 +18,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -73,5 +73,5 @@ def test_pilot901_cards_registered():
             REJECTS.read_text(encoding="utf-8").splitlines() if l.strip()]
     assert not any(r["id"] == "dmex08-160" for r in rows)
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     assert any(c["id"] == "dmex08-160" for c in conv["cards"])

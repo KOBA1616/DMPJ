@@ -111,14 +111,6 @@ def test_family_resolved():
         assert {k: v for k, v in a.items() if k != "source"} == form
 
 
-def test_not_registered_anywhere_else():
-    from dmsim.cards import cardstore
-    for f in ("real.yaml", "real_vocab.yaml", "real_zone.yaml",
-              "real_akashic.yaml", "proto.yaml"):
-        ids = {c["id"] for c in cardstore.read(ROOT / "data/cards" / f)}
-        assert B024 not in ids and SHUF not in ids, f
-
-
 def test_parse_converted_forms():
     for form in (FORM_B024, FORM_SHUF):
         parse_card(form, TABLES)

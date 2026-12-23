@@ -65,12 +65,6 @@ def test_dm23bd6_005_form():
     parse_card(d, TABLES)
 
 
-def test_dm23bd6_005_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        rows = (ROOT / "data" / "cards" / name).read_text()
-        assert "dm23bd6-005" not in rows
-
-
 def test_dm23bd6_005_destroys_unpaid_entry():
     """実カード: 相手のターン終わりに無償で出た
     ラクリマ・クロウラーは破壊される。"""

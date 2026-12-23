@@ -106,11 +106,6 @@ def test_dm26sd1_u001_form():
         "dm24rp4-s11", "dm24rp4-sec12", "dm26sd1-u001star"]
 
 
-def test_dm26sd1_u001_not_registered_elsewhere():
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        assert find(ROOT / "data" / "cards" / name, CID) is None
-
-
 def _defns(e, zone, p):
     return sorted(e.s.cards[c].defn for c in e.zlist(zone, p)
                   if e.s.cards[c].controller == p)

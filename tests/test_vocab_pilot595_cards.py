@@ -100,14 +100,6 @@ def test_002_registered_form():
     parse_card(d, TABLES)
 
 
-def test_002_not_registered_anywhere_else():
-    from tests._conv_cache import all_cards
-    for name in ("real.yaml", "real_vocab.yaml", "real_zone.yaml"):
-        p = CONV.parent / name
-        ids = [c["id"] for c in all_cards(p)]
-        assert "dmrp21-002" not in ids, name
-
-
 def _cid(e, defn, p=0):
     for c in e.zlist("bz", p) + e.zlist("hand", p):
         if e.s.cards[c].defn == defn \

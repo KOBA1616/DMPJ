@@ -25,7 +25,7 @@ os.environ.pop("DMSIM_SKIP_CONVERTED", None)
 
 import pytest  # noqa: E402
 from dmsim.cards.defs import load_tables, parse_card  # noqa: E402
-from tests._conv_cache import PROTO, find  # noqa: E402
+from tests._conv_cache import PROTO, find, all_cards  # noqa: E402
 
 TABLES = load_tables()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -105,7 +105,7 @@ def test_pilot893_cards_forms_match_proto():
 def test_pilot893_cards_still_rejected():
     """ラウンド811で両対象を登録済み。gaps は [rarity_filter] のみだった。"""
     import yaml
-    conv = yaml.safe_load(CONV.read_text(encoding="utf-8"))
+    conv = {"cards": all_cards(CONV)}  # 読み直し回避: _conv_cache（1プロセス1回パース）
     assert any(c["id"] in ("dmex08-308", "dmx22b-136")
                for c in conv["cards"])
     assert all(any(c["id"] == cid for c in conv["cards"])
