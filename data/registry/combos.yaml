@@ -25172,6 +25172,118 @@ rejected:
     commit: 37be7e17
     measured_at: '2026-12-09'
   failed_at: stage2_cert
+- id: lw-dfd8a3cb4211
+  name: 対戦ログ dfd8a3cb4211
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm25rp4-066
+    name: オア:ナテハ
+    role: 部品
+    part: loop
+  - id: dm26ex1-018
+    name: 邪魂龍 ジャビビルブラッド
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-dfd8a3cb4211.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-dfd8a3cb4211_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=6 資源変化=loop_deck_out,loop_discard,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm25rp4-066'', ''dm25rp4-066'',
+    ''dm26ex1-018''], ''graveyard'': [''dm25sd1-001'', ''dm25sd1-001'', ''dm25sd1-010'', ''dm25sd1-010'', ''dm26ex2-pr004''], ''hand'': [''dm25ex3-044'', ''dm26sd1-m004'']}、起点 attack:dm25rp4-066:player、seed
+    1'
+  certificate:
+    kind: infinite
+    origin: attack:dm25rp4-066:player
+    seed: 1
+    M:
+      bz:
+      - dm25rp4-066
+      - dm25rp4-066
+      - dm26ex1-018
+      graveyard:
+      - dm25sd1-001
+      - dm25sd1-001
+      - dm25sd1-010
+      - dm25sd1-010
+      - dm26ex2-pr004
+      hand:
+      - dm25ex3-044
+      - dm26sd1-m004
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 19
+    - 19
+    - 19
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 5
+  digest: 8e83f6feda841b26
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-dfd8a3cb4211.json（対戦ログ dfd8a3cb4211（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm25rp4-066:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 33af965e83eab4dd
+    commit: 5e694c6f
+    measured_at: '2026-12-24'
+  failed_at: stage1_cert
 - id: lw-e31c39034251
   name: 対戦ログ e31c39034251
   split: discovered
@@ -25394,6 +25506,129 @@ rejected:
     fingerprint: 45f8ee8ca371253a
     commit: 84365b64
     measured_at: '2026-12-07'
+  failed_at: stage1_cert
+- id: lw-e5866c2aa282
+  name: 対戦ログ e5866c2aa282
+  split: discovered
+  types:
+  - loop
+  core:
+  - id: dm25rp4-066
+    name: オア:ナテハ
+    role: 部品
+    part: loop
+  - id: dm25sd1-001
+    name: 漆黒の深淵 ジャシン帝
+    role: 部品
+    part: loop
+  - id: dm26ex1-018
+    name: 邪魂龍 ジャビビルブラッド
+    role: 部品
+    part: loop
+  - id: dm26sd1-m005
+    name: 深淵の壊炉 マーダン=ロウ
+    role: 部品
+    part: loop
+  win: effect
+  entry: data/loops/entry/auto/lw-e5866c2aa282.json
+  procedure: []
+  lock_mode: passive
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  max_turn: 2
+  budget: 1500
+  setup: null
+  policy: []
+  policy_avoid: []
+  opp_levels:
+  - 0
+  route_stages: lw-e5866c2aa282_chain
+  note: '対戦ログ監視: 勝ち=direct_attack turn=7 資源変化=loop_deck_out,loop_discard,resource_mana,resource_board,loop_break 合成手の証明書: infinite、2周（見積り 2）、山札の差分Δ [0, 0]、最小盤面M {''bz'': [''dm25rp4-066'', ''dm25rp4-066'',
+    ''dm25sd1-001'', ''dm26ex1-018'', ''dm26sd1-m005''], ''graveyard'': [''dm25ex3-044'', ''dm25sd1-001'', ''dm25sd1-010'', ''dm25sd1-010'', ''dm26ex1-018'', ''dm26ex2-pr004'', ''dm26sd1-m005''], ''hand'':
+    [''dm25ex3-044'']}、起点 attack:dm25rp4-066:player、seed 1'
+  certificate:
+    kind: infinite
+    origin: attack:dm25rp4-066:player
+    seed: 1
+    M:
+      bz:
+      - dm25rp4-066
+      - dm25rp4-066
+      - dm25sd1-001
+      - dm26ex1-018
+      - dm26sd1-m005
+      graveyard:
+      - dm25ex3-044
+      - dm25sd1-001
+      - dm25sd1-010
+      - dm25sd1-010
+      - dm26ex1-018
+      - dm26ex2-pr004
+      - dm26sd1-m005
+      hand:
+      - dm25ex3-044
+    laps: 2
+    est_laps: 2
+    deltas:
+    - 0
+    - 0
+    decks:
+    - 14
+    - 14
+    - 14
+    moves:
+    - - - choose_shields
+        - - shield
+    - - - choose_shields
+        - - shield
+    inner: false
+    required_only: true
+    classify:
+      kinds:
+      - loop_break
+      unclassified:
+        opp:hand: 1
+      change:
+        opp:hand: 1
+        opp:shield: -1
+    won: null
+    resolution:
+      graveyard:
+        name: []
+        count: 7
+  digest: 0c061a06340c85e9
+  checks:
+  - name: cards
+    ok: true
+    detail: 中核の札がカードデータにある
+  - name: type
+    ok: true
+    detail: loop として段1・段2で測る
+  - name: entry
+    ok: true
+    detail: data/loops/entry/auto/lw-e5866c2aa282.json（対戦ログ e5866c2aa282（入口））
+  - name: stage1_cert
+    ok: false
+    detail: 証明書を再生できない（1 周で止まる）
+  measured:
+    stage1_cert:
+      ok: false
+      laps: 1
+      deltas:
+      - 0
+      origin: attack:dm25rp4-066:player
+      detail: 証明書を再生できない（1 周で止まる）
+  version:
+    fingerprint: 33af965e83eab4dd
+    commit: 5e694c6f
+    measured_at: '2026-12-24'
   failed_at: stage1_cert
 - id: lw-e7b1038bba15
   name: 対戦ログ e7b1038bba15
