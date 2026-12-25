@@ -1,0 +1,136 @@
+{
+ "deck_floor": 1,
+ "delta": {},
+ "goal": [],
+ "hazards": [
+  "field_removal",
+  "counter"
+ ],
+ "kind": "deterministic",
+ "limit": null,
+ "minimal": [
+  {
+   "match": {
+    "name": "dmrp03-036"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "bz",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmrp10-053"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "graveyard",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm22ex2-021"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dm26ex2-071"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  },
+  {
+   "match": {
+    "name": "dmex10-020"
+   },
+   "n": 1,
+   "op": ">=",
+   "owner": 0,
+   "zone": "hand",
+   "zones": []
+  }
+ ],
+ "name": "対戦ログ 5646f09dbce8（入口）",
+ "routes": [],
+ "source": {
+  "board": {
+   "opp_deck": 28,
+   "opp_deck_total": 40,
+   "p0": {
+    "bz": [
+     "dmrp03-036"
+    ],
+    "graveyard": [
+     "dm22ex2-021",
+     "dmrp10-053"
+    ],
+    "hand": [
+     "dm22ex2-021",
+     "dm26ex2-071",
+     "dmex10-020",
+     "dmrp03-s03",
+     "dm26ex2-071"
+    ],
+    "mana": [
+     "dm22rp2x-tf1",
+     "dmrp03-s03",
+     "dm26ex2-071"
+    ],
+    "shield": [
+     "dm22ex2-021",
+     "dm23ex3-035",
+     "dmrp10-053",
+     "dm22ex2-021",
+     "dm23ex3-035"
+    ]
+   },
+   "p1": {
+    "hand": [
+     "T001",
+     "T001",
+     "T001",
+     "T001",
+     "T001"
+    ],
+    "mana": [
+     "T001",
+     "T001"
+    ]
+   }
+  },
+  "budget": 1500,
+  "core": [
+   {
+    "any": [
+     {
+      "dmrp03-036": 1
+     }
+    ],
+    "part": "loop",
+    "role": "部品"
+   }
+  ],
+  "deck": "data/decks/auto/lw-5646f09dbce8.yaml",
+  "note": "対戦ログ監視: 勝ち=direct_attack turn=6 資源変化=loop_deck_out,resource_mana,resource_board,loop_break 合成手の証明書: finite、9周（見積り 9）、山札の差分Δ [-2, -2, -2, -2, -2, -2, -2, -2, -2]、最小盤面M {'bz': ['dmrp03-036'], 'graveyard': ['dm22ex2-021', 'dmrp10-053'], 'hand': ['dm22ex2-021', 'dm26ex2-071', 'dmex10-020']}、起点 play:dm22ex2-021、seed 1"
+ }
+}
